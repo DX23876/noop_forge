@@ -25,40 +25,17 @@ import StrandCore
 
 enum WeeklyDigestSource {
 
-    /// Build the digest for the week containing today's local day from a DailyMetric
-    /// history. Extracts each tracked metric into a "yyyy-MM-dd"→value map and hands
-    /// it to the pure engine.
+    /// The digest of the week that holds `anchorDay`, from the core (`WeekInReview`): the same Rest every other page
+    /// shows, an imported figure included.
     static func digest(from days: [DailyMetric],
                        anchorDay: String,
+                       importedSleep: [String: ImportedSleepFigures],
                        restTraits: RestTraitLookup,
                        effortDisplayFactor: Double = UnitPrefs.currentEffortDisplayFactor()) -> WeeklyDigest {
-        var charge: [String: Double] = [:]
-        var effort: [String: Double] = [:]
-        var rest: [String: Double] = [:]
-        var rhr: [String: Double] = [:]
-        var hrv: [String: Double] = [:]
-        for d in days {
-            if let v = d.recovery { charge[d.day] = v }
-            if let v = d.strain   { effort[d.day] = v }
-            // Rest = the sleep-performance composite, recomputed on the persisted day.
-            if let r = restScore(for: d, restTraits: restTraits) { rest[d.day] = r }
-            if let v = d.restingHr { rhr[d.day] = Double(v) }
-            if let v = d.avgHrv    { hrv[d.day] = v }
-        }
-        return WeeklyDigestEngine.build(
-            byMetric: [.charge: charge, .effort: effort, .rest: rest, .rhr: rhr, .hrv: hrv],
-            anchorDay: anchorDay,
-            effortDisplayFactor: effortDisplayFactor,
-            // The training-week choice, so this digest and the weekly goals count the same days.
-            firstWeekday: TrainingPreferences.firstWeekday)
-    }
-
-    /// The 0–100 Rest composite for a persisted day, via AnalyticsEngine's display-path
-    /// helper (duration-vs-need / efficiency / restorative / consistency). Returns nil
-    /// for a day with no in-bed sleep / missing efficiency, so non-sleep days are simply
-    /// absent from the Rest series.
-    private static func restScore(for d: DailyMetric, restTraits: RestTraitLookup) -> Double? {
-        AnalyticsEngine.Rest.composite(daily: d, inputs: restTraits.inputs(forDay: d.day))
+        WeekInReview.digest(days: days, importedRest: importedSleep.compactMapValues(\.performancePct), restTraits: restTraits,
+                            anchorDay: anchorDay, effortDisplayFactor: effortDisplayFactor,
+                            // The training-week choice, so this digest and the weekly goals count the same days.
+                            firstWeekday: TrainingPreferences.firstWeekday)
     }
 }
 
@@ -71,7 +48,7 @@ struct WeeklyDigestCard: View {
 
     var body: some View {
         let digest = WeeklyDigestSource.digest(from: repo.days, anchorDay: Repository.localDayKey(Date()),
-                                                restTraits: repo.restTraits)
+                                               importedSleep: repo.importedSleep, restTraits: repo.restTraits)
         if digest.isEmpty {
             EmptyView()
         } else {
@@ -110,7 +87,7 @@ struct WeeklyDigestView: View {
                 }
             } else {
                 let digest = WeeklyDigestSource.digest(from: repo.days, anchorDay: Repository.localDayKey(Date()),
-                                                restTraits: repo.restTraits)
+                                               importedSleep: repo.importedSleep, restTraits: repo.restTraits)
                 if digest.isEmpty {
                     DataPendingNote(
                         title: "No readings this week yet",
@@ -281,7 +258,7 @@ struct WeeklyDigestContent: View {
                         DigestOrganicRingRow.Item(
                             summary: summary,
                             domain: domain(for: summary.metric),
-                            deltaSigned: DigestScoreCard.signedDelta(summary, deltaText: deltaText(summary)),
+                            deltaSigned: DigestScoreCard.signedDelta(summary, deltaText: deltaText(summary), scale: effortScale),
                             deltaTone: chipTone(summary),
                             accessibility: rowAccessibility(summary, effortScale: effortScale))
                     }, effortScale: effortScale)
@@ -469,13 +446,31 @@ struct WeeklyDigestContent: View {
 
     private func deltaText(_ s: WeeklyMetricSummary) -> String {
         guard s.weekOverWeek.current.n > 0, s.weekOverWeek.previous.n > 0 else { return String(localized: "new") }
-        // Always speak in percent so the chip's ↑/↓ + sign reads as a delta. A sub-1% mover
-        // used to fall back to a bare "0.1" which, once the card prepended "−", looked like a
-        // truncated number rather than a change.
+        // A score moves in its own points, as the weekly report and the scores above Trends count it: a percentage of
+        // a figure that already runs to 100 read as another change (2 % of 42 beside "1 lower").
+        if let change = Self.scoreChange(s, scale: effortScale) {
+            return change.amount.formatted(.number.precision(.fractionLength(s.metric == .effort && effortScale == .whoop ? 1 : 0))
+                .locale(AppLanguage.activeLocale))
+        }
+        // The body's own signals in percent, so the chip's sign reads as a change.
         if let pct = s.weekOverWeek.pctChange {
             return abs(pct) >= 1 ? UnitFormatter.percent(abs(pct)) : UnitFormatter.percentText("<1")
         }
         return UnitFormatter.percentText("<1")
+    }
+
+    /// The rounded change of one of the three scores (`WeekInReview.change`); nil for a signal in its own unit.
+    static func scoreChange(_ s: WeeklyMetricSummary, scale: EffortScale) -> WeekInReview.Change? {
+        guard [.charge, .effort, .rest].contains(s.metric) else { return nil }
+        guard s.metric == .effort else { return WeekInReview.change(s.thisWeek.mean, from: s.weekOverWeek.previous.mean) }
+        return WeekInReview.change(UnitFormatter.effortValue(s.thisWeek.mean, scale: scale),
+                                   from: UnitFormatter.effortValue(s.weekOverWeek.previous.mean, scale: scale),
+                                   decimals: scale == .whoop ? 1 : 0)
+    }
+
+    /// The way the printed change goes: a change that rounds to nothing has none.
+    static func direction(_ s: WeeklyMetricSummary, scale: EffortScale) -> Int {
+        scoreChange(s, scale: scale)?.direction ?? (s.wowDelta > 0 ? 1 : s.wowDelta < 0 ? -1 : 0)
     }
 
     /// Tone: good moves green, bad moves rose, flat/uncomparable grey — folding in
@@ -484,7 +479,7 @@ struct WeeklyDigestContent: View {
     /// grey regardless of direction, so the chip can't frame a verdict off 1-2 days. Mirrors the
     /// Android WeeklyDigestCard.chipTone gate byte-for-byte.
     private func chipTone(_ s: WeeklyMetricSummary) -> Color {
-        if WeeklyDigestChipStyle.neutralizesTone(s) { return StrandPalette.textTertiary }
+        if WeeklyDigestChipStyle.neutralizesTone(s) || Self.direction(s, scale: effortScale) == 0 { return StrandPalette.textTertiary }
         switch s.wowGoodness {
         case 1:  return StrandPalette.statusPositive
         case -1: return StrandPalette.statusCritical
@@ -500,16 +495,16 @@ struct WeeklyDigestContent: View {
         // Whole-phrase variants per direction, then a whole-key wrapper per goodness frame, so
         // VoiceOver never hears a stitched half-English fragment.
         let delta = deltaText(s)
-        let base: String
-        if s.wowDelta > 0 {
+        let base: String, direction = Self.direction(s, scale: effortScale)
+        if direction > 0 {
             base = String(localized: "\(s.metric.localizedName): \(mean) this week, up \(delta) week over week")
-        } else if s.wowDelta < 0 {
+        } else if direction < 0 {
             base = String(localized: "\(s.metric.localizedName): \(mean) this week, down \(delta) week over week")
         } else {
             base = String(localized: "\(s.metric.localizedName): \(mean) this week, unchanged \(delta) week over week")
         }
         // A rough comparison drops the verdict framing too, so VoiceOver matches the neutral chip.
-        if WeeklyDigestChipStyle.dropsVerdictFrame(s) { return String(localized: "\(base).") }
+        if WeeklyDigestChipStyle.dropsVerdictFrame(s) || direction == 0 { return String(localized: "\(base).") }
         switch s.wowGoodness {
         case 1:  return String(localized: "\(base), a good sign.")
         case -1: return String(localized: "\(base), worth a look.")
@@ -678,11 +673,12 @@ private struct DigestScoreCard: View {
     }
 
     /// The week-over-week delta carrying a +/− so the TrendChip infers its arrow.
-    private var deltaSigned: String { Self.signedDelta(summary, deltaText: deltaText) }
+    private var deltaSigned: String { Self.signedDelta(summary, deltaText: deltaText, scale: effortScale) }
 
-    static func signedDelta(_ summary: WeeklyMetricSummary, deltaText: String) -> String {
+    static func signedDelta(_ summary: WeeklyMetricSummary, deltaText: String, scale: EffortScale) -> String {
         guard summary.weekOverWeek.current.n > 0, summary.weekOverWeek.previous.n > 0 else { return deltaText }
-        let sign = summary.wowDelta > 0 ? "+" : (summary.wowDelta < 0 ? "−" : "")
+        let direction = WeeklyDigestContent.direction(summary, scale: scale)
+        let sign = direction > 0 ? "+" : (direction < 0 ? "−" : "±")
         return "\(sign)\(deltaText)"
     }
 }

@@ -65,15 +65,15 @@ struct ForgeEffortDetailView: View {
                             decimals: effortScale == .whoop ? 1 : 0, frame: frame, diameter: 170, hitDiameter: 170)
                             .frame(width: 170, height: 170)
                     }
-                    ForgeScoreCaption(name: DomainTheme.effort.productName, tint: ForgeColor.effortInk,
-                                      detail: target.map {
-                                          let t = ForgeToday.targetText($0, scale: effortScale)
-                                          return String(localized: "target \(t.low) to \(t.high)")
-                                      })
                     if let line = ForgeToday.summary(effortStored: effortStored, charge: charge, scale: effortScale, target: target) {
                         Text(line).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else if let target {
+                        // The target stands once on the page: in the sentence as soon as there is an Effort to place.
+                        let t = ForgeToday.targetText(target, scale: effortScale)
+                        ForgeScoreCaption(name: DomainTheme.effort.productName, tint: ForgeColor.effortInk,
+                                          detail: String(localized: "target \(t.low) to \(t.high)"))
                     }
                     MetricUsualLine(text: usual)
                     if watchEffortFill && repo.activeDeviceIsAppleWatch {
@@ -252,7 +252,9 @@ struct ForgeRestDetailView: View {
         }
         .background(ForgeBackground(tab: .sleep))
         .forgeDetailBar(title: DomainTheme.rest.productName, showsTitle: scrolledPast)
-        .task {
+        // Read again when the days land: opened straight after a start, the first read has only the night, so the page
+        // kept "Efficiency" alone and no usual for it (photo round of 2026-12-27).
+        .task(id: SleepPresentationRevision(repo: repo)) {
             let revision = SleepPresentationRevision(repo: repo)
             guard let read = try? await sleepStore.presentation(repo: repo, revision: revision) else { return }
             readModel = read.model
@@ -486,7 +488,8 @@ struct ForgeDailyChart: View {
                     AxisMarks(values: slots.indices.map { "\($0)" }) { value in
                         if let raw = value.as(String.self), let index = Int(raw),
                            let label = axisLabel(slots, index) {
-                            AxisValueLabel {
+                            // Clear of the 0 at the end of the value axis.
+                            AxisValueLabel(verticalSpacing: 10) {
                                 Text(label).font(ForgeFont.text(.caption))
                                     .foregroundStyle(index == slots.count - 1 ? ForgeColor.text : ForgeColor.secondary)
                             }
