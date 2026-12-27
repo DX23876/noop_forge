@@ -113,7 +113,7 @@ final class ForgeQuickLineModel: ObservableObject {
             else { return nil }
             return .undo(.caffeine(entry.id))
         case .weight:
-            guard let kg = item.entry.amount, let row = await repo.logWeight(kg: kg, at: at) else { return nil }
+            guard let kg = item.entry.amount, let row = await repo.logWeight(kg: kg, at: at, note: nil) else { return nil }
             await repo.reconcileProfileWeight(profile)
             return .undo(.weight(row.id))
         case .food:

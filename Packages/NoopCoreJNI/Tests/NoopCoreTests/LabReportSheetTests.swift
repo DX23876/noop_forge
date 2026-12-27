@@ -76,7 +76,8 @@ final class LabReportSheetTests: XCTestCase {
         XCTAssertEqual(fixed.finding.value, 56.5)
         XCTAssertTrue(fixed.takes)
         // Whether it was taken fasting is not answered by the number.
-        let glucose = try XCTUnwrap(await sheet("Glucose 92 mg/dl 70 - 99", store).values.first)
+        let other = await sheet("Glucose 92 mg/dl 70 - 99", store)
+        let glucose = try XCTUnwrap(other.values.first)
         XCTAssertEqual(LabReportSheet.corrected(glucose, typed: "5.2")?.doubts, [LabReportSheet.doubt(.fasting)])
     }
 

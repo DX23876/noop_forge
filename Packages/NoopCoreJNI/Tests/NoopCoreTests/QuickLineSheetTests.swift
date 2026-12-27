@@ -49,6 +49,15 @@ final class QuickLineSheetTests: XCTestCase {
         XCTAssertTrue(QuickLineSheet.card(filled, units: units, language: "en").ready)
     }
 
+    /// Milligrams that were typed reach the caffeine curve as they stand, the way a coffee does.
+    func testTypedMilligramsOfCaffeineReachTheCurve() async throws {
+        let store = try await WhoopStore.inMemory()
+        let read = await read("80 mg caffeine at 8 am", store)
+        let item = try XCTUnwrap(read.items.first)
+        XCTAssertEqual(QuickLineSheet.milligrams(item), 80)
+        XCTAssertEqual(read.cards.first?.route, .caffeine)
+    }
+
     /// The same number typed under pounds is pounds.
     func testAWeightTypedInPoundsIsKeptInKilograms() async throws {
         let store = try await WhoopStore.inMemory()

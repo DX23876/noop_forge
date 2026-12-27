@@ -25,13 +25,13 @@ enum LabReportReader {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard UTType(filenameExtension: url.pathExtension)?.conforms(to: .pdf) == true else {
-                guard let data = try? Data(contentsOf: url), let image = image(data) else { return nil }
+                guard let data = try? Data(contentsOf: url), let image = upright(data) else { return nil }
                 return scan([image], count: 1, language: language)
             }
             guard let document = PDFDocument(url: url), document.pageCount > 0 else { return nil }
             let text = (0..<min(document.pageCount, textPages)).compactMap { document.page(at: $0)?.string }.joined(separator: "\n")
             if text.contains(where: \.isNumber), text.contains(where: \.isLetter) { return Pages(answer: LabReport.read(text, language: language), count: 0) }
-            let images = (0..<min(document.pageCount, LabReportSheet.maxPages)).compactMap { document.page(at: $0).flatMap(picture) }
+            let images = (0..<min(document.pageCount, LabReportSheet.maxPages)).compactMap { document.page(at: $0)?.pageRef.flatMap(drawn) }
             return images.isEmpty ? nil : scan(images, count: document.pageCount, language: language)
         }.value
     }
@@ -39,7 +39,7 @@ enum LabReportReader {
     /// Photos in the order of the pages; nil when none of them is a picture.
     static func read(photos: [Data], language: String) async -> Pages? {
         await Task.detached(priority: .userInitiated) {
-            let images = photos.prefix(LabReportSheet.maxPages).compactMap(image)
+            let images = photos.prefix(LabReportSheet.maxPages).compactMap(upright)
             return images.isEmpty ? nil : scan(images, count: photos.count, language: language)
         }.value
     }
@@ -81,23 +81,26 @@ enum LabReportReader {
     // MARK: Pictures
 
     /// Upright, whatever way the phone was held, and no larger than needed.
-    private static func image(_ data: Data) -> CGImage? {
+    private static func upright(_ data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         return CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: longSide,
         ] as CFDictionary)
     }
 
-    private static func picture(_ page: PDFPage) -> CGImage? {
-        let box = page.bounds(for: .mediaBox), turned = page.rotation % 180 != 0
-        let scale = min(3, Double(longSide) / max(box.width, box.height, 1))
-        let size = CGSize(width: (turned ? box.height : box.width) * scale, height: (turned ? box.width : box.height) * scale)
-        let drawn = page.thumbnail(of: size, for: .mediaBox)
-        #if os(iOS)
-        return drawn.cgImage
-        #else
-        return drawn.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        #endif
+    /// A page as a picture, turned the way it is meant to be read.
+    private static func drawn(_ page: CGPDFPage) -> CGImage? {
+        let box = page.getBoxRect(.mediaBox), turned = page.rotationAngle % 180 != 0
+        let size = turned ? CGSize(width: box.height, height: box.width) : box.size
+        let scale = min(3, Double(longSide) / max(size.width, size.height, 1))
+        guard let context = CGContext(data: nil, width: Int(size.width * scale), height: Int(size.height * scale), bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: context.width, height: context.height))
+        context.scaleBy(x: scale, y: scale)
+        context.concatenate(page.getDrawingTransform(.mediaBox, rect: CGRect(origin: .zero, size: size), rotate: 0, preserveAspectRatio: true))
+        context.drawPDFPage(page)
+        return context.makeImage()
     }
 
     private static func stronger(_ image: CGImage) -> CGImage? {
