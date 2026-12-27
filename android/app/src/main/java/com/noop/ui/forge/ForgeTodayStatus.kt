@@ -228,7 +228,7 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
     var duration by remember { mutableStateOf("untilChanged") }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = colors.canvas) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)
                    .padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(stringResource(R.string.forge_as_title), style = Forge.type.title2, color = colors.text)

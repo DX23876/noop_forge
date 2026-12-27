@@ -125,7 +125,7 @@ internal fun EffortPickerSheet(scale: String, current: Double?, onPick: (Double?
     fun pick(value: Double?) { onPick(value); onDismiss() }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(stringResource(R.string.forge_ef_title), style = Forge.type.headline, color = Forge.colors.text)

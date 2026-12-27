@@ -848,7 +848,7 @@ internal fun ForgeArrangeHint(dashboard: String) {
     if (!open) return
     val colors = Forge.colors
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = { open = false }, containerColor = colors.canvas) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space6),
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space6),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(36.dp).background(colors.accent.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {

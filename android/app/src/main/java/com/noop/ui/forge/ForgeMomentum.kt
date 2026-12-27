@@ -181,7 +181,7 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
                     tileHidden = tileHidden + kind
                     scope.launch { withContext(Dispatchers.IO) { CoreMomentum.hideOnTile(context, kind) } }
                 }
-                MomentumFirst(first, more = rows.size - 1, amber, onOpen = { page = "momentum" },
+                MomentumFirst(first, more = rows.size - 1, onOpen = { page = "momentum" },
                               onDone = { MomentumDoneToday.add(context, first.kind, day) }, onHide = ::hide,
                               onAnswered = { retry++ })
             }
@@ -268,7 +268,7 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
  *  Swiping it away or ticking it brings the next one up. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun MomentumFirst(first: CoreMomentum.Message, more: Int, amber: androidx.compose.ui.graphics.Color, onOpen: () -> Unit,
+private fun MomentumFirst(first: CoreMomentum.Message, more: Int, onOpen: () -> Unit,
                           onDone: () -> Unit, onHide: (String) -> Unit, onAnswered: () -> Unit = {}) {
     val context = LocalContext.current
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -284,7 +284,7 @@ private fun MomentumFirst(first: CoreMomentum.Message, more: Int, amber: android
             )
             androidx.compose.material3.SwipeToDismissBox(state = swipe, enableDismissFromStartToEnd = false, backgroundContent = {}) {
                 // Not a link, as on iOS: the tile's head opens the Momentum page.
-                MomentumRow(first, amber, onDone = onDone, onAnswered = onAnswered)
+                MomentumRow(first, onDone = onDone, onAnswered = onAnswered)
             }
         }
         MomentumSwipeHint()
@@ -301,15 +301,10 @@ private fun MomentumFirst(first: CoreMomentum.Message, more: Int, amber: android
 /** The message on the card itself: its mark and subject, the headline, the reason, the figure where the headline lacks
  *  it, and the check that puts it away for today. */
 @Composable
-private fun MomentumRow(m: CoreMomentum.Message, amber: androidx.compose.ui.graphics.Color, onDone: () -> Unit,
+private fun MomentumRow(m: CoreMomentum.Message, onDone: () -> Unit,
                         onAnswered: () -> Unit = {}) {
     val colors = Forge.colors
-    val tint = when (m.tone) {
-        "positive" -> colors.charge
-        "caution" -> colors.effort
-        "critical" -> colors.heart
-        else -> amber
-    }
+    val tint = momentumMarkTint(m.tone)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             Box(Modifier.width(28.dp).height(36.dp), contentAlignment = Alignment.Center) {
