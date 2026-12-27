@@ -275,6 +275,7 @@ struct DashboardBatteryButton: View {
 /// linked now, all from `StrapBatteryStatusReader`, the same resolver the strap settings read. When the
 /// strap is not connected the page offers the search itself rather than a refresh that cannot run.
 struct BatteryDetailView: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var router: NavRouter

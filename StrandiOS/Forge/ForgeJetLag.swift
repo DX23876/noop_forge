@@ -105,6 +105,7 @@ enum JetLagText {
 /// The plan page: the shift, what it rests on, each day's light, dim hours, bed and wake and last coffee, and the trip's
 /// actions. Without a trip, the way to enter one ahead.
 struct ForgeJetLagView: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var repo: Repository
     @State private var loaded = false
     @State private var trip: JetLag.Trip?

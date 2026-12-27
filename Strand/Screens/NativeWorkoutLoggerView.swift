@@ -36,6 +36,11 @@ enum ActiveWorkoutLayout: String, CaseIterable, Identifiable {
 /// The strength logger. It edits the controller's session model and never owns the session: closing it
 /// minimizes, and only Finish or Discard end the workout.
 struct NativeWorkoutLoggerView: View {
+    @FollowsSettings(
+        "training.plateCalculator.barKg", "training.plateCalculator.barLbKg",
+        TrainingPreferences.imperialPlatePairsKey, TrainingPreferences.imperialWeightIncrementKey,
+        TrainingPreferences.imperialWeightStepsKey, TrainingPreferences.platePairsKey,
+        TrainingPreferences.weightIncrementKey, TrainingPreferences.weightStepsKey) private var followed
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var session: ActiveSessionController
     @ObservedObject private var model: NativeWorkoutSessionModel
@@ -2369,6 +2374,7 @@ private struct ForgeSetCheck: View {
 }
 
 private struct TrainingExerciseHistorySheet: View {
+    @FollowsSettings private var followed
     @Environment(\.dismiss) private var dismiss
     let title: String
     let mode: TrainingMeasurementMode

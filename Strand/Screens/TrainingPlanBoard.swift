@@ -1483,6 +1483,7 @@ private struct PlanDayDrop: ViewModifier {
 
 /// One lever, opened from its chip on the board: the same controls as its card, plus the Detailed questions.
 struct PlanLeverEditor: View {
+    @FollowsSettings private var followed
     let lever: PlanIntake.Lever
     @ObservedObject var state: PlanBuilderState
 

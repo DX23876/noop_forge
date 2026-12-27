@@ -125,6 +125,44 @@ final class StoredSettingTests: XCTestCase {
         XCTAssertEqual(Builds.count["reader"], 2)
     }
 
+    // MARK: FollowsSettings
+
+    /// Shows a list a helper reads, which `@AppStorage` has no type for.
+    private struct Listed: View {
+        @FollowsSettings private var followed
+        let store: UserDefaults
+        init(store: UserDefaults) {
+            self.store = store
+            _followed = FollowsSettings("probe.list", "probe.count", store: store)
+        }
+        var body: some View {
+            let _ = Builds.note("listed")
+            Text(verbatim: (store.stringArray(forKey: "probe.list") ?? []).joined())
+        }
+    }
+
+    func testAViewFollowsTheSettingsItNamesAndNoOther() {
+        show(Listed(store: store))
+        store.set(["a"], forKey: "probe.list"); settle()
+        XCTAssertEqual(Builds.count, ["listed": 1])
+        store.set(["a"], forKey: "probe.list"); settle()
+        store.set(1, forKey: "other.setting"); settle()
+        XCTAssertEqual(Builds.count, ["listed": 1], "the same list again and another setting change nothing")
+        store.set(2, forKey: "probe.count"); settle()
+        XCTAssertEqual(Builds.count, ["listed": 2])
+    }
+
+    /// A unit stands on pages that name it nowhere, so a change reaches every view with a setting, once.
+    func testASettingOfTheWholeAppReachesEveryView() {
+        FollowsSettings.everywhere(["probe.units"], store: store)
+        defer { FollowsSettings.everywhere([]) }
+        show(VStack { Listed(store: store); Reader(store: store) })
+        store.set("imperial", forKey: "probe.units"); settle()
+        XCTAssertEqual(Builds.count, ["listed": 1, "reader": 1])
+        store.set("imperial", forKey: "probe.units"); settle()
+        XCTAssertEqual(Builds.count, ["listed": 1, "reader": 1])
+    }
+
     // MARK: SteadyPage
 
     private struct Shell: View {

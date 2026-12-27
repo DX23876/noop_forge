@@ -14,6 +14,7 @@ import StrandTraining
 /// never disagree about a score. The timeline is assembled by `ForgeTimeline` from stored rows and works
 /// fully with the coach off; coach notes only join it when the coach is on.
 struct ForgeTodayView: View {
+    @FollowsSettings(GoalPrefs.pinnedKey, TodayAdviceWords.key) private var followed
     @ObservedObject var coach: AICoachEngine
     /// Live inputs for the Momentum feed: the raised alert, the strap battery, the cycle phase.
     var model: AppModel?

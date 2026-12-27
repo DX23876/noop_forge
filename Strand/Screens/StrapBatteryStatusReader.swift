@@ -129,6 +129,7 @@ extension StrapBatteryCopy {
 /// its band colour; otherwise the last known level with when it was read, in a quiet tone, so a number
 /// from yesterday never reads like a current one.
 struct StrapBatteryPill: View {
+    @FollowsSettings private var followed
     var body: some View {
         StrapBatteryStatusReader { status, _ in
             if status.strapIsActive, let pct = status.percent {

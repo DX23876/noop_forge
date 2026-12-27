@@ -81,6 +81,7 @@ struct StartWorkoutSheet: View {
 // MARK: - Screen
 
 struct WorkoutSelectionScreen: View {
+    @FollowsSettings(RecentSportsPrefs.key) private var followed
     let heading: String
     let explainer: String
     let actionVerb: String

@@ -23,6 +23,7 @@ private struct SuggestionsHeightKey: PreferenceKey {
 // as `replacing:` so a changed natural key deletes the old row). nil = a fresh add.
 
 struct ManualWorkoutSheet: View {
+    @FollowsSettings(RecentSportsPrefs.key) private var followed
     /// The row being edited, or nil for a new manual workout.
     let editing: WorkoutRow?
     /// Called with the validated row (and the original, when editing) once the user taps Save.

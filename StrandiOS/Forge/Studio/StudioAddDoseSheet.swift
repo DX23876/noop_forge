@@ -70,6 +70,7 @@ struct ForgeAgeLessPlanButton: View {
 }
 
 struct StudioAddDoseSheet: View {
+    @FollowsSettings(TrainingSafety.settingsKey) private var followed
     let component: StudioAddDose.Component
     @StateObject private var studio = StudioController()
     @EnvironmentObject private var repo: Repository
@@ -184,6 +185,7 @@ struct StudioAgeLessAnswersSheet: View {
 /// A weight-loss plan's weight card (round-2 plan C.P3.2 and C.P3.3): the plan from start to target, then the
 /// benefits in stages, read from the weight page's own snapshot. Units follow the body unit, never kg only.
 struct StudioWeightCard: View {
+    @FollowsSettings private var followed
     let snapshot: WeightTracker.Snapshot
     let motives: [StudioMotive]
     /// When the target is reached, the slowing, the hold and training's share (C.P3.2, S49); nil without a pace.

@@ -96,6 +96,7 @@ struct LongTermGoalHero: View {
 /// The page of one catalog goal (plan §8.3): hero, band, insights, then the details that already exist
 /// one tap away. Goals without a catalog reading keep opening their journey.
 struct LongTermGoalPage: View {
+    @FollowsSettings(GoalPrefs.pinnedKey) private var followed
     let goalId: UUID
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var tracking = GoalTrackingStore.shared

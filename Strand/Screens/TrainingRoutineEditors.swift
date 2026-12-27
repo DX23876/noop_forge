@@ -471,6 +471,7 @@ struct TrainingRoutinePreviewView: View {
 }
 
 private struct RoutineExerciseEditor: View {
+    @FollowsSettings private var followed
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
     var weightUnitSetting = TrainingWeightUnitSetting()
@@ -515,6 +516,7 @@ private struct RoutineExerciseEditor: View {
 }
 
 private struct RoutineSetEditor: View {
+    @FollowsSettings private var followed
     @Binding var set: RoutineSetPlan
     let mode: TrainingMeasurementMode
     let number: Int

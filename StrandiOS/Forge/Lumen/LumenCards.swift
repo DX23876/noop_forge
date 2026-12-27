@@ -359,6 +359,7 @@ struct LumenEnergyCard: View {
 /// resting pulse as a dashed rule and the peak marked; under it resting, the lowest asleep and the peak, then one line
 /// on stress. The reads and the figures are the day-heart card's (`DayHeartSummary`), over one clock.
 struct LumenDayCard: View {
+    @FollowsSettings private var followed
     @WatchedRepository(.refresh) private var repo: Repository
     @State private var points: [(time: Date, bpm: Double)] = []
     @State private var sleep: (start: Date, end: Date)?

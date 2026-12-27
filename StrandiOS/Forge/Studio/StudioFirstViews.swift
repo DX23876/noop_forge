@@ -193,6 +193,7 @@ struct StudioFirstButton: View {
 /// The card a followed first plan shows instead of the plan's own: the workout waiting, the question for the days, or
 /// the look back. In the four weeks themselves the plan's own card stands.
 struct StudioFirstCard: View {
+    @FollowsSettings private var followed
     @ObservedObject var studio: StudioController
     let plan: StudioPlan
     let state: StudioFirstState

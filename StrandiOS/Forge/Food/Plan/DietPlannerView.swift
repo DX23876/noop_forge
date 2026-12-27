@@ -8,6 +8,7 @@ import WhoopStore
 /// choice with a picture and a "why". The simple mode asks what common apps ask and sets the numbers itself; the
 /// advanced mode opens every dial. The same safety lines hold in both (`DietTargets`).
 struct DietPlannerView: View {
+    @FollowsSettings private var followed
     let model: ForgeFoodModel
     var start: DietPlan?
     @EnvironmentObject private var repo: Repository

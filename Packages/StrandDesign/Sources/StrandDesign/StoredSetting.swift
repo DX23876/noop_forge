@@ -111,6 +111,11 @@ public final class StoredSettingCell<Value: StoredSettingValue>: ObservableObjec
 
     func check() { announce(value) }
 
+    func tell() {
+        announced = value
+        objectWillChange.send()
+    }
+
     private func announce(_ value: Value) {
         guard value != announced else { return }
         announced = value
@@ -119,7 +124,10 @@ public final class StoredSettingCell<Value: StoredSettingValue>: ObservableObjec
 }
 
 protocol StoredSettingWatching: AnyObject, Sendable {
+    /// Tells the views when the value is another than last time.
     func check()
+    /// Tells the views in any case.
+    func tell()
 }
 
 /// Hears "some setting changed" once for the whole app and passes it on only to the settings whose value is different.
@@ -138,6 +146,8 @@ final class StoredSettingHub: @unchecked Sendable {
     /// key stays its own.
     private var cells: [Key: any StoredSettingWatching] = [:]
     private var checkIsPending = false
+    /// The settings nearly every page shows (`FollowsSettings.everywhere`).
+    private var everywhere: SettingsWatch?
 
     private init() {
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: nil) { _ in
@@ -156,6 +166,22 @@ final class StoredSettingHub: @unchecked Sendable {
         }
     }
 
+    func watch(_ keys: [String], store: UserDefaults) -> SettingsWatch {
+        let names = keys.sorted()
+        let id = Key(store: ObjectIdentifier(store), key: "", fallback: AnyHashable(names),
+                     type: ObjectIdentifier(SettingsWatch.self))
+        return lock.withLock {
+            if let known = cells[id] as? SettingsWatch { return known }
+            let made = SettingsWatch(keys: names, store: store)
+            cells[id] = made
+            return made
+        }
+    }
+
+    func announceToAll(_ keys: [String], store: UserDefaults) {
+        lock.withLock { everywhere = SettingsWatch(keys: keys, store: store) }
+    }
+
     /// The notification arrives on the thread that saved. Views are told on the main thread, in the same pass when the save
     /// was made there; saves from other threads are gathered into one check.
     private func settingsChanged() {
@@ -172,6 +198,12 @@ final class StoredSettingHub: @unchecked Sendable {
     }
 
     private func checkAll() {
-        for cell in lock.withLock({ Array(cells.values) }) { cell.check() }
+        let (all, everywhere) = lock.withLock { (Array(cells.values), self.everywhere) }
+        // A unit or the clock format stands on pages that only read it through a helper, so those hear it all.
+        if everywhere?.changed() == true {
+            for cell in all { cell.tell() }
+        } else {
+            for cell in all { cell.check() }
+        }
     }
 }

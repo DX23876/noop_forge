@@ -441,6 +441,7 @@ struct TrainingHistoryBandStrip: View {
 // MARK: - What the training did
 
 struct TrainingHistoryLiftChart: View {
+    @FollowsSettings private var followed
     let lifts: [TrainingHistoryModel.Lift]
     let range: TrainingHistoryRange
     var weightUnitSetting = TrainingWeightUnitSetting()

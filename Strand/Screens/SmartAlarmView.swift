@@ -14,6 +14,9 @@ import AppKit
 /// and on its days. Older systems give an app no dependable loud alarm, only a notification that silent mode can mute,
 /// and the page says so instead of promising one. Neither alarm looks for light sleep; that is Android's.
 struct SmartAlarmView: View {
+    @FollowsSettings(
+        "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedDeviceId",
+        "alarm.lastReportedEpoch") private var followed
     // #766: this is now the ONE alarm surface. The strap's silent firmware wake-alarm used to live in a
     // separate card over in Automations, which let users conflate it with the wind-down reminder; it's
     // moved here so every wake/wind-down control sits together. Needs the model (to arm/disarm the strap

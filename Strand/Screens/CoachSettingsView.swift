@@ -10,6 +10,7 @@ import SemanticMemory
 /// Bindings are the same `AICoachEngine` properties the old inline cards used — only relocated, not
 /// rewired. Design-system tokens only, per `docs/CONTRIBUTING.md`.
 struct CoachSettingsView: View {
+    @FollowsSettings("coachCheckIn.timeMinutes") private var followed
     @EnvironmentObject var coach: AICoachEngine
     @Environment(\.dismiss) private var dismiss
 

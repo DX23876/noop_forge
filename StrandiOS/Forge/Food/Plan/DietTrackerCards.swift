@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandCore
 
@@ -96,6 +97,7 @@ struct DietProgressCard: View {
 /// Recomposition's three signs, each in words with an arrow: weight steady, fat (or the waist) down, strength up.
 /// A line without readings says how to get them instead of showing nothing.
 struct DietRecompLines: View {
+    @FollowsSettings private var followed
     let recomp: DietProgress.Recomp
     var compact = false
 
