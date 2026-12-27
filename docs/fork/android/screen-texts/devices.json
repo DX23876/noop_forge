@@ -1,4 +1,4 @@
-{"open_at_most": 46, "texts": [
+{"open_at_most": 45, "texts": [
   {"text": "Reset it in the Oura app first, then scan.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Scan for your Oura ring", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Ring key, 32 hexadecimal characters", "file": "AddDeviceWizard.swift", "why": "open"},
@@ -7,7 +7,6 @@
   {"text": "Heads-up. Your WHOOP only talks to one phone at a time. Force-quit the official WHOOP app first, or pairing may fail.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Use file import for Oura", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "~{}h left", "file": "BatteryDetailView.swift", "why": "open"},
-  {"text": "Strap battery, strap not connected", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Strap battery charging, no reading yet", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Strap battery {} percent, charging", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Strap battery {} percent", "file": "BatteryDetailView.swift", "why": "open"},

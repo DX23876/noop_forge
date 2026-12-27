@@ -1117825,6 +1117825,1108 @@
           }
         }
       }
+    },
+    "Regularity compares your recent bedtimes. A wide spread scores low, even after a good night." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regelmäßigkeit vergleicht deine letzten Zubettgehzeiten. Liegen sie weit auseinander, ist der Wert niedrig, auch nach einer guten Nacht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regularidad compara tus últimas horas de acostarte. Si varían mucho, la puntuación es baja, incluso después de una buena noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La régularité compare tes dernières heures de coucher. Un grand écart donne un score bas, même après une bonne nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regolarità confronta gli ultimi orari in cui sei andato a letto. Se variano molto, il punteggio è basso anche dopo una buona notte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regularność porównuje Twoje ostatnie godziny kładzenia się spać. Duży rozrzut daje niski wynik, nawet po dobrej nocy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A regularidade compara as tuas últimas horas de deitar. Uma grande variação dá uma pontuação baixa, mesmo depois de uma boa noite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регулярность сравнивает, когда ты ложился спать в последнее время. Большой разброс даёт низкую оценку даже после хорошей ночи."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规律性会比较你最近的上床时间。时间差异大时得分较低，即使昨晚睡得很好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規律性會比較你最近的上床時間。時間差異大時分數較低，即使昨晚睡得很好。"
+          }
+        }
+      }
+    },
+    "Parts of your routes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile deiner Strecken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de tus rutas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parties de tes parcours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti dei tuoi percorsi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragmenty Twoich tras"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes dos teus percursos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участки твоих маршрутов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你路线中的路段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你路線中的路段"
+          }
+        }
+      }
+    },
+    "%lld things in your journal need more days before Forge can say what works." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %lld Dingen in deinem Journal braucht Forge noch mehr Tage, um zu sagen, was wirkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cosas de tu diario necesitan más días para que Forge pueda decir qué funciona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld éléments de ton journal ont besoin de plus de jours avant que Forge puisse dire ce qui marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld voci del tuo diario richiedono più giorni prima che Forge possa dire cosa funziona."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rzeczy w dzienniku, dla których Forge potrzebuje więcej dni, by powiedzieć, co działa: %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld coisas no teu diário precisam de mais dias antes de o Forge poder dizer o que funciona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пунктов в дневнике, по которым Forge нужно больше дней, чтобы сказать, что работает: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日志中有 %lld 项需要更多天数，Forge 才能判断什么有效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日誌中有 %lld 項需要更多天數，Forge 才能判斷什麼有效。"
+          }
+        }
+      }
+    },
+    "What works for %@: needs one more day with it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was bei %@ wirkt: braucht noch einen Tag damit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué funciona para %@: falta un día más con ello."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui marche pour %@ : encore un jour avec."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa funziona per %@: serve ancora un giorno con."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co działa na %@: potrzeba jeszcze jednego dnia z tym."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que funciona para %@: falta mais um dia com isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что помогает для «%@»: нужен ещё один день с этим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 %@ 有效的因素：还需要一天“有”的记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對 %@ 有效的因素：還需要一天「有」的記錄。"
+          }
+        }
+      }
+    },
+    "What works for %@: needs one more day without it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was bei %@ wirkt: braucht noch einen Tag ohne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué funciona para %@: falta un día más sin ello."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui marche pour %@ : encore un jour sans."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa funziona per %@: serve ancora un giorno senza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co działa na %@: potrzeba jeszcze jednego dnia bez tego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que funciona para %@: falta mais um dia sem isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что помогает для «%@»: нужен ещё один день без этого."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 %@ 有效的因素：还需要一天“没有”的记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對 %@ 有效的因素：還需要一天「沒有」的記錄。"
+          }
+        }
+      }
+    },
+    "Patterns: the first search needs one more day of history." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster: Die erste Suche braucht noch einen Tag Verlauf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrones: la primera búsqueda necesita un día más de historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendances : la première recherche a besoin d'un jour d'historique de plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemi: la prima ricerca richiede ancora un giorno di cronologia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wzorce: pierwsze wyszukiwanie potrzebuje jeszcze jednego dnia historii."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padrões: a primeira pesquisa precisa de mais um dia de histórico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закономерности: для первого поиска нужен ещё один день истории."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规律：首次分析还需要一天的历史数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規律：首次分析還需要一天的歷史資料。"
+          }
+        }
+      }
+    },
+    "Needs one more day with it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht noch einen Tag damit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta un día más con ello."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore un jour avec."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve ancora un giorno con."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrzeba jeszcze jednego dnia z tym."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta mais um dia com isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен ещё один день с этим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还需要一天“有”的记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還需要一天「有」的記錄。"
+          }
+        }
+      }
+    },
+    "Needs one more day without it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht noch einen Tag ohne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta un día más sin ello."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore un jour sans."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve ancora un giorno senza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrzeba jeszcze jednego dnia bez tego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta mais um dia sem isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен ещё один день без этого."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还需要一天“没有”的记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還需要一天「沒有」的記錄。"
+          }
+        }
+      }
+    },
+    "%@: one more day with it until it is clear." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: noch ein Tag damit, dann ist es deutlich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: un día más con ello y quedará claro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore un jour avec et ce sera clair."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ancora un giorno con e sarà chiaro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: jeszcze jeden dzień z tym i będzie jasne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mais um dia com isto e fica claro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ещё один день с этим, и станет ясно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再记录一天“有”就能看清。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再記錄一天「有」就能看清。"
+          }
+        }
+      }
+    },
+    "%@: one more day without it until it is clear." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: noch ein Tag ohne, dann ist es deutlich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: un día más sin ello y quedará claro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore un jour sans et ce sera clair."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ancora un giorno senza e sarà chiaro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: jeszcze jeden dzień bez tego i będzie jasne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mais um dia sem isto e fica claro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ещё один день без этого, и станет ясно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再记录一天“没有”就能看清。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再記錄一天「沒有」就能看清。"
+          }
+        }
+      }
+    },
+    "%@: one more day with it, then a first tendency." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: noch ein Tag damit, dann gibt es eine erste Tendenz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: un día más con ello y habrá una primera tendencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore un jour avec, puis une première tendance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ancora un giorno con, poi una prima tendenza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: jeszcze jeden dzień z tym, potem pierwsza tendencja."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mais um dia com isto e há uma primeira tendência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ещё один день с этим, и появится первая тенденция."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再记录一天“有”就会出现初步趋势。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再記錄一天「有」就會出現初步趨勢。"
+          }
+        }
+      }
+    },
+    "%@: one more day without it, then a first tendency." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: noch ein Tag ohne, dann gibt es eine erste Tendenz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: un día más sin ello y habrá una primera tendencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore un jour sans, puis une première tendance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ancora un giorno senza, poi una prima tendenza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: jeszcze jeden dzień bez tego, potem pierwsza tendencja."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mais um dia sem isto e há uma primeira tendência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ещё один день без этого, и появится первая тенденция."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再记录一天“没有”就会出现初步趋势。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：再記錄一天「沒有」就會出現初步趨勢。"
+          }
+        }
+      }
+    },
+    "Choose at least two days to start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle mindestens zwei Tage, um zu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige al menos dos días para empezar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis au moins deux jours pour commencer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli almeno due giorni per iniziare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz co najmniej dwa dni, aby zacząć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe pelo menos dois dias para começar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери хотя бы два дня, чтобы начать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请至少选择两天再开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請至少選擇兩天再開始。"
+          }
+        }
+      }
+    },
+    "Choose four days at most to start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle höchstens vier Tage, um zu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige como máximo cuatro días para empezar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis quatre jours au maximum pour commencer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli al massimo quattro giorni per iniziare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz najwyżej cztery dni, aby zacząć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe no máximo quatro dias para começar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы начать, выбери не больше четырёх дней."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多选择四天才能开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多選擇四天才能開始。"
+          }
+        }
+      }
+    },
+    "Today is a rest day in your plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist in deinem Plan ein Ruhetag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy es día de descanso en tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui est un jour de repos dans ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi nel tuo piano è un giorno di riposo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś w Twoim planie jest dzień odpoczynku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje é dia de descanso no teu plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня по плану день отдыха."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天在你的计划中是休息日。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天在你的計畫中是休息日。"
+          }
+        }
+      }
+    },
+    "Your strap is not connected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera no está conectada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet n'est pas connecté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non è collegata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek nie jest połączony."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira não está ligada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет не подключён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环未连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環未連接。"
+          }
+        }
+      }
+    },
+    "With every one of these steps you would reach an AgeLess age of %.1f in one week at the earliest. It lasts as long as you keep them up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit allen diesen Schritten zusammen wärst du frühestens in einer Woche bei einem AgeLess-Alter von %.1f. Es bleibt, solange du sie beibehältst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con todos estos pasos juntos alcanzarías una edad AgeLess de %.1f como pronto en una semana. Dura mientras los mantengas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec toutes ces étapes, tu atteindrais un âge AgeLess de %.1f au plus tôt dans une semaine. Cela dure tant que tu les maintiens."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tutti questi passi insieme raggiungeresti un'età AgeLess di %.1f non prima di una settimana. Dura finché li mantieni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robiąc wszystkie te kroki, osiągniesz wiek AgeLess %.1f najwcześniej za tydzień. Utrzyma się tak długo, jak je stosujesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com todos estes passos juntos, chegarias a uma idade AgeLess de %.1f no mínimo daqui a uma semana. Mantém-se enquanto os mantiveres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Со всеми этими шагами вместе возраст AgeLess %.1f достижим не раньше чем через неделю. Он держится, пока ты их соблюдаешь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做到以上所有步骤，你最早一周后能达到 %.1f 的 AgeLess 年龄。只要坚持，就能保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做到以上所有步驟，你最早一週後能達到 %.1f 的 AgeLess 年齡。只要堅持，就能保持。"
+          }
+        }
+      }
+    },
+    "With every one of these steps you would reach an AgeLess age of %.1f in %lld weeks at the earliest. It lasts as long as you keep them up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit allen diesen Schritten zusammen wärst du frühestens in %2$lld Wochen bei einem AgeLess-Alter von %1$.1f. Es bleibt, solange du sie beibehältst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con todos estos pasos juntos alcanzarías una edad AgeLess de %1$.1f como pronto en %2$lld semanas. Dura mientras los mantengas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec toutes ces étapes, tu atteindrais un âge AgeLess de %1$.1f au plus tôt dans %2$lld semaines. Cela dure tant que tu les maintiens."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tutti questi passi insieme raggiungeresti un'età AgeLess di %1$.1f non prima di %2$lld settimane. Dura finché li mantieni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robiąc wszystkie te kroki, osiągniesz wiek AgeLess %1$.1f najwcześniej za %2$lld tyg. Utrzyma się tak długo, jak je stosujesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com todos estes passos juntos, chegarias a uma idade AgeLess de %1$.1f no mínimo daqui a %2$lld semanas. Mantém-se enquanto os mantiveres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Со всеми этими шагами вместе возраст AgeLess %1$.1f достижим не раньше чем через %2$lld нед. Он держится, пока ты их соблюдаешь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做到以上所有步骤，你最早 %2$lld 周后能达到 %1$.1f 的 AgeLess 年龄。只要坚持，就能保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做到以上所有步驟，你最早 %2$lld 週後能達到 %1$.1f 的 AgeLess 年齡。只要堅持，就能保持。"
+          }
+        }
+      }
+    },
+    "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei deinen Läufen fehlt, wie viel es bergauf ging. Deshalb sieht ein langsamer Anstieg wie ein langsamer Lauf aus. Zeichne sie draußen mit diesem Telefon auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus carreras no indican cuánto subieron, así que una cuesta lenta parece una carrera lenta. Grábalas al aire libre con este teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes courses n'indiquent pas le dénivelé, une montée lente ressemble donc à une course lente. Enregistre-les dehors avec ce téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue corse non indicano quanta salita c'era, quindi una salita lenta sembra una corsa lenta. Registrale all'aperto con questo telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje biegi nie mówią, ile było pod górę, więc wolny podbieg wygląda jak wolny bieg. Nagrywaj je na dworze tym telefonem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas corridas não indicam quanto subiram, por isso uma subida lenta parece uma corrida lenta. Regista-as na rua com este telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В твоих пробежках не указано, сколько было подъёма, поэтому медленный подъём выглядит как медленный бег. Записывай их на улице этим телефоном."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的跑步记录没有爬升数据，因此缓慢的上坡看起来像慢跑。请在户外用本机记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的跑步記錄沒有爬升資料，因此緩慢的上坡看起來像慢跑。請在戶外用本機記錄。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
