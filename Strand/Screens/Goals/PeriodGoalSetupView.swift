@@ -481,8 +481,8 @@ struct GuidedPeriodGoalSetup: View {
                                     applySports()
                                 }
                                 .font(StrandFont.caption)
-                                .buttonStyle(.bordered)
-                                .tint(draft.sportFilter.contains(sport) ? StrandPalette.accent : StrandPalette.textTertiary)
+                                .buttonStyle(.noopBordered)
+                                .noopTint(draft.sportFilter.contains(sport) ? StrandPalette.accent : StrandPalette.textTertiary)
                             }
                         }
                     }

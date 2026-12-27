@@ -35,6 +35,7 @@ import com.noop.analytics.VitalBands
 import com.noop.core.CoreForgeDisplay
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.Vital
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -177,7 +178,7 @@ internal fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?, isAlert: 
             }
             verdict?.let { (word, inside) ->
                 val ink = if (isAlert) colors.text else if (inside) colors.charge else colors.effort
-                Text(word, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
+                Text(word, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = ink.legibleOnWash(0.14f), maxLines = 1,
                      modifier = Modifier.background(ink.copy(alpha = 0.14f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
             }
         }

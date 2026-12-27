@@ -62,7 +62,7 @@ struct SleepDebtLedgerCard: View {
                             Spacer(minLength: NoopMetrics.space2)
                             Text(debtTag(ledger))
                                 .font(StrandFont.captionNumber)
-                                .foregroundStyle(bare ? StrandPalette.textSecondary : debtBalanceColor(ledger))
+                                .foregroundStyle(bare ? StrandPalette.textSecondary : debtBalanceColor(ledger).legibleText)
                         }
                         // Plain-English read.
                         Text(debtRead(ledger))

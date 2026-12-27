@@ -50,6 +50,8 @@ import com.noop.core.CoreRead
 import com.noop.data.WorkoutRow
 import com.noop.notif.ActivitySuggestionNotifier
 import com.noop.ui.ProfileStore
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -188,7 +190,7 @@ private fun SuggestionCard(r: CoreActivity.Result, item: CoreActivity.Item, more
     ForgeCard(Modifier.fillMaxWidth(), minimumOpacity = 0.9f) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(icon(item.likelyKind), contentDescription = null, tint = tint,
+                Icon(icon(item.likelyKind), contentDescription = null, tint = tint.legibleOnWash(0.16f),
                      modifier = Modifier.size(30.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f)).padding(6.dp))
                 val title = titleOf(r, item)
                 Text(title, style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
@@ -255,7 +257,7 @@ private fun SuggestionCard(r: CoreActivity.Result, item: CoreActivity.Item, more
                 }
             }
             if (more > 0) {
-                Text(fill(r.label("more"), emptyList(), more.toLong()), style = Forge.type.subhead, color = tint,
+                Text(fill(r.label("more"), emptyList(), more.toLong()), style = Forge.type.subhead, color = tint.legibleText(),
                      modifier = Modifier.clickable(role = Role.Button, onClick = onMore))
             }
         }
@@ -324,11 +326,11 @@ internal fun ForgeActivityInboxSection() {
                                      ActivitySuggestionState.reload(context)
                                  }
                              }.padding(13.dp))
-                        Text(r.label("answer"), style = Forge.type.subhead, color = colors.effort,
+                        Text(r.label("answer"), style = Forge.type.subhead, color = colors.effort.legibleText(),
                              modifier = Modifier.clickable(role = Role.Button) { adjusting = item })
                     }
                     "logged" -> Unit
-                    else -> Text(r.label("undo"), style = Forge.type.subhead, color = colors.effort,
+                    else -> Text(r.label("undo"), style = Forge.type.subhead, color = colors.effort.legibleText(),
                                  modifier = Modifier.clickable(role = Role.Button) {
                                      scope.launch(Dispatchers.IO) {
                                          CoreActivity.undo(item)

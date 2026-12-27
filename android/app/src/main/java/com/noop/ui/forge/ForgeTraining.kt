@@ -126,6 +126,7 @@ import com.noop.ui.LiveWorkoutScreen
 import com.noop.ui.NoopPrefs
 import com.noop.ui.RecentSportsPrefs
 import com.noop.ui.StartWorkoutSheet
+import com.noop.ui.legibleOnWash
 import com.noop.ui.rememberRequestLocation
 import com.noop.ui.sportIcon
 import java.time.DayOfWeek
@@ -891,11 +892,11 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
                 .padding(start = 10.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).background(ink.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink.legibleOnWash(0.18f), modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.forge_tr_start_training), style = Forge.type.title2,
-                 color = ink, modifier = Modifier.weight(1f))
+                 color = ink.legibleOnWash(0.18f), modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
         // Two buttons with one job each (owner 2026-12-12), as iOS: workout files, and a session that was not recorded.
@@ -1037,7 +1038,7 @@ private fun QuickStartCard(todayTitles: List<String>, onStrength: () -> Unit, on
             QuickStartRow(sport.name, detail, onStart = { onSport(sport) }, onSettings = { onSettings(sport) }) {
                 Box(Modifier.size(ICON_SIZE).background(effort.copy(alpha = 0.12f), CircleShape),
                     contentAlignment = Alignment.Center) {
-                    Icon(sportIcon(sport.name), contentDescription = null, tint = effort, modifier = Modifier.size(20.dp))
+                    Icon(sportIcon(sport.name), contentDescription = null, tint = effort.legibleOnWash(0.12f), modifier = Modifier.size(20.dp))
                 }
             }
             QuickStartDivider()
@@ -1068,7 +1069,7 @@ private fun QuickStartDivider() {
 private fun SymbolIcon(icon: ImageVector) {
     Box(Modifier.size(ICON_SIZE).background(Forge.colors.accent.copy(alpha = 0.12f), CircleShape),
         contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = Forge.colors.accent.legibleOnWash(0.12f), modifier = Modifier.size(20.dp))
     }
 }
 
@@ -2142,7 +2143,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 preview.forEach { line ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (line.reaches) Icons.Rounded.Star else Icons.Rounded.TrackChanges, contentDescription = null,
-                             tint = if (line.reaches) ForgeTokens.StrandPalette.statusWarning.resolve() else Forge.colors.accent,
+                             tint = if (line.reaches) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.accent,
                              modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(line.text, style = Forge.type.footnote, color = Forge.colors.textSecondary)

@@ -1128,7 +1128,7 @@ struct ForgeWhatWorksCard: View {
         return Text(WhatWorksText.stage(stage))
             .font(ForgeFont.captionStrong)
             .lineLimit(2).multilineTextAlignment(.trailing)
-            .foregroundStyle(clear ? tint : ForgeColor.secondary)
+            .foregroundStyle(clear ? tint.legibleText : ForgeColor.secondary)
     }
 
     private struct OutcomeLabel: LabelStyle {

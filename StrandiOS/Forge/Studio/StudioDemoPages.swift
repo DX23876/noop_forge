@@ -50,7 +50,7 @@ struct StudioDemoPageView: View {
                     StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits),
                                     experience: studio.profile.experience)
                 }
-                .tint(ForgeColor.trainingAccent)
+                .noopTint(ForgeColor.trainingAccent)
             case .forecast:
                 NavigationStack { StudioForecastPage(studio: studio, plan: plan) }
                 .tint(ForgeColor.trainingAccent)
@@ -60,7 +60,7 @@ struct StudioDemoPageView: View {
                                              detailed: plan.setup.detailed,
                                              exerciseName: studio.exerciseName, setup: plan.setup)
                 }
-                .tint(ForgeColor.trainingAccent)
+                .noopTint(ForgeColor.trainingAccent)
             case .guided:
                 let week = studio.currentWeekIndex(of: plan) ?? 0
                 if let session = plan.week(week).first(where: { if case .endurance = $0.content { return true }; return false }) {

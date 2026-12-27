@@ -75,6 +75,7 @@ import com.noop.core.CoreTraining
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.delay
 import java.text.NumberFormat
 
@@ -136,7 +137,7 @@ internal fun LoggerHeaderCard(figures: CoreTraining.Figures?, units: UnitSystem,
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             HeaderStat(stringResource(if (paused) R.string.forge_lg_paused else R.string.forge_lg_duration), workoutClock(seconds),
-                       if (paused) ForgeTokens.StrandPalette.statusWarning.resolve() else null)
+                       if (paused) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else null)
             HeaderStat(stringResource(R.string.forge_lg_volume), volumeText(f?.volumeKg ?: 0.0, units))
             HeaderStat(stringResource(R.string.forge_lg_sets),
                        stringResource(R.string.forge_count_of, f?.completedSets ?: 0, f?.totalSets ?: 0))
@@ -569,9 +570,9 @@ internal fun LoggerAddExerciseButton(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(accent.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.groupedRadius + 6.dp))
             .clickable(onClick = onClick).padding(vertical = 14.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = accent.legibleOnWash(0.16f), modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
-        Text(stringResource(R.string.forge_lg_add_exercise), style = Forge.type.body, color = accent)
+        Text(stringResource(R.string.forge_lg_add_exercise), style = Forge.type.body, color = accent.legibleOnWash(0.16f))
     }
 }
 

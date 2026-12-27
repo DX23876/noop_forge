@@ -428,7 +428,7 @@ struct WeightDetailView: View {
                         let value = s.changes.first { $0.days == days }?.kg
                         VStack(alignment: .leading, spacing: 2) {
                             Text(value.map(signedMass) ?? "—")
-                                .font(StrandFont.rounded(18)).foregroundStyle(color(for: value, goal: s.goal))
+                                .font(StrandFont.rounded(18)).foregroundStyle(color(for: value, goal: s.goal).legibleText)
                                 .lineLimit(1).minimumScaleFactor(0.6)
                             Text(days.map { String(localized: "\($0) days") } ?? sinceFirst(s))
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -503,7 +503,7 @@ struct WeightDetailView: View {
 
     private func weekFigure(_ label: LocalizedStringKey, _ kg: Double, _ tint: Color) -> some View {
         HStack(spacing: 6) {
-            Text(label).font(StrandFont.caption.weight(.semibold)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).font(StrandFont.caption.weight(.semibold)).foregroundStyle(tint.legibleText).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             Text(mass(kg)).font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
         }
@@ -651,7 +651,7 @@ struct WeightDetailView: View {
                 Text(mass(row.trendKg)).font(StrandFont.subhead).monospacedDigit()
                     .foregroundStyle(StrandPalette.textSecondary).frame(width: 64, alignment: .trailing)
                 Text(row.weeklyRateKg.map { signedNumber($0) } ?? "—").font(StrandFont.subhead.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(color(for: row.weeklyRateKg, goal: goal)).frame(width: 60, alignment: .trailing)
+                    .foregroundStyle(color(for: row.weeklyRateKg, goal: goal).legibleText).frame(width: 60, alignment: .trailing)
             }
             if let note = row.reading.note, !note.isEmpty {
                 Text(note).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -662,7 +662,7 @@ struct WeightDetailView: View {
             }
             if let m = row.milestoneKg {
                 Label(String(localized: "Reached \(mass(m))"), systemImage: "flag.fill")
-                    .font(StrandFont.caption.weight(.semibold)).foregroundStyle(Self.weightTint)
+                    .font(StrandFont.caption.weight(.semibold)).foregroundStyle(Self.weightTint.legibleText)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
@@ -781,7 +781,7 @@ struct WeightDetailView: View {
             Label("Log weight", systemImage: "plus.circle.fill").font(StrandFont.headline).frame(maxWidth: .infinity)
         }
         .buttonStyle(.noopProminent)
-        .tint(StrandPalette.accent)
+        .noopTint(StrandPalette.accent)
     }
 
     /// Tinted only against a goal: without one, losing is not "good" and gaining is not "bad". A maintain goal

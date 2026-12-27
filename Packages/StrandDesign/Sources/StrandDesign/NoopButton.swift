@@ -104,19 +104,20 @@ extension NoopButtonAppearance {
         case .secondary:
             self.init(fill: StrandPalette.textPrimary.opacity(0.07), label: StrandPalette.textPrimary,
                       border: nil, usesPanelSurface: false)
-        // The label darkens in light appearance until it reads on its own wash (`legibleText`): a bright
-        // accent (pink, orange) on a pale wash of itself fell below a readable contrast.
+        // One rule for a tinted button, here and in `noopProminent` / `noopBordered`: the wash keeps the bright
+        // colour, the label darkens in light appearance until it reads on that wash (`legibleOnWash`). The main
+        // action is the coloured one, a quiet action the neutral grey one, in both appearances.
         case .primary:
             // A theme with filled buttons (`ThemeButtonFill.filledPill`) fills the capsule with the accent.
             if ThemeControls.active.buttons == .filledPill {
                 self.init(fill: accent, label: StrandPalette.forgeOnAccent, border: nil, usesPanelSurface: false)
             } else {
-                self.init(fill: accent.opacity(NoopButtonMetrics.forgeTintOpacity), label: accent.legibleText,
+                self.init(fill: accent.opacity(NoopButtonMetrics.forgeTintOpacity), label: accent.legibleOnWash(NoopButtonMetrics.forgeTintOpacity),
                           border: nil, usesPanelSurface: false)
             }
         case .destructive:
             self.init(fill: StrandPalette.statusCritical.opacity(NoopButtonMetrics.forgeTintOpacity),
-                      label: StrandPalette.statusCritical.legibleText, border: nil, usesPanelSurface: false)
+                      label: StrandPalette.statusCritical.legibleOnWash(NoopButtonMetrics.forgeTintOpacity), border: nil, usesPanelSurface: false)
         case .tertiary:
             self.init(kind, accent: accent)
         }
@@ -281,7 +282,57 @@ public struct NoopButton: View {
 }
 #endif
 
-// MARK: - Prominent system buttons
+// MARK: - Tinted system buttons
+
+private struct NoopButtonTintKey: EnvironmentKey {
+    static let defaultValue: Color? = nil
+}
+
+public extension EnvironmentValues {
+    /// The colour set with `noopTint(_:)`. SwiftUI hands a `.tint` to the system's controls only, so a style that has
+    /// to know the colour, to write a label that reads on its wash, takes it from here.
+    var noopButtonTint: Color? {
+        get { self[NoopButtonTintKey.self] }
+        set { self[NoopButtonTintKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// `.tint(color)` that `noopProminent` and `noopBordered` can read too. Use it wherever such a button gets its
+    /// colour, on the button or on the page around it.
+    func noopTint(_ color: Color) -> some View { tint(color).environment(\.noopButtonTint, color) }
+}
+
+/// The label of a tinted system button. iOS writes it in the tint on an 18 % wash of the same tint, which on a light
+/// card is under 3:1 for blue, orange and teal. In light appearance the label takes the tint darkened until it reads
+/// there; in dark, while the button is off, without a known tint and in the shipped design it stays the system's.
+private struct NoopTintedButtonLabel: View {
+    let label: PrimitiveButtonStyleConfiguration.Label
+    let role: ButtonRole?
+    @Environment(\.noopButtonTint) private var tint
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        if let ink { label.foregroundStyle(ink) } else { label }
+    }
+
+    private var ink: Color? {
+        guard NoopVisualStyle.skin == .forge, colorScheme == .light, isEnabled else { return nil }
+        // The system draws a destructive action in its red whatever the tint.
+        return (role == .destructive ? Color.systemRed : tint)?.legibleOnWash()
+    }
+}
+
+/// The label on an accent-filled button: the theme's ink while the button works, the page's secondary text while it is
+/// off. The off fill is a grey close to the page, where an ink made for the accent (near black in Lumen and Anvil's
+/// dark) vanished.
+private struct NoopFilledButtonLabel: View {
+    let label: PrimitiveButtonStyleConfiguration.Label
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View { label.foregroundStyle(isEnabled ? StrandPalette.forgeOnAccent : StrandPalette.textSecondary) }
+}
 
 /// A screen's main system button. The shipped design keeps the solid `.borderedProminent`; the new design
 /// draws it as a tinted capsule, the same quiet main action `NoopButtonStyle` gives there, so a page built on
@@ -293,10 +344,15 @@ public struct NoopProminentButtonStyle: PrimitiveButtonStyle {
         #if os(iOS)
         if NoopVisualStyle.skin == .forge && ThemeControls.active.buttons == .filledPill {
             // A theme with filled buttons: the accent fills the capsule, its text in the theme's ink.
-            Button(configuration).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
-                .foregroundStyle(StrandPalette.forgeOnAccent)
+            Button(role: configuration.role, action: configuration.trigger) {
+                NoopFilledButtonLabel(label: configuration.label)
+            }
+            .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
         } else if NoopVisualStyle.skin == .forge {
-            Button(configuration).buttonStyle(.bordered).buttonBorderShape(.capsule)
+            Button(role: configuration.role, action: configuration.trigger) {
+                NoopTintedButtonLabel(label: configuration.label, role: configuration.role)
+            }
+            .buttonStyle(.bordered).buttonBorderShape(.capsule)
         } else {
             Button(configuration).buttonStyle(.borderedProminent)
         }
@@ -306,7 +362,29 @@ public struct NoopProminentButtonStyle: PrimitiveButtonStyle {
     }
 }
 
+/// `.bordered` whose label reads on its wash in light appearance; the system's button otherwise.
+public struct NoopBorderedButtonStyle: PrimitiveButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        #if os(iOS)
+        Button(role: configuration.role, action: configuration.trigger) {
+            NoopTintedButtonLabel(label: configuration.label, role: configuration.role)
+        }
+        .buttonStyle(.bordered)
+        #else
+        Button(configuration).buttonStyle(.bordered)
+        #endif
+    }
+}
+
 public extension PrimitiveButtonStyle where Self == NoopProminentButtonStyle {
     /// `.borderedProminent` in the shipped design, a tinted capsule in the new one.
     static var noopProminent: NoopProminentButtonStyle { NoopProminentButtonStyle() }
+}
+
+public extension PrimitiveButtonStyle where Self == NoopBorderedButtonStyle {
+    /// `.bordered` with a label that reads on its wash in light appearance too. A screen uses this and not `.bordered`;
+    /// the colour comes from `noopTint(_:)`.
+    static var noopBordered: NoopBorderedButtonStyle { NoopBorderedButtonStyle() }
 }

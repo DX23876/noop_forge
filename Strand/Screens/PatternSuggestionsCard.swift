@@ -37,7 +37,7 @@ struct PatternSuggestionsCard: View {
     @ViewBuilder
     private func itemView(_ item: PatternSuggestionsText.Item, words: PatternSuggestionsText.Words) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(item.label.labelCase).font(StrandFont.overline).foregroundStyle(color(item.state))
+            Text(item.label.labelCase).font(StrandFont.overline).foregroundStyle(color(item.state).legibleText)
             Text(item.proposal).font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(item.finding).settingsCaption()

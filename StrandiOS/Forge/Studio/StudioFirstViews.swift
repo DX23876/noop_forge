@@ -48,7 +48,7 @@ struct StudioFirstWorkoutSheet: View {
                 }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
         .strandHaptic(.selection, trigger: wish)
     }
 

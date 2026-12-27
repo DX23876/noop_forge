@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.legibleText
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.semantics.contentDescription
@@ -915,7 +916,7 @@ private fun AdaptationMini(lane: TrainingLane, state: String) {
         Spacer(Modifier.width(6.dp))
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(12.dp))
         Spacer(Modifier.width(4.dp))
-        Text(text, style = Forge.type.caption, color = color, maxLines = 2)
+        Text(text, style = Forge.type.caption, color = color.legibleText(), maxLines = 2)
     }
 }
 
@@ -1246,7 +1247,7 @@ private fun AdaptationRow(icon: ImageVector, title: String, state: String) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(glyph, contentDescription = null, tint = color, modifier = Modifier.size(12.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(text, style = Forge.type.caption, color = color)
+                Text(text, style = Forge.type.caption, color = color.legibleText())
             }
         }
     }

@@ -751,7 +751,7 @@ struct EnergyPlanView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verdictTitle(balance.verdict))
                     .font(StrandFont.headline)
-                    .foregroundStyle(verdictColor(balance.verdict))
+                    .foregroundStyle(verdictColor(balance.verdict).legibleText)
                 // The band belongs under the verdict it qualifies, not in the footnote three lines
                 // down where it read as a second, unrelated sentence.
                 if balance.verdict != .tooEarly {

@@ -53,7 +53,7 @@ struct SessionFileSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
         .task { await write() }
     }
 

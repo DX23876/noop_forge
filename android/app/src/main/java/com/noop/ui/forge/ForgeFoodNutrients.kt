@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreFood
+import com.noop.ui.legibleText
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -293,7 +294,7 @@ internal fun NutrientBadge(key: String) {
         when (val mark = nutrientMark(key)) {
             is androidx.compose.ui.graphics.vector.ImageVector ->
                 androidx.compose.material3.Icon(mark, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
-            else -> Text(mark.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1, softWrap = false)
+            else -> Text(mark.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), maxLines = 1, softWrap = false)
         }
     }
 }

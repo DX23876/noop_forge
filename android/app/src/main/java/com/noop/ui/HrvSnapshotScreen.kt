@@ -423,7 +423,7 @@ private fun ResultCard(result: HrvAnalyzer.HrvResult) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = Palette.statusWarning)
+                    Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = Palette.statusWarningForeground)
                     Text(
                         uiString(R.string.l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2, result.nClean, result.nInput, HrvAnalyzer.MIN_BEATS),
                         style = NoopType.footnote, color = Palette.textSecondary,
@@ -478,7 +478,7 @@ private fun NotBondedHint() {
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(Icons.Filled.MonitorHeart, contentDescription = null, tint = Palette.statusWarning)
+        Icon(Icons.Filled.MonitorHeart, contentDescription = null, tint = Palette.statusWarningForeground)
         Text(
             uiString(R.string.l10n_hrv_snapshot_screen_an_hrv_reading_needs_the_live_11b70bff),
             style = NoopType.footnote, color = Palette.textSecondary,

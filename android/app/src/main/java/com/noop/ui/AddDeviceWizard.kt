@@ -775,7 +775,7 @@ private fun ExperimentalTierNote() {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(18.dp))
+        Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarningForeground, modifier = Modifier.size(18.dp))
         Text(
             uiString(R.string.l10n_add_device_wizard_experimental_best_effort_support_we_re_db288aa8),
             style = NoopType.footnote,
@@ -847,7 +847,7 @@ private fun OnePhoneWarningCard() {
         Icon(
             Icons.Filled.PhonelinkErase,
             contentDescription = null,
-            tint = Palette.statusWarning,
+            tint = Palette.statusWarningForeground,
             modifier = Modifier.size(18.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -896,7 +896,7 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarningForeground, modifier = Modifier.size(18.dp))
                 Text(
                     uiString(R.string.l10n_add_device_wizard_whoop_5_0_mg_support_is_e452e686),
                     style = NoopType.footnote,
@@ -1182,7 +1182,7 @@ private fun OuraGateStep(
             Icon(
                 if (consent) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
                 contentDescription = null,
-                tint = Palette.statusCritical,
+                tint = Palette.statusCritical.legibleOnWash(0.10f),
                 modifier = Modifier.size(20.dp),
             )
             Text(
@@ -1453,7 +1453,7 @@ private fun OuraConfirmStep(
                     .background(Palette.statusCritical.copy(alpha = 0.16f))
                     .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_take_over_this_ring_f199dc22) },
             ) {
-                Text(uiString(R.string.l10n_add_device_wizard_take_over_this_ring_f199dc22), style = NoopType.headline, color = Palette.statusCritical)
+                Text(uiString(R.string.l10n_add_device_wizard_take_over_this_ring_f199dc22), style = NoopType.headline, color = Palette.statusCritical.legibleOnWash(0.16f))
             }
         }
     }
@@ -1547,7 +1547,7 @@ private fun OuraAmberPanel(title: String, body: String) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground, modifier = Modifier.size(16.dp))
             Text(title, style = NoopType.subhead, color = Palette.statusWarningForeground)
         }
         Text(body, style = NoopType.footnote, color = Palette.statusWarningForeground)

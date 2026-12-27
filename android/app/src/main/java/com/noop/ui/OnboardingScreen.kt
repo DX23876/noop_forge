@@ -569,7 +569,7 @@ private fun WelcomeStep() {
                 Icon(if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeDown, contentDescription = null,
                      tint = if (on) ember else Palette.textSecondary, modifier = Modifier.size(18.dp))
                 Text((if (on) labels["soundIsOn"] else labels["withSound"]).orEmpty(), style = NoopType.subhead,
-                     color = if (on) ember else Palette.textSecondary)
+                     color = if (on) ember.legibleText() else Palette.textSecondary)
             }
             // A new phone with a backup from the old one starts from that backup instead of from nothing (iOS
             // `WelcomeRestore`, package E).
@@ -1720,7 +1720,7 @@ private fun IconBadge(icon: ImageVector, tint: Color, size: Int) {
             .border(1.dp, tint.copy(alpha = 0.28f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((size * 0.42f).dp))
+        Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.13f), modifier = Modifier.size((size * 0.42f).dp))
     }
 }
 
@@ -1917,7 +1917,10 @@ private val DAY_PICTURES = listOf(R.drawable.onboarding_day1, R.drawable.onboard
 private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
     val index = (progress * 5).roundToInt().coerceIn(0, 5)
     val base = Palette.surfaceBase
-    val stops = if (hero) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
+    // Behind the words the light veil is denser: dark grey text over the runner's jacket and trousers was 3:1.
+    val stops = if (hero && Palette.isLight) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
+                                  0.48f to base.copy(alpha = 0.78f), 0.82f to base.copy(alpha = 0.86f), 1f to base.copy(alpha = 0.9f))
+                else if (hero) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
                                   0.55f to base.copy(alpha = 0.55f), 0.82f to base.copy(alpha = 0.8f), 1f to base.copy(alpha = 0.9f))
                 else arrayOf(0f to base.copy(alpha = 0.1f), 0.22f to base.copy(alpha = 0.35f),
                              0.42f to base.copy(alpha = 0.86f), 1f to base.copy(alpha = 0.96f))

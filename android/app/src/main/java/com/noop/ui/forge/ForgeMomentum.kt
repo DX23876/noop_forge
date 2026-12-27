@@ -55,6 +55,7 @@ import com.noop.R
 import com.noop.core.CoreMomentum
 import com.noop.core.CoreRead
 import com.noop.core.CoreShadow
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -359,7 +360,7 @@ private fun MomentumOnward(m: CoreMomentum.Message, tint: androidx.compose.ui.gr
     if (destination != "morningLetter" && destination != "journalYesterday") return
     androidx.compose.material3.TextButton(onClick = { MomentumRequest.pending.value = destination },
         modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)) {
-        Text(title, style = Forge.type.caption, color = tint)
+        Text(title, style = Forge.type.caption, color = tint.legibleText())
     }
 }
 

@@ -171,7 +171,7 @@ private fun CorrelationRow(row: CoreMetricDetail.Correlation) {
                 Text(stringResource(R.string.forge_md_days_together, catalogCategory(row.category), row.n),
                      style = NoopType.footnote, color = Palette.textTertiary)
             }
-            Text(strength, style = NoopType.footnote, color = color, textAlign = TextAlign.End)
+            Text(strength, style = NoopType.footnote, color = color.legibleText(), textAlign = TextAlign.End)
         }
         CorrelationBar(r = row.r, tint = color)
     }

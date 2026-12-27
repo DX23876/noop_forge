@@ -639,7 +639,7 @@ private fun AddMetricMenu(
             Text(
                 if (atMax) stringResource(R.string.cx_compare_max_four) else stringResource(R.string.cx_compare_add_metric),
                 style = NoopType.subhead,
-                color = tint,
+                color = tint.legibleText(),
                 maxLines = 1,
             )
         }

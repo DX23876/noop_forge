@@ -182,7 +182,7 @@ public struct TypicalRangeRow: View {
                 if let valueText {
                     Text(valueText)
                         .font(StrandFont.captionNumber)
-                        .foregroundStyle(color)
+                        .foregroundStyle(color.legibleText)
                 }
             }
             .frame(width: 96, alignment: .leading)

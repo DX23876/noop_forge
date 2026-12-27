@@ -136,7 +136,7 @@ private struct DevicesContent: View {
                     .buttonStyle(.noopProminent)
                     .appleInspiredTint("deviceSetup")
                 Button("Keep separate") { model.declineWhoopFold() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
             }
         }
         .padding(NoopMetrics.space3)
@@ -180,7 +180,7 @@ private struct DevicesContent: View {
                 .accessibilityLabel("Confirmation word")
             HStack(spacing: NoopMetrics.space2) {
                 Button("Cancel", role: .cancel) { showMergeConfirm = false }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 Spacer()
                 Button("OK") {
                     showMergeConfirm = false
@@ -1336,7 +1336,7 @@ private struct DeviceCard: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(StrandFont.caption)
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.legibleText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

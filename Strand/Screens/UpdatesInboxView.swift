@@ -328,7 +328,7 @@ struct UpdatesInboxView: View {
                     .font(StrandFont.subhead)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(StrandPalette.statusCritical)
+            .foregroundStyle(StrandPalette.statusCritical.legibleText)
             .disabled(updateStore.items.isEmpty && updateStore.messages.isEmpty)
 
             Spacer()
@@ -526,12 +526,12 @@ private struct AppMessageRow: View {
                     .padding(.top, 1)
                     if message.kind == .coachPlan { planActions.padding(.top, 6) }
                     if message.kind == .coachQuestion {
-                        Button(action: onTap) { Text("Answer") }.buttonStyle(.bordered).padding(.top, 6)
+                        Button(action: onTap) { Text("Answer") }.buttonStyle(.noopBordered).padding(.top, 6)
                     }
                     // The night is still waited for: the same answer as on Today's card, read or not.
                     if TodayMessages.asksWake(message) {
                         Button { UpdateStore.shared.confirmWake() } label: { Text(verbatim: TodayMessages.Action.confirmWake.title) }
-                            .buttonStyle(.bordered).padding(.top, 6)
+                            .buttonStyle(.noopBordered).padding(.top, 6)
                     }
                 }
                 Spacer(minLength: 0)

@@ -114,7 +114,7 @@ struct ForgeLoadHistoryCard: View {
                 let band = band(for: spot)
                 Text(verbatim: band?.label ?? (spot.value == nil ? " " : spot.note ?? " "))
                     .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(band?.color ?? StrandPalette.textSecondary)
+                    .foregroundStyle(band?.color.legibleText ?? StrandPalette.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)

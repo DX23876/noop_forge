@@ -67,6 +67,7 @@ import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.WorkoutEditing
 import com.noop.ui.WorkoutSource
+import com.noop.ui.legibleText
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -363,7 +364,7 @@ private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, o
             Spacer(Modifier.width(ForgeMetrics.space2))
             Column(horizontalAlignment = Alignment.End) {
                 Text(row.strain?.let(effortFormat) ?: "–", style = Forge.type.headline,
-                     color = if (row.strain == null) colors.textSecondary else colors.effort)
+                     color = if (row.strain == null) colors.textSecondary else colors.effort.legibleText())
                 Text(stringResource(R.string.forge_effort), style = Forge.type.caption, color = colors.textSecondary)
             }
             // Visible, as in the classic list (owner, 2026-11-21): a long press alone hid how to delete a workout.
@@ -417,13 +418,13 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                                  onClick = { onDismiss(); relabel = true })
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_edit_details_9e62bb59)) },
                                  onClick = { onDismiss(); onEdit(row, false) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_dismiss_not_a_workout_560c7bb5), color = colors.effort) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_dismiss_not_a_workout_560c7bb5), color = colors.effort.legibleText()) },
                                  onClick = { onDismiss(); viewModel.dismissDetected(row); onRemoved() })
             }
             WorkoutSource.MANUAL -> {
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_edit_b454359e)) },
                                  onClick = { onDismiss(); onEdit(row, false) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort.legibleText()) },
                                  onClick = {
                                      onDismiss()
                                      // A list with the undo bar takes the delete (iOS `forgeWorkoutDelete`); otherwise it goes now.
@@ -434,14 +435,14 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                 // Deleting takes its sets along; editing would lose them, so a copy stands in for it.
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46)) },
                                  onClick = { onDismiss(); onEdit(WorkoutEditing.asManualCopy(row), true) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort.legibleText()) },
                                  onClick = { onDismiss(); confirmRemoval = true })
             } else if (CoreWorkouts.canRemove(row.source)) {
                 // Edited in place: [ForgeWorkoutEditDialog] saves the correction and removes this import, so the
                 // list never holds the session twice. onEdit gets the ORIGINAL here, with copy = true.
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_edit_b454359e)) },
                                  onClick = { onDismiss(); onEdit(row, true) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort.legibleText()) },
                                  onClick = { onDismiss(); confirmRemoval = true })
             } else {
                 // An import NOOP cannot remove (a WHOOP export, Oura) stays read-only: only a copy.

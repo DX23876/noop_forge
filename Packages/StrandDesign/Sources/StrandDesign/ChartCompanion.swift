@@ -87,7 +87,7 @@ public struct ChartCompanionScale: View {
             ForEach(ChartCompanion.marks, id: \.self) { share in
                 Text(verbatim: companion.label(atShare: share))
                     .font(StrandFont.caption).monospacedDigit()
-                    .foregroundStyle(companion.color)
+                    .foregroundStyle(companion.color.legibleText)
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 2)
                     .background(StrandPalette.surfaceRaised.opacity(0.75), in: RoundedRectangle(cornerRadius: 3))

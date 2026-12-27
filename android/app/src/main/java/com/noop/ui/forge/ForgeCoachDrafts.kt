@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreCoachDrafts
 import com.noop.core.CoreRead
 import com.noop.ui.ProfileStore
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -500,7 +501,7 @@ private fun WarningLine(text: String) {
 
 @Composable
 private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Text(label, style = Forge.type.caption, color = if (selected) Forge.colors.accent else Forge.colors.text,
+    Text(label, style = Forge.type.caption, color = if (selected) Forge.colors.accent.legibleOnWash(0.14f) else Forge.colors.text,
          modifier = modifier.clip(RoundedCornerShape(ForgeMetrics.innerRadius))
              .background(if (selected) Forge.colors.accent.copy(alpha = 0.14f) else Forge.colors.inset)
              .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp))

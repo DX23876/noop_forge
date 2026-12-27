@@ -627,7 +627,7 @@ private fun PillButton(label: String, icon: ImageVector, enabled: Boolean, onCli
         horizontalArrangement = Arrangement.spacedBy(Metrics.space6),
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(Metrics.space14))
-        Text(label, style = NoopType.caption, color = tint)
+        Text(label, style = NoopType.caption, color = tint.legibleText())
     }
 }
 

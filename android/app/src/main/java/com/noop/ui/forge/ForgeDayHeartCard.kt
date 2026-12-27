@@ -68,6 +68,7 @@ import com.noop.ui.TimelinePoint
 import com.noop.ui.TimelineTimeAxisLabels
 import com.noop.ui.TimelineWorkoutSpan
 import com.noop.ui.chartTimeTicks
+import com.noop.ui.legibleText
 import com.noop.ui.mainSleepSpan
 import com.noop.ui.sportIcon
 import com.noop.ui.workoutSpansOverlapping
@@ -213,7 +214,7 @@ private fun DayHeartStressLine(summary: CoreForgeDisplay.DaySummary, onOpen: () 
                 StressBand.High -> R.string.forge_day_high
             })
             val tint = when (band) { StressBand.Low -> ramp[0]; StressBand.Medium -> ramp[1]; StressBand.High -> ramp[2] }
-            Text(stringResource(R.string.forge_day_stress_now, word), style = Forge.type.subhead, color = tint)
+            Text(stringResource(R.string.forge_day_stress_now, word), style = Forge.type.subhead, color = tint.legibleText())
         }
         if (summary.highStressMinutes > 0) {
             Text(stringResource(R.string.forge_day_stress_high_for, durationWords(summary.highStressMinutes)),

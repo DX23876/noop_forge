@@ -338,6 +338,10 @@ struct ForgeDailyChart: View {
     /// Only the chart, for a card that names it and switches its days (`ForgeScoreTrend`).
     var isBare = false
     @StateObject private var reader = ChartReader()
+    @Environment(\.colorScheme) private var colorScheme
+    /// The day's band behind its bar. On a light card the usual strength came close to a past day's bar and swallowed
+    /// it, so there it is a tint; on a dark card it stays as it was.
+    private var bandOpacity: Double { colorScheme == .light ? ForgeOpacity.band / 2 : ForgeOpacity.band }
 
     /// One place on the axis. A day between two others that has no value keeps its place and stays empty.
     private struct Slot {
@@ -452,7 +456,7 @@ struct ForgeDailyChart: View {
                             RectangleMark(x: .value("Day", "\(index)"),
                                           yStart: .value("Low", band.lowerBound), yEnd: .value("High", band.upperBound),
                                           width: .ratio(1))
-                                .foregroundStyle(tint.opacity(ForgeOpacity.band))
+                                .foregroundStyle(tint.opacity(bandOpacity))
                         }
                         if bars {
                             BarMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), width: .ratio(0.62))
@@ -592,7 +596,7 @@ struct ForgeScoreCaption: View {
     var body: some View {
         let verdict = detail.map { $0.prefix(1).uppercased(with: AppLanguage.activeLocale) + $0.dropFirst() }
         Text(verdict ?? name)
-            .font(ForgeFont.roundedText(.title3, .semibold)).foregroundStyle(tint)
+            .font(ForgeFont.roundedText(.title3, .semibold)).foregroundStyle(tint.legibleText)
             .legibleOnPhoto()
             .accessibilityLabel(Text(verbatim: verdict.map { "\(name), \($0)" } ?? name))
     }

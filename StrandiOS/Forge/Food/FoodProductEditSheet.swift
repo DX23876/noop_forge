@@ -69,7 +69,7 @@ struct FoodProductEditSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: cancel) } }
             .task { recent = await model.correctableEntries(for: item, repo: repo) }
         }
-        .tint(ForgeColor.accent)
+        .noopTint(ForgeColor.accent)
     }
 
     private func section(_ title: String) -> some View {

@@ -93,6 +93,7 @@ import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
+import com.noop.ui.legibleOnWash
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -463,7 +464,7 @@ private fun WaterCounter(viewModel: AppViewModel) {
 private fun WaterButton(title: Int, tint: Color, onClick: () -> Unit) {
     Box(Modifier.heightIn(min = 44.dp).background(tint.copy(alpha = 0.14f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space3), contentAlignment = Alignment.Center) {
-        Text(stringResource(title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        Text(stringResource(title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleOnWash(0.14f))
     }
 }
 

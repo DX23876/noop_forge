@@ -112,7 +112,7 @@ struct AppleWatchSetupView: View {
                 Button("Back") {
                     setStep(.intro)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
                 .appleInspiredTint("health")
                 Spacer()
                 #if os(iOS)
@@ -132,7 +132,7 @@ struct AppleWatchSetupView: View {
                 }
                 #else
                 Button("Close") { onClose() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     .appleInspiredTint("health")
                 #endif
             }

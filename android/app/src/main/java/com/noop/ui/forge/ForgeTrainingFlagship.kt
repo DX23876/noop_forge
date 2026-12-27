@@ -92,6 +92,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreTrainingFlagship
 import com.noop.core.CoreTrainingGuidance
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -267,7 +269,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                             .padding(horizontal = ForgeMetrics.space4).heightIn(min = 56.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(32.dp).clip(CircleShape).background(green.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, tint = green, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Add, contentDescription = null, tint = green.legibleOnWash(0.16f), modifier = Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(R.string.forge_tr_new_plan), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
@@ -972,7 +974,7 @@ private fun PlanChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(12.dp))
         Spacer(Modifier.width(4.dp))
         Text(text, style = Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-             color = color, maxLines = 2)
+             color = color.legibleText(), maxLines = 2)
     }
 }
 

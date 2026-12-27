@@ -247,7 +247,7 @@ struct IntelligenceView: View {
             HStack {
                 Text(label).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 Spacer()
-                Text(percent).font(StrandFont.captionNumber).foregroundStyle(color)
+                Text(percent).font(StrandFont.captionNumber).foregroundStyle(color.legibleText)
             }
             // The horizontal liquid tube — the same vessel Today's Key Metrics + Sleep's stage bars use —
             // tinted to the input's accent. The Charge weights span 0…0.55, so the tube reads each input's
@@ -346,7 +346,7 @@ struct IntelligenceView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(value).font(StrandFont.number(20)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).font(StrandFont.number(20)).foregroundStyle(color.legibleText).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -949,7 +949,7 @@ struct CardioView: View {
     private func factColumn(_ label: String, value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-            Text(value).font(StrandFont.subhead).foregroundStyle(tint)
+            Text(value).font(StrandFont.subhead).foregroundStyle(tint.legibleText)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1017,7 +1017,7 @@ struct CardioView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
             Text(value).font(StrandFont.number(17)).foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
-            Text(StrengthView.shortDay(day)).font(StrandFont.caption).foregroundStyle(tint).lineLimit(1)
+            Text(StrengthView.shortDay(day)).font(StrandFont.caption).foregroundStyle(tint.legibleText).lineLimit(1)
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 9)

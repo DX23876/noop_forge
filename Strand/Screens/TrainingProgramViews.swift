@@ -403,7 +403,7 @@ struct TrainingProgramDetailView: View {
                     Button("Let this plan rest") {
                         Task { await model.deactivateProgram(current.id, repo: repo) }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 } else {
                     Button {
                         Task { await model.activateProgram(current.id, repo: repo) }
@@ -411,7 +411,7 @@ struct TrainingProgramDetailView: View {
                         Label("Follow this plan", systemImage: "play.fill")
                             .frame(maxWidth: .infinity).padding(.vertical, NoopMetrics.space3)
                     }
-                    .buttonStyle(.noopProminent).tint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                     if let replaced = model.programs.first(where: {
                         $0.isActive && $0.kind == current.kind && $0.id != current.id
                     }) {
@@ -460,7 +460,7 @@ struct TrainingProgramDetailView: View {
                         Button { editing = true } label: { Label("Adjust", systemImage: "slider.horizontal.3") }
                         Button { buildingNext = true } label: { Label("New goal", systemImage: "target") }
                     }
-                    .buttonStyle(.bordered).font(StrandFont.caption) }
+                    .buttonStyle(.noopBordered).font(StrandFont.caption) }
                 } else if state.isDeload {
                     Text("A lighter week: this week's sessions are prescribed at \(Int((state.loadFactor * 100).rounded())) % of their load.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

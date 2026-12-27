@@ -328,7 +328,7 @@ struct DietPlannerView: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     DietEffortDots(effort: Int(r.effortScore.rounded()))
-                    Text(DietText.effort(r.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(r.effortScore))
+                    Text(DietText.effort(r.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(r.effortScore).legibleText)
                 }
             }
             if let split = DietTargets.trainingAndRestKcal(plan: draft, result: r, training: model.training, day: Repository.logicalDayKey(.now)) {
@@ -448,7 +448,7 @@ struct DietPlannerView: View {
             if current == .pace || current == .form || current == .addon {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(FoodText.kcal(result.averageKcal)) kcal").font(ForgeFont.text(.headline)).monospacedDigit()
-                    Text(DietText.effort(result.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(result.effortScore))
+                    Text(DietText.effort(result.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(result.effortScore).legibleText)
                 }
             }
             Spacer()

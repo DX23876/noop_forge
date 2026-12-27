@@ -819,7 +819,7 @@ struct InsightsView: View {
                 .lineLimit(1)
             Text(value)
                 .font(StrandFont.number(22))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.legibleText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             Text(caption)

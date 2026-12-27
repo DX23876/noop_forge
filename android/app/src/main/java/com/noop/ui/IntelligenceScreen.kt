@@ -334,7 +334,7 @@ private fun WeightRow(label: String, percent: String, fraction: Float, color: Co
                 color = Palette.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            Text(percent, style = NoopType.captionNumber, color = color)
+            Text(percent, style = NoopType.captionNumber, color = color.legibleText())
         }
         Meter(fraction = fraction, color = color)
     }

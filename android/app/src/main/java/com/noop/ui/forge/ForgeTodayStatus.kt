@@ -48,6 +48,7 @@ import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreTodayStatus
 import com.noop.ui.ProfileStore
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -190,7 +191,7 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         if (word != null) {
             // In the word's own case, as iOS's `readinessHeroPill` and `ActivityStatusChipCompact` show it.
-            Text(stringResource(word), style = Forge.type.overline, color = levelColor,
+            Text(stringResource(word), style = Forge.type.overline, color = levelColor.legibleOnWash(0.12f),
                  // Tapping the verdict opens what shaped the Charge, as iOS's `showChargeBreakdown`.
                  modifier = Modifier.background(levelColor.copy(alpha = 0.12f), CircleShape)
                      .then(if (onReadiness != null) Modifier.clickable(role = Role.Button, onClick = onReadiness) else Modifier)
@@ -200,11 +201,11 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
                 .clickable(role = Role.Button) { editing = true }
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Icon(activity.icon, null, tint = activityColor, modifier = Modifier.size(14.dp))
+            Icon(activity.icon, null, tint = activityColor.legibleOnWash(0.14f), modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(5.dp))
-            Text(stringResource(activity.title), style = Forge.type.overline, color = activityColor, maxLines = 1)
+            Text(stringResource(activity.title), style = Forge.type.overline, color = activityColor.legibleOnWash(0.14f), maxLines = 1)
             Spacer(Modifier.width(5.dp))
-            Icon(Icons.Rounded.Edit, null, tint = activityColor, modifier = Modifier.size(12.dp))
+            Icon(Icons.Rounded.Edit, null, tint = activityColor.legibleOnWash(0.14f), modifier = Modifier.size(12.dp))
         }
     }
     if (editing) {
@@ -238,14 +239,14 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
                         .padding(ForgeMetrics.space3),
                     verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(c.icon, null, tint = tint, modifier = Modifier.size(18.dp))
+                        Icon(c.icon, null, tint = tint.legibleOnWash(0.10f), modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(ForgeMetrics.space3))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(c.title), style = Forge.type.headline, color = colors.text)
                         Text(stringResource(c.subtitle), style = Forge.type.subhead, color = colors.textSecondary)
                     }
-                    if (picked == c.raw) Icon(Icons.Rounded.Check, null, tint = tint)
+                    if (picked == c.raw) Icon(Icons.Rounded.Check, null, tint = tint.legibleOnWash(0.10f))
                 }
             }
             if (picked != "active") {

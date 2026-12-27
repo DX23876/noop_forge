@@ -176,7 +176,7 @@ struct LongTermGoalPage: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(content.title).font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(content.style.wordText).font(StrandFont.footnote).foregroundStyle(content.style.tone.color)
+                    Text(content.style.wordText).font(StrandFont.footnote).foregroundStyle(content.style.tone.foregroundColor)
                 }
                 Spacer(minLength: 0)
                 #if os(iOS)
@@ -253,10 +253,10 @@ struct LongTermGoalPage: View {
                             ?? (snapshot.goal.target ?? 0)
                         showRaise = true
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     if template == .weightLose, case .target(let data)? = snapshot.reading {
                         Button("Keep the weight") { keepWeight(at: data.current, from: snapshot.goal) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.noopBordered)
                     }
                 }
                 .controlSize(.small)

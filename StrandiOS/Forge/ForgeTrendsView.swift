@@ -455,13 +455,13 @@ struct ForgeTrendsView: View {
                            in: min(first, today)...today, displayedComponents: .date) {
                     Text("Jump to date").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 }
-                .tint(ForgeColor.accent)
+                .noopTint(ForgeColor.accent)
                 if jumpDay != nil {
                     Button("Today") {
                         jumpDay = nil
                         weekOffset = 0
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 }
             }
         }

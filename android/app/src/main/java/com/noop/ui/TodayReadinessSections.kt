@@ -386,11 +386,11 @@ private fun DriverRow(driver: ChargeDriver) {
                 Icon(
                     if (positive) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
-                    tint = tone,
+                    tint = tone.legibleOnWash(0.12f),
                     modifier = Modifier.size(14.dp),
                 )
             }
-            Text(uiString(R.string.l10n_today_screen_signed_pts_5ea85678, signed), style = NoopType.captionNumber, color = tone)
+            Text(uiString(R.string.l10n_today_screen_signed_pts_5ea85678, signed), style = NoopType.captionNumber, color = tone.legibleOnWash(0.12f))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = NoopType.headline, color = Palette.textPrimary)

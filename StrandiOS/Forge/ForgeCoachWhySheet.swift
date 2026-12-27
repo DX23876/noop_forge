@@ -94,7 +94,7 @@ struct ForgeCoachWhySheet: View {
                             }
                             .font(ForgeFont.text(.callout, .semibold))
                         }
-                        .tint(ForgeColor.accent)
+                        .noopTint(ForgeColor.accent)
                         .forgeCard(radius: ForgeRadius.card, padding: 16)
                     }
                     Button(action: onCoachSettings) {

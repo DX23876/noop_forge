@@ -763,7 +763,7 @@ private struct BreathingContent: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value)
                         .font(StrandFont.number(26))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(accent.legibleText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .contentTransition(.numericText())

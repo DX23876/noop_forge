@@ -70,7 +70,7 @@ struct StudioOfferCard: View {
                 .font(ForgeFont.text(.callout))
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.noopBordered)
     }
 }
 

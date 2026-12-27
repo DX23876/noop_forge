@@ -245,11 +245,14 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
             Canvas(ownLayer) {
                 val f = cache.at(clock.doubleValue, size, motion())
                 val blend = if (onLight) BlendMode.SrcOver else BlendMode.Plus
+                // On the light card a low score's two outer strands were hair-thin and pale, and nothing glows there to
+                // carry them, so the lower the score, the more ink and width they get.
+                val lift = if (onLight) 1 - glow else 0.0
                 f.strands.forEach { (path, middle) ->
                     val alpha = if (model.missing) 0.5
-                        else min(1.0, (0.28 + 0.5 * middle) * (0.55 + glow * 0.45) * (if (onLight) 1.35 else 1.0))
+                        else min(1.0, (0.28 + 0.5 * middle) * (0.55 + glow * 0.45) * (if (onLight) 1.35 else 1.0) + lift * 0.5)
                     drawPath(path, color.copy(alpha = alpha.toFloat()),
-                             style = Stroke(if (model.missing) 1.15f.pt() else ((0.7f + middle.toFloat() * 0.8f) * (if (onLight) 1.25f else 1f)).pt()),
+                             style = Stroke(if (model.missing) 1.15f.pt() else ((0.7f + middle.toFloat() * 0.8f) * (if (onLight) 1.25f else 1f) + (lift * 0.9).toFloat()).pt()),
                              blendMode = blend)
                 }
             }

@@ -47,6 +47,7 @@ import com.noop.core.CoreGoalOnboarding
 import com.noop.core.CorePrefs
 import com.noop.core.CoreRead
 import com.noop.ui.ProfileStore
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -174,7 +175,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEach { (id, label) ->
                             val on = id in d.tags
-                            Text(label, style = Forge.type.subhead, color = if (on) Forge.colors.accent else Forge.colors.text,
+                            Text(label, style = Forge.type.subhead, color = if (on) Forge.colors.accent.legibleOnWash(0.12f) else Forge.colors.text,
                                  modifier = Modifier.weight(1f).clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
                                      .background(if (on) Forge.colors.accent.copy(alpha = 0.12f) else Forge.colors.inset)
                                      .clickable(role = Role.Button) { edit(d.copy(tags = if (on) d.tags - id else d.tags + id)) }

@@ -48,6 +48,7 @@ import com.noop.core.CoreLooks
 import com.noop.core.StudioText
 import com.noop.ui.BackupSyncPrefs
 import com.noop.ui.NoopPrefs
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -173,7 +174,7 @@ internal fun ForgeFinishSetupPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub)
 @Composable
 private fun PointAction(text: String, tint: Color, onClick: () -> Unit) {
     Box(Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = ForgeMetrics.minHitTarget), contentAlignment = Alignment.CenterStart) {
-        Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText())
     }
 }
 

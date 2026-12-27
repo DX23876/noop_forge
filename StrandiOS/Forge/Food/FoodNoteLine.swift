@@ -18,7 +18,7 @@ struct FoodNoteLine: View {
                 if let note {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(FoodText.noteWord(note.score))
-                            .font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(FoodQualityRing.tint(note.score))
+                            .font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(FoodQualityRing.tint(note.score).legibleText)
                         // With its scale: a bare "8.7" did not say out of how much.
                         Text("\(FoodText.note(note.score)) out of 10")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

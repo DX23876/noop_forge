@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreTraining
 import com.noop.ui.NoopPrefs
+import com.noop.ui.legibleText
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -229,7 +230,7 @@ private fun CoverageRow(muscles: CoreTraining.MuscleAnalytics, mode: MuscleMode)
                                                                           coverage.workingSets - coverage.mappedSets), tint)
         }
         if (mode == MuscleMode.Balance && !muscles.personalBaseline) {
-            Text(stringResource(R.string.forge_th_baseline_growing), style = Forge.type.caption, color = tint)
+            Text(stringResource(R.string.forge_th_baseline_growing), style = Forge.type.caption, color = tint.legibleText())
         }
     }
 }
@@ -239,7 +240,7 @@ private fun Label(icon: ImageVector, text: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, style = Forge.type.caption, color = tint, maxLines = 1)
+        Text(text, style = Forge.type.caption, color = tint.legibleText(), maxLines = 1)
     }
 }
 

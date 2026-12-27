@@ -336,7 +336,7 @@ struct ThemeIssuesSheet: View {
                 }
                 if !check.warnings.isEmpty {
                     Section {
-                        ForEach(check.warnings, id: \.self) { issue(Text(verbatim: $0), symbol: "exclamationmark.triangle.fill", tint: StrandPalette.statusWarning).themedSheetRow() }
+                        ForEach(check.warnings, id: \.self) { issue(Text(verbatim: $0), symbol: "exclamationmark.triangle.fill", tint: StrandPalette.statusWarningForeground).themedSheetRow() }
                     } header: {
                         Text("Worth a look")
                     }

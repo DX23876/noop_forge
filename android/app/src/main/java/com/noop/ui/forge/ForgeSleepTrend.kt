@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -135,7 +136,7 @@ internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need
                     Box(Modifier.size(7.dp).background(tint, CircleShape))
                     Spacer(Modifier.width(6.dp))
                     Text(m.title(), style = Forge.type.subhead.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
-                         color = if (on) tint else colors.text, maxLines = 1)
+                         color = if (on) tint.legibleOnWash(0.18f) else colors.text, maxLines = 1)
                 }
             }
         }

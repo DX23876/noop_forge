@@ -56,6 +56,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.WorkoutEditing
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -367,7 +368,7 @@ internal fun CoachNoteCard(note: com.noop.core.CoreCoach.Note, onWhy: () -> Unit
         if (note.replies.isNotEmpty()) Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()),
                                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             note.replies.forEach { r ->
-                Text(r, style = Forge.type.subhead, color = colors.accent,
+                Text(r, style = Forge.type.subhead, color = colors.accent.legibleOnWash(0.12f),
                      modifier = Modifier.background(colors.accent.copy(alpha = 0.12f), CircleShape)
                          .clickable { com.noop.ui.CoachHandoff.pendingPrompt = r; select(ForgeTab.Coach) }.padding(horizontal = 14.dp, vertical = 8.dp))
             }
@@ -464,7 +465,7 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: Strin
     val colors = Forge.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.16f), modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {

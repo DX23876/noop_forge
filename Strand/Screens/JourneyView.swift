@@ -270,7 +270,7 @@ struct JourneyView: View {
                     HStack(spacing: 10) {
                         Button("Mark as achieved") { goalStore.markAchieved(goal.id) }
                             .buttonStyle(.noopProminent)
-                            .tint(StrandPalette.accent)
+                            .noopTint(StrandPalette.accent)
                         Button("Keep working") { dismissedReachedCandidate = true }
                             .buttonStyle(.plain)
                             .foregroundStyle(StrandPalette.textSecondary)

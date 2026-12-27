@@ -41,6 +41,7 @@ import com.noop.core.CoreRead
 import com.noop.ui.CoachHandoff
 import com.noop.ui.CoachViewModel
 import com.noop.ui.NoopPrefs
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -72,14 +73,14 @@ internal fun ForgeTodayCoach(viewModel: com.noop.ui.AppViewModel) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // The coach's picture, or the plain sparkle when the wearer turned it off (`coach.todayAvatar`).
             if (com.noop.ui.CoachTodayPrefs.avatar(context)) com.noop.ui.CoachIdentityAvatar(identity, 52.dp)
-            else Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = colors.accent,
+            else Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = colors.accent.legibleOnWash(0.14f),
                       modifier = Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape)
                           .background(colors.accent.copy(alpha = 0.14f)).padding(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(c.overline, style = Forge.type.caption, color = colors.textTertiary)
                 Text(c.greeting, style = Forge.type.headline, color = colors.text)
                 Text(c.detail, style = Forge.type.subhead, color = colors.textSecondary)
-                Text(c.badge, style = Forge.type.caption, color = colors.charge,
+                Text(c.badge, style = Forge.type.caption, color = colors.charge.legibleOnWash(0.14f),
                      modifier = Modifier.clip(RoundedCornerShape(50)).background(colors.charge.copy(alpha = 0.14f))
                          .padding(horizontal = 8.dp, vertical = 3.dp))
             }

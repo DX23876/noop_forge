@@ -2718,7 +2718,7 @@ struct MetricDetailView: View {
                 // the row shows the size.
                 Text(Self.correlationWords(row.r))
                     .font(StrandFont.footnote.weight(.semibold))
-                    .foregroundStyle(color)
+                    .foregroundStyle(color.legibleText)
                     .multilineTextAlignment(.trailing)
             }
             correlationBar(r: row.r, tint: color)

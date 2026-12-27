@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGoals
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -108,7 +109,7 @@ private fun MissedRow(item: CoreGoals.Missed, onNo: () -> Unit, onYes: () -> Uni
                 .border(1.5.dp, colors.accent.copy(alpha = 0.5f), CircleShape)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.w2_missed_yes), onClick = onYes),
             contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.w2_missed_yes), tint = colors.accent,
+            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.w2_missed_yes), tint = colors.accent.legibleOnWash(0.14f),
                  modifier = Modifier.size(18.dp))
         }
     }

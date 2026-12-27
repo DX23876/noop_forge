@@ -54,6 +54,7 @@ import com.noop.data.PairedDeviceRow
 import com.noop.data.SourceKind
 import com.noop.data.WhoopLiveCapabilities
 import com.noop.ui.AppViewModel
+import com.noop.ui.legibleOnWash
 import com.noop.ui.rememberRequestScan
 
 /**
@@ -182,7 +183,7 @@ private fun ChoiceCard(icon: ImageVector, tint: Color, title: String, detail: St
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.buttonRadius)),
                 contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = tint)
+                Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.16f))
             }
             Spacer(Modifier.width(ForgeMetrics.space4))
             Column(Modifier.weight(1f)) {

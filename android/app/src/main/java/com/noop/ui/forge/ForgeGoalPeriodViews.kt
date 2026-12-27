@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGoals
+import com.noop.ui.legibleOnWash
 import com.noop.ui.sportIcon
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -403,7 +404,7 @@ private fun goalTint(metric: String): Color =
 
 @Composable
 private fun GoalStatePill(text: String, tone: Color) {
-    Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tone,
+    Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tone.legibleOnWash(0.14f),
          modifier = Modifier.background(tone.copy(alpha = 0.14f), CircleShape)
              .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space1))
 }

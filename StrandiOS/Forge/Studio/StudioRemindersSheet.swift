@@ -84,7 +84,7 @@ struct StudioRemindersSheet: View {
             }
             .onAppear(perform: prefill)
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     /// "When it is 18:00 on Monday, I train at the gym." for the first training weekday, once a place is chosen.

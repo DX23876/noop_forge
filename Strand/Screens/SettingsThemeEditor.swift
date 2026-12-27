@@ -344,7 +344,7 @@ struct SettingsThemeEditor: View {
                 Label {
                     Text(onCard < onCanvas ? LocalizedStringKey("Hard to read on the cards.") : LocalizedStringKey("Hard to read on the background."))
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StrandPalette.statusWarning)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StrandPalette.statusWarningForeground)
                 }
                 .font(.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)

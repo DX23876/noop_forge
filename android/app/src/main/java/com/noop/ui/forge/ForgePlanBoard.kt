@@ -131,6 +131,8 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CorePlans
 import com.noop.core.CoreTrainingFlagship
 import com.noop.ui.NoopPrefs
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -598,7 +600,7 @@ private fun SaveCapsule(label: String, accent: Color, primary: Boolean, onClick:
             .padding(horizontal = ForgeMetrics.space4),
         contentAlignment = Alignment.Center) {
         Text(label, style = Forge.type.headline, fontWeight = FontWeight.SemiBold,
-             color = if (primary) Forge.colors.onAccent else accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+             color = if (primary) Forge.colors.onAccent else accent.legibleOnWash(0.2f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -615,7 +617,7 @@ private fun BoardNotes(notes: List<String>, t: Map<String, String>) {
             Row(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(ForgeMetrics.tileRadius)).padding(ForgeMetrics.space4),
                 horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Icon(if (note == "stopped") Icons.Rounded.MonitorHeart else Icons.Rounded.Flag, contentDescription = null,
-                     tint = tint, modifier = Modifier.size(20.dp))
+                     tint = tint.legibleOnWash(0.12f), modifier = Modifier.size(20.dp))
                 Text(t["note.$note"] ?: "", style = Forge.type.subhead, color = Forge.colors.text)
             }
         }
@@ -853,7 +855,7 @@ private fun CardHead(card: String, step: String, title: String, line: String) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             PlanOrb(cardIcon(card), tint, 44.dp)
             Text(step, style = Forge.type.caption.merge(rounded),
-                 fontWeight = FontWeight.Bold, color = tint)
+                 fontWeight = FontWeight.Bold, color = tint.legibleText())
         }
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(title, style = Forge.type.title1.merge(rounded).copy(fontSize = ForgeDisplaySize.largeTitle, lineHeight = 39.sp),
@@ -1284,7 +1286,7 @@ private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Text(tx("board_title"), style = Forge.type.caption.merge(rounded),
-                     fontWeight = FontWeight.Bold, color = tint)
+                     fontWeight = FontWeight.Bold, color = tint.legibleText())
                 Text(goalTitle, style = Forge.type.title2.merge(rounded).copy(fontSize = ForgeDisplaySize.title2), fontWeight = FontWeight.Bold,
                      color = Forge.colors.text)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
@@ -1307,8 +1309,8 @@ private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.
 private fun ReasonPill(label: String, icon: ImageVector, tint: Color) {
     Row(Modifier.background(tint.copy(alpha = 0.18f), CircleShape).padding(horizontal = ForgeMetrics.space3, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-        Text(label, style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = tint)
+        Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.18f), modifier = Modifier.size(14.dp))
+        Text(label, style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = tint.legibleOnWash(0.18f))
     }
 }
 
@@ -1338,7 +1340,7 @@ private fun Levers(levers: List<String>, a: BoardAnswers, t: Map<String, String>
                     .padding(start = 6.dp, end = ForgeMetrics.space3),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Box(Modifier.size(32.dp).background(accent.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(leverIcon(l), contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                    Icon(leverIcon(l), contentDescription = null, tint = accent.legibleOnWash(0.18f), modifier = Modifier.size(17.dp))
                 }
                 Text(value, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold, color = Forge.colors.text)
                 Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Forge.colors.textSecondary,
@@ -1476,7 +1478,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                     Text(e.name, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.text,
                          maxLines = 2)
-                    Text(e.sets, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold, color = tint)
+                    Text(e.sets, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold, color = tint.legibleText())
                     // What the plan asks for and what the wearer did last time, in the wearer's unit.
                     e.targetKg?.takeIf { it > 0 }?.let { kg ->
                         Text((t["target"] ?: "").replace("{0}", com.noop.ui.UnitFormatter.massFromKilograms(kg, units)),

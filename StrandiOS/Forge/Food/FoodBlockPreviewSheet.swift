@@ -77,7 +77,7 @@ struct FoodBlockPreviewSheet: View {
             .strandHaptic(.success, trigger: logged)
             .task { await load() }
         }
-        .tint(ForgeColor.accent)
+        .noopTint(ForgeColor.accent)
     }
 
     // MARK: Sections

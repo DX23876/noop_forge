@@ -406,7 +406,7 @@ struct RootTabView: View {
             // configurable Accent colour. `.tint()` colours the whole bar uniformly — there is no native
             // per-tab-item override — so this is deliberately a global change across all four tabs.
             // The redesign tints with its own accent (copper in light, gold in dark).
-            .tint(forgeDesign ? ForgeColor.tabTint(forgeOpenTab) : StrandPalette.chargeColor)
+            .noopTint(forgeDesign ? ForgeColor.tabTint(forgeOpenTab) : StrandPalette.chargeColor)
             // Shared cards rest on their fill alone under the redesign, as its own cards do.
             .environment(\.noopQuietCardRims, forgeDesign)
             // #1841: the same "Hide bar when scrolling" preference the macOS settings screen exposes.

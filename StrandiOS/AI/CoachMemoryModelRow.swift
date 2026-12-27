@@ -39,7 +39,7 @@ struct CoachMemoryModelRow: View {
                 Button { download.start() } label: {
                     Label("Download the memory model (\(sizeText))", systemImage: "arrow.down.circle")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
                 Text("Downloaded once, best over Wi-Fi. It stays on this phone through app updates and nothing about you is sent.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -50,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.noop.ui.Palette
+import com.noop.ui.legibleText
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.produceState
@@ -445,7 +446,7 @@ private fun VitalBadge(v: Vital) {
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
     // Words in the state's ink without a chip, as iOS's `ForgeBadge`; a long verdict wraps at a large font scale.
-    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText())
 }
 
 /** The wearer's vital tiles in order and the tiles per row, as iOS's `ForgeVitalTileStore` keeps them (same keys). */

@@ -169,7 +169,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     Overline(
                         if (w.pausedAtMs != null) uiString(R.string.workout_action_paused)
                         else uiString(R.string.workout_action_recording),
-                        color = Palette.metricRose,
+                        color = Palette.metricRose.legibleOnWash(0.12f),
                     )
                 }
             }
@@ -180,7 +180,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (t.failed) Icons.Rounded.ErrorOutline else if (t.finished) Icons.Rounded.CheckCircle
                          else Icons.Rounded.Timer, contentDescription = null,
-                         tint = if (t.failed) Palette.statusWarning else Palette.recovery100,
+                         tint = if (t.failed) Palette.statusWarningForeground else Palette.recovery100,
                          modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(t.line, style = NoopType.subhead, color = Palette.textPrimary)

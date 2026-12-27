@@ -27,10 +27,14 @@ public enum StrandTone: Sendable, Equatable {
         }
     }
 
-    /// Foreground colour can be darker than the accent used to tint the pill background.
-    /// Analysis migration required: no. This is a contrast-only presentation rule.
+    /// The tone as words, on a card or on the pill's own wash of it: darker than the colour that fills and tints, in
+    /// light appearance only. Analysis migration required: no. This is a contrast-only presentation rule.
     public var foregroundColor: Color {
-        self == .warning ? StrandPalette.statusWarningForeground : color
+        switch self {
+        case .neutral: return color
+        case .warning: return StrandPalette.statusWarningForeground
+        case .accent, .positive, .critical: return color.legibleOnWash(0.12)
+        }
     }
 }
 

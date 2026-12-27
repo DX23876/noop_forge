@@ -1215,7 +1215,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                     Icon(
                         Icons.Filled.SettingsInputAntenna,
                         contentDescription = null,
-                        tint = Palette.statusWarning,
+                        tint = Palette.statusWarningForeground,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(

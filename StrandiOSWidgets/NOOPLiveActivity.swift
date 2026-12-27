@@ -174,7 +174,7 @@ private struct WorkoutActivityBanner: View {
             if let notice = workout.notice {
                 Label { Text(verbatim: notice) } icon: { Image(systemName: "hand.tap") }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(StrandPalette.statusWarning)
+                    .foregroundStyle(StrandPalette.statusWarningForeground)
                     .lineLimit(2)
             }
         }
@@ -228,7 +228,7 @@ private struct WorkoutClock: View {
             HStack(spacing: 4) {
                 Text(Self.clock(paused)).monospacedDigit().font(font)
                 if style == .large {
-                    Text("Paused").font(.caption.weight(.semibold)).foregroundStyle(StrandPalette.statusWarning)
+                    Text("Paused").font(.caption.weight(.semibold)).foregroundStyle(StrandPalette.statusWarningForeground)
                 }
             }
         } else {

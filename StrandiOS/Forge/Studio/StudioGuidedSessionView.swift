@@ -305,7 +305,7 @@ struct StudioGuidedSessionView: View {
                 Label(String(localized: "Skip"), systemImage: "forward.end.fill")
                     .frame(maxWidth: .infinity, minHeight: 56)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.bordered) // theme-ok: on the dark stage
             .buttonBorderShape(.capsule)
             .tint(.white)
         }

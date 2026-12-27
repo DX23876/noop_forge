@@ -92,6 +92,7 @@ import com.noop.ui.forge.PlanSymbolTile
 import com.noop.ui.forge.chartLabel
 import com.noop.ui.forge.forgeSwitchColors
 import com.noop.ui.forge.resolve
+import com.noop.ui.legibleOnWash
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -544,7 +545,7 @@ fun StudioEatingCard(eating: JSONObject, onPick: (String?) -> Unit) {
                                 BuilderSymbolTile(goal.optString("symbol"), food, 32.dp)
                                 Spacer(Modifier.weight(1f))
                                 Icon(studioSymbol(if (chosen) "checkmark.circle.fill" else "circle"), null,
-                                     tint = if (chosen) food else Forge.colors.textTertiary, modifier = Modifier.size(22.dp))
+                                     tint = if (chosen) food.legibleOnWash(0.14f) else Forge.colors.textTertiary, modifier = Modifier.size(22.dp))
                             }
                             Text(goal.optString("title"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                                  color = Forge.colors.text)

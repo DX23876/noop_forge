@@ -312,7 +312,7 @@ struct TrainingHubView: View {
                         Label("Resume workout", systemImage: "play.fill")
                             .frame(maxWidth: .infinity).padding(.vertical, NoopMetrics.space3)
                     }
-                    .buttonStyle(.noopProminent).tint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 }
             }
         } else {
@@ -468,7 +468,7 @@ struct TrainingHubView: View {
                             Button("New routine") {
                                 editingRoutine = .new(in: model.activeStrengthProgram?.id)
                             }
-                            .buttonStyle(.bordered).tint(StrandPalette.accent)
+                            .buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
                         }
                     }
                 }
@@ -502,7 +502,7 @@ struct TrainingHubView: View {
                             Spacer()
                             Button { start([routine]) } label: {
                                 Image(systemName: "play.fill")
-                            }.buttonStyle(.noopProminent).tint(StrandPalette.accent)
+                            }.buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                             .accessibilityLabel(Text("Start \(routine.title)"))
                             Button { routineActionsFor = routine } label: {
                                 Image(systemName: "ellipsis.circle")

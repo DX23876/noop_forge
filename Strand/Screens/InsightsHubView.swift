@@ -209,7 +209,7 @@ struct InsightsHubView: View {
                     HStack(spacing: 6) {
                         Text(verbatim: UnitFormatter.effectSize(e.cohensD))
                             .font(StrandFont.captionNumber)
-                            .foregroundStyle(tintColor)
+                            .foregroundStyle(tintColor.legibleText)
                         Text(Self.effectMagnitudeWord(e.cohensD))
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)

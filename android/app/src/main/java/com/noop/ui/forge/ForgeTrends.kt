@@ -10,6 +10,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.asPaddingValues
+import com.noop.ui.legibleOnWash
 import kotlin.math.abs
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.selected
@@ -732,7 +733,7 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
             }
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_tr_trend), style = Forge.type.footnote, color = colors.textTertiary)
-            Text(signedValue(d, format), style = Forge.type.captionNumber, color = chip,
+            Text(signedValue(d, format), style = Forge.type.captionNumber, color = chip.legibleOnWash(0.14f),
                  modifier = Modifier.background(chip.copy(alpha = 0.14f), RoundedCornerShape(percent = 50))
                      .padding(horizontal = 8.dp, vertical = 2.dp))
         }

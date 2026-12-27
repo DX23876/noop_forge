@@ -334,7 +334,7 @@ public struct StatTile<Accessory: View>: View {
                     }
                     Spacer(minLength: 4)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(value).font(StrandFont.number(valueFontSize)).foregroundStyle(accent)
+                        Text(value).font(StrandFont.number(valueFontSize)).foregroundStyle(accent.legibleText)
                             .lineLimit(1).minimumScaleFactor(0.6)
                         Spacer(minLength: 0)
                         // Trend chip — the delta as a tinted pill with a direction arrow.
@@ -427,7 +427,7 @@ public struct TrendChip: View {
                 .allowsTightening(true)
                 .layoutPriority(1)
         }
-        .foregroundStyle(color)
+        .foregroundStyle(color.legibleOnWash(0.14))
         .padding(.horizontal, 6).padding(.vertical, 2)
         .background(color.opacity(0.14), in: Capsule(style: .continuous))
         .accessibilityHidden(true)
@@ -526,7 +526,7 @@ public struct InsightCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(category).strandOverline()
                     .padding(.trailing, titleTrailingInset)
-                Text(status).font(StrandFont.rounded(28, weight: .bold)).foregroundStyle(statusColor)
+                Text(status).font(StrandFont.rounded(28, weight: .bold)).foregroundStyle(statusColor.legibleText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.trailing, titleTrailingInset)
                 Text(detail).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
@@ -728,7 +728,7 @@ public struct SourceBadge: View {
         content.textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
             .padding(.horizontal, 9).frame(height: NoopMetrics.sourceBadgeHeight)
             .background(tint.opacity(0.16), in: Capsule(style: .continuous))
-            .foregroundStyle(tint)
+            .foregroundStyle(tint.legibleOnWash(0.16))
             .overlay(Capsule(style: .continuous).strokeBorder(tint.opacity(0.34), lineWidth: 1))
     }
 }
@@ -905,7 +905,7 @@ public struct ScoreStatePill: View {
             Text(text ?? state.label)
                 .font(StrandFont.overline)
                 .tracking(0.4)
-                .foregroundStyle(hue)
+                .foregroundStyle(hue.legibleOnWash(0.12))
         }
         .padding(.horizontal, 10).padding(.vertical, 5)
         .background(Capsule(style: .continuous).fill(hue.opacity(0.12)))

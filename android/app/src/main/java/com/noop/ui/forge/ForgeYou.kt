@@ -58,6 +58,7 @@ import com.noop.R
 import com.noop.ui.AppViewModel
 import com.noop.ui.ProfileAvatar
 import com.noop.ui.ProfileStore
+import com.noop.ui.legibleOnWash
 
 /**
  * The page behind the header's person, as iOS's `ForgeYouView` (usability round, 2026-12-26): the profile, the journal and
@@ -173,7 +174,7 @@ private fun YouFact(icon: ImageVector, label: String, value: String, source: Str
             .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Box(Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+            Icon(icon, null, tint = tint.legibleOnWash(0.15f), modifier = Modifier.size(16.dp))
         }
         Column {
             Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)

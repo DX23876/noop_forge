@@ -403,7 +403,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
                 Icon(
                     Icons.Filled.AutoAwesome,
                     contentDescription = null,
-                    tint = Palette.accent,
+                    tint = Palette.accent.legibleOnWash(0.14f),
                     modifier = Modifier.size(16.dp),
                 )
             }
@@ -887,7 +887,7 @@ private fun ExperimentMeasure(
         Text(
             value,
             style = NoopType.number(22f),
-            color = tint,
+            color = tint.legibleText(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -279,7 +279,7 @@ struct CoupledView: View {
         return Text(word.labelCase)
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
-            .foregroundStyle(tint)
+            .foregroundStyle(tint.legibleOnWash(0.12))
             .padding(.horizontal, 12).padding(.vertical, 5)
             .background(Capsule(style: .continuous).fill(tint.opacity(0.12)))
             .overlay(Capsule(style: .continuous).stroke(tint.opacity(0.32), lineWidth: 1))
@@ -396,7 +396,7 @@ struct CoupledView: View {
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(20))
-                .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
+                .foregroundStyle(tint.legibleText).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

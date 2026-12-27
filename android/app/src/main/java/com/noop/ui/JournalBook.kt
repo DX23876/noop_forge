@@ -914,7 +914,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                             if (plain) Icon(Icons.Rounded.Add, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(12.dp))
                             Text(if (plain) journalAskFor(context, entry) else listOfNotNull(time, figures).joinToString(" · "),
                                 style = NoopType.footnote, fontWeight = FontWeight.SemiBold,
-                                color = if (plain) Palette.textSecondary else tint)
+                                color = if (plain) Palette.textSecondary else tint.legibleOnWash(0.16f))
                         }
                     }
                     if (intakes.any { it.amount != null || it.minuteOfDay != null || it.durationMinutes != null }) {
@@ -922,7 +922,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                         Box(Modifier.size(28.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f))
                                 .clickable { open(JournalFocus.New) }.semantics { contentDescription = addLabel },
                             contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Rounded.Add, contentDescription = null, tint = tint.legibleOnWash(0.16f), modifier = Modifier.size(14.dp))
                         }
                     }
                 }

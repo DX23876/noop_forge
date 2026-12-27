@@ -173,7 +173,7 @@ struct StudioSessionSheet: View {
                     Label(String(localized: "Choose"), systemImage: "chevron.up.chevron.down")
                         .frame(minHeight: 44)
                 }
-                .tint(ForgeColor.trainingAccent)
+                .noopTint(ForgeColor.trainingAccent)
             }
         }
         if let onTreadmill = StudioSessionSheetLogic.treadmill(session) {

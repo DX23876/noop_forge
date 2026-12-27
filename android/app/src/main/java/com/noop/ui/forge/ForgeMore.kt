@@ -63,6 +63,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.LogExport
 import com.noop.ui.Palette
 import com.noop.ui.StrapLogBuffer
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -97,7 +98,7 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
                      color = Forge.sceneInk.secondary)
             }
             // D9: the Android build says it is in testing until three testers have confirmed it.
-            Text(stringResource(R.string.forge_testing), style = Forge.type.overline, color = colors.effort,
+            Text(stringResource(R.string.forge_testing), style = Forge.type.overline, color = colors.effort.legibleOnWash(0.16f),
                  modifier = Modifier.background(colors.effort.copy(alpha = 0.16f), CircleShape)
                      .padding(horizontal = 10.dp, vertical = 4.dp))
         }

@@ -460,7 +460,7 @@ struct LongTermGoalSetupView: View {
                 HStack {
                     ForEach([5.0, 10, 21.1, 42.2], id: \.self) { km in
                         Button(LongTermFormat.value(km, .longestDistance)) { target = km }
-                            .buttonStyle(.bordered).controlSize(.small)
+                            .buttonStyle(.noopBordered).controlSize(.small)
                     }
                 }
                 factLine(String(localized: "Your longest in the last 12 weeks: \(bestLast12Weeks.map { LongTermFormat.value($0, .longestDistance) } ?? "–")"))
@@ -874,7 +874,7 @@ private struct GoalDateField: View {
                 Text(selection, format: .dateTime.day().month(.abbreviated).year())
                     .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
         }
         .sheet(isPresented: $open) {
             VStack(spacing: 12) {
@@ -928,7 +928,7 @@ private struct ReplaceGoalSheet: View {
                         .buttonStyle(.noopProminent)
                 }
                 Button(action: onReplace) { Text("Replace it").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 Button("Cancel", action: onCancel)
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(StrandPalette.textSecondary)

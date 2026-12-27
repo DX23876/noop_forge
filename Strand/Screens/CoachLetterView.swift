@@ -104,8 +104,8 @@ struct CoachLetterView: View {
             Label(title, systemImage: picked ? "checkmark.circle.fill" : "circle")
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
-        .tint(picked ? StrandPalette.accent : StrandPalette.textSecondary)
+        .buttonStyle(.noopBordered)
+        .noopTint(picked ? StrandPalette.accent : StrandPalette.textSecondary)
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
 
@@ -185,7 +185,7 @@ struct CoachLetterView: View {
                 .buttonStyle(.noopProminent)
             }
             Button("Close", action: onClose)
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
         }
         .padding(.top, 4)
     }

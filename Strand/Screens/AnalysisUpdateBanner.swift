@@ -169,7 +169,7 @@ struct AnalysisUpdateBanner: View {
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(StrandPalette.statusWarning)
+                .foregroundStyle(StrandPalette.statusWarningForeground)
         case nil:
             ProgressView().controlSize(.small)
         }

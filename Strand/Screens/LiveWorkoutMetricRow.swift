@@ -16,13 +16,13 @@ struct LiveWorkoutMetricRow: View {
             HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                 Text(value)
                     .font(StrandFont.number(44)).monospacedDigit()
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.legibleText)
                     .lineLimit(1)
                     .contentTransition(.numericText())
                 Text(unit)
                     .font(StrandFont.headline)
                     .labelCase()
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.legibleText)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if let symbol {

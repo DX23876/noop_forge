@@ -105,7 +105,7 @@ struct MissedGoalsBlock: View {
                 Button { answer(occurrence, yes: true) } label: { Text("Yes").frame(minWidth: 44) }
                     .buttonStyle(.noopProminent)
                 Button { answer(occurrence, yes: false) } label: { Text("No").frame(minWidth: 44) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 if case .workout = occurrence.action.requirement {
                     Button { addingWorkout = occurrence } label: {
                         Label("Add the workout", systemImage: "plus")

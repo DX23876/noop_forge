@@ -47,7 +47,7 @@ struct LearnedThresholdsView: View {
             }
         }
         if let clear = c.clear {
-            Button(clear) { answer(c, .clear) }.buttonStyle(.bordered).controlSize(.large)
+            Button(clear) { answer(c, .clear) }.buttonStyle(.noopBordered).controlSize(.large)
         }
     }
 
@@ -56,12 +56,12 @@ struct LearnedThresholdsView: View {
             Button { answer(c, .accept) } label: { Text(verbatim: title).foregroundStyle(ForgeColor.onTrainingAccent) }
                 .buttonStyle(.borderedProminent).tint(ForgeColor.trainingAccent).controlSize(.large)
         } else {
-            Button(title) { answer(c, .accept) }.buttonStyle(.bordered).controlSize(.large)
+            Button(title) { answer(c, .accept) }.buttonStyle(.noopBordered).controlSize(.large)
         }
     }
 
     @ViewBuilder private func no(_ c: ThresholdCard) -> some View {
-        if let decline = c.decline { Button(decline) { answer(c, .decline) }.buttonStyle(.bordered).controlSize(.large) }
+        if let decline = c.decline { Button(decline) { answer(c, .decline) }.buttonStyle(.noopBordered).controlSize(.large) }
     }
 }
 
