@@ -24,11 +24,17 @@ object CoreMealPlan {
     suspend fun eat(context: Context, id: String, at: Long? = null): CoreAnswer = ask(context, "eat", args("id" to id, "at" to at)).also { CoreRevisions.refresh() }
     suspend fun exclusions(context: Context): CoreAnswer = ask(context, "exclusions", JSONObject())
     suspend fun setExclusions(context: Context, diets: List<String>, foods: List<String>): CoreAnswer = ask(context, "setExclusions", args("diets" to diets, "foods" to foods))
+    /** For the food page: whether the card stands there and what is planned next ([goalKcal] and [eatenKcal] as that page shows them). */
+    suspend fun card(context: Context, day: String, goalKcal: Double?, eatenKcal: Double): CoreAnswer =
+        ask(context, "card", args("day" to day, "goalKcal" to goalKcal, "eatenKcal" to eatenKcal))
     /** Days as yyyy-MM-dd; today without them. */
     suspend fun shopping(context: Context, from: String? = null, through: String? = null): CoreAnswer = ask(context, "shopping", args("from" to from, "through" to through))
     suspend fun tick(context: Context, id: String, on: Boolean, from: String? = null, through: String? = null): CoreAnswer =
         ask(context, "tick", args("id" to id, "on" to on, "from" to from, "through" to through))
 
     /** The diet plan the food page passes comes with the training settings (`plan`). */
-    private suspend fun ask(context: Context, op: String, given: JSONObject): CoreAnswer = CoreAsk.ask(context, "mealPlan.$op", given, Needs.Guidance)
+    private suspend fun ask(context: Context, op: String, given: JSONObject): CoreAnswer {
+        com.noop.ui.forge.ForgeDemoStart.mealPlan?.let { given.put("demo", it) }
+        return CoreAsk.ask(context, "mealPlan.$op", given, Needs.Guidance)
+    }
 }

@@ -1,4 +1,4 @@
-{"open_at_most": 109, "texts": [
+{"open_at_most": 106, "texts": [
   {"text": "Foods you scan or type in, and your recipes.", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Find branded products too", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Choose online search or a download for your country. Until then Forge searches the German Nutrient Database and your own foods, offline.", "file": "FoodAddSheet.swift", "why": "open"},
@@ -45,9 +45,6 @@
   {"text": "Scanner not available", "file": "FoodScanView.swift", "why": "open"},
   {"text": "Type the number under the barcode instead.", "file": "FoodScanView.swift", "why": "open"},
   {"text": "DHA", "file": "FoodText.swift", "why": "open"},
-  {"text": "Sweet drinks", "file": "FoodText.swift", "why": "open"},
-  {"text": "Oils and fats", "file": "FoodText.swift", "why": "open"},
-  {"text": "Ready meals", "file": "FoodText.swift", "why": "open"},
   {"text": "Quite a lot of {} for {}.", "file": "ForgeFoodModel.swift", "why": "open"},
   {"text": "View", "file": "ForgeFoodView.swift", "why": "open"},
   {"text": "The food list could not be prepared. Your own foods and quick entries still work.", "file": "ForgeFoodView.swift", "why": "open"},

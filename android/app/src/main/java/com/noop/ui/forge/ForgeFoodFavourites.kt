@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Close
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreFood
 import com.noop.core.CoreFoodNotes
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -153,11 +155,14 @@ internal fun SavedMealRow(meal: CoreFoodNotes.Meal, onLog: () -> Unit, onEdit: (
     }
 }
 
-/** The wearer's own dishes that fit what today still leaves, as iOS `FoodIdeasCard`: one tap logs one. */
+/**
+ * The rest of today, as iOS `FoodRestOfTodayCard`: the wearer's own dishes that fit what the day still leaves, one tap logs one; under
+ * them the way to the plan of the open meals. [plan] is what the core answered (`mealPlan.card`), null while it has nothing to say.
+ */
 @Composable
-internal fun FoodIdeasCard(ideas: List<CoreFoodNotes.Idea>, onLog: (CoreFoodNotes.Idea) -> Unit) {
+internal fun FoodRestOfTodayCard(ideas: List<CoreFoodNotes.Idea>, plan: org.json.JSONObject?, onOpenPlan: () -> Unit, onLog: (CoreFoodNotes.Idea) -> Unit) {
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.food_ideas_body), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        if (ideas.isNotEmpty()) Text(stringResource(R.string.food_ideas_body), style = Forge.type.footnote, color = Forge.colors.textSecondary)
         ideas.forEach { idea ->
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -177,6 +182,26 @@ internal fun FoodIdeasCard(ideas: List<CoreFoodNotes.Idea>, onLog: (CoreFoodNote
                 }
             }
         }
+        if (plan != null) {
+            if (ideas.isNotEmpty()) HubDivider(0.dp)
+            FoodPlanItRow(plan, onOpenPlan)
+        }
+    }
+}
+
+/** The way to the plan: what is planned next, or that the open meals can be planned. */
+@Composable
+private fun FoodPlanItRow(plan: org.json.JSONObject, onOpen: () -> Unit) {
+    val next = plan.optJSONArray("planned")?.optJSONObject(0)
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Column(Modifier.weight(1f)) {
+            val title = if (next == null) StudioText.t("Plan it") else StudioText.t("Open the plan")
+            Text(title, style = Forge.type.headline, color = Forge.colors.nutritionInk)
+            Text(if (next == null) StudioText.t("Meals for what your goal still leaves, with a shopping list")
+                 else mealName(next.optString("slot")) + ": " + next.optString("name"), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
     }
 }
 

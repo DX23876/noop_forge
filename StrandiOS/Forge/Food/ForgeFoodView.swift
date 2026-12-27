@@ -78,6 +78,8 @@ struct ForgeFoodView: View {
     /// A starred food tapped in the favourites bar: its amount sheet, logged straight from there.
     @State private var favouritePick: FoodItem?
     @State private var mealEditor: FoodMealEditor.Target?
+    /// What is planned for the rest of today and whether there is room to plan (`MealPlanShow.card`).
+    @State private var mealCard: MealPlanShow.Card?
 
     var body: some View {
         ScrollView {
@@ -118,6 +120,11 @@ struct ForgeFoodView: View {
             }
             .padding(.horizontal, ForgeSpacing.gutter)
             .padding(.bottom, 32)
+            // On the whole column: the card is not there to ask while it has nothing to say, and a row of the lazy column can be
+            // off screen. Again when the goal or what was eaten moved, and when the page comes back from the plan.
+            .task(id: MealCardKey(day: model.day, goal: model.calories?.kcal, eaten: model.eatenKcal, food: repo.dataRevisions.food)) {
+                await readMealCard()
+            }
             .animation(.smooth, value: model.summary?.entries.map(\.id))
             .animation(.smooth, value: model.habit)
             // Short enough to fade out before the compact plate, which must stay readable on the light canvas.
@@ -235,11 +242,11 @@ struct ForgeFoodView: View {
                               logMeal: logSavedMeal, pickFood: pickFavourite,
                               editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
         }
-        let ideas = model.ideas
-        if !ideas.isEmpty {
-            FoodSectionHeader(title: String(localized: "Ideas for today"))
+        let ideas = model.ideas, plan = model.isToday ? mealCard : nil
+        if !ideas.isEmpty || plan?.shown == true {
+            FoodSectionHeader(title: String(localized: "The rest of today"))
                 .padding(.top, 16)
-            FoodIdeasCard(ideas: ideas) { await model.log($0, repo: repo) }
+            FoodRestOfTodayCard(ideas: ideas, plan: plan) { await model.log($0, repo: repo) }
         }
         // The fasting timer beside the meals (Forge wave 2): a plain clock, started and ended here or from Log.
         if model.isToday {
@@ -379,6 +386,13 @@ struct ForgeFoodView: View {
     private func swipeDay(_ value: DragGesture.Value) {
         guard abs(value.translation.width) > abs(value.translation.height) else { return }
         model.shiftDay(by: value.translation.width < 0 ? 1 : -1)
+    }
+
+    private struct MealCardKey: Equatable { let day: String; let goal: Double?; let eaten: Double; let food: Int }
+
+    private func readMealCard() async {
+        guard PageReady.mealPlan, model.isToday, model.summary != nil, let store = await repo.storeHandle() else { mealCard = nil; return }
+        mealCard = await MealPlanShow.card(day: model.day, goalKcal: model.calories?.kcal, eatenKcal: model.eatenKcal, store: store)
     }
 
     private func openAdd() { showAdd = true }

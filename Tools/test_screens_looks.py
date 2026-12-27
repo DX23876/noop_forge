@@ -61,6 +61,15 @@ class LookTest(unittest.TestCase):
         with self.assertRaises(looks.LookError):
             looks.Look(state="messages-5").ios_page_args([])
 
+    def test_the_meal_plan_states_are_the_cores_and_exist_on_both_phones(self):
+        look = looks.Look(state="meals-fastingDay")
+        self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--demo-mealplan", "fastingDay"])
+        self.assertEqual(look.android_extras(), ["--es", "demo_mealplan", "fastingDay"])
+        core = (Path(__file__).resolve().parents[1] / "Packages/StrandCore/Sources/StrandCore/Food/Plan/MealPlanDemo.swift").read_text(encoding="utf-8")
+        kinds = [k.strip() for line in core.split("enum Kind", 1)[1].split("}", 1)[0].splitlines() if line.strip().startswith("case ")
+                 for k in line.strip()[5:].split(",")]
+        self.assertEqual(list(looks.MEAL_PLANS), kinds)
+
     def test_setup_steps_are_the_ios_strap_flow(self):
         text = (Path(__file__).resolve().parents[1] / "Strand/Onboarding/OnboardingWizard.swift").read_text(encoding="utf-8")
         for step in looks.SETUP_STEPS:

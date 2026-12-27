@@ -93,7 +93,9 @@ import com.noop.R
 import com.noop.core.CoreDietPlan
 import com.noop.core.CoreEnergyPlan
 import com.noop.core.CoreFood
+import com.noop.core.CoreMealPlan
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ingest.FoodHealthConnect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -216,6 +218,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var keptMeals by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Meal>>(emptyList()) }
     var ideas by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Idea>>(emptyList()) }
     var loggingIdea by remember { mutableStateOf(false) }
+    // What is planned for the rest of today and whether there is room to plan (core `mealPlan.card`).
+    val planPage = pageReady("mealPlan")
+    var mealCard by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var favouriteFoods by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var favouriteMotifs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var lastGrams by remember { mutableStateOf<Map<String, Double?>>(emptyMap()) }
@@ -364,6 +369,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             com.noop.core.CoreFoodNotes.ideas(day.toString(), g.kcal - (s.totals["energy_kcal"] ?: 0.0),
                                               g.proteinG?.let { it - (s.totals["protein_g"] ?: 0.0) })
         }
+    }
+    // Again when the page comes back from the plan, which moves nothing in the food log.
+    LaunchedEffect(day, summary, goals, planPage, more.stack.isEmpty()) {
+        mealCard = if (!planPage || summary == null || day != logicalDayNow()) null
+                   else CoreMealPlan.card(context, day.toString(), goal, summary?.totals?.get("energy_kcal") ?: 0.0).json
     }
     // A light tick when the day changes, not when the page opens.
     var shownOnce by remember { mutableStateOf(false) }
@@ -739,10 +749,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         })
                     }
                 }
-                if (ideas.isNotEmpty()) item(key = "day.ideas") {
+                val plan = mealCard?.takeIf { planPage && day == logicalDayNow() && it.optBoolean("shown") }
+                if (ideas.isNotEmpty() || plan != null) item(key = "day.ideas") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        FoodSectionHeader(stringResource(R.string.food_ideas_title))
-                        FoodIdeasCard(ideas) { idea ->
+                        FoodSectionHeader(StudioText.t("The rest of today"))
+                        FoodRestOfTodayCard(ideas, plan, onOpenPlan = { more.push(MoreRoute.Dest(MoreDest.MealPlan)) }) { idea ->
                             // The page reads again after each one, so a quick second press would log it twice.
                             if (!loggingIdea) scope.launch {
                                 loggingIdea = true

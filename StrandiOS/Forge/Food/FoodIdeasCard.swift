@@ -2,27 +2,64 @@
 import SwiftUI
 import StrandCore
 
-/// The wearer's own dishes that fit what today still leaves (`FoodIdeas`): pots with portions left and kept meals, one
-/// tap logs one. Shown only while something fits, so the page never holds an empty card.
-struct FoodIdeasCard: View {
+/// The rest of today: the wearer's own dishes that fit what the day still leaves (`FoodIdeas`), pots with portions left and
+/// kept meals, one tap logs one; under them the way to the plan of the open meals (`MealPlanShow.card`). Shown only while
+/// one of the two has something to say, so the page never holds an empty card.
+struct FoodRestOfTodayCard: View {
     let ideas: [FoodIdea]
+    /// Nil while it is being read, and where the plan has no place on this page.
+    let plan: MealPlanShow.Card?
     let log: (FoodIdea) async -> Void
     /// The page reads again after each one, so a quick second press would log it twice.
     @State private var logging = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Your own dishes that fit what is left today.")
-                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            ForEach(ideas) { idea in
-                FoodIdeaRow(idea: idea) {
-                    guard !logging else { return }
-                    logging = true
-                    Task { await log(idea); logging = false }
+            if !ideas.isEmpty {
+                Text("Your own dishes that fit what is left today.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                ForEach(ideas) { idea in
+                    FoodIdeaRow(idea: idea) {
+                        guard !logging else { return }
+                        logging = true
+                        Task { await log(idea); logging = false }
+                    }
                 }
             }
+            if let plan, plan.shown {
+                if !ideas.isEmpty { Divider() }
+                NavigationLink(value: ForgeRoute.mealPlan) { FoodPlanItRow(plan: plan) }.buttonStyle(.plain)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(padding: 16)
+    }
+}
+
+/// The way to the plan: what is planned next, or that the open meals can be planned.
+private struct FoodPlanItRow: View {
+    let plan: MealPlanShow.Card
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.nutritionInk)
+                Text(verbatim: detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    private var title: LocalizedStringKey { plan.planned.isEmpty ? "Plan it" : "Open the plan" }
+    private var detail: String {
+        guard let next = plan.planned.first else { return String(localized: "Meals for what your goal still leaves, with a shopping list") }
+        return FoodText.meal(FoodLog.MealKind(rawValue: next.slot) ?? .snack) + ": " + next.name
     }
 }
 

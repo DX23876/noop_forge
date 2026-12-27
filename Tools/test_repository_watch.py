@@ -169,6 +169,8 @@ HANDS_ON = {
     "ForgeStageLanes": "read in the task that loads a night's second curve, keyed by the night",
     "FoodFastingCard": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeFastingQuestion": "read in a task or a button, or handed to a child view that follows it itself",
+    "ForgeMealPlanPage": "read in a task or a button, or handed to a child view that follows it itself",
+    "ForgeShoppingListPage": "opened with in a task; the list follows its own ticks",
     "ForgeFoodView": "read in a task or a button, or handed to a child view that follows it itself",
     "DietPlanView": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeLogSheet": "read in tasks and the fast's button; the sheet reads itself anew when it opens",
