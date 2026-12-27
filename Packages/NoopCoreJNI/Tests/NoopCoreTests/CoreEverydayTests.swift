@@ -117,11 +117,17 @@ final class CoreEverydayTests: XCTestCase {
         let read = try await run("read"), still = try await run("outcome")
         XCTAssertEqual(read["today"] as? Double, page); XCTAssertEqual(still["age"] as? Double, page)
         XCTAssertEqual((read["sliders"] as? [[String: Any]])?.count, 5)
+        for s in try XCTUnwrap(read["sliders"] as? [[String: Any]]) {
+            let stops = try XCTUnwrap(s["stops"] as? [[String: Any]])
+            XCTAssertEqual(stops[try XCTUnwrap(s["now"] as? Int)]["value"] as? Double, s["value"] as? Double)
+        }
+        let nobody = try await run("read", ["sex": "nonbinary"])
+        XCTAssertEqual(nobody["error"] as? String, "noAge", "the AgeLess page shows no age without a sex, so the sliders have none")
         let moved = try await run("outcome", ["values": ["dailySteps": 8_000, "leanMass": 78]])
         XCTAssertLessThan(try XCTUnwrap(moved["age"] as? Double), page)
         XCTAssertTrue((moved["text"] as? String ?? "").contains("would be"))
         let changes = try XCTUnwrap(moved["changes"] as? [[String: Any]])
-        XCTAssertEqual((changes.first?["goal"] as? [String: Any])?["template"] as? String, GoalTemplateID.stepsAverage.rawValue)
+        XCTAssertEqual((changes.first?["lever"] as? [String: Any])?["goalTemplate"] as? String, GoalTemplateID.stepsAverage.rawValue)
         XCTAssertEqual(try XCTUnwrap(changes.last?["weightKg"] as? Double), 82 * 74 / 78, accuracy: 1e-6)
         let way = try await run("way", ["wished": page - 1, "imperial": true]), steps = try XCTUnwrap(way["steps"] as? [[String: Any]])
         XCTAssertEqual(way["state"] as? String, "way"); XCTAssertEqual(try XCTUnwrap(way["age"] as? Double), page - 1, accuracy: 0.001)
@@ -133,7 +139,7 @@ final class CoreEverydayTests: XCTestCase {
             let light = try await run("way", ["wished": page - 0.2, "using": ["leanMass"]].merging(body) { $1 })
             XCTAssertEqual(light["state"] as? String, "nothingToGain")
             let slid = try await run("outcome", ["values": ["leanMass": 78]].merging(body) { $1 }), change = (slid["changes"] as? [[String: Any]])?.first
-            XCTAssertNotNil(change); XCTAssertNil(change?["goal"]); XCTAssertNil(change?["weightKg"])
+            XCTAssertNotNil(change); XCTAssertNil(change?["lever"]); XCTAssertNil(change?["weightKg"])
         }
         let unknown = try await run("nothing")
         XCTAssertEqual(unknown["error"] as? String, "unknownOp")

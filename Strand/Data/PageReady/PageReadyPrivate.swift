@@ -6,5 +6,5 @@ extension PageReady {
     /// The medication plan.
     static let medication = true
     /// What if, for the body age.
-    static let ageSliders = false
+    static let ageSliders = true
 }

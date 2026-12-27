@@ -123,7 +123,7 @@ enum CoreAgeLess {
     }
 
     @MainActor
-    private static func openGoals(_ reader: StoreReader) async -> [CoachGoal] {
+    static func openGoals(_ reader: StoreReader) async -> [CoachGoal] {
         (try? await CoreGoalState.read(store: reader.store) { $0.goals.goals }) ?? []
     }
 
@@ -201,7 +201,8 @@ enum CoreAgeLess {
             })
     }
 
-    private static func lever(_ l: HealthspanEngine.Lever, goals: [CoachGoal]) -> Lever {
+    /// A step with the goal that sets it or the one already running; the sliders hand theirs through it too.
+    static func lever(_ l: HealthspanEngine.Lever, goals: [CoachGoal]) -> Lever {
         let running = AgeLessGoalLink.runningGoal(for: l.component, in: goals)
         let prefill = running == nil ? AgeLessGoalLink.prefill(for: l) : nil
         return Lever(component: l.component.rawValue, current: l.currentValue, next: l.newValue, years: l.years,

@@ -41,6 +41,15 @@ struct ForgeAgeLessView: View {
                     drivers(week, snapshot: snapshot)
                     // The levers card carries its own "Biggest levers" heading.
                     if !week.levers.isEmpty { ForgeAgeLessLevers(week: week) }
+                    if PageReady.ageSliders {
+                        ForgeGroup {
+                            NavigationLink { ForgeAgeSlidersPage() } label: {
+                                ForgeRow(systemImage: "slider.horizontal.below.rectangle", tint: ForgeColor.charge, title: AppPages.title(.ageSliders),
+                                         subtitle: String(localized: "Your age with other habits"))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                     if snapshot.weeks.count > 1 {
                         ForgeSectionTitle(title: "Over time")
                         overTime(snapshot, shown: shown)
