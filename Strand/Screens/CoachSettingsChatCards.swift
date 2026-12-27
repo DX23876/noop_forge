@@ -18,9 +18,40 @@ struct CoachTodayEntrySettings: View {
     @AppStorage(CoachButtonCorner.lockedKey) private var fabLocked = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            coachVisibilityBar
-            coachEntryBar
+        if NoopVisualStyle.skin == .forge {
+            forgeRows
+        } else {
+            VStack(spacing: 16) {
+                coachVisibilityBar
+                coachEntryBar
+            }
+        }
+    }
+
+    /// The new design's rows, in the shape of the cards above them on Today & Trends.
+    private var forgeRows: some View {
+        SettingsListGroup(title: "Coach on Today") {
+            SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Show Coach on Today",
+                              caption: Text("Off hides the card and the floating button. The coach itself stays on."), isOn: $coachUIEnabled)
+            if coachUIEnabled {
+                SettingsToggleRow(icon: SettingsIcon("person.crop.circle.fill", hue: .indigo), title: "Show coach avatar",
+                                  caption: Text("Your coach's picture instead of a plain icon."), isOn: $todayAvatar)
+                #if os(iOS)
+                SettingsToggleRow(icon: SettingsIcon("rectangle.fill", hue: .teal), title: "Banner",
+                                  caption: Text("A wide card among the others on Today."), isOn: $coachBannerEnabled)
+                    .accessibilityLabel("Coach entry: banner")
+                SettingsToggleRow(icon: SettingsIcon("hand.tap.fill", hue: .orange), title: "Floating button",
+                                  caption: Text("A button over every page that you can drag."), isOn: $coachFloatingButtonEnabled)
+                    .accessibilityLabel("Coach entry: floating button")
+                if coachFloatingButtonEnabled {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                        SettingsRowLabel(title: Text("Button position"))
+                        cornerButtons
+                    }
+                    SettingsToggleRow(title: "Lock position", caption: Text("The button stays put if you brush it."), isOn: $fabLocked)
+                }
+                #endif
+            }
         }
     }
 
@@ -107,37 +138,43 @@ struct CoachTodayEntrySettings: View {
     }
 
     #if os(iOS)
+    /// The four corners the button can be pinned to; none is lit once it was dragged freely.
+    private var cornerButtons: some View {
+        let corner = CoachButtonCorner(rawValue: fabCornerRaw) ?? .bottomTrailing
+        return HStack(spacing: 8) {
+            ForEach(CoachButtonCorner.pickable) { c in
+                let active = c == corner
+                Button {
+                    withAnimation(StrandMotion.interactive) { fabCornerRaw = c.rawValue }
+                } label: {
+                    Image(systemName: c.symbol)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(active ? .white : StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 44)
+                        .background(
+                            RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
+                                .fill(active ? StrandPalette.accent : StrandPalette.surfaceInset)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
+                                .strokeBorder(StrandPalette.hairline, lineWidth: active ? 0 : 1)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(LocalizedStringKey(c.label)))
+                .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+    }
+
     /// Pin the floating button to one of four chrome-clear corners, or lock it where it is. Four tappable
     /// icons rather than a Picker: a segmented Picker can't show a no-corner-selected state for a dragged button.
     @ViewBuilder private var buttonPlacementControls: some View {
         let corner = CoachButtonCorner(rawValue: fabCornerRaw) ?? .bottomTrailing
         VStack(alignment: .leading, spacing: 8) {
             Text("Button position").strandOverline()
-            HStack(spacing: 8) {
-                ForEach(CoachButtonCorner.pickable) { c in
-                    let active = c == corner
-                    Button {
-                        withAnimation(StrandMotion.interactive) { fabCornerRaw = c.rawValue }
-                    } label: {
-                        Image(systemName: c.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(active ? .white : StrandPalette.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(
-                                RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                                    .fill(active ? StrandPalette.accent : StrandPalette.surfaceInset)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                                    .strokeBorder(StrandPalette.hairline, lineWidth: active ? 0 : 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(LocalizedStringKey(c.label)))
-                    .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
-                }
-            }
+            cornerButtons
             // Both branches resolved via String(localized:) rather than left as a literal ternary (#P14):
             // the pinned branch embeds `corner.label`, a fixed-set English computed property, and a plain
             // Text(String) never performs a catalog lookup — so without pre-resolving it here, the label

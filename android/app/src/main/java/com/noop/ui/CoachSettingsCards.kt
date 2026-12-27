@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
@@ -148,10 +149,7 @@ private fun CoachEntryCard(labels: Map<String, String>) {
     val corner = CoachTodayPrefs.corner(context)
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(labels["entry"].orEmpty(), style = NoopType.subhead, color = Palette.textPrimary)
-                Text(labels["entryDetail"].orEmpty(), style = NoopType.footnote, color = Palette.textSecondary)
-            }
+            Text(labels["entry"].orEmpty(), style = NoopType.subhead, color = Palette.textPrimary)
             ToggleRow(labels["banner"].orEmpty(), labels["bannerDetail"], CoachTodayPrefs.banner(context)) {
                 CoachTodayPrefs.setBanner(context, it)
             }
@@ -167,7 +165,7 @@ private fun CoachEntryCard(labels: Map<String, String>) {
                             Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
                                 .background(if (on) Palette.accent else Palette.surfaceInset)
                                 .clickable { CoachTodayPrefs.setCorner(context, c) }
-                                .padding(vertical = 9.dp)
+                                .heightIn(min = 48.dp)
                                 .semantics { this.selected = on },
                             contentAlignment = Alignment.Center,
                         ) {

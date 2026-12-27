@@ -96,14 +96,14 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         case .strap: return "Connection, steps and heart rate sharing"
         case .batteryRecording: return "Power saving and continuous HRV"
         case .strapActions: return "Double-tap and buzzes"
-        case .training: return "Sets, rest timers and weights"
+        case .training: return "Sets, rest timers and equipment"
         #if os(iOS)
         case .todayTrends: return "Scores, cards and tabs"
         #else
         case .todayTrends: return "Optional cards on Today"
         #endif
-        case .notifications: return "Lock Screen, wrist alerts and reminders"
-        case .coach: return "Provider, model and memory"
+        case .notifications: return "Health warnings, wrist alerts and reminders"
+        case .coach: return "Provider, privacy and memory"
         case .siri: return "Voice commands and shortcuts"
         case .languageUnits: return "Language, clock, week start and units"
         case .appearance: return "Theme, background, charts and motion"
@@ -263,7 +263,7 @@ enum SettingsSearchCatalog {
             id: .freeTab,
             title: "Tab bar",
             keywords: ["tabs", "tab bar", "bottom bar", "menu", "navigation", "replace a tab", "Nutrition", "Trends", "Coach", "Goals",
-                       "Journal", "Weight", "customise", "customize"]
+                       "Journal", "Weight", "customise", "customize", "hide tab bar", "swipe between tabs"]
         ),
         SettingsSearchEntry(
             id: .arrangementReset,
@@ -273,7 +273,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .vibration,
             title: "Vibration",
-            keywords: ["haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration"]
+            keywords: ["haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration", "tap"]
         ),
     ]
     #else
@@ -339,13 +339,13 @@ enum SettingsSearchCatalog {
             keywords: ["strength", "workout", "RPE", "RIR", "set effort", "session rating", "rest timer",
                        "warm-up", "rest-pause", "timer sound", "haptics", "vibration", "notification",
                        "keep screen on", "screen awake", "workout view", "exercise media",
-                       "download media", "equipment", "kilograms", "weight unit", "weight step", "plates",
+                       "download media", "equipment", "weight step", "plates", "reps left",
                        "double-tap"]
         ),
         SettingsSearchEntry(
             id: .guidedTraining,
             title: "Guided training",
-            keywords: ["live session", "guarded workout", "heart-rate band", "auto-detect workouts",
+            keywords: ["around a workout", "live session", "guarded workout", "heart-rate band", "auto-detect workouts",
                        "workout suggestions"]
         ),
         SettingsSearchEntry(
@@ -357,15 +357,16 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .todayCards,
             title: "Today cards",
-            keywords: ["water", "hydration", "journal", "journal card", "optional trackers", "tiles", "widgets"]
+            keywords: ["water", "hydration", "journal", "journal card", "coach on today", "coach button", "floating button", "optional trackers", "tiles", "widgets"]
         ),
         SettingsSearchEntry(
             id: .notifications,
             title: "Notifications",
             keywords: ["live activity", "lock screen", "dynamic island", "wrist alerts", "inactivity",
                        "illness", "battery alerts", "sync reminder", "strain target", "training load alert",
-                       "fertile days", "heart-rate ceiling", "haptic coaching", "stress check-ins",
-                       "reminders"]
+                       "fertile days", "heart-rate ceiling", "haptic coaching", "buzz coaching", "stress check-ins",
+                       "quiet hours", "morning summary", "workout summary", "effort target",
+                       "journal reminder", "daily reminder", "ask about yesterday", "reminders"]
         ),
         SettingsSearchEntry(
             id: .coach,
@@ -386,13 +387,13 @@ enum SettingsSearchCatalog {
             id: .units,
             title: "Units",
             keywords: ["measurement system", "metric", "imperial", "distance", "pace", "temperature",
-                       "celsius", "fahrenheit", "kilograms", "pounds", "skin temperature", "effort scale"]
+                       "celsius", "fahrenheit", "kilograms", "pounds", "weight unit", "weights in training", "kg", "lb", "skin temperature", "effort scale"]
         ),
         SettingsSearchEntry(
             id: .design,
             title: "Style",
             keywords: ["theme", "dark mode", "light mode", "preset", "accent colour", "app icon", "home screen icon",
-                       "coloured icons", "tab bar", "rings", "score rings", "classic rings", "living rings",
+                       "coloured icons", "colour theme", "color profile", "light and dark", "rings", "score rings", "classic rings", "living rings",
                        "coloured rings", "own theme", "chart line", "grid", "sleep stage pattern", "colour blind"]
         ),
         SettingsSearchEntry(
@@ -409,7 +410,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .motion,
             title: "Motion",
-            keywords: ["reduce motion", "animation", "motion effect", "coach animation", "tilt"]
+            keywords: ["reduce motion", "animation", "motion effect", "coach animation", "tilt", "lean", "rings lean"]
         ),
         SettingsSearchEntry(
             id: .calculation,

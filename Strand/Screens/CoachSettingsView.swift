@@ -152,7 +152,8 @@ struct CoachSettingsView: View {
                     VStack(spacing: 16) {
                         if showsPageBanner { SettingsPageBanner(page: .coach) }
                         coachFeatureBar
-                        setupCard
+                        // Nothing to connect while the coach is off: the switch comes first.
+                        if coachFeatureEnabled { setupCard }
                         readPreviewCard
                         privacyFootnote
                     }
@@ -288,7 +289,7 @@ struct CoachSettingsView: View {
             VStack(spacing: 16) {
                 if showsPageBanner { SettingsPageBanner(page: .coach) }
                 coachFeatureBar
-                connectedHeader
+                if coachFeatureEnabled { connectedHeader }
 
                 if NoopVisualStyle.skin == .forge {
                     hubRows
@@ -324,6 +325,10 @@ struct CoachSettingsView: View {
             hubRow(SettingsIcon("lock.shield.fill", topic: .water), Text("Data and privacy"),
                    Text("What the coach may read, voice messages and photos."),
                    attention: false) { privacySubpage }
+            #if os(iOS)
+            // Where the coach shows on Today is set with the rest of that page.
+            SettingsNavRow(icon: (symbol: "square.grid.2x2.fill", id: "settings.features"), hue: .teal, title: "Coach on Today", page: .todayTrends)
+            #endif
             // A device setting, but Chat holds blue; orange is free.
             hubRow(SettingsIcon("key.fill", hue: .orange), Text("Provider and model"),
                    Text("API key, models, usage and a daily limit."),

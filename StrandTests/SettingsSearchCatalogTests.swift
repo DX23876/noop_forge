@@ -93,6 +93,11 @@ final class SettingsSearchCatalogTests: XCTestCase {
         XCTAssertTrue(SettingsSearchCatalog.section(.training, matches: "keep screen on"))
         XCTAssertTrue(SettingsSearchCatalog.section(.training, matches: "exercise media"))
         XCTAssertTrue(SettingsSearchCatalog.section(.batteryRecording, matches: "battery"))
+        // Controls with one home (2026-12-27): the search leads to that home by the words of the page they left.
+        XCTAssertTrue(SettingsSearchCatalog.section(.units, matches: "weight unit"))
+        XCTAssertFalse(SettingsSearchCatalog.section(.training, matches: "weight unit"))
+        XCTAssertTrue(SettingsSearchCatalog.section(.todayCards, matches: "floating button"))
+        XCTAssertTrue(SettingsSearchCatalog.section(.notifications, matches: "journal reminder"))
         XCTAssertTrue(SettingsSearchCatalog.section(.heartRateSharing, matches: "zwift"))
         XCTAssertTrue(SettingsSearchCatalog.section(.calculation, matches: "day start"))
         // AgeLess left Lab on 2026-11-28 and is always on, so Lab no longer answers "ageless".

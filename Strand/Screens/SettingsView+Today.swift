@@ -27,36 +27,42 @@ extension SettingsPageContent {
     var guidedTrainingCard: some View {
         SettingsSection(
             icon: "shield.lefthalf.filled",
-            title: "Guided training",
-            blurb: "Optional help around a workout."
+            title: "Around a workout",
+            blurb: "Optional help around a workout.",
+            forgeBlurbHidden: true
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
-                Toggle(isOn: $liveSessionsBeta) {
-                    Text("Guided training")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                Text("Shows a start button on Today, in Coach and in More. During the session the strap only buzzes when you leave your heart-rate range. Beta.")
-                    .settingsCaption()
+                SettingsSwitch(icon: SettingsIcon("shield.lefthalf.filled", hue: .green), title: "Guided training",
+                               info: Text("Shows a start button on Today, in Coach and in More. During the session the strap only buzzes when you leave your heart-rate range. Beta."),
+                               caption: Text("The strap buzzes when you leave your heart-rate range."), isOn: $liveSessionsBeta)
 
                 rowDivider
 
-                Toggle(isOn: $autoDetectWorkoutsEnabled) {
-                    Text("Detect activities")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
+                SettingsSwitch(icon: SettingsIcon("figure.walk.motion"), title: "Detect activities",
+                               info: Text("After a sync, Forge looks for walks and for stretches of raised heart rate and asks what they were. Nothing is saved until you answer. Times that already have a workout are skipped. Beta."),
+                               caption: Text("Asks after a sync what you were doing. Nothing is saved until you answer."), isOn: $autoDetectWorkoutsEnabled)
+                    .onChangeCompat(of: autoDetectWorkoutsEnabled) { on in
+                        guard on else { return }
+                        ActivitySuggestionNotifier.requestAuthorization()
+                        Task { await model.repo.refreshActivitySuggestions(hrMax: profile.maxHeartRate.wholeBpm) }
+                    }
+                if autoDetectWorkoutsEnabled {
+                    let noSteps = selectedWhoopModelRaw == WhoopModel.whoop4.rawValue
+                    SettingsSwitch(icon: SettingsIcon("figure.walk", hue: .teal), title: "Detect walks",
+                                   caption: noSteps ? Text("This strap does not count steps.") : Text("Asks about walks as well."),
+                                   isOn: noSteps ? .constant(false) : $activityWalks)
+                        .disabled(noSteps)
+                    FormRow(icon: SettingsIcon("questionmark.circle.fill", hue: .indigo), label: "How often to ask") {
+                        Picker("How often to ask", selection: $activityLevelRaw) {
+                            Text("Detect more").tag(ActivityCandidates.Level.more.rawValue)
+                            Text("Balanced").tag(ActivityCandidates.Level.balanced.rawValue)
+                            Text("Only clear ones").tag(ActivityCandidates.Level.onlyClear.rawValue)
+                        }
+                        .labelsHidden().pickerStyle(.menu).settingsMenuTint(classic: StrandPalette.accent)
+                    }
+                    SettingsSwitch(icon: SettingsIcon("bell.fill", hue: .red), title: "Notify me",
+                                   caption: Text("At most two a day, never at night."), isOn: $activityNotifications)
                 }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                .onChangeCompat(of: autoDetectWorkoutsEnabled) { on in
-                    guard on else { return }
-                    ActivitySuggestionNotifier.requestAuthorization()
-                    Task { await model.repo.refreshActivitySuggestions(hrMax: profile.maxHeartRate.wholeBpm) }
-                }
-                Text("After a sync, Forge looks for walks and for stretches of raised heart rate and asks what they were. Nothing is saved until you answer. Times that already have a workout are skipped. Beta.")
-                    .settingsCaption()
 
                 rowDivider
 
@@ -65,50 +71,10 @@ extension SettingsPageContent {
                 NavigationLink {
                     RawDonationView()
                 } label: {
-                    FormRow(icon: SettingsIcon("graduationcap.fill"), label: "Help teach the app") {
-                        Image(systemName: "chevron.right")
-                            .font(StrandFont.caption.weight(.semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
+                    SettingsLinkLabel(icon: SettingsIcon("graduationcap.fill"), title: Text("Help teach the app"),
+                                      caption: Text("Send short recordings of how you move, so Forge learns to recognise sports. Off until you tick a sport."))
                 }
                 .buttonStyle(.plain)
-                Text("Record short stretches of how you move during a workout, and send them so Forge can learn to recognise sports on its own. Off until you tick a sport.")
-                    .settingsCaption()
-                if autoDetectWorkoutsEnabled {
-                    let noSteps = selectedWhoopModelRaw == WhoopModel.whoop4.rawValue
-                    Toggle(isOn: noSteps ? .constant(false) : $activityWalks) {
-                        Text("Detect walks")
-                            .font(SettingsRowFont.value)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    .toggleStyle(.switch)
-                    .appleInspiredTint("settings.controls")
-                    .disabled(noSteps)
-                    if noSteps {
-                        Text("This strap does not count steps.")
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Picker(selection: $activityLevelRaw) {
-                        Text("Detect more").tag(ActivityCandidates.Level.more.rawValue)
-                        Text("Balanced").tag(ActivityCandidates.Level.balanced.rawValue)
-                        Text("Only clear ones").tag(ActivityCandidates.Level.onlyClear.rawValue)
-                    } label: {
-                        Text("How often to ask")
-                            .font(SettingsRowFont.value)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    Toggle(isOn: $activityNotifications) {
-                        Text("Notify me")
-                            .font(SettingsRowFont.value)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    .toggleStyle(.switch)
-                    .appleInspiredTint("settings.controls")
-                    Text("At most two a day, never at night.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
             }
         }
     }
@@ -122,47 +88,38 @@ extension SettingsPageContent {
         SettingsSection(
             icon: "square.grid.2x2",
             title: "Cards on Today",
-            blurb: "Optional cards. Everything stays on \(Platform.deviceNounPhrase)."
+            blurb: "Optional cards. Everything stays on \(Platform.deviceNounPhrase).",
+            forgeBlurbHidden: true
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
-                Toggle(isOn: $hydrationEnabled) {
-                    Text("Water")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                .accessibilityHint("Adds a water-log card to your dashboard")
+                SettingsSwitch(icon: SettingsIcon("drop.fill", hue: .cyan), title: "Water", info: waterInfo,
+                               caption: Text("A water log with a daily goal that grows with your effort."), isOn: $hydrationEnabled)
+                    .accessibilityHint("Adds a water-log card to your dashboard")
+
+                rowDivider
+
+                SettingsSwitch(icon: SettingsIcon("book.closed.fill"), title: "Journal card",
+                               caption: Text("Shows your last 7 journal days and reminds you when today is still missing."),
+                               isOn: $journalReminderEnabled)
+
+                rowDivider
+
+                // The reminders have their one place with every other notice.
                 #if os(iOS)
-                Text("A water log with a daily goal that grows with your effort. Also reads water from Apple Health when allowed; drinks logged in Forge are not written back.")
-                    .settingsCaption()
+                SettingsNavRow(icon: (symbol: "bell.badge.fill", id: "notifications"), hue: .red, title: "Journal reminders", page: .notifications)
                 #else
-                Text("A water log with a daily goal that grows with your effort.")
-                    .settingsCaption()
+                JournalReminderRow()
                 #endif
-
-                rowDivider
-
-                Toggle(isOn: $journalReminderEnabled) {
-                    Text("Journal card")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                Text("Shows your last 7 journal days and reminds you when today is still missing.")
-                    .settingsCaption()
-
-                rowDivider
-
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Text("Journal")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                    JournalReminderRow()
-                }
             }
         }
+    }
+
+    private var waterInfo: Text? {
+        #if os(iOS)
+        Text("Also reads water from Apple Health when allowed; drinks logged in Forge are not written back.")
+        #else
+        nil
+        #endif
     }
 
     /// Which dashboard Today shows, and its layout. Moved out of Appearance's "Experimental" corner.
