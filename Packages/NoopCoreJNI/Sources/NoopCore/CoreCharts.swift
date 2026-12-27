@@ -15,9 +15,9 @@ enum CoreCharts {
         case "chart.gaps":
             return gaps(args, facts: .none)
         case "chart.spans":
-            struct Span: Encodable { let id: String, name: String, days: Int?, lit: String }
+            struct Span: Encodable { let id: String, name: String, days: Int?, lit: String? }
             struct Wire: Encodable { let main: [Span], more: [Span], day: Span }
-            func wire(_ s: MetricSpan) -> Span { Span(id: s.rawValue, name: ChartWords.span(s), days: s.days, lit: s.lit.rawValue) }
+            func wire(_ s: MetricSpan) -> Span { Span(id: s.rawValue, name: ChartWords.span(s), days: s.days, lit: s.lit?.rawValue) }
             return CoreRead.json(Wire(main: MetricSpan.main(hasDay: false).map(wire), more: MetricSpan.more.map(wire), day: wire(.day)))
         case "chart.window":
             // Day keys in, day keys out: the span's days, `back` whole spans before the newest one.

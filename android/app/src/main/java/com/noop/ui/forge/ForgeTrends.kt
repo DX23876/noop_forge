@@ -74,6 +74,7 @@ import androidx.compose.material.icons.rounded.IosShare
 import com.noop.analytics.WeeklyDigestEngine
 import com.noop.analytics.WeeklyMetric
 import com.noop.analytics.WeeklyMetricSummary
+import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.effortDisplayFactor
 import androidx.compose.foundation.layout.size
@@ -585,11 +586,11 @@ private fun joinDot(a: String, b: String) = "$a · $b"
 private fun withUnit(value: String, unit: String) = if (unit.isEmpty()) value else "$value $unit"
 private fun signedValue(d: Double, format: (Double) -> String) = (if (d >= 0) "+" else "−") + format(kotlin.math.abs(d))
 
-/** The week-over-week chip: an arrow and the change; below one percent "<1%", as the digest card says it. */
-private fun weekChip(pct: Double): String {
-    val arrow = if (pct >= 0) "↗\uFE0E" else "↘\uFE0E"
-    val size = if (kotlin.math.abs(pct) < 1) "<1%" else "${if (pct >= 0) "+" else "−"}${kotlin.math.abs(pct).roundToInt()}%"
-    return "$arrow $size"
+/** The chip under a week's score: the arrow and the change against the week before, one calculation (iOS `signedDelta`). */
+private fun weekChip(change: ForgeWeekly.Change, format: (Double) -> String): String = when (change.direction) {
+    1 -> "↗\uFE0E +${format(change.amount)}"
+    -1 -> "↘\uFE0E −${format(change.amount)}"
+    else -> "±${format(change.amount)}"
 }
 
 private fun weekRange(start: String, end: String): String {
@@ -609,14 +610,18 @@ private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric
         Box(Modifier.fillMaxWidth().height(diameter), contentAlignment = Alignment.Center) {
             OrganicRing(s?.thisWeek?.takeIf { it.n > 0 }?.mean, tint, diameter, metric, Modifier.requiredSize(diameter), format)
         }
-        val pct = s?.weekOverWeek?.pctChange
-        if (s != null && pct != null && s.weekOverWeek.current.n > 0 && s.weekOverWeek.previous.n > 0) {
+        if (s != null && s.weekOverWeek.current.n > 0 && s.weekOverWeek.previous.n > 0) {
+            // In the score's own points, as the weekly report counts it and in the scale it is shown in.
+            val scale = UnitPrefs.effortScale(LocalContext.current)
+            val shown = { v: Double -> if (metric == OrganicMetric.Effort) UnitFormatter.effortValue(v, scale) else v }
+            val decimals = if (metric == OrganicMetric.Effort && scale == com.noop.ui.EffortScale.WHOOP) 1 else 0
+            val change = ForgeWeekly.change(shown(s.thisWeek.mean), shown(s.weekOverWeek.previous.mean), decimals)
             val chip = when {
-                s.isRoughComparison || s.wowGoodness == 0 -> colors.textTertiary
+                s.isRoughComparison || change.direction == 0 || s.wowGoodness == 0 -> colors.textTertiary
                 s.wowGoodness > 0 -> colors.recoveryStops.last().second
                 else -> colors.recoveryStops.first().second
             }
-            Text(weekChip(pct), style = Forge.type.captionNumber,
+            Text(weekChip(change) { String.format(Locale.getDefault(), "%.${decimals}f", it) }, style = Forge.type.captionNumber,
                  color = chip, maxLines = 1,
                  modifier = Modifier.background(chip.copy(alpha = 0.14f), RoundedCornerShape(percent = 50))
                      .padding(horizontal = 8.dp, vertical = 2.dp))

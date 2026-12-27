@@ -6,7 +6,7 @@ import StrandAnalytics
 /// store. Analysis migration required: no.
 enum CoreHRVWeek {
     struct Wire: Encodable {
-        /// "Your week: in your usual range", or how many nights are missing.
+        /// "Your week of HRV: as usual", or how many nights are missing.
         let line: String
         let detail: String?
         /// "below", "inside" or "above"; absent while nights are missing.

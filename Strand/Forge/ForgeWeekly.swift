@@ -30,6 +30,11 @@ enum ForgeWeekly {
             return xs.isEmpty ? nil : xs.reduce(0, +)
         }
 
+        /// The newest day with a value: the one a chart reads while nobody touches it, so it is also the one it lights.
+        func lastIndex(_ pick: (DayValues) -> Double?) -> Int? {
+            values.indices.last { pick(values[$0]) != nil }
+        }
+
         /// The day with the highest value, as its index in `days`.
         func bestIndex(_ pick: (DayValues) -> Double?) -> Int? {
             values.indices.compactMap { i in pick(values[i]).map { (i, $0) } }.max(by: { $0.1 < $1.1 })?.0

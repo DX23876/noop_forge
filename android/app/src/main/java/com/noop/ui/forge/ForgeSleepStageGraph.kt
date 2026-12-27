@@ -161,8 +161,8 @@ internal fun StageChartHeader(chart: String, onChoose: (String) -> Unit, style: 
     )
     val styleTitle = stringResource(R.string.forge_sl_hyp_style)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { SleepSectionTitle(title) }
-        Box {
+        SleepSectionTitle(title)
+        Box(Modifier.weight(1f)) {
             IconButton(onClick = { open = true }) {
                 Icon(Icons.Filled.ShowChart, contentDescription = choose, tint = colors.textSecondary,
                      modifier = Modifier.size(20.dp))
@@ -195,6 +195,7 @@ internal fun StageChartHeader(chart: String, onChoose: (String) -> Unit, style: 
                 }
             }
         }
+        ExplainerInfoButton(R.string.forge_ex_night_title, R.string.forge_ex_night_text) { ExplainerNightStages() }
     }
 }
 

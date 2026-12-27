@@ -101,16 +101,18 @@ enum TrendsPageText {
         if spanDays == nil { return String(localized: "This is your whole history, so there is nothing before it to compare with.") }
         return rows.contains(where: \.judged)
             ? String(localized: "Everything stayed within what is usual for you.")
-            : String(localized: "There is too little before this time to say what is usual for you.")
+            : String(localized: "There is too little before this time to compare it with.")
     }
 
     // MARK: Slow values and patterns
 
     static func direction(_ months: [TrendsMonth]) -> String {
+        // The months that hold a value: a history of seven months must not claim a year.
+        let count = months.filter { $0.mean != nil }.count
         switch SeriesDirection.read(months.compactMap(\.mean)) {
-        case .rising?: return String(localized: "Rising over 12 months")
-        case .falling?: return String(localized: "Falling over 12 months")
-        case .unclear?: return String(localized: "No clear direction over 12 months")
+        case .rising?: return String(localized: "Rising over \(count) months")
+        case .falling?: return String(localized: "Falling over \(count) months")
+        case .unclear?: return String(localized: "No clear direction over \(count) months")
         case nil: return String(localized: "Too few months for a direction yet")
         }
     }

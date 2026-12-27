@@ -424,6 +424,7 @@ final class AppModel: ObservableObject {
             DemoPerson.applyIfUnset(to: profile)
             // The same three goals the Android core writes, from the same shared list.
             DemoDataset.seedGoalsIfEmpty()
+            if CommandLine.arguments.contains("--demo-data") { Repository.seedDemoDrinksIfEmpty() }
             // The daily rhythm is a Lab card, off by default; the demo has its readout seeded, so it starts on
             // there to be seen. A default only: switching it off in the Lab still holds.
             UserDefaults.standard.register(defaults: [RhythmAgeFeature.defaultsKey: true])

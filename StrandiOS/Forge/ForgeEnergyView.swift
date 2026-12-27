@@ -122,8 +122,19 @@ struct ForgeEnergyView: View {
                     emptyCard
                 }
                 if loaded && !summaries.isEmpty { history }
-                if loaded, let summary { calculation(summary) }
-                if loaded, let words = MetricMeaningText.text("energy") { MetricMeaning { MetricMeaningWords(words: words) } }
+                // One place explains the page: the words, the picture and where the day's figure comes from.
+                if loaded, let words = MetricMeaningText.text("energy") {
+                    MetricMeaning {
+                        VStack(alignment: .leading, spacing: 12) {
+                            MetricMeaningWords(words: words)
+                            ExplainerEnergyBars()
+                            Text("Burned is what your body uses at rest, what sitting, standing and digesting add, and what activity adds. Eaten is what you logged. The balance between them is best read over a week, not a single day.")
+                                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let summary { calculation(summary) }
+                        }
+                    }
+                }
                 // What to eat for the goal, one tap from what the day burned; the plan links back the same way.
                 if loaded {
                     NavigationLink(value: MoreDestination.energyPlan) {
@@ -138,15 +149,6 @@ struct ForgeEnergyView: View {
         }
         .background(ForgeBackground(tab: .health, wash: ForgeColor.energyWash))
         .forgeDetailBar(title: String(localized: "Energy"), showsTitle: scrolledPast)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                ExplainerInfoButton(
-                    title: String(localized: "Burned and eaten"),
-                    text: String(localized: "Burned is what your body uses at rest, what sitting, standing and digesting add, and what activity adds. Eaten is what you logged. The balance between them is best read over a week, not a single day.")) {
-                        ExplainerEnergyBars()
-                    }
-            }
-        }
         .task { await loadIfNeeded() }
         .task(id: selectedDay) { await loadDay() }
         .task(id: "\(selectedDay)|\(comparison.rawValue)") { await loadComparison() }
@@ -522,7 +524,9 @@ struct ForgeEnergyView: View {
     private var history: some View {
         let shown = bars
         let spots = spots(shown)
-        let selected = WeightSeries.date(forDay: selectedDay).map { Calendar.current.startOfDay(for: $0) }
+        // The shown day's bar in full colour; a day without one leaves it to the newest, the one the reading names.
+        let day = WeightSeries.date(forDay: selectedDay).map { Calendar.current.startOfDay(for: $0) }
+        let lit = shown.last { bar in day.map { Calendar.current.isDate($0, inSameDayAs: bar.date) } ?? false }?.date ?? shown.last?.date
         return VStack(alignment: .leading, spacing: 10) {
             ForgeSectionTitle(title: "Last 30 days")
             if !intake.isEmpty {
@@ -539,12 +543,11 @@ struct ForgeEnergyView: View {
                     Text("Nothing logged in these days.").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 } else {
-                    ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(spots, at: $0) }
+                    ChartReadout(reader, rest: spots.lastIndex { $0.at == lit?.timeIntervalSince1970 }) { reading(spots, at: $0) }
                     Chart {
                         ForEach(shown) { bar in
-                            let isSelected = selected.map { Calendar.current.isDate($0, inSameDayAs: bar.date) } ?? false
                             BarMark(x: .value("Day", bar.date, unit: .day), y: .value("kcal", bar.value), width: .ratio(0.7))
-                                .foregroundStyle(bar.color.opacity(isSelected || (selected == nil && bar.id == shown.last?.id) ? 1 : ChartLook.past))
+                                .foregroundStyle(bar.color.opacity(bar.date == lit ? 1 : ChartLook.past))
                                 .cornerRadius(ChartLook.barRadius(or: 3))
                         }
                         if series == .burned, let usualTotal {
@@ -582,6 +585,7 @@ struct ForgeEnergyView: View {
                                  .dated(shown.map { (date: $0.date, value: $0.value) }), as: .number(unit: "kcal"),
                                  reference: series == .burned ? usualTotal.map { .usual($0) } : nil,
                                  steps: ChartStepSource(reader: reader, count: spots.count) { reading(spots, at: $0) })
+                    historyLegend(shown)
                     // The dashed line's key sits under the chart: a word inside the plot lands on a bar.
                     if series == .burned, let usualTotal {
                         HStack(spacing: 6) {
@@ -599,6 +603,26 @@ struct ForgeEnergyView: View {
                 }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
+        }
+    }
+
+    /// What the bars' colours stand for, only the ones that are drawn.
+    @ViewBuilder private func historyLegend(_ shown: [Bar]) -> some View {
+        let parts = Set(shown.map(\.part))
+        HStack(spacing: 14) {
+            if parts.contains("resting") { legendKey(StrandPalette.forgeEnergyResting, String(localized: "Resting")) }
+            if parts.contains("everyday") { legendKey(StrandPalette.forgeEnergyEveryday, String(localized: "Everyday")) }
+            if parts.contains("active") { legendKey(StrandPalette.forgeEnergyActive, String(localized: "Active")) }
+            if shown.contains(where: { $0.part == "balance" && $0.value <= 0 }) { legendKey(ForgeColor.charge, String(localized: "Deficit")) }
+            if shown.contains(where: { $0.part == "balance" && $0.value > 0 }) { legendKey(ForgeColor.effort, String(localized: "Surplus")) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func legendKey(_ color: Color, _ name: String) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(color).frame(width: 7, height: 7)
+            Text(verbatim: name).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
     }
 
@@ -866,6 +890,16 @@ struct ForgeScaleCard: View {
                             Text("Paused for a few weeks: something just changed your water balance.")
                         } else if snapshot.tooUncertain {
                             Text("Your weigh-ins still swing too much for a reliable figure.")
+                        } else if let scaleKcal = snapshot.scaleKcal {
+                            // Both figures are there and close enough, or there is only the scale's.
+                            if let strapKcal = snapshot.strapKcal {
+                                Text(watch ? "Your weigh-ins say \(kcal(scaleKcal)) kcal a day, your Apple Watch \(kcal(strapKcal))."
+                                           : "Your weigh-ins say \(kcal(scaleKcal)) kcal a day, the strap \(kcal(strapKcal)).")
+                            } else {
+                                Text("Your weigh-ins say \(kcal(scaleKcal)) kcal a day. The strap has no figure for these days yet.")
+                            }
+                        } else if snapshot.completeDays >= 21, snapshot.weighIns >= 10 {
+                            Text("Enough logged days and weigh-ins are there. Your scale can speak once they cover six weeks.")
                         } else {
                             // Counters stop at their target: "28 of 21" read as a mistake.
                             Text(watch ? "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: \(min(snapshot.completeDays, 21)) of 21 fully logged days, \(min(snapshot.weighIns, 10)) of 10 weigh-ins."

@@ -29,6 +29,14 @@ enum StrengthWeeklyVolume {
         return totals
     }
 
+    /// The first day of the oldest and of the newest week in `tonnes`, for the labels under the bars.
+    static func ends(now: Date, firstWeekday: Int, calendar base: Calendar = .current) -> [Date] {
+        var cal = base
+        cal.firstWeekday = firstWeekday
+        guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        return [weeks, 1].compactMap { cal.date(byAdding: .weekOfYear, value: -$0, to: thisWeek) }
+    }
+
     /// The latest four weeks against the four before, in whole percent (truncated toward zero); nil when either half
     /// has no volume. A change under 3 % in either direction reads as "about the same" on the page.
     static func fourWeekChange(_ tonnes: [Double]) -> Int? {

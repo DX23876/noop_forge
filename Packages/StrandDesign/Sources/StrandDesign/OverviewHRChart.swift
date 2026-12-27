@@ -197,15 +197,20 @@ public struct OverviewHRChart: View {
 
     // MARK: Annotation scoping (pure, testable in isolation)
 
-    /// The single sleep to band for a visible window: the LONGEST candidate overlapping it — the main
-    /// night, never an afternoon nap — the same pick the classic Today makes for its whole-day HR chart.
+    /// The single sleep to band for a visible window: the candidate that fills MOST of it — the main night,
+    /// never an afternoon nap. By its whole length instead, a day whose next night was longer drew that night
+    /// at its right edge and left out the one that ended in the morning.
     /// Extracted pure so the Deep Timeline's annotation parity (#979 spin-off) is headless-testable.
     /// Overlap is half-open-ish like Today's filter: a sleep ending exactly at the window start (or
     /// starting exactly at its end) does NOT count — it contributes zero visible band.
     public static func mainSleep(_ candidates: [SleepSpan], overlapping window: ClosedRange<Date>) -> SleepSpan? {
         candidates
             .filter { $0.end > window.lowerBound && $0.start < window.upperBound }
-            .max(by: { $0.end.timeIntervalSince($0.start) < $1.end.timeIntervalSince($1.start) })
+            .max(by: { inside($0, window) < inside($1, window) })
+    }
+
+    private static func inside(_ sleep: SleepSpan, _ window: ClosedRange<Date>) -> TimeInterval {
+        min(sleep.end, window.upperBound).timeIntervalSince(max(sleep.start, window.lowerBound))
     }
 
     /// The workout spans overlapping a visible window (a glyph for an out-of-window workout would be
@@ -558,8 +563,14 @@ public struct OverviewHRChart: View {
                               xLabel: String(localized: "Date", bundle: .module), yLabel: "bpm",
                               points: points.map { p in
             AudioGraphPoint(x: p.date.timeIntervalSince1970, y: p.value,
-                            label: "\(p.date.formatted(date: .omitted, time: .shortened)), \(valueFormat(p.value)) bpm")
+                            label: "\(p.date.formatted(date: .omitted, time: .shortened)), \(spoken(p.value))")
         })
+    }
+
+    /// A value with its unit. A caller's format may carry the unit already ("57 ms"), and then "bpm" was said on top.
+    private func spoken(_ value: Double) -> String {
+        let text = valueFormat(value)
+        return text.contains(where: \.isLetter) ? text : "\(text) bpm"
     }
 
     /// One-line VoiceOver summary: the day's HR (count, mean, range) plus the band/marker context the
@@ -571,7 +582,7 @@ public struct OverviewHRChart: View {
         let lo = values.min() ?? valueRange.lowerBound
         let hi = values.max() ?? valueRange.upperBound
         var parts = [String(localized: "\(points.count) readings", bundle: .module),
-                     String(localized: "average \(valueFormat(averageValue)) bpm", bundle: .module),
+                     String(localized: "average \(spoken(averageValue))", bundle: .module),
                      String(localized: "range \(valueFormat(lo)) to \(valueFormat(hi))", bundle: .module)]
         if let sleep {
             parts.append(String(localized: "asleep \(Self.hoursMinutes(sleep.end.timeIntervalSince(sleep.start)))", bundle: .module))

@@ -22,6 +22,8 @@ public enum CoreTraining {
         /// (`StrengthWeeklyVolume`), for the Strength page's volume card.
         public var weeklyTonnes: [Double] = []
         public var fourWeekChange: Int?
+        /// The first day of the oldest and of the newest week in `weeklyTonnes`, in seconds.
+        public var weeklyTonnesEnds: [Int] = []
         public var muscleLoad: [String: Double]
         public var workingSets: Int, mappedSets: Int
         /// The seven days of the current week with the routines planned on each (`TrainingPlan.effectiveRoutineIds`:
@@ -217,6 +219,9 @@ public enum CoreTraining {
         // Names in the app's language for the screens (`ExerciseTitles`); Kotlin reads them and sends none back.
         return Snapshot(exercises: exercises.map(shown), plan: plan, workouts: workouts, draft: draft, strength: sessions,
                         weeklyTonnes: tonnes, fourWeekChange: StrengthWeeklyVolume.fourWeekChange(tonnes),
+                        weeklyTonnesEnds: StrengthWeeklyVolume.ends(now: Date(timeIntervalSince1970: TimeInterval(now)),
+                                                                    firstWeekday: weekStartsOn == .sunday ? 1 : 2)
+                            .map { Int($0.timeIntervalSince1970) },
                         muscleLoad: load.byMuscle, workingSets: load.workingSets, mappedSets: load.mappedSets,
                         week: week(plan: plan, workouts: workouts,
                                    skippedToday: await PlanSkipping.skipped(store: store,

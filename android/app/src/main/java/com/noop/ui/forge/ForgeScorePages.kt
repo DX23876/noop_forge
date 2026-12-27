@@ -299,7 +299,8 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     SettingsColumn {
         ScorePageHead(stringResource(R.string.forge_effort), stringResource(R.string.forge_sp_today), onBack)
         ScoreHero(effortStored, colors.effort, OrganicMetric.Effort,
-                  target?.let { stringResource(R.string.forge_sp_target, whole(it.start), whole(it.endInclusive)) },
+                  // The target stands once on the page: in the sentence as soon as there is an Effort to place.
+                  if (sentence != null) null else target?.let { stringResource(R.string.forge_sp_target, whole(it.start), whole(it.endInclusive)) },
                   stringResource(R.string.forge_effort), sentence, format)
         // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
         ForgeEffortLabNote()
@@ -400,6 +401,15 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
     }
 }
 
+/** The driver's name in the shared core (`ScoreDay.figure`). */
+private fun coreDriverName(label: com.noop.analytics.ChargeDriverLabel): String = when (label) {
+    com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY -> "Heart rate variability"
+    com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE -> "Resting heart rate"
+    com.noop.analytics.ChargeDriverLabel.RESPIRATORY_RATE -> "Respiratory rate"
+    com.noop.analytics.ChargeDriverLabel.SKIN_TEMPERATURE -> "Skin temperature"
+    com.noop.analytics.ChargeDriverLabel.SLEEP_QUALITY -> "Sleep quality"
+}
+
 /** The "Why N %?" card: each driver with its figure, its usual range and which way it moved the score. */
 @Composable
 internal fun ChargeDriversCard(drivers: List<com.noop.analytics.ChargeDriver>,
@@ -465,12 +475,12 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
     val baselines = remember(inputs, row) { row?.let { inputs?.resolve(it.day) } }
     val drivers = remember(baselines, row, traits) { com.noop.ui.recoveryChargeDrivers(baselines, row, traits) }
     val tier = remember(baselines, row) { com.noop.ui.chargeConfidenceTier(baselines, row) }
-    // Each driver's usual range from the 30 nights before the shown one, placed by the shared core.
+    // Each driver's usual range from the nights before the shown one, read and placed by the shared core.
     val ranges by produceCachedState("score.charge.ranges.${viewModel.activeStrapId}.${row?.day}",
                                      emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
         withContext(Dispatchers.IO) {
             val r = row ?: return@withContext emptyMap()
-            val before = recent.filter { it.day < r.day }.takeLast(30)
+            val nights = recent.filter { it.day < r.day } + r
             fun figure(label: com.noop.analytics.ChargeDriverLabel, d: com.noop.data.DailyMetric): Double? = when (label) {
                 com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY -> d.avgHrv
                 com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE -> d.restingHr?.toDouble()
@@ -480,8 +490,9 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
             }
             CoreRead.open(context)
             com.noop.analytics.ChargeDriverLabel.entries.mapNotNull { label ->
-                val v = figure(label, r) ?: return@mapNotNull null
-                com.noop.core.CoreChargeRange.of(v, before.mapNotNull { figure(label, it) })?.let { label to it }
+                if (figure(label, r) == null) return@mapNotNull null
+                com.noop.core.CoreChargeRange.of(coreDriverName(label), r.day,
+                    nights.mapNotNull { n -> figure(label, n)?.let { n.day to it } })?.let { label to it }
             }.toMap()
         }
     }

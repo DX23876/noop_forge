@@ -125,7 +125,7 @@ struct InsightsHubView: View {
                         Spacer(minLength: 0)
                     }
                 }
-                Text(verbatim: [ForgeEffectWording.line(delta: e.delta, percent: e.pctChange), advice].compactMap { $0 }.joined(separator: " "))
+                Text(verbatim: [ForgeEffectWording.line(delta: e.delta, amount: outcome.amount(e.delta)), advice].compactMap { $0 }.joined(separator: " "))
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider().overlay(StrandPalette.hairline)
@@ -326,22 +326,30 @@ private struct DoseResponseCardView: View {
                 header(r)
 
                 // The engine's honest read sentence (prior / yours / contradicts-prior).
-                Text(NoopVisualStyle.skin == .forge ? ForgeEffectWording.dose(r, outcome: card.outcomeName) : r.sentence())
+                Text(NoopVisualStyle.skin == .forge ? ForgeEffectWording.dose(r, outcome: card.outcomeTitle, amount: card.amount(r.perUnit)) : r.sentence())
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // The prior-shrunk curve (dose on x, modelled outcome Δ on y).
                 DoseCurveChart(points: r.curve, accent: domain.color,
-                               unitLabel: card.unitLabel, outcomeName: card.outcomeName)
+                               unitLabel: card.unitLabel, outcomeName: card.outcomeTitle)
                     .frame(height: 132)
                     .accessibilityLabel(curveAccessibilityLabel(r))
+                // Where the curve begins and ends, in what was drunk.
+                HStack {
+                    Text(verbatim: "0")
+                    Spacer(minLength: 8)
+                    Text(verbatim: card.stepLabel(card.doseChoices.last ?? 0))
+                }
+                .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .accessibilityHidden(true)
 
                 if r.priorDominated {
                     honestyBanner(String(localized: "Based mostly on typical patterns, not yet yours. Log a few more \(card.unitLabel.lowercased()) days and this becomes yours."),
                         tone: .neutral)
                 } else if r.contradictsPrior {
-                    honestyBanner(String(localized: "In your data so far, this doesn\u{2019}t move your \(card.outcomeName) the way it typically does."), tone: .positive)
+                    honestyBanner(String(localized: "In your data so far, this doesn\u{2019}t move your \(card.outcomeTitle) the way it typically does."), tone: .positive)
                 }
 
                 Divider().overlay(StrandPalette.hairline)
@@ -405,36 +413,31 @@ private struct DoseResponseCardView: View {
 
     @ViewBuilder private func doseTiles(_ r: DoseResponse, projected: Double?, stepLabel: String) -> some View {
         StatTile(label: "Per extra \(card.unitNoun)",
-                 value: signed(r.perUnit, suffix: card.outcomeSuffix),
+                 value: (r.perUnit < 0 ? "−" : r.perUnit > 0 ? "+" : "") + card.amount(r.perUnit),
                  caption: r.priorDominated ? String(localized: "typical") : String(localized: "your data"),
                  accent: r.perUnit < 0 ? StrandPalette.statusCritical : StrandPalette.statusPositive)
-        StatTile(label: "Tomorrow\u{2019}s \(card.outcomeName)",
+        StatTile(label: "Tomorrow\u{2019}s \(card.outcomeTitle)",
                  value: projected.map { "\(Int($0.rounded()))\(card.outcomeSuffix)" } ?? "—",
-                 caption: projected != nil ? String(localized: "projected · \(stepLabel)") : String(localized: "needs a recent day"),
+                 caption: projected != nil ? card.shortStepLabel(previewDose) : String(localized: "needs a recent day"),
                  accent: domain.color)
-    }
-
-    /// The substance inside a sentence: lower case, except in German, where a noun keeps its capital.
-    private var substanceInSentence: String {
-        AppLanguage.activeLocale.language.languageCode?.identifier == "de" ? card.unitLabel : card.unitLabel.lowercased()
     }
 
     /// Whole-phrase variants per direction and basis, so translators never see stitched
     /// lower/higher or basis fragments.
     private func forecastSentence(delta: Double, projected: Double?, stepLabel: String) -> String {
         if previewDose <= 1 {
-            return String(localized: "No extra tonight. Your \(card.outcomeName) forecast stays where it is.")
+            return String(localized: "No extra tonight. Your \(card.outcomeTitle) forecast stays where it is.")
         }
-        let magText = "\(Int(abs(delta).rounded()))\(card.outcomeSuffix)"
+        let amount = card.amount(abs(delta), decimals: 0)
         let lower = delta <= 0
         if card.response.priorDominated {
             return lower
-                ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(card.outcomeName) for you, based on typical patterns.")
-                : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(card.outcomeName) for you, based on typical patterns.")
+                ? String(localized: "With \(stepLabel) tonight, tomorrow\u{2019}s \(card.outcomeTitle) tends to be about \(amount) lower. A typical pattern, not yet yours.")
+                : String(localized: "With \(stepLabel) tonight, tomorrow\u{2019}s \(card.outcomeTitle) tends to be about \(amount) higher. A typical pattern, not yet yours.")
         }
         return lower
-            ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(card.outcomeName) for you, based on \(card.response.nUser) of your \(substanceInSentence) days.")
-            : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(card.outcomeName) for you, based on \(card.response.nUser) of your \(substanceInSentence) days.")
+            ? String(localized: "With \(stepLabel) tonight, tomorrow\u{2019}s \(card.outcomeTitle) tends to be about \(amount) lower. Read from \(card.response.nUser) of your own days.")
+            : String(localized: "With \(stepLabel) tonight, tomorrow\u{2019}s \(card.outcomeTitle) tends to be about \(amount) higher. Read from \(card.response.nUser) of your own days.")
     }
 
     // MARK: Bits
@@ -466,8 +469,8 @@ private struct DoseResponseCardView: View {
     /// Whole-string key per variant (never a concatenated localized tail on an a11y label).
     private func curveAccessibilityLabel(_ r: DoseResponse) -> String {
         r.priorDominated
-            ? String(localized: "Dose-response curve. Each extra \(card.unitNoun) lines up with about \(signed(r.perUnit, suffix: card.outcomeSuffix)) on \(card.outcomeName), typical patterns.")
-            : String(localized: "Dose-response curve. Each extra \(card.unitNoun) lines up with about \(signed(r.perUnit, suffix: card.outcomeSuffix)) on \(card.outcomeName), your own data.")
+            ? String(localized: "Dose-response curve. Each extra \(card.unitNoun) lines up with about \(signed(r.perUnit, suffix: card.outcomeSuffix)) on \(card.outcomeTitle), typical patterns.")
+            : String(localized: "Dose-response curve. Each extra \(card.unitNoun) lines up with about \(signed(r.perUnit, suffix: card.outcomeSuffix)) on \(card.outcomeTitle), your own data.")
     }
 }
 
@@ -580,6 +583,15 @@ final class InsightsHubViewModel: ObservableObject {
             }
         }
         var higherIsBetter: Bool { self != .rhr }
+        /// A difference in the outcome's own unit: points for the scores, so "13.5 higher" says of what.
+        func amount(_ v: Double, decimals: Int = 1) -> String {
+            let number = UnitFormatter.localizedMark(String(format: "%.\(decimals)f", abs(v)))
+            switch self {
+            case .recovery, .sleep: return String(localized: "\(number) points")
+            case .hrv: return "\(number) ms"
+            case .rhr: return "\(number) bpm"
+            }
+        }
         var domain: DomainTheme {
             switch self {
             case .recovery: return .charge
@@ -614,7 +626,9 @@ final class InsightsHubViewModel: ObservableObject {
         var cohensD: Double { row.cohensD ?? 0 }
         var clear: Bool { row.stage == "clear" }
         var confidence: ScoreConfidence { clear ? .solid : row.stage == "tendency" ? .building : .calibrating }
-        var sentence: String { ForgeEffectWording.line(delta: delta, percent: nil) }
+        var sentence: String {
+            ForgeEffectWording.line(delta: delta, amount: (Outcome.allCases.first { $0.key == row.outcome } ?? .recovery).amount(delta))
+        }
     }
 
     // MARK: Published state
@@ -691,6 +705,10 @@ final class InsightsHubViewModel: ObservableObject {
 
         var id: String { behavior.rawValue }
         var outcomeName: String { response.outcome }
+        var outcome: Outcome { outcomeName == "HRV" ? .hrv : .recovery }
+        /// The outcome as the wearer reads it. The engine's own label ("Charge") is an internal name.
+        var outcomeTitle: String { outcome.outcomeName }
+        func amount(_ v: Double, decimals: Int = 1) -> String { outcome.amount(v, decimals: decimals) }
 
         var title: String {
             switch behavior {
@@ -739,6 +757,11 @@ final class InsightsHubViewModel: ObservableObject {
             case .alcohol:  return top ? "\(d)+" : "\(d)"
             case .caffeine: return top ? "\(d * 100)+" : "\(d * 100)"
             }
+        }
+        /// The step on the small tile, where "projected · 200 mg caffeine" was cut off.
+        func shortStepLabel(_ d: Int) -> String {
+            guard d > 1 else { return String(localized: "no extra") }
+            return behavior == .alcohol ? String(localized: "with \(stepLabel(d))") : String(localized: "with \(doseChoiceLabel(d)) mg")
         }
         /// The whole step phrase for forecast copy, one key per variant.
         func stepLabel(_ d: Int) -> String {

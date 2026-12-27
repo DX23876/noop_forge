@@ -66,7 +66,7 @@ struct TrendsPageModel: Codable, Equatable, Sendable {
         let link: Link
         let title: String
         let value: String
-        /// "Average in December".
+        /// "Average in November", or "Average in December so far".
         let when: String
         let sentence: String
         let months: [Double?]
@@ -262,7 +262,10 @@ extension TrendsPageModel {
                   let metric = MetricCatalog.metric(key: one.key, source: one.source)
                     ?? MetricCatalog.metric(key: one.key, source: MetricResolver.appleHealthSource) else { return nil }
             let value = words.value(mean, metric)
-            let when = String(localized: "Average in \(Words.monthName(last.month))"), sentence = TrendsPageText.direction(months)
+            // The month that is not over yet says so.
+            let when = today.hasPrefix(last.month) ? String(localized: "Average in \(Words.monthName(last.month)) so far")
+                : String(localized: "Average in \(Words.monthName(last.month))")
+            let sentence = TrendsPageText.direction(months)
             return Slow(link: Link(key: metric.key, source: metric.source), title: metric.title, value: value, when: when,
                         sentence: sentence, months: months.map(\.mean), spoken: "\(metric.title): \(value). \(when). \(sentence)")
         }

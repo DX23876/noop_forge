@@ -504,9 +504,7 @@ extension SleepModel {
     /// One day's Rest, as `performanceSeries` reads it, for a chart that names each day.
     static func performanceValue(_ d: DailyMetric, importedSleep: [String: ImportedSleepFigures],
                                  restTraits: RestTraitLookup) -> Double? {
-        if let p = importedSleep[d.day]?.performancePct { return p }   // export-verbatim
-        // The real resolved Rest composite, with the night's own stored traits (AI-34).
-        return AnalyticsEngine.Rest.composite(daily: d, inputs: restTraits.inputs(forDay: d.day))
+        TodaySnapshot.restValue(of: d, importedPct: importedSleep[d.day]?.performancePct, restTraits: restTraits)
     }
 
     static func efficiencySeries(days: [DailyMetric]) -> Metric {

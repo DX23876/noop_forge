@@ -317,6 +317,15 @@ extension Repository {
         return decoded.sorted { $0.loggedAt < $1.loggedAt }
     }
 
+    #if DEBUG
+    /// The demo account's drinks of today, which live beside the store in the host's own settings.
+    static func seedDemoDrinksIfEmpty(now: Date = Date()) {
+        let day = logicalDayKey(now)
+        guard hydrationEntries(day: day).isEmpty else { return }
+        writeHydrationEntries(DemoDataset.drinks(today: now).map { HydrationEntry(amountMl: $0.ml, loggedAt: $0.at) }, day: day)
+    }
+    #endif
+
     fileprivate static func writeHydrationEntries(_ entries: [HydrationEntry], day dayKey: String) {
         let key = HydrationStore.entriesKey(forDay: dayKey)
         if entries.isEmpty {

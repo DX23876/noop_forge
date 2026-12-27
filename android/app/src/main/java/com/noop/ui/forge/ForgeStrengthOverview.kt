@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -108,7 +109,7 @@ private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolea
         NextUp(s, onStart, onOpenPlan)
         StrengthOffersCard(round)
         round.cards?.week?.let { StrengthWeekCard(it) }
-        Volume(s.weeklyTonnes, s.fourWeekChange)
+        Volume(s.weeklyTonnes, s.fourWeekChange, s.weeklyTonnesEnds)
         val recent = s.sessions.sortedByDescending { it.startTs }.take(3)
         if (recent.isNotEmpty()) {
             SectionHeader(stringResource(R.string.forge_so_recent))
@@ -194,7 +195,7 @@ private fun NextUp(s: CoreTraining.Snapshot, onStart: (String) -> Unit, onOpenPl
 
 /** Eight bars of tonnes per finished week, last week full strength, with the four-week comparison under them. */
 @Composable
-private fun Volume(tonnes: List<Double>, change: Int?) {
+private fun Volume(tonnes: List<Double>, change: Int?, ends: List<Long>) {
     if (tonnes.none { it > 0 }) return
     val colors = Forge.colors
     val top = maxOf(tonnes.maxOrNull() ?: 1.0, 0.1)
@@ -215,12 +216,26 @@ private fun Volume(tonnes: List<Double>, change: Int?) {
                         .background(colors.effort.copy(alpha = if (i == tonnes.lastIndex) 1f else 0.55f), RoundedCornerShape(5.dp)))
             }
         }
+        // Which weeks the bars stand for, and last week's own figure under its bar.
+        Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2).clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val locale = Locale.getDefault()
+            val pattern = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+            ends.forEachIndexed { i, ts ->
+                if (i > 0) Spacer(Modifier.weight(1f))
+                Text(StudioText.t("Week of %@", Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(pattern)),
+                     style = Forge.type.caption, color = colors.textSecondary)
+            }
+            tonnes.lastOrNull()?.let {
+                Text(StudioText.t("%@ t", String.format(locale, "%.1f", it)), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            }
+        }
         change?.let { pct ->
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(when {
-                abs(pct) < 3 -> stringResource(R.string.forge_so_change_same)
-                pct > 0 -> stringResource(R.string.forge_so_change_up, pct)
-                else -> stringResource(R.string.forge_so_change_down, -pct)
+                abs(pct) < 3 -> StudioText.t("The last four weeks were about the same as the four before.")
+                pct > 0 -> StudioText.t("The last four weeks were %lld %% higher than the four before.", pct)
+                else -> StudioText.t("The last four weeks were %lld %% lower than the four before.", -pct)
             }, style = Forge.type.caption, color = colors.textSecondary)
         }
     }

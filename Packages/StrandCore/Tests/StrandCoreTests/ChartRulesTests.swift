@@ -166,7 +166,7 @@ final class ChartRulesTests: XCTestCase {
     func testTheSwitchHasADayOnlyWhereThereIsACurve() {
         XCTAssertEqual(MetricSpan.main(hasDay: true), [.day, .week, .fourWeeks, .year])
         XCTAssertEqual(MetricSpan.main(hasDay: false), [.week, .fourWeeks, .year])
-        XCTAssertEqual(MetricSpan.half.lit, .year)
+        XCTAssertNil(MetricSpan.half.lit)
         XCTAssertEqual(MetricSpan.fourWeeks.lit, .fourWeeks)
         // Every span can be reached from the page.
         XCTAssertEqual(Set(MetricSpan.main(hasDay: true) + MetricSpan.more), Set(MetricSpan.allCases))

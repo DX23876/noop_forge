@@ -26,6 +26,12 @@ final class StrengthWeeklyVolumeTests: XCTestCase {
         XCTAssertEqual(tonnes, [4, 0, 0, 0, 0, 0, 0, 3.5])
     }
 
+    /// The labels under the bars are the weeks the bars stand for.
+    func testTheEndsAreTheOldestAndTheNewestWeek() {
+        let ends = StrengthWeeklyVolume.ends(now: now, firstWeekday: 2, calendar: utc)
+        XCTAssertEqual(ends.map { Int($0.timeIntervalSince1970) }, [ts("2026-09-14") - 36_000, ts("2026-11-02") - 36_000])
+    }
+
     func testSundayWeekStartMovesTheSunday() {
         let sessions = [StrengthWeeklyVolume.Session(startTs: ts("2026-11-08"), volumeKg: 2_000)]
         // With weeks starting on Sunday, 2026-11-08 opens the running week.

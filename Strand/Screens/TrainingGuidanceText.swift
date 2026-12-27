@@ -186,6 +186,13 @@ enum TrainingGuidanceText {
         week.ratedMinutes > 0 ? String(localized: "\(week.ratedMinutes) of them counted by your rating") : nil
     }
 
+    /// Few minutes beside a week full of strength training, said in words: without it "0 active minutes" stands under
+    /// seven hours of training. Nil while the minutes are on their way or nothing was lifted.
+    static func strengthMinutesLine(_ week: EnoughWeek) -> String? {
+        week.strengthDays > 0 && week.equivalentMinutes * 2 < week.target.minutesLow
+            ? String(localized: "Strength training counts as strength days. It adds minutes only while your pulse is up.") : nil
+    }
+
     static let enoughCaption = String(localized: "Minutes count from 40 % of your heart-rate range, measured against your own heart, so the same rule holds for every body. Vigorous minutes count double. The targets are for adults and are not adjusted for pregnancy.")
     static let balanceHint = String(localized: "From 65, the WHO also recommends balance and strength work on three days a week.")
     static let carried = String(localized: "You reached your minutes in three of the last four weeks.")

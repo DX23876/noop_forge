@@ -2242,8 +2242,8 @@ extension RootTabView {
             let c: [String: MoreCategory] = ["analysis": .analysis, "healthbody": .healthBody, "tools": .tools]
             if let cat = c[String(key.dropFirst(9))] { return (1, { $0.append(MoreDestination.category(cat)) }) }
         }
-        if key == "forge-rest" { return (0, { $0.append(ForgeRoute.rest(72)) }) }
-        if key == "forge-effort" { return (0, { $0.append(ForgeRoute.effort(stored: 13.5, charge: 38)) }) }
+        if key == "forge-rest" { return (0, { $0.append(ForgeRoute.rest(nil)) }) }
+        if key == "forge-effort" { return (0, { $0.append(ForgeRoute.effort(stored: nil, charge: nil)) }) }
         return nil
         #endif
     }

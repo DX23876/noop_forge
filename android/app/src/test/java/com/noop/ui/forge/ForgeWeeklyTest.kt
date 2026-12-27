@@ -26,5 +26,13 @@ class ForgeWeeklyTest {
         assertEquals(60.0, now.mean { it.charge }!!, 1e-9)
         assertEquals(1, now.bestIndex { it.charge })
         assertNull(now.mean { it.steps })
+        // The bar a chart lights is the one it reads: the newest with a value, not the highest.
+        assertEquals(1, now.lastIndex { it.charge }); assertEquals(-1, now.lastIndex { it.steps })
+    }
+
+    @Test fun anArrowComesFromTheAmountBesideIt() {
+        assertEquals(ForgeWeekly.Change(0.0, 0), ForgeWeekly.change(93.2, 92.9))
+        assertEquals(ForgeWeekly.Change(1.0, -1), ForgeWeekly.change(41.6, 42.4))
+        assertEquals(ForgeWeekly.Change(0.1, 1), ForgeWeekly.change(13.36, 13.24, 1))
     }
 }

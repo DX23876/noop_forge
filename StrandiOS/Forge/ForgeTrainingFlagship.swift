@@ -1260,7 +1260,8 @@ struct ForgeEnoughWeekCard: View {
                         }
                     }
                     // Carried weeks and the balance hint are said in Momentum (`MomentumBuilder.trainingRows`).
-                    let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week)].compactMap { $0 }
+                    let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
+                                 TrainingGuidanceText.strengthMinutesLine(week)].compactMap { $0 }
                     if !notes.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(notes, id: \.self) { Text($0).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }

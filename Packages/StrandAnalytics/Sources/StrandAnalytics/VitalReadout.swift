@@ -115,6 +115,33 @@ public enum VitalReadout {
         return UsualBand(result: result, low: populationRange.lowerBound, high: populationRange.upperBound, usual: nil)
     }
 
+    /// The wearer's own usual range of a nightly vital for the night of `day`: the edges of the band the Health tab
+    /// judges that night by, read from the nights before it. The one range every page, chart, driver row and widget
+    /// that prints "usually X to Y" for a vital reads, so one night never has two. Nil while the baseline is not
+    /// trusted yet: a typical adult's range is not this wearer's usual. `readings` may hold later nights.
+    public static func personalRange(key: String, on day: String,
+                                     readings: [(day: String, value: Double)]) -> ClosedRange<Double>? {
+        guard let value = readings.last(where: { $0.day == day })?.value else { return nil }
+        let before = readings.filter { $0.day < day }.map { (day: $0.day, value: Optional($0.value)) }
+        guard let band = usualBand(key: key, value: value, history: VitalBands.calendarSeries(before)),
+              band.usual != nil, band.low < band.high else { return nil }
+        return band.low...band.high
+    }
+
+    /// The range of the newest night in `readings` (oldest first).
+    public static func personalRange(key: String, readings: [(day: String, value: Double)]) -> ClosedRange<Double>? {
+        readings.last.flatMap { personalRange(key: key, on: $0.day, readings: readings) }
+    }
+
+    /// The reading key of a measure's catalogue key ("resp_rate" is "resp"), nil for a measure without a band here.
+    public static func readingKey(measure: String) -> String? {
+        switch measure {
+        case "hrv", "rhr": return measure
+        case "resp_rate", "resp": return "resp"
+        default: return nil
+        }
+    }
+
     // MARK: - The sentence over the vitals
 
     /// What one line can truthfully say about the shown vitals together.

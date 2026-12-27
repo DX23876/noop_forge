@@ -257,6 +257,13 @@ enum MetricCatalog {
         key == "steps" ? combinedStepsSource : source
     }
 
+    /// The page behind a bare key: the entry whose figure the tiles show. For steps that is the combined reading, not
+    /// the strap's own count, whose page said "nothing you connected measures this" beside a tile with 7,385 steps.
+    static func page(key: String) -> MetricDescriptor? {
+        guard let entry = all.first(where: { $0.key == key }) else { return nil }
+        return metric(key: key, source: detailSource(key: key, source: entry.source)) ?? entry
+    }
+
     static func metric(key: String, source: String) -> MetricDescriptor? {
         if key == "steps", source == combinedStepsSource {
             return d("steps", String(localized: "Steps"), "Effort", "", source, "figure.walk", 0, true)

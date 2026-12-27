@@ -821,8 +821,10 @@ internal fun SleepDebtLedger(onOpen: () -> Unit) {
                 }
             }
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
-                listOf(R.string.forge_sd_balance to l.balanceText, R.string.forge_sd_need to l.needText,
-                       R.string.forge_sd_nights to l.nightCount.toString()).forEach { (label, value) ->
+                // The debt is the headline above; only a balance on target, which the headline says in words, has its minutes here.
+                listOfNotNull((R.string.forge_sd_balance to l.balanceText).takeUnless { l.isDebt && !l.onTarget },
+                              R.string.forge_sd_need to l.needText,
+                              R.string.forge_sd_nights to l.nightCount.toString()).forEach { (label, value) ->
                     androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                         Text(stringResource(label), style = Forge.type.caption, color = Forge.colors.textSecondary)
                         Text(value, style = Forge.type.headline, color = Forge.colors.text)
@@ -1047,7 +1049,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 when (section) {
                     "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()))
                     "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
-                        ForgeStageLanes(night, zone, viewModel, days)
+                        ForgeStageLanes(night, zone, viewModel, days, tiles)
                     }
                     "night" -> if (night != null && wakeDay != null) {
                         SleepNightCard(night, zone, days,
@@ -1072,13 +1074,14 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                     }
                     "details" -> if (night != null && key != null) {
                         if (hasStageMinutes(night)) {
-                            SleepStagesVsTypical(night, tiles)
+                            // The lanes above state each stage's length and its usual; the page lists the stages once.
+                            if ("stages" !in shown || night.stages.isEmpty()) SleepStagesVsTypical(night, tiles)
                             // The night's steadiness as last read for it, so a return to the tab draws it at once.
                             val steadiness by produceCachedState<Double?>("sleep.steadiness.${viewModel.activeStrapId}.${night.startTs}",
                                                                           null, night.startTs) {
                                 withContext(Dispatchers.IO) { runCatching { nightSteadiness(viewModel, night, key) }.getOrNull() }
                             }
-                            SleepShaped(night, tiles, needOf(key), days.lastOrNull { it.day == key }, steadiness)
+                            SleepShaped(night, tiles, days.lastOrNull { it.day == key }, steadiness)
                         }
                         SleepThisNight(days, key, hasStageMinutes(night))
                         SleepNightHeartRateCard(night.startTs, night.endTs)

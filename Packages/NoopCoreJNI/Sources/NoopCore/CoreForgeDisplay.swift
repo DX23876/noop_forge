@@ -47,15 +47,14 @@ public enum CoreForgeDisplay {
         public let direction: String?
     }
 
-    /// [metricKey] picks the normal range's baseline ("hrv", "rhr"; any other has none, as on iOS).
+    /// [metricKey] picks the usual range (`VitalReadout.personalRange`, for the vitals that have one). Points sit on
+    /// their day's midnight in UTC.
     public static func detailTrend(metricKey: String, points: [(date: Date, value: Double)], now: Date) -> DetailTrend {
-        let cfg: MetricCfg?
-        switch metricKey {
-        case "hrv": cfg = Baselines.hrvCfg
-        case "rhr": cfg = Baselines.restingHRCfg
-        default: cfg = nil
+        let band = VitalReadout.readingKey(measure: metricKey).flatMap { key -> ClosedRange<Double>? in
+            VitalReadout.personalRange(key: key, readings: points.map {
+                (day: TrendLongView.dayKey(epoch: Int(($0.date.timeIntervalSince1970 / 86_400).rounded(.down))), value: $0.value)
+            })
         }
-        let band = cfg.flatMap { MetricDetailTrend.normalRange(history: points.map { $0.value }, cfg: $0) }
         let mean = MetricDetailTrend.rollingMean(points).map { [$0.date.timeIntervalSince1970, $0.value] }
         let direction: String? = MetricDetailTrend.direction(points, now: now).map {
             switch $0 { case .rose: "rose"; case .fell: "fell"; case .steady: "steady" }
