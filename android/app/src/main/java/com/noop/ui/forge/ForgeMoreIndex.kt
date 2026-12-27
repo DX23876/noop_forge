@@ -90,7 +90,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.ui.Alignment
@@ -188,7 +188,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Explore(MoreCategory.Analysis, R.string.nav_explore, Icons.Rounded.GridView, page = "allMetrics"),
     Compare(MoreCategory.Analysis, R.string.nav_compare, Icons.Rounded.CompareArrows, page = "compare"),
     Fused(MoreCategory.Analysis, R.string.forge_more_values_by_source, Icons.Rounded.Layers, page = "valuesBySource"),
-    Training(MoreCategory.HealthBody, R.string.forge_training, Icons.Rounded.FitnessCenter,
+    Training(MoreCategory.HealthBody, R.string.forge_training, Icons.Rounded.Dumbbell,
              listOf("workouts", "strength", "cardio", "training load", "sessions", "exercise")),
     // The weight page (iOS `TabRoute.weight`), opened from Today's weight tile, the Health tab and the Body page.
     Weight(MoreCategory.HealthBody, R.string.wt_title, Icons.Rounded.MonitorWeight, page = "weight", searchOnly = true),
@@ -214,7 +214,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     // under Settings › AI Coach; the training reports sit behind Training.
     Coach(MoreCategory.Analysis, R.string.nav_coach, Icons.Rounded.Forum, page = "coach", searchOnly = true),
     Workouts(MoreCategory.HealthBody, R.string.forge_more_workouts, Icons.Rounded.DirectionsRun, page = "workouts", searchOnly = true),
-    Strength(MoreCategory.HealthBody, R.string.forge_more_strength, Icons.Rounded.FitnessCenter, page = "strength", searchOnly = true),
+    Strength(MoreCategory.HealthBody, R.string.forge_more_strength, Icons.Rounded.Dumbbell, page = "strength", searchOnly = true),
     Cardio(MoreCategory.HealthBody, R.string.forge_report_endurance, Icons.Rounded.DirectionsRun, page = "endurance", searchOnly = true),
     // The drink log (iOS `TabRoute.hydration`): the water tile and the Log sheet's Drink open it.
     Hydration(MoreCategory.HealthBody, R.string.nav_hydration, Icons.Rounded.WaterDrop, page = "water", searchOnly = true),
@@ -228,7 +228,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Race(MoreCategory.HealthBody, R.string.forge_page_race, Icons.Rounded.SportsScore, page = "race", searchOnly = true),
     WeekPlan(MoreCategory.HealthBody, R.string.forge_w_week_plan, Icons.Rounded.CalendarMonth, page = "weekPlan", searchOnly = true),
     Exercises(MoreCategory.HealthBody, R.string.forge_library_title, Icons.Rounded.SportsGymnastics, page = "exercises", searchOnly = true),
-    Routines(MoreCategory.HealthBody, R.string.forge_so_routines, Icons.Rounded.FitnessCenter, page = "routines", searchOnly = true),
+    Routines(MoreCategory.HealthBody, R.string.forge_so_routines, Icons.Rounded.Dumbbell, page = "routines", searchOnly = true),
     Muscles(MoreCategory.HealthBody, R.string.forge_so_muscles, Icons.Rounded.Accessibility, page = "muscles", searchOnly = true),
     Fitness(MoreCategory.HealthBody, R.string.f_fitness_progress, Icons.Rounded.ShowChart, page = "fitness", searchOnly = true),
     EnergyDay(MoreCategory.HealthBody, R.string.forge_ed_title, Icons.Rounded.LocalFireDepartment, page = "energyDay", searchOnly = true),
@@ -274,7 +274,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     PlanPause(MoreCategory.HealthBody, 0, Icons.Rounded.PauseCircleOutline, page = "planPause", searchOnly = true, english = "Pause the plan"),
     Speed(MoreCategory.HealthBody, 0, Icons.Rounded.Speed, page = "speed", searchOnly = true, english = "Speed and best times"),
     Heat(MoreCategory.HealthBody, 0, Icons.Rounded.WbSunny, page = "heat", searchOnly = true, english = "Used to heat"),
-    StrengthTest(MoreCategory.HealthBody, 0, Icons.Rounded.FitnessCenter, page = "strengthTest", searchOnly = true, english = "Find your weights"),
+    StrengthTest(MoreCategory.HealthBody, 0, Icons.Rounded.Dumbbell, page = "strengthTest", searchOnly = true, english = "Find your weights"),
     Ways(MoreCategory.HealthBody, 0, Icons.Rounded.Map, page = "ways", searchOnly = true, english = "Your ways"),
     PrivatePlaces(MoreCategory.HealthBody, 0, Icons.Rounded.LocationOff, page = "privatePlaces", searchOnly = true, english = "Private places"),
     NewRoutes(MoreCategory.HealthBody, 0, Icons.Rounded.AltRoute, page = "newRoutes", searchOnly = true, english = "New routes"),
@@ -811,7 +811,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             return
         }
         MoreDest.Cycle -> { ForgePrivateGate(PrivateArea.cycle, onBack) { ForgeCyclePage(viewModel, onBack = onBack, startLogging = false) }; return }
-        MoreDest.HeartDay -> { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = onBack); return }
+        MoreDest.HeartDay -> { Hosted(null, onBack) { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = onBack) }; return }
         MoreDest.EnergyDay -> { ForgeEnergyDetailPage(onBack); return }
         else -> Unit
     }

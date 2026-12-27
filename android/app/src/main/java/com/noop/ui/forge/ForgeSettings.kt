@@ -55,7 +55,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeviceHub
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
@@ -184,7 +184,7 @@ enum class ForgeSettingsPage(val titleRes: Int, val subtitleRes: Int, val icon: 
     Strap(R.string.l10n_settings_screen_strap_02b88eeb, R.string.fsp6_sub_strap, Icons.Rounded.SettingsInputAntenna),
     BatteryRecording(R.string.forge_settings_battery, R.string.fsp6_sub_battery, Icons.Rounded.Battery5Bar),
     StrapActions(R.string.forge_settings_actions, R.string.fsp6_sub_actions, Icons.Rounded.TouchApp),
-    Training(R.string.forge_training, R.string.forge_st_subtitle, Icons.Rounded.FitnessCenter),
+    Training(R.string.forge_training, R.string.forge_st_subtitle, Icons.Rounded.Dumbbell),
     TodayTrends(R.string.forge_settings_today_trends, R.string.fsp6_sub_today, Icons.Rounded.Dashboard),
     Coach(R.string.forge_settings_coach, R.string.fsp6_sub_coach, Icons.Rounded.AutoAwesome, hosted = true),
     Notifications(R.string.nav_notifications, R.string.fsp6_alerts_subtitle, Icons.Rounded.NotificationsActive),

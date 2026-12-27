@@ -1,4 +1,4 @@
-{"open_at_most": 448, "texts": [
+{"open_at_most": 446, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -33,7 +33,6 @@
   {"text": "What Forge writes to Apple Health", "file": "AppleHealthWriteSwitches.swift", "why": "open"},
   {"text": "Health and strap", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Alerts and reminders", "file": "AutomationsView.swift", "why": "open"},
-  {"text": "Nap check", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Make the strap do things: tap to act, walk away to lock, train by feel.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Double-tap and buzzes", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Lock Screen, wrist alerts and reminders", "file": "AutomationsView.swift", "why": "open"},

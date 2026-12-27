@@ -234,7 +234,7 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}, forge: Boolean = 
     ) {
         when {
             model != null && forge -> ForgeStressContent(
-                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
+                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe, watch,
             )
             model != null -> StressContent(
                 model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe, watch,
@@ -409,8 +409,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
 private fun forgeLevel(value: Double): String = String.format(Locale.getDefault(), "%.1f", value)
 
 /**
- * The new design's order (prototype board "StressFull"): the number with the day under it, the markers as one list
- * against the 30 days, the trend, then the extra readings and how it is worked out.
+ * The new design's order (prototype board "StressFull"): the number, the day and its history under one switch, the
+ * markers as one list against the 30 days, then the extra readings and how it is worked out.
  */
 private fun androidx.compose.foundation.lazy.LazyListScope.ForgeStressContent(
     model: StressModel,
@@ -419,12 +419,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ForgeStressContent(
     stressIndex: StressIndex.Components?,
     freqHrv: HrvFreqDomain.Bands?,
     onBreathe: () -> Unit,
+    watch: Boolean,
 ) {
     item { ForgeStressHero(model) }
-    when {
-        daytime == null -> item { StressDaytimeLoading() }
-        daytime.scored.isNotEmpty() -> item { StressDaytimeSection(daytime, daytimeUsesPersonalBaseline, onBreathe) }
-        else -> Unit
+    item {
+        ForgeStressTrend(model) {
+            when {
+                daytime == null -> StressDaytimeLoading()
+                daytime.scored.isNotEmpty() -> StressDaytimeSection(daytime, daytimeUsesPersonalBaseline, onBreathe)
+                else -> StressDayMissing(daytime)
+            }
+            if (watch) WatchHourlyNote()
+        }
     }
     item {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -436,8 +442,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ForgeStressContent(
             ForgeStressMarkers(model)
         }
     }
-    item { ForgeStressTrend(model) }
-    if (hasAdvancedReadouts(stressIndex, freqHrv)) {
+    if (hasAdvancedReadouts(stressIndex, freqHrv) && !watch) {
         item { StressAdvancedCard(stressIndex, freqHrv) }
     }
     item { com.noop.ui.forge.MetricMeaning("stress") { StressMethodologyCard(model) } }
@@ -509,6 +514,10 @@ private fun ForgeStressHero(model: StressModel) {
                     else Text(StudioText.t("From last night"), style = NoopType.footnote, color = Palette.textSecondary)
                     Text(model.explanation, style = NoopType.subhead, color = Palette.textSecondary)
                 }
+            }
+            val readings = remember(model) { model.fullTrend.map { it.day to it.value } }
+            com.noop.ui.forge.rememberUsual(readings, "stress", format = ::forgeLevel)?.let {
+                Text(it, style = NoopType.body, color = Palette.textPrimary)
             }
             ForgeStressBands(model.score)
             val recent = model.recentDays()
@@ -1709,33 +1718,51 @@ private fun androidx.compose.foundation.layout.RowScope.TrendFooterItem(label: S
     }
 }
 
-/** The days in the frame of every metric page: the span, the arrows, the chart coloured by level and its large view. */
+/** Why the day has no curve yet, in the words every page uses for it (iOS `MetricStateMissing`). */
 @Composable
-private fun ForgeStressTrend(model: StressModel) {
+private fun StressDayMissing(day: DaytimeStress.Result) {
+    val context = LocalContext.current
+    val missing by androidx.compose.runtime.produceState(
+        remember { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) }, day,
+    ) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreCharts.state(context, "stress") }?.let { value = it }
+    }
+    missing?.let { NoopCard { com.noop.ui.forge.MetricMissing(it) } }
+}
+
+/**
+ * The page's one switch and what it shows, in the frame of every metric page: the hours of today first ([day]), then the
+ * days with the arrows, the chart coloured by level and its large view.
+ */
+@Composable
+private fun ForgeStressTrend(model: StressModel, day: @Composable () -> Unit) {
     val points = remember(model) { model.fullTrend.map { it.day to it.value } }
-    val state = com.noop.ui.forge.rememberMetricSpan()
+    val state = com.noop.ui.forge.rememberMetricSpan("day")
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        com.noop.ui.forge.MetricSpanSwitch(state.span, hasDay = true) { state.choose(it) }
+        if (state.span == "day") day() else ForgeStressDays(points, state)
+    }
+}
+
+@Composable
+private fun ForgeStressDays(points: List<Pair<String, Double>>, state: com.noop.ui.forge.MetricSpanState) {
     val window = com.noop.ui.forge.rememberMetricWindow(state, points)
     val shown = remember(points, window) { points.filter { it.first in window } }
     val said = { v: Double -> forgeLevel(v) }
-    val sentence = com.noop.ui.forge.rememberUsual(points, "stress", format = said)
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader(StudioText.t("Your days"), overline = StudioText.t("History"))
-        if (points.size < 2) {
-            com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.let {
-                NoopCard { com.noop.ui.forge.MetricMissing(it) }
-            }
-            return@Column
+    if (points.size < 2) {
+        com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.let {
+            NoopCard { com.noop.ui.forge.MetricMissing(it) }
         }
-        sentence?.let { Text(it, style = NoopType.body, color = Palette.textPrimary) }
-        com.noop.ui.forge.ForgeDaysTrend(points, state, com.noop.core.CoreCharts.Kind.DAILY,
-                                         remember { com.noop.ui.forge.DaysLook(0.0, 3.0, listOf(0.0, 1.0, 2.0, 3.0), axis = { it.roundToInt().toString() },
-                                                                               said = said, figure = com.noop.core.ChartFigure.Number(1), stops = StressRamp.stops) },
-                                         StressRamp.STEADY, StudioText.t("Stress trend")) {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                TrendFooterItem(StudioText.t("Average"), if (shown.isEmpty()) "–" else forgeLevel(shown.map { it.second }.average()))
-                TrendFooterItem(StudioText.t("Highest"), shown.maxOfOrNull { it.second }?.let(::forgeLevel) ?: "–")
-                TrendFooterItem(StudioText.t("Days"), shown.size.toString())
-            }
+        return
+    }
+    com.noop.ui.forge.ForgeDaysTrend(points, state, com.noop.core.CoreCharts.Kind.DAILY,
+                                     remember { com.noop.ui.forge.DaysLook(0.0, 3.0, listOf(0.0, 1.0, 2.0, 3.0), axis = { it.roundToInt().toString() },
+                                                                           said = said, figure = com.noop.core.ChartFigure.Number(1), stops = StressRamp.stops) },
+                                     StressRamp.STEADY, StudioText.t("Stress trend"), showsSpan = false) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            TrendFooterItem(StudioText.t("Average"), if (shown.isEmpty()) "–" else forgeLevel(shown.map { it.second }.average()))
+            TrendFooterItem(StudioText.t("Highest"), shown.maxOfOrNull { it.second }?.let(::forgeLevel) ?: "–")
+            TrendFooterItem(StudioText.t("Days"), shown.size.toString())
         }
     }
 }

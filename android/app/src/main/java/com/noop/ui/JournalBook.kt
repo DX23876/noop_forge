@@ -103,7 +103,6 @@ import androidx.compose.material.icons.rounded.Battery2Bar
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -1133,7 +1132,7 @@ internal fun journalSymbol(symbol: String?): ImageVector = when (symbol) {
     "pawprint.fill" -> Icons.Rounded.Pets
     "suitcase.fill" -> Icons.Rounded.Luggage
     "zzz" -> Icons.Rounded.Bedtime
-    "dumbbell.fill" -> Icons.Rounded.FitnessCenter
+    "dumbbell.fill" -> Icons.Rounded.Dumbbell
     "figure.run.circle.fill" -> Icons.Rounded.DirectionsRun
     "hand.raised.fill" -> Icons.Rounded.PanTool
     "figure.cooldown" -> Icons.Rounded.AccessibilityNew
@@ -1157,9 +1156,11 @@ internal fun journalSymbol(symbol: String?): ImageVector = when (symbol) {
 
 /** The journal's figures in the reader's words. */
 internal object JournalFormat {
-    fun number(value: Double): String =
-        if (value == Math.rint(value)) value.toLong().toString()
-        else String.format(Locale.getDefault(), "%.1f", value)
+    /** At most one decimal and none for a whole figure (iOS `fractionLength(0...1)`): 26.98 g is "27 g", not "27.0 g". */
+    fun number(value: Double): String {
+        val shown = Math.round(value * 10) / 10.0
+        return if (shown == Math.rint(shown)) shown.toLong().toString() else String.format(Locale.getDefault(), "%.1f", shown)
+    }
 
     fun amount(value: Double, unit: String?): String = when {
         // Minutes are whole, as iOS's `JournalFormat.amount`: a measured strength session read "80,6 min".
@@ -1192,7 +1193,7 @@ internal object JournalEffectText {
 
     fun amount(effect: CoreJournal.Effect): String {
         val delta = Math.abs(effect.shownDelta ?: 0.0)
-        val number = if (delta == Math.rint(delta)) delta.toLong().toString() else String.format(Locale.getDefault(), "%.1f", delta)
+        val number = JournalFormat.number(delta)
         return when (effect.outcome) {
             "hrv" -> "$number ms"
             "rhr" -> "$number bpm"

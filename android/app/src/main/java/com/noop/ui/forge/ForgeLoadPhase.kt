@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -16,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import kotlinx.coroutines.flow.conflate
 
 /**
  * Whether a figure on screen is still being read, was read and is empty, or has a value (W2-7, 2026-12-18). iOS's
@@ -48,6 +53,22 @@ internal enum class ForgeLoadPhase {
  * kind ([ForgeTodayTile], [MetricTile]) answers the same question without a parameter threaded through each one.
  */
 internal val LocalForgeLoading = compositionLocalOf { false }
+
+/**
+ * Runs [read] when the page opens and again whenever one of [keys] changes, but always lets the read under way finish
+ * first; changes meanwhile ask for one more read, not one each.
+ *
+ * `LaunchedEffect(revision)` cancels the read under way instead. The data revision ticks with every stored batch, so on
+ * a slow phone, or while a start still scores its days, a read that takes longer than the ticks lie apart never came to
+ * its end: Momentum stood on "Finding what matters today" for as long as that went on (photo round 2026-12-27). Not for
+ * a page whose key is what it shows (a day, an exercise): there the old read is worth nothing and must be dropped.
+ */
+@Composable
+internal fun ForgeRereadEffect(vararg keys: Any?, read: suspend () -> Unit) {
+    val wanted by rememberUpdatedState(keys.toList())
+    val latest by rememberUpdatedState(read)
+    LaunchedEffect(Unit) { snapshotFlow { wanted }.conflate().collect { latest() } }
+}
 
 /** A calm stand-in for a figure or a line still being read: a soft rounded bar in the inset colour, no motion. */
 @Composable

@@ -120,6 +120,20 @@ final class CoreTimelineTests: CoachModelTestCase {
         XCTAssertTrue(out.usual[session]?.contains("12") ?? false, "\(out.usual)")
         XCTAssertFalse(try XCTUnwrap(entries.last).timed)
 
+        // The day's water stands at the last single drink the host keeps; without one it has no time of its own.
+        let day = LogicalDay.key(now)
+        _ = try await reader.store.upsertMetricSeries([MetricPoint(day: day, key: "hydration", value: 1_200)], deviceId: "hydration")
+        var watered = args
+        let cases: [(times: [String: Double], timed: Bool)] = [([day: at(-0.5)], true), ([:], false)]
+        for (drinkTimes, timed) in cases {
+            watered["drinkTimes"] = drinkTimes
+            let drink = await CoreTimeline.run(watered, reader: reader, coach: coach, now: now).days
+                .flatMap { $0.blocks.flatMap(\.entries) }.first { $0.kind == "drink" }
+            XCTAssertEqual(drink?.timed, timed)
+            if timed { XCTAssertEqual(drink?.date, at(-0.5)) }
+        }
+        _ = try await reader.store.upsertMetricSeries([MetricPoint(day: day, key: "hydration", value: 0)], deviceId: "hydration")
+
         // The note the page speaks elsewhere and the entry the wearer hid stay away; without the coach no note stands here.
         var other = args
         other["adviceId"] = note.id.uuidString

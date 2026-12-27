@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.Info
@@ -56,7 +56,7 @@ internal fun FoodPlanDayLines(day: CoreDietPlan.PlanDay) {
             "holding" -> PlanLine(Icons.Rounded.Flag, stringResource(R.string.food_phase_holding), colors.charge)
         }
         if (day.showsTrainingLabel) {
-            if (day.isTrainingDay) PlanLine(Icons.Rounded.FitnessCenter, stringResource(R.string.food_training_day), colors.effort)
+            if (day.isTrainingDay) PlanLine(Icons.Rounded.Dumbbell, stringResource(R.string.food_training_day), colors.effort)
             else PlanLine(Icons.Rounded.Hotel, stringResource(R.string.food_rest_day), colors.textSecondary)
         }
         if (day.showsActiveBonus) PlanLine(Icons.Rounded.LocalFireDepartment,

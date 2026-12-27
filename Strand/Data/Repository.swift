@@ -3295,6 +3295,12 @@ final class Repository: ObservableObject {
         return await JournalAnswers.read(reader: storeReader(store), from: from, to: to)
     }
 
+    /// How many journal answers the wearer gave per day (`JournalAnswers.givenByDay`), for Today's timeline.
+    func journalGivenByDay(from: String, to: String) async -> [String: Int] {
+        guard let store = await ensureStore() else { return [:] }
+        return await JournalAnswers.givenByDay(reader: storeReader(store), from: from, to: to)
+    }
+
     /// The app's language for journal names.
     nonisolated static var journalLanguageTag: String { JournalLanguage.tag }
 

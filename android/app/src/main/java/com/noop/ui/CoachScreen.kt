@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.PauseCircleOutline
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.SportsGymnastics
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.focus.onFocusChanged
@@ -1196,7 +1195,7 @@ private fun ActionRow(labels: Map<String, String>, onBreathe: (() -> Unit)?, onL
     val chips = listOfNotNull(
         // The drafts waiting first, as `actionRow` orders them: goal, routine, workout.
         drafts?.goalId?.let { id -> onReview?.let { r -> Triple(Icons.Filled.TrackChanges, l["reviewDraft"] ?: "", { r("goal", id) }) } },
-        drafts?.routine?.let { onReview?.let { r -> Triple(Icons.Filled.FitnessCenter, l["reviewRoutine"] ?: "", { r("routine", null) }) } },
+        drafts?.routine?.let { onReview?.let { r -> Triple(Icons.Rounded.Dumbbell, l["reviewRoutine"] ?: "", { r("routine", null) }) } },
         drafts?.workout?.let { onReview?.let { r -> Triple(Icons.Filled.SportsGymnastics, l["reviewWorkout"] ?: "", { r("workout", null) }) } },
         onBreathe?.let { Triple(Icons.Filled.Air, labels["breathe"], it) },
         live?.let { Triple(Icons.Filled.MonitorHeart, labels["live"], it) },

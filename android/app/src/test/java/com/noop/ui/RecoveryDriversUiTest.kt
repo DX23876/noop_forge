@@ -156,6 +156,18 @@ class RecoveryDriversUiTest {
         assertEquals(alone.map { it.deltaPoints }, withImport.map { it.deltaPoints })
     }
 
+    /** The ring's Rest (an imported one included) is the figure of the "Sleep quality" row: rebuilt from the night's
+     *  stages the row said 87 % beside a ring of 91 (photo round 2026-12-27). */
+    @Test fun sleepQualityIsTheRestTheRingShows() {
+        val history = scoredHistory()
+        val today = history.last()
+        fun quality(rest: Double?) = recoveryChargeDrivers(resolved(history, today.day), today,
+                                                           com.noop.analytics.RestTraitLookup.EMPTY, rest)
+            .first { it.label == ChargeDriverLabel.SLEEP_QUALITY }.value
+        assertEquals(91.0, quality(91.0), 1e-6)
+        assertEquals(40.0, quality(40.0), 1e-6)
+    }
+
     @Test fun theConfidenceTierUsesTheSameEpochAsTheDrivers() {
         // The tier is read off the baseline the ring rides. A post-Recalibrate history that is still
         // seeding must not be badged from a whole-history fold that looks fully trusted.

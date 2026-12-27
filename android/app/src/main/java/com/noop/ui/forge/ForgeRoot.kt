@@ -59,7 +59,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
     }
     val coachScope = androidx.compose.runtime.rememberCoroutineScope()
     val openCoach: ((CoachPage?) -> Unit)? =
-        if (ForgeDesign.preview && com.noop.ui.BottomBarStyleStore.coachEnabled) { page ->
+        if (ForgeDesign.preview && (com.noop.ui.BottomBarStyleStore.coachEnabled || ForgeDemoStart.asksForCoach(context))) { page ->
             if (page != null) {
                 val suggestions = coachPageSuggestions(context, page.kind)
                 coachScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreCoach.page(page.kind, page.day, suggestions) }

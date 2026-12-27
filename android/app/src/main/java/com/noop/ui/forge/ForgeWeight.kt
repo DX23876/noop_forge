@@ -224,6 +224,8 @@ internal class WeightFormat(val units: UnitSystem, val unit: String, private val
         android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
     val dayMonthYear: DateTimeFormatter = DateTimeFormatter.ofPattern(
         android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMy"), locale)
+    val weekdayDate: DateTimeFormatter = DateTimeFormatter.ofPattern(
+        android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale)
     val monthYear: DateTimeFormatter = DateTimeFormatter.ofPattern(
         android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMMy"), locale)
     val year: DateTimeFormatter = DateTimeFormatter.ofPattern("y", locale)
@@ -493,7 +495,7 @@ private fun EventRow(e: CoreWeight.EventForecast, fmt: WeightFormat, onEvent: (E
 @Composable
 private fun ChangesCard(s: CoreWeight.Snapshot, fmt: WeightFormat) {
     val colors = Forge.colors
-    SectionTitle(stringResource(R.string.wt_change))
+    SectionTitle(StudioText.t("Change on the trend"))
     ForgeCard(Modifier.fillMaxWidth()) {
         Row {
             listOf(7, 30, 90, null).forEach { days ->
@@ -531,7 +533,7 @@ private fun WeekCard(w: CoreWeight.Week, fmt: WeightFormat) {
             Column(if (w.readings.size > 1 || w.trend.size > 1) Modifier.width(132.dp) else Modifier.fillMaxWidth(),
                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 WeekFigure(stringResource(R.string.wt_high), fmt.mass(w.high.kg), colors.textSecondary)
-                WeekFigure(stringResource(R.string.wt_latest), fmt.mass(w.latest.kg), colors.text)
+                WeekFigure(StudioText.t("Last"), fmt.mass(w.latest.kg), colors.text)
                 WeekFigure(stringResource(R.string.wt_trend_label), fmt.mass(w.trendKg), tint)
                 WeekFigure(stringResource(R.string.wt_low), fmt.mass(w.low.kg), colors.textSecondary)
             }
@@ -696,14 +698,17 @@ private fun WeightReadable(readings: List<CoreWeight.Point>, trend: List<CoreWei
                            height: androidx.compose.ui.unit.Dp) {
     val reader = rememberChartReader(readings)
     val trendWord = stringResource(R.string.wt_col_trend)
+    val scaleWord = StudioText.t("Scale")
     val gaps = remember(readings) {
         com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.MEASURE, readings.map { it.at }).map { it.mark() }
     }
     val spots = remember(readings, gaps) { ForgeChartReadingMath.spots(readings.map { it.at.toDouble() to it.kg }, gaps) }
     val read = { i: Int -> spots.getOrNull(i)?.let { spot ->
         val at = spot.at.toLong()
-        val beside = if (spot.point == null) spot.note else trend.lastOrNull { it.at <= at }?.let { "$trendWord ${fmt.mass(it.kg)}" }
-        ChartReading(spot.value?.let(fmt::mass).orEmpty(), fmt.day(at, fmt.dayMonthYear), beside)
+        // The line is the trend, so the trend is the number and the scale's own reading stands beside it, as on the iPhone.
+        val line = trend.lastOrNull { it.at <= at }?.kg?.takeIf { spot.point != null }
+        val beside = if (spot.point == null) spot.note else if (line == null) null else "$trendWord · $scaleWord ${fmt.mass(spot.value ?: line)}"
+        ChartReading((line ?: spot.value)?.let(fmt::mass).orEmpty(), fmt.day(at, fmt.weekdayDate), beside)
     } }
     Column {
         ForgeChartReadout(reader, spots.indexOfLast { it.point != null }.takeIf { it >= 0 }, reading = read)

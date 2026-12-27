@@ -200,7 +200,8 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, undo: ForgeUndoState, r
     val adviceId by TodayHints.coachHintId.collectAsState()
     val momentum by TodayHints.momentumKinds.collectAsState()
     val debtGrows = "sleepCatchUp" in momentum
-    val needMin = remember { com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes }
+    val needRevision by com.noop.alarm.WindDownStore.needRevision.collectAsState()
+    val needMin = remember(needRevision) { com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes }
     val bedtime = rememberTomorrowWake(viewModel).minusMinutes(needMin.toLong()).toEpochSecond()
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val entryRevision by CoreTimeline.revision.collectAsState()
@@ -280,7 +281,8 @@ private suspend fun readTimeline(context: Context, workouts: List<WorkoutRow>, b
     val timeline = CoreTimeline.read(CoreTimeline.args(
         now, workouts, nights.map { Triple(it.startTs, it.endTs, TodayTimeline.asleep(it)) }, CoreRead.naps(from, now),
         body?.weighIns.orEmpty(), com.noop.core.CoreEcg.readings(endingFrom = from).orEmpty(), fasting?.ended.orEmpty(),
-        com.noop.core.CoreMoments.lines(context, from, now), bedtime, debtGrows, adviceId, coachOn, charge, ownCharge, scale)) ?: return null
+        com.noop.core.CoreMoments.lines(context, from, now), bedtime, debtGrows, adviceId, coachOn, charge, ownCharge, scale,
+        com.noop.analytics.HydrationStore.lastDrinks(context, 3))) ?: return null
     val day = LocalDate.now()
     val today = com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString()
     return TimelineRead(
@@ -455,7 +457,7 @@ private fun entryOpen(e: CoreTimeline.Entry, host: TimelineHost, facts: Timeline
     "wake", "nap" -> host.onSleep
     "weight" -> ({ host.onOpen(MoreDest.Weight) })
     "drink" -> ({ host.onOpen(MoreDest.Hydration) })
-    "food" -> ({ host.onOpen(MoreDest.Energy) })
+    "food" -> ({ host.onOpen(MoreDest.EnergyDay) })
     "journal" -> ({ host.onOpen(MoreDest.Insights) })
     "meal", "fast" -> ({ host.onOpen(MoreDest.Food) })
     "ecg" -> ({ host.onOpen(MoreDest.Ecg) })
@@ -510,10 +512,9 @@ private fun EntryBody(e: CoreTimeline.Entry, time: String?, host: TimelineHost, 
                     e.value?.let { "%.1f".format(Locale.getDefault(), UnitFormatter.mass(it, units)) }, UnitFormatter.massUnit(units), time)
         }
         "drink" -> {
-            val today by facts.viewModel.today.collectAsState()
             val units = UnitPrefs.system(context)
-            val goal = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
-            val total = remember(e.value, units, goal) { com.noop.core.CoreWater.total(e.value ?: 0.0, units, goal.toDouble()) }
+            val goal = rememberWaterGoal(facts.viewModel)
+            val total = remember(e.value, units, goal) { com.noop.core.CoreWater.total(e.value ?: 0.0, units, goal?.toDouble()) }
             FactRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), StudioText.t("Drink"), StudioText.t("Today so far"),
                     total.value, total.unit, time)
         }

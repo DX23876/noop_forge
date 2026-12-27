@@ -70,7 +70,8 @@ class TodayTimelineTest {
             now, workouts = listOf(workout(now - 7_200), workout(now - 200 * 86_400L)), nights = listOf(Triple(1L, 2L, 440.0)),
             naps = listOf(CoreRead.Nap(3L, 4L, 25.0)), weighIns = emptyList<CoreBody.Reading>(), ecgs = emptyList(), fasts = emptyList(),
             moments = listOf(CoreMoments.Line(700, null, 121)), bedtime = null, sleepDebtGrows = false, adviceId = null, coachOn = true,
-            charge = 60.0, ownCharge = null, effortScale = "hundred")
+            charge = 60.0, ownCharge = null, effortScale = "hundred", drinkTimes = mapOf("2027-01-15" to now - 600))
+        assertEquals(now - 600, args.getJSONObject("drinkTimes").getLong("2027-01-15"))
         val sessions = args.getJSONArray("workouts")
         assertEquals(1, sessions.length())
         assertEquals(40.0, sessions.getJSONObject(0).getDouble("effort"), 0.0)

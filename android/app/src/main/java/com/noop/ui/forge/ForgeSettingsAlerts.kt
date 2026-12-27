@@ -19,7 +19,6 @@ import com.noop.notif.ScheduledReportNotifier
 import com.noop.notif.InactivityNotifier
 import com.noop.notif.IllnessAlertNotifier
 import com.noop.notif.BatteryAlertNotifier
-import com.noop.alarm.WindDownScheduler
 import android.Manifest
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -577,30 +576,6 @@ internal fun FoodReminderRows() {
             FoodReminders.set(context, key, value)
         }
         if (enabled) WristChannelShortcut(FoodReminderWorker.CHANNEL)
-    }
-}
-
-@Composable
-internal fun SleepAlertsCard(viewModel: AppViewModel, onAlarms: () -> Unit) {
-    val wake = rememberTomorrowWake(viewModel)
-    val clock = rememberClockFormatter()
-    val windDown by viewModel.windDownEnabled.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val detail = if (windDown) {
-        val store = remember(context) { com.noop.alarm.WindDownStore.from(context) }
-        val reminder = wake.minusMinutes((store.sleepNeedMinutes + store.leadMinutes).toLong())
-        stringResource(R.string.forge_sl_reminder_at, reminder.format(clock))
-    } else null
-    SettingsCard(stringResource(R.string.nav_notifications), detail) {
-        SmartAlarmRow(rememberAlarmStatement(viewModel)?.row.orEmpty(), onAlarms)
-        RowDivider()
-        ToggleRow(
-            stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),
-            StudioText.t("A calm evening reminder, timed from your wake time and usual sleep need. It's a suggestion, not an alarm."),
-            windDown,
-            onChange = viewModel::setWindDownEnabled,
-        )
-        if (windDown) WristChannelShortcut(WindDownScheduler.CHANNEL_ID)
     }
 }
 

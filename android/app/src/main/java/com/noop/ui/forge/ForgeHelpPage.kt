@@ -27,7 +27,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
@@ -247,7 +247,7 @@ private fun helpIcon(symbol: String): ImageVector = when (symbol) {
     "alarm" -> Icons.Rounded.Alarm
     "heart" -> Icons.Rounded.Favorite
     "figure.run" -> Icons.Rounded.DirectionsRun
-    "dumbbell" -> Icons.Rounded.FitnessCenter
+    "dumbbell" -> Icons.Rounded.Dumbbell
     "arrow.down.circle" -> Icons.Rounded.Download
     "flag" -> Icons.Rounded.Flag
     "sparkles" -> Icons.Rounded.AutoAwesome

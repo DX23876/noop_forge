@@ -33,6 +33,8 @@ if __package__ in (None, ""):
 from . import android_prefs, languages, layout, looks, registry, routes, uidump  # noqa: E402
 
 DEFAULT_SHOTS = "en de ru pl zh en-XA"
+# The line the app logs once the pass of its start is stored (`CoreAnalysisMaintenance.catchUp`).
+LAUNCH_PASS = "launch pass finished"
 PERMISSIONS = ["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
 
 
@@ -154,6 +156,24 @@ class Capture:
                        *self.look.android_extras(), timeout=90)
         time.sleep(self.args.start_wait)
 
+    def warm_up(self) -> bool:
+        """One start whose first pass is waited for, before the first photo. The app scores the days its data moved for
+        at a start (`CoreAnalysisMaintenance.catchUp`); a page opened five seconds into the first start of a fresh
+        install was photographed before there was an AgeLess, a Fitness Age or a stage of sleep to show. The later
+        cold starts find it stored. A fresh look seeds nothing, so it has nothing to wait for."""
+        if self.look.android_needs_clear or self.args.warm_up <= 0:
+            return True
+        self.adb.run("logcat", "-c")
+        self.adb.shell("am", "start", "-S", "-W", "-n", f"{self.package}/{self.activity}", "--es", "demo_tab", "today",
+                       timeout=90)
+        deadline = time.monotonic() + self.args.warm_up
+        while time.monotonic() < deadline:
+            if LAUNCH_PASS in self.adb.run("logcat", "-d", "-s", "CoreAnalysis:I").stdout:
+                return True
+            time.sleep(3)
+        print(f"the launch pass did not finish within {self.args.warm_up:.0f} s; figures may be missing", file=sys.stderr)
+        return False
+
     def dump(self) -> str:
         last = ""
         for attempt in range(3):
@@ -179,6 +199,19 @@ class Capture:
         self.adb.shell("input", "swipe", str(x1), str(y1), str(x2), str(y2), str(self.args.swipe_ms))
         time.sleep(self.args.settle)
 
+    def settled(self) -> str:
+        """The first dump of a page that no longer stands on loading cards, or the last one after `--load-wait`."""
+        deadline = time.monotonic() + self.args.load_wait
+        while True:
+            raw = self.dump()
+            try:
+                nodes, _ = uidump.parse_dump(raw)
+            except (uidump.DumpError, SyntaxError):
+                return raw
+            if not uidump.still_loading(nodes, self.package) or time.monotonic() >= deadline:
+                return raw
+            time.sleep(1)
+
     def crashed(self) -> bool:
         log = self.adb.run("logcat", "-d", "-s", "AndroidRuntime:E").stdout
         return "FATAL EXCEPTION" in log and self.package in log
@@ -186,12 +219,23 @@ class Capture:
     # --- one page --------------------------------------------------------------------------------------------
 
     def capture_page(self, page: dict, out_dir: Path, appearance: str, shots: bool) -> dict:
+        """The page, taken again once when the system laid its "isn't responding" dialog over it."""
+        record = self.capture_once(page, out_dir, appearance, shots)
+        if record["status"] == "not-responding":
+            time.sleep(self.args.retry_wait)
+            for viewport in record["viewports"]:
+                if viewport["png"]:
+                    (out_dir / viewport["png"]).unlink(missing_ok=True)
+            record = self.capture_once(page, out_dir, appearance, shots)
+        return record
+
+    def capture_once(self, page: dict, out_dir: Path, appearance: str, shots: bool) -> dict:
         record = {"appearance": appearance, "status": "ok", "error": None, "end": None, "viewports": []}
         self.start(page)
         previous, container = None, None
         cap = self.args.max_viewports if page.get("scrolls", True) else 1
         for index in range(1, cap + 1):
-            raw = self.dump()
+            raw = self.settled() if index == 1 else self.dump()
             try:
                 nodes, screen = uidump.parse_dump(raw)
             except (uidump.DumpError, SyntaxError) as exc:  # ParseError is a SyntaxError; a broken dump is a finding
@@ -202,6 +246,14 @@ class Capture:
                     record["viewports"].append({"index": index, "png": png, "texts": []})
                 break
             texts = uidump.visible_texts(nodes, screen, self.package)
+            dialog = uidump.not_responding(nodes, self.package)
+            if dialog:
+                record.update(status="not-responding", error=f"viewport {index}: {dialog}")
+                png = layout.viewport_png(appearance, index) if shots else None
+                if png:
+                    self.screenshot(out_dir / png)
+                record["viewports"].append({"index": index, "png": png, "texts": texts})
+                break
             if index == 1:
                 container = uidump.scroll_container(nodes, screen, self.package)
             current = uidump.signature(texts, container)
@@ -249,6 +301,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--shots", default=DEFAULT_SHOTS, help="languages that get screenshots: tags, 'all' or 'none'")
     ap.add_argument("--max-viewports", type=int, default=10)
     ap.add_argument("--start-wait", type=float, default=5.0, help="seconds after a cold start before the first dump")
+    ap.add_argument("--warm-up", type=float, default=180.0,
+                    help="seconds the first start of a run may take to finish its scoring pass (0: do not wait)")
+    ap.add_argument("--load-wait", type=float, default=20.0, help="seconds a page may stand on loading cards")
+    ap.add_argument("--retry-wait", type=float, default=15.0,
+                    help="seconds before a page under an \"isn't responding\" dialog is taken once more")
     ap.add_argument("--settle", type=float, default=0.8, help="seconds after a swipe")
     ap.add_argument("--swipe-ms", type=int, default=700)
     ap.add_argument("--package", default="")
@@ -259,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--strict", action="store_true", help="exit 1 when any capture is not ok (crash, broken dump)")
     ap.add_argument("--list", action="store_true", help="print the plan and exit; needs no device")
     ap.add_argument("--registry", type=Path, default=registry.REGISTRY)
-    looks.add_arguments(ap)
+    looks.add_arguments(ap, theme=looks.PAIR_THEME)
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
 
@@ -290,6 +347,8 @@ def main(argv: list[str] | None = None) -> int:
     started = time.monotonic()
     for lang in ordered:
         cap.set_language(lang)
+        if lang == ordered[0]:
+            cap.warm_up()
         records: dict[str, list[dict]] = {}
         for appearance in appearances:
             cap.set_appearance(appearance)

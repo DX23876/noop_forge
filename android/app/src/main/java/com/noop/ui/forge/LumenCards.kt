@@ -131,7 +131,9 @@ internal fun LumenRowWidget(piece: LumenPiece, viewModel: AppViewModel, nav: Lum
 @Composable
 private fun LumenFullDayChart(viewModel: AppViewModel, onDismiss: () -> Unit) {
     ForgeOverlayPage(onDismiss = onDismiss) {
-        ForgeSceneBackdrop(ForgeBackdrop.Sky) { FullDayChartScreen(vm = viewModel, onBack = onDismiss) }
+        ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+            Hosted(null, onDismiss) { FullDayChartScreen(vm = viewModel, onBack = onDismiss) }
+        }
     }
 }
 

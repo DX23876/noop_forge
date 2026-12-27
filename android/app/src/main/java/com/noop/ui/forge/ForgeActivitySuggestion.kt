@@ -22,7 +22,7 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsBike
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -91,7 +91,7 @@ private fun icon(kind: String): ImageVector = when (kind) {
     "walk" -> Icons.AutoMirrored.Rounded.DirectionsWalk
     "run" -> Icons.AutoMirrored.Rounded.DirectionsRun
     "cycle" -> Icons.Rounded.DirectionsBike
-    "strength" -> Icons.Rounded.FitnessCenter
+    "strength" -> Icons.Rounded.Dumbbell
     else -> Icons.Rounded.MonitorHeart
 }
 

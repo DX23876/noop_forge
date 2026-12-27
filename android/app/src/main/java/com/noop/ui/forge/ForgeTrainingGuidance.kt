@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -182,7 +182,7 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: 
                         if (f > 0f) Box(Modifier.fillMaxWidth(f).height(6.dp).clip(CircleShape).background(green))
                     }
                 }
-                EnoughMeasure(Icons.Rounded.FitnessCenter, strengthTint, stringResource(R.string.forge_tg_strength_days_label),
+                EnoughMeasure(Icons.Rounded.Dumbbell, strengthTint, stringResource(R.string.forge_tg_strength_days_label),
                               week.strengthDays, enoughGoal(week.strengthDays, week.strengthDaysLow, minutes = false), daysSpoken,
                               Modifier.weight(1f)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

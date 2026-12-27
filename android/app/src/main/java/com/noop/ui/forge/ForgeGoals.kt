@@ -41,7 +41,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Eco
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -1125,7 +1125,7 @@ private fun metricIcon(metric: String): ImageVector = when (metric) {
     "sleepNights" -> Icons.Rounded.Bedtime
     "sleepAverage" -> Icons.Rounded.Hotel
     "zoneMinutes" -> Icons.Rounded.Favorite
-    "workingSets" -> Icons.Rounded.FitnessCenter
+    "workingSets" -> Icons.Rounded.Dumbbell
     "activeEnergy" -> Icons.Rounded.LocalFireDepartment
     "restDays" -> Icons.Rounded.Eco
     "hydrationDays" -> Icons.Rounded.WaterDrop

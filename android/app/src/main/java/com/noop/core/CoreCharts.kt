@@ -58,6 +58,12 @@ object CoreCharts {
     data class Spans(val main: List<Span>, val more: List<Span>, val day: Span) {
         val all: List<Span> get() = (listOf(day) + main + more).distinctBy { it.id }
         fun of(id: String): Span = all.firstOrNull { it.id == id } ?: main[1]
+
+        /** The next longer span after [id], or the next shorter one; null at either end. */
+        fun beside(id: String, longer: Boolean): Span? {
+            val byLength = (main + more).distinctBy { it.id }.sortedBy { it.days ?: Int.MAX_VALUE }
+            return byLength.getOrNull(byLength.indexOfFirst { it.id == of(id).id } + if (longer) 1 else -1)
+        }
     }
 
     private fun span(o: JSONObject) = Span(o.getString("id"), o.getString("name"), if (o.has("days") && !o.isNull("days")) o.getInt("days") else null,

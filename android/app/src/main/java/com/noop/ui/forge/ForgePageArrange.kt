@@ -21,7 +21,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -304,7 +304,7 @@ private fun sectionLabel(page: String, id: String): Pair<String, ImageVector> = 
     CorePageLayout.TRAINING to CorePageLayout.PLANS -> stringResource(R.string.forge_tr_your_plans) to Icons.Rounded.CalendarMonth
     CorePageLayout.TRAINING to CorePageLayout.LIBRARY ->
         stringResource(R.string.forge_tr_plan_library) to Icons.AutoMirrored.Rounded.FormatListBulleted
-    CorePageLayout.TRAINING to CorePageLayout.MUSCLES -> stringResource(R.string.forge_report_muscles) to Icons.Rounded.FitnessCenter
+    CorePageLayout.TRAINING to CorePageLayout.MUSCLES -> stringResource(R.string.forge_report_muscles) to Icons.Rounded.Dumbbell
     CorePageLayout.TRAINING to CorePageLayout.BODY -> stringResource(R.string.forge_tr_section_body) to Icons.Rounded.LocalHospital
     CorePageLayout.TRAINING to CorePageLayout.WEEK -> stringResource(R.string.forge_tr_your_week) to Icons.Rounded.ViewWeek
     CorePageLayout.HEALTH to "vitals" -> stringResource(R.string.forge_health_vitals) to Icons.Rounded.MonitorHeart

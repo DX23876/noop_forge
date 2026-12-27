@@ -27,7 +27,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -77,7 +77,7 @@ private fun measurePicture(component: String): Pair<ImageVector, ImageVector> = 
     "dailySteps" -> Icons.AutoMirrored.Rounded.DirectionsWalk to Icons.AutoMirrored.Rounded.DirectionsRun
     "zone13" -> Icons.AutoMirrored.Rounded.DirectionsRun to Icons.Rounded.Favorite
     "zone45" -> Icons.Rounded.MonitorHeart to Icons.Rounded.LocalFireDepartment
-    "strength" -> Icons.Rounded.FitnessCenter to Icons.Rounded.SportsGymnastics
+    "strength" -> Icons.Rounded.Dumbbell to Icons.Rounded.SportsGymnastics
     "vo2max" -> Icons.Rounded.Favorite to Icons.Rounded.Air
     "restingHR" -> Icons.Rounded.Favorite to Icons.Rounded.MonitorHeart
     else -> Icons.Rounded.Accessibility to Icons.Rounded.MonitorWeight

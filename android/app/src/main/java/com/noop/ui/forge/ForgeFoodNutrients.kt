@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Grain
 import androidx.compose.material.icons.rounded.InvertColors
@@ -358,7 +358,7 @@ internal fun NutrientBadge(key: String) {
 }
 
 private fun nutrientMark(key: String): Any = when (key) {
-        "protein_g" -> Icons.Rounded.FitnessCenter
+        "protein_g" -> Icons.Rounded.Dumbbell
         "fiber_g" -> Icons.Rounded.Eco
         "sugar_g" -> Icons.Rounded.ViewInAr
         "sat_fat_g" -> Icons.Rounded.WaterDrop

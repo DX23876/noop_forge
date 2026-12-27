@@ -45,7 +45,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Link
@@ -406,6 +406,10 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                      })
             } } else null,
             hasStrengthToday = plannedToday != null,
+            // The coming session while nothing is due today (iOS `nextStrength`).
+            nextStrength = s.next?.takeIf { plannedToday == null }?.let { n ->
+                s.routines.firstOrNull { it.id == n.routineId }?.let { n.day to it }
+            },
             onNewStrength = if (ForgeDesign.preview) { { page = TrainingPage.PlanBuilderFromHub } } else null,
             onOpenStrength = { page = TrainingPage.PlanDetail(it) },
             onWeek = if (ForgeDesign.preview) { { page = TrainingPage.WeekPlan } } else null,
@@ -588,7 +592,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 MuscleAnalyticsSurface(s.muscles, compact = true) { _, _ -> page = TrainingPage.Muscles }
                 Spacer(Modifier.height(ForgeMetrics.space3))
-                PanelButton(stringResource(R.string.forge_th_explore_muscles), Icons.Rounded.FitnessCenter) {
+                PanelButton(stringResource(R.string.forge_th_explore_muscles), Icons.Rounded.Dumbbell) {
                     page = TrainingPage.Muscles
                 }
             }
@@ -597,7 +601,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (!ForgeDesign.preview) Section(stringResource(R.string.forge_th_understand), stringResource(R.string.forge_th_noop_analysis)) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                 AnalysisRow(stringResource(R.string.forge_th_strength), stringResource(R.string.forge_th_strength_detail),
-                            Icons.Rounded.FitnessCenter) { page = TrainingPage.Strength }
+                            Icons.Rounded.Dumbbell) { page = TrainingPage.Strength }
                 AnalysisRow(stringResource(R.string.forge_tl_cardio), stringResource(R.string.forge_th_cardio_detail),
                             Icons.Rounded.Speed) { page = TrainingPage.Cardio }
                 AnalysisRow(stringResource(R.string.forge_history_title), stringResource(R.string.forge_history_subtitle),
@@ -610,7 +614,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                             Icons.Rounded.Speed) { page = TrainingPage.Load }
                 if (ForgeDesign.preview) AnalysisRow(stringResource(R.string.forge_th_muscle_analytics),
                                                      stringResource(R.string.forge_th_explore_muscles),
-                                                     Icons.Rounded.FitnessCenter) { page = TrainingPage.Muscles }
+                                                     Icons.Rounded.Dumbbell) { page = TrainingPage.Muscles }
             }
         }
         // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS).
@@ -901,11 +905,11 @@ private fun TrainingStartHero(day: org.json.JSONObject?, onStart: () -> Unit, on
                 .padding(start = 10.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).background(ink.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink.legibleOnWash(0.18f), modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.forge_tr_start_training), style = Forge.type.title2,
-                 color = ink.legibleOnWash(0.18f), modifier = Modifier.weight(1f))
+                 color = ink, modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
         // On a day without a plan one line says what would do today; it takes the place of the coach's chip.
@@ -1039,7 +1043,7 @@ private fun QuickStartCard(todayTitles: List<String>, onStrength: () -> Unit, on
                           onStart = onStrength) { SymbolIcon(Icons.Rounded.CalendarMonth) }
         } else {
             QuickStartRow(stringResource(R.string.forge_th_freestyle), stringResource(R.string.forge_th_freestyle_detail),
-                          onStart = onStrength) { SymbolIcon(Icons.Rounded.FitnessCenter) }
+                          onStart = onStrength) { SymbolIcon(Icons.Rounded.Dumbbell) }
         }
         QuickStartDivider()
         activities.forEach { sport ->
@@ -2245,13 +2249,13 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             // Six rows on tiles: one hue each (the menu-colour rule, ForgeMenuHues), not six times the effort orange.
             TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", false) { onOpen(TrainingPage.Starters) }
-            TrainingGroupRow(Icons.Rounded.FitnessCenter, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
+            TrainingGroupRow(Icons.Rounded.Dumbbell, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
             // no topic of its own; a free hue
             TrainingGroupRow(Icons.Rounded.Search, MenuHue.blue.color(), stringResource(R.string.forge_library_title),
                              stringResource(R.string.forge_library_subtitle), true) { onOpen(TrainingPage.Library) }
             TrainingGroupRow(Icons.Rounded.History, MenuTopic.journal.color(), stringResource(R.string.forge_history_title),
                              stringResource(R.string.forge_history_subtitle), true) { onOpen(TrainingPage.History) }
-            TrainingGroupRow(Icons.Rounded.FitnessCenter, MenuTopic.body.color(), stringResource(R.string.forge_th_muscle_analytics),
+            TrainingGroupRow(Icons.Rounded.Dumbbell, MenuTopic.body.color(), stringResource(R.string.forge_th_muscle_analytics),
                              stringResource(R.string.forge_th_explore_muscles), true) { onOpen(TrainingPage.Muscles) }
             // water teal is the Hevy import's; another import in the neighbouring hue
             TrainingGroupRow(Icons.Rounded.Add, MenuHue.cyan.color(), stringResource(R.string.forge_lifting_title),

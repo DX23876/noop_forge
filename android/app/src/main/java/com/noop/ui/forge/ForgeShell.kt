@@ -27,9 +27,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Bedtime
@@ -61,7 +62,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.rounded.KingBed
 import androidx.compose.material.icons.rounded.Restaurant
@@ -79,7 +79,7 @@ enum class ForgeTab(val labelRes: Int, val icon: ImageVector, val backdrop: Forg
     // the new design (preview) has Health and the coach instead, as on iOS.
     Today(R.string.nav_today, Icons.Rounded.GridView, ForgeBackdrop.Scene, Icons.Rounded.WbSunny),
     Trends(R.string.nav_trends, Icons.Rounded.ShowChart, ForgeBackdrop.Sky),
-    Training(R.string.forge_training, Icons.Rounded.FitnessCenter, ForgeBackdrop.Canvas, Icons.Rounded.DirectionsRun),
+    Training(R.string.forge_training, Icons.Rounded.Dumbbell, ForgeBackdrop.Canvas, Icons.Rounded.DirectionsRun),
     Sleep(R.string.nav_sleep, Icons.Rounded.KingBed, ForgeBackdrop.Night, Icons.Rounded.Bedtime),
     Health(R.string.nav_health, Icons.Rounded.FavoriteBorder, ForgeBackdrop.Canvas, Icons.Rounded.Favorite),
     /** The food log one tap away (owner, 2026-11-21), as iOS's Nutrition tab. */
@@ -217,7 +217,7 @@ internal fun ForgeTabBar(current: ForgeTab, onSelect: ((ForgeTab) -> Unit)?, mod
     // hairline at `strokeOpacity` when it sets them; the surface and 0.10 otherwise, the bar as it always was.
     val bar = ForgeMetrics.tabBar
     val colors = Forge.colors
-    val fill = bar.fillOpacity?.let { colors.canvas.copy(alpha = colors.canvas.alpha * it) } ?: colors.surface
+    val fill = tabBarFill()
     val stroke = bar.strokeOpacity ?: 0.10f
     Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     ForgeCard(Modifier.weight(1f)
@@ -235,12 +235,20 @@ internal fun ForgeTabBar(current: ForgeTab, onSelect: ((ForgeTab) -> Unit)?, mod
     }
 }
 
+/** The bar's fill laid over the canvas, so it is opaque under every theme: a dark theme's surface is a thin veil of white,
+ *  and the page's text stood between the labels (photo round 2026-12-27). */
+@Composable
+private fun tabBarFill(): Color {
+    val canvas = Forge.colors.canvas.copy(alpha = 1f)
+    return (ForgeMetrics.tabBar.fillOpacity?.let { canvas.copy(alpha = it) } ?: Forge.colors.surface).compositeOver(canvas)
+}
+
 /** The bar while a page scrolls down ([TabBarHabits.hides]): the open tab's symbol; a tap brings the whole bar back. */
 @Composable
 private fun SmallTabBar(current: ForgeTab, modifier: Modifier, onOpen: () -> Unit) {
     val colors = Forge.colors
     val bar = ForgeMetrics.tabBar
-    val fill = bar.fillOpacity?.let { colors.canvas.copy(alpha = colors.canvas.alpha * it) } ?: colors.surface
+    val fill = tabBarFill()
     Row(modifier.widthIn(max = 480.dp).fillMaxWidth()) {
         Box(Modifier.size(56.dp)
                 .shadow(18.dp, CircleShape,
@@ -251,7 +259,7 @@ private fun SmallTabBar(current: ForgeTab, modifier: Modifier, onOpen: () -> Uni
                 .clickable(role = Role.Tab, onClick = onOpen),
             contentAlignment = Alignment.Center) {
             Icon(current.glyph, contentDescription = stringResource(current.labelRes), tint = forgeTabTint(current),
-                 modifier = Modifier.size(26.dp).then(if (current == ForgeTab.Training) Modifier.rotate(-45f) else Modifier))
+                 modifier = Modifier.size(26.dp))
         }
     }
 }
@@ -306,9 +314,7 @@ private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClic
             .then(if (onClick != null) Modifier.clickable(role = Role.Tab, onClick = onClick) else Modifier).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // SF Symbols' dumbbell lies flat; Material's stands at an angle, so it turns back by 45° to match.
-        Icon(tab.glyph, contentDescription = null, tint = tint,
-             modifier = Modifier.size(26.dp).then(if (tab == ForgeTab.Training) Modifier.rotate(-45f) else Modifier))
+        Icon(tab.glyph, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(2.dp))
         TabLabel(stringResource(tab.labelRes), tint)
     }

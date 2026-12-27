@@ -262,7 +262,10 @@ object CoreGoals {
     data class PageMark(val kind: String, val id: String, val title: String, val body: String)
 
     /** The notes to put on the page, the waypoint ledger and the goal events already told, to store. */
-    data class PageMarks(val marks: List<PageMark>, val ledger: String, val posted: List<String>)
+    data class PageMarks(val marks: List<PageMark>, val ledger: String, val posted: List<String>,
+                         /** The long-term goals that need a look now, one row each in the bell's list (iOS `syncGoalMonitoring`). */
+                         val watch: List<Watch> = emptyList())
+    data class Watch(val key: String, val title: String, val body: String)
 
     /**
      * The waypoints passed since [ledger] (the page's own count, kept apart from the notifications') and the goals
@@ -281,7 +284,8 @@ object CoreGoals {
         } + o.optJSONArray("events").objects().map {
             PageMark(it.getString("kind"), it.getString("id"), it.getString("title"), it.optString("body"))
         }
-        return PageMarks(marks, o.optString("ledger", "{}"), o.optJSONArray("posted").strings())
+        val watch = o.optJSONArray("watch").objects().map { Watch(it.getString("key"), it.getString("title"), it.optString("body")) }
+        return PageMarks(marks, o.optString("ledger", "{}"), o.optJSONArray("posted").strings(), watch)
     }
 
     internal fun parseNotices(json: String): Notices? {

@@ -53,6 +53,8 @@ import androidx.compose.material.icons.rounded.TextSnippet
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.noop.core.CoreUndoDelete
@@ -169,6 +171,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // The energy plan, held rather than asked for twice: it reads a month of day summaries and a balance
     // estimate over half a year, and the goal below needs the same one the burn figures came from.
     var energyPlan by remember { mutableStateOf<CoreEnergyPlan.Plan?>(null) }
+    // Set once the plan was asked, whatever it answered: until then a day without a goal is one still being read.
+    var planRead by remember { mutableStateOf(false) }
+    var goalRead by remember { mutableStateOf(false) }
     var planning by remember { mutableStateOf(false) }
     var showPlan by remember { mutableStateOf(false) }
     // The day as the plan reads it (core `food.planDay`): its phase, training-day shift and active-day extra.
@@ -263,6 +268,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             energyPlan = plan
             burnedByDay = ForgeTabCache.put("food.burnedByDay", plan?.burnedByDay) ?: emptyMap()
             planInputs = planInputs(plan)
+            planRead = true
             // The plan moves to the strap's current energy model once its history is recomputed (iOS
             // `adoptBurnModel`): Forge's old adjustments start from zero and the page says once what changed.
             CoreDietPlan.load(context)?.let { current ->
@@ -298,12 +304,14 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             }
         }
     }
-    LaunchedEffect(day, dietPlan, planInputs, burnedByDay, energyPlan, revision) {
+    LaunchedEffect(day, dietPlan, planInputs, burnedByDay, energyPlan, planRead, revision) {
         val shown = day
+        val asked = planRead
         goals = ForgeTabCache.put("food.goals.$shown", withContext(Dispatchers.IO) {
             CoreDietPlan.dayGoal(context, dietPlan, dietPerson(context), planInputs.first, planInputs.second,
                                  burnedByDay, shown.toString(), dismissedTrainingWorkouts(context), energyPlan)
         })
+        if (asked) goalRead = true
     }
     // This week's suggestions (iOS `DietAdviceCard`), from the shared core over the same reads as the plan's day.
     LaunchedEffect(dietPlan, planInputs, burnedByDay, revision) {
@@ -758,7 +766,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             }
                         }
                     } else {
-                        FoodHero(day, summary?.totals ?: emptyMap(), goals, burnedByDay[day.toString()], onDay = { day = it })
+                        FoodHero(day, summary?.totals ?: emptyMap(), goals, burnedByDay[day.toString()], goalPending = goals == null && !goalRead,
+                                 onDay = { day = it })
                     }
                 }
             }
@@ -875,7 +884,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 if (!ahead && supplements.rows.isNotEmpty()) item(key = "day.supplements") { supplementsSection() }
                 // The day's burn and drinking as two rows of one card, as iOS `FoodEnergyWaterCard` (unslop round 2026-12-19).
                 if (day == logicalDayNow()) item(key = "day.energy") {
-                    FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
+                    FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.EnergyDay)) },
                                         onHydration = if (MoreDest.Hydration.shown(context)) {
                                             { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
                                         } else null)
@@ -1039,7 +1048,7 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
  */
 @Composable
 private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFood.Goals?, burned: Double?,
-                     onDay: (LocalDate) -> Unit) {
+                     goalPending: Boolean, onDay: (LocalDate) -> Unit) {
     val colors = Forge.colors
     val eaten = totals["energy_kcal"] ?: 0.0
     val goal = goals?.kcal
@@ -1075,7 +1084,10 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                     drawArc(deep, -90f, lap, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                 }
             }
-            Column(Modifier.widthIn(max = 156.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // While the goal is still being read the figure waits: the page opened on "1,177 kcal eaten" and turned to
+            // "1,044 kcal left" a moment later (photo round 2026-12-27).
+            if (goalPending) FoodGoalLoading()
+            else Column(Modifier.widthIn(max = 156.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val left = goal?.let { it - eaten }
                 ForgeFigureText(kcalText(abs(left ?: eaten)),
                                 forgeFigureStyle(48f),
@@ -1121,6 +1133,17 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
         AlertDialog(onDismissRequest = { showReason = false }, title = { Text(stringResource(R.string.food_goal_how)) },
                     text = { Text(text) },
                     confirmButton = { TextButton(onClick = { showReason = false }) { Text(stringResource(R.string.food_done)) } })
+    }
+}
+
+/** The calories' figure and its line while the day's goal is read, spoken once as loading. */
+@Composable
+private fun FoodGoalLoading() {
+    val loading = stringResource(R.string.forge_a_loading)
+    Column(Modifier.clearAndSetSemantics { contentDescription = loading }, horizontalAlignment = Alignment.CenterHorizontally,
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        ForgeLoadingBar(120.dp, 36.dp)
+        ForgeLoadingBar(64.dp, 12.dp)
     }
 }
 

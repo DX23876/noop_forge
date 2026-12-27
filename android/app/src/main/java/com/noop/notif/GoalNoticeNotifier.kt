@@ -97,6 +97,7 @@ object GoalNoticeNotifier {
                 ?: return
             prefs.edit().putString(PAGE_LEDGER_KEY, result.ledger)
                 .putString(POSTED_KEY, org.json.JSONArray(result.posted).toString()).apply()
+            com.noop.ui.UpdateStore.from(context).syncAlerts("goal-monitoring:", result.watch.map { Triple(it.key, it.title, it.body) })
             // On the page only: the goal notifications tell these on their own terms.
             result.marks.forEach {
                 com.noop.ui.UpdateStore.from(context).postMessage(it.kind, id = it.id, title = it.title, body = it.body)

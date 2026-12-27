@@ -27,7 +27,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.InsertChart
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.NightsStay
@@ -136,7 +136,7 @@ internal val ROADMAP_ICONS: Map<String, ImageVector> = mapOf(
     "chart.xyaxis.line" to Icons.Rounded.InsertChart,
     "heart.text.square.fill" to Icons.Rounded.FavoriteBorder,
     "bed.double.fill" to Icons.Rounded.NightsStay,
-    "dumbbell.fill" to Icons.Rounded.FitnessCenter,
+    "dumbbell.fill" to Icons.Rounded.Dumbbell,
     "bolt.fill" to Icons.Rounded.Bolt,
     "chart.line.uptrend.xyaxis" to Icons.Rounded.Timeline,
     "hammer.fill" to Icons.Rounded.Build,

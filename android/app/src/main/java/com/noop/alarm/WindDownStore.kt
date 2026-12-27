@@ -26,6 +26,20 @@ class WindDownStore(private val prefs: SharedPreferences) {
     /** Whether a sleep need was ever stored (learned from the nights or set by hand), not the 8 h starting value. */
     val hasLearnedSleepNeed: Boolean get() = prefs.contains(KEY_SLEEP_NEED)
 
+    /**
+     * Keep the need the bedtime, the nudge and the Tonight widget are timed from equal to the one the Sleep tab states
+     * (iOS `WindDownNudge.adoptSleepNeed`). Nothing wrote it on Android until 2026-12-27, so every bedtime counted back a
+     * flat 8 h. Without a stored need there is nothing to adopt. True when the need moved.
+     */
+    fun adoptSleepNeed(traits: com.noop.analytics.RestTraitLookup, today: String): Boolean {
+        if (traits.needMinByDay.isEmpty()) return false
+        val minutes = needMinutes(traits.needHoursFor(today) * 60)
+        if (hasLearnedSleepNeed && sleepNeedMinutes == minutes) return false
+        sleepNeedMinutes = minutes
+        needRevision.value += 1
+        return true
+    }
+
     /** Lead time (minutes) before bed to nudge, so winding down actually finishes by lights-out. */
     var leadMinutes: Int
         get() = prefs.getInt(KEY_LEAD, DEFAULT_LEAD).coerceIn(LEAD_MIN, LEAD_MAX)
@@ -59,6 +73,13 @@ class WindDownStore(private val prefs: SharedPreferences) {
     }
 
     companion object {
+        /** Goes up when the learned need moved, for a page that already shows a bedtime. */
+        val needRevision = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+        /** The stored need for a need in minutes: to the nearest minute, inside what the store accepts (iOS `needMinutes`). */
+        fun needMinutes(need: Double): Int =
+            if (need.isFinite()) Math.round(need.coerceIn(SLEEP_MIN.toDouble(), SLEEP_MAX.toDouble())).toInt() else DEFAULT_SLEEP_NEED
+
         /** Pure form of [nudgeDayShift], so the day arithmetic is testable without a Context. */
         fun nudgeDayShift(wakeMinutes: Int, sleepNeedMinutes: Int, leadMinutes: Int): Int =
             Math.floorDiv(wakeMinutes - sleepNeedMinutes - leadMinutes, 24 * 60)

@@ -24,7 +24,7 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.MedicalServices
@@ -124,7 +124,7 @@ private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
     "backupFolder" -> Icons.Rounded.Folder to MenuTopic.water.color()
     "healthWriteBack" -> Icons.Rounded.Cloud to MenuHue.red.color()        // water teal is the backup's; the health store's heart
     "shortcutsExport" -> Icons.Rounded.Cloud to MenuHue.cyan.color()       // water teal is the backup's
-    "hevy" -> Icons.Rounded.FitnessCenter to MenuTopic.training.color()
+    "hevy" -> Icons.Rounded.Dumbbell to MenuTopic.training.color()
     "projectSharing" -> Icons.Rounded.ThumbUp to MenuTopic.goals.color()   // thumbs and wishes for the roadmap
     "updateCheck" -> Icons.Rounded.ArrowCircleDown to MenuTopic.device.color()
     "weather" -> Icons.Rounded.WbCloudy to MenuHue.brown.color()           // blue is the device's

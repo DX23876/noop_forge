@@ -177,6 +177,21 @@ final class StrandTrainingTests: XCTestCase {
         XCTAssertNil(TrainingEffortRating(scale: .rir, value: 10)!.converted(to: .rpe), "RPE 0 does not exist")
     }
 
+    /// "Next up" looks past today, crosses the week's end and respects a day's own change.
+    func testNextRoutineAfterToday() {
+        let push = TrainingRoutine(title: "Push")
+        let pull = TrainingRoutine(title: "Pull")
+        let plan = TrainingPlan(routines: [push, pull], schedule: [.monday: [push.id], .sunday: [pull.id]],
+                                overrides: [.init(day: "2026-12-28", routineIds: [])])
+        let sunday = plan.nextRoutine(after: "2026-12-20")   // a Sunday: Monday comes next, not Sunday again
+        XCTAssertEqual(sunday?.day, "2026-12-21")
+        XCTAssertEqual(sunday?.routine.id, push.id)
+        let rested = plan.nextRoutine(after: "2026-12-27")   // the Monday after it is a rest day of its own
+        XCTAssertEqual(rested?.day, "2027-01-03")
+        XCTAssertEqual(rested?.routine.id, pull.id)
+        XCTAssertNil(TrainingPlan(routines: [push]).nextRoutine(after: "2026-12-20"))
+    }
+
     func testDayOverrideReplacesWeekWithoutMutatingIt() {
         let a = TrainingRoutine(title: "Push")
         let b = TrainingRoutine(title: "Pull")

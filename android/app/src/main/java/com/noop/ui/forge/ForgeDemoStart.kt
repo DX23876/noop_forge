@@ -170,7 +170,7 @@ object ForgeDemoStart {
         "cardio" to MoreDest.Cardio, "trainingload" to MoreDest.TrainingLoad,
         "weight" to MoreDest.Weight, "body" to MoreDest.Body,
         "food" to MoreDest.Food, "forgefood" to MoreDest.Food,
-        "energy" to MoreDest.Energy, "energyplan" to MoreDest.Energy,
+        "energy" to MoreDest.EnergyDay, "energyplan" to MoreDest.Energy,
         "health" to MoreDest.Health, "vitalbands" to MoreDest.Vitals,
         "ageless" to MoreDest.AgeLess, "forgeageless" to MoreDest.AgeLess,
         "rhythmage" to MoreDest.RhythmAge, "rhythm" to MoreDest.BeatRhythm,
@@ -190,7 +190,7 @@ object ForgeDemoStart {
 
 
     private val settingsSubs: Map<String, ForgeSettingsSub> = mapOf(
-        "settings-devices" to ForgeSettingsSub.DevicesSources, "settings-scores" to ForgeSettingsSub.ScoringGuide,
+        "settings-devices" to ForgeSettingsSub.DevicesSources, "settings-scores" to ForgeSettingsSub.HowScores,
         "applehealth" to ForgeSettingsSub.AppleHealth, "sub-applehealth" to ForgeSettingsSub.AppleHealth,
         "datasources" to ForgeSettingsSub.DataSources, "sub-datasources" to ForgeSettingsSub.DataSources,
         "backup" to ForgeSettingsSub.BackupSync, "backupsync" to ForgeSettingsSub.BackupSync,
@@ -288,6 +288,12 @@ object ForgeDemoStart {
     internal fun requested(context: Context): Boolean =
         BuildConfig.DEMO_ROUTES && parse(context).let { it.tab != null || it.target != null }
 
+    /**
+     * The start asks for the coach sheet, which opens then whether or not the coach is switched on (as iOS's `--demo-tab
+     * coach`): the switch stays as it is, so the other pages of a photo round show what they always show.
+     */
+    internal fun asksForCoach(context: Context): Boolean = BuildConfig.DEMO_ROUTES && parse(context).tab == ForgeTab.Coach
+
     private fun takeTab(context: Context): ForgeTab? {
         if (!BuildConfig.DEMO_ROUTES) return null
         val tab = parse(context).tab
@@ -373,11 +379,12 @@ object ForgeDemoStart {
             }
             is Target.Metric -> ForgeMetricDetail(t.metric, viewModel, onDismiss = close)
             Target.FullDay -> ForgeOverlayPage(onDismiss = close) {
-                ForgeSceneBackdrop(ForgeBackdrop.Sky) { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = close) }
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    Hosted(null, close) { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = close) }
+                }
             }
-            is Target.Score -> ForgeOverlayPage(onDismiss = close) {
-                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeScoreToday(t.kind, viewModel, onBack = close) }
-            }
+            // Today's page with its day bar, as a tap on the ring opens it.
+            is Target.Score -> ForgeScoreDayOverlay(ForgeScoreDayTarget(t.kind, com.noop.ui.logicalDayNow().toString()), viewModel, close)
             Target.Search -> ForgeMoreOverlay(viewModel, onDismiss = close)
             Target.ThemeEditor -> {
                 val session = remember { ThemeRegistry.byId("lumen")?.let { duplicateTheme(context, it) } }

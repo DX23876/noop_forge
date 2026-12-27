@@ -29,7 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material3.CircularProgressIndicator
@@ -554,7 +554,7 @@ private fun HealthLine(symbol: String, tint: Color, text: String) {
 private fun PlaceTiles(place: String, onPick: (String) -> Unit) {
     val view = LocalView.current
     val places: List<Triple<String, ImageVector, String>> = listOf(
-        Triple("gym", Icons.Rounded.FitnessCenter, StudioText.t("Gym")),
+        Triple("gym", Icons.Rounded.Dumbbell, StudioText.t("Gym")),
         Triple("home", Icons.Rounded.Home, StudioText.t("Home")),
         Triple("outside", Icons.Rounded.Park, StudioText.t("Outside")))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -212,6 +212,26 @@ enum GoalEventPlan {
         return (marks, ledger)
     }
 
+    /// A long-term goal that needs a look, as a row of the bell's list on both phones.
+    struct Watch: Equatable {
+        /// One row per goal and state: a goal that recovers and slips again is told again.
+        let key: String, title: String, body: String, decision: Bool
+    }
+
+    static let watchPrefix = "goal-monitoring:"
+
+    /// The two states that merit a lasting row; a goal that only wants attention stays on its page.
+    static func watched(_ snapshots: [GoalTrackingSnapshot]) -> [Watch] {
+        let live = snapshots.filter { $0.goal.status == .active && ($0.health == .decisionNeeded || $0.health == .atRisk) }
+        return live.map { snapshot -> Watch in
+            let decision = snapshot.health == .decisionNeeded
+            return Watch(key: watchPrefix + snapshot.id.uuidString + ":" + String(snapshot.health.rawValue),
+                         title: decision ? String(localized: "Goal “\(snapshot.goal.title)” needs a decision")
+                                         : String(localized: "Goal “\(snapshot.goal.title)” needs a review"),
+                         body: snapshot.reason, decision: decision)
+        }
+    }
+
     /// One goal event for the messages page: its kind, id and words.
     struct PageEvent: Equatable {
         let kind: AppMessageKind, id: String, title: String, body: String

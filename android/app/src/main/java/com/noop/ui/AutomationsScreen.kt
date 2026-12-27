@@ -49,7 +49,7 @@ import com.noop.analytics.ClockFormat
 internal fun NapDetectionCard(viewModel: AppViewModel) {
     val enabled by viewModel.napDetectionEnabled.collectAsStateWithLifecycle()
     SettingsCard(
-        title = uiString(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
+        title = null,   // its page says the name
         blurb = null,
     ) {
         ToggleRow(

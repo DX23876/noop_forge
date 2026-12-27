@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -150,7 +151,9 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
     val colors = Forge.colors
     val wind = remember { com.noop.alarm.WindDownStore.from(context) }
     val wakeSet = remember { com.noop.alarm.SmartAlarmStore.from(context).hasSetWakeTime }
-    val need = wind.sleepNeedMinutes
+    // The need arrives from the stored nights shortly after a cold start.
+    val needRevision by com.noop.alarm.WindDownStore.needRevision.collectAsState()
+    val need = remember(needRevision) { wind.sleepNeedMinutes }
     val wake = rememberTomorrowWake(viewModel)
     val bed = wake.minusMinutes(need.toLong())
     val clock = rememberClockFormatter()

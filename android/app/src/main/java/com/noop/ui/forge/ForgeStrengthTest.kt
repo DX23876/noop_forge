@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -182,7 +182,7 @@ private fun TestWeek(state: JSONObject, busy: Boolean, refusal: String?, onSet: 
             when {
                 id == open -> TestSet(lift, state, busy, onSet = { kg, reps, left -> picked = id; onSet(id, kg, reps, left) }, onHurts = { onHurts(id) }, onUndo = { undo(id) })
                 lift.optString("step") == "set" -> ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                    HubRow(Icons.Rounded.FitnessCenter, Forge.colors.trainingAccent, lift.optString("name"), lift.optString("text")) { picked = id }
+                    HubRow(Icons.Rounded.Dumbbell, Forge.colors.trainingAccent, lift.optString("name"), lift.optString("text")) { picked = id }
                 }
                 else -> TestCard {
                     TestHeading(lift.optString("name"))

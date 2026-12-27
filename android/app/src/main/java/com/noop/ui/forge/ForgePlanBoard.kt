@@ -87,7 +87,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Layers
@@ -817,7 +817,7 @@ private fun leverIcon(lever: String): ImageVector = when (lever) {
 }
 
 private fun goalIcon(goal: String): ImageVector = when (goal) {
-    "stronger" -> Icons.Rounded.FitnessCenter
+    "stronger" -> Icons.Rounded.Dumbbell
     "muscle" -> Icons.Rounded.AccessibilityNew
     "healthy" -> Icons.Rounded.Favorite
     "sport" -> Icons.Rounded.DirectionsRun
@@ -1363,7 +1363,7 @@ private fun LeverEditor(lever: String, a: BoardAnswers, t: Map<String, String>, 
             "place" -> CardContent("place", a, t, path ?: return@Column, accent, change)
             "body" -> BodyCard(a, t, path ?: return@Column, accent, change)
             "experience" -> listOf("beginner", "intermediate", "advanced").forEach { e ->
-                ChoiceTile(Icons.Rounded.FitnessCenter, tx("experience.$e"), null, a.experience == e, accent, Modifier.fillMaxWidth()) {
+                ChoiceTile(Icons.Rounded.Dumbbell, tx("experience.$e"), null, a.experience == e, accent, Modifier.fillMaxWidth()) {
                     change(a.copy(experience = e))
                 }
             }

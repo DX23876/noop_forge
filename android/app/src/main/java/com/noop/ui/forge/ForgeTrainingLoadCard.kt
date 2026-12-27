@@ -17,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -112,7 +112,7 @@ private fun LaneBlock(lane: TrainingLane, reading: CoreTrainingLoad.Lane, verdic
     Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (lane == TrainingLane.Strength) Icons.Rounded.FitnessCenter else Icons.Rounded.DirectionsRun,
+            Icon(if (lane == TrainingLane.Strength) Icons.Rounded.Dumbbell else Icons.Rounded.DirectionsRun,
                  contentDescription = null, tint = lane.color, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(name, style = Forge.type.subhead, color = colors.text)

@@ -1,6 +1,7 @@
 package com.noop.core
 
 import android.content.Context
+import android.util.Log
 import com.noop.ble.PuffinExperiment
 import com.noop.data.WhoopRepository
 import com.noop.data.WorkoutRow
@@ -76,18 +77,58 @@ object CoreAnalysisMaintenance {
      * days reused, for days that were filled in further back. [editedWorkouts] names the workouts the wearer just
      * added, changed or deleted, before and after: only the days they touch are derived again. [editedSleepDays] are
      * the wake days of nights just changed: unchanged days are reused, and the pass reaches back to the oldest.
+     * [afterOffload] is Apple's `skipIfUnchanged` with day reuse: only days whose strap data moved, none when nothing did.
      */
     fun rescore(context: Context, repo: WhoopRepository, deviceId: String, wholeHistory: Boolean = false,
-                editedWorkouts: List<WorkoutRow> = emptyList(), editedSleepDays: List<String> = emptyList()) {
+                editedWorkouts: List<WorkoutRow> = emptyList(), editedSleepDays: List<String> = emptyList(),
+                afterOffload: Boolean = false) {
         runCatching {
             if (!CoreShadow.openStore(context)) return
             CoreShadow.ensureStarted(context, deviceId)
-            val r = Request.read(context, repo, deviceId, wholeHistory, editedWorkouts, editedSleepDays)
+            val r = Request.read(context, repo, deviceId, wholeHistory, editedWorkouts, editedSleepDays, afterOffload)
             CoreShadow.analyze(r.age, r.sex, r.weightKg, r.heightCm, r.hrMaxOverride, r.effortBanister, r.sleepStagerV2,
                                r.motionAwareWake, r.deepHrvWindow, r.dayCycleMode, r.healthspan, r.rhythmAge, r.extras)
             CoreShadow.awaitQueuedAnalysis()
         }
     }
+
+    /**
+     * The pass Apple runs once at every start (`AppModel.adoptActiveDeviceFromReadSpine`): over the recent days whose
+     * strap data moved since the core's own last pass, and nothing at all when none did. Until 2026-12-27 a start ran
+     * no pass here, so a phone that opened with new data and no sync following had no AgeLess, no Fitness Age of this
+     * week and no scores for it. Blocks until the rows are stored; call off the main thread.
+     */
+    fun catchUp(context: Context, repo: WhoopRepository, deviceId: String) {
+        rescore(context, repo, deviceId, afterOffload = true)
+        Log.i(TAG, CAUGHT_UP)
+    }
+
+    /**
+     * Whether the idle tick runs the pass although no history sync completed, by the shared rule
+     * (`AnalysisWithoutSync`): the strap holds its history back, or its last sync is over twelve hours old while it is
+     * connected. Remembers when that was last seen and answered. Blocking.
+     */
+    fun withoutSyncDue(context: Context, live: com.noop.ble.LiveState): Boolean = runCatching {
+        if (!SwiftCore.available) return@runCatching false
+        val prefs = NoopPrefs.of(context)
+        val now = System.currentTimeMillis() / 1000
+        val heldBack = live.historySyncExperimental || live.strapLockState == "locked"
+        if (heldBack) prefs.edit().putLong(HELD_BACK_AT, now).apply()
+        val args = JSONObject().put("now", now).put("historyEmpty", heldBack).put("connected", live.connected)
+            .put("lastSyncedAt", live.lastSyncAt ?: 0L).put("lastPassAt", prefs.getLong(WITHOUT_SYNC_AT, 0L))
+            .put("heldBackSeenAt", prefs.getLong(HELD_BACK_AT, 0L))
+        val due = JSONObject(SwiftCore.call("analysis.withoutSyncDue", args.toString()) ?: return@runCatching false)
+            .optBoolean("due")
+        if (due) prefs.edit().putLong(WITHOUT_SYNC_AT, now).apply()
+        due
+    }.getOrDefault(false)
+
+    private const val TAG = "CoreAnalysis"
+    /** The line `Tools/screens/capture_android.py` waits for before the first photo. */
+    private const val CAUGHT_UP = "launch pass finished"
+    // Apple's keys (`AppModel.runAnalysisWithoutSyncIfDue`).
+    private const val WITHOUT_SYNC_AT = "analysis.withoutSync.lastPassAt"
+    private const val HELD_BACK_AT = "analysis.withoutSync.heldBackAt"
 
     private fun start(context: Context, repo: WhoopRepository, deviceId: String, op: String): Boolean = runCatching {
         if (!CoreShadow.openStore(context)) return@runCatching false
@@ -114,7 +155,7 @@ object CoreAnalysisMaintenance {
         companion object {
             fun read(context: Context, repo: WhoopRepository, deviceId: String, wholeHistory: Boolean = false,
                      editedWorkouts: List<WorkoutRow> = emptyList(),
-                     editedSleepDays: List<String> = emptyList()): Request {
+                     editedSleepDays: List<String> = emptyList(), afterOffload: Boolean = false): Request {
                 val store = ProfileStore.from(context)
                 val profile = store.toUserProfile()
                 val experiment = PuffinExperiment.from(context)
@@ -123,7 +164,7 @@ object CoreAnalysisMaintenance {
                         context, store,
                         dismissedSleep = repo.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repo.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        historyRescore = wholeHistory,
+                        historyRescore = wholeHistory, afterOffload = afterOffload,
                         editedWorkouts = editedWorkouts.map { it.startTs to it.endTs },
                         editedSleepDays = editedSleepDays)
                 }

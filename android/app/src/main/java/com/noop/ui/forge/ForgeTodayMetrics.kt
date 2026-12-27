@@ -309,6 +309,7 @@ internal fun ForgeMetricDetail(metric: CoreRead.Metric?, viewModel: com.noop.ui.
 @Composable
 internal fun KeyMetric.tileLabel(): String = when (this) {
     KeyMetric.RESTING_HR -> stringResource(R.string.forge_tile_rest_hr)
+    KeyMetric.RESPIRATORY -> stringResource(R.string.forge_breathing)
     KeyMetric.BLOOD_OXYGEN -> "SpO₂"
     else -> stringResource(titleRes)
 }

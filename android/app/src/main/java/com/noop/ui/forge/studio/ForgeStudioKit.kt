@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.Dumbbell
 import com.noop.ui.forge.ForgeDisplaySize
 import com.noop.ui.forge.systemFill
 import com.noop.ui.forge.ForgePhoto
@@ -189,7 +190,7 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "doc.richtext", "doc.text" -> Icons.Rounded.Description
     "doc.viewfinder" -> Icons.Rounded.DocumentScanner
     "dumbbell.fill", "figure.strengthtraining.traditional", "figure.strengthtraining.functional", "strength" ->
-        Icons.Rounded.FitnessCenter
+        Icons.Rounded.Dumbbell
     "ellipsis" -> Icons.Rounded.MoreHoriz
     "equal.circle.fill" -> Icons.Rounded.DragHandle
     "exclamationmark.circle" -> Icons.Rounded.ErrorOutline

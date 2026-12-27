@@ -55,7 +55,7 @@ import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.SouthEast
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -122,6 +122,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                                   onNewStrength: (() -> Unit)? = null, onOpenStrength: ((String) -> Unit)? = null,
                                   onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null, daySuggested: Boolean = false,
                                   onStartRoutine: ((String) -> Unit)? = null, heartRate: () -> Int? = { null },
+                                  nextStrength: Pair<String, com.noop.core.CoreTraining.Routine>? = null,
                                   showPlans: Boolean = true, showBody: Boolean = true, showSafety: Boolean = showPlans) {
     // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `page.layout.*`), so it
     // draws this twice, each with one part; the safety notes ride with the plans, or with the body while those are hidden.
@@ -254,7 +255,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             // alone when nothing is due today. Today's routines of a followed Studio plan start from its card instead.
             if (hub && strengthToday != null && !studioActive) strengthToday(strength)
             else strength?.let { plan ->
-                TrainingPlannedToday(null, plan, onOpenPlan = { onOpenStrength?.invoke(plan.id) })
+                TrainingPlannedToday(null, plan, next = nextStrength, onOpenPlan = { onOpenStrength?.invoke(plan.id) })
             }
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer,
                                                 onSettings = { setup = p.kind }) }
@@ -262,7 +263,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             if (hub) { StrengthOffersCard(rememberStrengthRound()); StrengthTestWeekCard() }
             // Everything has been read, no plan is followed or drafted and hardly any training lately: the first-run moment (iOS `firstPlanCard`).
             val noPlanYet = hub && plansRead != null && studio?.optBoolean("newcomer") == true && strengthRead && !studioActive && studioDrafts == 0 &&
-                plans.isEmpty() && strength == null && strengthToday == null && !stopped
+                plans.isEmpty() && strength == null && strengthToday == null && nextStrength == null && !stopped
             if (noPlanYet) com.noop.ui.forge.studio.StudioFirstWayIn(onFind = { findingFirst = true },
                 onWeek = { building = JSONObject().put("quick", true) }, onOther = { choosingPlan = true })
             if (hub) {
@@ -629,7 +630,7 @@ private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Text
     )
 }
 
-private fun dayName(day: String): String = runCatching {
+internal fun dayName(day: String): String = runCatching {
     LocalDate.parse(day).dayOfWeek.getDisplayName(TextStyle.FULL, java.util.Locale.getDefault())
 }.getOrDefault(day)
 
@@ -896,7 +897,7 @@ private fun NewPlanSheet(offerWalk: Boolean, offerRun: Boolean, t: CoreTrainingF
             Text(stringResource(R.string.forge_tr_which_plan), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
                  color = colors.text)
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                NewPlanRow(Icons.Rounded.FitnessCenter, colors.effort, stringResource(R.string.forge_tr_strength_plan),
+                NewPlanRow(Icons.Rounded.Dumbbell, colors.effort, stringResource(R.string.forge_tr_strength_plan),
                            stringResource(R.string.forge_tr_strength_plan_pitch), divider = false) { onPick("strength") }
                 if (offerWalk) PlanStartRow("walk", t.startWalkPlan, t.more.walkPlanPitch, true) { onPick("walk") }
                 if (offerRun) PlanStartRow("run", t.startRunPlan, t.more.runPlanPitch, true) { onPick("run") }
@@ -1016,7 +1017,7 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
                     if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
                     val (icon, tint) = when (r.dimension) {
                         "endurance" -> Icons.Rounded.Favorite to TrainingLane.Cardio.color
-                        "strength" -> Icons.Rounded.FitnessCenter to TrainingLane.Strength.color
+                        "strength" -> Icons.Rounded.Dumbbell to TrainingLane.Strength.color
                         "movement" -> Icons.Rounded.DirectionsWalk to green
                         else -> Icons.Rounded.Straighten to colors.textSecondary
                     }
@@ -1185,7 +1186,7 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
         v.rows.forEachIndexed { i, r ->
             if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PlanSymbolTile(if (r.logger) Icons.Rounded.DirectionsWalk else Icons.Rounded.FitnessCenter, green, 32.dp)
+                PlanSymbolTile(if (r.logger) Icons.Rounded.DirectionsWalk else Icons.Rounded.Dumbbell, green, 32.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.text)

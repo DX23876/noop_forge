@@ -108,6 +108,32 @@ object HydrationStore {
     /** Take back everything logged by hand today. Imported water stays: it belongs to the app that logged it (#949). */
     suspend fun clear(context: Context, repo: WhoopRepository) { change(context, repo, dayKey(), "clear") }
 
+    /**
+     * Demo builds only: the drinks of the demo account's today, once with the account (`CoreRead.open`). The account
+     * writes the day's total; without the list the page said the total "came without its single drinks" where the
+     * iPhone's demo lists five. Blocking.
+     */
+    fun seedDemo(context: Context) {
+        val key = ENTRIES_PREFIX + dayKey()
+        val prefs = NoopPrefs.of(context)
+        val args = JSONObject().put("day", dayKey()).put("entries", prefs.getString(key, "") ?: "").put("action", "demo")
+        val list = JSONObject(com.noop.core.SwiftCore.call("input.drinks", args.toString()) ?: return).optString("entries")
+        if (list.isNotEmpty()) prefs.edit().putString(key, list).apply()
+    }
+
+    /** When the last drink of each of the last [days] days was logged (unix seconds), for the timeline. Blocking. */
+    fun lastDrinks(context: Context, days: Int): Map<String, Long> {
+        val prefs = NoopPrefs.of(context)
+        return (0 until days).mapNotNull { back ->
+            val day = dayKey(now() - back * 86_400L)
+            val stored = prefs.getString(ENTRIES_PREFIX + day, null) ?: return@mapNotNull null
+            val args = JSONObject().put("day", day).put("entries", stored)
+            val rows = runCatching { JSONObject(com.noop.core.SwiftCore.call("input.drinks", args.toString())!!).getJSONArray("drinks") }
+                .getOrNull() ?: return@mapNotNull null
+            (0 until rows.length()).maxOfOrNull { rows.getJSONObject(it).getLong("at") }?.let { day to it }
+        }.toMap()
+    }
+
     private fun now(): Long = System.currentTimeMillis() / 1000L
 
     private suspend fun change(context: Context, repo: WhoopRepository, day: String, action: String?,

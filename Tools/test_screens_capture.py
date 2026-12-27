@@ -124,7 +124,8 @@ class FakeCapture(capture_android.Capture):
 
     def __init__(self, dumps: list[str], **overrides):
         args = argparse.Namespace(serial=None, adb="adb", verbose=False, package=PKG, activity="", max_viewports=10,
-                                  start_wait=0, settle=0, swipe_ms=1, pseudo_method="app")
+                                  start_wait=0, settle=0, swipe_ms=1, pseudo_method="app", load_wait=0, retry_wait=0,
+                                  warm_up=0)
         for k, v in overrides.items():
             setattr(args, k, v)
         super().__init__(args, {"defaults": {}})
@@ -197,6 +198,58 @@ class ScrollLoop(unittest.TestCase):
         self.assertEqual(rec["status"], "error")
         self.assertIn("viewport 1", rec["error"])
         self.assertEqual(files, ["light-01.png"])
+
+
+def anr_dump() -> str:
+    """The system's dialog as the dump shows it: a window of its own, in the system's package."""
+    return dump(node(text="Forge isn't responding", pkg="android", bounds=(100, 900, 980, 1000)),
+                node(text="Close app", pkg="android", bounds=(100, 1050, 980, 1150)),
+                node(text="Wait", pkg="android", bounds=(100, 1200, 980, 1300)))
+
+
+class SystemDialog(unittest.TestCase):
+    PAGE_ONCE = dict(PAGE, scrolls=False)
+
+    def run_page(self, dumps, **overrides):
+        cap = FakeCapture(dumps, **overrides)
+        with tempfile.TemporaryDirectory() as tmp:
+            return cap, cap.capture_page(self.PAGE_ONCE, Path(tmp), "dark", True)
+
+    def test_a_page_under_the_dialog_is_taken_once_more(self):
+        cap, rec = self.run_page([anr_dump(), page_dump(ROWS, 0)])
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(sum(1 for c in cap.calls if c[0] == "start"), 2)
+
+    def test_a_page_that_stays_under_it_is_not_ok(self):
+        cap, rec = self.run_page([anr_dump()])
+        self.assertEqual(rec["status"], "not-responding")
+        self.assertIn("isn't responding", rec["error"])
+        self.assertEqual(sum(1 for c in cap.calls if c[0] == "start"), 2)
+
+    def test_the_apps_own_words_are_no_dialog(self):
+        nodes, _ = uidump.parse_dump(page_dump(["The strap isn't responding"], 0))
+        self.assertIsNone(uidump.not_responding(nodes, PKG))
+
+
+class Loading(unittest.TestCase):
+    def test_a_loading_card_is_waited_for(self):
+        loading = dump(node(desc="loading", bounds=(40, 300, 1040, 500)))
+        nodes, _ = uidump.parse_dump(loading)
+        self.assertTrue(uidump.still_loading(nodes, PKG))
+        cap = FakeCapture([loading, page_dump(ROWS, 0)], load_wait=5)
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = cap.capture_page(dict(PAGE, scrolls=False), Path(tmp), "dark", False)
+        self.assertIn("Row 0", {t["text"] for t in rec["viewports"][0]["texts"]})
+
+    def test_the_words_are_the_apps_own(self):
+        from screens import routes
+        res = routes.ROOT / "android/app/src/main/res"
+        for folder in ("values", "values-de"):
+            text = (res / folder / "strings_catalogue.xml").read_text(encoding="utf-8")
+            word = __import__("re").search(r'name="forge_a_loading">([^<]+)<', text).group(1)
+            self.assertIn(word, uidump.LOADING_WORDS)
+        pass_line = (routes.ROOT / "android/app/src/main/java/com/noop/core/CoreAnalysisMaintenance.kt").read_text(encoding="utf-8")
+        self.assertIn(f'"{capture_android.LAUNCH_PASS}"', pass_line)
 
 
 class Prefs(unittest.TestCase):
@@ -301,6 +354,13 @@ class Plan(unittest.TestCase):
             self.assertEqual(capture_android.main(["--list", "--pages", "tab:today goals", "--langs", "de"]), 0)
         self.assertIn("tab:today --es demo_tab today", buf.getvalue())
         self.assertIn("2 pages x 1 languages", buf.getvalue())
+
+    def test_android_is_photographed_in_the_iphones_look(self):
+        from screens import looks
+        ap = argparse.ArgumentParser()
+        looks.add_arguments(ap, theme=looks.PAIR_THEME)
+        self.assertEqual(looks.from_args(ap.parse_args([])).android_prefs(), {looks.THEME_KEY: "lumen"})
+        self.assertEqual(looks.from_args(ap.parse_args(["--theme", "colorful"])).theme, "colorful")
 
 
 if __name__ == "__main__":

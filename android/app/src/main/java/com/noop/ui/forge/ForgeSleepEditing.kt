@@ -2,9 +2,8 @@ package com.noop.ui.forge
 
 import com.noop.core.StudioText
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.Icons
@@ -611,8 +610,7 @@ internal fun SleepPeriodsLink(viewModel: AppViewModel) {
     if (open) {
         ForgeOverlayPage(onDismiss = { open = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                           .padding(WindowInsets.systemBars.asPaddingValues())
+                Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
                            .padding(horizontal = ForgeMetrics.screenPadding),
                        verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     PageTitle(StudioText.t("Sleep periods"), onBack = { open = false })

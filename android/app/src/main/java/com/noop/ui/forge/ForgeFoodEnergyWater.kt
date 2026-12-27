@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +43,6 @@ import java.util.Locale
 internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: () -> Unit, onHydration: (() -> Unit)?) {
     val context = LocalContext.current
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val today by viewModel.today.collectAsState()
     val dayKey = com.noop.ui.logicalDayNow().toString()
     val energy by produceCachedState<CoreEnergyDetail.Summary?>("food.energy.$dayKey", null, coreRevision) {
         withContext(Dispatchers.IO) {
@@ -70,16 +70,30 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                       stringResource(R.string.food_energy), parts, energy?.total?.let(number), "kcal", onEnergy)
         if (onHydration != null) {
             HorizontalDivider(Modifier.padding(start = 56.dp), color = Forge.colors.divider, thickness = 0.5.dp)
-            val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
-            val drunk = water?.let { com.noop.core.CoreWater.total(it, units, goalMl.toDouble()) }
-            val goalLine = drunk?.percent?.let {
-                com.noop.core.StudioText.t("of %@", amount(goalMl.toDouble()).text) + " · " +
+            val goalMl = rememberWaterGoal(viewModel)?.toDouble()
+            val drunk = water?.let { com.noop.core.CoreWater.total(it, units, goalMl) }
+            val goalLine = if (goalMl == null) null else drunk?.percent?.let {
+                com.noop.core.StudioText.t("of %@", amount(goalMl).text) + " · " +
                     NumberFormat.getPercentInstance(Locale.getDefault()).format(it / 100.0)
             }
             FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
                           stringResource(R.string.nav_hydration), goalLine, drunk?.value, amount(0.0).unit, onHydration)
         }
     }
+}
+
+/**
+ * Today's water goal in millilitres, from the wearer's sex and today's Strain, for every page, tile and row that shows
+ * it; null until the day was read. The goal of a day not read yet is a lower one that nobody has: a page opened cold
+ * said "of 3.7 L" while Nutrition said 4.2 L (photo round 2026-12-27).
+ */
+@Composable
+internal fun rememberWaterGoal(viewModel: com.noop.ui.AppViewModel): Int? {
+    val context = LocalContext.current
+    val read by viewModel.recentDaysRead.collectAsState()
+    val today by viewModel.today.collectAsState()
+    val sex = remember { com.noop.ui.ProfileStore.from(context).sex }
+    return if (read) com.noop.analytics.HydrationGoal.dailyGoalMl(sex, today?.strain) else null
 }
 
 /** One row as iOS `ForgeRow` with a plain mark: symbol, title over a quiet line, the figure and its unit, a chevron. */

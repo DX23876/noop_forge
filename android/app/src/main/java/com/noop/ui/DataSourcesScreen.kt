@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Restaurant
@@ -1030,7 +1029,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_lifting_log_hevy_liftosaur_11df48df),
-            icon = Icons.Filled.FitnessCenter,
+            icon = Icons.Rounded.Dumbbell,
             tint = DomainTheme.Effort.color,
             subtitle = uiString(R.string.data_sources_lifting_subtitle),
         ) {

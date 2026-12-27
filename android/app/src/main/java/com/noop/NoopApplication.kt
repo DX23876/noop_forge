@@ -32,7 +32,11 @@ import kotlinx.coroutines.runBlocking
  * macOS app gets the same outcome for free — its `AppModel` is an app-level `@StateObject` kept alive
  * by the menu-bar extra.
  */
-class NoopApplication : Application() {
+class NoopApplication : Application(), androidx.work.Configuration.Provider {
+
+    /** WorkManager starts with its first use, not with the process ([LaunchWork]); the manifest removes its own start. */
+    override val workManagerConfiguration: androidx.work.Configuration
+        get() = androidx.work.Configuration.Builder().build()
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguagePrefs.wrap(base))
@@ -58,7 +62,7 @@ class NoopApplication : Application() {
         Thread({ runCatching { com.noop.storage.CacheJanitor.run(this) } }, "cache-janitor").start()
         // The core's ChatGPT sign-in is copied to the encrypted store after every coach call.
         com.noop.ai.ChatGptCredentialSync.install(this)
-        if (com.noop.core.CoreExerciseMedia.downloadId(this) > 0) com.noop.core.CoreExerciseMedia.enqueueInstall(this)
+        if (com.noop.core.CoreExerciseMedia.downloadId(this) > 0) LaunchWork.later { com.noop.core.CoreExerciseMedia.enqueueInstall(this) }
         // #1008: pin the pre-change Overnight-only default for existing installs before anything
         // reads it. Idempotent; a no-op on fresh installs and on every launch after the first.
         com.noop.ui.NoopPrefs.migrateContinuousHrvOvernightDefault(this)
@@ -68,17 +72,17 @@ class NoopApplication : Application() {
         // scheduler existed, so the receiver hook alone would never reach it. Enqueued with KEEP, so
         // this is a no-op once a schedule exists, and the worker retires itself when no widget is
         // placed — which is what stops this costing anything for an install that has never had one.
-        com.noop.widget.StressWidgetRefresh.ensureScheduled(this)
+        LaunchWork.later { com.noop.widget.StressWidgetRefresh.ensureScheduled(this) }
         // The personal stress lens survives the process, so a widget wake after the app was killed reads it
         // instead of folding thirty days of heart rate again (review 2026-12-08).
         com.noop.ui.StressLensCache.disk = com.noop.ui.StressLensCache.PrefsDisk(this)
         // #2556: the stale-battery warning needs a wake that does NOT depend on the BLE link, because the
         // case it exists for is a strap that stopped talking. Scheduled here rather than beside a widget
         // so it does not inherit that widget's lifecycle. KEEP, so this is a no-op once scheduled.
-        com.noop.notif.StaleBatteryWorker.ensureScheduled(this)
+        LaunchWork.later { com.noop.notif.StaleBatteryWorker.ensureScheduled(this) }
         // The store gives its free pages back with a VACUUM at night while charging (the core decides when it is
         // worth it). KEEP, so this is a no-op once scheduled.
-        com.noop.core.StoreCompactionWorker.ensureScheduled(this)
+        LaunchWork.later { com.noop.core.StoreCompactionWorker.ensureScheduled(this) }
         // Fork (DX23876), Android plan D-5: load the shared Swift core on the main thread (its main actor binds
         // there) and log its recipe; nothing reads it yet.
         com.noop.core.SwiftCore.start(this)
@@ -97,7 +101,7 @@ class NoopApplication : Application() {
         // Off the main thread and after the core started: the weigh-in reminder asks the core (`weight.nextReminder`),
         // which opens the store and runs on the core's main actor, and from here that hung the app on its splash
         // screen at every launch (#101).
-        kotlin.concurrent.thread(name = "reminder-refresh", isDaemon = true) {
+        LaunchWork.later {
             runCatching { com.noop.notif.BodyMeasurementReminder.refresh(this) }
             runCatching { com.noop.notif.JournalReminder.refresh(this) }
             runCatching { com.noop.notif.MedicationReminder.refresh(this) }

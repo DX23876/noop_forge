@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +95,7 @@ internal fun ForgeAgeLessPage(viewModel: AppViewModel, onBack: () -> Unit, onOpe
     var loaded by remember { mutableStateOf(false) }
     var changed by remember { mutableIntStateOf(0) }
     val revision = rememberDataKey("series", "daily", "body", "profile")
-    LaunchedEffect(revision, changed) {
+    ForgeRereadEffect(revision, changed) {
         val read = withContext(Dispatchers.IO) { CoreRead.open(context); CoreAgeLess.snapshot(context) }
         if (read != null) output = read
         loaded = true

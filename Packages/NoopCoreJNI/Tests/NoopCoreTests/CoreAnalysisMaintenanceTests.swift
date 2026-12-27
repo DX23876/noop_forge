@@ -18,6 +18,25 @@ final class CoreAnalysisMaintenanceTests: XCTestCase {
         super.tearDown()
     }
 
+    /// The idle tick asks the shared rule, so a strap that holds its history back has its nights found on Android too.
+    func testTheIdleTickAsksWhetherAPassIsDueWithoutASync() async {
+        func due(_ args: [String: Any]) async -> Bool {
+            let answer = await CoreAnalysisMaintenance.run("analysis.withoutSyncDue", args) ?? ""
+            return answer.contains("true")
+        }
+        let now = 1_800_000_000.0
+        let held = await due(["now": now, "historyEmpty": true])
+        XCTAssertTrue(held)
+        let fresh = await due(["now": now, "historyEmpty": false, "lastSyncedAt": now - 3600, "connected": true])
+        XCTAssertFalse(fresh)
+        let stale = await due(["now": now, "historyEmpty": false, "lastSyncedAt": now - 13 * 3600, "connected": true])
+        XCTAssertTrue(stale)
+        let justRan = await due(["now": now, "historyEmpty": true, "lastPassAt": now - 60])
+        XCTAssertFalse(justRan)
+        let drawer = await due(["now": now, "historyEmpty": false, "lastSyncedAt": 0, "lastPassAt": 0, "connected": false])
+        XCTAssertFalse(drawer, "zero stands for a time nobody knows")
+    }
+
     func testCoarseDurationsRoundUpLikeTheCard() {
         func c(_ s: TimeInterval) -> String {
             let v = CoreAnalysisMaintenance.Coarse(s)

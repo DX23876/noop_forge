@@ -68,7 +68,7 @@ import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Help
@@ -333,7 +333,7 @@ private fun TrainingWeightUnitRow() {
     val stored = rememberCorePrefs()
     val unit = stored.string(CorePrefs.WEIGHT_UNIT) ?: if (TrainingStepPrefs.pounds(context)) "pounds" else "kilograms"
     SettingsChoiceRow(
-        StudioText.t("Weights in training"), Icons.Rounded.FitnessCenter, listOf("kilograms", "pounds"), unit,
+        StudioText.t("Weights in training"), Icons.Rounded.Dumbbell, listOf("kilograms", "pounds"), unit,
         { stringResource(if (it == "pounds") R.string.forge_st_lb else R.string.forge_st_kg) }, tint = MenuHue.brown.color(),
         caption = StudioText.t("Your saved workouts stay the same."),
     ) { stored.write(context, CorePrefs.WEIGHT_UNIT, it) }

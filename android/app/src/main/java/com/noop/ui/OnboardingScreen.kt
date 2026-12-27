@@ -62,7 +62,6 @@ import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Info
@@ -1929,14 +1928,14 @@ private fun onboardingColor(role: String): androidx.compose.ui.graphics.Color {
         "yellow" -> t.systemYellow; "green" -> t.systemGreen; "mint" -> t.systemMint; "brown" -> t.systemBrown
         else -> t.systemGray
     }
-    return androidx.compose.ui.graphics.Color(if (androidx.compose.foundation.isSystemInDarkTheme()) c.dark else c.light)
+    return c.onboard()
 }
 
 /** The SF Symbol the core names, as the nearest Material icon. */
 private fun onboardingSymbol(symbol: String): androidx.compose.ui.graphics.vector.ImageVector = when (symbol) {
     "moon.stars.fill", "moon.zzz.fill" -> Icons.Rounded.Bedtime
     "leaf.fill" -> Icons.Rounded.Spa
-    "dumbbell.fill" -> Icons.Rounded.FitnessCenter
+    "dumbbell.fill" -> Icons.Rounded.Dumbbell
     "figure.run" -> Icons.Rounded.DirectionsRun
     "scalemass.fill" -> Icons.Rounded.MonitorWeight
     "heart.fill", "bolt.heart.fill" -> Icons.Rounded.Favorite

@@ -129,8 +129,10 @@ enum CoreTimeline {
                 }
             }
             let food = await NutritionReads.nutritionByDay(store: reader.store, from: from, to: to).compactMapValues(\.calories)
-            let journal = Dictionary(grouping: await JournalAnswers.read(reader: reader, from: from, to: to), by: \.day)
-                .mapValues(\.count)
+            // The host keeps the single drinks; the day's line stands at the last one, as on Apple.
+            let times = args["drinkTimes"] as? [String: Any] ?? [:]
+            for day in Array(drinks.keys) { drinks[day]?.last = number(times[day]).map { Date(timeIntervalSince1970: $0) } }
+            let journal = await JournalAnswers.givenByDay(reader: reader, from: from, to: to)
             input.dayLogs = ForgeTimeline.dayLogs(days: days, drinks: drinks, foodKcal: food,
                                                   mealDays: Set(entries.map(\.day)), journal: journal)
         }

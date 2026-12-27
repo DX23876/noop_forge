@@ -2,7 +2,7 @@ package com.noop.ui.forge
 
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.TrendingDown
@@ -449,7 +449,7 @@ private fun BlockStrengthSection(s: CorePlans.BlockStrength) {
     s.lifts.forEach { l ->
         Row(Modifier.fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.FitnessCenter, null,
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Dumbbell, null,
                 tint = colors.textTertiary, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(l.name, style = Forge.type.subhead, color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))

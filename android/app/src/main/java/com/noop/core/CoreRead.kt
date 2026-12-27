@@ -111,6 +111,8 @@ object CoreRead {
             Log.i("CoreRead", "demo days written=$written")
             // The year so far as a letter in the inbox, which is Kotlin's own store, once with the account.
             if (written > 0) runCatching { com.noop.ui.forge.seedDemoYearLetter(context.applicationContext) }
+            // And today's drinks, which stand beside the store in the app's own settings (iPhone the same).
+            if (written > 0) runCatching { com.noop.analytics.HydrationStore.seedDemo(context.applicationContext) }
         }
         opened = true
     }

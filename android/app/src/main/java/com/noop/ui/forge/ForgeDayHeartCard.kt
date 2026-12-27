@@ -106,7 +106,9 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
     var open by remember { mutableStateOf(false) }
     if (open) {
         ForgeOverlayPage(onDismiss = { open = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) { FullDayChartScreen(vm = viewModel, onBack = { open = false }) }
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                Hosted(null, onBack = { open = false }) { FullDayChartScreen(vm = viewModel, onBack = { open = false }) }
+            }
         }
     }
 

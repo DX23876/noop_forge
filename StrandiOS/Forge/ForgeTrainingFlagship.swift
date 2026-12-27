@@ -73,14 +73,7 @@ struct ForgeTrainingFlagship: View {
     /// counted only while something is still open, so a routine already done today is never shown as "next".
     private var nextStrength: (day: String, routine: TrainingRoutine)? {
         guard hub.loaded, todayRoutines.isEmpty else { return nil }
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
-        for offset in 1..<8 {
-            guard let day = cal.date(byAdding: .day, value: offset, to: today),
-                  let routine = hub.routines(on: day).first else { continue }
-            return (Repository.localDayKey(day), routine)
-        }
-        return nil
+        return hub.plan.nextRoutine(after: Repository.localDayKey(Date()))
     }
 
     /// Whether any plan still has a session open today.

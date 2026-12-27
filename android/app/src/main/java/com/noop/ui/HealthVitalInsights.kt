@@ -284,12 +284,12 @@ private val CATALOG_TITLES: Map<String, Int> = mapOf(
 @Composable
 internal fun DetailTrendLayer(values: List<Double>, timestamps: List<Long>?, yDomain: ClosedFloatingPointRange<Double>?,
                               band: ClosedFloatingPointRange<Double>?, mean: List<Pair<Long, Double>>, modifier: Modifier) {
-    val bandColor = Forge.colors.charge.copy(alpha = 0.12f)
+    val bandColor = com.noop.ui.forge.forgeChartRange(or = Forge.colors.charge).copy(alpha = com.noop.ui.forge.ForgeChart.RANGE)
     val meanColor = Forge.colors.textSecondary
     androidx.compose.foundation.Canvas(modifier) {
         if (values.size < 2 || values.any { !it.isFinite() }) return@Canvas
         val (lo, hi) = yBounds(values, yDomain) ?: return@Canvas
-        val pad = 6.5f
+        val pad = lineChartPad()
         val usable = (size.height - 2 * pad).coerceAtLeast(1f)
         fun yOf(v: Double): Float {
             val norm = if (hi > lo) ((v - lo) / (hi - lo)).toFloat() else 0.5f
@@ -337,7 +337,8 @@ internal fun DetailTrendCaption(title: String, trend: CoreForgeDisplay.DetailTre
         if (showsBand || trend.mean.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showsBand) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.width(16.dp).height(10.dp).background(colors.charge.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
+                    Box(Modifier.width(16.dp).height(10.dp).background(com.noop.ui.forge.forgeChartRange(or = colors.charge).copy(alpha = com.noop.ui.forge.ForgeChart.RANGE),
+                                                                         RoundedCornerShape(3.dp)))
                     Text(com.noop.core.StudioText.t("Your usual range"), style = Forge.type.footnote, color = colors.textTertiary)
                 }
                 if (trend.mean.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

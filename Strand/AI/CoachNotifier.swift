@@ -152,30 +152,24 @@ enum CoachNotifier {
                                    store suppliedStore: UpdateStore? = nil,
                                    now: Date = Date()) {
         let store = suppliedStore ?? UpdateStore.shared
-        let prefix = "goal-monitoring:"
-        let live = snapshots.filter {
-            $0.goal.status == .active && ($0.health == .decisionNeeded || $0.health == .atRisk)
-        }
-        let liveKeys = Set(live.map { prefix + $0.id.uuidString + ":" + String($0.health.rawValue) })
+        let live = GoalEventPlan.watched(snapshots)
+        let liveKeys = Set(live.map(\.key))
 
-        for item in store.items where item.alertKey?.hasPrefix(prefix) == true
+        for item in store.items where item.alertKey?.hasPrefix(GoalEventPlan.watchPrefix) == true
             && !liveKeys.contains(item.alertKey ?? "") {
             store.remove(item.id)
         }
-        for snapshot in live {
-            let key = prefix + snapshot.id.uuidString + ":" + String(snapshot.health.rawValue)
-            guard !store.items.contains(where: { $0.alertKey == key }) else { continue }
+        for watch in live {
+            guard !store.items.contains(where: { $0.alertKey == watch.key }) else { continue }
             store.post(UpdateItem(
                 kind: .strapAlert,
-                title: snapshot.health == .decisionNeeded
-                    ? String(localized: "Goal “\(snapshot.goal.title)” needs a decision")
-                    : String(localized: "Goal “\(snapshot.goal.title)” needs a review"),
-                message: snapshot.reason,
+                title: watch.title,
+                message: watch.body,
                 date: now,
                 category: .statusReminder,
-                priority: snapshot.health == .decisionNeeded ? .high : .normal,
+                priority: watch.decision ? .high : .normal,
                 expiresAt: now.addingTimeInterval(14 * 24 * 3600),
-                alertKey: key,
+                alertKey: watch.key,
                 showOnToday: true
             ))
         }
