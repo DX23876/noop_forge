@@ -121,6 +121,16 @@ class SmartAlarmStore(private val prefs: SharedPreferences) {
         get() = prefs.getLong(KEY_WINDOW_START_MS, 0L)
         set(v) = prefs.edit().putLong(KEY_WINDOW_START_MS, v).apply()
 
+    /** When the alarm last rang (epoch ms), 0 when never: an alarm planned again must not ring twice in one window. */
+    var lastFiredMs: Long
+        get() = prefs.getLong(KEY_LAST_FIRED_MS, 0L)
+        set(v) = prefs.edit().putLong(KEY_LAST_FIRED_MS, v).apply()
+
+    /** The zone or the clock changed while no strap was there to be given its alarm again; its next connection is. */
+    var strapReplanDue: Boolean
+        get() = prefs.getBoolean(KEY_STRAP_REPLAN, false)
+        set(v) = prefs.edit().putBoolean(KEY_STRAP_REPLAN, v).apply()
+
     companion object {
         private const val PREFS = "noop_smart_alarm"
         private const val KEY_ENABLED = "alarm.enabled"
@@ -130,6 +140,8 @@ class SmartAlarmStore(private val prefs: SharedPreferences) {
         private const val KEY_TARGET_OVERRIDES = "alarm.targetOverrides"
         private const val KEY_DEADLINE_MS = "alarm.scheduledDeadlineMs"
         private const val KEY_WINDOW_START_MS = "alarm.scheduledWindowStartMs"
+        private const val KEY_LAST_FIRED_MS = "alarm.lastFiredMs"
+        private const val KEY_STRAP_REPLAN = "alarm.strapReplanDue"
 
         const val MINUTES_PER_DAY = 24 * 60
         const val DEFAULT_TARGET = 7 * 60   // 07:00

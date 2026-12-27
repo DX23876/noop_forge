@@ -2,6 +2,7 @@
 import SwiftUI
 import Charts
 import StrandCore
+import StrandDesign
 import WhoopStore
 
 /// The last weeks' notes as bars on a labelled 0 to 10 axis, each bar the seven days ending on its date.
@@ -12,7 +13,7 @@ struct FoodNoteTrend: View {
         Chart(notes, id: \.day) { note in
             BarMark(x: .value("Week", label(note.day)), y: .value("Note", note.score), width: .ratio(0.6))
                 .foregroundStyle(ForgeColor.nutrientLeaf.gradient)
-                .clipShape(.rect(cornerRadius: ForgeRadius.xs))
+                .clipShape(.rect(cornerRadius: ChartLook.barRadius(or: ForgeRadius.xs)))
                 .annotation(position: .top) {
                     Text(FoodText.note(note.score)).font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
                         .monospacedDigit()
@@ -22,9 +23,9 @@ struct FoodNoteTrend: View {
         .chartYAxis { AxisMarks(values: [0, 5, 10]) }
         .frame(height: 160)
         .padding(.vertical, 8)
-        .spokenChart(String(localized: "Food note of the last weeks"), .dated(notes.compactMap { note in
-            WeightSeries.date(forDay: note.day).map { (date: $0, value: note.score) }
-        }), as: .number(decimals: 1))
+        .readableChart(String(localized: "Food note of the last weeks"), .placed(notes.enumerated().map { i, note in
+            (at: Double(i), when: label(note.day), value: note.score)
+        }), as: .number(decimals: 1), style: ReadableChartStyle(axis: .names(notes.map { label($0.day) }), color: ForgeColor.nutrientLeaf))
     }
 
     private func label(_ day: String) -> String {

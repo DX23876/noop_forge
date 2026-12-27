@@ -477,7 +477,6 @@ struct WorkoutsView: View {
                 NoopCard(tint: StrandPalette.metricRose) {
                     VStack(alignment: .leading, spacing: 12) {
                         WorkoutRecoveryTrendChart(points: recoveryTrend)
-                            .frame(height: NoopMetrics.chartHeight)
                         HStack(spacing: 16) {
                             recoveryLegend("1 min", color: StrandPalette.metricRose, seriesIndex: 0)
                             recoveryLegend("2 min", color: StrandPalette.metricCyan, seriesIndex: 1)

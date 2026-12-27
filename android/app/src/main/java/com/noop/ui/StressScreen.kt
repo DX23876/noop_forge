@@ -1,13 +1,15 @@
 package com.noop.ui
 
+import com.noop.ui.forge.forgeChartSteps
+import com.noop.ui.forge.forgeChartReading
+import com.noop.ui.forge.forgeChartMark
+import com.noop.ui.forge.ForgeChartReadout
 import com.noop.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +41,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -47,7 +48,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import com.noop.core.SwiftCore
 import com.noop.core.CoreStress
@@ -436,11 +436,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ForgeStressContent(
             ForgeStressMarkers(model)
         }
     }
-    item { StressTrendSection(model) }
+    item { ForgeStressTrend(model) }
     if (hasAdvancedReadouts(stressIndex, freqHrv)) {
         item { StressAdvancedCard(stressIndex, freqHrv) }
     }
-    item { StressMethodologyCard(model) }
+    item { com.noop.ui.forge.MetricMeaning("stress") { StressMethodologyCard(model) } }
 }
 
 /** The explainer and "Ask coach", as the iPhone's header carries them. */
@@ -1192,8 +1192,7 @@ private fun pointTimeLabel(ts: Long): String =
 
 // MARK: - Daytime autonomic-load line (gradient, same scale as the gauge)
 //
-// Interactive Canvas line over the scored waking hours. Tap or drag to scrub across hours
-// and see the stress level at a specific time in a tooltip pill. The Y-axis shows the 0–3
+// Canvas line over the scored waking hours. Held, it is read hour by hour above the chart. The Y-axis shows the 0–3
 // scale with hairline grid lines. Unscored hours break the line (honest gap, no interpolation).
 
 // Width reserved for the Y-axis labels. Matches the start padding on the X-axis ruler row.
@@ -1203,24 +1202,20 @@ private val stressYAxisWidth = 32.dp
 internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
     val levels = remember(hours) { hours.map { it.level } }
     if (levels.size < 2) return
-
-    var scrubFrac by remember { mutableStateOf<Float?>(null) }
+    val reader = com.noop.ui.forge.rememberChartReader(hours)
+    val read = { i: Int -> hours.getOrNull(i)?.let { h ->
+        com.noop.ui.forge.ChartReading(h.level?.let { String.format(Locale.getDefault(), "%.1f", it) }.orEmpty(), pointTimeLabel(h.startTs),
+                                       if (h.level == null) StudioText.t(if (h.maskedForActivity) "Too much movement" else "No data") else null)
+    } }
 
     // Capture Compose colors at composition time — DrawScope lambdas run on the render thread.
     val hairline = Palette.hairline
     val textTertiary = Palette.textTertiary
-    val textPrimary = Palette.textPrimary
     val stressColor = Palette.stressColor
     val yAxisPx = with(LocalDensity.current) { stressYAxisWidth.toPx() }
 
-    // PERF (#scroll-jank — drawing-bound): this chart is scrubbable, so a finger drag re-records the
-    // whole Canvas at ~60fps. Previously every frame rebuilt the gradient line + fill Paths and the
-    // axis Paint from scratch, even though only the crosshair moves. Split the chart into two layers:
-    //   • a STATIC base — the axis grid/labels and the gradient line+fill — drawn via `drawWithCache`,
-    //     which rebuilds the Paths + label Paint ONLY when `levels`/size change (NOT per scrub frame);
-    //   • a thin DYNAMIC overlay Canvas — just the crosshair, dot and tooltip — that reads `scrubFrac`.
-    // The geometry (yAxisPx, 8dp top/bot pad, yFor, stepX) is byte-identical to the old single Canvas,
-    // and the two layers share the same Box bounds, so the rendered pixels are unchanged. Hoisted Paints.
+    // PERF (#scroll-jank): a held finger redraws only the mark. The grid, the labels and the line come from
+    // `drawWithCache`, which rebuilds its paths when `levels` or the size change and not while reading.
     val labelPaint = remember(textTertiary) {
         android.graphics.Paint().apply {
             isAntiAlias = true
@@ -1229,44 +1224,23 @@ internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
             color = textTertiary.toArgb()
         }
     }
-    val tooltipPaint = remember(textPrimary) {
-        android.graphics.Paint().apply {
-            isAntiAlias = true
-            textSize = 26f
-            color = textPrimary.toArgb()
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            textAlign = android.graphics.Paint.Align.CENTER
-        }
-    }
-
-    fun DrawScope.yFor(level: Double, topPad: Float, usable: Float): Float =
-        topPad + (1f - (level / 3.0).coerceIn(0.0, 1.0).toFloat()) * usable
-
+    Column {
+    ForgeChartReadout(reader, levels.indexOfLast { it != null }.takeIf { it >= 0 }, reading = read)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(100.dp)
             .clip(RoundedCornerShape(Metrics.cornerSm))
-            .semantics { contentDescription = daytimeLineDescription(hours) }
-            .pointerInput(hours) {
-                // Single gesture handler: first touch shows the crosshair; dragging scrubs
-                // across hours; lifting the finger clears it.
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val chartW = (size.width - yAxisPx).coerceAtLeast(1f)
-                    scrubFrac = ((down.position.x - yAxisPx) / chartW).coerceIn(0f, 1f)
-                    var ptr = down
-                    while (ptr.pressed) {
-                        val event = awaitPointerEvent()
-                        ptr = event.changes.firstOrNull() ?: break
-                        if (ptr.pressed) {
-                            ptr.consume()
-                            scrubFrac = ((ptr.position.x - yAxisPx) / chartW).coerceIn(0f, 1f)
-                        }
-                    }
-                    scrubFrac = null
-                }
-            },
+            .forgeChartReading(reader, levels.size) { at, size ->
+                com.noop.ui.forge.ForgeChartReadingMath.edgePoint(at.x, size.width.toFloat(), yAxisPx, levels.size)
+            }
+            .forgeChartMark(reader) { i ->
+                val pad = 8.dp.toPx()
+                com.noop.ui.forge.ChartMark(yAxisPx + (size.width - yAxisPx) * i / (levels.size - 1),
+                                            levels.getOrNull(i)?.let { pad + (1f - (it / 3.0).coerceIn(0.0, 1.0).toFloat()) * (size.height - 2 * pad) }, stressColor)
+            }
+            .forgeChartSteps(reader, levels.size, read)
+            .semantics { contentDescription = daytimeLineDescription(hours) },
     ) {
         // STATIC base layer — axis + gradient line/fill. `drawWithCache` rebuilds the cached Paths only
         // when the chart's size or `levels` change (the cache block reads neither `scrubFrac`), so a
@@ -1372,59 +1346,7 @@ internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
                 },
         )
 
-        // DYNAMIC overlay — crosshair + dot + tooltip pill, drawn only while the finger is down. A thin
-        // Canvas that re-records on each scrub frame; the heavy static Paths above are untouched.
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            if (w <= 0f || h <= 0f) return@Canvas
-            val frac = scrubFrac ?: return@Canvas
-
-            val topPad = 8.dp.toPx()
-            val botPad = 8.dp.toPx()
-            val usable = (h - topPad - botPad).coerceAtLeast(1f)
-            val chartLeft = yAxisPx
-            val chartW = (w - chartLeft).coerceAtLeast(1f)
-            val stepX = if (levels.size > 1) chartW / (levels.size - 1) else chartW
-
-            val scrubIdx = (frac * (levels.size - 1)).roundToInt().coerceIn(0, levels.size - 1)
-            val scrubX = chartLeft + scrubIdx * stepX
-            val pt = hours[scrubIdx]
-
-            // Dashed vertical crosshair at the selected hour.
-            drawLine(
-                color = textTertiary,
-                start = Offset(scrubX, topPad),
-                end = Offset(scrubX, h - botPad),
-                strokeWidth = 1.5.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)),
-            )
-
-            val lvl = pt.level
-            if (lvl != null) {
-                val dotY = yFor(lvl, topPad, usable)
-                // Ring dot at the scrubbed point.
-                drawCircle(color = stressColor, radius = 5.dp.toPx(), center = Offset(scrubX, dotY))
-                drawCircle(color = Palette.tipCore, radius = 2.5.dp.toPx(), center = Offset(scrubX, dotY))
-
-                // Tooltip pill: "9 am · 1.4" — avoid String.format; use integer tenths.
-                val tenths = (lvl * 10).roundToInt().coerceIn(0, 30)
-                val label = uiString(R.string.l10n_stress_screen_hourlabel_pt_hour_tenths_10_tenths_cd4c9c16, hourLabel(pt.hour), tenths / 10, tenths % 10)
-                val textW = tooltipPaint.measureText(label)
-                val pillPad = 10f
-                val pillW = textW + pillPad * 2
-                val pillH = 34f
-                val pillX = (scrubX - pillW / 2f).coerceIn(chartLeft, w - pillW)
-                val pillY = (dotY - pillH - 10.dp.toPx()).coerceAtLeast(topPad)
-                drawRoundRect(
-                    color = stressColor.copy(alpha = 0.18f),
-                    topLeft = Offset(pillX, pillY),
-                    size = Size(pillW, pillH),
-                    cornerRadius = CornerRadius(pillH / 2),
-                )
-                drawContext.canvas.nativeCanvas.drawText(label, pillX + pillW / 2f, pillY + pillH * 0.68f, tooltipPaint)
-            }
-        }
+    }
     }
 }
 
@@ -1777,6 +1699,37 @@ private fun androidx.compose.foundation.layout.RowScope.TrendFooterItem(label: S
     }
 }
 
+/** The days in the frame of every metric page: the span, the arrows, the chart coloured by level and its large view. */
+@Composable
+private fun ForgeStressTrend(model: StressModel) {
+    val points = remember(model) { model.fullTrend.map { it.day to it.value } }
+    val state = com.noop.ui.forge.rememberMetricSpan()
+    val window = com.noop.ui.forge.rememberMetricWindow(state, points)
+    val shown = remember(points, window) { points.filter { it.first in window } }
+    val said = { v: Double -> forgeLevel(v) }
+    val sentence = com.noop.ui.forge.rememberUsual(points, "stress", format = said)
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        SectionHeader(StudioText.t("Your days"), overline = StudioText.t("History"))
+        if (points.size < 2) {
+            com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.let {
+                NoopCard { com.noop.ui.forge.MetricMissing(it) }
+            }
+            return@Column
+        }
+        sentence?.let { Text(it, style = NoopType.body, color = Palette.textPrimary) }
+        com.noop.ui.forge.ForgeDaysTrend(points, state, com.noop.core.CoreCharts.Kind.DAILY,
+                                         remember { com.noop.ui.forge.DaysLook(0.0, 3.0, listOf(0.0, 1.0, 2.0, 3.0), axis = { it.roundToInt().toString() },
+                                                                               said = said, figure = com.noop.core.ChartFigure.Number(1), stops = StressRamp.stops) },
+                                         StressRamp.STEADY, StudioText.t("Stress trend")) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                TrendFooterItem(StudioText.t("Average"), if (shown.isEmpty()) "–" else forgeLevel(shown.map { it.second }.average()))
+                TrendFooterItem(StudioText.t("Highest"), shown.maxOfOrNull { it.second }?.let(::forgeLevel) ?: "–")
+                TrendFooterItem(StudioText.t("Days"), shown.size.toString())
+            }
+        }
+    }
+}
+
 // MARK: - 4 · Methodology (transparency)
 
 @Composable
@@ -1887,7 +1840,8 @@ private fun StressEmpty(watch: Boolean = false) {
     DataPendingNote(
         title = uiString(R.string.l10n_stress_screen_no_stress_history_yet_ec962e3c),
         body = if (watch) uiString(R.string.watch_stress_empty)
-               else StudioText.t("No stress history yet. Import your WHOOP export in Data Sources to see it."),
+               else com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING)?.text
+                   ?: StudioText.t("No stress history yet. Import your WHOOP export in Data Sources to see it."),
     )
 }
 

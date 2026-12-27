@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -136,10 +137,24 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
                                                 d.windowStart..d.now)
                     }
                     val chartLabel = stringResource(R.string.forge_day_since_last_night)
+                    val bpm = stringResource(R.string.forge_unit_bpm)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        DayHeartChart(d, dayWorkouts, ticks,
-                                      Modifier.fillMaxWidth().height(170.dp).clearAndSetSemantics { contentDescription = chartLabel })
+                        val companions = rememberChartCompanions(viewModel, "day", DAY_COMPANIONS, d.windowStart, d.now, d)
+                        val reader = rememberChartReader(d)
+                        val spots = remember(d) { ForgeChartReadingMath.spots(d.heart.map { it.ts.toDouble() to it.bpm }, d.gaps) }
+                        val read = { i: Int ->
+                            spots.getOrNull(i)?.let { spot ->
+                                val beside = companions.shown?.let { c -> c.valueAt(spot.at)?.let { "${c.name} $it" } }
+                                ChartReading(spot.value?.let { "${it.roundToInt()} $bpm" }.orEmpty(), clockText(context, spot.at.toLong()),
+                                             listOfNotNull(spot.note, beside).joinToString(" · ").ifEmpty { null })
+                            }
+                        }
+                        ForgeChartReadout(reader, spots.indexOfLast { it.point != null }.takeIf { it >= 0 }, reading = read)
+                        DayHeartChart(d, dayWorkouts, ticks, spots, reader, companions.shown,
+                                      Modifier.fillMaxWidth().height(170.dp).forgeChartSteps(reader, spots.size, read)
+                                          .clearAndSetSemantics { contentDescription = chartLabel })
                         TimelineTimeAxisLabels(ticks = ticks, windowStart = d.windowStart, windowEnd = d.now)
+                        ChartCompanionButtons(companions)
                     }
                     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {
                         val bpmUnit = stringResource(R.string.forge_unit_bpm)
@@ -223,6 +238,9 @@ private fun DayHeartFigure(label: String, value: Double?, note: String, modifier
 private fun clockText(context: Context, epochSec: Long): String =
     DateFormat.getTimeFormat(context).format(Date(epochSec * 1000L))
 
+/** What can lie over the pulse of the day. */
+private val DAY_COMPANIONS = ChartCompanionKind.entries - ChartCompanionKind.PULSE
+
 // MARK: - Data
 
 /**
@@ -265,6 +283,8 @@ internal class DayHeartData(
     val rangeHi: Double,
     /** Colour levels of evenly spaced bpm from [rangeLo] to [rangeHi], for the curve's vertical brush. */
     val brushLevels: List<Double>?,
+    /** Where nothing was measured, with why as far as the store knows. */
+    val gaps: List<ChartGapMark> = emptyList(),
 )
 
 /**
@@ -287,7 +307,9 @@ private suspend fun loadDayHeart(context: Context, vm: AppViewModel, strapId: St
     val resting = CoreRead.day(LocalDate.now(zone).toString())?.restingHr?.toDouble()
     val summary = CoreForgeDisplay.daySummary(heart.map { it.ts to it.bpm }, night?.first, night?.last, resting, stress, now)
     val (lo, hi) = valueRange(heart.map { it.bpm } + listOfNotNull(summary?.restingBpm))
-    return DayHeartData(start, now, heart, night, summary, lo, hi, pulseBrushLevels(context, lo, hi, scaleResting))
+    val gaps = if (heart.size < 2) emptyList()
+               else com.noop.core.CoreCharts.gapsWithReasons(com.noop.core.CoreCharts.Kind.PULSE, heart.map { it.ts }, start, now).map { it.mark() }
+    return DayHeartData(start, now, heart, night, summary, lo, hi, pulseBrushLevels(context, lo, hi, scaleResting), gaps)
 }
 
 /** Whole tens around the day's range, so a resting day and a race day both fill the card (iOS `valueRange`). */
@@ -321,7 +343,7 @@ private const val DAY_CHART_PAD_PX = 8f
 
 @Composable
 private fun DayHeartChart(d: DayHeartData, workouts: List<TimelineWorkoutSpan>, ticks: List<Pair<Long, String>>,
-                           modifier: Modifier) {
+                           spots: List<ChartSpot>, reader: ForgeChartReader, companion: ChartCompanion?, modifier: Modifier) {
     val colors = Forge.colors
     val density = LocalDensity.current
     val steps = ForgePulseColors.steps()
@@ -329,7 +351,17 @@ private fun DayHeartChart(d: DayHeartData, workouts: List<TimelineWorkoutSpan>, 
     val range = (d.rangeHi - d.rangeLo).coerceAtLeast(1.0)
     val summary = d.summary
     val resting = summary?.restingBpm
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth()
+        .forgeChartReading(reader, spots.size) { at, size ->
+            ForgeChartReadingMath.spot(d.windowStart + span * (at.x / size.width.coerceAtLeast(1)).toDouble(), spots)
+        }
+        .forgeChartMark(reader) { i ->
+            spots.getOrNull(i)?.let { spot ->
+                val usable = (size.height - 2f * DAY_CHART_PAD_PX).coerceAtLeast(1f)
+                ChartMark(((spot.at - d.windowStart) / span).toFloat() * size.width,
+                          spot.value?.let { DAY_CHART_PAD_PX + ((d.rangeHi - it) / range).toFloat().coerceIn(0f, 1f) * usable }, colors.heart)
+            }
+        }) {
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
         fun px(ts: Long): Float = ((ts - d.windowStart).toFloat() / span).coerceIn(0f, 1f) * widthPx
@@ -367,17 +399,25 @@ private fun DayHeartChart(d: DayHeartData, workouts: List<TimelineWorkoutSpan>, 
             }
             val pts = d.heart.filter { it.bpm.isFinite() }
             if (pts.size >= 2) {
+                // One stretch per unbroken run of readings; a short silence is dashed, a longer one stays empty.
+                val stretches = ForgeChartReadingMath.stretches(pts.map { it.ts.toDouble() }, d.gaps)
                 val path = Path().apply {
-                    moveTo(px(pts.first().ts), py(pts.first().bpm))
-                    for (i in 1 until pts.size) lineTo(px(pts[i].ts), py(pts[i].bpm))
+                    pts.forEachIndexed { i, p ->
+                        if (i == 0 || stretches[i] != stretches[i - 1]) moveTo(px(p.ts), py(p.bpm)) else lineTo(px(p.ts), py(p.bpm))
+                    }
                 }
                 val stroke = Stroke(width = 2.5f * density.density, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                if (brushLevels != null && steps.isNotEmpty()) {
-                    drawPath(path, ForgePulseColors.verticalBrush(brushLevels, steps, py(d.rangeLo), py(d.rangeHi)), style = stroke)
-                } else {
-                    drawPath(path, fallback, style = stroke)
+                val ink = if (brushLevels != null && steps.isNotEmpty()) ForgePulseColors.verticalBrush(brushLevels, steps, py(d.rangeLo), py(d.rangeHi))
+                          else androidx.compose.ui.graphics.SolidColor(fallback)
+                drawPath(path, ink, style = stroke)
+                for (gap in d.gaps) if (gap.isEstimated) {
+                    val a = pts.lastOrNull { it.ts <= gap.from } ?: continue
+                    val b = pts.firstOrNull { it.ts >= gap.to } ?: continue
+                    drawPath(Path().apply { moveTo(px(a.ts), py(a.bpm)); lineTo(px(b.ts), py(b.bpm)) }, ink, alpha = 0.7f,
+                             style = with(ForgeChart) { estimated(2.5.dp) })
                 }
             }
+            companion?.run { draw(d.windowStart.toDouble(), d.now.toDouble()) }
             val peakTs = summary?.peakTs
             val peakBpm = summary?.peakBpm
             if (peakTs != null && peakBpm != null) {
@@ -416,41 +456,19 @@ private fun DayHeartChart(d: DayHeartData, workouts: List<TimelineWorkoutSpan>, 
     }
 }
 
-/**
- * The Deep Timeline's heart-rate curve redrawn in pulse colours, laid over [TimelineChart][com.noop.ui.TimelineChart]
- * with the same geometry (window x-scale, visible min and max as the value scale, the same stroke padding) so it
- * covers the plain line exactly. The colour levels come from the core (`CoreForgeDisplay.pulseLevels`).
- */
+/** The one pulse scale as a vertical brush for a curve whose bpm run from [lo] to [hi]. */
+internal class PulseBrush(private val lo: Double, private val hi: Double, private val levels: List<Double>, private val steps: List<Color>) {
+    fun brush(y: (Double) -> Float): Brush = ForgePulseColors.verticalBrush(levels, steps, y(lo), y(hi))
+}
+
+/** The brush, once the core has said the levels. Null until then, and the curve stands in its plain colour. */
 @Composable
-internal fun PulseLineOverlay(points: List<TimelinePoint>, windowStart: Long, windowEnd: Long, resting: Double?,
-                              modifier: Modifier = Modifier) {
+internal fun rememberPulseBrush(lo: Double, hi: Double, resting: Double?): PulseBrush? {
     val context = LocalContext.current
-    val vis = remember(points, windowStart, windowEnd) {
-        points.filter { it.ts in windowStart..windowEnd && it.value.isFinite() }
-    }
-    if (vis.size < 2) return
-    val mn = vis.minOf { it.value }
-    val mx = vis.maxOf { it.value }
-    val levels by produceState<List<Double>?>(null, mn, mx, resting) {
-        value = withContext(Dispatchers.IO) { runCatching { pulseBrushLevels(context, mn, max(mx, mn + 1.0), resting) }.getOrNull() }
+    val top = max(hi, lo + 1.0)
+    val levels by produceState<List<Double>?>(null, lo, top, resting) {
+        value = withContext(Dispatchers.IO) { runCatching { pulseBrushLevels(context, lo, top, resting) }.getOrNull() }
     }
     val steps = ForgePulseColors.steps()
-    val lv = levels ?: return
-    val span = (windowEnd - windowStart).coerceAtLeast(1L)
-    val range = (mx - mn).takeIf { it > 0.0 } ?: 1.0
-    Canvas(modifier) {
-        if (size.width <= 0f || size.height <= 0f) return@Canvas
-        val pad = 6.5f
-        val usable = (size.height - 2f * pad).coerceAtLeast(1f)
-        fun x(ts: Long) = ((ts - windowStart).toFloat() / span) * size.width
-        fun y(v: Double) = pad + ((mx - v) / range).toFloat() * usable
-        val path = Path().apply {
-            moveTo(x(vis.first().ts), y(vis.first().value))
-            for (i in 1 until vis.size) lineTo(x(vis[i].ts), y(vis[i].value))
-        }
-        // The brush spans the value range the levels were read for: mn at the bottom row, the top of the range above it.
-        val top = max(mx, mn + 1.0)
-        drawPath(path, ForgePulseColors.verticalBrush(lv, steps, y(mn), y(top)),
-                 style = Stroke(width = 2.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
+    return levels?.let { PulseBrush(lo, top, it, steps) }
 }

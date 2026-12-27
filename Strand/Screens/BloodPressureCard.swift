@@ -10,7 +10,7 @@ struct BloodPressureCard: View {
     @State private var course = BloodPressureCourse(readings: [])
     @State private var span: Span = .quarter
     @State private var spanChosen = false
-    @State private var selected: Date?
+    @StateObject private var reader = ChartReader()
     #if os(iOS)
     @State private var on = BloodPressureImport.isOn
     @State private var busy = false
@@ -75,25 +75,14 @@ struct BloodPressureCard: View {
 
     @ViewBuilder private var chartBlock: some View {
         let shown = course(in: span)
-        let reading = picked(shown) ?? shown.readings.last
-        if let reading {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: [reading.systolic, reading.diastolic].map { "\(Int($0.rounded()))" }.joined(separator: " / "))
-                        .font(StrandFont.number(24)).foregroundStyle(StrandPalette.textPrimary)
-                    Text(verbatim: Self.unit).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                }
-                Text(verbatim: LabBookView.localDay(key: reading.day))
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-            }
-            .accessibilityElement(children: .combine)
-        }
-        SegmentedPillControl(Span.allCases, selection: Binding(get: { span }, set: { span = $0; spanChosen = true; selected = nil }),
+        let spots = spots(shown)
+        ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(shown, spots, at: $0) }
+        SegmentedPillControl(Span.allCases, selection: Binding(get: { span }, set: { span = $0; spanChosen = true; reader.end() }),
                              adaptsToAvailableWidth: true) { $0.label }
         if shown.readings.isEmpty {
             Text("No reading in this period.").font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
         } else {
-            chart(shown)
+            chart(shown, spots)
             HStack(spacing: NoopMetrics.space3) {
                 key("Systolic", Self.systolic)
                 key("Diastolic", Self.diastolic)
@@ -115,15 +104,21 @@ struct BloodPressureCard: View {
 
     private func date(_ reading: BloodPressureReading) -> Date { Date(timeIntervalSince1970: TimeInterval(reading.takenAt)) }
 
-    private func picked(_ shown: BloodPressureCourse) -> BloodPressureReading? {
-        guard let selected else { return nil }
-        return shown.readings.min { abs(date($0).timeIntervalSince(selected)) < abs(date($1).timeIntervalSince(selected)) }
+    private func spots(_ shown: BloodPressureCourse) -> [ChartSpot] {
+        ChartReadingMath.spots(shown.readings.map { (Double($0.takenAt), $0.systolic) })
     }
 
-    private func chart(_ shown: BloodPressureCourse) -> some View {
+    private func reading(_ shown: BloodPressureCourse, _ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index), let point = spots[index].point else { return nil }
+        let reading = shown.readings[point]
+        return ChartReading(value: [reading.systolic, reading.diastolic].map { "\(Int($0.rounded()))" }.joined(separator: " / ") + " " + Self.unit,
+                            when: LabBookView.localDay(key: reading.day))
+    }
+
+    private func chart(_ shown: BloodPressureCourse, _ spots: [ChartSpot]) -> some View {
         let ticks = shown.ticks
         let systolicName = String(localized: "Systolic"), diastolicName = String(localized: "Diastolic")
-        let base = Chart {
+        return Chart {
             ForEach(Array(shown.readings.enumerated()), id: \.offset) { _, reading in
                 LineMark(x: .value("Date", date(reading)), y: .value("mmHg", reading.systolic), series: .value("Kind", "systolic"))
                     .foregroundStyle(Self.systolic)
@@ -139,9 +134,6 @@ struct BloodPressureCard: View {
                 PointMark(x: .value("Date", date(reading)), y: .value("mmHg", reading.diastolic))
                     .foregroundStyle(Self.diastolic).symbolSize(28)
                     .accessibilityLabel(Text(verbatim: [diastolicName, LabBookView.localDay(key: reading.day)].joined(separator: ", ")))
-            }
-            if let reading = picked(shown) {
-                RuleMark(x: .value("Date", date(reading))).foregroundStyle(StrandPalette.hairline)
             }
         }
         .chartYScale(domain: Double(ticks.first ?? 40)...Double(ticks.last ?? 180))
@@ -162,12 +154,13 @@ struct BloodPressureCard: View {
                 }
             }
         }
+        .chartOverlay { ChartReadingLayer($0, reader: reader, spots: spots) { _ in Self.systolic } }
         .frame(height: 180)
-        #if os(iOS)
-        return base.chartXSelection(value: $selected)
-        #else
-        return base
-        #endif
+        .spokenChart(String(localized: "Blood pressure"),
+                     [.dated(shown.readings.map { (date: date($0), value: $0.systolic) }, name: systolicName),
+                      .dated(shown.readings.map { (date: date($0), value: $0.diastolic) }, name: diastolicName)],
+                     as: .number(unit: Self.unit),
+                     steps: ChartStepSource(reader: reader, count: spots.count) { reading(shown, spots, at: $0) })
     }
 
     // MARK: - Apple Health

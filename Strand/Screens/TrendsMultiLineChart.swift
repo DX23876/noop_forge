@@ -86,7 +86,7 @@ struct TrendsMultiLineChart: View {
             LineMark(x: .value("Date", p.date), y: .value("Value", p.value),
                      series: .value("Segment", p.segment))
                 .foregroundStyle(by: .value("Series", p.series))
-                .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .lineStyle(ChartLook.line(or: 1.5))
                 .interpolationMethod(.monotone)
             PointMark(x: .value("Date", p.date), y: .value("Value", p.value))
                 .symbolSize(ChartLook.isOn ? 5 : 8)

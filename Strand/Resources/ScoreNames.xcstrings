@@ -3664,6 +3664,36 @@
           }
         }
       }
+    },
+    "Charge says how ready your body is today. A high one leaves room for a hard day, a low one asks for an easy one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung sagt, wie bereit dein Körper heute ist. Ein hoher Wert lässt Platz für einen harten Tag, ein niedriger spricht für einen ruhigen."
+          }
+        }
+      }
+    },
+    "Effort says how hard your heart worked over the day, workouts and everyday movement together." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastung sagt, wie sehr dein Herz über den Tag gearbeitet hat, Training und Alltag zusammen."
+          }
+        }
+      }
+    },
+    "Rest says how well a night did its work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf sagt, wie gut eine Nacht ihre Arbeit getan hat."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

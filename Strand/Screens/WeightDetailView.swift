@@ -80,7 +80,8 @@ struct WeightDetailView: View {
     @State private var editing: WeightLogDraft?
     @State private var editingEvent: WeightEventDraft?
     @State private var showingSettings = false
-    @State private var historyRange: HistoryRange = .quarter
+    @State private var span: MetricSpan = .quarter
+    @State private var back = 0
     @State private var reportPeriod: WeightTracker.Period = .month
     @State private var showArchive = false
     /// The shared undo bar (decision 7, 2026-12-17): a deleted weigh-in leaves the logbook at once and is deleted when
@@ -88,13 +89,6 @@ struct WeightDetailView: View {
     @StateObject private var undo = ForgeUndoQueue()
 
     enum WeightSection: Hashable { case overview, history, reports }
-    enum HistoryRange: Int, CaseIterable, Identifiable {
-        case month = 30, quarter = 90, year = 365, all = 0
-        var id: Int { rawValue }
-        var label: LocalizedStringKey {
-            switch self { case .month: "30 days"; case .quarter: "90 days"; case .year: "1 year"; case .all: "All" }
-        }
-    }
 
     var body: some View {
         Group {
@@ -146,6 +140,7 @@ struct WeightDetailView: View {
     @ViewBuilder private var content: some View {
         if let s = model.snapshot {
             hero(s)
+            if shows(.chart) { historyChart(s) }
             Picker("Section", selection: $section) {
                 Text("Overview").tag(WeightSection.overview)
                 Text("History").tag(WeightSection.history)
@@ -158,6 +153,7 @@ struct WeightDetailView: View {
             case .history: history(s)
             case .reports: reports(s)
             }
+            if let words = MetricMeaningText.text("weight") { MetricMeaning { MetricMeaningWords(words: words) } }
         } else if model.loaded {
             NoopCard { emptyState }
             logButton
@@ -190,6 +186,10 @@ struct WeightDetailView: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            if let usual = usual(s) {
+                Text(verbatim: usual).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let goal = s.goal {
                 Text(goal.isMaintain
                      ? String(localized: "Goal: stay near \(mass(goal.target))")
@@ -494,62 +494,99 @@ struct WeightDetailView: View {
     // MARK: History
 
     @ViewBuilder private func history(_ s: WeightTracker.Snapshot) -> some View {
-        if shows(.chart) { historyChart(s) }
         logButton
         logbook(s)
     }
 
+    /// The switch, the arrows and the curve, first under the head as on every page about one value.
     private func historyChart(_ s: WeightTracker.Snapshot) -> some View {
-        let cutoff = historyRange == .all ? Date.distantPast : Date().addingTimeInterval(-Double(historyRange.rawValue) * 86_400)
-        let raw = s.readings.filter { $0.date >= cutoff }
-        let trend = s.trend.filter { $0.date >= cutoff }
-        let values = raw.map(\.kg) + (s.goal.map { [$0.target] } ?? [])
-        let lo = (values.min() ?? 50) - 1, hi = (values.max() ?? 100) + 1
-        return NoopCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Picker("Range", selection: $historyRange) {
-                    ForEach(HistoryRange.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented).labelsHidden()
-                Chart {
-                    ForEach(Array(raw.enumerated()), id: \.offset) { _, p in
-                        PointMark(x: .value("Day", p.date), y: .value("Weight", p.kg))
-                            .foregroundStyle(StrandPalette.textTertiary).symbolSize(14)
-                    }
-                    ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
-                        LineMark(x: .value("Day", p.date), y: .value("Weight", p.kg))
-                            .foregroundStyle(ChartLook.ink(Self.weightTint)).lineStyle(ChartLook.line(or: 2.5)).interpolationMethod(.monotone)
-                    }
-                    if ChartLook.isOn, let last = trend.last {
-                        PointMark(x: .value("Day", last.date), y: .value("Weight", last.kg))
-                            .foregroundStyle(Self.weightTint).symbolSize(ChartLook.endSymbol)
-                    }
-                    if let goal = s.goal {
-                        if let band = goal.band {
-                            RectangleMark(yStart: .value("Low", goal.target - band), yEnd: .value("High", goal.target + band))
-                                .foregroundStyle(StrandPalette.statusPositive.opacity(0.12))
-                        }
-                        RuleMark(y: .value("Goal", goal.target))
-                            .foregroundStyle(StrandPalette.statusPositive).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                            .annotation(position: .top, alignment: .leading) {
-                                Text("Goal").font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.statusPositive)
+        let all = s.trend.map { TrendPoint(date: $0.date, value: $0.kg) }
+        let cut = MetricWindow.cut(all, span: span, back: back)
+        let from = cut.window?.lowerBound ?? .distantPast
+        let to = cut.window.flatMap { Calendar.current.date(byAdding: .day, value: 1, to: $0.upperBound) } ?? .distantFuture
+        let raw = s.readings.filter { $0.date >= from && $0.date < to }
+        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            MetricSpanSwitch(span: Binding(get: { span }, set: { span = $0; back = 0 }))
+            NoopCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    MetricTimeBar(window: cut.window, back: $back, hasEarlier: cut.hasEarlier) {
+                        if let first = cut.points.first?.date, let last = cut.points.last?.date, last > first {
+                            LargeChartButton(title: String(localized: "Weight"), full: first...last) { height, looked in
+                                curve(s, trend: cut.points, raw: raw, height: height, looked: looked)
                             }
+                        }
                     }
+                    if cut.points.isEmpty {
+                        Text(verbatim: ChartWords.reason(nil)).font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 220)
+                    } else {
+                        curve(s, trend: cut.points, raw: raw, height: 220, looked: nil)
+                    }
+                    Text("Dots: what the scale said. Line: the trend.")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
-                .chartYScale(domain: lo...hi)
-                .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { v in
-                    AxisGridLine(stroke: ChartLook.grid)
-                    AxisValueLabel { if let kg = v.as(Double.self) { Text(mass(kg, decimals: 0)) } }
-                } }
-                .frame(height: 220)
-                .spokenChart(String(localized: "Weight history"), [
-                    .dated(trend.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Trend")),
-                    .dated(raw.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Scale")),
-                ], as: .mass(units))
-                Text("Dots: what the scale said. Line: the trend.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .metricTurns($back, hasEarlier: cut.hasEarlier)
             }
         }
+    }
+
+    private func curve(_ s: WeightTracker.Snapshot, trend: [TrendPoint], raw: [WeightTracker.Point], height: CGFloat,
+                       looked: ClosedRange<Date>?) -> some View {
+        let inside = { (date: Date) in looked?.contains(date) ?? true }
+        // The scale and the time stay while a closer look moves along, also over a stretch without a weigh-in.
+        let values = raw.map(\.kg) + (s.goal.map { [$0.target] } ?? [])
+        let lo = (values.min() ?? 50) - 1, hi = (values.max() ?? 100) + 1
+        let raw = raw.filter { inside($0.date) }, trend = trend.filter { inside($0.date) }
+        let gaps = ChartGaps.marks(trend, kind: .measure)
+        // The line breaks where weeks passed without a weigh-in: its stretch is the number of gaps before it.
+        let stretch = { (date: Date) in gaps.reduce(0) { $0 + ($1.to <= date.timeIntervalSince1970 ? 1 : 0) } }
+        return Chart {
+            ForEach(Array(raw.enumerated()), id: \.offset) { _, p in
+                PointMark(x: .value("Day", p.date), y: .value("Weight", p.kg))
+                    .foregroundStyle(StrandPalette.textTertiary).symbolSize(14)
+            }
+            ForEach(gaps.filter(\.isEstimated), id: \.from) { gap in
+                ForEach(trend.filter { $0.date.timeIntervalSince1970 == gap.from || $0.date.timeIntervalSince1970 == gap.to }) { p in
+                    LineMark(x: .value("Day", p.date), y: .value("Weight", p.value), series: .value("Stretch", "gap \(gap.from)"))
+                        .foregroundStyle(Self.weightTint.opacity(0.7)).lineStyle(ChartLook.estimated())
+                }
+            }
+            ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
+                LineMark(x: .value("Day", p.date), y: .value("Weight", p.value), series: .value("Stretch", "\(stretch(p.date))"))
+                    .foregroundStyle(ChartLook.ink(Self.weightTint)).lineStyle(ChartLook.line(or: 2.5)).interpolationMethod(.monotone)
+            }
+            if ChartLook.isOn, let last = trend.last {
+                PointMark(x: .value("Day", last.date), y: .value("Weight", last.value))
+                    .foregroundStyle(Self.weightTint).symbolSize(ChartLook.endSymbol)
+            }
+            if let goal = s.goal {
+                if let band = goal.band {
+                    RectangleMark(yStart: .value("Low", goal.target - band), yEnd: .value("High", goal.target + band))
+                        .foregroundStyle(StrandPalette.statusPositive.opacity(0.12))
+                }
+                RuleMark(y: .value("Goal", goal.target))
+                    .foregroundStyle(StrandPalette.statusPositive).lineStyle(StrokeStyle(lineWidth: ChartLook.isOn ? 1 : 1.5, dash: [5, 4]))
+                    .annotation(position: .top, alignment: .leading) {
+                        Text("Goal").font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.statusPositive)
+                    }
+            }
+        }
+        .chartLooked(at: looked)
+        .chartYScale(domain: lo...hi)
+        .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { v in
+            AxisGridLine(stroke: ChartLook.grid)
+            AxisValueLabel { if let kg = v.as(Double.self) { Text(mass(kg, decimals: 0)) } }
+        } }
+        .frame(height: height)
+        .readableChart(String(localized: "Weight history"), [
+            .dated(trend.map { (date: $0.date, value: $0.value) }, name: String(localized: "Trend")),
+            .dated(raw.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Scale")),
+        ], as: .mass(units), style: ReadableChartStyle(color: Self.weightTint, gaps: gaps))
+    }
+
+    /// Where the newest weigh-in lies against the last four weeks.
+    private func usual(_ s: WeightTracker.Snapshot) -> String? {
+        MetricUsual.sentence(latest: s.latest.kg, readings: s.readings.map { (Repository.localDayKey($0.date), $0.kg) }, key: "weight") { mass($0) }
     }
 
     private func logbook(_ s: WeightTracker.Snapshot) -> some View {
@@ -712,7 +749,7 @@ struct WeightDetailView: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("No weigh-ins yet").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+            Text(verbatim: ChartWords.missing(.entry).text).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
             Text("Log one and Forge will track the trend behind the daily ups and downs. Weigh-ins from Apple Health show up here too.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
         }

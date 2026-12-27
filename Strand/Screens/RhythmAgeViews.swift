@@ -161,7 +161,7 @@ struct RhythmDayCard: View {
                     RectangleMark(xStart: .value("Hour", Double(h) + 0.12), xEnd: .value("Hour", Double(h) + 0.88),
                                   yStart: .value("Movement", 0), yEnd: .value("Movement", v))
                         .foregroundStyle(StrandPalette.agelessYoung)
-                        .clipShape(RoundedRectangle(cornerRadius: 2))
+                        .cornerRadius(ChartLook.barRadius(or: 2))
                 }
             }
             ForEach(0..<24, id: \.self) { h in
@@ -183,12 +183,11 @@ struct RhythmDayCard: View {
                 }
             }
         }
-        // The axis carries no numbers because movement has no everyday unit, so the ear gets the shape, not a range.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Movement per hour, average of the week"))
-        .chartAudio(String(localized: "Movement per hour, average of the week"), [.placed((0..<24).compactMap { h in
-            hourly[h].map { (at: Double(h), when: RhythmAgeText.hour(h), value: $0) }
-        })], as: .number())
+        // The axis carries no numbers because movement has no everyday unit, so a touched hour reads against the study's
+        // typical day instead of as a figure. The dot lies on its bar.
+        .readableChart(String(localized: "Movement per hour, average of the week"), .placed((0..<24).compactMap { h in
+            hourly[h].map { (at: Double(h) + 0.5, when: RhythmAgeText.hour(h), value: $0 / max(RhythmAge.typicalDay[h], 0.01) * 100) }
+        }), as: .percent, style: ReadableChartStyle(axis: .number, mark: { hourly[min(max(Int($0), 0), 23)] }, color: StrandPalette.agelessYoung, showsRest: false))
     }
 }
 

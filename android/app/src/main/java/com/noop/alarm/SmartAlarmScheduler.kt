@@ -66,8 +66,8 @@ object SmartAlarmScheduler {
             // detector and could advance an alarm that no longer exists.
             //
             // Deliberately NOT the same as the `canScheduleExact` bail above. There the intent still
-            // stands and the OS is only refusing right now, so the stored edges must survive for
-            // `rearmPersisted` to retry. Here there is nothing to retry.
+            // stands and the OS is only refusing right now, so the stored edges survive and `replan`
+            // tries again. Here there is nothing to retry.
             //
             // `SmartAlarmStore.weekdays` filters to 1..7, so this is unreachable through the store today;
             // the guard is for the caller that forgets, on a path where the failure is silent.
@@ -83,16 +83,18 @@ object SmartAlarmScheduler {
     }
 
     /**
-     * Re-arm the EXACT same hard deadline that was previously persisted (used by the boot receiver so
-     * the alarm survives a restart). No-op if nothing is scheduled or it's already in the past.
+     * Arms the alarm again from the wake times, after a restart and after the zone or the clock changed. The system
+     * holds one moment, and the one computed before may stand for another time of day by now (or lie in the past, when
+     * the phone was off at the time). Rings no second time in the window it has just rung in.
      */
-    fun rearmPersisted(context: Context, store: SmartAlarmStore) {
+    fun replan(context: Context, store: SmartAlarmStore) {
         if (!store.enabled) return
-        val deadlineMs = store.scheduledDeadlineMs
-        if (deadlineMs <= System.currentTimeMillis()) return
-        if (!canScheduleExact(context)) return
-        scheduleExact(context, deadlineMs)
+        arm(context, store, afterFire = firedInThisWindow(System.currentTimeMillis(), store.lastFiredMs, store.windowMinutes))
     }
+
+    /** Whether the alarm rang so shortly before [nowMs] that the end of the same wake window can still lie ahead. */
+    internal fun firedInThisWindow(nowMs: Long, lastFiredMs: Long, windowMinutes: Int): Boolean =
+        lastFiredMs > 0L && kotlin.math.abs(nowMs - lastFiredMs) <= windowMinutes * 60_000L
 
     /**
      * Move the alarm EARLIER — the ONLY hook the sleep watcher gets. The requested time is clamped to

@@ -1,8 +1,6 @@
 package com.noop.ui.forge
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +12,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -24,7 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,7 +31,6 @@ import com.noop.core.CoreTrainingSession
 import com.noop.core.StudioText
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
-import kotlin.math.abs
 
 /*
  * What a recorded route says about a workout: its height profile (iOS `WorkoutElevationCard`) and its distance splits
@@ -107,31 +102,33 @@ internal fun RouteElevationCard(e: CoreTrainingSession.Elevation) {
     }
 }
 
-/** Height over distance; a finger on it reads out the distance, the height and the grade there. */
+/** Height over distance; held, it reads out the distance, the height and the grade there. */
 @Composable
 private fun ElevationProfile(e: CoreTrainingSession.Elevation, colour: (Double) -> Color) {
     val points = e.points
     if (points.size < 2) return
     val imperial = UnitPrefs.distanceSystem(LocalContext.current) == UnitSystem.IMPERIAL
-    var touched by remember(e) { mutableStateOf<Int?>(null) }
     val low = points.minOf { it.heightM }
     // A flat route stays flat instead of filling the card with its last few decimetres.
     val span = maxOf(points.maxOf { it.heightM } - low, 10.0)
     val level = colour(0.0)
-    val marker = Forge.colors.textTertiary
-    fun nearest(x: Float, width: Int) = points.indices.minByOrNull { abs(points[it].share - x / width.coerceAtLeast(1)) }
+    val reader = rememberChartReader(e)
+    val spots = remember(e) { ForgeChartReadingMath.spots(points.map { it.share.toDouble() to it.heightM }) }
+    // The core's words for a place: its distance first, then the height and the grade there.
+    val read = { i: Int -> points.getOrNull(i)?.let { ChartReading(it.said, "") } }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val at = touched?.let { points[it] }
-        Text(at?.said ?: e.high, style = Forge.type.caption, color = if (at == null) Forge.colors.textTertiary else Forge.colors.text)
+        ForgeChartReadout(reader, null, reading = read)
+        Text(e.high, style = Forge.type.caption, color = Forge.colors.textTertiary)
         Canvas(Modifier.fillMaxWidth().height(130.dp)
-            .spokenChart(StudioText.t("Elevation"), points.map { if (imperial) it.heightM * 3.28084 else it.heightM },
-                         ChartFigure.Number(unit = if (imperial) "ft" else "m"))
-            .pointerInput(e) { detectTapGestures(onPress = { touched = nearest(it.x, size.width); tryAwaitRelease(); touched = null }) }
-            .pointerInput(e) {
-                detectHorizontalDragGestures(onDragEnd = { touched = null }, onDragCancel = { touched = null }) { change, _ ->
-                    touched = nearest(change.position.x, size.width)
+            .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot((at.x / size.width.coerceAtLeast(1)).toDouble(), spots) }
+            .forgeChartMark(reader) { i ->
+                points.getOrNull(i)?.let { p ->
+                    ChartMark(size.width * p.share, size.height * (1 - ((p.heightM - low) / span).toFloat()), colour(p.grade))
                 }
-            }) {
+            }
+            .forgeChartSteps(reader, spots.size, read)
+            .spokenChart(StudioText.t("Elevation"), points.map { if (imperial) it.heightM * 3.28084 else it.heightM },
+                         ChartFigure.Number(unit = if (imperial) "ft" else "m"))) {
             fun at(p: CoreTrainingSession.ProfilePoint) =
                 Offset(size.width * p.share, size.height * (1 - ((p.heightM - low) / span).toFloat()))
             val area = Path().apply {
@@ -143,11 +140,6 @@ private fun ElevationProfile(e: CoreTrainingSession.Elevation, colour: (Double) 
             drawPath(area, Brush.verticalGradient(listOf(level.copy(alpha = 0.28f), level.copy(alpha = 0f))))
             for (i in 1 until points.size) {
                 drawLine(colour(points[i].grade), at(points[i - 1]), at(points[i]), 2.5.dp.toPx(), StrokeCap.Round)
-            }
-            touched?.let { i ->
-                val p = at(points[i])
-                drawLine(marker, Offset(p.x, 0f), Offset(p.x, size.height), 1.dp.toPx())
-                drawCircle(colour(points[i].grade), 5.dp.toPx(), p)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

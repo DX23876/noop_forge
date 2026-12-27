@@ -2,14 +2,10 @@ package com.noop.ui.forge
 
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -21,10 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
@@ -35,22 +28,17 @@ import kotlin.math.min
 
 private val PLOT_HEIGHT = 188.dp
 
-/** Reading a chart point by point: touch and hold, then drag, so a plain swipe still scrolls the page. */
-private fun Modifier.trendsScrub(count: Int, inset: Dp, onSelect: (Int?) -> Unit): Modifier = composed {
-    val haptics = LocalHapticFeedback.current
-    val select by rememberUpdatedState(onSelect)
-    pointerInput(count, inset) {
-        fun at(x: Float) {
-            val left = inset.toPx()
-            if (count > 0 && size.width > left) select(((x - left) / (size.width - left) * count).toInt().coerceIn(0, count - 1))
-        }
-        detectDragGesturesAfterLongPress(
-            onDragStart = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); at(it.x) },
-            onDrag = { change, _ -> at(change.position.x) },
-            onDragEnd = { select(null) },
-            onDragCancel = { select(null) },
-        )
-    }
+/** Held, a chart of the page is read point by point; TalkBack steps through the same places. */
+@Composable
+private fun Modifier.trendsReading(reader: ForgeChartReader, count: Int, inset: Dp, reading: (Int) -> ChartReading?): Modifier {
+    val left = with(LocalDensity.current) { inset.toPx() }
+    return forgeChartReading(reader, count) { at, size -> ForgeChartReadingMath.slot(at.x, size.width.toFloat(), left, count) }
+        .forgeChartSteps(reader, count, reading)
+}
+
+/** One day or week of the thread in words: its values, when it was and what happened on it. */
+internal fun threadReading(page: CoreTrendsPage.Page, i: Int): ChartReading? = page.points.getOrNull(i)?.let { shown ->
+    ChartReading(shown.read, shown.`when`, page.markers.filter { i in it.index..it.endIndex }.joinToString(" · ") { it.label }.ifEmpty { null })
 }
 
 /**
@@ -59,7 +47,7 @@ private fun Modifier.trendsScrub(count: Int, inset: Dp, onSelect: (Int?) -> Unit
  * single day a dashed line; up to three carry their name above the plot, where the names cannot sit on a line.
  */
 @Composable
-internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, selected: Int?, onSelect: (Int?) -> Unit) {
+internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, reader: ForgeChartReader) {
     val colors = Forge.colors
     val density = LocalDensity.current
     val textPx = with(density) { Forge.type.caption.fontSize.toPx() }
@@ -70,8 +58,9 @@ internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, se
     val lines = listOf<Pair<(CoreTrendsPage.Point) -> Double?, Color>>({ p: CoreTrendsPage.Point -> p.rest } to tints[2],
         { p: CoreTrendsPage.Point -> p.effort } to tints[1], { p: CoreTrendsPage.Point -> p.charge } to tints[0])
     val description = listOf(page.chartTitle, page.chartSpoken).joinToString(". ")
-    Canvas(Modifier.fillMaxWidth().height(PLOT_HEIGHT + row * 2).trendsScrub(page.points.size, axis, onSelect)
+    Canvas(Modifier.fillMaxWidth().height(PLOT_HEIGHT + row * 2).trendsReading(reader, page.points.size, axis) { threadReading(page, it) }
                .clearAndSetSemantics { contentDescription = description }) {
+        val selected = reader.index
         val left = axis.toPx()
         val top = row.toPx()
         val bottom = size.height - row.toPx()
@@ -164,12 +153,13 @@ private const val BALANCE_REACH = 60.0
  * wearer's own last 90 days, down the other way, grey inside the band where both match.
  */
 @Composable
-internal fun TrendsBalanceChart(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?) -> Unit) {
+internal fun TrendsBalanceChart(page: CoreTrendsPage.Page, reader: ForgeChartReader) {
     val colors = Forge.colors
     val tints = page.balance.map { balanceTint(it.zone) }
     val description = listOf(page.words.balance, page.balanceSpoken).joinToString(". ")
-    Canvas(Modifier.fillMaxWidth().height(PLOT_HEIGHT).trendsScrub(page.balance.size, 0.dp, onSelect)
+    Canvas(Modifier.fillMaxWidth().height(PLOT_HEIGHT).trendsReading(reader, page.balance.size, 0.dp) { i -> page.balance.getOrNull(i)?.let { ChartReading(it.read, "") } }
                .clearAndSetSemantics { contentDescription = description }) {
+        val selected = reader.index
         fun y(gap: Double) = (size.height / 2 * (1 - gap.coerceIn(-BALANCE_REACH, BALANCE_REACH) / BALANCE_REACH)).toFloat()
         drawRoundRect(colors.inset, Offset(0f, y(page.balanceBand)), Size(size.width, y(-page.balanceBand) - y(page.balanceBand)),
                       CornerRadius(4.dp.toPx()))
@@ -180,7 +170,7 @@ internal fun TrendsBalanceChart(page: CoreTrendsPage.Page, selected: Int?, onSel
             val top = min(y(week.gap), y(0.0))
             val height = max(2.dp.toPx(), max(y(week.gap), y(0.0)) - top)
             drawRoundRect(tints[i].copy(alpha = if (selected == null || selected == i) 1f else 0.4f),
-                          Offset(slot * (i + 0.5f) - width / 2, top), Size(width, height), CornerRadius(min(3.dp.toPx(), width / 2)))
+                          Offset(slot * (i + 0.5f) - width / 2, top), Size(width, height), CornerRadius(min(ForgeChart.barRadius(3.dp).toPx(), width / 2)))
         }
     }
 }

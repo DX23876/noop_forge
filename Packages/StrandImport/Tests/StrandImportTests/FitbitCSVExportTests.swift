@@ -239,6 +239,18 @@ final class FitbitCSVExportTests: XCTestCase {
         XCTAssertEqual(result.days.map(\.day), ["2026-07-10"])
     }
 
+    /// Two unpacked exports in one folder hold the same old file; two files of one export share a day.
+    func testTheSameOldFileTwiceCountsItsStepsOnce() throws {
+        let file = #"[{"dateTime":"01/10/26 08:00:00","value":"5000"},{"dateTime":"01/10/26 09:00:00","value":"3000"}]"#
+        let earlier = #"[{"dateTime":"01/10/26 08:00:00","value":"5000"}]"#
+        let split = #"[{"dateTime":"01/10/26 23:00:00","value":"100"}]"#
+        let result = try read([
+            "one/Fitbit/steps-2026-01-01.json": earlier, "two/Fitbit/steps-2026-01-01.json": file,
+            "two/Fitbit/steps-2026-01-10.json": split,
+        ])
+        XCTAssertEqual(try day(result, "2026-01-10").steps, 8_100)
+    }
+
     /// No source shows a localized export. Where one exists, its files are found by columns or read by position.
     func testRenamedFilesAndTranslatedHeaders() throws {
         let result = try read([

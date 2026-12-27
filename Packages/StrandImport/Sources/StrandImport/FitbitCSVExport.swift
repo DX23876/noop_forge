@@ -146,7 +146,7 @@ struct FitbitCSVExport {
         for entry in export.entries where entry.name.hasSuffix(".json") && FitbitExportParser.reads(entry.name) {
             guard let data = try ExportEntries.data(entry, limit: WearableExportImporter.maxEntryBytes) else { continue }
             try spend(data.count)
-            fold.addOldLayout(FitbitExportParser.parse([entry.path: data], timeZone: fold.zone))
+            fold.addOldLayout(FitbitExportParser.parse([entry.path: data], timeZone: fold.zone), file: entry.name)
         }
 
         let result = fold.result()

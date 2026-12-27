@@ -23,6 +23,19 @@ import GRDB
 extension WhoopStore {
     /// The first moment from which imported days still wait for a pass, in unix seconds. Removed once one stored them.
     public static let importedDaysCursor = "import:scoreFrom"
+    /// Counts the imports that added days to score. A second import can leave the earliest day as it was, so a pass
+    /// that began before it only knows from this that there is more to do.
+    public static let importedDaysRunCursor = "import:scoreRun"
+
+    /// Forgets the waiting imported days once a pass stored them, unless another import came while it ran.
+    public func noteImportedDaysScored(from: Int, run: Int) async throws {
+        try syncWrite { db in
+            try db.execute(sql: """
+                DELETE FROM cursors WHERE name = ?1 AND value = ?2
+                    AND COALESCE((SELECT value FROM cursors WHERE name = ?3), 0) = ?4
+                """, arguments: [Self.importedDaysCursor, from, Self.importedDaysRunCursor, run])
+        }
+    }
 
     public struct ForkBackupOptions: Sendable {
         /// Nights and detected workouts the wearer deleted here, as the iPhone keeps them outside the store. They do
@@ -702,7 +715,8 @@ private struct ForkBackupMerge {
             if Tables.soberItems.contains(item) { report.leave(.soberLog); continue }
             if item == Tables.periodItem {
                 guard yes != false else { continue }
-                let level = amount.map { Int($0.rounded()) }.flatMap { (1...4).contains($0) ? $0 : nil }
+                // Compared before it becomes a whole number: a broken file can hold one no `Int` takes.
+                let level = amount.map { $0.rounded() }.flatMap { (1.0...4.0).contains($0) ? Int($0) : nil }
                 // The wearer's own entry and one from Apple Health can name the same day; a level wins over none.
                 bleeding[day] = .some((bleeding[day] ?? nil) ?? level)
                 continue
@@ -868,6 +882,9 @@ private struct ForkBackupMerge {
             try db.execute(sql: """
                 INSERT INTO main.cursors (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = MIN(value, excluded.value)
                 """, arguments: [WhoopStore.importedDaysCursor, from])
+            try db.execute(sql: """
+                INSERT INTO main.cursors (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1
+                """, arguments: [WhoopStore.importedDaysRunCursor])
         } else if report.addedTotal > 0 {
             // Day rows and answers move no reading, but the next pass must not stop as "nothing new".
             _ = try WhoopStore.bumpSensorWriteSeq(db)

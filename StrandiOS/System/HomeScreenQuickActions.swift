@@ -67,6 +67,11 @@ final class HomeScreenQuickActionAppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// Upright everywhere but on a large chart (`ChartOrientation`).
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        ChartOrientation.mask
+    }
+
     /// The system relaunched the app because a background transfer finished. The handler must be
     /// called once the session has delivered its events, or iOS records the app as unresponsive.
     func application(

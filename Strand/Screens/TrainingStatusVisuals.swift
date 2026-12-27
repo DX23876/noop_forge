@@ -272,8 +272,7 @@ struct StatusBadge: View {
 
 /// Eight weeks of one lane's ratio against its usual — the same daily readings the hero is built from.
 ///
-/// Touching the chart reads out any day (iOS 17 / macOS 14); without a touch the readout is the latest
-/// day. One lane at a time: with the line coloured by zone, two lines would be two lines in the same
+/// Holding the chart reads out any day; without a touch the readout is the latest day. One lane at a time: with the line coloured by zone, two lines would be two lines in the same
 /// colours. Values are clamped to the drawn range (0.4–1.8): a day at 2.4 sits on the top edge rather
 /// than squashing every other day into a thin stripe.
 struct LoadRatioChart: View {
@@ -287,7 +286,7 @@ struct LoadRatioChart: View {
     }
 
     @State private var lane: Lane = .strength
-    @State private var selection: Date?
+    @StateObject private var reader = ChartReader()
 
     static let floor = 0.4
     static let ceiling = 1.8
@@ -304,73 +303,70 @@ struct LoadRatioChart: View {
     var body: some View {
         let days = days
         let samples = days.compactMap { $0 }
-        let focus = focusSample(in: samples)
+        let spots = spots(samples)
         return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            header(focus)
+            Text("Load against your usual")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
             Picker("Load against your usual", selection: $lane) {
                 Text("Strength").tag(Lane.strength)
                 Text("Cardiovascular").tag(Lane.cardio)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            chart(samples: samples, focus: focus)
+            ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(spots, at: $0) }
+            chart(samples: samples, gaps: gaps(samples), spots: spots)
         }
+        .onChangeCompat(of: lane) { _ in reader.end() }
     }
 
-    /// The touched day, or the latest one.
-    private func focusSample(in samples: [Sample]) -> Sample? {
-        guard let selection else { return samples.last }
-        return samples.min { abs($0.date.timeIntervalSince(selection)) < abs($1.date.timeIntervalSince(selection)) }
+    private func gaps(_ samples: [Sample]) -> [ChartGapMark] {
+        ChartGaps.marks(times: samples.map { Int($0.date.timeIntervalSince1970) }, kind: .daily)
     }
 
-    private func header(_ focus: Sample?) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("Load against your usual")
-                .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.textPrimary)
-            Spacer(minLength: NoopMetrics.space2)
-            if let focus {
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(verbatim: LoadScale.ratioText(focus.value))
-                        .font(StrandFont.number(17, weight: .bold))
-                        .foregroundStyle(lane == .strength ? StrandPalette.effortColor : StrandPalette.metricCyan)
-                        .contentTransition(.numericText())
-                    Text(focus.date, format: .dateTime.day().month(.abbreviated))
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-                .animation(NoopMotion.value, value: focus.date)
-            }
-        }
+    private func spots(_ samples: [Sample]) -> [ChartSpot] {
+        ChartReadingMath.spots(samples.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps(samples))
+    }
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        return ChartReading(value: spots[index].value.map(LoadScale.ratioText) ?? "",
+                            when: ChartMoment.day(spots[index].at), note: spots[index].note)
     }
 
     private func clamped(_ value: Double) -> Double { min(max(value, Self.floor), Self.ceiling) }
 
-    private func chart(samples: [Sample], focus: Sample?) -> some View {
+    private func chart(samples: [Sample], gaps: [ChartGapMark], spots: [ChartSpot]) -> some View {
         let tint = lane == .strength ? StrandPalette.effortColor : StrandPalette.metricCyan
+        let bridges = TrendChart.bridges(samples.map { TrendPoint(date: $0.date, value: clamped($0.value)) }, over: gaps)
         return Chart {
             RuleMark(y: .value("Usual", 1.0))
                 .foregroundStyle(StrandPalette.textSecondary.opacity(0.7))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                 AreaMark(x: .value("Day", sample.date), yStart: .value("Floor", Self.floor),
-                         yEnd: .value("Ratio", clamped(sample.value)))
+                         yEnd: .value("Ratio", clamped(sample.value)),
+                         series: .value("Stretch", TrendChart.stretch(sample.date, over: gaps)))
                     .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.isOn ? ChartLook.floor : 0.26), tint.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
             }
+            // Days without a comparison: a day or two in dashes, longer ones empty.
+            ForEach(bridges, id: \.id) { bridge in
+                ForEach(bridge.ends) { end in
+                    LineMark(x: .value("Day", end.date), y: .value("Ratio", end.value), series: .value("Stretch", bridge.id))
+                        .foregroundStyle(tint.opacity(0.7))
+                        .lineStyle(ChartLook.estimated())
+                }
+            }
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
-                LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)))
+                LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)),
+                         series: .value("Stretch", TrendChart.stretch(sample.date, over: gaps)))
                     .foregroundStyle(ChartLook.ink(tint))
                     .lineStyle(ChartLook.line(or: 3))
                     .interpolationMethod(.monotone)
             }
-            if let focus {
-                if selection != nil {
-                    RuleMark(x: .value("Day", focus.date))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .lineStyle(StrokeStyle(lineWidth: 1))
-                }
+            if let focus = samples.last {
                 PointMark(x: .value("Day", focus.date), y: .value("Ratio", clamped(focus.value)))
                     .symbol {
                         FocusDot(color: tint)
@@ -400,12 +396,12 @@ struct LoadRatioChart: View {
             }
         }
         .chartLegend(.hidden)
-        .trainingChartSelection($selection)
-        .liquidSelectionHaptic(trigger: focus?.date)
+        .chartOverlay { ChartReadingLayer($0, reader: reader, spots: spots) { _ in tint } }
         .animation(NoopMotion.card, value: lane)
         .frame(height: 190)
         .spokenChart(String(localized: "Load against your usual"),
-                     .dated(samples.map { (date: $0.date, value: $0.value) }), as: .number(decimals: 2), reference: .usual(1))
+                     .dated(samples.map { (date: $0.date, value: $0.value) }), as: .number(decimals: 2), reference: .usual(1),
+                     steps: ChartStepSource(reader: reader, count: spots.count) { reading(spots, at: $0) })
     }
 
 }
@@ -707,15 +703,6 @@ extension View {
     @ViewBuilder func trainingSymbolPulse(_ active: Bool) -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
             self.symbolEffect(.pulse, options: .repeating, isActive: active)
-        } else {
-            self
-        }
-    }
-
-    /// Lets a chart be touched to read out a day (iOS 17 / macOS 14).
-    @ViewBuilder func trainingChartSelection(_ selection: Binding<Date?>) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
-            self.chartXSelection(value: selection)
         } else {
             self
         }

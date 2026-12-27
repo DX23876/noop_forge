@@ -253,31 +253,6 @@ struct ForgeScoreDayHint: View {
     }
 }
 
-extension View {
-    /// Makes each day's column of a week chart (days as x 0 to 6) the way to that day's page. The columns come from the
-    /// chart's own scale, which narrows when a day at the edge has no mark. A day still ahead opens nothing.
-    func forgeOpensScoreDay(_ kind: ScoreDay.Kind, days: [String]) -> some View {
-        chartOverlay { proxy in
-            GeometryReader { geo in
-                if let plot = proxy.plotFrame, let first = proxy.position(forX: 0), let second = proxy.position(forX: 1) {
-                    let today = Repository.logicalDayKey(Date())
-                    ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                        if day <= today, let x = proxy.position(forX: index) {
-                            NavigationLink(value: ForgeRoute.scoreDay(kind, day: day)) {
-                                Color.clear.contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text(verbatim: ForgeScoreDayBar.title(day)))
-                            .frame(width: max(abs(second - first), 1), height: geo.size.height)
-                            .position(x: geo[plot].minX + x, y: geo.size.height / 2)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 /// A past day's score as its ring, on the score's own page and, smaller, on the day's page.
 struct ForgeDayRing: View {
     let kind: ScoreDay.Kind

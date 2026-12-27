@@ -431,6 +431,16 @@ struct SmartAlarmView: View {
                 }
                 .frame(minHeight: 42)
 
+                #if os(iOS)
+                if phoneAlarm.status == .mayStillRing {
+                    Text("Your iPhone did not remove the alarm, so it may still ring. Open Forge again later and it tries once more.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.statusWarningForeground)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                #endif
+
                 // The time itself lives in the wake-time card above, shared with the reminder. This card
                 // only decides WHETHER and on which days the strap buzzes at it.
                 if behavior.smartAlarmEnabled {

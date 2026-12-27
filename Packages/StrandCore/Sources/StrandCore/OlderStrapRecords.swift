@@ -161,6 +161,8 @@ public enum OlderStrapRecords {
         public let pairings: [Int64: Int]
         /// Where the days an import added raw readings to begin (`WhoopStore.importedDaysCursor`).
         public var importedFrom: Int?
+        /// How many imports had added days when this was asked (`WhoopStore.importedDaysRunCursor`).
+        public var importRun: Int?
         /// The first moment a pass has to reach.
         var oldest: Int? { (Array(pairings.values) + [importedFrom].compactMap { $0 }).min() }
     }
@@ -169,18 +171,20 @@ public enum OlderStrapRecords {
         let open = try await store.strapPairingsWithWork().filter { $0.keepSince == nil }
         var pairings: [Int64: Int] = [:]
         for pairing in open { if let from = pairing.scoreFrom { pairings[pairing.id] = from } }
+        // The count first: an import between the two reads then makes the pass run once more, never once less.
+        let run = try await store.cursor(WhoopStore.importedDaysRunCursor)
         let imported = try await store.cursor(WhoopStore.importedDaysCursor)
         guard let oldest = (Array(pairings.values) + [imported].compactMap { $0 }).min() else { return nil }
         let start = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(oldest)))
         let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0
         // One more: the first filled day belongs to a window that starts the evening before.
-        return ToScore(maxDays: max(21, days + 2), pairings: pairings, importedFrom: imported)
+        return ToScore(maxDays: max(21, days + 2), pairings: pairings, importedFrom: imported, importRun: run)
     }
 
     public static func noteScored(_ scored: ToScore, store: WhoopStore) async throws {
         for (id, from) in scored.pairings { try await store.noteKeptDaysScored(pairingId: id, from: from) }
-        // An import while the pass ran may have lowered it; then it stays.
-        if let from = scored.importedFrom { try await store.removeCursor(WhoopStore.importedDaysCursor, ifEqualTo: from) }
+        // An import while the pass ran added days it may have gone past already; then it stays.
+        if let from = scored.importedFrom { try await store.noteImportedDaysScored(from: from, run: scored.importRun ?? 0) }
     }
 
     /// `toScore` for a host that asks every minute: nothing for an hour after a pass that did not get through, since

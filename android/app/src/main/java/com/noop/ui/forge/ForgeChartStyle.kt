@@ -100,6 +100,16 @@ internal fun DrawScope.forgeTrendLine(points: List<Offset>, tint: Color, ground:
     if (end || points.size == 1) forgeEndPoint(last, tint, ground)
 }
 
+/** The short silences of a line in dashes, as iOS's `TrendChart.bridges`: from the reading before each to the one after it. */
+internal fun DrawScope.forgeEstimated(gaps: List<ChartGapMark>, times: List<Double>, at: List<Offset>, tint: Color, width: Dp = ForgeChart.line) {
+    for (gap in gaps) if (gap.isEstimated) {
+        val a = times.indexOfLast { it <= gap.from }
+        val b = times.indexOfFirst { it >= gap.to }
+        if (a >= 0 && b > a) drawPath(Path().apply { moveTo(at[a].x, at[a].y); lineTo(at[b].x, at[b].y) }, tint.copy(alpha = tint.alpha * 0.7f),
+                                      style = with(ForgeChart) { estimated(width) })
+    }
+}
+
 /** The newest reading: one dot with a rim in the card's own ground, so it stands off the line. */
 internal fun DrawScope.forgeEndPoint(at: Offset, tint: Color, ground: Color) {
     if (ForgeChart.drawsEnd) forgeDot(at, tint, ground) else drawCircle(tint, ForgeChart.end.toPx() / 2, at)

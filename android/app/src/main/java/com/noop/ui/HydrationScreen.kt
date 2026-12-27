@@ -485,7 +485,7 @@ private fun HydrationHistoryBars(
     accent: Color,
 ) {
     if (history.isEmpty()) {
-        Text(uiString(R.string.l10n_hydration_screen_no_history_yet_933f417e), style = NoopType.footnote, color = Palette.textTertiary)
+        com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.ENTRIES, 0, 1)?.let { com.noop.ui.forge.MetricMissing(it) }
         return
     }
     val goal = goalMl.coerceAtLeast(1).toDouble()
@@ -497,11 +497,14 @@ private fun HydrationHistoryBars(
     val ceiling = kotlin.math.max(goal, maxMl).coerceAtLeast(1.0)
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(96.dp)) {
+        com.noop.ui.forge.ReadableChart(history.size, { i -> history.getOrNull(i)?.let { (day, ml) ->
+            com.noop.ui.forge.ChartReading(String.format(Locale.getDefault(), "%.1f L", ml / 1000), vitalReadingDateLabel(day))
+        } }, accent, history, inset = (-5).dp, end = (-5).dp) { held ->
+        Canvas(modifier = held.fillMaxWidth().height(96.dp)) {
             val n = history.size
             val gap = 10.dp.toPx()
             val barW = (size.width - gap * (n - 1)) / n
-            val corner = 6.dp.toPx()
+            val corner = com.noop.ui.forge.ForgeChart.barRadius(6.dp).toPx()
             history.forEachIndexed { i, (_, ml) ->
                 val x = i * (barW + gap)
                 // Track (full-height faint bar).
@@ -513,6 +516,7 @@ private fun HydrationHistoryBars(
                     drawRoundRectBar(x, size.height - h, barW, h, corner, color)
                 }
             }
+        }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             history.forEach { (dayKey, _) ->

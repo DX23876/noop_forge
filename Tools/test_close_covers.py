@@ -38,6 +38,11 @@ class IPhoneCovers(unittest.TestCase):
         self.assertIn("session.minimize()", swift_function(SHELL, "afterClosingCovers"))
         self.assertIn("case .activeWorkout where session.isPresented", swift_function(SHELL, "open"))
 
+    def test_a_large_chart_goes_too(self):
+        # It is a cover of its page and holds the phone across, so the search for the shell's own covers cannot find it.
+        self.assertIn("ChartOrientation.hasOpenChart", swift_function(SHELL, "coversOpen"))
+        self.assertIn("ChartOrientation.leaveOpenChart()", swift_function(SHELL, "afterClosingCovers"))
+
     def test_nothing_waits_for_a_sheet_by_itself(self):
         self.assertNotIn("0.45", SHELL, "use afterClosingCovers instead of closing one sheet and waiting")
 
@@ -51,6 +56,10 @@ class AndroidCovers(unittest.TestCase):
             self.assertIn("covers", source)
             self.assertNotIn("rememberMoreNavigator()", source, name)
             self.assertNotRegex(source, r"rememberSaveable\s*\{", name)
+
+    def test_a_large_chart_goes_too(self):
+        covers = (FORGE / "ForgeCovers.kt").read_text(encoding="utf-8")
+        self.assertIn("LargeChartHolder.closeShown()", covers[covers.index("fun close()"):covers.index("internal fun state()")])
 
     def test_every_way_in_closes_what_is_open(self):
         root = (FORGE / "ForgeRoot.kt").read_text(encoding="utf-8")

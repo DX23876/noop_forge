@@ -1318,7 +1318,7 @@ internal fun ForgeWeekBars(days: List<String>, values: List<Double>, today: Stri
                 // Today solid, the days behind it quieter: the bar still being filled is the one asked about.
                 drawRoundRect(tint.copy(alpha = if (day == today) 1f else 0.5f),
                               Offset(i * slot + (slot - w) / 2, size.height - h), Size(w, h),
-                              CornerRadius(4.dp.toPx(), 4.dp.toPx()))
+                              CornerRadius(ForgeChart.barRadius(4.dp).toPx()))
             }
             // One dashed rule for the goal, so "over the goal" can be SEEN and not only read below.
             if (goal != null && goal > 0 && top > 0) goalRule(colors.textSecondary, goal / top)

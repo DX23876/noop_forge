@@ -3,8 +3,8 @@ import StrandDesign
 
 /// The elevation profile over distance, drawn for this data: the line takes the cardio colour on the level
 /// and descents and warms to the Effort colour where the climb steepens (`ElevationGradeStyle`), over a soft
-/// fill that fades into the card. Height and distance are labelled on their axes; a finger on the profile
-/// reads out distance, height and grade at that point.
+/// fill that fades into the card. Height and distance are labelled on their axes; holding the
+/// profile reads out height, distance and grade at that point, above it.
 struct ElevationProfileGraph: View {
     let system: UnitSystem
     var isAbsolute = true
@@ -14,7 +14,7 @@ struct ElevationProfileGraph: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drawn: CGFloat = 0
-    @State private var scrubIndex: Int?
+    @StateObject private var reader = ChartReader()
     @State private var plotSize: CGSize = .zero
 
     init(samples: [(distanceM: Double, heightM: Double, grade: Double)], system: UnitSystem,
@@ -28,6 +28,7 @@ struct ElevationProfileGraph: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            if allowsScrub { ChartReadout(reader, rest: nil, reading: reading) }
             HStack(alignment: .top, spacing: NoopMetrics.space2) {
                 ElevationProfileYAxis(low: geometry.low, high: geometry.high, system: system)
                 ZStack(alignment: .topLeading) {
@@ -43,31 +44,26 @@ struct ElevationProfileGraph: View {
                         .stroke(LinearGradient(stops: geometry.gradeStops, startPoint: .leading, endPoint: .trailing),
                                 style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                         .shadow(color: StrandPalette.cardioColor.opacity(0.35), radius: 4)
-                    if let scrubIndex, geometry.points.indices.contains(scrubIndex) {
-                        let point = geometry.points[scrubIndex]
-                        Rectangle().fill(StrandPalette.hairlineStrong)
-                            .frame(width: 1)
-                            .offset(x: point.x * plotSize.width)
-                        Circle().fill(ElevationGradeStyle.color(forGrade: geometry.samples[scrubIndex].grade))
-                            .frame(width: 10, height: 10)
-                            .offset(x: point.x * plotSize.width - 5, y: point.y * plotSize.height - 5)
+                    if allowsScrub {
+                        ChartReadMark(reader, height: plotSize.height) { index in
+                            guard geometry.points.indices.contains(index) else { return nil }
+                            let point = geometry.points[index]
+                            return (point.x * plotSize.width, point.y * plotSize.height,
+                                    ElevationGradeStyle.color(forGrade: geometry.samples[index].grade))
+                        }
                     }
                 }
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { plotSize = $0 }
-                .overlay(alignment: .top) {
-                    if let scrubIndex, geometry.samples.indices.contains(scrubIndex) {
-                        ElevationScrubReadout(sample: geometry.samples[scrubIndex], system: system)
-                    }
-                }
-                .contentShape(Rectangle())
-                .gesture(scrubGesture, including: allowsScrub ? .all : .subviews)
+                .modifier(ElevationReadable(on: allowsScrub, reader: reader, count: geometry.samples.count) {
+                    geometry.nearestIndex(toShare: $0.x / max(1, plotSize.width))
+                })
             }
             .frame(height: height)
             ElevationProfileXAxis(totalDistanceM: geometry.totalDistanceM, system: system)
                 .padding(.leading, NoopMetrics.space10)
         }
         .onAppear(perform: drawIn)
-        .accessibilityElement(children: .ignore)
+        .chartSteps(reader, count: allowsScrub ? geometry.samples.count : 0, summary: "", reading: reading)
         .accessibilityLabel(Text(accessibilitySummary))
     }
 
@@ -81,12 +77,12 @@ struct ElevationProfileGraph: View {
         }
     }
 
-    private var scrubGesture: some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                scrubIndex = geometry.nearestIndex(toShare: value.location.x / max(1, plotSize.width))
-            }
-            .onEnded { _ in scrubIndex = nil }
+    private func reading(_ index: Int) -> ChartReading? {
+        guard geometry.samples.indices.contains(index) else { return nil }
+        let sample = geometry.samples[index]
+        return ChartReading(value: UnitFormatter.elevationFromMeters(sample.heightM, system: system),
+                            when: UnitFormatter.distanceFromMeters(sample.distanceM, system: system),
+                            note: UnitFormatter.gradePercent(sample.grade))
     }
 
     private var accessibilitySummary: String {
@@ -97,5 +93,17 @@ struct ElevationProfileGraph: View {
         return isAbsolute
             ? String(localized: "Elevation profile over \(distance), from \(low) to \(high).")
             : String(localized: "Elevation profile over \(distance), relative to the start.")
+    }
+}
+
+/// A preview of a profile takes no touches.
+private struct ElevationReadable: ViewModifier {
+    let on: Bool
+    let reader: ChartReader
+    let count: Int
+    let place: (CGPoint) -> Int?
+
+    func body(content: Content) -> some View {
+        if on { content.chartReadable(reader, count: count, place: place) } else { content }
     }
 }

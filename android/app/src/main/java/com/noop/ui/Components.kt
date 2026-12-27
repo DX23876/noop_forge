@@ -1527,14 +1527,16 @@ fun LazyScreenScaffold(
 ) {
     // Fork: inside the Forge Settings the host's chrome replaces the canvas, the backdrop and the header.
     LocalHostedChrome.current?.let { hosted ->
-        LazyColumn(
-            Modifier.fillMaxSize().widthIn(max = hosted.maxContentWidth),
-            state = listState,
-            contentPadding = PaddingValues(start = hosted.horizontalPadding, end = hosted.horizontalPadding, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(hosted.rowSpacing),
-        ) {
-            item { hosted.header(title, subtitle, trailing) }
-            content()
+        com.noop.ui.forge.LargeChartHost {
+            LazyColumn(
+                Modifier.fillMaxSize().widthIn(max = hosted.maxContentWidth),
+                state = listState,
+                contentPadding = PaddingValues(start = hosted.horizontalPadding, end = hosted.horizontalPadding, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(hosted.rowSpacing),
+            ) {
+                item { hosted.header(title, subtitle, trailing) }
+                content()
+            }
         }
         return
     }
@@ -1578,19 +1580,21 @@ fun LazyScreenScaffold(
             Modifier.fillMaxWidth()
         }
     val list: @Composable () -> Unit = {
-        LazyColumn(
-            modifier = listModifier,
-            state = listState,
-            contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
-            // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
-            // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
-            // the iOS-compact section rhythm).
-            verticalArrangement = Arrangement.spacedBy(rowSpacing),
-        ) {
-            if (header != null) {
-                item { header() }
+        com.noop.ui.forge.LargeChartHost {
+            LazyColumn(
+                modifier = listModifier,
+                state = listState,
+                contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
+                // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
+                // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
+                // the iOS-compact section rhythm).
+                verticalArrangement = Arrangement.spacedBy(rowSpacing),
+            ) {
+                if (header != null) {
+                    item { header() }
+                }
+                content()
             }
-            content()
         }
     }
 

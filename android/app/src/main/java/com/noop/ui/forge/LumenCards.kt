@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -404,7 +405,29 @@ internal fun LumenDayCard(viewModel: AppViewModel, nav: LumenNav) {
                                                 d.windowStart..d.now)
                     }
                     val label = stringResource(R.string.lumen_day_chart)
-                    LumenDayChart(d, spans, Modifier.fillMaxWidth().height(176.dp).clearAndSetSemantics { contentDescription = label })
+                    val beats = remember(d) { d.heart.filter { it.bpm.isFinite() } }
+                    val spots = remember(beats, d.gaps) { ForgeChartReadingMath.spots(beats.map { it.ts.toDouble() to it.bpm }, d.gaps) }
+                    val reader = rememberChartReader(beats)
+                    val clock = rememberClockFormatter()
+                    val read = { i: Int -> spots.getOrNull(i)?.let {
+                        ChartReading(it.value?.let { bpm -> "${bpm.roundToInt()} bpm" }.orEmpty(),
+                                     java.time.Instant.ofEpochSecond(it.at.toLong()).atZone(java.time.ZoneId.systemDefault()).format(clock), it.note)
+                    } }
+                    val axis = with(LocalDensity.current) { 30.dp.toPx() }
+                    val x0 = d.windowStart.toDouble()
+                    val length = max(d.now.toDouble(), x0 + 3_600) - x0
+                    val (lo, hi) = remember(d) { lumenDayDomain(d.heart.map { it.bpm } + listOfNotNull(d.summary?.restingBpm)) }
+                    ForgeChartReadout(reader, spots.indexOfLast { it.point != null }.takeIf { it >= 0 }, ink = colors.text, quiet = LumenPalette.copy, reading = read)
+                    LumenDayChart(d, spans, Modifier.fillMaxWidth().height(176.dp)
+                        .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(x0 + at.x / (size.width - axis) * length, spots) }
+                        .forgeChartMark(reader) { i -> spots.getOrNull(i)?.let { spot ->
+                            val top = 22.dp.toPx()
+                            ChartMark(((size.width - axis) * (spot.at - x0) / length).toFloat(),
+                                      spot.value?.let { (top + (size.height - top - 18.dp.toPx()) * (1 - (it - lo) / (hi - lo))).toFloat() },
+                                      LumenPalette.dayArea)
+                        } }
+                        .forgeChartSteps(reader, spots.size, read)
+                        .clearAndSetSemantics { contentDescription = label })
                     LumenDayStats(summary)
                 }
                 d != null -> Text(stringResource(R.string.lumen_day_empty), style = lumenSans(LumenMetrics.subhead), color = LumenPalette.copy)
@@ -489,17 +512,24 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
                 drawLine(LumenPalette.white.copy(alpha = 0.22f), Offset(0f, py(r)), Offset(pw, py(r)), 1.dp.toPx(),
                          pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
             }
-            val points = d.heart.filter { it.bpm.isFinite() }.map { Offset(px(it.ts.toDouble()), py(it.bpm)) }
+            val beats = d.heart.filter { it.bpm.isFinite() }
+            val points = beats.map { Offset(px(it.ts.toDouble()), py(it.bpm)) }
             if (points.size >= 2) {
-                val line = monotonePath(points)
-                val area = Path().apply {
-                    addPath(line)
-                    lineTo(points.last().x, top + ph); lineTo(points.first().x, top + ph); close()
+                // One line per unbroken run of readings; a short silence is dashed, a longer one stays empty.
+                val times = beats.map { it.ts.toDouble() }
+                val stretches = ForgeChartReadingMath.stretches(times, d.gaps)
+                points.indices.groupBy { stretches[it] }.values.filter { it.size > 1 }.forEach { run ->
+                    val line = monotonePath(run.map { points[it] })
+                    val area = Path().apply {
+                        addPath(line)
+                        lineTo(points[run.last()].x, top + ph); lineTo(points[run.first()].x, top + ph); close()
+                    }
+                    drawPath(area, Brush.verticalGradient(listOf(LumenPalette.dayArea.copy(alpha = 0.16f), LumenPalette.dayArea.copy(alpha = 0f)),
+                                                          top, top + ph))
+                    drawPath(line, Brush.verticalGradient(LumenPalette.dayLine, top, top + ph),
+                             style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
-                drawPath(area, Brush.verticalGradient(listOf(LumenPalette.dayArea.copy(alpha = 0.16f), LumenPalette.dayArea.copy(alpha = 0f)),
-                                                      top, top + ph))
-                drawPath(line, Brush.verticalGradient(LumenPalette.dayLine, top, top + ph),
-                         style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                forgeEstimated(d.gaps, times, points, LumenPalette.dayArea)
                 forgeEndPoint(points.last(), LumenPalette.dayArea, colors.surface)
             }
             peak?.let { (ts, bpm) -> drawCircle(effortTone, 2.6.dp.toPx(), Offset(px(ts.toDouble()), py(bpm))) }

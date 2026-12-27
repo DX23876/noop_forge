@@ -91,8 +91,8 @@ struct TrendsThreadCard: View {
     let page: TrendsPageModel
     @Binding var effortFromDayBefore: Bool
     @State private var showsBalance = false
-    @State private var point: Int?
-    @State private var week: Int?
+    @StateObject private var point = ChartReader()
+    @StateObject private var week = ChartReader()
 
     private static var colors: [Color] { [StrandPalette.chargeColor, StrandPalette.effortColor, StrandPalette.restColor] }
 
@@ -112,18 +112,16 @@ struct TrendsThreadCard: View {
         }
         .onChange(of: page) { _ in
             // Another range has other points; an index of the old one would name the wrong day.
-            point = nil
-            week = nil
+            point.end()
+            week.end()
         }
     }
 
     @ViewBuilder private var overTime: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             // One line of fixed place: what is drawn, or the point under the finger.
-            readout(selected: point.flatMap { page.points.indices.contains($0) ? page.points[$0] : nil }.map { p in
-                (p.when, ([p.read] + named(at: point)).joined(separator: " · "))
-            }, resting: (page.range, page.averaging))
-            TrendsThreadChart(page: page, selection: $point)
+            ChartReadingSwitch(point, reading: pointReading) { resting(page.range, page.averaging) }
+            TrendsThreadChart(page: page, reader: point, reading: pointReading)
         }
         if let day = page.importDay { importNote(day) }
         if let note = page.scaleNote { caption(note) }
@@ -155,9 +153,10 @@ struct TrendsThreadCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                readout(selected: week.flatMap { page.balance.indices.contains($0) ? page.balance[$0] : nil }.map { ($0.read, nil) },
-                        resting: (page.balance.count == 1 ? String(localized: "1 week") : String(localized: "\(page.balance.count) weeks"), nil))
-                TrendsBalanceChart(page: page, selection: $week)
+                ChartReadingSwitch(week, reading: weekReading) {
+                    resting(page.balance.count == 1 ? String(localized: "1 week") : String(localized: "\(page.balance.count) weeks"), nil)
+                }
+                TrendsBalanceChart(page: page, reader: week, reading: weekReading)
             }
             VStack(spacing: NoopMetrics.space2) {
                 ForEach(page.zones, id: \.zone) { zone in
@@ -181,11 +180,20 @@ struct TrendsThreadCard: View {
         return page.markers.filter { $0.index <= index && index <= $0.endIndex }.map(\.label)
     }
 
-    private func readout(selected: (String, String?)?, resting: (String, String?)) -> some View {
-        let shown = selected ?? resting
-        return VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-            Text(verbatim: shown.0).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
-            Text(verbatim: shown.1 ?? " ").font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
+    private func pointReading(_ index: Int) -> ChartReading? {
+        guard page.points.indices.contains(index) else { return nil }
+        let point = page.points[index], names = named(at: index)
+        return ChartReading(value: point.read, when: point.when, note: names.isEmpty ? nil : names.joined(separator: ", "))
+    }
+
+    private func weekReading(_ index: Int) -> ChartReading? {
+        page.balance.indices.contains(index) ? ChartReading(value: page.balance[index].read, when: "") : nil
+    }
+
+    private func resting(_ title: String, _ line: String?) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            Text(verbatim: title).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
+            Text(verbatim: line ?? " ").font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .accessibilityHidden(true)

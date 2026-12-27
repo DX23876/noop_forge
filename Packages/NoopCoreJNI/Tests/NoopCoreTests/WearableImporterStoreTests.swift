@@ -42,6 +42,78 @@ final class WearableImporterStoreTests: XCTestCase {
         XCTAssertEqual(distance.map(\.value), [3000])
     }
 
+    private func files(_ rows: [String: String]) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("parts-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (name, text) in rows { try Data(text.utf8).write(to: folder.appendingPathComponent(name)) }
+        return folder
+    }
+
+    /// The day, its series and its night after importing `parts` one after the other.
+    private func after(_ parts: [[String: String]]) async throws -> [String: Double] {
+        let store = try await WhoopStore.inMemory()
+        for part in parts { try await WearableImporter.importExport(url: try files(part), into: store) }
+        let key = StoreReader.localDayKey(date(midnight + 12 * 3600))
+        let row = try await store.dailyMetrics(deviceId: lane, from: key, to: key).first
+        var out: [String: Double] = ["total": row?.totalSleepMin ?? -1, "deep": row?.deepMin ?? -1, "rem": row?.remMin ?? -1,
+                                     "light": row?.lightMin ?? -1]
+        for name in ["sleep_total_min", "sleep_deep_min"] {
+            let points = try await store.metricSeries(deviceId: lane, key: name, from: key, to: key)
+            out[name] = points.first?.value ?? -1
+        }
+        return out
+    }
+
+    private let nightTimes = ["UserSleeps_2026-01-01.csv": "sleep_id,minutes_asleep,minutes_awake,sleep_start,sleep_end\n"
+        + "7,420,30,2026-01-10T04:00:00Z,2026-01-10T11:30:00Z\n"]
+    private let nightStages = ["UserSleepStages_2026-01-01.csv": "sleep_id,sleep_stage_id,sleep_stage_type,sleep_stage_start,sleep_stage_end\n"
+        + "7,1,LIGHT,2026-01-10T04:00:00Z,2026-01-10T07:00:00Z\n7,2,DEEP,2026-01-10T07:00:00Z,2026-01-10T08:30:00Z\n"
+        + "7,3,REM,2026-01-10T08:30:00Z,2026-01-10T11:00:00Z\n7,4,AWAKE,2026-01-10T11:00:00Z,2026-01-10T11:30:00Z\n"]
+    /// Ends on the same local day as the night in every zone from New York to Berlin.
+    private let nap = ["UserSleeps_2026-01-02.csv": "sleep_id,minutes_asleep,minutes_awake,sleep_start,sleep_end\n"
+        + "8,55,5,2026-01-10T14:00:00Z,2026-01-10T15:00:00Z\n"]
+
+    /// Google splits a night's times and its stages over two archives. Whichever comes first, the stages stay.
+    func testAPartWithoutStagesNeverEmptiesThem() async throws {
+        let both = nightTimes.merging(nightStages) { a, _ in a }
+        for parts in [[both, nightTimes], [nightTimes, both], [nightTimes, nightStages], [nightStages, nightTimes]] {
+            let day = try await after(parts)
+            XCTAssertEqual(day["deep"], 90, "\(parts.map(\.keys))")
+            XCTAssertEqual(day["rem"], 150)
+            XCTAssertEqual(day["total"], 420)
+            XCTAssertEqual(day["sleep_deep_min"], 90)
+            XCTAssertEqual(day["sleep_total_min"], 420)
+        }
+    }
+
+    func testANapInAnotherFileNeverReplacesTheNight() async throws {
+        let both = nightTimes.merging(nightStages) { a, _ in a }
+        for night in [nightTimes, both] {
+            for parts in [[night, nap], [nap, night], [night, nap, nap]] {
+                let day = try await after(parts)
+                XCTAssertEqual(day["total"], 420, "\(parts.map(\.keys))")
+                XCTAssertEqual(day["sleep_total_min"], 420)
+                XCTAssertEqual(day["deep"], night.count == 2 ? 90 : -1)
+            }
+        }
+    }
+
+    /// Without the times of the two sleeps only their length and their stages can say which one is the night.
+    func testTheChoiceWithoutTimes() {
+        func stored(_ total: Double, _ deep: Double?) -> DailyMetric {
+            DailyMetric(day: day, totalSleepMin: total, efficiency: nil, deepMin: deep, remMin: nil, lightMin: nil, disturbances: nil,
+                        restingHr: nil, avgHrv: nil, recovery: nil, strain: nil, exerciseCount: nil)
+        }
+        func file(_ total: Double?, _ deep: Double?) -> WearableDailyRow {
+            var row = WearableDailyRow(day: day); row.totalSleepMin = total; row.deepMin = deep; return row
+        }
+        XCTAssertEqual(WearableImporter.nightChoice(stored: stored(400, 80), file: file(410, nil), sameSleep: nil), .stored)
+        XCTAssertEqual(WearableImporter.nightChoice(stored: stored(400, nil), file: file(60, 10), sameSleep: nil), .stored)
+        XCTAssertEqual(WearableImporter.nightChoice(stored: stored(400, 80), file: file(390, 75), sameSleep: true), .file, "a corrected export")
+        XCTAssertEqual(WearableImporter.nightChoice(stored: stored(400, 80), file: file(nil, nil), sameSleep: nil), .stored)
+    }
+
     func testANightIsStoredOnceWhateverLayoutItCameFrom() async throws {
         let store = try await WhoopStore.inMemory()
         let start = midnight - 3600, end = midnight + 6 * 3600

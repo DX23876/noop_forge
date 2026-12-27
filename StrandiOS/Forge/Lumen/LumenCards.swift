@@ -367,6 +367,9 @@ struct LumenDayCard: View {
     @State private var sessions: [(start: Date, end: Date, symbol: String)] = []
     @State private var summary: DayHeartSummary?
     @State private var window: ClosedRange<Date>?
+    /// Where nothing was measured since last night, and why.
+    @State private var gaps: [ChartGapMark] = []
+    @StateObject private var reader = ChartReader()
 
     private var domain: ClosedRange<Double> {
         let values = points.map(\.bpm) + [summary?.restingBpm].compactMap { $0 }
@@ -389,7 +392,9 @@ struct LumenDayCard: View {
                         }
                     }
                     if points.count >= 2, let window {
-                        chart(window).frame(height: 176)
+                        let spots = spots
+                        ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(spots, at: $0) }
+                        chart(window, spots: spots).frame(height: 176)
                         stats
                     } else if window != nil {
                         Text("No heart-rate samples were recorded for this span.")
@@ -412,13 +417,16 @@ struct LumenDayCard: View {
         .task(id: ForgeDayHeartReading.Key(refresh: repo.refreshSeq)) { await reload() }
     }
 
-    private func chart(_ window: ClosedRange<Date>) -> some View {
+    private func chart(_ window: ClosedRange<Date>, spots: [ChartSpot]) -> some View {
         let domain = self.domain
         let peak = summary.flatMap { s in s.peakBpm.flatMap { bpm in s.peakTs.map { (Date(timeIntervalSince1970: TimeInterval($0)), bpm) } } }
         // One gradient each for the whole trace, not one per five minutes of the day.
         let area = LinearGradient(colors: [LumenPalette.dayArea.opacity(0.16), LumenPalette.dayArea.opacity(0)],
                                   startPoint: .top, endPoint: .bottom)
         let trace = LinearGradient(colors: LumenPalette.dayLine, startPoint: .top, endPoint: .bottom)
+        // The trace breaks where nothing was measured.
+        let drawn = points.map { (time: $0.time, bpm: $0.bpm, stretch: TrendChart.stretch($0.time, over: gaps)) }
+        let bridges = TrendChart.bridges(points.map { TrendPoint(date: $0.time, value: $0.bpm) }, over: gaps)
         return Chart {
             if let sleep {
                 band(from: sleep.start, to: min(sleep.end, window.upperBound), tint: ForgeColor.rest, symbol: "moon.fill",
@@ -436,11 +444,19 @@ struct LumenDayCard: View {
                         Text("resting \(Int(resting.rounded()))").font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
                     }
             }
-            ForEach(Array(points.enumerated()), id: \.offset) { _, p in
-                AreaMark(x: .value("Time", p.time), yStart: .value("Floor", domain.lowerBound), yEnd: .value("bpm", p.bpm))
+            ForEach(bridges, id: \.id) { bridge in
+                ForEach(bridge.ends) { p in
+                    LineMark(x: .value("Time", p.date), y: .value("bpm", p.value), series: .value("Stretch", bridge.id))
+                        .foregroundStyle(LumenPalette.dayArea.opacity(0.7))
+                        .lineStyle(ChartLook.estimated())
+                }
+            }
+            ForEach(Array(drawn.enumerated()), id: \.offset) { _, p in
+                AreaMark(x: .value("Time", p.time), yStart: .value("Floor", domain.lowerBound), yEnd: .value("bpm", p.bpm),
+                         series: .value("Stretch", p.stretch))
                     .foregroundStyle(area)
                     .interpolationMethod(.monotone)
-                LineMark(x: .value("Time", p.time), y: .value("bpm", p.bpm))
+                LineMark(x: .value("Time", p.time), y: .value("bpm", p.bpm), series: .value("Stretch", p.stretch))
                     .foregroundStyle(trace)
                     .lineStyle(ChartLook.line)
                     .interpolationMethod(.monotone)
@@ -472,8 +488,22 @@ struct LumenDayCard: View {
                 AxisValueLabel(format: .dateTime.hour()).font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
             }
         }
-        .accessibilityElement(children: .ignore)
+        .chartOverlay { proxy in
+            ChartReadingLayer(proxy, reader: reader, spots: spots) { _ in LumenPalette.dayArea }
+        }
+        .chartSteps(reader, count: spots.count, summary: "") { reading(spots, at: $0) }
         .accessibilityLabel(Text("Heart rate since last night"))
+    }
+
+    private var spots: [ChartSpot] {
+        ChartReadingMath.spots(points.map { (at: $0.time.timeIntervalSince1970, value: $0.bpm) }, gaps: gaps)
+    }
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        let spot = spots[index]
+        return ChartReading(value: spot.value.map { String(localized: "\(Int($0.rounded())) bpm") } ?? "",
+                            when: ChartMoment.time(spot.at), note: spot.note)
     }
 
     @ChartContentBuilder
@@ -549,6 +579,9 @@ struct LumenDayCard: View {
         sessions = day.workouts.map { ($0.start, $0.end, $0.symbol) }
         window = day.window
         summary = day.summary
+        let facts = await repo.chartGapFacts(from: day.window.lowerBound, to: day.window.upperBound)
+        gaps = ChartGaps.marks(day.samples.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) },
+                               kind: .pulse, window: day.window, spacing: 300, facts: facts)
     }
 }
 #endif

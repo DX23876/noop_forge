@@ -3,57 +3,19 @@ import StrandDesign
 import StrandAnalytics
 import StrandCore
 
-/// Reading a chart point by point: touch and hold, then drag, on the iPhone; the pointer on the Mac. The hold keeps a
-/// plain swipe scrolling the page, as in the sleep heart rate chart.
-private struct TrendsScrub: ViewModifier {
+/// The days or weeks of a Trends chart as places to read: equal slots after the labels' width.
+private struct TrendsReadable: ViewModifier {
+    let reader: ChartReader
     let count: Int
-    /// The labels' width before the first point.
-    let inset: CGFloat
-    @Binding var selection: Int?
+    var inset: CGFloat = 0
     @State private var width: CGFloat = 0
-    @State private var engaged = false
 
     func body(content: Content) -> some View {
         content
-            .contentShape(Rectangle())
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            #if os(iOS)
-            .gesture(
-                LongPressGesture(minimumDuration: 0.25, maximumDistance: 8)
-                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-                    .onChanged { value in
-                        guard case .second(true, let drag) = value else { return }
-                        if !engaged {
-                            engaged = true
-                            StrandHaptic.selection.play()
-                        }
-                        if let drag { select(drag.location.x) }
-                    }
-                    .onEnded { _ in
-                        engaged = false
-                        set(nil)
-                    }
-            )
-            #else
-            .onContinuousHover { phase in
-                switch phase {
-                case .active(let location): select(location.x)
-                case .ended: set(nil)
-                }
+            .chartReadable(reader, count: count) {
+                ChartReadingMath.slot(at: $0.x, width: width, inset: inset, count: count)
             }
-            #endif
-    }
-
-    private func select(_ x: CGFloat) {
-        guard count > 0, width > inset else { return }
-        set(min(max(Int((x - inset) / (width - inset) * CGFloat(count)), 0), count - 1))
-    }
-
-    private func set(_ index: Int?) {
-        guard selection != index else { return }
-        var tx = Transaction()
-        tx.disablesAnimations = true
-        withTransaction(tx) { selection = index }
     }
 }
 
@@ -62,7 +24,9 @@ private struct TrendsScrub: ViewModifier {
 /// the plot, where the names cannot sit on a line; a single day among them is a dashed line, any other a tick on the axis.
 struct TrendsThreadChart: View {
     let page: TrendsPageModel
-    @Binding var selection: Int?
+    @ObservedObject var reader: ChartReader
+    let reading: (Int) -> ChartReading?
+    private var selection: Int? { reader.index }
     @Environment(\.noopDifferentiateWithoutColor) private var differentiateWithoutColor
     @ScaledMetric(relativeTo: .caption) private var axisWidth: CGFloat = 28
     @ScaledMetric(relativeTo: .caption) private var labelRow: CGFloat = 20
@@ -75,8 +39,9 @@ struct TrendsThreadChart: View {
     var body: some View {
         Canvas { context, size in draw(&context, size) }
             .frame(height: Self.plotHeight + labelRow * 2)
-            .modifier(TrendsScrub(count: page.points.count, inset: axisWidth, selection: $selection))
-            .spokenChart(page.chartTitle, spoken, as: .number())
+            .modifier(TrendsReadable(reader: reader, count: page.points.count, inset: axisWidth))
+            .spokenChart(page.chartTitle, spoken, as: .number(),
+                         steps: ChartStepSource(reader: reader, count: page.points.count, reading: reading))
     }
 
     private var spoken: [SpokenSeries] {
@@ -190,7 +155,9 @@ struct TrendsThreadChart: View {
 /// down the other way, grey inside the band where both match.
 struct TrendsBalanceChart: View {
     let page: TrendsPageModel
-    @Binding var selection: Int?
+    @ObservedObject var reader: ChartReader
+    let reading: (Int) -> ChartReading?
+    private var selection: Int? { reader.index }
     /// The gap at the upper and lower edge; larger ones are drawn to the edge.
     private static let reach = 60.0
     private static let height: CGFloat = 188
@@ -218,10 +185,9 @@ struct TrendsBalanceChart: View {
             }
         }
         .frame(height: Self.height)
-        .modifier(TrendsScrub(count: page.balance.count, inset: 0, selection: $selection))
-        .accessibilityElement(children: .ignore)
+        .modifier(TrendsReadable(reader: reader, count: page.balance.count))
+        .chartSteps(reader, count: page.balance.count, summary: page.balanceSpoken, reading: reading)
         .accessibilityLabel(Text("Balance"))
-        .accessibilityValue(Text(verbatim: page.balanceSpoken))
         .chartAudio(String(localized: "Balance"),
                     [.placed(page.balance.enumerated().map { (at: Double($0.offset), when: $0.element.read, value: $0.element.gap) })],
                     as: .number())

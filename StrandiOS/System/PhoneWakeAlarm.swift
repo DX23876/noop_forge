@@ -28,6 +28,8 @@ final class PhoneWakeAlarm: ObservableObject {
         case notAllowed
         /// Allowed, and the phone still did not take the alarm.
         case refused
+        /// No alarm is wanted any more, and the phone still holds one or does not say.
+        case mayStillRing
     }
 
     @Published private(set) var status: Status {
@@ -67,6 +69,29 @@ final class PhoneWakeAlarm: ObservableObject {
         return allowed
     }
 
+    /// Whether the system lets Forge ring at this moment.
+    nonisolated static func isAllowedNow() async -> Bool {
+        #if canImport(AlarmKit)
+        if #available(iOS 26, *), isBuiltIn { return AlarmManager.shared.authorizationState == .authorized }
+        #endif
+        return false
+    }
+
+    /// Calls `changed` whenever the wearer allows alarms in Settings or takes that back, so the backup notification
+    /// takes over and no page goes on naming an alarm that will not ring. Never asks for anything.
+    func followPermission(_ changed: @escaping () -> Void) {
+        #if canImport(AlarmKit)
+        guard #available(iOS 26, *), Self.isBuiltIn else { return }
+        Task {
+            var last = AlarmManager.shared.authorizationState
+            for await state in AlarmManager.shared.authorizationUpdates where state != last {
+                last = state
+                changed()
+            }
+        }
+        #endif
+    }
+
     /// Makes the phone hold exactly these alarms, then says whether it does. A newer call replaces one that still
     /// waits, so turning the time wheel sets the last time and not every one in between.
     func hold(_ rings: [WeeklyRing], done: @escaping (Bool) -> Void) {
@@ -81,7 +106,7 @@ final class PhoneWakeAlarm: ObservableObject {
         Task {
             while let next = waiting {
                 waiting = nil
-                let result = await Self.carryOut(next.rings, wasNotAllowed: status == .notAllowed)
+                let result = await Self.carryOut(next.rings, before: status)
                 // An older answer is not shown when a newer call is already waiting.
                 guard waiting == nil else { continue }
                 if status != result { status = result }
@@ -92,9 +117,9 @@ final class PhoneWakeAlarm: ObservableObject {
     }
 
     /// Off the main thread: every call here waits for the system's alarm service.
-    nonisolated private static func carryOut(_ rings: [WeeklyRing], wasNotAllowed: Bool) async -> Status {
+    nonisolated private static func carryOut(_ rings: [WeeklyRing], before: Status) async -> Status {
         #if canImport(AlarmKit)
-        if #available(iOS 26, *) { return await setAlarms(rings, wasNotAllowed: wasNotAllowed) }
+        if #available(iOS 26, *) { return await setAlarms(rings, before: before) }
         #endif
         return .off
     }
@@ -110,15 +135,23 @@ extension PhoneWakeAlarm {
         (try? await AlarmManager.shared.requestAuthorization()) == .authorized
     }
 
-    /// `wasNotAllowed` keeps the reason on the page while the answer in Settings is still no.
-    nonisolated fileprivate static func setAlarms(_ rings: [WeeklyRing], wasNotAllowed: Bool) async -> Status {
+    /// `before` keeps the reason on the page while the answer in Settings is still no, and says whether an alarm was
+    /// there that a failed removal can leave behind.
+    nonisolated fileprivate static func setAlarms(_ rings: [WeeklyRing], before: Status) async -> Status {
         let manager = AlarmManager.shared
-        guard let held = try? heldAlarms(manager) else { return rings.isEmpty ? .off : .refused }
+        let wasSet = before == .set || before == .mayStillRing
+        guard let held = try? heldAlarms(manager) else {
+            guard rings.isEmpty else { return .refused }
+            return PhoneRing.mayStillRing(held: nil, wasSet: wasSet) ? .mayStillRing : .off
+        }
         let changes = PhoneRing.changes(wanted: rings, held: held)
         // The old alarms go first: a phone that then refuses the new time must not ring at the old one.
         for id in changes.cancel { try? manager.cancel(id: id) }
         guard !rings.isEmpty else {
-            return wasNotAllowed && manager.authorizationState == .denied ? .notAllowed : .off
+            // Without the permission nothing of ours rings, whatever the list still says.
+            if manager.authorizationState == .denied { return before == .notAllowed ? .notAllowed : .off }
+            let left = changes.cancel.isEmpty ? held : try? heldAlarms(manager)
+            return PhoneRing.mayStillRing(held: left, wasSet: wasSet || !changes.cancel.isEmpty) ? .mayStillRing : .off
         }
         // Never let `schedule` ask by itself; the wearer is asked at the switch.
         guard manager.authorizationState == .authorized else { return .notAllowed }

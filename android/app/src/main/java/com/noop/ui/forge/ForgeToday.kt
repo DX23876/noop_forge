@@ -1189,21 +1189,35 @@ internal fun ForgeDayHeartRatePage(date: LocalDate, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(ForgeMetrics.space3))
             val grid = colors.divider
+            val lo = p.minOf { it.bpm } - 5; val hi = p.maxOf { it.bpm } + 5
+            val reader = rememberChartReader(p)
+            val gaps = remember(p) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.PULSE, p.map { it.ts }).map { it.mark() } }
+            val spots = remember(p, gaps) { ForgeChartReadingMath.spots(p.map { it.ts.toDouble() to it.bpm }, gaps) }
+            val unit = stringResource(R.string.forge_unit_bpm)
+            val moment = rememberClockFormatter()
+            val read = { i: Int -> spots.getOrNull(i)?.let { s ->
+                ChartReading(s.value?.let { "${it.roundToInt()} $unit" }.orEmpty(),
+                             java.time.Instant.ofEpochSecond(s.at.toLong()).atZone(java.time.ZoneId.systemDefault()).format(moment), s.note)
+            } }
+            ForgeChartReadout(reader, spots.indexOfLast { it.point != null }, reading = read)
             Canvas(Modifier.fillMaxWidth().height(200.dp)
+                       .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(from + 86_400.0 * at.x / size.width.coerceAtLeast(1), spots) }
+                       .forgeChartMark(reader) { i -> spots.getOrNull(i)?.let { s ->
+                           ChartMark(((s.at - from) / 86_400.0 * size.width).toFloat(), s.value?.let { (size.height - (it - lo) / (hi - lo) * size.height).toFloat() }, colors.heart)
+                       } }
+                       .forgeChartSteps(reader, spots.size, read)
                        .spokenChart(stringResource(R.string.forge_heart_rate), p.map { it.bpm }, ChartFigure.Number(unit = "bpm"))) {
-                val lo = p.minOf { it.bpm } - 5; val hi = p.maxOf { it.bpm } + 5
                 for (h in listOf(6, 12, 18)) {
                     val x = size.width * h / 24f
                     drawLine(grid, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height))
                 }
                 val path = Path()
-                var last: Long? = null
-                p.forEach { pt ->
+                val stretch = ForgeChartReadingMath.stretches(p.map { it.ts.toDouble() }, gaps)
+                p.forEachIndexed { i, pt ->
                     val x = ((pt.ts - from).toFloat() / 86_400f) * size.width
                     val y = (size.height - (pt.bpm - lo) / (hi - lo) * size.height).toFloat()
-                    // A gap of more than fifteen minutes (strap off) breaks the line rather than bridging it.
-                    if (last == null || pt.ts - last!! > 900) path.moveTo(x, y) else path.lineTo(x, y)
-                    last = pt.ts
+                    // A silence the core calls long (strap off) stays empty.
+                    if (i == 0 || stretch[i] != stretch[i - 1]) path.moveTo(x, y) else path.lineTo(x, y)
                 }
                 drawPath(path, colors.heart, style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round))
             }

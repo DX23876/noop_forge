@@ -334,7 +334,7 @@ struct RootTabView: View {
             .onEnded { v in
                 // Defensive guard for a selection change during an in-flight gesture. The GestureMask at
                 // the attachment site keeps this recognizer out of Today hit testing in the steady state.
-                guard selectedTab != 0 else { return }
+                guard selectedTab != 0, !ChartReader.isHeld else { return }
                 let dx = v.translation.width, dy = v.translation.height
                 guard abs(dx) > 60, abs(dx) > abs(dy) * 1.6 else { return }
                 let order = tabOrder
@@ -819,7 +819,7 @@ struct RootTabView: View {
     /// `afterClosingCovers`; `Tools/test_close_covers.py` checks that none is left out.
     private var coversOpen: Bool {
         showAllFeatures || showDevices || showMorningJournal || showCoach || quickAction != nil || routedPillar != nil
-            || poppedLetter != nil
+            || poppedLetter != nil || ChartOrientation.hasOpenChart
     }
 
     /// The one way past what covers the tabs: closes all of it, then opens the place. iOS cannot put a second sheet over
@@ -829,7 +829,9 @@ struct RootTabView: View {
     private func afterClosingCovers(keepCoach: Bool = false, keepYou: Bool = false, _ open: @escaping () -> Void) {
         let recording = session.isPresented && model.workoutCompletion == nil
         if recording { session.minimize() }
-        let covered = recording || (showAllFeatures && !keepYou) || (showCoach && !keepCoach) || showDevices || showMorningJournal
+        // A chart over the whole screen lies on a page, not on this shell. It goes too, and the phone stands upright again.
+        let hadLargeChart = ChartOrientation.leaveOpenChart()
+        let covered = recording || hadLargeChart || (showAllFeatures && !keepYou) || (showCoach && !keepCoach) || showDevices || showMorningJournal
             || quickAction != nil || routedPillar != nil || poppedLetter != nil
         if !keepYou { showAllFeatures = false }
         if !keepCoach { showCoach = false }

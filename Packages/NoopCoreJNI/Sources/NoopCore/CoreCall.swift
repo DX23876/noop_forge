@@ -22,6 +22,11 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreChartSpeech.run(args)
         }
+        // The charts' gaps, spans and words (`CoreCharts`): asked while a page draws, and pure.
+        if op.hasPrefix("chart.") {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreCharts.run(op, args) ?? #"{"error":"unknownOp"}"#
+        }
         // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread: pure, so they
         // skip the defaults snapshot as well (`CoreWrist`).
         if op.hasPrefix("wrist.") {
@@ -631,6 +636,7 @@ public enum CoreCall {
             return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
         }
         if op.hasPrefix("activity."), let handled = await CoreActivityCost.run(op, args: args, reader: reader) { return handled }
+        if op.hasPrefix("values.") { return await CoreValues.run(op, args, reader: reader) }
         if op == "scoreDay.read" { return await CoreScoreDay.run(args: args, reader: reader) }
         if op == "sleep.freeDays" { return await CoreFreeDaySleep.run(args: args, reader: reader) }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }

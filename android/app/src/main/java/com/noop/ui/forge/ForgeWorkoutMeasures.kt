@@ -32,6 +32,7 @@ import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.str
 import com.noop.core.CoreStudio.strings
 import com.noop.core.StudioText
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -109,10 +110,15 @@ private fun MeasuredLine(chart: JSONObject) {
     val high = values.max()
     val low = values.min()
     val colour = ForgeTokens.StrandPalette.effortColor.resolve()
-    Column(Modifier.spokenChart(chart.optString("title"), values, ChartFigure.Number(unit = chart.optString("unit"))),
-           verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val unit = chart.optString("unit")
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(chart.optString("highest"), style = Forge.type.caption, color = Forge.colors.textTertiary)
-        Canvas(Modifier.fillMaxWidth().height(90.dp)) {
+        ReadableChart(points.size, { i ->
+            val v = points.getOrNull(i)
+            ChartReading(v?.let { "${java.text.NumberFormat.getIntegerInstance().format(it.roundToInt())} $unit".trim() }.orEmpty(), "",
+                         if (v == null) StudioText.t("No data") else null)
+        }, colour, chart, rest = null, edges = true, y = { i -> points[i]?.let { size.height * (1 - ((it - low) / maxOf(high - low, 1.0)).toFloat()) } }) { reading ->
+        Canvas(Modifier.fillMaxWidth().height(90.dp).then(reading).spokenChart(chart.optString("title"), values, ChartFigure.Number(unit = unit))) {
             val span = maxOf(high - low, 1.0)
             val path = Path()
             var open = false
@@ -122,6 +128,7 @@ private fun MeasuredLine(chart: JSONObject) {
                 if (open) path.lineTo(p.x, p.y) else { path.moveTo(p.x, p.y); open = true }
             }
             drawPath(path, colour, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
         }
         Text(chart.optString("lowest"), style = Forge.type.caption, color = Forge.colors.textTertiary)
     }

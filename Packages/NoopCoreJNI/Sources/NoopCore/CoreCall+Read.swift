@@ -27,6 +27,9 @@ extension CoreCall {
             return CoreRead.json(await CoreTrendsChange.summary(
                 reader: reader, span: int("span", 7), today: args["today"] as? String,
                 suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? [])))
+        case "read.chartGaps":
+            // A chart's gaps with why nothing was measured (`ChartGapRead`).
+            return await CoreCharts.gapsWithReasons(args, reader: reader)
         case "forge.pulseLevels":
             // Pulse colours (`HeartRateColorScale`): the level 0 to 5 of each bpm, from the zone edges and rest.
             return CoreRead.json(CoreForgeDisplay.pulseLevels(
@@ -66,11 +69,6 @@ extension CoreCall {
                 return StageRunSmoothing.Run(stage: stage, start: a, end: b)
             }
             return CoreRead.json(CoreForgeDisplay.smoothStages(runs, minDuration: (args["minDuration"] as? NSNumber)?.doubleValue ?? 90))
-        case "forge.rangeVerdict":
-            // The detail page's verdict word: the latest reading against the shown window's spread.
-            return CoreRead.json(CoreForgeDisplay.rangeVerdict(
-                latest: (args["latest"] as? NSNumber)?.doubleValue ?? 0,
-                window: ((args["window"] as? [NSNumber]) ?? []).map(\.doubleValue)))
         case "forge.needGap":
             // The Sleep head's verdict against the need (`SleepNeedGap`).
             return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,

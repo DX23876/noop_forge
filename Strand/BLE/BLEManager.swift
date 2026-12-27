@@ -2336,7 +2336,7 @@ public final class BLEManager: NSObject, ObservableObject {
             requestOutstanding: pausedRequestOutstanding, sinceLastTry: sinceLastTry,
             floor: BLEManager.bondLoopSalvageFloorSeconds) else { return }
         cancelPausedRetry()
-        log("Bond-loop pause: no connect is parked, the next one follows in \(Int(wait.rounded(.up)))s")
+        log("Bond-loop pause: no connect is parked, the next one follows in \(Int(wait.rounded(.up)))s at the earliest, later while the app is suspended")
         let work = DispatchWorkItem { [weak self] in
             self?.pausedRetry = nil
             self?.standingConnectWhilePausedIfDue()

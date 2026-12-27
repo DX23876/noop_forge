@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -67,9 +68,10 @@ struct AsleepDurationCard: View {
                                    showsBars: true,
                                    height: NoopMetrics.chartHeight,
                                    valueFormat: { String(format: "%.1f h", locale: .current, $0) },
-                                   accessibilityLabel: String(localized: "Hours asleep trend"))
+                                   accessibilityLabel: String(localized: "Hours asleep trend"),
+                                   gaps: ChartGaps.marks(pts, kind: .dailyTotal))
                     } else {
-                        Self.sparsePlaceholder
+                        Self.sparsePlaceholder(nights: pts.count)
                     }
                 },
                 footer: {
@@ -95,8 +97,8 @@ struct AsleepDurationCard: View {
         return lo...Swift.max(hi, lo + 1)
     }
 
-    private static var sparsePlaceholder: some View {
-        Text("Not enough nights yet.")
+    private static func sparsePlaceholder(nights: Int) -> some View {
+        Text(verbatim: ChartWords.missing(MissingValue.resolve(.ownNights(have: nights, need: 2)) ?? .wearing).line)
             .font(StrandFont.subhead)
             .foregroundStyle(StrandPalette.textTertiary)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)

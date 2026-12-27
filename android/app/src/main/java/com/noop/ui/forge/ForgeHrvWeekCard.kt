@@ -33,6 +33,8 @@ import com.noop.ui.NoopCard
 import com.noop.ui.logicalDayNow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -101,7 +103,25 @@ private fun WeekBandChart(trail: List<Pair<String, Double>>, low: Double, high: 
     val label = Forge.colors.textTertiary
     val dates = DateTimeFormatter.ofPattern(
         android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())
-    Canvas(Modifier.fillMaxWidth().height(120.dp).clearAndSetSemantics { contentDescription = description }) {
+    // Read at the touched day: the average of the seven nights up to it, on the axis of the dates.
+    val spots = remember(points) { ForgeChartReadingMath.spots(points.map { (day, ms) -> day.toEpochDay().toDouble() to ms }) }
+    val reader = rememberChartReader(points)
+    val density = LocalDensity.current
+    val gutter = with(density) { 44.dp.toPx() }
+    val end = with(density) { 4.dp.toPx() }
+    val from = spots.first().at
+    val length = (spots.last().at - from).coerceAtLeast(1.0)
+    val read = { i: Int -> points.getOrNull(i)?.let { (day, ms) -> ChartReading("${ms.roundToInt()} ms", com.noop.ui.vitalReadingDateLabel(day.toString())) } }
+    Column {
+    ForgeChartReadout(reader, points.lastIndex, reading = read)
+    Canvas(Modifier.fillMaxWidth().height(120.dp)
+        .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(from + (at.x - gutter) / (size.width - gutter - end) * length, spots) }
+        .forgeChartMark(reader) { i -> points.getOrNull(i)?.let { (_, ms) ->
+            ChartMark((gutter + (size.width - gutter - end) * (spots[i].at - from) / length).toFloat(),
+                      ((size.height - 18.dp.toPx()) * (1 - (ms - floor) / (ceiling - floor))).toFloat(), tint)
+        } }
+        .forgeChartSteps(reader, spots.size, read)
+        .clearAndSetSemantics { contentDescription = description }) {
         val left = 44.dp.toPx()
         val bottom = 18.dp.toPx()
         val plot = size.height - bottom
@@ -126,5 +146,6 @@ private fun WeekBandChart(trail: List<Pair<String, Double>>, low: Double, high: 
         canvas.drawText(dates.format(points.first().first), left, size.height - 2.dp.toPx(), paint)
         paint.textAlign = android.graphics.Paint.Align.RIGHT
         canvas.drawText(dates.format(points.last().first), size.width, size.height - 2.dp.toPx(), paint)
+    }
     }
 }

@@ -51,9 +51,6 @@ struct StressView: View {
     /// The stored 0–3 stress series ("my-whoop"), oldest→newest. Empty → derive.
     @State private var storedSeries: [(day: String, value: Double)] = []
     @State private var loaded = false
-    /// Trend window for the chart (W/M/3M/6M/1Y/ALL).
-    @State private var range: ExploreRange = .month
-
     /// Today's intraday stress read (hourly timeline + sustained-high flag), computed
     /// from the day's banked HR + R-R via the SAME 0–3 proxy the daily score uses. Nil
     /// until the async read completes; `.empty` when the day has no usable intraday HR.
@@ -305,12 +302,7 @@ struct StressView: View {
     /// as one list against the 30 days, the trend, then the extra readings and how it is worked out.
     @ViewBuilder private func forgeSections(_ model: StressModel) -> some View {
         forgeHero(model)
-        if daytime == nil {
-            daytimeLoading()
-        } else if let daytime, !daytime.scored.isEmpty {
-            daytimeSection(daytime)
-        }
-        if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
+        trendSection(model, withDay: true)
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Markers").themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold), color: StrandPalette.textPrimary)
@@ -320,11 +312,15 @@ struct StressView: View {
             }
             forgeMarkers(model)
         }
-        trendSection(model)
         if hasAdvancedReadouts, !repo.activeDeviceIsAppleWatch {
             advancedReadoutsCard()
         }
-        methodologyCard(model)
+        MetricMeaning {
+            VStack(alignment: .leading, spacing: 12) {
+                if let words = MetricMeaningText.text("stress") { MetricMeaningWords(words: words) }
+                methodologyCard(model)
+            }
+        }
     }
 
     /// The page's one graphic: today's number glowing in its band colour, where it sits on the three bands,
@@ -358,6 +354,10 @@ struct StressView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+                if let usual = MetricUsual.sentence(latest: model.score, readings: model.readings, key: "stress", format: { stressLevelText($0) }) {
+                    Text(verbatim: usual).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 forgeBands(score: model.score)
                 if model.sparkValues.count > 1 {
                     forgeRecent(model.sparkValues)
@@ -576,7 +576,15 @@ struct StressView: View {
                     // The SLIDING series, not the bare hours (#2144). Everything that COUNTS hours
                     // keeps reading `hours`: the totals bar's shares still have to sum to the day.
                     // Only the line and its ruler follow the finer read.
-                    DaytimeLoadLine(hours: day.timeline)
+                    let line = DaytimeLoadLine(hours: day.timeline)
+                    line.readableSlots(ReadableSlots(count: day.timeline.count, rest: day.timeline.lastIndex { $0.level != nil }, edges: true,
+                                                     color: StressRamp.calm, share: { i in day.timeline[i].level.map { 1 - min(max($0 / 3, 0), 1) } },
+                                                     spoken: line.accessibilitySummary)) { i in
+                        guard day.timeline.indices.contains(i) else { return nil }
+                        let hour = day.timeline[i]
+                        return ChartReading(value: hour.level.map { stressLevelText($0) } ?? "", when: ChartMoment.time(Double(hour.startTs)),
+                                            note: hour.level == nil ? ChartWords.reason(hour.maskedForActivity ? .moved : nil) : nil)
+                    }
 
                     // Hour ruler under the line (first / midday / last covered hour).
                     if let lo = day.timeline.first?.hour, let hi = day.timeline.last?.hour {
@@ -864,68 +872,30 @@ struct StressView: View {
 
     // MARK: 3 · Trend (range-controlled)
 
-    @ViewBuilder
-    private func trendSection(_ model: StressModel) -> some View {
-        let points = windowedTrend(model)
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            ThemedSectionHeader("Stress Trend", overline: "History", trailing: range.name)
-            if points.count >= 2 {
-                let avg = points.map(\.value).reduce(0, +) / Double(points.count)
-                // Axis top = highest reading rounded up, plus a little headroom, so a peak curve and
-                // the top axis label clear the plot clip (#974). Floor of 1 keeps a flat calm history
-                // from collapsing to a zero-height axis. The gradient stays on the full 0–3 scale
-                // because TrendChart keys its colors off `valueRange`, not this domain.
-                let peak = (points.map(\.value).max() ?? 3).rounded(.up)
-                let yTop = max(1, peak + 0.3)
-                ChartCard(
-                    title: "Stress · \(range.label)",
-                    subtitle: String(localized: "Daily 0-3 proxy"),
-                    trailing: String(localized: "avg \(stressLevelText(avg))"),
-                    tint: StressRamp.calm
-                ) {
-                    TrendChart(
-                        points: points,
-                        gradient: StressRamp.gradient,
-                        valueRange: 0...3,
-                        showsArea: true,
-                        height: NoopMetrics.chartHeight,
-                        valueFormat: { stressLevelText($0) },
-                        accessibilityLabel: String(localized: "Stress trend"),
-                        yDomain: 0...yTop
-                    )
-                } footer: {
-                    ChartFooter([
-                        (model.staleDateText == nil ? "Today" : "Last", stressLevelText(model.score)),
-                        ("Average", stressLevelText(avg)),
-                        ("Days", "\(points.count)"),
-                    ])
-                }
-                // The one segmented control. Uses the shared adaptive-width mode (upstream #743/#748) so
-                // it stays inside the same page gutter as the chart on compact iPhones, over the fork's
-                // curated `displayCases` set (not upstream's `allCases`).
-                SegmentedPillControl(ExploreRange.displayCases, selection: $range,
-                                     adaptsToAvailableWidth: true) { $0.label }
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            } else {
-                NoopCard(tint: StressRamp.calm) {
-                    Text("Not enough recent days to chart a trend yet. Import a history or keep wearing your strap.")
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
-                        .multilineTextAlignment(.center)
-                }
-            }
-        }
+    /// The switch and the chart of the page. In the new design the day is the first span, the hours of today; the shipped
+    /// one keeps them in a section of their own.
+    private func trendSection(_ model: StressModel, withDay: Bool = false) -> some View {
+        MetricTrendCard(
+            title: String(localized: "Stress trend"), points: model.fullTrend, kind: .daily, format: { stressLevelText($0) },
+            tint: StressRamp.calm, gradient: StressRamp.gradient, valueRange: 0...3,
+            // Axis top = highest reading rounded up, plus a little headroom, so a peak curve and the top axis label
+            // clear the plot clip (#974). Floor of 1 keeps a flat calm history from collapsing to a zero-height axis.
+            // The gradient stays on the full 0 to 3 scale because TrendChart keys its colours off `valueRange`.
+            yDomain: { 0...max(1, ($0.max() ?? 3).rounded(.up) + 0.3) },
+            hasDay: withDay) { dayContent }
     }
 
-    /// The full daily proxy trend, sliced to the selected trailing window. Falls
-    /// back to ALL when the trailing slice holds < 2 points.
-    private func windowedTrend(_ model: StressModel) -> [TrendPoint] {
-        let all = model.fullTrend
-        guard let days = range.days, let last = all.last?.date else { return all }
-        let cutoff = last.addingTimeInterval(-Double(days - 1) * 86_400)
-        let slice = all.filter { $0.date >= cutoff }
-        return slice.count >= 2 ? slice : all
+    @ViewBuilder private var dayContent: some View {
+        if daytime == nil {
+            daytimeLoading()
+        } else if let daytime, !daytime.scored.isEmpty {
+            daytimeSection(daytime)
+        } else {
+            NoopCard {
+                MetricStateMissing(metric: .stress, stress: daytime)
+            }
+        }
+        if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
     }
 
     // MARK: 4 · Methodology (transparency)
@@ -971,7 +941,8 @@ struct StressView: View {
             return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (\(HealthWearableSourceSettings.displayName())).",
                                       symbol: "heart.text.square", action: nil))
         }
-        return AnyView(ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.",
+        // The strap fills it by itself; an import is the shorter way there, not the only one.
+        return AnyView(ComingSoon(what: "\(ChartWords.missing(.wearing).line)",
                    action: ("Open Data Sources", { router.openDataSources() })))
     }
 
@@ -1154,6 +1125,8 @@ struct StressModel {
     let hrvToday: Double?
     let rhrDelta: Double?        // today − baseline mean (bpm)
     let hrvDelta: Double?        // today − baseline mean (ms)
+    /// The same history by day key, which is what "usual" counts in.
+    let readings: [(day: String, value: Double)]
     let fullTrend: [TrendPoint]  // entire daily proxy history, oldest→newest
     let calmTimeValue: String    // e.g. "58%"
     let calmTimeCaption: String  // e.g. "of last 30 days"
@@ -1218,6 +1191,7 @@ struct StressModel {
             Self.dayParser.date(from: p.day).map { TrendPoint(date: $0, value: p.value) }
         }
         self.fullTrend = pts
+        self.readings = reading.trend.map { ($0.day, $0.value) }
 
         // "Calm time": share of the last 30 charted days that sat in the LOW band.
         let recent = Array(pts.suffix(30))
@@ -1410,7 +1384,7 @@ struct DaytimeLoadLine: View {
         return path
     }
 
-    private var accessibilitySummary: String {
+    fileprivate var accessibilitySummary: String {
         let scored = hours.compactMap { p in p.level.map { (p.hour, $0) } }
         guard !scored.isEmpty else { return String(localized: "No intraday stress data yet today.") }
         let parts = scored.map { "\($0.0):00 \(stressLevelText($0.1))" }
@@ -1547,7 +1521,7 @@ private func sampleDaytimeHours() -> [DaytimeStress.HourPoint] {
 
 private struct StressPreviewHarness: View {
     let score: Double
-    @State private var range: ExploreRange = .month
+    @State private var span: MetricSpan = .fourWeeks
     var body: some View {
         let band = StressBand(score: score)
         let hours = sampleDaytimeHours()
@@ -1601,16 +1575,14 @@ private struct StressPreviewHarness: View {
                              accent: StressRamp.calm)
                 }
 
-                ChartCard(title: "Stress · M", subtitle: "Daily 0-3 proxy", trailing: "avg 1.5") {
+                ChartCard(title: "Historical trend", subtitle: "Daily 0-3 proxy", trailing: "avg 1.5") {
                     TrendChart(points: sampleStressTrend(30), gradient: StressRamp.gradient,
                                valueRange: 0...3, showsArea: true, height: NoopMetrics.chartHeight,
                                valueFormat: { stressLevelText($0) })
                 } footer: {
                     ChartFooter([("Today", stressLevelText(score)), ("Average", "1.5"), ("Days", "30")])
                 }
-                SegmentedPillControl(ExploreRange.displayCases, selection: $range,
-                                     adaptsToAvailableWidth: true) { $0.label }
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                MetricSpanSwitch(span: $span)
             }
             .padding(NoopMetrics.screenPadding)
         }

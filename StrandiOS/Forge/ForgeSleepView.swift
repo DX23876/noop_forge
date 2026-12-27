@@ -39,7 +39,7 @@ struct ForgeSleepView: View {
     /// Rest by wake day as the stored series gives it. A night it has not reached yet reads the figure memory
     /// already holds (`restValue`), so the head never waits on this read.
     @State private var restSeries: [(day: String, value: Double)] = []
-    @State private var historyRange: HistoryRange = .month
+    @State private var historySpan: MetricSpan = .fourWeeks
     @ObservedObject private var layoutStore = ForgePageLayoutStore.sleep
     @State private var historyMetric: SleepTrendMetric = .hours
     /// Regularity by wake day: seeded from memory on appear (`memoryConsistencyByDay`), then the 400-day series.
@@ -59,13 +59,6 @@ struct ForgeSleepView: View {
     struct CorrectionNote: Equatable {
         let day: String
         let line: String
-    }
-
-    enum HistoryRange: String, CaseIterable, Identifiable {
-        case week, month, year
-        var id: String { rawValue }
-        var days: Int { switch self { case .week: 7; case .month: 30; case .year: 365 } }
-        var label: LocalizedStringKey { switch self { case .week: "Week"; case .month: "Month"; case .year: "Year" } }
     }
 
     private var revision: SleepPresentationRevision { SleepPresentationRevision(repo: repo) }
@@ -744,14 +737,11 @@ struct ForgeSleepView: View {
     private var history: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForgeSectionTitle(title: "History")
-            Picker("Range", selection: $historyRange) {
-                ForEach(HistoryRange.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            MetricSpanSwitch(span: $historySpan)
             SleepTrendMetricPicker(selection: $historyMetric)
             if repo.days.count > 1 {
                 SleepTrendChart(metric: historyMetric, days: repo.days, consistency: consistencyByDay,
-                                needHours: need / 60, rangeDays: historyRange.days)
+                                needHours: need / 60, rangeDays: historySpan.days ?? .max)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
             if let night {
@@ -761,6 +751,7 @@ struct ForgeSleepView: View {
             ForgeBedtimeRegularityCard()
             ForgeFreeDaySleepCard()
             GoalsContextCard(context: .sleep)
+            if let words = MetricMeaningText.text("sleep_total_min") { MetricMeaning { MetricMeaningWords(words: words) } }
         }
     }
 

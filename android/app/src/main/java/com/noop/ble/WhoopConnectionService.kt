@@ -33,6 +33,7 @@ import com.noop.notif.IllnessAlertNotifier
 import com.noop.ui.LiveConsoleReadout
 import com.noop.ui.NoopPrefs
 import com.noop.ui.appLaunchIntent
+import com.noop.ui.reconcileStrapAlarmFromSettings
 import com.noop.widget.StressWidgetProducer
 import com.noop.widget.WidgetSnapshot
 import com.noop.widget.WidgetSnapshotStore
@@ -684,6 +685,16 @@ class WhoopConnectionService : Service() {
         alarmJob?.cancel()
         alarmJob = scope.launch {
             val store = SmartAlarmStore.from(this@WhoopConnectionService)
+            // The zone or the clock changed while the strap was away: it still holds the old moment.
+            launch {
+                ble.state.map { it.bonded }.distinctUntilChanged().collect { bonded ->
+                    if (!bonded || !store.strapReplanDue) return@collect
+                    store.strapReplanDue = false
+                    withContext(Dispatchers.Main) {
+                        runCatching { reconcileStrapAlarmFromSettings(this@WhoopConnectionService, ble) }
+                    }
+                }
+            }
             ble.state
                 .map { it.heartRate ?: 0 }
                 .conflate()

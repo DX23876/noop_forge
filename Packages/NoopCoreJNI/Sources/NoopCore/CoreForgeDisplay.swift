@@ -73,15 +73,6 @@ public enum CoreForgeDisplay {
         })
     }
 
-    public struct Verdict: Encodable { public let verdict: String? }
-
-    /// The detail page's verdict word (`MetricDetailTrend.rangeVerdict`): "above", "below", "in" or nil.
-    public static func rangeVerdict(latest: Double, window: [Double]) -> Verdict {
-        Verdict(verdict: MetricDetailTrend.rangeVerdict(latest: latest, window: window).map {
-            switch $0 { case .above: "above"; case .below: "below"; case .inRange: "in" }
-        })
-    }
-
     public struct NeedGap: Encodable { public let signedMinutes: Int? }
 
     /// The night against its need (`SleepNeedGap`): signed minutes, 0 on the need, nil when either figure is missing.

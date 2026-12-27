@@ -1278,7 +1278,7 @@ struct TodayView: View {
                 // grace window covers the release, where the scrub has just cleared the flag but this
                 // gesture's own onEnded is still in flight. (Ported from LiquidTodayView.daySwipeGesture,
                 // which guards the same shared card.)
-                guard !hrScrubbing, Date().timeIntervalSince(hrScrubEndedAt) > 0.4 else { return }
+                guard !hrScrubbing, !ChartReader.isHeld, Date().timeIntervalSince(hrScrubEndedAt) > 0.4 else { return }
                 let dx = value.translation.width
                 let dy = value.translation.height
                 // Horizontal-dominant and far enough to count as a deliberate day flip.
@@ -2833,7 +2833,7 @@ struct TodayView: View {
     private func hostedSleepPlaceholder(title: LocalizedStringKey, overline: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader(title, overline: overline)
-            Text("Not enough nights yet.")
+            Text(verbatim: ChartWords.missing(.wearing).text)
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)

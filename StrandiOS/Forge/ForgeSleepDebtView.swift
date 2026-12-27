@@ -184,8 +184,12 @@ struct ForgeSleepDebtView: View {
                     }
                 }
                 .frame(height: 180)
-                .spokenChart(String(localized: "Sleep debt night by night"),
-                             .dated(plotted.map { (date: $0.date, value: $0.hours * 60) }), as: .duration)
+                .readableChart(String(localized: "Sleep debt night by night"),
+                             .dated(plotted.map { (date: $0.date, value: $0.hours * 60) }), as: .duration,
+                             // The marks stand in the middle of their day, and the axis counts hours.
+                             style: ReadableChartStyle(shift: 43_200, plotted: { $0 / 60 }, color: ForgeColor.rest,
+                                                       gaps: ChartGaps.marks(times: plotted.map { Int($0.date.timeIntervalSince1970) + 43_200 },
+                                                                             kind: .dailyTotal)))
                 if s.points.last.map({ $0.segment > 0 }) ?? false {
                     Text("Gaps are nights without a record.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

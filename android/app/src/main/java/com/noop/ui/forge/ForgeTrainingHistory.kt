@@ -206,7 +206,24 @@ private fun HistoryBars(o: CoreTrainingHistory.Output, periods: List<CoreTrainin
     val neutral = Forge.colors.textTertiary
     val highlight = Forge.colors.text
     // The figures of a single period are in its own lines; the chart says its course.
+    val reader = rememberChartReader(periods)
+    val unmeasured = stringResource(R.string.forge_history_unmeasured)
+    fun middle(p: CoreTrainingHistory.Period) = (LocalDate.parse(p.start).toEpochDay() + LocalDate.parse(p.end).toEpochDay() + 1) / 2.0 - start
+    val spots = remember(periods) { ForgeChartReadingMath.spots(periods.map { middle(it) to (it.total ?: 0.0) }) }
+    val read = { i: Int -> periods.getOrNull(i)?.let { p ->
+        val days = if (p.start == p.end) historyDate(p.start) else com.noop.core.StudioText.t("%@ to %@", historyDate(p.start), historyDate(p.end))
+        val estimate = p.estimatedTotal?.takeIf { it > 0 }?.let { com.noop.core.StudioText.t("estimated") + " " + historyNumber(it) + " " + unit }
+        ChartReading(p.total?.let { historyNumber(it) + " " + unit }.orEmpty(), days, if (p.total == null) estimate ?: unmeasured else estimate)
+    } }
+    ForgeChartReadout(reader, periods.indexOfLast { it.total != null }.takeIf { it >= 0 }, reading = read)
     Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight)
+               .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot((at.x / size.width.coerceAtLeast(1) * widthDays).toDouble(), spots) }
+               .forgeChartMark(reader) { i -> periods.getOrNull(i)?.let { p ->
+                   val strip = ForgeMetrics.space2.toPx()
+                   ChartMark((middle(p) / widthDays * size.width).toFloat(),
+                             p.total?.let { size.height - strip - ((size.height - strip * 3) * it / peak).toFloat() }, color)
+               } }
+               .forgeChartSteps(reader, spots.size, read)
                .spokenChart(unit, periods.mapNotNull { it.total })) {
         val strip = ForgeMetrics.space2.toPx()
         val top = strip * 2; val bottom = size.height - strip
@@ -255,7 +272,25 @@ private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<Histo
     val spread = (high - low).takeIf { it > 0 } ?: maxOf(1.0, kotlin.math.abs(high) * 0.1)
     val lower = low - spread * 0.1; val upper = high + spread * 0.1
     val start = LocalDate.parse(o.first).toEpochDay(); val end = LocalDate.parse(o.last).toEpochDay() + 1
+    // Every curve has the same periods, so one place reads them all.
+    val shown = curves.filter { c -> c.values.any { it.value != null } }
+    val length = (end - start).coerceAtLeast(1).toDouble()
+    val places = shown.first().values
+    fun middle(p: CoreTrainingHistory.Value) = (LocalDate.parse(p.start).toEpochDay() + LocalDate.parse(p.end).toEpochDay() + 1) / 2.0 - start
+    val reader = rememberChartReader(curves)
+    val spots = remember(curves) { ForgeChartReadingMath.spots(places.map { middle(it) to 0.0 }) }
+    val read = { i: Int -> places.getOrNull(i)?.let { p ->
+        val said = shown.mapNotNull { c -> c.values.firstOrNull { it.start == p.start }?.value?.let { v -> if (shown.size == 1) format(v) else "${c.title} ${format(v)}" } }
+        ChartReading(said.joinToString(" · "), historyDate(p.end), if (said.isEmpty()) com.noop.core.StudioText.t("No data") else null)
+    } }
+    ForgeChartReadout(reader, places.indexOfLast { it.value != null }.takeIf { it >= 0 }, reading = read)
     Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f)
+               .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(at.x / size.width.coerceAtLeast(1) * length, spots) }
+               .forgeChartMark(reader) { i -> places.getOrNull(i)?.let { p ->
+                   ChartMark((middle(p) / length * size.width).toFloat(),
+                             p.value?.let { (size.height * (1 - (it - lower) / (upper - lower))).toFloat() }, shown.first().color)
+               } }
+               .forgeChartSteps(reader, spots.size, read)
                .spokenChart(label, curves.map { c -> ChartLine(c.title, c.values.mapNotNull { it.value }) }, figure)) {
         curves.forEach { curve ->
             var previous: Offset? = null

@@ -134,25 +134,32 @@ internal fun AsleepDurationCard(days: List<DailyMetric>) {
             }
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (points.size < 2) {
-                Text(stringResource(R.string.forge_sl_not_enough), style = Forge.type.subhead, color = colors.textTertiary)
+                com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.NIGHTS, points.size, 2)?.let { MetricMissing(it) }
+                    ?: Text(stringResource(R.string.forge_sl_not_enough), style = Forge.type.subhead, color = colors.textTertiary)
             } else {
                 val lo = maxOf(0.0, points.min() - 1)
                 val hi = maxOf(points.max() + 1, lo + 1)
                 val bar = colors.rest
                 val line = colors.text.copy(alpha = 0.5f)
-                Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight)
+                val nights = if (recent.size >= 2) days.takeLast(30) else days
+                val dates = nights.filter { (it.totalSleepMin ?: 0.0) > 0 }.map { com.noop.ui.vitalReadingDateLabel(it.day) }
+                ReadableChart(points.size, { i -> points.getOrNull(i)?.let { ChartReading(durationWords(it * 60), dates.getOrNull(i).orEmpty()) } },
+                              bar, points, y = { i -> size.height * (1 - ((points[i] - lo) / (hi - lo)).toFloat()) }) { reading ->
+                Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight).then(reading)
                            .spokenChart(stringResource(R.string.forge_sl_asleep_duration), points.map { it * 60 }, ChartFigure.Duration)) {
                     val slot = size.width / points.size
                     val w = slot * 0.62f
                     points.forEachIndexed { i, v ->
                         val top = size.height * (1 - ((v - lo) / (hi - lo)).toFloat())
                         drawRoundRect(bar, topLeft = Offset(i * slot + (slot - w) / 2, top),
-                                      size = Size(w, size.height - top), cornerRadius = CornerRadius(w / 3, w / 3))
+                                      size = Size(w, size.height - top),
+                                      cornerRadius = CornerRadius(minOf(ForgeChart.barRadius((w / 3).toDp()).toPx(), w / 2)))
                     }
                     avg?.let {
                         val y = size.height * (1 - ((it - lo) / (hi - lo)).toFloat())
                         drawLine(line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx())
                     }
+                }
                 }
                 Spacer(Modifier.height(ForgeMetrics.space3))
                 Row(Modifier.fillMaxWidth()) {
