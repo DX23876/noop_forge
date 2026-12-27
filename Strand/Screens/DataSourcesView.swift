@@ -1049,7 +1049,7 @@ struct DataSourcesView: View {
         } else {
             tone = .critical; label = "Not connected. Open Live to pair."
         }
-        return card(title: String(localized: "WHOOP Strap (Live BLE)"), icon: "antenna.radiowaves.left.and.right",
+        return card(title: String(localized: "WHOOP strap"), icon: "antenna.radiowaves.left.and.right",
              tint: StrandPalette.accent,
              status: StatePill(label, tone: tone, pulsing: live.connected && !live.bonded),
              subtitle: String(localized: "Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud.")) {

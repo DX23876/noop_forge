@@ -3391,7 +3391,7 @@
     <string name="forge_momentum_all">Alle</string>
     <string name="forge_momentum_empty">Keine Warnung jetzt.</string>
     <string name="forge_momentum_hide">Diese Meldung für heute ausblenden</string>
-    <string name="forge_momentum_loading">Das Wichtigste im Blick behalten</string>
+    <string name="forge_momentum_loading">Das Wichtigste für heute wird gesucht</string>
     <string name="forge_momentum_quiet">Die Dynamik bleibt ruhig, wenn nichts Wertes passiert. Trage den Strap und protokolliere deinen Tag, dann wird alles aufgezeichnet.</string>
     <string name="forge_momentum_subtitle">Was zählt gerade am meisten für dich?</string>
     <string name="forge_momentum_swipe_hint">Nach links wischen blendet das für heute aus.</string>
@@ -5166,7 +5166,6 @@
     <string name="fsp6_coach_conn_detail">Anbieter, API-Schlüssel und welches Modell antwortet.</string>
     <string name="fsp6_coach_forget_confirm">Schlüssel vergessen</string>
     <string name="fsp6_coach_forget_key">Gespeicherten Schlüssel vergessen</string>
-    <string name="fsp6_coach_forget_message">Du musst ihn zum erneuten Verbinden wieder einfügen. Das ist etwas anderes als „Trennen“, wobei der Schlüssel erhalten bleibt.</string>
     <string name="fsp6_coach_forget_title">Deinen gespeicherten %1$s-Schlüssel vergessen?</string>
     <string name="fsp6_coach_privacy">Daten und Datenschutz</string>
     <string name="fsp6_coach_privacy_detail">Was geteilt wird, und die Anweisungen des Coaches.</string>
@@ -5858,7 +5857,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s überlappende Tage · %2$s %3$s Korrelation</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">%1$s entfernen</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s Chunks geladen</string>
     <string name="l10n_components_close_bbfa773e">Schließen</string>
     <string name="l10n_components_copy_af74f7c5">Kopieren</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Kalibrierung, %1$s von %2$s Nächten</string>
@@ -5883,7 +5881,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Entfernen</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Importierte Daten entfernen</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Das löscht dauerhaft alles, was aus Apple Health importiert wurde: Herzfrequenz, HRV, Schlaf, Schritte, Workouts und mehr. Deine Live-Strap-Daten bleiben unberührt. Das kann nicht rückgängig gemacht werden.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP-Strap (Live-BLE)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP Strap</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Workout-Datei (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Gerät hinzufügen</string>
     <string name="l10n_devices_screen_battery_4a9be042">Akku</string>
@@ -6857,7 +6855,7 @@
     <string name="onboarding_device_oura_body">Forge übernimmt den Ring und liest ihn direkt über Bluetooth, ohne die Oura-App. Bisher an wenigen Ringen getestet.</string>
     <string name="onboarding_device_oura_title">Oura-Ring (Beta)</string>
     <string name="onboarding_device_strap_body">Verbindet sich über Bluetooth. Jeder Wert wird vom Strap gemessen.</string>
-    <string name="onboarding_device_strap_title">WHOOP-Strap</string>
+    <string name="onboarding_device_strap_title">WHOOP Strap</string>
     <string name="onboarding_device_title">Was trägst du?</string>
     <string name="onboarding_done_picture">Ab jetzt lernt NOOP Forge, was bei dir normal ist. In der ersten Woche entsteht deine Grundlage.</string>
     <string name="onboarding_expectation_independent_body">Forge ist ein persönliches, offenes Projekt: nicht die WHOOP-App und nicht mit WHOOP verbunden. Es liest einen Strap oder eine Uhr, die dir gehört, auf deinem eigenen Gerät. Sieh es als leistungsfähiges Projekt in Arbeit, nicht als fertiges Produkt.</string>
@@ -7155,8 +7153,8 @@
     <string name="stress_timeline_caption_day">Die Linie zeigt den Stresswert von 0 bis 3 für jede wache Stunde, gemessen an deinen eigenen ruhigen Stunden heute. Der Balken darunter teilt deinen Tag in ruhige, mittlere und stressige Zeit.</string>
     <string name="stress_timeline_caption_personal">Die Linie zeigt den Stresswert von 0 bis 3 für jede wache Stunde, gemessen an deinem Normalwert am Tag (wie deine Tage sonst laufen). Der Balken darunter teilt deinen Tag in ruhige, mittlere und stressige Zeit.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d Seite Rückstand bei Verbindungsaufbau</item>
-        <item quantity="other">%1$d Seiten Rückstand bei Verbindungsaufbau</item>
+        <item quantity="one">%1$d Seite noch auf dem Strap</item>
+        <item quantity="other">%1$d Seiten noch auf dem Strap</item>
     </plurals>
     <string name="tc_label_calibration">Kalibrierung</string>
     <string name="tc_label_charge">Letzte Recovery-Aufschlüsselung</string>
