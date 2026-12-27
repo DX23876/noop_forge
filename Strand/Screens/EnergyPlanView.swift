@@ -58,9 +58,9 @@ struct EnergyPlanView: View {
         case idle, saving, saved, failed
     }
 
-    private enum InfoTopic: String, Identifiable {
-        case corridor, pal, quality, balance, formula
-        var id: String { rawValue }
+    private struct InfoTopic: Identifiable {
+        let topic: EnergyPlanWords.Topic
+        var id: String { topic.rawValue }
     }
 
     @State private var pageTop = PageTop()
@@ -259,18 +259,7 @@ struct EnergyPlanView: View {
         .contentShape(Rectangle())
     }
 
-    /// Names what the wearable figure actually rests on, rather than letting a modelled average pass
-    /// as a measurement.
-    private var qualityNote: String {
-        switch model.burn.quality {
-        case .measured:
-            return String(localized: "measured on \(model.burn.measuredDays) of \(model.burn.totalDays) days")
-        case .mixed:
-            return String(localized: "part measured, part modelled — \(model.burn.measuredDays) of \(model.burn.totalDays) days")
-        case .mostlyModelled:
-            return String(localized: "mostly modelled — only \(model.burn.measuredDays) of \(model.burn.totalDays) days measured")
-        }
-    }
+    private var qualityNote: String { EnergyPlanWords.quality(model.burn) }
 
     private var balanceNote: String? {
         guard let balance = model.balance else {
@@ -331,7 +320,7 @@ struct EnergyPlanView: View {
                 Text("Basal formula").font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Spacer()
-                Button { infoTopic = .formula } label: {
+                Button { infoTopic = InfoTopic(topic: .formula) } label: {
                     Image(systemName: "info.circle").foregroundStyle(StrandPalette.textTertiary)
                 }
                 .buttonStyle(.plain)
@@ -363,22 +352,12 @@ struct EnergyPlanView: View {
                                 Text("Needs a body-fat reading")
                                     .font(StrandFont.caption)
                                     .foregroundStyle(StrandPalette.textTertiary)
-                            } else if formula.needsBodyFat, formula != model.currentFormula,
-                                      let reading = model.bodyFatToday {
-                                // Katch–McArdle is only as good as the body-fat figure: recommended on a
-                                // scan, and flagged rather than recommended on a scale or tape estimate,
-                                // whose few points of error can make it no better than Mifflin–St Jeor.
-                                if reading.source == "dexa" {
-                                    Text("Recommended: your DEXA reading makes this the most accurate formula")
-                                        .font(StrandFont.caption)
-                                        .foregroundStyle(StrandPalette.accent)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                } else {
-                                    Text("Your body-fat reading is an estimate, so this is not reliably better than Mifflin–St Jeor")
-                                        .font(StrandFont.caption)
-                                        .foregroundStyle(StrandPalette.textTertiary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
+                            } else if let offer = EnergyPlanWords.offer(formula, current: model.currentFormula,
+                                                                        bodyFat: model.bodyFatToday) {
+                                Text(verbatim: offer.text)
+                                    .font(StrandFont.caption)
+                                    .foregroundStyle(offer.recommended ? StrandPalette.accent : StrandPalette.textTertiary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         Spacer()
@@ -392,9 +371,7 @@ struct EnergyPlanView: View {
                 .buttonStyle(.plain)
                 .disabled(!model.isAvailable(formula))
             }
-            Text(EnergyPlanStore.formulaLog.lastSwitchDay == nil
-                 ? String(localized: "Mifflin–St Jeor is the default: the more accurate formula from height and weight. Earlier versions used revised Harris–Benedict; every day, past ones included, is now computed with Mifflin–St Jeor.")
-                 : String(localized: "The chosen formula applies to your whole history, so every day is compared on the same method."))
+            Text(verbatim: EnergyPlanWords.historyNote(everSwitched: EnergyPlanStore.formulaLog.lastSwitchDay != nil))
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             if model.currentFormula.needsBodyFat {
@@ -427,7 +404,7 @@ struct EnergyPlanView: View {
                     metricLabel("Energy balance", icon: "scalemass.fill",
                                 tint: StrandPalette.metricPurple)
                     Spacer()
-                    Button { infoTopic = .balance } label: {
+                    Button { infoTopic = InfoTopic(topic: .balance) } label: {
                         Image(systemName: "info.circle").foregroundStyle(StrandPalette.textTertiary)
                     }
                     .buttonStyle(.plain)
@@ -436,7 +413,7 @@ struct EnergyPlanView: View {
                 if let balance = model.balance {
                     Text(kcalPerDay(balance.estimatedDailyKcal))
                         .font(StrandFont.number(26)).foregroundStyle(StrandPalette.textPrimary)
-                    Text("Between \(Int(balance.lowerBoundKcal.rounded())) and \(Int(balance.upperBoundKcal.rounded())), from \(balance.intakeDays) days of intake and \(balance.weightReadings) weigh-ins.")
+                    Text(verbatim: EnergyPlanWords.balanceRange(balance))
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Most people log 10–30 % less than they eat, which drags this figure down and makes the band look like it is overcounting. Worth checking your diary before you blame the band.")
@@ -524,12 +501,12 @@ struct EnergyPlanView: View {
 
     private var compositionRows: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ForEach(model.burn.composition.sorted { $0.value > $1.value }, id: \.key) { entry in
+            ForEach(EnergyPlanWords.composition(model.burn), id: \.name) { entry in
                 HStack {
-                    Text(sourceName(entry.key)).font(StrandFont.caption)
+                    Text(verbatim: entry.name).font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
-                    Text("\(entry.value)").font(StrandFont.caption)
+                    Text(verbatim: "\(entry.days)").font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
             }
@@ -560,9 +537,9 @@ struct EnergyPlanView: View {
                     // The energy plan's own target only while no diet plan sets the pace; the plan's goal is on the
                     // Food page, so it is not shown here a second time.
                     if DietPlan.decode(dietPlanRaw) == nil, let target = model.targetDailyKcal {
-                        row("Your target", signed(target))
+                        row("Your target", EnergyPlanWords.signed(target))
                     }
-                    Text(balanceFootnote(balance))
+                    Text(verbatim: EnergyPlanWords.footnote(balance))
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -631,7 +608,7 @@ struct EnergyPlanView: View {
                     .disabled((Double(todayIntakeDraft.trimmingCharacters(in: .whitespaces)) ?? 0) <= 0
                               || intakeSaveState == .saving)
             }
-            if let source = nutritionSourceText {
+            if let source = model.todayNutrition.flatMap(EnergyPlanWords.nutritionSource) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(source).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     Spacer()
@@ -644,7 +621,7 @@ struct EnergyPlanView: View {
                     }
                 }
             }
-            if let mismatch = macroCalorieMismatchText {
+            if let mismatch = model.todayNutrition.flatMap(EnergyPlanWords.macroMismatch) {
                 Text(mismatch).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
             switch intakeSaveState {
@@ -690,38 +667,6 @@ struct EnergyPlanView: View {
         }
     }
 
-    private var nutritionSourceText: String? {
-        guard let nutrition = model.todayNutrition else { return nil }
-        func name(_ source: NutritionDay.Source?) -> String? {
-            switch source {
-            case .appleHealth:
-                return nutrition.healthSourceName.map { "Apple Health · \($0)" } ?? "Apple Health"
-            case .csv: return "CSV import"
-            case .healthConnect: return "Health Connect"
-            case .foodLog: return String(localized: "Food log")
-            case .manual: return "Manual"
-            case nil: return nil
-            }
-        }
-        let calories = name(nutrition.caloriesSource)
-        let macros = name(nutrition.macrosSource)
-        if let calories, let macros, calories != macros {
-            return String(localized: "Calories: \(calories) · Macros: \(macros)")
-        }
-        return calories.map { String(localized: "Source: \($0)") }
-    }
-
-    private var macroCalorieMismatchText: String? {
-        guard let nutrition = model.todayNutrition,
-              let calories = nutrition.calories,
-              let protein = nutrition.proteinG,
-              let carbs = nutrition.carbsG,
-              let fat = nutrition.fatG else { return nil }
-        let macroCalories = protein * 4 + carbs * 4 + fat * 9
-        guard abs(macroCalories - calories) > max(100, calories * 0.1) else { return nil }
-        return String(localized: "Macros add up to about \(Int(macroCalories.rounded())) kcal; the logged calorie total remains authoritative.")
-    }
-
     @ViewBuilder private var macroSummary: some View {
         if let nutrition = model.todayNutrition,
            nutrition.proteinG != nil || nutrition.carbsG != nil || nutrition.fatG != nil {
@@ -756,32 +701,23 @@ struct EnergyPlanView: View {
             }
             .frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text(verdictTitle(balance.verdict))
+                Text(verbatim: EnergyPlanWords.verdictTitle(balance.verdict))
                     .font(StrandFont.headline)
                     .foregroundStyle(verdictColor(balance.verdict).legibleText)
                 // The band belongs under the verdict it qualifies, not in the footnote three lines
                 // down where it read as a second, unrelated sentence.
-                if balance.verdict != .tooEarly {
-                    Text("Maintenance is ±\(Int(balance.maintenanceBandKcal.rounded())) kcal")
+                if let band = EnergyPlanWords.maintenance(balance) {
+                    Text(verbatim: band)
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
             }
             Spacer(minLength: 8)
             if balance.verdict != .tooEarly {
-                Text(signed(balance.balanceKcal))
+                Text(verbatim: EnergyPlanWords.signed(balance.balanceKcal))
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(StrandPalette.textPrimary)
             }
-        }
-    }
-
-    private func verdictTitle(_ verdict: EnergyPlanning.DailyBalance.Verdict) -> LocalizedStringKey {
-        switch verdict {
-        case .deficit:     return "Heading for a deficit"
-        case .maintenance: return "Holding steady"
-        case .surplus:     return "Heading for a surplus"
-        case .tooEarly:    return "Still open"
         }
     }
 
@@ -802,23 +738,6 @@ struct EnergyPlanView: View {
         }
     }
 
-    /// Says that the second number is a forecast, and how wide it still is. Without this the card
-    /// would state a deficit to the kilocalorie off a figure that has hours left to move.
-    private func balanceFootnote(_ balance: EnergyPlanning.DailyBalance) -> LocalizedStringKey {
-        guard let range = balance.range else {
-            return "Measured against what today is on course to burn, not what it has burned so far."
-        }
-        // Through `signed`, so the bounds carry the same true minus sign as the headline figure
-        // rather than a hyphen — the two sit four lines apart and were visibly different characters.
-        let low = signed(range.lowerBound), high = signed(range.upperBound)
-        if balance.verdict == .tooEarly {
-            return "Today could still end between \(low) and \(high). Check back later."
-        }
-        // The maintenance band is already on the verdict row; repeating it here made a two-clause
-        // sentence out of one fact.
-        return "Projected, not measured — you will land between \(low) and \(high)."
-    }
-
     /// A label with its figure, the shape the rest of this page's rows already use.
     private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack {
@@ -833,13 +752,6 @@ struct EnergyPlanView: View {
 
     private func kcal(_ value: Double) -> String {
         "\(Int(value.rounded()).formatted(.number.grouping(.automatic))) kcal"
-    }
-
-    /// "−700 kcal" / "+220 kcal" — a balance without its sign is not a balance.
-    private func signed(_ value: Double) -> String {
-        let rounded = Int(value.rounded())
-        let sign = rounded < 0 ? "\u{2212}" : "+"
-        return "\(sign)\(abs(rounded).formatted(.number.grouping(.automatic))) kcal"
     }
 
     private var planCard: some View {
@@ -894,7 +806,7 @@ struct EnergyPlanView: View {
                     : String(localized: "About \(Int(delta.rounded())) kcal a day over what you burn.")))
                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
         }
-        Text("Using about \(Int(model.energyDensityKcalPerKg.rounded())) kcal per kilogram: what a kilogram holds for a body with your body fat. The usual 7,700 fits nobody exactly.")
+        Text(verbatim: EnergyPlanWords.perKilogram(model.energyDensityKcalPerKg))
             .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -903,7 +815,7 @@ struct EnergyPlanView: View {
     /// tile, then the ordinary section heading. Keeping the tile local avoids inventing a second app-wide
     /// header component for a page-specific treatment.
     private func energyHeader(_ title: LocalizedStringKey, overline: LocalizedStringKey,
-                              icon: String, tint: Color, info: InfoTopic? = nil) -> some View {
+                              icon: String, tint: Color, info: EnergyPlanWords.Topic? = nil) -> some View {
         HStack(alignment: .center, spacing: NoopMetrics.space2) {
             ZStack {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -922,7 +834,7 @@ struct EnergyPlanView: View {
             .layoutPriority(1)
             Spacer(minLength: NoopMetrics.space1)
             if let info {
-                Button { infoTopic = info } label: {
+                Button { infoTopic = InfoTopic(topic: info) } label: {
                     Image(systemName: "info.circle")
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -1008,45 +920,17 @@ struct EnergyPlanView: View {
         }
     }
 
-    private func sourceName(_ source: EnergySource) -> String {
-        switch source {
-        case .appleSplit:    return String(localized: "Apple measured")
-        case .strapWornTime: return String(localized: "Strap worn")
-        case .mixed:         return String(localized: "Part measured")
-        case .stepsEstimate: return String(localized: "Estimated from steps")
-        case .loggedActivity: return String(localized: "From logged sessions")
-        case .profileOnly:   return String(localized: "Profile only")
-        }
-    }
-
-    @ViewBuilder private func infoSheet(_ topic: InfoTopic) -> some View {
-        let content: (String, String)
-        switch topic {
-        case .corridor:
-            content = (String(localized: "Why three numbers"),
-                       String(localized: "Nobody can say how accurately a wearable measures a person's energy. Printing one maintenance figure would hide that behind a decimal point.\n\nSo you get three, from three independent routes: what a published formula predicts for a body like yours, what your wearable recorded, and what your intake and weight change imply. The last one is the only one that does not inherit the strap's conversion error, which makes it the check value rather than a third opinion.\n\nThe gap between them is the real output. A narrow corridor means the routes agree and you can plan against the middle. A wide one means you are guessing, and it is better to know that."))
-        case .pal:
-            content = (String(localized: "Activity multipliers"),
-                       String(localized: "The steps are conventions. They come from the literature and are what every calorie calculator uses, but nobody's actual life has a multiplier of exactly 1.55 — the ladder is a way of talking about activity, not a measurement of it.\n\nThat is the difference between this page and the other one. This page says what a formula predicts for a body like yours. The other says what your own days actually recorded."))
-        case .quality:
-            content = (String(localized: "What counts as measured"),
-                       String(localized: "A thirty-day average of which most days came from a step estimate is a formula calculation with extra steps. Calling it measured would be a claim Forge cannot support.\n\nSo a day counts as measured only when the burn came from a real energy source — Apple's own split or the strap's worn time — and enough of the day was covered. Days that do not meet that bar are still counted and shown, but they are not folded into the measured figure at a discount, because the weighting that would need would be invented.\n\nThe composition list says exactly which days came from where."))
-        case .balance:
-            content = (String(localized: "Intake and weight"),
-                       String(localized: "Over a few weeks, what you ate minus what your weight did tells you what you actually burned — regardless of what any device thinks. That independence is the whole value: it is the one figure that does not inherit a wearable's conversion error.\n\nIt has its own weakness, and it runs one way. Self-reported intake is under-reported, commonly by 10 to 30 percent. Under-reported intake produces a low estimate here, and a low estimate makes your wearable look like it is overestimating. Before reading the gap as a device problem, it is worth asking whether the diary is complete.\n\nIt is never used to correct the daily figure. It sits beside it as a check."))
-        case .formula:
-            content = (String(localized: "Which basal formula"),
-                       String(localized: "Harris–Benedict and Mifflin-St Jeor both estimate basal metabolism from height, weight, age and sex. Katch-McArdle works from lean mass instead, which makes it the better formula when — and only when — the body-fat figure behind it is good.\n\nFed a tape estimate carrying ±4 percentage points, its error can be as large as what it replaced. So it is offered rather than applied, and the switch sheet names what your number rests on.\n\nA change applies from the day you make it and never backwards. Days already scored keep the formula that applied then, so the step in the curve sits at the date you chose, with a reason beside it."))
-        }
+    private func infoSheet(_ info: InfoTopic) -> some View {
+        let content = EnergyPlanWords.topic(info.topic)
         return NavigationStack {
             ScrollView {
-                Text(content.1)
+                Text(verbatim: content.text)
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(NoopMetrics.gap)
             }
-            .navigationTitle(content.0)
+            .navigationTitle(Text(verbatim: content.title))
         }
     }
 }

@@ -830,13 +830,14 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
 /** A strap that needs the wearer: the fault as a headline, the steps under it, both read aloud as one help text. */
 @Composable
 private fun StrapWarningBanner(title: String, steps: String, spoken: String) {
+    val whole = listOf(title, spoken).joinToString(". ")
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(Palette.surfaceRaised, RoundedCornerShape(12.dp))
             .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
             .padding(12.dp)
-            .clearAndSetSemantics { contentDescription = "$title. $spoken" },
+            .clearAndSetSemantics { contentDescription = whole },
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(title, style = NoopType.subhead, color = Palette.textPrimary)

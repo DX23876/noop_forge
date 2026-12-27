@@ -14,6 +14,11 @@ extension CoreCall {
         func int(_ k: String, _ fallback: Int) -> Int { (args[k] as? NSNumber)?.intValue ?? fallback }
         func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
+        /// The words read the wearer's units from the settings, which only the app knows on Android.
+        func keepBodyUnit(_ args: [String: Any]) {
+            guard let unit = args["bodyUnit"] as? String else { return }
+            UserDefaults.standard.set(unit, forKey: UnitPrefs.systemKey)
+        }
         switch op {
         case "stress.day":
             return CoreRead.json(await CoreStress.day(reader: reader, personalBaseline: args["personal"] as? Bool ?? false))
@@ -72,9 +77,11 @@ extension CoreCall {
             return CoreRead.json(["state": next.encodedJSON()])
         case "energy.plan":
             let settings = CoreGoalEnergy.settings(args)
+            keepBodyUnit(args)
             return CoreRead.json(await CoreEnergyPlan.plan(reader: reader, settings: settings,
                 activity: ActivityLevel(rawValue: string("activity")) ?? .light,
-                targetKgPerWeek: (args["targetKgPerWeek"] as? NSNumber)?.doubleValue ?? 0))
+                targetKgPerWeek: (args["targetKgPerWeek"] as? NSNumber)?.doubleValue ?? 0,
+                formulaSwitched: BmrFormulaLog.decode(string("formulaLog")).lastSwitchDay != nil))
         case "sleep.debt":
             return CoreRead.json(await CoreSleepDebt.read(reader: reader))
         case "sleep.nightFacts":
@@ -199,8 +206,10 @@ extension CoreCall {
             guard let s = await CoreEnergyDetail.today(reader: reader, settings: CoreGoalEnergy.settings(args)) else { return "null" }
             return CoreRead.json(s)
         case "energy.detail":
+            keepBodyUnit(args)
             return CoreRead.json(await CoreEnergyDetail.read(reader: reader, settings: CoreGoalEnergy.settings(args),
-                                                             day: string("day"), comparison: string("comparison")))
+                                                             day: string("day"), comparison: string("comparison"),
+                                                             strapPaired: !reader.registeredWhoopIds.isEmpty))
         case "energy.activeHistory":
             let today = args["today"] as? String ?? LogicalDay.key(Date())
             let from = args["from"] as? String
@@ -226,6 +235,14 @@ extension CoreCall {
         case "energy.recordIntake":
             guard let kcal = (args["kcal"] as? NSNumber)?.doubleValue else { return #"{"error":"invalid"}"# }
             return ok(await CoreEnergyPlan.recordIntake(store: store, kcal: kcal))
+        case "energy.recordDay":
+            guard let kcal = (args["kcal"] as? NSNumber)?.doubleValue else { return #"{"error":"invalid"}"# }
+            func grams(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
+            return ok(await CoreEnergyPlan.recordDay(store: store, day: string("day"), kcal: kcal, proteinG: grams("proteinG"),
+                                                     carbsG: grams("carbsG"), fatG: grams("fatG")))
+        case "energy.deleteIntake":
+            // Only what was typed in here; an imported or logged day is not the plan's to delete.
+            return ok(await NutritionReads.deleteIntake(store: store, on: StoreReader.localDayKey(Date())))
         case "healthConnect.store": return await CoreSql.storeHealthConnect(args)
         case "healthConnect.workoutHeartRate":
             // Health Connect sessions' heart rate, filed by the minute beside each session, then their Effort from

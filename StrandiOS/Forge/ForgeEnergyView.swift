@@ -278,8 +278,8 @@ struct ForgeEnergyView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let note = card.figurelessNote ?? card.qualityNote {
-                Label(note, systemImage: "info.circle")
+            if let note = card.qualityNote {
+                Label { Text(verbatim: note) } icon: { Image(systemName: "info.circle") }
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)

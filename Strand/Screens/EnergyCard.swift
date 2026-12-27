@@ -234,13 +234,8 @@ struct EnergyCard: View {
     static func unmeasuredNote(base: LocalizedStringKey, strapPaired: Bool, lastStrapSync: Date?,
                                day: String, now: Date = Date(),
                                calendar: Calendar = .current) -> LocalizedStringKey {
-        guard strapPaired else { return base }
-        // Only today can be waiting on a sync. A past day with no energy is finished being measured.
-        guard day == Repository.localDayKey(now) else { return base }
-        guard let lastStrapSync, lastStrapSync >= calendar.startOfDay(for: now) else {
-            return "Your strap hasn't synced today yet — this is an estimate until it does."
-        }
-        return base
+        EnergyQualityNote.awaitsSync(strapPaired: strapPaired, lastStrapSync: lastStrapSync, day: day, now: now, calendar: calendar)
+            ? "Your strap hasn't synced today yet — this is an estimate until it does." : base
     }
 
     private func kcal(_ value: Double?) -> String? {

@@ -248,11 +248,11 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
     // The curve in words: its range over the night and when it was lowest (iOS `pulseSummary`).
     val spokenPulse = listOfNotNull(StudioText.t("from %lld to %lld bpm", lo.roundToInt(), hi.roundToInt()),
         low?.let { StudioText.t("lowest at %@", Instant.ofEpochSecond(it.bucket).atZone(zone).format(clock)) }).joinToString(", ")
-    val spokenTitle = StudioText.t("Heart rate through the night")
+    val spokenChart = listOf(StudioText.t("Heart rate through the night"), spokenPulse).joinToString(". ")
     Column {
         Canvas(Modifier.fillMaxWidth().height(120.dp)
                    .then(pulse.chart(colors.heart) { bpm -> (size.height - (bpm - (lo - 6)) / (hi + 2 - (lo - 6)).coerceAtLeast(1.0) * size.height).toFloat() })
-                   .clearAndSetSemantics { contentDescription = "$spokenTitle. $spokenPulse" }) {
+                   .clearAndSetSemantics { contentDescription = spokenChart }) {
             val w = size.width
             val h = size.height
             val yMin = lo - 6

@@ -37,9 +37,7 @@ struct FormulaSwitchSheet: View {
                     if target.needsMeasurement { measuredEntry }
                     if !target.needsMeasurement, let delta = model.switchDelta(to: target, profile: profile) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(delta >= 0
-                                 ? String(localized: "Your basal rate rises by \(Int(delta.rounded())) kcal a day")
-                                 : String(localized: "Your basal rate falls by \(Int(abs(delta).rounded())) kcal a day"))
+                            Text(verbatim: EnergyPlanWords.switchStep(delta))
                                 .font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +52,7 @@ struct FormulaSwitchSheet: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("What this rests on")
                                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                            Text(restsOnText)
+                            Text(verbatim: EnergyPlanWords.restsOn(model.bodyFatToday))
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -134,29 +132,12 @@ struct FormulaSwitchSheet: View {
         }
     }
 
-    /// Names the source of the body-fat figure, because Katch-McArdle is only as good as it is.
-    private var restsOnText: String {
-        guard let reading = model.bodyFatToday else {
-            return String(localized: "This formula needs a body-fat reading, and there is none yet.")
-        }
-        switch reading.source {
-        case "dexa":
-            return String(localized: "A DEXA reading of \(reading.value.formatted(.number.precision(.fractionLength(1)))) %. That is the strongest input this formula can have.")
-        case "caliper", "bia", "inbody":
-            return String(localized: "A measured reading of \(reading.value.formatted(.number.precision(.fractionLength(1)))) %. Good enough to work from, though less certain than a scan.")
-        case "navy":
-            return String(localized: "A tape estimate of \(reading.value.formatted(.number.precision(.fractionLength(1)))) %, which carries about ±4 percentage points. On a number that uncertain, this formula is not reliably better than the one it replaces — it is a different kind of wrong, not a smaller one.")
-        default:
-            return String(localized: "A reading of \(reading.value.formatted(.number.precision(.fractionLength(1)))) %. How much this formula improves on the last one depends entirely on how that figure was obtained.")
-        }
-    }
 }
 
 // MARK: - One number for one day
 //
-// No food database, and deliberately so: that is a separate app and would need a server this project
-// does not have. The balance tier needs one figure per day and nothing more — and for a strap-only
-// setup it is the only remaining way to check the level at all.
+// The page's own way to enter a past day: one figure, with the macros when they are known. Single foods are
+// logged on the Food page, whose days count here as well.
 
 struct IntakeEntrySheet: View {
     let onSave: (ManualNutritionEntry) async -> Bool
@@ -199,8 +180,6 @@ struct IntakeEntrySheet: View {
                     }
                     Button("No intake this day") { save(calories: 0, confirmedZero: true) }
                         .disabled(saving)
-                } footer: {
-                    Text("A fallback for a day Apple Health did not receive. Forge ships no food database and is not trying to be a diary — anything you log in a nutrition app that syncs to Health already counts here without being retyped.")
                 }
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }
