@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Remove
@@ -231,11 +232,13 @@ internal fun ForgeReadyLooksPage(onBack: () -> Unit, onOpenAppearance: () -> Uni
                           .selectable(selected = on, role = Role.RadioButton) { CoreLooks.apply(context, look); chosen = look.id },
                       contentPadding = ForgeMetrics.space3) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    com.noop.ui.OnboardingIcon(look.symbol, look.color, 40.dp)
                     Column(Modifier.weight(1f)) {
                         Text(look.title, style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
                         Text(look.blurb, style = Forge.type.footnote, color = colors.textSecondary)
                     }
-                    if (on) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+                    Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
+                         tint = if (on) colors.accent else colors.textTertiary, modifier = Modifier.size(24.dp))
                 }
             }
         }

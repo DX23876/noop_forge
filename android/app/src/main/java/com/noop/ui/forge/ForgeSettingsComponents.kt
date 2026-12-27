@@ -324,12 +324,18 @@ internal fun SettingsPageHead(page: ForgeSettingsPage) {
 
 /** A labelled row: the label, with at most one sentence under it, on the left, its control on the right. */
 @Composable
-internal fun SettingRow(label: String, caption: String? = null, control: @Composable () -> Unit) {
+internal fun SettingRow(label: String, caption: String? = null, icon: ImageVector? = null, hue: MenuHue? = null,
+                        info: String? = null, control: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            ForgeMenuIcon(icon, (hue ?: MenuHue.gray).color(), SettingsGlyphSize)
+            Spacer(Modifier.width(ForgeMetrics.space3))
+        }
         Column(Modifier.weight(1f).padding(end = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = Forge.type.body, color = Forge.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (caption != null) Text(caption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
+        if (info != null) ExplainerInfoButton(label, info) {}
         control()
     }
 }
@@ -341,10 +347,11 @@ internal fun SettingRow(label: String, caption: String? = null, control: @Compos
 @Composable
 internal fun <T> SettingsChoiceRow(
     title: String, icon: ImageVector, options: List<T>, selected: T,
-    label: @Composable (T) -> String, tint: Color? = null, caption: String? = null, onSelect: (T) -> Unit,
+    label: @Composable (T) -> String, tint: Color? = null, caption: String? = null, info: String? = null,
+    onSelect: (T) -> Unit,
 ) {
     if (!ForgeDesign.preview) {
-        SettingRow(title, caption) { MenuPicker(label(selected), options, label, onSelect) }
+        SettingRow(title, caption, info = info) { MenuPicker(label(selected), options, label, onSelect) }
         return
     }
     val colors = Forge.colors
@@ -352,10 +359,11 @@ internal fun <T> SettingsChoiceRow(
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             ForgeMenuIcon(icon, tint ?: colors.accent, SettingsGlyphSize)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = Forge.type.body, color = colors.text)
                 if (caption != null) Text(caption, style = Forge.type.footnote, color = colors.textSecondary)
             }
+            if (info != null) ExplainerInfoButton(title, info) {}
         }
         Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(2.dp).selectableGroup()) {
             for (option in options) {
@@ -435,16 +443,21 @@ internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, enab
     }
 }
 
-/** A switch with its title, the line that explains it and, behind an info symbol, the longer explanation (iOS `help`). */
+/** A switch with its title, the line that explains it and, behind an info symbol, the longer explanation (iOS `help`).
+ * [icon] in [hue] leads it where the iPhone's row has a symbol. */
 @Composable
 internal fun ToggleRow(title: String, detail: String?, checked: Boolean, enabled: Boolean = true, info: String? = null,
-                       onChange: (Boolean) -> Unit) {
+                       icon: ImageVector? = null, hue: MenuHue? = null, onChange: (Boolean) -> Unit) {
     // The whole row flips the switch, as a SwiftUI Toggle's label does.
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .alpha(if (enabled) 1f else 0.45f)
             .padding(vertical = ForgeMetrics.space1),
         verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            ForgeMenuIcon(icon, (hue ?: MenuHue.gray).color(), SettingsGlyphSize)
+            Spacer(Modifier.width(ForgeMetrics.space3))
+        }
         Column(Modifier.weight(1f).padding(end = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Forge.type.body, color = Forge.colors.text)
             if (detail != null) Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary)

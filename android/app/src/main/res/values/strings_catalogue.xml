@@ -11,6 +11,7 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <string name="alerts_reminders_title">Alerts and reminders</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_no_folder">No folder chosen yet. Pick one your cloud app already syncs, or any local folder.</string>
     <string name="backup_saving_to">Saving to: %1$s</string>
@@ -2772,6 +2773,7 @@
     <string name="forge_health_what_works">What works</string>
     <string name="forge_health_what_works_sub">What helps you, what hurts you</string>
     <string name="forge_heart_rate">Heart rate</string>
+    <string name="forge_help_bug_details">Details for a bug report</string>
     <string name="forge_help_subtitle">Where things are and how they work</string>
     <string name="forge_help_title">Quick guide</string>
     <string name="forge_hevy_auto_12h">Every 12 hours</string>
@@ -5240,6 +5242,7 @@
     <string name="fsp6_ack_detail">Third-party content Forge uses under its own licence.</string>
     <string name="fsp6_ack_intro">Forge uses the following third-party content under its own licence. A licence in one domain (code, data, media) is not treated as a licence in another.</string>
     <string name="fsp6_ack_theme_based_on">The %1$s look is based on %2$s by %3$s.</string>
+    <string name="fsp6_alerts_subtitle">Health warnings, wrist alerts and reminders</string>
     <string name="fsp6_coach_coaching">Coaching</string>
     <string name="fsp6_coach_coaching_detail">Style, how you open Coach, and daily check-ins.</string>
     <string name="fsp6_coach_conn">Connection &amp; model</string>
@@ -5259,8 +5262,10 @@
     <string name="fsp6_ss_style">Style</string>
     <string name="fsp6_ss_today_cards">Today cards</string>
     <string name="fsp6_ss_whoop5">Experiments · WHOOP 5 / MG</string>
+    <string name="fsp6_sub_actions">Double-tap and buzzes</string>
     <string name="fsp6_sub_appearance">Theme, background, charts and motion</string>
     <string name="fsp6_sub_battery">Power saving and continuous HRV</string>
+    <string name="fsp6_sub_coach">Provider, privacy and memory</string>
     <string name="fsp6_sub_language">Language, clock, week start and units</string>
     <string name="fsp6_sub_roadmap">The plan, reported problems, wishes, and how to help</string>
     <string name="fsp6_sub_strap">Connection, recording, battery, double-tap, steps</string>
@@ -5769,7 +5774,7 @@
     <string name="journal_help_default">Answers are about the night and day leading into this morning, the same attribution a WHOOP export uses, so logged and imported days line up.</string>
     <string name="journal_help_editing">Rename, regroup, or remove an item to tidy your list. Renaming keeps the original question behind the scenes, so a WHOOP import still lines up. Custom items are deleted; built-in ones are hidden and can be restored below.</string>
     <string name="journal_help_tomorrow">Logging ahead for tomorrow: today\'s activities inform tomorrow\'s recovery, just as yesterday\'s are reflected in today\'s. Tomorrow\'s answers line up with tomorrow\'s morning.</string>
-    <string name="journal_reminder">Daily reminder</string>
+    <string name="journal_reminder">Journal reminder</string>
     <string name="journal_reminder_body">Nothing logged today yet. It takes a minute.</string>
     <string name="journal_reminder_note">Only on days without a journal entry.</string>
     <string name="journal_reminder_time">Time</string>
@@ -5846,7 +5851,7 @@
     <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Days you leave alone use the usual wake time above.</string>
     <string name="l10n_automations_screen_from_3f66052a">From</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">Inactivity reminder</string>
-    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Nap detection</string>
+    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Nap check</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">Nothing waiting. A nap Forge finds after a sync shows up here.</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">Only during active hours</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Different wake time per day</string>
@@ -6973,6 +6978,7 @@
     <string name="nav_hydration">Hydration</string>
     <string name="nav_intervals">Intervals</string>
     <string name="nav_live">Live</string>
+    <string name="nav_mi_band">Mi Band</string>
     <string name="nav_more">More</string>
     <string name="nav_noop_limitations">Forge Limitations</string>
     <string name="nav_notifications">Notifications</string>

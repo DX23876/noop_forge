@@ -1075,10 +1075,7 @@
     <string name="fsp3_hi_cycle_help">Odczytuje zgrubną fazę cyklu miesiączkowego na podstawie nocnej temperatury skóry, w całości na tym telefonie. Tylko świadomość: nie antykoncepcja, nie wskaźnik płodności, nie usługa medyczna. Karta pojawia się w Zdrowie.</string>
     <string name="fsp5_repair_day_unchanged">Dzień %1$d z %2$d · bez zmian: %3$d</string>
     <string name="fsp5_storage_why_body">Kiedy importujesz eksport, Forge pracuje na tymczasowej kopii pliku, zapisuje Twoje dane w bazie danych zdrowia, a następnie usuwa kopię. Jeśli import zostanie przerwany, kopia może pozostać. Ten ekran odzyskuje wszystko, co pozostało.</string>
-    <string name="fsp6_alerts_subtitle">Bateria, raporty, trening i zdrowie</string>
     <string name="fsp6_wrist_subtitle">Powiadomienia aplikacji, trening i zdrowie</string>
-    <string name="fsp6_sub_actions">Dwukrotne stuknięcie i wykrywanie drzemek</string>
-    <string name="fsp6_sub_coach">Dostawca, model i pamięć</string>
     <string name="fsp6_sub_data">Kopia zapasowa, Health Connect, importy i pamięć</string>
     <string name="fsp6_ss_imports">Health Connect i importy</string>
     <string name="fsp6_ack_unavailable">Nie udało się wczytać podziękowań.</string>

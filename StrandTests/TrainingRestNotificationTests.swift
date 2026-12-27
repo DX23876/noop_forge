@@ -1,5 +1,6 @@
 import XCTest
 import UserNotifications
+import StrandCore
 @testable import Strand
 
 final class TrainingRestNotificationTests: XCTestCase {

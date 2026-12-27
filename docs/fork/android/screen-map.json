@@ -100,7 +100,7 @@
     },
     "navigation": {
       "ios": ["StrandiOS/Forge/ForgeNavigation.swift", "StrandiOS/Forge/ForgeSearchView.swift", "StrandiOS/Forge/ForgeHeader.swift", "StrandiOS/Forge/ForgeShellChrome.swift", "StrandiOS/Forge/ForgePageLists.swift", "StrandiOS/Forge/ForgePermissions.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeCovers.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearchResults.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHeader.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePageLists.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePermissions.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeCovers.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearch.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearchResults.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHeader.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePageLists.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePermissions.kt"]
     },
     "you": {
       "ios": ["StrandiOS/Forge/ForgeYouView.swift"],
@@ -284,7 +284,7 @@
     },
     "breathe": {
       "ios": ["Strand/Screens/BreathingView.swift", "Strand/Screens/BiofeedbackController.swift", "Strand/Screens/BiofeedbackPrefs.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/BreatheScreen.kt", "android/app/src/main/java/com/noop/ui/BiofeedbackPrefs.kt", "android/app/src/main/java/com/noop/ui/BreathProtocolL10n.kt", "android/app/src/main/java/com/noop/ui/CalmMetronome.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/BreatheScreen.kt", "android/app/src/main/java/com/noop/ui/BreatheSetup.kt", "android/app/src/main/java/com/noop/ui/BiofeedbackPrefs.kt", "android/app/src/main/java/com/noop/ui/BreathProtocolL10n.kt", "android/app/src/main/java/com/noop/ui/CalmMetronome.kt"]
     },
     "water-caffeine": {
       "ios": ["Strand/Screens/HydrationView.swift", "Strand/Screens/WaterText.swift", "Strand/Screens/CaffeineLogCard.swift"],

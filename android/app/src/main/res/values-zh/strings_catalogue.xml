@@ -10,6 +10,7 @@
     <plurals name="alarm_countdown_days">
         <item quantity="other">%1$d 天</item>
     </plurals>
+    <string name="alerts_reminders_title">提醒与通知</string>
     <string name="backup_last">上次备份：%1$s</string>
     <string name="backup_no_folder">尚未选择文件夹。选择一个你的云应用已在同步的文件夹，或任意本地文件夹。</string>
     <string name="backup_saving_to">正在保存到：%1$s</string>
@@ -2755,6 +2756,7 @@
     <string name="forge_health_what_works">什么有效</string>
     <string name="forge_health_what_works_sub">什么对你有益，什么对你有害</string>
     <string name="forge_heart_rate">心率</string>
+    <string name="forge_help_bug_details">用于错误报告的详细信息</string>
     <string name="forge_help_subtitle">各功能在哪里、怎么用</string>
     <string name="forge_help_title">快速指南</string>
     <string name="forge_hevy_auto_12h">每 12 小时</string>
@@ -5211,6 +5213,7 @@
     <string name="fsp6_ack_detail">Forge 在其自身许可下使用的第三方内容。</string>
     <string name="fsp6_ack_intro">Forge 在其自身许可下使用以下第三方内容。一个领域(代码、数据、媒体)的许可并不等同于另一个领域的许可。</string>
     <string name="fsp6_ack_theme_based_on">%1$s 的外观基于 %3$s 的 %2$s。</string>
+    <string name="fsp6_alerts_subtitle">健康提示、手腕提醒和提醒事项</string>
     <string name="fsp6_coach_coaching">Coach 指导</string>
     <string name="fsp6_coach_coaching_detail">风格、打开 Coach 的方式以及每日签到。</string>
     <string name="fsp6_coach_conn">连接方式及型号</string>
@@ -5230,8 +5233,10 @@
     <string name="fsp6_ss_style">风格</string>
     <string name="fsp6_ss_today_cards">今天页卡片</string>
     <string name="fsp6_ss_whoop5">实验 · WHOOP 5 / MG</string>
+    <string name="fsp6_sub_actions">双击与振动</string>
     <string name="fsp6_sub_appearance">主题、背景、图表与动效</string>
     <string name="fsp6_sub_battery">省电与连续 HRV</string>
+    <string name="fsp6_sub_coach">服务提供方、隐私和记忆</string>
     <string name="fsp6_sub_language">语言、时钟、每周开始日与单位</string>
     <string name="fsp6_sub_roadmap">计划、已报告的问题、心愿，以及如何帮忙</string>
     <string name="fsp6_sub_strap">连接、记录、电量、双击、步数</string>
@@ -5728,7 +5733,7 @@
     <string name="journal_help_default">回答涉及的是通向今天早晨的这个夜晚和白天，与 WHOOP 导出所用的归属方式相同，因此记录的日期和导入的日期能够对齐。</string>
     <string name="journal_help_editing">重命名、重新组合或删除项目以整理您的列表。重命名将原始问题保留在幕后，因此 WHOOP 导入仍然排队。自定义项目被删除；内置的被隐藏，可以在下面恢复。</string>
     <string name="journal_help_tomorrow">为明天提前记录：今天的活动会影响明天的恢复，正如昨天的活动反映在今天一样。明天的回答与明天早晨对齐。</string>
-    <string name="journal_reminder">每日提醒</string>
+    <string name="journal_reminder">日志提醒</string>
     <string name="journal_reminder_body">今天还没有记录，只需一分钟。</string>
     <string name="journal_reminder_note">仅在没有日记记录的日子提醒。</string>
     <string name="journal_reminder_time">时间</string>
@@ -5805,7 +5810,7 @@
     <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">未改动的日子使用上面的通常起床时间。</string>
     <string name="l10n_automations_screen_from_3f66052a">从</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">久坐提醒</string>
-    <string name="l10n_automations_screen_nap_detection_ca2dedf5">午睡检测</string>
+    <string name="l10n_automations_screen_nap_detection_ca2dedf5">小睡检查</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">暂无待确认项。同步后找到的小睡会出现在这里。</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">仅在活跃时段</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">每天不同的起床时间</string>
@@ -6931,6 +6936,7 @@
     <string name="nav_hydration">水分</string>
     <string name="nav_intervals">间歇</string>
     <string name="nav_live">实时</string>
+    <string name="nav_mi_band">小米手环</string>
     <string name="nav_more">更多</string>
     <string name="nav_noop_limitations">Forge 限制</string>
     <string name="nav_notifications">通知</string>

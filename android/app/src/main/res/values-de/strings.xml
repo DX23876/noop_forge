@@ -1076,10 +1076,7 @@
     <string name="fsp3_hi_cycle_help">Liest eine grobe Menstruationszyklus-Phase aus deiner nächtlichen Hauttemperatur, komplett auf diesem Telefon. Nur zum Bewusstsein: keine Verhütung, kein Fruchtbarkeits-Vorhersager, kein medizinischer Dienst. Die Karte erscheint unter „Gesundheit“.</string>
     <string name="fsp5_repair_day_unchanged">Tag %1$d von %2$d · %3$d unverändert</string>
     <string name="fsp5_storage_why_body">Wenn du einen Export importierst, arbeitet Forge mit einer temporären Kopie der Datei, speichert deine Daten in der Gesundheitsdatenbank und löscht die Kopie dann. Wird ein Import unterbrochen, kann eine Kopie übrig bleiben. Dieser Bildschirm gibt übrig gebliebene frei.</string>
-    <string name="fsp6_alerts_subtitle">Akku, Berichte, Training und Gesundheit</string>
     <string name="fsp6_wrist_subtitle">App-Benachrichtigungen, Training und Gesundheit</string>
-    <string name="fsp6_sub_actions">Doppeltippen und Nickerchenerkennung</string>
-    <string name="fsp6_sub_coach">Anbieter, Modell und Gedächtnis</string>
     <string name="fsp6_sub_data">Backup, Health Connect, Importe und Speicher</string>
     <string name="fsp6_ss_imports">Health Connect &amp; Importe</string>
     <string name="fsp6_ack_unavailable">Die Danksagungen konnten nicht geladen werden.</string>

@@ -60,5 +60,5 @@ internal fun ForgeDataRows(onOpen: (MoreDest) -> Unit) {
         MarkedNote(StudioText.t("The last backups failed") + ". " + StudioText.t("Open Backup to see why."), warning = true)
     }
     rememberAppPages()?.lists?.get("data")?.let { ForgeAllInGroups(it, onOpen = onOpen) }
-    ForgePermissionsGroup()
+    ForgePermissionsGroup(onHealthConnect = { onOpen(MoreDest.HealthConnect) })
 }

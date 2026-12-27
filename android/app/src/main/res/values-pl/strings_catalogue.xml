@@ -13,6 +13,7 @@
         <item quantity="many">%1$d dni</item>
         <item quantity="other">%1$d dnia</item>
     </plurals>
+    <string name="alerts_reminders_title">Alerty i przypomnienia</string>
     <string name="backup_last">Ostatnia kopia zapasowa: %1$s</string>
     <string name="backup_no_folder">Nie wybrano jeszcze żadnego folderu. Wybierz ten, który Twoja aplikacja w chmurze już synchronizuje, lub dowolny folder lokalny.</string>
     <string name="backup_saving_to">Zapisywanie w: %1$s</string>
@@ -2806,6 +2807,7 @@
     <string name="forge_health_what_works">Co działa</string>
     <string name="forge_health_what_works_sub">Co ci pomaga, co ci szkodzi</string>
     <string name="forge_heart_rate">Tętno</string>
+    <string name="forge_help_bug_details">Szczegóły do zgłoszenia błędu</string>
     <string name="forge_help_subtitle">Gdzie co jest i jak to działa</string>
     <string name="forge_help_title">Krótki przewodnik</string>
     <string name="forge_hevy_auto_12h">Co 12 godzin</string>
@@ -5298,6 +5300,7 @@
     <string name="fsp6_ack_detail">Treści innych firm, z których Forge korzysta na podstawie ich własnej licencji.</string>
     <string name="fsp6_ack_intro">Forge korzysta z poniższych treści innych firm na podstawie ich własnej licencji. Licencja w jednym obszarze (kod, dane, multimedia) nie jest traktowana jako licencja w innym.</string>
     <string name="fsp6_ack_theme_based_on">Wygląd %1$s opiera się na %2$s autorstwa %3$s.</string>
+    <string name="fsp6_alerts_subtitle">Ostrzeżenia zdrowotne, alerty na nadgarstku i przypomnienia</string>
     <string name="fsp6_coach_coaching">Prowadzenie</string>
     <string name="fsp6_coach_coaching_detail">Styl, sposób otwierania trenera i codzienne zameldowania.</string>
     <string name="fsp6_coach_conn">Połączenie i model</string>
@@ -5317,8 +5320,10 @@
     <string name="fsp6_ss_style">Styl</string>
     <string name="fsp6_ss_today_cards">Karty na Dzisiaj</string>
     <string name="fsp6_ss_whoop5">Eksperymenty · WHOOP 5 / MG</string>
+    <string name="fsp6_sub_actions">Podwójne stuknięcie i wibracje</string>
     <string name="fsp6_sub_appearance">Motyw, tło, wykresy i ruch</string>
     <string name="fsp6_sub_battery">Oszczędzanie energii i ciągła HRV</string>
+    <string name="fsp6_sub_coach">Dostawca, prywatność i pamięć</string>
     <string name="fsp6_sub_language">Język, zegar, początek tygodnia i jednostki</string>
     <string name="fsp6_sub_roadmap">Plan, zgłoszone problemy, życzenia i jak pomóc</string>
     <string name="fsp6_sub_strap">Połączenie, zapis, bateria, podwójne stuknięcie, kroki</string>
@@ -5851,7 +5856,7 @@
     <string name="journal_help_default">Odpowiedzi dotyczą nocy i dnia poprzedzającego dzisiejszy poranek; jest to ta sama atrybucja, z której korzysta eksport WHOOP, więc zarejestrowane i zaimportowane dni pokrywają się.</string>
     <string name="journal_help_editing">Zmień nazwę, przegrupuj lub usuń pozycję, by uporządkować listę. Zmiana nazwy zachowuje w tle pierwotne pytanie, więc import z WHOOP nadal się zgadza. Własne pozycje są usuwane; wbudowane są ukrywane i można je przywrócić poniżej.</string>
     <string name="journal_help_tomorrow">Wybieganie w przyszłość na jutro: dzisiejsze działania wpływają na jutrzejszą poprawę, tak jak wczorajsze mają odzwierciedlenie w dzisiejszym. Jutro odpowiedzi pokrywają się z jutrzejszym porankiem.</string>
-    <string name="journal_reminder">Codzienne przypomnienie</string>
+    <string name="journal_reminder">Przypomnienie dziennika</string>
     <string name="journal_reminder_body">Dziś jeszcze nic nie zapisano. To zajmie minutę.</string>
     <string name="journal_reminder_note">Tylko w dni bez wpisu w dzienniku.</string>
     <string name="journal_reminder_time">Czas</string>
@@ -5928,7 +5933,7 @@
     <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Dni, których nie zmienisz, używają zwykłej godziny pobudki powyżej.</string>
     <string name="l10n_automations_screen_from_3f66052a">Z</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">Przypomnienie o braku aktywności</string>
-    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Wykrywanie drzemek</string>
+    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Sprawdzanie drzemek</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">Nic nie czeka. Drzemka znaleziona po synchronizacji pojawi się tutaj.</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">Tylko w godzinach aktywnych</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Różne godziny budzenia w ciągu dnia</string>
@@ -7057,6 +7062,7 @@
     <string name="nav_hydration">Uwodnienie</string>
     <string name="nav_intervals">Interwały</string>
     <string name="nav_live">Na żywo</string>
+    <string name="nav_mi_band">Mebanda</string>
     <string name="nav_more">Więcej</string>
     <string name="nav_noop_limitations">Ograniczenia Forge</string>
     <string name="nav_notifications">Powiadomienia</string>

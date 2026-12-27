@@ -14,7 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.WbSunny
 import com.noop.R
+import com.noop.core.StudioText
 import com.noop.notif.JournalReminder
 
 @Composable
@@ -37,13 +41,15 @@ internal fun JournalReminderRows() {
     var morning by remember { mutableStateOf(com.noop.ui.JournalMorning.isEnabled(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         // Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
-        ToggleRow(stringResource(R.string.jb_ask_yesterday_morning), null, morning) { value ->
+        ToggleRow(stringResource(R.string.jb_ask_yesterday_morning),
+                  StudioText.t("Opens yesterday's journal the first time you look at Forge in the morning."), morning,
+                  icon = Icons.Rounded.WbSunny, hue = MenuHue.orange) { value ->
             com.noop.ui.JournalMorning.setEnabled(context, value)
             morning = value
         }
         RowDivider()
         ToggleRow(stringResource(R.string.journal_reminder), stringResource(R.string.journal_reminder_note), on,
-                  onChange = toggle)
+                  icon = Icons.Rounded.Book, hue = MenuHue.brown, onChange = toggle)
         if (on) {
             WristChannelShortcut(JournalReminderWorker.CHANNEL)
             RowDivider()

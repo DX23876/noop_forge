@@ -53,9 +53,8 @@ enum AppPages {
             }
         }
 
-        /// Pages only an Apple phone has: Android reads Health Connect and Mi Band files on its data sources page, and
-        /// keeps what the strap does by itself under Strap Actions.
-        var appleOnly: Bool { [.miBand, .shortcutsExport, .siri, .automations].contains(self) }
+        /// Pages only an Apple phone has. Android keeps what the strap does by itself under Strap Actions.
+        var appleOnly: Bool { [.shortcutsExport, .siri, .automations].contains(self) }
     }
 
     /// The tabs, and the pages that are a list themselves: `history` behind Health, `data` behind You.

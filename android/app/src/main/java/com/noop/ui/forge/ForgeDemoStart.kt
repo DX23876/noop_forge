@@ -335,7 +335,6 @@ object ForgeDemoStart {
                 is Target.More -> nav.push(MoreRoute.Dest(t.dest))
                 Target.You -> onOpenSettings()
                 Target.Log -> ForgeLogRequest.pending = true
-                Target.Search -> { ForgeDesign.focusSearch = true; open = t }
                 null -> Unit
                 else -> open = t
             }
@@ -385,7 +384,7 @@ object ForgeDemoStart {
             }
             // Today's page with its day bar, as a tap on the ring opens it.
             is Target.Score -> ForgeScoreDayOverlay(ForgeScoreDayTarget(t.kind, com.noop.ui.logicalDayNow().toString()), viewModel, close)
-            Target.Search -> ForgeMoreOverlay(viewModel, onDismiss = close)
+            Target.Search -> ForgeSearchOverlay(viewModel, onDismiss = close)
             Target.ThemeEditor -> {
                 val session = remember { ThemeRegistry.byId("lumen")?.let { duplicateTheme(context, it) } }
                 if (session != null) ForgeOverlayPage(onDismiss = close) {

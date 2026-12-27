@@ -6,11 +6,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.noop.core.StudioText
 import com.noop.R
 import com.noop.ui.forge.ForgeDesign
-import com.noop.ui.forge.WristAlertsShortcut
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -24,14 +19,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -229,8 +225,7 @@ private fun breatheModeLabel(mode: BreatheMode): String = when (mode) {
  * rolling RMSSD show the autonomic response building. Ports BreathingView.swift.
  */
 @Composable
-fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
-    var revealWristAlert by rememberSaveable { mutableStateOf(showWristAlert) }
+fun BreatheScreen(viewModel: AppViewModel) {
     val live by viewModel.live.collectAsStateWithLifecycle()
     val bpm by viewModel.bpm.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -437,9 +432,9 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
         }
     }
 
-    // When pace changes: stop any live session and reset session length from catalog recommendation.
+    // A new pace takes the length recommended for it. Choosing one stops a running session where it is chosen: stopping
+    // here ended the minute the stress check-in had just started at another pace.
     LaunchedEffect(pace) {
-        if (running) stopSession()
         if (pace is PaceSelection.Catalog) {
             selectedProtocol(pace)?.let { p ->
                 sessionLength = SessionLength.fromRecommended(p.recommendedDurationMs)
@@ -488,6 +483,8 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
         // down (Today / Trends / Sleep / metric-detail parity - same two prefs, same two behaviours).
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
+        // Before a session the page opens on the breath itself, as on the iPhone.
+        if (!running) BreathOrb()
         // Mode switch — Breathe / Resonance / Calm me.
         SegmentedPillControl(
             items = BreatheMode.entries.toList(),
@@ -527,6 +524,66 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
             BreatheMode.Breathe -> Unit // fall through to the shipped trainer below
         }
 
+        val availablePaces = buildList {
+            BreathProtocolCatalog.pickerProtocols.forEach { add(PaceSelection.Catalog(it.id)) }
+            if (lockedBpm != null) add(PaceSelection.Resonance)
+        }
+        val lengthPicker: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    uiString(R.string.l10n_breathe_screen_session_length_a1b2c3d4),
+                    style = NoopType.caption,
+                    color = Palette.textTertiary,
+                )
+                SegmentedPillControl(
+                    items = SessionLength.entries.toList(),
+                    selection = sessionLength,
+                    label = { sessionLengthLabel(it) },
+                    onSelect = { sessionLength = it },
+                    enabled = { !running },
+                )
+            }
+        }
+        // Opt-in audio pacer toggle: a soft tone on each phase, honours the ringer mode.
+        val audioToggle: @Composable () -> Unit = {
+            PacerCueToggle(
+                icon = if (audioCues) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                title = uiString(R.string.l10n_breathe_screen_audio_cues_74430aec),
+                detail = uiString(R.string.l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284),
+                checked = audioCues,
+                onChange = {
+                    audioCues = it
+                    NoopPrefs.of(context).edit().putBoolean(KEY_BREATHE_AUDIO_CUES, it).apply()
+                },
+            )
+        }
+        if (!running) {
+            // Before a session the page is the choice of rhythm and length (iOS `forgeSetup`); the disc with the pulse
+            // takes the page once it runs. Whether the strap buzzes along is set with the other buzzes, under Strap Actions.
+            RhythmPicker(availablePaces, pace, label = { paceSelectionLabel(it) }, tagline = selectedTagline(pace, lockedBpm),
+                         onInfo = { showEdu = true }, onSelect = { pace = it })
+            NoopCard {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    lengthPicker()
+                    com.noop.ui.forge.RowDivider()
+                    audioToggle()
+                    if (live.bonded && !viewModel.watchActive()) {
+                        com.noop.ui.forge.RowDivider()
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { viewModel.buzz(loops = 1) },
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(uiString(R.string.l10n_breathe_screen_test_buzz_deeab5ae), style = NoopType.subhead,
+                                 color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                            Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.textSecondary,
+                                 modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+            Button(onClick = { startSession() }, modifier = Modifier.fillMaxWidth(), colors = solidButtonColors()) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                Text(uiString(R.string.cl_start_session), style = NoopType.headline)
+            }
+        } else {
         // Status row.
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             StatePill(
@@ -644,16 +701,12 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                 }
 
                 Text(
-                    text = if (running) phaseWord(phase, phaseLabel) else selectedTagline(pace, lockedBpm),
+                    text = phaseWord(phase, phaseLabel),
                     style = NoopType.subhead,
-                    color = if (running) Palette.restBright else Palette.textSecondary,
+                    color = Palette.restBright,
                     textAlign = TextAlign.Center,
                 )
 
-                val availablePaces = buildList {
-                    BreathProtocolCatalog.pickerProtocols.forEach { add(PaceSelection.Catalog(it.id)) }
-                    if (lockedBpm != null) add(PaceSelection.Resonance)
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -670,60 +723,16 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        uiString(R.string.l10n_breathe_screen_session_length_a1b2c3d4),
-                        style = NoopType.caption,
-                        color = Palette.textTertiary,
-                    )
-                    SegmentedPillControl(
-                        items = SessionLength.entries.toList(),
-                        selection = sessionLength,
-                        label = { sessionLengthLabel(it) },
-                        onSelect = { sessionLength = it },
-                        enabled = { !running },
-                    )
-                }
-
-                // Opt-in audio pacer toggle — soft tone on each phase, honours the ringer mode.
-                PacerCueToggle(
-                    icon = if (audioCues) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                    title = uiString(R.string.l10n_breathe_screen_audio_cues_74430aec),
-                    detail = uiString(R.string.l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284),
-                    checked = audioCues,
-                    onChange = {
-                        audioCues = it
-                        NoopPrefs.of(context).edit().putBoolean(KEY_BREATHE_AUDIO_CUES, it).apply()
-                    },
-                )
-                BreathingWristToggle(revealWristAlert) { revealWristAlert = false }
+                lengthPicker()
+                audioToggle()
             }
         }
 
         // Controls.
-        Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = { if (running) stopSession() else startSession() },
-                modifier = Modifier.weight(1f),
-                colors = if (running) destructiveButtonColors() else solidButtonColors(),
-            ) {
-                Icon(
-                    if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 6.dp),
-                )
-                Text(if (running) uiString(R.string.cl_stop_session) else uiString(R.string.cl_start_session), style = NoopType.headline)
-            }
-
-            // No strap to buzz while a watch is the active device.
-            if (!viewModel.watchActive()) OutlinedButton(
-                onClick = { viewModel.buzz(loops = 1) },
-                enabled = live.bonded,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
-            ) {
-                Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
-                Text(uiString(R.string.l10n_breathe_screen_test_buzz_deeab5ae), style = NoopType.body)
-            }
+        Button(onClick = { stopSession() }, modifier = Modifier.fillMaxWidth(), colors = destructiveButtonColors()) {
+            Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+            Text(uiString(R.string.cl_stop_session), style = NoopType.headline)
+        }
         }
 
         // Calm one-line outcome — fresh after a finished session, persisted on re-entry.
@@ -766,7 +775,7 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
         }
 
         // The new design shows live readings only while a session measures them (iOS).
-        if (running || !com.noop.ui.forge.ForgeDesign.preview) {
+        if (running) {
         // Readout tiles.
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             ReadoutTile(
@@ -812,33 +821,6 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
 }
 
 // MARK: - Pacer cues
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
-    val context = LocalContext.current
-    val master = rememberWristAlertsEnabled()
-    var checked by remember(context) { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
-    val requester = remember { BringIntoViewRequester() }
-    var placed by remember { mutableStateOf(false) }
-    Column(Modifier.bringIntoViewRequester(requester).onSizeChanged { placed = true }) {
-        PacerCueToggle(
-            icon = Icons.Filled.Vibration,
-            title = uiString(R.string.breathing_wrist_alerts),
-            detail = uiString(if (master) R.string.fsp3_haptics_breathing_help else R.string.training_wrist_disabled),
-            checked = checked,
-            enabled = master,
-        ) {
-            checked = it
-            HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
-        }
-        WristAlertsShortcut(master)
-    }
-    if (reveal && placed) LaunchedEffect(requester) {
-        requester.bringIntoView()
-        onRevealed()
-    }
-}
 
 @Composable
 private fun PacerCueToggle(

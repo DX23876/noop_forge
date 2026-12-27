@@ -30,7 +30,13 @@ internal data class AlarmStatement(val line: String, val row: String,
                                    /** The moment it rings, null when none is set. */
                                    val fireAt: java.time.ZonedDateTime? = null,
                                    /** One is switched on, but the strap did not take it. */
-                                   val refused: Boolean = false)
+                                   val refused: Boolean = false,
+                                   /** It may ring earlier, in a light phase of sleep. */
+                                   val lightPhase: Boolean = false,
+                                   /** The strap buzzes then, not the phone. */
+                                   val fromStrap: Boolean = false,
+                                   /** The clock all of this was read at, for the time left until [fireAt]. */
+                                   val readAtMs: Long = 0L)
 
 /**
  * The next alarm as every bedtime card and the alarm row state it (iOS `NextAlarmStatement`), through [NextAlarm]. Null
@@ -58,6 +64,7 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() } }
     var read by remember { mutableStateOf<Pair<Boolean, NextAlarm.Fire?>>(false to null) }
+    var strapFires by remember { mutableStateOf(false) }
     var refused by remember { mutableStateOf(false) }
     val settings = listOf(phoneOn, phoneTarget, phoneWindow, phoneDays, phoneOverrides, strapOn, strapTime, strapDays,
                           strapOverrides, follows, followed, whoop5, watch)
@@ -72,16 +79,17 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
             refused = strapOn && reaches && AlarmRefusals.strapRefuses(NoopPrefs.of(context), now)
             val strap = if (strapOn && reaches && !refused) viewModel.strapAlarmPlan(now).fireEpochSec else null
             NextAlarm.resolve(now, phone, strap, liveStream = !watch)
+                .also { fire -> strapFires = fire != null && strap != null && fire.atMs == strap * 1000L }
         }
     }
     if (!read.first) return null
     val fire = read.second
-        ?: return StudioText.t(if (refused) "Strap alarm not set" else "No alarm set").let { AlarmStatement(it, it, refused = refused) }
+        ?: return StudioText.t(if (refused) "Strap alarm not set" else "No alarm set").let { AlarmStatement(it, it, refused = refused, readAtMs = now) }
     val at = Instant.ofEpochMilli(fire.atMs).atZone(ZoneId.systemDefault())
     val time = if (NextAlarm.isSoon(fire, now)) at.format(clock)
                else at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + at.format(clock)
     return AlarmStatement(
         line = StudioText.t("Alarm %@", time),
         row = StudioText.t(if (fire.lightPhase) "Alarm %@, earlier if you sleep lightly" else "Alarm %@", time),
-        fireAt = at)
+        fireAt = at, lightPhase = fire.lightPhase, fromStrap = strapFires, readAtMs = now)
 }

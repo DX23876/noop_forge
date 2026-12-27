@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.LocationOn
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
@@ -52,7 +55,7 @@ import kotlinx.coroutines.withContext
  * wearer comes back from the settings; nothing here ever asks the system.
  */
 @Composable
-internal fun ForgePermissionsGroup() {
+internal fun ForgePermissionsGroup(onHealthConnect: () -> Unit) {
     val context = LocalContext.current
     val shown = rememberShownCount()
     val table by produceState<CorePermissions.Table?>(null) { value = withContext(Dispatchers.IO) { CorePermissions.read() } }
@@ -64,7 +67,10 @@ internal fun ForgePermissionsGroup() {
         SettingsGroupHeader(read.heading)
         SettingsGroupSurface(contentPadding = androidx.compose.ui.unit.Dp(0f)) {
             read.rows.forEachIndexed { i, row ->
-                PermissionRow(row, states[row.id]?.let { read.states[it] }) { open(context, row.id) }
+                PermissionRow(row, states[row.id]?.let { read.states[it] }) {
+                    // Health Connect has its page here: what is read, what is written back, and the way to its settings (as iOS).
+                    if (row.id == "health") onHealthConnect() else open(context, row.id)
+                }
                 if (i < read.rows.lastIndex) HubDivider(MenuRowLabelInset)
             }
         }
@@ -82,9 +88,9 @@ private fun PermissionRow(row: CorePermissions.Row, state: String?, onClick: () 
         Column(Modifier.weight(1f)) {
             Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
             Text(row.purpose, style = Forge.type.footnote, color = colors.textSecondary)
-            // Under the purpose rather than at the row's end, so neither is squeezed at large text.
-            state?.let { Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text) }
         }
+        state?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1) }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 

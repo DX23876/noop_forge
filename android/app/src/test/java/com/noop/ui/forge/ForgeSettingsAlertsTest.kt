@@ -34,16 +34,15 @@ class ForgeSettingsAlertsTest {
     @Test
     fun searchSeparatesPhoneNotificationsFromWristControls() {
         fun destination(title: Int) = SETTINGS_SEARCH_ENTRIES.single { it.titleRes == title }.page
-        assertEquals(ForgeSettingsPage.Notifications, destination(R.string.nav_notifications))
-        assertEquals(ForgeSettingsPage.Notifications, destination(R.string.notif_stress_check_ins))
+        assertEquals(ForgeSettingsPage.Notifications, destination(R.string.alerts_reminders_title))
+        assertEquals(ForgeSettingsPage.Notifications, destination(R.string.training_notifications))
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.fsp3_wrist_apps))
-        assertEquals(ForgeSettingsPage.Training, destination(R.string.training_wrist_alerts))
+        assertEquals(ForgeSettingsPage.StrapActions, destination(R.string.training_wrist_alerts))
         for (query in listOf("interval timer", "live session cues", "workout start")) {
             assertTrue(matchingSettingsEntries(query) { "" }.any {
-                it.page == ForgeSettingsPage.Training && it.titleRes == R.string.training_wrist_alerts
+                it.page == ForgeSettingsPage.StrapActions && it.titleRes == R.string.training_wrist_alerts
             })
         }
-        assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
     }
 
     /** Controls with one home (2026-12-27): the search leads there by the words of the page they left. */
@@ -55,14 +54,21 @@ class ForgeSettingsAlertsTest {
         assertEquals(listOf(ForgeSettingsPage.TodayTrends), pages("floating button"))
         assertEquals(listOf(ForgeSettingsPage.Notifications), pages("journal reminder"))
         assertEquals(listOf(ForgeSettingsPage.Appearance), pages("card transparency"))
+        // The homes the iPhone gives them (2026-12-27).
+        for (word in listOf("illness", "sync reminder", "fertile days", "stress check-ins", "training load alert",
+                            "heart-rate ceiling", "inactivity")) assertEquals(word, listOf(ForgeSettingsPage.Notifications), pages(word))
+        assertEquals(listOf(ForgeSettingsPage.Training), pages("session rating"))
+        assertEquals(listOf(ForgeSettingsPage.Profile), pages("cycle awareness"))
+        assertEquals(listOf(ForgeSettingsPage.Calculations), pages("nap detection"))
+        assertEquals(listOf(ForgeSettingsPage.Lab), pages("sleep stage method"))
+        assertEquals(listOf(ForgeSettingsPage.Lab), pages("heart rhythm"))
     }
 
     @Test
-    fun trainingShortcutsAndSearchOpenTraining() {
-        assertEquals(ForgeSettingsPage.Training, NotificationTarget.TargetZone.page)
-        assertEquals(ForgeSettingsPage.Training, NotificationTarget.Training.page)
+    fun targetZoneShortcutAndSearchOpenTheBuzzesOfASession() {
+        assertEquals(ForgeSettingsPage.StrapActions, NotificationTarget.TargetZone.page)
         val entry = matchingSettingsEntries("target zone") { "" }.single()
-        assertEquals(ForgeSettingsPage.Training, entry.page)
+        assertEquals(ForgeSettingsPage.StrapActions, entry.page)
         assertEquals(R.string.target_zone_wrist_alerts, entry.titleRes)
     }
 
@@ -109,7 +115,7 @@ class ForgeSettingsAlertsTest {
 
     @Test
     fun breathingPacerAndSupportAreSearchableInTheirNewGroups() {
-        val pacer = matchingSettingsEntries("breathing pacer") { "" }.single { it.page == ForgeSettingsPage.WristAlerts }
+        val pacer = matchingSettingsEntries("breathing pacer") { "" }.single()
         assertEquals(R.string.breathing_wrist_alerts, pacer.titleRes)
         assertTrue(matchingSettingsEntries("support") { "" }.any { it.page == ForgeSettingsPage.Notifications })
     }

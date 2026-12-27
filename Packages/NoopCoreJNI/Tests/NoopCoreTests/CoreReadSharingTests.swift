@@ -67,7 +67,7 @@ final class CoreReadSharingTests: XCTestCase {
     }
 
     /// A ceiling on how often the reads of a cold start ask, so a loop that comes back is noticed. The figures are
-    /// those of 2026-12-22 with a little room (history and cardio of 2026-12-27: 51 and 65); before, `momentum.feed` asked 195 times and `goals.snapshot` 156.
+    /// those of 2026-12-22 with a little room (history and cardio of 2026-12-27: 51 and 65; status and load one more each, the pause of the plan); before, `momentum.feed` asked 195 times and `goals.snapshot` 156.
     func testAColdStartAsksTheDatabaseLess() async throws {
         let store = try await start()
         for (_, op, args) in CoreReadFixture.operations { _ = await CoreCall.run(op, args) }
@@ -90,8 +90,8 @@ final class CoreReadSharingTests: XCTestCase {
     }
 
     static let ceilings = ["food.day": 4, "food.week": 3, "momentum.feed": 105, "goals.snapshot": 75, "today.snapshot": 12,
-                           "today.stateLine": 14, "today.status": 50, "read.tileHistory steps": 22, "read.workouts": 11,
-                           "training.snapshot": 31, "training.week": 52, "training.guidance": 50, "training.load": 54,
+                           "today.stateLine": 14, "today.status": 51, "read.tileHistory steps": 22, "read.workouts": 11,
+                           "training.snapshot": 31, "training.week": 52, "training.guidance": 50, "training.load": 55,
                            "training.history": 52, "training.strength": 39, "training.cardio": 66, "training.instruments": 52]
 
     /// A kilometre's pulse is cut from the trace its session read; the cut is what the store answers for the range.

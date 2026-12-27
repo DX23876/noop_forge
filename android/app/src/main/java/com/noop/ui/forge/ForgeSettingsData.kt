@@ -52,6 +52,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Bed
+import androidx.compose.material.icons.rounded.Schedule
+import com.noop.ui.NapDetectionCard
 import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Search
@@ -177,66 +181,48 @@ internal fun CalculationsSection(viewModel: AppViewModel, change: (() -> Unit) -
     val experiment = remember { PuffinExperiment.from(context) }
     // Day start rescores at once through the view model, as the classic row does.
     val dayCycle = NoopPrefs.dayCycleMode(context)
-    // iOS `calculationGroups`, in its order: the page's note first, then one group per setting (Day start, HRV window,
-    // Sleep stage method, Wake check), its menu or switch alone on the card and what it does as the footer under it.
+    // iOS `calculationGroups`, in its order: the page's note first, then day start and HRV window as pictures and the
+    // wake check, what each does behind its info symbol.
     Text(stringResource(R.string.fsw4_calc_blurb), style = Forge.type.footnote, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
-    val dayLabel: @Composable (DayCycleMode) -> String = {
-        stringResource(if (it == DayCycleMode.SLEEP_ONSET) R.string.fsw4_falling_asleep else R.string.fsw4_midnight)
-    }
-    SettingsCard(title = null, blurb = stringResource(if (dayCycle == DayCycleMode.SLEEP_ONSET) R.string.fsw4_day_sleep_note else R.string.fsw4_day_midnight_note)) {
-        SettingRow(stringResource(R.string.fsw4_day_start)) {
-            MenuPicker(dayLabel(dayCycle), listOf(DayCycleMode.SLEEP_ONSET, DayCycleMode.MIDNIGHT), label = dayLabel,
-                       onSelect = { change { viewModel.setDayCycleMode(it) } })
+    SettingsCard(title = null, blurb = null) {
+        SettingsPreviewTiles(stringResource(R.string.fsw4_day_start), listOf(DayCycleMode.SLEEP_ONSET, DayCycleMode.MIDNIGHT), dayCycle,
+            label = { stringResource(if (it == DayCycleMode.SLEEP_ONSET) R.string.fsw4_falling_asleep else R.string.fsw4_midnight) },
+            info = stringResource(if (dayCycle == DayCycleMode.SLEEP_ONSET) R.string.fsw4_day_sleep_note else R.string.fsw4_day_midnight_note),
+            onSelect = { change { viewModel.setDayCycleMode(it) } }) {
+            if (it == DayCycleMode.MIDNIGHT) SymbolPreview(Icons.Rounded.Schedule, MenuHue.indigo.color())
+            else SymbolPreview(Icons.Rounded.Bed, MenuHue.mint.color())
         }
-    }
-    // No Effort-model switch: the shared core scores Effort with one fitted curve since #2438 and ignores the
-    // former Banister preference (`CoreAnalysis.Settings.effortBanister`), as iOS removed its row.
-    // The three sleep settings below act on a strap's own night (HRV window, stager, motion wake check). A watch night
-    // keeps the watch's stages and HRV, so for a watch wearer they would change nothing: one line says so, as on iOS.
-    if (viewModel.watchActive()) {
-        Text(stringResource(R.string.watch_sleep_settings_note), style = Forge.type.footnote, color = Forge.colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
-    } else {
-        val hrvLabel: @Composable (HrvWindow) -> String = {
-            stringResource(if (it == HrvWindow.DEEP_SLEEP) R.string.forge_settings_hrv_deep else R.string.forge_settings_hrv_night)
-        }
-        SettingsCard(title = null, blurb = stringResource(R.string.fsw4_hrv_note)) {
-            SettingRow(stringResource(R.string.fsw4_hrv_window)) {
-                MenuPicker(hrvLabel(UnitPrefs.hrvWindow(context)), listOf(HrvWindow.WHOLE_NIGHT, HrvWindow.DEEP_SLEEP), label = hrvLabel,
-                           onSelect = {
-                               // The classic row clears the analysis watermark and syncs, so recent nights are scored again.
-                               change {
-                                   UnitPrefs.setHrvWindow(context, it)
-                                   NoopPrefs.setAnalyzeWatermark(context, "")
-                                   viewModel.syncNow()
-                               }
-                               Toast.makeText(context, context.getString(R.string.forge_settings_hrv_rescoring), Toast.LENGTH_LONG).show()
-                           })
-            }
-        }
-        // V3 runs in the shared Swift core; the optional legacy Kotlin screen keeps its V1/V2 choice.
-        if (com.noop.core.CoreDailyRows.coreReads(context)) {
-            SettingsCard(title = null, blurb = stringResource(R.string.sleep_stager_method_detail)) {
-                SettingRow(stringResource(R.string.sleep_stager_method)) {
-                    MenuPicker(experiment.sleepStagerMethod.uppercase(java.util.Locale.ROOT),
-                               com.noop.ble.PuffinExperiment.SLEEP_METHODS,
-                               label = { it.uppercase(java.util.Locale.ROOT) }, onSelect = { method ->
-                                   change { viewModel.setSleepStagerMethod(method) }
-                               })
-                }
-            }
+        // No Effort-model switch: the shared core scores Effort with one fitted curve since #2438 and ignores the
+        // former Banister preference (`CoreAnalysis.Settings.effortBanister`), as iOS removed its row.
+        // The settings below act on a strap's own night (HRV window, motion wake check). A watch night keeps the watch's
+        // stages and HRV, so for a watch wearer they would change nothing: one line says so.
+        RowDivider()
+        if (viewModel.watchActive()) {
+            Text(stringResource(R.string.watch_sleep_settings_note), style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                 modifier = Modifier.padding(vertical = ForgeMetrics.space2))
         } else {
-            SettingsCard(title = null, blurb = stringResource(R.string.l10n_settings_screen_a_transparent_cardiorespiratory_recipe_that_recovers_eebe00c2)) {
-                ToggleRow(stringResource(R.string.l10n_settings_screen_sleep_staging_v2_a4176770), null,
-                          experiment.experimentalSleepV2) { on -> change { viewModel.setSleepStagerMethod(if (on) "v2" else "v1") } }
-            }
-        }
-        SettingsCard(title = null, blurb = stringResource(R.string.fsw4_wake_note)) {
-            ToggleRow(stringResource(R.string.fsw4_wake_check), null,
-                      experiment.motionAwareWake) { on -> change { experiment.motionAwareWake = on } }
+            SettingsPreviewTiles(stringResource(R.string.fsw4_hrv_window), listOf(HrvWindow.WHOLE_NIGHT, HrvWindow.DEEP_SLEEP),
+                UnitPrefs.hrvWindow(context),
+                label = { stringResource(if (it == HrvWindow.DEEP_SLEEP) R.string.forge_settings_hrv_deep else R.string.forge_settings_hrv_night) },
+                info = stringResource(R.string.fsw4_hrv_note),
+                onSelect = {
+                    // Clears the analysis watermark and syncs, so recent nights are scored again.
+                    change {
+                        UnitPrefs.setHrvWindow(context, it)
+                        NoopPrefs.setAnalyzeWatermark(context, "")
+                        viewModel.syncNow()
+                    }
+                    Toast.makeText(context, context.getString(R.string.forge_settings_hrv_rescoring), Toast.LENGTH_LONG).show()
+                }) { NightWindowPreview(deepOnly = it == HrvWindow.DEEP_SLEEP) }
+            RowDivider()
+            ToggleRow(stringResource(R.string.fsw4_wake_check), null, experiment.motionAwareWake,
+                      info = stringResource(R.string.fsw4_wake_note), icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
+                      hue = MenuHue.orange) { on -> change { experiment.motionAwareWake = on } }
         }
     }
+    // The sleep stage method has its one place in Experiments, as on the iPhone.
+    NapDetectionCard(viewModel)
     // "If scores look wrong" (iOS `AnalysisMaintenanceSettingsCard`): the status of the engine, Refresh today,
     // Recalculate the last 21 days and Reset Charge baseline, in `ForgeSettingsScoreRepair.kt`. The Charge row that
     // opened the classic card is gone: its one button lives here, with the confirmation, as on iOS.

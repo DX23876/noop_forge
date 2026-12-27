@@ -151,7 +151,6 @@ import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
 import com.noop.ui.PaletteTokens
 import com.noop.ui.ProfileStore
-import com.noop.ui.ScoringGuideScreen
 import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen
@@ -187,7 +186,7 @@ enum class ForgeSettingsPage(val titleRes: Int, val subtitleRes: Int, val icon: 
     Training(R.string.forge_training, R.string.forge_st_subtitle, Icons.Rounded.Dumbbell),
     TodayTrends(R.string.forge_settings_today_trends, R.string.fsp6_sub_today, Icons.Rounded.Dashboard),
     Coach(R.string.forge_settings_coach, R.string.fsp6_sub_coach, Icons.Rounded.AutoAwesome, hosted = true),
-    Notifications(R.string.nav_notifications, R.string.fsp6_alerts_subtitle, Icons.Rounded.NotificationsActive),
+    Notifications(R.string.alerts_reminders_title, R.string.fsp6_alerts_subtitle, Icons.Rounded.NotificationsActive),
     WristAlerts(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51, R.string.fsp6_wrist_subtitle, Icons.Rounded.Vibration),
     QuietHours(R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0, R.string.quiet_subtitle, Icons.Rounded.Bedtime),
     LanguageUnits(R.string.forge_settings_language_units, R.string.fsp6_sub_language, Icons.Rounded.Language),
@@ -222,7 +221,6 @@ internal val HUB_GROUPS = listOf(
  */
 enum class ForgeSettingsSub(val titleRes: Int, val closes: Boolean = false) {
     StepsCalibration(R.string.l10n_settings_screen_steps_estimate_ce7a604d, closes = true),
-    StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
     Devices(R.string.nav_devices),
     /** How the strap is doing and the one thing to do about it (iOS `StrapHealthView`). */
@@ -235,6 +233,10 @@ enum class ForgeSettingsSub(val titleRes: Int, val closes: Boolean = false) {
     BackupSync(R.string.l10n_settings_screen_automatic_backups_8a772f3c),
     DataSources(R.string.nav_data_sources),
     AppleHealth(R.string.nav_apple_health),
+    /** What is read from Health Connect and written back to it, from Data sources. */
+    HealthConnect(R.string.l10n_data_sources_screen_health_connect_be6bca3e),
+    /** What came from a Mi Band (iOS `XiaomiBandView`), from Data. */
+    MiBand(R.string.nav_mi_band),
     SelfHostedPush(R.string.nav_self_hosted_push),
     Storage(R.string.fsp5_storage_title),
     YourData(R.string.forge_your_data),
@@ -247,8 +249,10 @@ enum class ForgeSettingsSub(val titleRes: Int, val closes: Boolean = false) {
     /** What Forge learned from the wearer's answers (plan "lebendig"), beside Your data. */
     Learned(R.string.learned_title),
     HowNoopWorks(R.string.l10n_settings_screen_how_noop_works_3396b27a, closes = true),
-    ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
-    HowScores(R.string.forge_set_how_scores),
+    /** "How Forge scores": the scores explained and the wearer's own model (iOS `ForgeHowScoresView`). */
+    ScoringGuide(R.string.forge_set_how_scores),
+    /** The phone's details for a bug report (iOS `DiagnosticsSheet`), from Help. */
+    PhoneDetails(R.string.forge_help_bug_details),
     HowItWorks(R.string.forge_help_title),
     Limitations(R.string.nav_noop_limitations),
     TestCentre(R.string.nav_test_centre),
@@ -493,12 +497,10 @@ private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Uni
             page(ForgeSettingsPage.TodayTrends, hue = MenuHue.green),
             page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }, hue = MenuHue.gray),
         ))
-        group(stringResource(R.string.forge_settings_group_notifications_alerts), listOf(
+        // One row, as on the iPhone: wrist alerts and quiet hours open from that page. Siri has no counterpart here.
+        group(StudioText.t("Reminders and shortcuts"), listOf(
             // alerts in red, as the page has always been marked
-            page(ForgeSettingsPage.Notifications, hue = MenuHue.red),
-            // device blue is taken; the alert is felt on the wrist
-            page(ForgeSettingsPage.WristAlerts, hue = MenuHue.pink),
-            page(ForgeSettingsPage.QuietHours)))
+            page(ForgeSettingsPage.Notifications, hue = MenuHue.red)))
         group(StudioText.t("Calculation"), listOf(
             // coach purple is the Coach row's
             page(ForgeSettingsPage.Calculations, hue = MenuHue.mint),
@@ -563,12 +565,12 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Goals -> GoalsSettingsSection(viewModel, scroll, notificationTarget)
                 ForgeSettingsPage.Strap -> StrapSettingsPage(viewModel, onOpenPage, onOpen)
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
-                ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen, onOpenPage)
-                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
+                ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, scroll, notificationTarget, onOpen, onOpenPage)
+                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, onOpenPage)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
                 ForgeSettingsPage.Training -> {
-                    TrainingSettingsSection(viewModel, scroll, notificationTarget, fromStrapActions,
+                    TrainingSettingsSection(viewModel, scroll, fromStrapActions,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
                                             onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) }, onOpenStrength = onOpen,
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) },
@@ -754,11 +756,6 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
                 StepsCalibrationScreen(vm = viewModel, profile = profile, onProfileChanged = { revision++ }, onClose = onBack)
             }
         }
-        ForgeSettingsSub.StrapConnection -> SettingsColumn {
-            PageTitle(stringResource(sub.titleRes), onBack)
-            SettingsPageHead(ForgeSettingsPage.Strap)
-            StrapConnectionSettings(viewModel, onOpen)
-        }
         ForgeSettingsSub.HeartRateSharing -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
             HeartRateSharingSettings(viewModel)
@@ -776,16 +773,21 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         }
         ForgeSettingsSub.FusedRecord -> ValuesBySourcePage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.HowNoopWorks -> Hosted(stringResource(sub.titleRes), onBack) { HowNoopWorksScreen(onClose = onBack) }
-        ForgeSettingsSub.ScoringGuide -> Hosted(stringResource(sub.titleRes), onBack) { ScoringGuideScreen(onClose = onBack) }
-        ForgeSettingsSub.HowScores -> HowScoresPage(viewModel, onBack, stringResource(sub.titleRes))
+        ForgeSettingsSub.ScoringGuide -> HowScoresPage(viewModel, onBack, stringResource(sub.titleRes))
+        ForgeSettingsSub.PhoneDetails -> PhoneDetailsPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.HowItWorks -> ForgeHelpPage(viewModel, stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
         ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) {
-            DataSourcesScreen(viewModel, onOpenIntervalsICU = { onOpen(ForgeSettingsSub.IntervalsICU) })
+            DataSourcesScreen(viewModel, onOpenIntervalsICU = { onOpen(ForgeSettingsSub.IntervalsICU) },
+                              onOpenHealthConnect = { onOpen(ForgeSettingsSub.HealthConnect) })
         }
+        ForgeSettingsSub.HealthConnect -> Hosted(stringResource(sub.titleRes), onBack) { DataSourcesScreen(viewModel) }
         ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage(onBack)
         ForgeSettingsSub.AppleHealth -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.AppleHealthScreen(viewModel) }
+        ForgeSettingsSub.MiBand -> Hosted(stringResource(sub.titleRes), onBack) {
+            com.noop.ui.MiBandScreen(viewModel, onOpenSources = { onOpen(ForgeSettingsSub.DataSources) })
+        }
         ForgeSettingsSub.SelfHostedPush -> Hosted(stringResource(sub.titleRes), onBack) { SelfHostedPushScreen() }
         ForgeSettingsSub.Limitations -> LimitationsSettingsPage(MoreDest.WhatIsRead.pageTitle(), onBack)
         ForgeSettingsSub.TestCentre -> TestCentreSettingsPage(viewModel, stringResource(sub.titleRes), onBack, onOpen)

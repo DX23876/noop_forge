@@ -68,6 +68,8 @@ class NoopApplication : Application(), androidx.work.Configuration.Provider {
         com.noop.ui.NoopPrefs.migrateContinuousHrvOvernightDefault(this)
         // The Coach starts off on a fresh install, as on iOS, and stays on for an install that already used it.
         com.noop.ui.NoopPrefs.migrateCoachEnabledDefault(this)
+        // "Early signs of illness" starts off on a fresh install, as on iOS, and stays on where it ran by default.
+        com.noop.ui.NoopPrefs.migrateIllnessWatchDefault(this)
         // #2185: a stress widget placed by an older version fired its `onEnabled` long before the
         // scheduler existed, so the receiver hook alone would never reach it. Enqueued with KEEP, so
         // this is a no-op once a schedule exists, and the worker retires itself when no widget is
@@ -254,6 +256,8 @@ class NoopApplication : Application(), androidx.work.Configuration.Provider {
             // On a thread of its own: with push set up, the core checks the stored address first, and an offload ends
             // on the main thread.
             successfulOffloadSink = {
+                // Every finished sync moves the silent "strap not synced" reminder ahead.
+                com.noop.notif.SyncReminder.rearmSoon(applicationContext)
                 kotlin.concurrent.thread(name = "push-enqueue", isDaemon = true) {
                     runCatching { SelfHostedPushScheduler.enqueueAfterSuccessfulOffload(applicationContext) }
                 }

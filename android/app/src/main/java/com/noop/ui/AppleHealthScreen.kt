@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.data.AppleDaily
 import com.noop.data.MetricSeriesRow
+import com.noop.data.SleepSession
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -58,13 +64,26 @@ private const val APPLE_DEVICE = "apple-health"
 
 // MARK: - Range control (W / M / 3M / 6M / 1Y / ALL) — the ONE pill control.
 
-private enum class AppleRange(val days: Int?, val label: String, val caption: String, val windowName: String) {
-    Week(7, "W", "7 DAYS", "week"),
-    Month(30, "M", "30 DAYS", "month"),
-    Quarter(90, "3M", "90 DAYS", "3 months"),
-    Half(180, "6M", "180 DAYS", "6 months"),
-    Year(365, "1Y", "365 DAYS", "year"),
-    All(null, "ALL", "ALL TIME", "all history");
+private enum class AppleRange(val days: Int?) {
+    Week(7), Month(30), Quarter(90), Half(180), Year(365), All(null);
+
+    val label: String
+        get() = when (this) {
+            Week -> StudioText.t("W"); Month -> StudioText.t("M"); Quarter -> StudioText.t("3M")
+            Half -> StudioText.t("6M"); Year -> StudioText.t("1Y"); All -> StudioText.t("ALL")
+        }
+
+    val caption: String
+        get() = when (this) {
+            Week -> StudioText.t("7 DAYS"); Month -> StudioText.t("30 DAYS"); Quarter -> StudioText.t("90 DAYS")
+            Half -> StudioText.t("180 DAYS"); Year -> StudioText.t("365 DAYS"); All -> StudioText.t("ALL TIME")
+        }
+
+    val windowName: String
+        get() = when (this) {
+            Week -> StudioText.t("week"); Month -> StudioText.t("month"); Quarter -> StudioText.t("3 months")
+            Half -> StudioText.t("6 months"); Year -> StudioText.t("year"); All -> StudioText.t("all history")
+        }
 
     /** This range plus every larger range, ascending — the auto-widen search order. */
     val widening: List<AppleRange>
@@ -173,7 +192,7 @@ fun AppleHealthScreen(vm: AppViewModel) {
     // (LazyColumn reproduces the eager `spacedBy(20.dp)` between the six sections).
     LazyScreenScaffold(title = uiString(R.string.l10n_apple_health_screen_apple_health_b19b87da), subtitle = subtitle) {
         when {
-            !loaded -> item { LoadingCard() }
+            !loaded -> item { LoadingCard(uiString(R.string.l10n_apple_health_screen_reading_your_apple_health_history_1a3bf76d)) }
             !data.hasAnyData -> item { EmptyState() }
             else -> {
                 item { RangeControl(data = data, range = range, onSelect = { range = it }) }
@@ -191,32 +210,39 @@ fun AppleHealthScreen(vm: AppViewModel) {
 
 /** Header subtitle reflects the windowed (visible) per-day span of the steps series. */
 private fun spanSubtitle(loaded: Boolean, data: AppleData, range: AppleRange): String {
-    if (!loaded) {
-        return "Steps, heart, sleep, body composition and VO₂ max - synced from the desktop app."
-    }
     // Use steps as the canonical per-day series for the span readout.
-    val rows = resolve(data.raw("steps"), range).rows
+    val rows = if (loaded) resolve(data.raw("steps"), range).rows else emptyList()
     if (rows.isEmpty()) {
-        return "Steps, heart, sleep, body composition and VO₂ max - synced from the desktop app."
+        return StudioText.t("Steps, heart, sleep, body composition and VO₂ max, read locally on %@.", StudioText.t("this phone"))
     }
-    val lo = rows.first().day
-    val hi = rows.last().day
-    val span = if (lo == hi) lo else "$lo → $hi"
-    val unit = if (rows.size == 1) "day" else "days"
-    return "${rows.size} $unit · $span"
+    return dayCount(rows.size, daySpan(rows.first().day, rows.last().day))
 }
+
+/** "12 Mar → 4 Apr", or the one day. */
+private fun daySpan(first: String, last: String): String =
+    if (first == last) prettyExploreDate(first) else "${prettyExploreDate(first)} → ${prettyExploreDate(last)}"
+
+private fun dayCount(n: Int, of: String): String =
+    if (n == 1) StudioText.t("1 day · %@", of) else StudioText.t("%lld days · %@", n, of)
+
+/** True when a series had to auto-widen because its selected window was empty. */
+private fun AppleData.widened(range: AppleRange): Boolean = series.any { (_, s) -> s.isNotEmpty() && resolve(s, range).fellBack }
 
 @Composable
 private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRange) -> Unit) {
-    // Count visible days off the canonical steps series, and flag if any tracked series
-    // had to auto-widen because its selected window was empty.
-    val stepsRows = resolve(data.raw("steps"), range).rows
-    val anyWidened = data.series.any { (_, s) -> s.isNotEmpty() && resolve(s, range).fellBack }
-    val n = stepsRows.size
-    val unit = if (n == 1) "day" else "days"
-    val base = "$n $unit · ${range.windowName}"
-    val caption = if (anyWidened) "$base · some sparse series widened" else base
+    // Count visible days off the canonical steps series.
+    val n = resolve(data.raw("steps"), range).rows.size
+    val caption = when {
+        !data.widened(range) -> dayCount(n, range.windowName)
+        n == 1 -> StudioText.t("1 day · %@ · some sparse series widened", range.windowName)
+        else -> StudioText.t("%lld days · %@ · some sparse series widened", n, range.windowName)
+    }
+    RangePicker(range, caption, onSelect)
+}
 
+/** The six windows with what they hold, on every page of an imported source. */
+@Composable
+private fun RangePicker(range: AppleRange, caption: String, onSelect: (AppleRange) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SegmentedPillControl(
@@ -228,23 +254,19 @@ private fun RangeControl(data: AppleData, range: AppleRange, onSelect: (AppleRan
             Spacer(Modifier.weight(1f))
             Overline(range.caption, color = Palette.textTertiary)
         }
-        Text(
-            caption,
-            style = NoopType.footnote,
-            color = if (anyWidened) Palette.statusWarningForeground else Palette.textTertiary,
-        )
+        Text(caption, style = NoopType.footnote, color = Palette.textTertiary)
     }
 }
 
 // MARK: - Loading + empty states
 
 @Composable
-private fun LoadingCard() {
+private fun LoadingCard(text: String) {
     NoopCard(tint = Palette.metricCyan) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ConnectionDot(tone = StrandTone.Accent, pulsing = true)
             Text(
-                uiString(R.string.l10n_apple_health_screen_reading_your_apple_health_history_1a3bf76d),
+                text,
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
@@ -273,7 +295,7 @@ private fun TileGrid(data: AppleData, range: AppleRange) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         TileRow {
             MetricTile(Modifier.weight(1f), data, range, "steps", StudioText.t("Steps"), Palette.metricCyan) { intString(it) }
-            MetricTile(Modifier.weight(1f), data, range, "resting_hr", "Resting HR", Palette.metricRose, "bpm") {
+            MetricTile(Modifier.weight(1f), data, range, "resting_hr", StudioText.t("Resting HR"), Palette.metricRose, "bpm") {
                 "${it.roundToInt()}"
             }
         }
@@ -287,12 +309,12 @@ private fun TileGrid(data: AppleData, range: AppleRange) {
             MetricTile(Modifier.weight(1f), data, range, "weight", StudioText.t("Weight"), Palette.accent) {
                 UnitFormatter.massFromKilograms(it, unitSystem)
             }
-            MetricTile(Modifier.weight(1f), data, range, "body_fat", "Body Fat", Palette.metricAmber, "%") {
+            MetricTile(Modifier.weight(1f), data, range, "body_fat", StudioText.t("Body Fat"), Palette.metricAmber, "%") {
                 String.format(Locale.US, "%.1f", it)
             }
         }
         TileRow {
-            MetricTile(Modifier.weight(1f), data, range, "lean_mass", "Lean Mass", Palette.accent) {
+            MetricTile(Modifier.weight(1f), data, range, "lean_mass", StudioText.t("Lean Mass"), Palette.accent) {
                 UnitFormatter.massFromKilograms(it, unitSystem)
             }
             MetricTile(
@@ -417,7 +439,7 @@ private fun SleepSection(data: AppleData, range: AppleRange) {
 @Composable
 private fun ChartSection(
     title: String,
-    overline: String,
+    overline: String?,
     range: AppleRange,
     content: @Composable () -> Unit,
 ) {
@@ -449,10 +471,11 @@ private fun MetricChartCard(
     val mean = if (n > 0) values.average() else null
     val trailing = mean?.let { fmt(it) } ?: "—"
 
-    val subtitle = run {
-        val unit = if (n == 1) "reading" else "readings"
-        if (resolved.fellBack) "$n $unit · sparse - widened to ${resolved.effective.windowName}"
-        else "$n $unit · ${range.windowName}"
+    val subtitle = when {
+        resolved.fellBack && n == 1 -> StudioText.t("1 reading · sparse, widened to %@", resolved.effective.windowName)
+        resolved.fellBack -> StudioText.t("%lld readings · sparse, widened to %@", n, resolved.effective.windowName)
+        n == 1 -> StudioText.t("1 reading · %@", range.windowName)
+        else -> StudioText.t("%lld readings · %@", n, range.windowName)
     }
 
     NoopCard(tint = accent) {
@@ -490,9 +513,9 @@ private fun MetricChartCard(
             ChartFooterRow(
                 items = if (n > 0) {
                     listOf(
-                        "Avg" to fmt(values.average()),
-                        "Min" to fmt(values.min()),
-                        "Max" to fmt(values.max()),
+                        StudioText.t("Avg") to fmt(values.average()),
+                        StudioText.t("Min") to fmt(values.min()),
+                        StudioText.t("Max") to fmt(values.max()),
                         StudioText.t("Points") to "$n",
                     )
                 } else {
@@ -553,4 +576,186 @@ private fun durationString(minutes: Double): String {
     val h = total / 60
     val m = total % 60
     return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
+
+// MARK: - Mi Band (per-source page, iOS `XiaomiBandView`)
+
+private const val MI_BAND_DEVICE = com.noop.ingest.XiaomiBandImporter.DEFAULT_DEVICE_ID
+
+/** The series the Mi Fitness import writes for a band. */
+private val MI_BAND_KEYS = listOf(
+    "steps", "distance_m", "energy_kcal", "intensity_min", "rhr", "avg_hr", "max_hr", "spo2",
+    "sleep_total_min", "sleep_deep_min", "sleep_rem_min", "sleep_light_min", "sleep_score", "stress", "vitality",
+)
+
+/** The newest imported night that has its stages. */
+private class MiBandNight(val session: SleepSession, val stages: List<PersistedSegment>)
+
+/**
+ * What came from a Mi Band: the newest value of each measure, the last night with its stages, and every series over the
+ * chosen window. Reads what the import stored and changes nothing; [onOpenSources] leads to the import.
+ */
+@Composable
+fun MiBandScreen(vm: AppViewModel, onOpenSources: () -> Unit) {
+    var loaded by remember { mutableStateOf(false) }
+    var data by remember { mutableStateOf(AppleData(emptyList(), emptyMap())) }
+    var night by remember { mutableStateOf<MiBandNight?>(null) }
+    var range by remember { mutableStateOf(AppleRange.Quarter) }
+
+    LaunchedEffect(Unit) {
+        data = AppleData(emptyList(), MI_BAND_KEYS.associateWith { key ->
+            runCatching { vm.repo.metricSeries(MI_BAND_DEVICE, key, "0000-00-00", "9999-99-99") }.getOrDefault(emptyList())
+                .sortedBy { it.day }.map { HealthPoint(it.day, it.value) }
+        })
+        night = runCatching { vm.repo.sleepSessionsForDevice(MI_BAND_DEVICE, 0L, Long.MAX_VALUE / 1000, 4000) }.getOrDefault(emptyList())
+            .sortedByDescending { it.startTs }
+            .firstNotNullOfOrNull { s -> parsePersistedSegments(s.stagesJSON)?.let { MiBandNight(s, it) } }
+        loaded = true
+    }
+
+    val days = data.series.values.flatten().map { it.day }
+    val subtitle = if (days.isEmpty()) {
+        StudioText.t("Steps, heart rate, sleep, SpO₂ and stress, imported from Mi Fitness, read locally on %@.", StudioText.t("this phone"))
+    } else daySpan(days.min(), days.max())
+
+    LazyScreenScaffold(title = uiString(R.string.nav_mi_band), subtitle = subtitle) {
+        when {
+            !loaded -> item { LoadingCard(StudioText.t("Reading your Mi Band history…")) }
+            !data.hasAnyData -> item {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                    DataPendingNote(title = uiString(R.string.l10n_apple_health_screen_nothing_imported_yet_f457cdbe),
+                                    body = uiString(R.string.data_sources_xiaomi_subtitle))
+                    NoopButton(text = StudioText.t("Open Data Sources"), onClick = onOpenSources)
+                }
+            }
+            else -> {
+                item { MiBandHead(onOpenSources) }
+                item {
+                    val caption = if (data.widened(range)) StudioText.t("%@ · some sparse series widened", range.windowName) else range.windowName
+                    RangePicker(range, caption) { range = it }
+                }
+                item { MiBandReadings(data, range) }
+                item { MiBandHeart(data, range) }
+                night?.let { n -> item { MiBandLastNight(n) } }
+                item { MiBandSleep(data, range) }
+                item { MiBandActivity(data, range) }
+                item { MiBandWellbeing(data, range) }
+            }
+        }
+    }
+}
+
+/** Where these values came from, and the way to bring in newer ones. */
+@Composable
+private fun MiBandHead(onOpenSources: () -> Unit) {
+    NoopCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Filled.Watch, contentDescription = null, tint = Palette.metricCyan.legibleText())
+            Column(Modifier.weight(1f)) {
+                Text(uiString(R.string.nav_mi_band), style = NoopType.headline, color = Palette.textPrimary)
+                Text(StudioText.t("imported"), style = NoopType.caption, color = Palette.textSecondary)
+            }
+            NoopButton(text = StudioText.t("Import again"), kind = NoopButtonKind.Secondary, onClick = onOpenSources)
+        }
+    }
+}
+
+/** The newest value of each measure with its day, in the page's four groups. */
+@Composable
+private fun MiBandReadings(data: AppleData, range: AppleRange) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        SectionHeader(StudioText.t("Heart and vitals"))
+        TileRow {
+            MetricTile(Modifier.weight(1f), data, range, "rhr", StudioText.t("Resting HR"), Palette.metricRose, "bpm") { "${it.roundToInt()}" }
+            MetricTile(Modifier.weight(1f), data, range, "spo2", StudioText.t("Blood oxygen"), Palette.metricCyan, "%") { "${it.roundToInt()}" }
+        }
+        TileRow {
+            MetricTile(Modifier.weight(1f), data, range, "avg_hr", StudioText.t("Avg HR"), Palette.metricRose, "bpm") { "${it.roundToInt()}" }
+            Spacer(Modifier.weight(1f))
+        }
+        SectionHeader(StudioText.t("Sleep"))
+        TileRow {
+            MetricTile(Modifier.weight(1f), data, range, "sleep_total_min", StudioText.t("Sleep avg"), Palette.metricPurple, aggregate = Aggregate.Mean) { durationString(it) }
+            MetricTile(Modifier.weight(1f), data, range, "sleep_score", StudioText.t("Sleep score"), Palette.accent) { "${it.roundToInt()}" }
+        }
+        SectionHeader(StudioText.t("Activity and energy"))
+        TileRow {
+            MetricTile(Modifier.weight(1f), data, range, "steps", StudioText.t("Steps"), Palette.metricCyan) { intString(it) }
+            MetricTile(Modifier.weight(1f), data, range, "energy_kcal", StudioText.t("Calories"), Palette.metricAmber, "kcal") { intString(it) }
+        }
+        SectionHeader(StudioText.t("Wellbeing"))
+        TileRow {
+            MetricTile(Modifier.weight(1f), data, range, "stress", StudioText.t("Stress avg"), Palette.metricAmber, aggregate = Aggregate.Mean) { "${it.roundToInt()}" }
+            MetricTile(Modifier.weight(1f), data, range, "vitality", StudioText.t("Vitality"), Palette.accent) { "${it.roundToInt()}" }
+        }
+    }
+}
+
+@Composable
+private fun MiBandHeart(data: AppleData, range: AppleRange) {
+    ChartSection(StudioText.t("Heart & Vitals"), StudioText.t("Cardiac"), range) {
+        MetricChartCard(data, range, "rhr", StudioText.t("Resting heart rate"), Palette.metricRose) { "${it.roundToInt()} bpm" }
+        MetricChartCard(data, range, "avg_hr", StudioText.t("Average heart rate"), Palette.metricRose) { "${it.roundToInt()} bpm" }
+        MetricChartCard(data, range, "max_hr", StudioText.t("Peak heart rate"), Palette.metricRose) { "${it.roundToInt()} bpm" }
+        MetricChartCard(data, range, "spo2", StudioText.t("Blood oxygen"), Palette.metricCyan) { "${it.roundToInt()}%" }
+    }
+}
+
+@Composable
+private fun MiBandLastNight(night: MiBandNight) {
+    val s = night.session
+    val inBed = durationString((s.endTs - s.startTs) / 60.0)
+    fun minutes(vararg names: String) = night.stages.filter { it.stage in names }.sumOf { (it.end - it.start) / 60.0 }
+    val rem = minutes("rem"); val deep = minutes("deep"); val light = minutes("light")
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        SectionHeader(StudioText.t("Last sleep"), overline = StudioText.t("Hypnogram"),
+                      trailing = prettyExploreDate(Instant.ofEpochSecond(s.startTs).atZone(ZoneId.systemDefault()).toLocalDate().toString()))
+        NoopCard(tint = Palette.restColor) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Overline(StudioText.t("Stage breakdown"))
+                        Text(s.efficiency?.let { StudioText.t("%@ in bed · %lld%% efficiency", inBed, it.roundToInt()) }
+                                 ?: StudioText.t("%@ in bed", inBed),
+                             style = NoopType.footnote, color = Palette.textTertiary)
+                    }
+                    Text(durationString(rem + deep + light), style = NoopType.number(18f), color = Palette.restColor.legibleText())
+                }
+                Hypnogram(night.stages.map { it.stage to (it.end - it.start).toFloat() }, Modifier)
+                ChartFooterRow(listOf(
+                    StudioText.t("REM") to durationString(rem), StudioText.t("Deep") to durationString(deep),
+                    StudioText.t("Light") to durationString(light), StudioText.t("Awake") to durationString(minutes("wake", "awake")),
+                ))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiBandSleep(data: AppleData, range: AppleRange) {
+    ChartSection(StudioText.t("Sleep"), StudioText.t("Rest"), range) {
+        MetricChartCard(data, range, "sleep_total_min", StudioText.t("Time asleep"), Palette.metricPurple) { durationString(it) }
+        MetricChartCard(data, range, "sleep_deep_min", StudioText.t("Deep sleep"), Palette.metricPurple) { durationString(it) }
+        MetricChartCard(data, range, "sleep_rem_min", StudioText.t("REM sleep"), Palette.metricPurple) { durationString(it) }
+        MetricChartCard(data, range, "sleep_score", StudioText.t("Sleep score"), Palette.accent) { "${it.roundToInt()}" }
+    }
+}
+
+@Composable
+private fun MiBandActivity(data: AppleData, range: AppleRange) {
+    val distances = UnitPrefs.distanceSystem(LocalContext.current)
+    ChartSection(StudioText.t("Activity & Energy"), StudioText.t("Movement"), range) {
+        MetricChartCard(data, range, "steps", StudioText.t("Steps"), Palette.metricCyan) { intString(it) }
+        MetricChartCard(data, range, "distance_m", StudioText.t("Distance"), Palette.metricCyan) { UnitFormatter.distanceFromMeters(it, distances) }
+        MetricChartCard(data, range, "energy_kcal", StudioText.t("Active energy"), Palette.metricAmber) { "${intString(it)} kcal" }
+        MetricChartCard(data, range, "intensity_min", StudioText.t("Intensity minutes"), Palette.metricAmber) { "${it.roundToInt()} min" }
+    }
+}
+
+@Composable
+private fun MiBandWellbeing(data: AppleData, range: AppleRange) {
+    ChartSection(StudioText.t("Wellbeing"), null, range) {
+        MetricChartCard(data, range, "stress", StudioText.t("Stress"), Palette.metricAmber) { "${it.roundToInt()}" }
+        MetricChartCard(data, range, "vitality", StudioText.t("Vitality"), Palette.accent) { "${it.roundToInt()}" }
+    }
 }

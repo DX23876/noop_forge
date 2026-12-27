@@ -123,6 +123,10 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                 // "Enable AI Coach" switch (the bottom-bar coach button) sits above them.
                 CoachSettingsSection.Hub -> {
                     CoachFeatureCard(vm = vm)
+                    if (!coachHasAccess(vm)) {
+                        CoachBeforeAccess(vm, onOpenMemory)
+                        return@Column
+                    }
                     // The six pages of the iOS hub as one grouped card of Settings rows (icon tile, title, subtitle,
                     // chevron). Goal & Journey and the Today entry live elsewhere now, as on iOS.
                     val open = onOpenSection
@@ -277,6 +281,41 @@ private fun CoachForgetKeyCard(vm: CoachViewModel) {
              modifier = Modifier.fillMaxWidth().clickable { ask = true })
     }
     if (ask) ForgetKeyDialog(vm, provider) { ask = false }
+}
+
+/** Whether a service is connected, or something of one is still stored while the coach is off (iOS `settingsContent`). */
+@Composable
+private fun coachHasAccess(vm: CoachViewModel): Boolean {
+    val context = LocalContext.current
+    val keyVersion by vm.keyVersion.collectAsStateWithLifecycle()
+    val provider by vm.provider.collectAsStateWithLifecycle()
+    val customConnected by vm.customConnected.collectAsStateWithLifecycle()
+    val on = BottomBarStyleStore.coachEnabled
+    return remember(keyVersion, provider, customConnected, on) {
+        vm.isConfigured(context) || removableAccess(on, com.noop.ai.AiKeyStore.hasKey(context),
+                                                    com.noop.ai.AiKeyStore.readChatGpt(context) != null).isNotEmpty()
+    }
+}
+
+/**
+ * The page while no service is connected, in the iPhone's order: the way to connect one (only while the coach is on),
+ * what it may read, and that nothing leaves the phone before that. What it once remembered stays in reach, to delete it.
+ */
+@Composable
+private fun CoachBeforeAccess(vm: CoachViewModel, onOpenMemory: (() -> Unit)?) {
+    val on = BottomBarStyleStore.coachEnabled
+    val provider by vm.provider.collectAsStateWithLifecycle()
+    // Its own privacy sentence stands at the end of the setup card.
+    if (on) CoachSetup(vm)
+    CoachReadPreviewCard(vm)
+    if (!on) PrivacyNote(provider, connected = false)
+    if (onOpenMemory != null) {
+        val words = coachPageWords()
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+            HubRow(Icons.Rounded.Psychology, MenuTopic.mind.color(),
+                   words[CW.memory] ?: stringResource(R.string.coach_memory), words[CW.memoryDetail].orEmpty()) { onOpenMemory() }
+        }
+    }
 }
 
 /** What is stored on the phone and can be taken back while the coach is off: a pasted key, a ChatGPT sign-in, or both. */

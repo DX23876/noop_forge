@@ -1080,10 +1080,7 @@
     <string name="fsp3_hi_cycle_help">Lee una fase aproximada del ciclo menstrual a partir de tu temperatura cutánea nocturna, todo en este teléfono. Solo informativo: no es anticoncepción, ni un predictor de fertilidad, ni un servicio médico. La tarjeta aparece en Salud.</string>
     <string name="fsp5_repair_day_unchanged">Día %1$d de %2$d · %3$d sin cambios</string>
     <string name="fsp5_storage_why_body">Cuando importas una exportación, Forge trabaja con una copia temporal del archivo, guarda tus datos en la base de datos de salud y luego elimina la copia. Si una importación se interrumpe, puede quedar una copia. Esta pantalla recupera las que hayan quedado atrás.</string>
-    <string name="fsp6_alerts_subtitle">Batería, informes, entrenamiento y salud</string>
     <string name="fsp6_wrist_subtitle">Notificaciones de aplicaciones, entrenamiento y salud</string>
-    <string name="fsp6_sub_actions">Doble toque y detección de siestas</string>
-    <string name="fsp6_sub_coach">Proveedor, modelo y memoria</string>
     <string name="fsp6_sub_data">Copia de seguridad, Health Connect, importaciones y almacenamiento</string>
     <string name="fsp6_ss_imports">Health Connect e importaciones</string>
     <string name="fsp6_ack_unavailable">No se pudieron cargar los créditos.</string>

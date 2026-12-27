@@ -59,6 +59,8 @@ final class CoreAppPagesTests: XCTestCase {
         XCTAssertEqual(Set(lists.keys), Set(AppPages.Tab.allCases.map(\.rawValue)))
         func rows(_ list: String) throws -> [[String: Any]] { try XCTUnwrap(lists[list]).flatMap { $0["rows"] as? [[String: Any]] ?? [] } }
         XCTAssertEqual(try rows("health").compactMap { $0["id"] as? String }, AppPages.list(.health, everything).flatMap(\.rows).map(\.id.rawValue))
+        // An import of a Mi Band has its page on Android too (missing until 2026-12-27).
+        XCTAssertTrue(try rows("data").contains { $0["id"] as? String == "miBand" })
         XCTAssertEqual(try rows("history").first { $0["id"] as? String == "dailyRhythm" }?["subtitle"] as? String, "Experiment · When you move over the day")
     }
 

@@ -2,6 +2,8 @@ package com.noop.ui
 
 import com.noop.R
 import com.noop.core.StudioText
+import com.noop.ui.forge.ExplainedScore
+import com.noop.ui.forge.ExplainerScoreInputs
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -49,7 +51,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
 // MARK: - ScoringGuideScreen (ported from Strand/Screens/ScoringGuideView.swift)
 //
@@ -101,18 +102,13 @@ enum class ScoreSection {
             REST -> R.string.today_metric_rest
         }
 
-    /** A representative sample fraction (0–1) for the section's illustrative gauge — a
-     *  "what a strong day looks like" reading, purely decorative in the guide. */
-    val sampleFraction: Double
+    /** The picture of what goes into this score. */
+    internal val picture: ExplainedScore
         get() = when (this) {
-            CHARGE -> 0.82
-            EFFORT -> 0.64
-            REST -> 0.88
+            CHARGE -> ExplainedScore.Charge
+            EFFORT -> ExplainedScore.Effort
+            REST -> ExplainedScore.Rest
         }
-
-    /** The number shown inside the sample gauge (the 0–100 score the fraction maps to). */
-    val sampleNumber: String
-        get() = "${(sampleFraction * 100).roundToInt()}"
 }
 
 
@@ -246,7 +242,6 @@ private fun Header(onClose: () -> Unit) {
 private fun IntroCard() {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Overline(uiString(R.string.scoring_guide_three_scores))
             Text(
                 StudioText.t("Forge gives you three scores a day, each from 0 to 100. They are worked out on this device from what your strap measures. They ask the same questions as WHOOP's scores but are Forge's own, so the numbers can differ."),
                 style = NoopType.subhead,
@@ -305,64 +300,29 @@ private fun ScoreCard(
             .padding(20.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            // Header row — a clean flat sample ring (no bloom) of the section's accent beside the headline.
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SampleRing(section)
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f),
+            // What goes into the score, as on the score's own page. No example number: it read like the wearer's own.
+            ExplainerScoreInputs(section.picture)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            section.icon,
-                            contentDescription = null,
-                            tint = section.accent,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            stringResource(section.labelRes).uppercase(),
-                            style = NoopType.overline,
-                            color = section.accent,
-                        )
-                    }
-                    Text(stringResource(headlineRes), style = NoopType.headline, color = Palette.textPrimary)
+                    Icon(
+                        section.icon,
+                        contentDescription = null,
+                        tint = section.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        stringResource(section.labelRes),
+                        style = NoopType.overline,
+                        color = section.accent.legibleText(),
+                    )
                 }
+                Text(stringResource(headlineRes), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(body, style = NoopType.subhead, color = Palette.textSecondary)
         }
-    }
-}
-
-/**
- * The flat illustrative ring for a score section — a clean [GlowRing] (Design Reset: solid crisp arc,
- * NO bloom) in the section's Reset accent, the same primitive the Today hero rings use, with the score
- * name as a small caption below. Decorative ("what a strong day looks like"), so it carries no semantics.
- * Replaces the old per-section bloom [BevelGauge].
- */
-@Composable
-private fun SampleRing(section: ScoreSection) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        GlowRing(
-            fraction = section.sampleFraction.toFloat(),
-            value = section.sampleFraction * 100.0,
-            color = section.accent,
-            diameter = 76.dp,
-            lineWidth = 8.dp,
-        )
-        Text(
-            stringResource(section.labelRes).uppercase(),
-            style = NoopType.overline,
-            color = Palette.textTertiary,
-        )
     }
 }
 

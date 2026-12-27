@@ -1029,10 +1029,7 @@
     <string name="fsp3_hi_cycle_help">根据你每晚的皮肤温度粗略读取月经周期阶段，完全在这部手机上完成。仅供了解：不是避孕手段，不是生育预测，也不是医疗服务。该卡片显示在「健康」中。</string>
     <string name="fsp5_repair_day_unchanged">第 %1$d 天，共 %2$d 天 · %3$d 天未变</string>
     <string name="fsp5_storage_why_body">当你导入导出文件时，Forge 会使用该文件的一份临时副本，将你的数据保存到健康数据库中，然后删除该副本。如果导入被中断，副本可能会被遗留下来。此界面会回收任何被遗留下来的副本。</string>
-    <string name="fsp6_alerts_subtitle">电量、报告、训练和健康</string>
     <string name="fsp6_wrist_subtitle">应用通知、训练和健康</string>
-    <string name="fsp6_sub_actions">轻点两下和小睡检测</string>
-    <string name="fsp6_sub_coach">服务商、模型与记忆</string>
     <string name="fsp6_sub_data">备份、Health Connect、导入与存储</string>
     <string name="fsp6_ss_imports">Health Connect与导入</string>
     <string name="fsp6_ack_unavailable">无法加载致谢名单。</string>

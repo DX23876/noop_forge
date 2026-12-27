@@ -345,7 +345,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         LaunchedEffect(vo2, profile.heightCm, profile.weightKg) {
             hint = if (vo2Set) null else withContext(Dispatchers.IO) { CoreProfile.vo2Hint(profile.weightKg, profile.heightCm) }
         }
-        SettingRow(stringResource(R.string.fsp1_vo2max)) {
+        SettingRow(stringResource(R.string.fsp1_vo2max),
+                   info = stringResource(R.string.fsp1_activity_note)) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val label = if (vo2Set) "%.1f %s".format(vo2, stringResource(R.string.fsp1_vo2_unit))
                     else hint?.value?.let { StudioText.t("Auto, %lld", it.roundToInt()) } ?: stringResource(R.string.fsp1_auto)
@@ -374,10 +375,9 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         }
         RowDivider()
         val levels = (0..5).map { if (it == 0) stringResource(R.string.fsp1_auto) else stringResource(R.string.fsp1_activity_level, it) }
-        SettingRow(stringResource(R.string.fsp1_activity)) {
+        SettingRow(stringResource(R.string.fsp1_activity), StudioText.t("Used to estimate your fitness when no VO₂max is known.")) {
             ProfileChoice(editing, levels[profile.activityLevelOverride], levels) { change { profile.activityLevelOverride = it } }
         }
-        Text(stringResource(R.string.fsp1_activity_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
         RowDivider()
         // Where each zone starts: its own page (the editor), with what is in force on the row.
         var zoneSummary by remember { mutableStateOf<CoreProfile.ZoneDraft?>(null) }
@@ -394,6 +394,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         Text(StudioText.t("Where each zone starts. Does not change your Effort score."), style = Forge.type.caption,
              color = Forge.colors.textSecondary)
     }
+    // The cycle switches stand with the body data, as on the iPhone; what they announce is under Alerts and reminders.
+    CycleAwarenessCard(viewModel)
 }
 
 /** The weight as the head and its row both read it: the device's decimal separator, whole pounds or tenths of a kilogram. */

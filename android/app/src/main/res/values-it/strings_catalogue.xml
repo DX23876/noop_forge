@@ -12,6 +12,7 @@
         <item quantity="many">%1$d giorni</item>
         <item quantity="other">%1$d giorni</item>
     </plurals>
+    <string name="alerts_reminders_title">Avvisi e promemoria</string>
     <string name="backup_last">Ultimo backup: %1$s</string>
     <string name="backup_no_folder">Ancora nessuna cartella scelta. Scegline una che la tua app cloud già sincronizza, oppure una qualsiasi cartella locale.</string>
     <string name="backup_saving_to">Salvataggio in: %1$s</string>
@@ -2789,6 +2790,7 @@
     <string name="forge_health_what_works">Cosa funziona</string>
     <string name="forge_health_what_works_sub">Cosa ti aiuta, cosa ti danneggia</string>
     <string name="forge_heart_rate">Frequenza cardiaca</string>
+    <string name="forge_help_bug_details">Dettagli per una segnalazione di errore</string>
     <string name="forge_help_subtitle">Dove trovare ogni cosa e come funziona</string>
     <string name="forge_help_title">Guida rapida</string>
     <string name="forge_hevy_auto_12h">Ogni 12 ore</string>
@@ -5269,6 +5271,7 @@
     <string name="fsp6_ack_detail">Contenuti di terze parti che Forge utilizza secondo la loro licenza.</string>
     <string name="fsp6_ack_intro">Forge utilizza i seguenti contenuti di terze parti secondo la loro licenza. Una licenza in un ambito (codice, dati, media) non vale automaticamente anche per un altro.</string>
     <string name="fsp6_ack_theme_based_on">L’aspetto di %1$s si basa su %2$s di %3$s.</string>
+    <string name="fsp6_alerts_subtitle">Avvisi di salute, avvisi al polso e promemoria</string>
     <string name="fsp6_coach_coaching">Coaching</string>
     <string name="fsp6_coach_coaching_detail">Stile, come apri Coach e check-in giornalieri.</string>
     <string name="fsp6_coach_conn">Connessione e modello</string>
@@ -5288,8 +5291,10 @@
     <string name="fsp6_ss_style">Stile</string>
     <string name="fsp6_ss_today_cards">Schede di Oggi</string>
     <string name="fsp6_ss_whoop5">Esperimenti · WHOOP 5 / MG</string>
+    <string name="fsp6_sub_actions">Doppio tocco e vibrazioni</string>
     <string name="fsp6_sub_appearance">Tema, sfondo, grafici e movimento</string>
     <string name="fsp6_sub_battery">Risparmio energetico e HRV continua</string>
+    <string name="fsp6_sub_coach">Fornitore, privacy e memoria</string>
     <string name="fsp6_sub_language">Lingua, orologio, inizio settimana e unità</string>
     <string name="fsp6_sub_roadmap">Il piano, i problemi segnalati, i desideri e come aiutare</string>
     <string name="fsp6_sub_strap">Connessione, registrazione, batteria, doppio tocco, passi</string>
@@ -5810,7 +5815,7 @@
     <string name="journal_help_default">Le risposte riguardano la notte e il giorno che portano a questa mattina, la stessa attribuzione usata da un\'esportazione WHOOP, così i giorni registrati e importati si allineano.</string>
     <string name="journal_help_editing">Rinomina, raggruppa o rimuovi un elemento per riordinare l\'elenco. La ridenominazione mantiene la domanda originale dietro le quinte, quindi un\'importazione WHOOP è ancora in linea. Gli elementi personalizzati vengono eliminati; quelli integrati sono nascosti e possono essere ripristinati di seguito.</string>
     <string name="journal_help_tomorrow">Registrazione in anticipo per domani: le attività di oggi influenzano il recupero di domani, proprio come quelle di ieri si riflettono in oggi. Le risposte di domani arrivano con la mattina di domani.</string>
-    <string name="journal_reminder">Promemoria giornaliero</string>
+    <string name="journal_reminder">Promemoria diario</string>
     <string name="journal_reminder_body">Oggi non c’è ancora nulla. Basta un minuto.</string>
     <string name="journal_reminder_note">Solo nei giorni senza una voce nel diario.</string>
     <string name="journal_reminder_time">Tempo</string>
@@ -5887,7 +5892,7 @@
     <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">I giorni che non tocchi usano la solita ora di sveglia qui sopra.</string>
     <string name="l10n_automations_screen_from_3f66052a">Da</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">Promemoria di inattività</string>
-    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Rilevamento dei pisolini</string>
+    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Controllo pisolini</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">Nulla in attesa. Un pisolino trovato dopo una sincronizzazione compare qui.</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">Solo durante le ore attive</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Orario di sveglia diverso per ogni giorno</string>
@@ -7015,6 +7020,7 @@
     <string name="nav_hydration">Idratazione</string>
     <string name="nav_intervals">Intervalli</string>
     <string name="nav_live">In diretta</string>
+    <string name="nav_mi_band">Orologio Mi</string>
     <string name="nav_more">Altro</string>
     <string name="nav_noop_limitations">Limiti di Forge</string>
     <string name="nav_notifications">Notifiche</string>
