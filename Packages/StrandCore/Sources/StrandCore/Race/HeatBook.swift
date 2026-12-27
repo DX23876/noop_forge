@@ -15,6 +15,11 @@ public enum HeatBook {
     public static let days = 56
     /// Sessions the wearer is asked about are at most this old, and long enough to make a heat day.
     static let askDays = 14
+    /// Asked about at once, newest first; the next one comes up when one is answered.
+    static let askAtOnce = 2
+    /// Sports done long enough at a steady effort to get used to heat by. A lifting session is never asked about: rests
+    /// between sets, mostly indoors, and one question per gym day would bury the page.
+    static let asked: Set<PlannedDay.Family> = [.running, .cycling, .rowing, .hiking, .walking]
 
     public struct Row: Codable, Equatable, Sendable {
         /// `RouteDigests.id` of the workout.
@@ -39,7 +44,7 @@ public enum HeatBook {
         public var sessions: [Row]
         /// Weather still missing, each place and hour once, newest first. The form counts these sessions as without heat.
         public var needs: [HeatNeed]
-        /// Sessions without a place, newest first: "Was it hot?"
+        /// Sessions without a place, newest first, at most `askAtOnce`: "Was it hot?"
         public var questions: [Question]
         public var pulse: [HeatForm.PulseChange]
     }
@@ -79,13 +84,13 @@ public enum HeatBook {
             case .needs(let n): needs.formUnion(n)
             case .askWearer:
                 let old = StudioDay.days(from: day, to: today) ?? 0
-                if old < askDays, Double(row.endTs - row.startTs) / 60 >= HeatForm.dayMinutes {
+                if old < askDays, asked.contains(SessionMeasures.family(row)), Double(row.endTs - row.startTs) / 60 >= HeatForm.dayMinutes {
                     questions.append(Question(deviceId: key.deviceId, startTs: key.startTs, sport: key.sport, day: day))
                 }
             }
         }
         return Page(state: HeatForm.state(rows.map(\.heat), today: today, days: days), sessions: rows.sorted { $0.startTs > $1.startTs },
-                    needs: needs.sorted { ($1.ts, $0.lat, $0.lon) < ($0.ts, $1.lat, $1.lon) }, questions: questions.sorted { $0.startTs > $1.startTs },
+                    needs: needs.sorted { ($1.ts, $0.lat, $0.lon) < ($0.ts, $1.lat, $1.lon) }, questions: Array(questions.sorted { $0.startTs > $1.startTs }.prefix(askAtOnce)),
                     pulse: [PlannedDay.Family.running, .cycling].compactMap { HeatForm.pulse(efforts, family: $0, today: today) })
     }
 

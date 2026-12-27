@@ -23,16 +23,30 @@ final class ForgecoreModel: ObservableObject {
     private var key: Repository.DataReloadKey?
     private var readAt = Date.distantPast
     private var reading = false
+    /// Asked for while a reading ran: read once more after it.
+    private var again = false
 
     /// Every five minutes while nothing new came in: the time awake alone moves it.
     static let every: TimeInterval = 300
 
     /// Reads again when the data changed or the last reading is old. `force` for a pull.
     func read(_ repo: Repository, _ profile: ProfileStore, force: Bool = false) async {
-        let now = Date(), wanted = repo.reloadKeyWithCaches(.sleep, .daily)
-        guard force || wanted != key || now.timeIntervalSince(readAt) >= Self.every, !reading else { return }
+        guard force || repo.reloadKeyWithCaches(.sleep, .daily) != key || Date().timeIntervalSince(readAt) >= Self.every else { return }
+        if reading { again = true; return }
         reading = true
-        defer { reading = false }
+        // On a task of its own: data arriving right after the page opened starts the page's task over, and a reading cut
+        // short by that left the page on its placeholder until the next look a minute later.
+        await Task {
+            repeat {
+                again = false
+                await work(repo, profile)
+            } while again
+            reading = false
+        }.value
+    }
+
+    private func work(_ repo: Repository, _ profile: ProfileStore) async {
+        let now = Date(), wanted = repo.reloadKeyWithCaches(.sleep, .daily)
         guard let store = await repo.storeHandle() else {
             // What was read before stays.
             if case .loading = phase { phase = .failed }
@@ -45,7 +59,6 @@ final class ForgecoreModel: ObservableObject {
                                                   maxHR: Double(profile.hrMax), age: Double(profile.age), sex: profile.sex) { from, to in
             await DaytimeStressSpan.hours(source: repo, from: from, to: to, calendar: calendar)
         }
-        guard !Task.isCancelled else { return }
         key = wanted
         readAt = now
         switch result {

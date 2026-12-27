@@ -28,6 +28,20 @@ final class HeatBookTests: XCTestCase {
         needs.map { HeatHour(lat: $0.lat, lon: $0.lon, ts: $0.ts, conditions: RaceConditions(temperatureC: t, dewPointC: 18, windMps: 2, cloud: 0.1)) }
     }
 
+    func testLiftingIsNeverAskedAboutAndTheRestTwoAtATime() async throws {
+        let store = try await WhoopStore.inMemory()
+        for back in 1...4 { try await run(back, store, route: false) }
+        let gym = 1_787_227_200
+        try await store.upsertWorkouts([WorkoutRow(startTs: gym, endTs: gym + 4_500, sport: "Strength Training", source: "manual", durationS: 4_500,
+                                                   energyKcal: nil, avgHr: 120, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "strap")
+        var p = try await HeatBook.page(store: store, weather: [], now: now, timeZone: utc)
+        XCTAssertEqual(p.questions.map(\.day), ["2026-08-19", "2026-08-18"], "the newest two, no lifting")
+        let first = try XCTUnwrap(p.questions.first)
+        try await HeatBook.answer(false, for: WorkoutKey(deviceId: first.deviceId, startTs: first.startTs, sport: first.sport), store: store, now: now)
+        p = try await HeatBook.page(store: store, weather: [], now: now, timeZone: utc)
+        XCTAssertEqual(p.questions.map(\.day), ["2026-08-18", "2026-08-17"], "the next one comes up")
+    }
+
     func testNothingInvitesIntoDangerousHeat() async throws {
         let store = try await WhoopStore.inMemory()
         for back in 0..<3 { try await run(back, store) }
