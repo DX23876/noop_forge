@@ -754,7 +754,7 @@ struct ForgeSleepView: View {
                         unit: skinTemp?.unit ?? "°C", symbol: "thermometer.medium", series: series { $0.skinTempDevC }),
         ]
         if (night?.stages.total ?? 0) <= 0 {
-            facts.insert(NightSignal(label: String(localized: "Breaths/min"), value: row?.respRateBpm.map { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
+            facts.insert(NightSignal(label: String(localized: "Breaths/min"), value: row?.respRateBpm.map(VitalNumber.breathing),
                                      unit: "", symbol: "lungs.fill", series: series { $0.respRateBpm }), at: 3)
         }
         // It continues "What shaped the night" right above it, so it carries no title of its own; "This night"

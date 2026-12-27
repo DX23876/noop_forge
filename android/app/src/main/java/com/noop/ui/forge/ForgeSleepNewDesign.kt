@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
+import com.noop.ui.VitalNumber
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -76,7 +77,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -517,7 +517,7 @@ private fun ShapedRow(r: Shaped) {
     val colors = Forge.colors
     @Composable
     fun words(v: Double) = if (r.unit == "%") "${v.roundToInt()} %" else stringResource(R.string.forge_pair_words,
-        v.roundToInt().toString(), r.unit)
+        VitalNumber.breathing(v), r.unit)
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -552,7 +552,7 @@ internal fun SleepThisNight(days: List<DailyMetric>, wakeKey: String, hasStages:
                Icons.Rounded.Thermostat, recent.map { it.skinTempDevC }),
     )
     if (!hasStages) signals.add(3, Signal(stringResource(R.string.forge_sl_breaths),
-        row?.respRateBpm?.let { "%.1f".format(Locale.getDefault(), it) }, "", Icons.Rounded.Air, recent.map { it.respRateBpm }))
+        row?.respRateBpm?.let(VitalNumber::breathing), "", Icons.Rounded.Air, recent.map { it.respRateBpm }))
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         // It continues "What shaped the night" right above it, so it carries no title of its own (iOS `nightFacts`).
         if (!hasStages) SleepSectionTitle(stringResource(R.string.forge_sl_shaped))

@@ -481,7 +481,7 @@ internal fun cardValue(card: DashboardCard, d: DashboardDay): String {
     return when (card) {
         DashboardCard.HRV -> day?.hrv?.roundToInt()?.toString()
         DashboardCard.RESTING_HR -> day?.restingHr?.toString()
-        DashboardCard.RESPIRATORY -> day?.respRate?.let { String.format(Locale.getDefault(), "%.1f", it) }
+        DashboardCard.RESPIRATORY -> day?.respRate?.let(com.noop.ui.VitalNumber::breathing)
         DashboardCard.STEPS -> day?.steps?.let { whole.format(it.toLong()) }
         DashboardCard.BLOOD_OXYGEN -> day?.spo2?.let { "${it.roundToInt()}%" }
         DashboardCard.SKIN_TEMP -> day?.skinTempDev?.let { String.format(Locale.getDefault(), "%+.1f°", it) }

@@ -145,7 +145,7 @@ struct ForgeNightBreakdown: View {
     }
 
     private func shapedRow(_ label: String, value number: Double?, typical: Double?, unit: String) -> some View {
-        func words(_ v: Double) -> String { "\(Int(v.rounded()))\(unit == "%" ? " %" : " " + unit)" }
+        func words(_ v: Double) -> String { unit == "%" ? "\(Int(v.rounded())) %" : "\(VitalNumber.breathing(v)) \(unit)" }
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
