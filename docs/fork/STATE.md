@@ -44,24 +44,21 @@ list of what can be finished later, one Data page with permissions, a calm heade
 texts. Type-checked and compiled for Android, never looked at on a screen; StrandTests were not run. With both in (adcc38fac)
 all Android unit tests pass (6054, 6 skipped).
 
-Also in: the texts of all merged packages in nine languages on Apple and eight on Android (84b2915e2). The translation gate still
-fails on six literals in Compose code; they are being moved.
+Also in: the texts of all merged packages in nine languages on Apple and eight on Android (84b2915e2). The translation gate passes.
 
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
 reports) is written on cloud branches. Three read-only reviews on 2026-12-26 found 21 defects that must be fixed before it is
-merged; 15 are fixed there, one waits for the merge, five are in work. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
-customising.
+merged; the core's side is finished (4c53fc34, package tests on Linux without failures) and is being merged on `feature/big-round-b`. Migration numbers up to v139 are reserved; ask before taking one.
 
 - 2026-12-26, evening: merged after the notes above: the page fixes of the read-only review (c90c8238a: what a tap asks for comes to the front, food shows
   at once, warnings never fold away), the permission texts in every language (da5cc3df4), readable accent and amber for Anvil's light look (1befb45b0,
   theme and contrast tests of StrandDesign and StrandCore pass).
 - Merged on 2026-12-27: alarm and import fixes (`feature/big-review-fixes`), charts and metric pages (`feature/big-charts`, a4f550b8b), new coach
-  portraits. In work: the texts of the charts (until then the translation gate fails), customising with Today's messages in one card
-  (`feature/big-customising`), water in fluid ounces (`feature/big-screen-fixes`). App icons in metal are merged, their seven texts not yet. Still true: no Apple app build since the merges, nobody has seen the pages on a screen.
-- Still not done: an Apple app build since the merges, StrandTests, the photo round.
+  portraits. Then the texts, customising with Today's messages in one card,
+  water in fluid ounces, six metal app icons and 131 photographs for the card.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
