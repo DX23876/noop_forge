@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.BedtimeOff
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
@@ -84,7 +85,13 @@ object ForgeHelpRequest {
  * field. A list of questions: a tap opens an answer under its question with "Show me", which leads to the place. Texts and labels come from the core, so both apps say the same.
  */
 @Composable
-internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
+internal fun ForgeHelpPage(viewModel: com.noop.ui.AppViewModel, title: String, onBack: () -> Unit) {
+    // The connection help lies over this page, wherever this page was opened from.
+    var strapHelp by rememberSaveable { mutableStateOf(false) }
+    if (strapHelp) {
+        ForgeStrapHelpPage(viewModel, onBack = { strapHelp = false }, onOpen = {})
+        return
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var read by remember { mutableStateOf(false) }
     val page by produceState(CoreHelp.Page(emptyList(), emptyMap()), query) {
@@ -124,6 +131,10 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
                 tipsOn = on
                 pageScope.launch(Dispatchers.IO) { com.noop.core.CoreHelpTour.tipsEnabled(on) }
             })
+        }
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+            HubRow(Icons.Rounded.Checklist, MenuHue.blue.symbol(), StudioText.t("Connection help"),
+                   StudioText.t("Step by step when your strap does not connect.")) { strapHelp = true }
         }
         if (!read) ForgePageLoading(cards = 3)
         else if (page.sections.isEmpty() && query.isNotBlank()) {

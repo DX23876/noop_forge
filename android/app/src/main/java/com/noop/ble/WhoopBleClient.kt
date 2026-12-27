@@ -3442,6 +3442,17 @@ class WhoopBleClient(
         return facts.toString()
     }
 
+    /**
+     * What this link knows of the pairing, put into [args] for the connection help (`strap.help`); `StrapHelp.pairing` in the
+     * core judges it. Two starts in a row that ended at a pairing the strap no longer has count as one it removed, as for
+     * the guide above.
+     */
+    fun putPairingSeen(args: org.json.JSONObject) {
+        args.put("pairs", selectedModel == WhoopModel.WHOOP5_MG).put("bonded", didBond).put("removed", staleDirectFailures >= 2)
+        if (autoReconnectPausedForBondLoop) args.put("paused", bondLoopPauseCause)
+        clientHelloWriteAtMs.takeIf { it > 0L }?.let { args.put("askedAt", it / 1000) }
+    }
+
     /** Whether the strap gives its stored history, the core's `StrapHistoryAccess` (`strap.historyAccess`):
      *  "locked", "held_back", "may_lock" or "open". One resolver for the pairing step, Devices and Today. */
     fun historyAccess(): String {
@@ -7729,6 +7740,7 @@ class WhoopBleClient(
                 "the command channel existed) " + bondWatchdogContext() +
                 " — pausing auto-reconnect and surfacing the re-pair guide (#971)")
             autoReconnectPausedForBondLoop = true
+            bondLoopPauseCause = "unanswered"
             bondLoopPausedAtMs = System.currentTimeMillis()   // the #78 hole-4 salvage probe covers this pause too
                 // #1539: park the connect in the same breath as the pause, so this can end while backgrounded.
                 standingConnectWhilePausedIfDue(justTripped = true)
@@ -7854,6 +7866,10 @@ class WhoopBleClient(
      *  `autoReconnectPausedForBondLoop`. */
     @Volatile
     private var autoReconnectPausedForBondLoop = false
+
+    /** Why the pause above began, one of the core's `StrapHelp.Pairing`: "refused", "lost" or "unanswered". Read only while it holds. */
+    @Volatile
+    private var bondLoopPauseCause = "refused"
 
     /** When the bond-loop pause last tripped (or last salvage-probed), epoch ms. Drives the #78 hole-4
      *  salvage probe's floor ([BOND_LOOP_SALVAGE_FLOOR_MS] via [shouldSalvageProbe]): a paused strap the
@@ -7984,6 +8000,7 @@ class WhoopBleClient(
                 log(BondRefusalGiveUp.helloSuppressedEpitaph(bondGiveUp.refusals, opaque))
             } else {
                 autoReconnectPausedForBondLoop = true
+                bondLoopPauseCause = "refused"
                 bondLoopPausedAtMs = System.currentTimeMillis()   // #78 hole-4 salvage-probe floor starts here
                 // #1539: park the connect in the same breath as the pause, so this can end while backgrounded.
                 standingConnectWhilePausedIfDue(justTripped = true)
@@ -13355,6 +13372,7 @@ class WhoopBleClient(
             // touch the bond/parse path — the bond is real; the stale OS pairing is the problem. Mirrors the
             // Swift BLEManager #844 fix.
             autoReconnectPausedForBondLoop = true
+            bondLoopPauseCause = "lost"
             bondLoopPausedAtMs = System.currentTimeMillis()   // the #78 hole-4 salvage probe covers this pause too (one bounded cycle)
                 // #1539: park the connect in the same breath as the pause, so this can end while backgrounded.
                 standingConnectWhilePausedIfDue(justTripped = true)
@@ -13412,6 +13430,7 @@ class WhoopBleClient(
             log("Strap connects and subscribes but never finishes pairing, then self-drops before the bond watchdog fires (${bondWatchdogBackoff.consecutiveBounces} cycles) " +
                 bondWatchdogContext() + " — pausing auto-reconnect and surfacing the re-pair guide (#982/#971)")
             autoReconnectPausedForBondLoop = true
+            bondLoopPauseCause = "unanswered"
             bondLoopPausedAtMs = System.currentTimeMillis()   // the #78 hole-4 salvage probe covers this pause too
                 // #1539: park the connect in the same breath as the pause, so this can end while backgrounded.
                 standingConnectWhilePausedIfDue(justTripped = true)

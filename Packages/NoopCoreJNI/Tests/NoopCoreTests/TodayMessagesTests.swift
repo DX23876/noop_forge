@@ -116,7 +116,7 @@ final class TodayMessagesTests: XCTestCase {
         let o = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
         let cards = try XCTUnwrap(o["cards"] as? [[String: Any]])
         XCTAssertEqual(cards.map { $0["kind"] as? String }, ["hint.strapSync", "advice.lowCharge"])
-        XCTAssertEqual(cards[0]["action"] as? String, "reconnect")
+        XCTAssertEqual(cards[0]["action"] as? String, "connectionHelp")
         let put: [String: Any] = ["now": at(9).timeIntervalSince1970, "inbox": o["inbox"]!, "state": o["state"]!, "card": cards[1]]
         let read = await CoreCall.run("messages.todayRead", String(decoding: try JSONSerialization.data(withJSONObject: put), as: UTF8.self))
         let kept = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(read.utf8)) as? [String: Any])

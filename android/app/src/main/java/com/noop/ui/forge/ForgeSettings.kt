@@ -778,7 +778,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.HowNoopWorks -> Hosted(stringResource(sub.titleRes), onBack) { HowNoopWorksScreen(onClose = onBack) }
         ForgeSettingsSub.ScoringGuide -> Hosted(stringResource(sub.titleRes), onBack) { ScoringGuideScreen(onClose = onBack) }
         ForgeSettingsSub.HowScores -> HowScoresPage(viewModel, onBack, stringResource(sub.titleRes))
-        ForgeSettingsSub.HowItWorks -> ForgeHelpPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.HowItWorks -> ForgeHelpPage(viewModel, stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
         ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) {

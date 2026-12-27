@@ -40,6 +40,13 @@ struct ForgeHelpView: View {
                         .padding(.trailing, 3)
                         .onChange(of: tipsOn) { _, on in HelpTips.setEnabled(on) }
                 }
+                ForgeGroup {
+                    NavigationLink { ForgePlainPage(title: AppPages.title(.strapHelp), tab: .today) { StrapHelpList() } } label: {
+                        ForgeRow(systemImage: AppPages.ID.strapHelp.symbol, tint: AppleInspiredColorRole.blue.color, title: AppPages.title(.strapHelp),
+                                 subtitle: String(localized: "Step by step when your strap does not connect."), compact: true, menuRole: .blue)
+                    }
+                    .buttonStyle(.plain)
+                }
                 if found.isEmpty {
                     Text("Nothing found. Try another word or ask the coach.")
                         .font(ForgeFont.body)
