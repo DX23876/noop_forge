@@ -34,13 +34,13 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>NOOP reads your heart rate, energy and distance from the Watch sensors to show them live on your wrist during a workout. They stay on your devices.</string>
+	<string>Forge reads your heart rate, energy and distance from the Watch sensors to show them live on your wrist during a workout. They stay on your devices.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>NOOP saves the workouts you record on your Watch to Health, with heart rate, energy, distance and, outdoors, the route. They stay on your devices.</string>
+	<string>Forge saves the workouts you record on your Watch to Health, with heart rate, energy, distance and, outdoors, the route. They stay on your devices.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>NOOP records the route of an outdoor workout, saved with the workout in Health. It stays on your devices.</string>
+	<string>Forge records the route of an outdoor workout, saved with the workout in Health. It stays on your devices.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>NOOP measures the elevation you climb during an outdoor workout with the barometer. It stays on your devices.</string>
+	<string>Forge measures the elevation you climb during an outdoor workout with the barometer. It stays on your devices.</string>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKBackgroundModes</key>
