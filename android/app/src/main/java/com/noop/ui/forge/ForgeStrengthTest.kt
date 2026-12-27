@@ -144,7 +144,7 @@ private fun TestStart(offer: JSONObject, busy: Boolean, refusal: String?, onStar
                 val id = day.optInt("weekday")
                 val on = id in chosen
                 Box(Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { selected = on }, contentAlignment = Alignment.Center) {
-                    ForgeCapsuleChip(day.optString("title"), prominent = on) { chosen = if (on) chosen - id else chosen + id }
+                    ForgeCapsuleChip(day.optString("title"), chosen = on) { chosen = if (on) chosen - id else chosen + id }
                 }
             }
         }
@@ -154,7 +154,13 @@ private fun TestStart(offer: JSONObject, busy: Boolean, refusal: String?, onStar
             WaysChips(ask, places.map { it.optString("id") to it.optString("title") }, place) { place = it }
         }
         refusal?.let { MarkedNote(it, warning = true) }
-        GuidedButton(offer.optString("begin"), enabled = !busy && chosen.size in 2..4) { onStart(chosen.sorted(), place.takeIf { places.isNotEmpty() }) }
+        val missing = when {
+            chosen.size < offer.optInt("minDays", 2) -> offer.str("tooFewText")
+            chosen.size > offer.optInt("maxDays", 4) -> offer.str("tooManyText")
+            else -> null
+        }
+        GuidedButton(offer.optString("begin"), enabled = !busy && missing == null) { onStart(chosen.sorted(), place.takeIf { places.isNotEmpty() }) }
+        missing?.let { ForgeQuietText(it) }
     }
 }
 

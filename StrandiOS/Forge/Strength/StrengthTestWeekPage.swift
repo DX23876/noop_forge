@@ -51,18 +51,21 @@ struct StrengthTestWeekPage: View {
                 }
                 refusal
                 GuidedButton(title: offer.begin) { model.start(days: chosen(offer), place: offer.places.isEmpty ? nil : place, repo: repo) }
-                    .disabled(model.busy || !(2...4).contains(chosen(offer).count))
-                    .opacity((2...4).contains(chosen(offer).count) ? 1 : 0.45)
+                    .disabled(model.busy || missing(offer) != nil)
+                if let missing = missing(offer) { quiet(missing) }
             }
         }
     }
 
     private func chosen(_ offer: StrengthTestOffer) -> Set<Int> { days ?? Set(offer.suggested) }
 
+    /// Why the week cannot start yet.
+    private func missing(_ offer: StrengthTestOffer) -> String? { StrengthTestText.missing(days: chosen(offer).count)?.words }
+
     private func dayChips(_ offer: StrengthTestOffer) -> some View {
         ForEach(offer.days) { day in
             let on = chosen(offer).contains(day.weekday)
-            ForgeChip(title: day.title, prominent: on, tint: ForgeColor.trainingAccent) {
+            ForgeChip(title: day.title, chosen: on, tint: ForgeColor.trainingAccent) {
                 var next = chosen(offer)
                 if on { next.remove(day.weekday) } else { next.insert(day.weekday) }
                 days = next

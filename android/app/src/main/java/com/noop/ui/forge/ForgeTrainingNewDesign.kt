@@ -95,16 +95,19 @@ internal fun forgeSportTint(sport: String): Color {
 
 /** A light capsule chip, as iOS's `ForgeChip`: prominent ones read in the accent colour. */
 @Composable
-internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominent: Boolean = false, onClick: () -> Unit) {
+internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominent: Boolean = false,
+                              /** The answer that is taken among several: a tick and a tinted capsule. */
+                              chosen: Boolean = false, onClick: () -> Unit) {
     val colors = Forge.colors
     // A prominent chip under a theme with filled buttons (`ThemeButtonFill.FILLED_PILL`): the accent fills the capsule.
-    val filled = prominent && forgeFilledControls
-    val ink = if (filled) colors.onAccent else if (prominent) colors.accent.legibleText() else colors.text
-    Row(Modifier.heightIn(min = 36.dp).background(if (filled) colors.accentFill else colors.inset, CircleShape)
+    val filled = (prominent || chosen) && forgeFilledControls
+    val ink = if (filled) colors.onAccent else if (chosen) colors.accent.legibleOnWash(0.18f) else if (prominent) colors.accent.legibleText() else colors.text
+    Row(Modifier.heightIn(min = 36.dp).background(if (filled) colors.accentFill else if (chosen) colors.accent.copy(alpha = 0.18f) else colors.inset, CircleShape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
+        val symbol = if (chosen) androidx.compose.material.icons.Icons.Rounded.Check else icon
+        if (symbol != null) {
+            Icon(symbol, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = ink, maxLines = 1)

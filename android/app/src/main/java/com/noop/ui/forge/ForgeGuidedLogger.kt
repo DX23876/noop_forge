@@ -28,7 +28,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -59,11 +58,13 @@ import com.noop.ui.legibleText
 /** Training's one strong button, tall enough to hit between two sets. */
 @Composable
 internal fun GuidedButton(title: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(Forge.colors.trainingFill)
+    // Off, the button is a quiet capsule with readable words, never its colour faded out.
+    val ink = if (enabled) studioOnAccent() else Forge.colors.textSecondary
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(if (enabled) Forge.colors.trainingFill else Forge.colors.inset)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.Check, contentDescription = null, tint = studioOnAccent(), modifier = Modifier.size(22.dp))
-        Text(title, style = Forge.type.headline, color = studioOnAccent())
+        Icon(Icons.Rounded.Check, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
+        Text(title, style = Forge.type.headline, color = ink)
     }
 }
 
