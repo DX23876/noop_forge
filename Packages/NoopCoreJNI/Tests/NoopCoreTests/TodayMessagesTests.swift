@@ -119,7 +119,8 @@ final class TodayMessagesTests: XCTestCase {
         let put: [String: Any] = ["now": at(9).timeIntervalSince1970, "inbox": o["inbox"]!, "state": o["state"]!, "card": cards[1]]
         let read = await CoreCall.run("messages.todayRead", String(decoding: try JSONSerialization.data(withJSONObject: put), as: UTF8.self))
         let kept = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(read.utf8)) as? [String: Any])
-        XCTAssertEqual(AppMessageInbox.decode(kept["inbox"] as? String).messages.first?.isRead, true)
+        let list = AppMessageInbox.decode(kept["inbox"] as? String).messages
+        XCTAssertEqual(list.filter(\.isRead).map(\.id), [cards[1]["id"] as? String], "only the card that was put away")
     }
 
     // MARK: The review of 2026-12-27
@@ -228,7 +229,7 @@ final class TodayMessagesTests: XCTestCase {
     }
 
     func testAnOldAndroidIsAskedForItsOwnPermission() {
-        let w = StrapSyncWarning(kind: .noHistory, cause: .bluetoothNotAllowed, since: nil, urgent: true)
+        let w = StrapSyncWarning(kind: .noBluetooth, cause: .bluetoothNotAllowed, since: nil, urgent: true)
         let old = TodayMessages.strapWarning(w, day: "2026-12-26", host: .androidLocation)
         XCTAssertNotEqual(old.title + old.body, { $0.title + $0.body }(TodayMessages.strapWarning(w, day: "2026-12-26", host: .android)))
     }

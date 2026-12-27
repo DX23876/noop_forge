@@ -398,14 +398,14 @@ enum ForgeWidgetMeasures {
     }
 
     /// The gallery's sections in the catalogue's own order, each with the measures it offers.
-    static var sections: [CardGroup] {
-        var out: [CardGroup] = []
+    static var sections: [Group] {
+        var out: [Group] = []
         for section in TileMeasures.Section.allCases {
             var measures: [Measure] = []
             for row in TileMeasures.all where row.section == section {
                 measures.append(Measure(key: row.key, source: row.source))
             }
-            if !measures.isEmpty { out.append(CardGroup(section: section, measures: measures)) }
+            if !measures.isEmpty { out.append(Group(section: section, measures: measures)) }
         }
         return out
     }

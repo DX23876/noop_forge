@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import StrandAnalytics
 
 // AppMessages.swift — the app's one list of messages (backlog plan "Nachrichtenseite", step A). Every message the

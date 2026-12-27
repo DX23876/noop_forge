@@ -104,8 +104,7 @@ final class MessageStackTests: XCTestCase {
     func testOneMatterOneCard() {
         var r = run([.init(id: "m", kind: "trainingAdvice"), .init(id: "a", kind: "advice.behindGoal"),
                      .init(id: "low", kind: "battery-low"), .init(id: "sync", kind: "hint.strapSync", severity: 1)], .init(), clock(27, 9))
-        XCTAssertEqual(r.cards.map(\.id), ["sync", "low", "a"].filter(r.cards.map(\.id).contains))
-        XCTAssertEqual(r.cards.count, 3, "the battery and the sync are two things")
+        XCTAssertEqual(r.cards.map(\.id), ["sync", "a", "low"], "the battery and the sync are two things")
         let advice = r.cards.first { $0.id == "a" }!
         XCTAssertEqual(Set(advice.stands), ["a", "m"])
         r.state.markRead(advice.stands, now: at(27, 9))

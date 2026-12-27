@@ -228,6 +228,8 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     }
 
     private fun settled(found: JSONObject, holding: String?, quiet: Boolean): CoreTodayMessages.Settled? {
+        // First on its own, so the notification of what no longer holds goes with it.
+        found.optJSONObject("facts")?.let { com.noop.notif.AppMessageNotifier.ask(context, it) }
         var out: CoreTodayMessages.Settled? = null
         UpdateStore.from(context).exchangeInbox { inbox ->
             val state = prefs.getString(CoreTodayMessages.STATE_KEY, null)

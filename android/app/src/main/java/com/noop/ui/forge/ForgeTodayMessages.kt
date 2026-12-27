@@ -114,16 +114,17 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     // Read again only when the board can have changed: with the page, and when the arrangement was put back.
     val saves by TodayWidgets.saves.collectAsState()
     val momentumOnBoard = remember(saves, ArrangementReset.count, resumed) { TodayWidgets.load(context).any { it.kind == TodayWidget.Kind.Momentum } }
+    val headline = advice?.let { a -> a.headline.ifEmpty { stanceTitle(a.stance) } }
     val facts = CoreTodayMessages.facts(live, illness = NoopPrefs.illnessWasRaised(context),
                                         pulse = rememberLive(viewModel) { it.heartRate != null })
-    val found = remember(advice, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
+    val found = remember(advice, headline, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
                          firstSync, proposal, jetLag, setup, older, news, facts.toString()) { JSONObject().apply {
         put("facts", facts)
         put("host", if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) "androidLocation" else "android")
         put("tourCoach", coachOn)
         advice?.let { a ->
             put("advice", JSONObject().put("state", a.state).put("reason", a.reason)
-                .put("headline", a.headline.ifEmpty { stanceTitle(a.stance) }).put("reasonText", a.reasonText)
+                .put("headline", headline).put("reasonText", a.reasonText)
                 .putOpt("coach", words?.first).put("ateTooLittle", a.ateTooLittle).putOpt("basis", basis))
         }
         illness?.let { put("illness", JSONObject().put("title", it.title).put("signals", JSONArray(it.signals)).put("note", it.note)) }

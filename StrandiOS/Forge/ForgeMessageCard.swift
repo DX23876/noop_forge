@@ -88,9 +88,12 @@ final class ForgeMessageCentre: ObservableObject {
         let context = MessagePictures.Context(hour: parts.hour ?? 12, month: parts.month ?? 1,
                                               region: Locale.current.region?.identifier, sex: Self.sex,
                                               available: ForgeMessagePictures.available)
+        // First on its own, so the notification of what no longer holds goes with it.
+        let facts = facts()
+        UpdateStore.shared.ask(facts)
         let r = TodayMessages.settle(items, inbox: UpdateStore.shared.messageInbox, state: state, now: now,
                                      bedtimeMinute: bedtimeMinute, pictures: context, holding: holding, quiet: quiet,
-                                     facts: facts())
+                                     facts: facts)
         if r.state != state {
             state = r.state
             keepState()
@@ -365,27 +368,39 @@ private struct ForgeMessageStackView: View {
     private var stack: some View {
         ZStack(alignment: .top) {
             ForEach(Array(centre.cards.prefix(4).enumerated().reversed()), id: \.element.id) { index, card in
-                let depth = max(0, CGFloat(index) - progress)
-                ForgeMessageFace(card: card, ring: rings.ring(card.speaker), warningWord: centre.words.warning,
-                                 undo: index == 0 && centre.undoing != nil ? centre.words.undo : nil,
-                                 tip: index == 0 ? max(0, 1 - progress * 2) : max(0, 1 - depth * 2),
-                                 shown: index == 0 ? 1 : max(0, 1 - depth * 2), depth: depth,
-                                 onUndo: { withAnimation(motion) { centre.undo() } }, onAct: { act(card); acted(card) })
-                    .scaleEffect(max(0.5, (width - 2 * Self.peek * depth) / max(width, 1)), anchor: .bottom)
-                    .offset(y: Self.peek * min(depth, 2))
-                    .offset(x: index == 0 ? drag : 0)
-                    .rotationEffect(.degrees(index == 0 && !reduceMotion ? Double(drag / max(width, 1)) * 3 : 0),
-                                    anchor: UnitPoint(x: 0.5, y: 1.6))
-                    .opacity(index == 0 && reduceMotion ? 1 - progress : index > 2 ? progress : 1)
-                    .zIndex(Double(-index))
-                    .accessibilityHidden(index > 0)
-                    .modifier(FrontOnly(front: index == 0) { front(card, $0) })
+                layer(card, index)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(ForgeSidewaysPan(onChanged: moved, onEnded: ended, onFinger: { centre.hold(.finger, $0) }))
         .onDisappear { centre.hold(.finger, false); centre.hold(.swipe, false); centre.hold(.reader, false) }
         .accessibilityFocused($focused)
+    }
+
+    /// The card at its place in the stack: the front one follows the finger, the ones behind come up under it.
+    private func layer(_ card: TodayMessages.Card, _ index: Int) -> some View {
+        let first = index == 0
+        let depth: CGFloat = max(0, CGFloat(index) - progress)
+        let scale: CGFloat = max(0.5, (width - 2 * Self.peek * depth) / max(width, 1))
+        let turn: Double = first && !reduceMotion ? Double(drag / max(width, 1)) * 3 : 0
+        let fade: Double = first && reduceMotion ? Double(1 - progress) : index > 2 ? Double(progress) : 1
+        return face(card, first: first, depth: depth)
+            .scaleEffect(scale, anchor: .bottom)
+            .offset(y: Self.peek * min(depth, 2))
+            .offset(x: first ? drag : 0)
+            .rotationEffect(.degrees(turn), anchor: UnitPoint(x: 0.5, y: 1.6))
+            .opacity(fade)
+            .zIndex(Double(-index))
+            .accessibilityHidden(!first)
+            .modifier(FrontOnly(front: first) { front(card, $0) })
+    }
+
+    private func face(_ card: TodayMessages.Card, first: Bool, depth: CGFloat) -> some View {
+        let behind: CGFloat = max(0, 1 - depth * 2)
+        return ForgeMessageFace(card: card, ring: rings.ring(card.speaker), warningWord: centre.words.warning,
+                                undo: first && centre.undoing != nil ? centre.words.undo : nil,
+                                tip: first ? max(0, 1 - progress * 2) : behind, shown: first ? 1 : behind, depth: depth,
+                                onUndo: { withAnimation(motion) { centre.undo() } }, onAct: { act(card); acted(card) })
     }
 
     /// What only the front card answers to.

@@ -74,7 +74,7 @@ public enum MessageKinds {
 
     /// Somebody told to rest and have it checked is told nothing that says train or move.
     static let trains: Set<String> = ["advice", "session", "steps", "move"]
-    static let safety = "advice.safety"
+    public static let safety = "advice.safety"
 
     /// The traits of a kind; one nobody listed speaks for itself, for a day, without a picture.
     public static func traits(_ kind: String) -> Traits { table[kind] ?? Traits(.none, .days(1)) }
