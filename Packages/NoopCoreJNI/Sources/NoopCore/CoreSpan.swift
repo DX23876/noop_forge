@@ -59,8 +59,12 @@ enum CoreSpan {
                 return CoreRead.json(ValuesWire(values: v, unknownTexts: v.unknown.map { CorePhrase.text(SpanText.unknown($0)) },
                                                 typedTexts: v.typed.compactMap { SpanText.typed($0).map(CorePhrase.text) }))
             }
-            return CoreRead.json(try await SessionSpan.set(startTs: start, sport: sport, source: source, from: from, to: to, profile: profile, reader: reader,
-                                                           dismissed: dismissed, now: now))
+            // Named, so that `Tools/core_op_names.py` finds Android's call.
+            if op == "span.set" {
+                return CoreRead.json(try await SessionSpan.set(startTs: start, sport: sport, source: source, from: from, to: to, profile: profile, reader: reader,
+                                                               dismissed: dismissed, now: now))
+            }
+            return #"{"error":"unknownOp"}"#
         } catch let r as SessionSpan.Refusal {
             return CoreRead.json(RefusalWire(refusal: r, refusalText: CorePhrase.text(SpanText.refusal(r))))
         } catch {

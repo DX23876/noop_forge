@@ -8,4 +8,17 @@ import Foundation
 /// The photo tools open a page by its route whether it is ready or not.
 ///
 /// Analysis migration required: no.
-enum PageReady {}
+enum PageReady {
+    /// The names of what is ready, for Android (`pages.all`). `Tools/test_all_in_lists.py` holds it against the files beside this one.
+    static var names: [String] { all.filter(\.1).map(\.0) }
+
+    private static let all: [(String, Bool)] = [
+        ("bodyScan", bodyScan), ("forgecore", forgecore), ("figure", figure), ("strapHelp", strapHelp), ("labReport", labReport),
+        ("followRoute", followRoute), ("stepBeat", stepBeat), ("trackMode", trackMode), ("mealPlan", mealPlan), ("shoppingList", shoppingList),
+        ("daySession", daySession), ("runWalk", runWalk), ("moveSession", moveSession), ("planPause", planPause), ("sober", sober),
+        ("medication", medication), ("ageSliders", ageSliders), ("speed", speed), ("heat", heat), ("reserve", reserve),
+        ("strengthTest", strengthTest), ("ways", ways), ("privatePlaces", privatePlaces), ("newRoutes", newRoutes),
+        ("restoreWorkout", restoreWorkout), ("sharePicture", sharePicture), ("yearInSport", yearInSport), ("medals", medals),
+        ("weekSuggestion", weekSuggestion)
+    ]
+}

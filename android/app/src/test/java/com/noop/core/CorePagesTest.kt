@@ -11,7 +11,8 @@ class CorePagesTest {
         val table = CorePages.parse(JSONObject("""{"search":[{"id":"weeklyReport","title":"Weekly report","place":"Health",
             "keywords":["recap","summary"]},{"id":"startWorkout","title":"Start workout","place":"Training","keywords":[],"opens":"startWorkout"}],"lists":{"today":[{"rows":[{"id":"charge","title":"Recovery","subtitle":"Why",
             "topic":"heart"}]}],"health":[{"title":"Mind","rows":[{"id":"mood","title":"Mood","subtitle":"How","topic":"mind",
-            "hue":"green"}]}]}}"""))
+            "hue":"green"}]}]},"ready":["ways"]}"""))
+        assertEquals(setOf("ways"), table.ready)
         assertEquals("Weekly report", table.search["weeklyReport"]?.title)
         assertEquals(listOf("recap", "summary"), table.search["weeklyReport"]?.keywords)
         assertEquals("Health", table.search["weeklyReport"]?.place)

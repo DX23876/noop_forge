@@ -1,0 +1,27 @@
+package com.noop.core
+
+import android.content.Context
+import com.noop.core.CoreAsk.args
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** What was said, typed or printed, read by the core (`input.*`; core-input.md). Every answer is a proposal; nothing here is stored. */
+object CoreInput {
+    /** A word a reader found on a photo, with its place on the page from 0 to 1. */
+    data class Word(val text: String, val x: Double, val y: Double, val width: Double, val height: Double, val confidence: Double? = null, val page: Int = 0)
+
+    /** A spoken set, from what the phone heard, best guess first. [lastSet] is a `NativeWorkoutSet` as it came. */
+    suspend fun set(context: Context, heard: List<String>, pounds: Boolean, exerciseId: String? = null, lastSet: JSONObject? = null,
+                    lastSetExerciseId: String? = null, recent: List<String>? = null): CoreAnswer =
+        CoreAsk.ask(context, "input.set", args("alternatives" to heard, "unit" to if (pounds) "lb" else "kg", "exerciseId" to exerciseId, "lastSet" to lastSet,
+            "lastSetExerciseId" to lastSetExerciseId, "recent" to recent))
+
+    /** One line for anything. */
+    suspend fun line(context: Context, text: String, pounds: Boolean): CoreAnswer = CoreAsk.ask(context, "input.line", args("text" to text, "pounds" to pounds))
+
+    suspend fun lab(context: Context, text: String): CoreAnswer = CoreAsk.ask(context, "input.lab", args("text" to text))
+    /** A photo wants two [readings] of the same sheet; with one, every value asks. */
+    suspend fun lab(context: Context, readings: List<List<Word>>): CoreAnswer = CoreAsk.ask(context, "input.lab",
+        args("readings" to JSONArray(readings.map { words -> JSONArray(words.map { w ->
+            args("text" to w.text, "x" to w.x, "y" to w.y, "width" to w.width, "height" to w.height, "confidence" to w.confidence, "page" to w.page) }) })))
+}

@@ -682,6 +682,7 @@ internal class WorkoutsController(
                     // The earlier routes are read before this one is written, so it never compares with itself.
                     val previous = RoutePointStore.loadSportBefore(appContext, row.sport, row.startTs)
                     RoutePointStore.save(appContext, row.startTs, row.sport, routePoints)
+                    com.noop.core.CoreRouteRefresh.start(appContext)
                     // A best split beside the earlier recordings of this sport is a note on the messages page, as
                     // the iPhone raises it when a recording is saved (`AppModel` personal best, plan B4).
                     runCatching {

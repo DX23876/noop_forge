@@ -15,6 +15,8 @@ enum CoreAppPages {
         struct Group: Encodable { let title: String?; let rows: [Row] }
         let search: [Page]
         let lists: [String: [Group]]
+        /// The pages and parts that have their content (`PageReady`). Android draws the others nowhere.
+        let ready: [String]
     }
 
     private struct Permissions: Encodable {
@@ -54,6 +56,6 @@ enum CoreAppPages {
                 })
             })
         }
-        return CoreRead.json(Wire(search: search, lists: Dictionary(uniqueKeysWithValues: lists)))
+        return CoreRead.json(Wire(search: search, lists: Dictionary(uniqueKeysWithValues: lists), ready: PageReady.names))
     }
 }

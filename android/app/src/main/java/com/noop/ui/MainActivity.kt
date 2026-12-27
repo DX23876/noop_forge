@@ -139,6 +139,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         runCatching { com.noop.core.CoreCoachMemory.startWatching(applicationContext) }
+        com.noop.core.CoreRouteRefresh.afterLaunch(applicationContext)
         // Food blocks from the agent inbox open in the food preview while NOOP is in front; installing the receiver
         // hands over what waits in the core's queue, where each stays until its preview closed, so none is lost.
         com.noop.push.FoodBlockPreviewHandOff.receiver = { com.noop.ui.forge.FoodBlockShare.syncInbox(it) }

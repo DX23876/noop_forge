@@ -1,0 +1,37 @@
+package com.noop.core
+
+import android.content.Context
+import com.noop.core.CoreAsk.args
+import org.json.JSONObject
+
+/** Best times and stretches walked or run again (`routes.*`; core-endurance.md, 1). [CoreRouteRefresh] keeps what they read up to date. */
+object CoreRoutes {
+    /** One pass over workouts whose way is new. Blocking: only [CoreRouteRefresh] calls it. */
+    internal fun refresh(context: Context, limit: Int): CoreAnswer = CoreAsk.now(context, "routes.refresh", args("limit" to limit))
+    /** The points of a workout `refresh` asked for; an empty list when there are none. Blocking. */
+    internal fun put(context: Context, workout: CoreWorkoutKey, points: List<CoreFix>): CoreAnswer =
+        CoreAsk.now(context, "routes.put", workout.into(args("points" to points.wire())))
+
+    /** [family] is a `PlannedDay.Family`: `running`, `cycling`, `walking`, `hiking` and so on. */
+    suspend fun best(context: Context, family: String): CoreAnswer = CoreAsk.ask(context, "routes.best", args("family" to family))
+    /** A list ([CoreAnswer.rows]). */
+    suspend fun session(context: Context, workout: CoreWorkoutKey): CoreAnswer = CoreAsk.ask(context, "routes.session", workout.into(JSONObject()))
+    suspend fun stretches(context: Context, family: String): CoreAnswer = CoreAsk.ask(context, "routes.stretches", args("family" to family))
+
+    /** [stretch] as it came; also renames. */
+    suspend fun nameStretch(context: Context, stretch: JSONObject, name: String): CoreAnswer =
+        CoreAsk.ask(context, "routes.nameStretch", args("stretch" to stretch, "name" to name))
+    suspend fun markStretch(context: Context, workout: CoreWorkoutKey, fromM: Double, toM: Double, name: String): CoreAnswer =
+        CoreAsk.ask(context, "routes.markStretch", workout.into(args("fromM" to fromM, "toM" to toM, "name" to name)))
+    suspend fun forgetStretch(context: Context, id: String): CoreAnswer = CoreAsk.ask(context, "routes.forgetStretch", args("id" to id))
+
+    /** Own ways that fit a session of the plan (`StudioSession` as it came). */
+    suspend fun suggest(context: Context, session: JSONObject, nearLat: Double? = null, nearLon: Double? = null): CoreAnswer =
+        CoreAsk.ask(context, "routes.suggest", args("session" to session, "near" to near(nearLat, nearLon)))
+    /** The same for a [kind] of session with its length in metres or minutes. */
+    suspend fun suggest(context: Context, kind: String, family: String, meters: Double? = null, minutes: Double? = null,
+                        nearLat: Double? = null, nearLon: Double? = null): CoreAnswer =
+        CoreAsk.ask(context, "routes.suggest", args("kind" to kind, "family" to family, "meters" to meters, "minutes" to minutes, "near" to near(nearLat, nearLon)))
+
+    private fun near(lat: Double?, lon: Double?): JSONObject? = if (lat == null || lon == null) null else args("lat" to lat, "lon" to lon)
+}

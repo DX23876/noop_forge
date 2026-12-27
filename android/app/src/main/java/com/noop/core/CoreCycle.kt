@@ -81,6 +81,17 @@ object CoreCycle {
             .put("context", com.noop.ui.NoopPrefs.of(context).getString(KEY_CONTEXT, "") ?: "")
     }
 
+    /** The next period as a span of days, with the words that say how sure it is (`cycle.forecast`; core-round-b.md, 3). */
+    suspend fun forecast(context: Context): CoreAnswer = CoreAsk.ask(context, "cycle.forecast", gate(context, JSONObject()))
+
+    /** Whether the reminder for the fertile days may be planned, [enabled] being its switch. Blocking: the scheduler asks before every message. */
+    fun fertileReminder(context: Context, enabled: Boolean): CoreAnswer =
+        CoreAsk.now(context, "cycle.fertileReminder", gate(context, JSONObject().put("enabled", enabled)))
+
+    /** The wearer read what the reminder is not for. */
+    suspend fun confirmFertileReminder(context: Context, enabled: Boolean, confirmed: Boolean): CoreAnswer =
+        CoreAsk.ask(context, "cycle.confirmFertileReminder", gate(context, JSONObject().put("enabled", enabled).put("confirmed", confirmed)))
+
     fun read(context: Context, showFertile: Boolean, learning: Boolean, dismissedWorkouts: List<String>): Output? {
         if (!SwiftCore.available) return null
         CoreRead.open(context)
