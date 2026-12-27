@@ -1,52 +1,33 @@
 package com.noop.ui.forge
 
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import com.noop.core.ChartFigure
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.HourglassBottom
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.WbTwilight
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,146 +39,471 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.ChartFigure
 import com.noop.core.CoreAgeLess
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
+import com.noop.ui.AppViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+/** The pages over AgeLess, kept as a path so Back returns to where one was opened. */
+private const val DRIVER = "driver:"
+private const val GOAL = "goal:"
+private const val SET_GOAL = "set:"
+private const val METHOD = "method"
+
 /**
- * Fork (DX23876), Forge parity 2026-11: the AgeLess page as iOS's `ForgeAgeLessView`. One question, "am I ageing faster
- * or slower than the calendar, and what moves it?", answered by one age line: the actual age, the AgeLess age and where
- * the last 30 days lead in six months. Below it the story, the strongest next steps, where the years come from (sleep,
- * activity and fitness as bars either side of zero, each opening its measures) and the age over time, which also picks
- * the week the page shows. Every number arrives resolved from the shared core (`CoreAgeLess`). Analysis migration
- * required: no.
+ * Fork (DX23876): the AgeLess page as iOS's `ForgeAgeLessView`. One question, "am I ageing faster or slower than the
+ * calendar, and what moves it?", answered by the ring with the gap to the birthday age and the aging speed. Below them
+ * the story, every measure by the years it moves (each opening its own page), the strongest next steps with their goals,
+ * the age over time (which also picks the week the page shows), the VO₂max beside it and how the age is figured. Before
+ * the first age it says what is still missing. Every number and sentence arrives resolved from the shared core
+ * (`CoreAgeLess`). Analysis migration required: no.
  */
 @Composable
-internal fun ForgeAgeLessPage(onBack: () -> Unit, onOpenRhythm: () -> Unit = {}) {
+internal fun ForgeAgeLessPage(viewModel: AppViewModel, onBack: () -> Unit, onOpenRhythm: () -> Unit = {}) {
     val context = LocalContext.current
     var output by remember { mutableStateOf<CoreAgeLess.Output?>(null) }
     var loaded by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        output = withContext(Dispatchers.IO) { CoreRead.open(context); CoreAgeLess.snapshot(context) }
+    var changed by remember { mutableIntStateOf(0) }
+    val revision = rememberDataKey("series", "daily", "body", "profile")
+    LaunchedEffect(revision, changed) {
+        val read = withContext(Dispatchers.IO) { CoreRead.open(context); CoreAgeLess.snapshot(context) }
+        if (read != null) output = read
         loaded = true
     }
-    SettingsColumn {
-        PageTitle(stringResource(R.string.forge_ageless_title), onBack)
-        val weeks = output?.weeks.orEmpty()
-        if (weeks.isEmpty()) {
-            ForgePagePhoto(R.drawable.age_less_intro_photo, height = 96.dp)
-            AgelessCard {
-                Text(stringResource(R.string.forge_al_health_age), style = Forge.type.headline, color = Forge.colors.text)
-                Text(stringResource(if (loaded) R.string.forge_ageless_b_filling else R.string.forge_goals_loading),
-                     style = Forge.type.body, color = Forge.colors.textSecondary)
+    // The page's own place and week outlive a page opened over it.
+    val scroll = rememberScrollState()
+    var picked by rememberSaveable { mutableStateOf<Int?>(null) }
+    var path by rememberSaveable { mutableStateOf("") }
+    fun open(page: String) { path = if (path.isEmpty()) page else "$path|$page" }
+    fun close() { path = path.substringBeforeLast('|', "") }
+    val weeks = output?.weeks.orEmpty()
+    val shown = (picked ?: weeks.lastIndex).coerceIn(0, maxOf(0, weeks.lastIndex))
+    val week = weeks.getOrNull(shown)
+    val page = path.substringAfterLast('|')
+    if (page.isNotEmpty() && week != null) {
+        BackHandler { close() }
+        val out = output ?: return
+        val openGoal: (CoreAgeLess.Lever) -> Unit = { l -> open(if (l.goalId != null) GOAL + l.goalId else SET_GOAL + l.component) }
+        when {
+            page == METHOD -> { AgeLessMethodPage(out, onBack = ::close); return }
+            page.startsWith(GOAL) -> {
+                ForgeGoalsPage(onBack = { changed++; close() }, initialPage = "lt:" + page.removePrefix(GOAL)); return
             }
-            return@SettingsColumn
+            page.startsWith(SET_GOAL) -> {
+                val goal = week.levers.firstOrNull { it.component == page.removePrefix(SET_GOAL) }?.goal
+                if (goal != null) {
+                    LongTermSetupPage(onBack = ::close, onCreated = { changed++; close() }, prefill = goal); return
+                }
+            }
+            page.startsWith(DRIVER) -> {
+                val component = page.removePrefix(DRIVER)
+                if (out.measure(component) != null) {
+                    AgeLessDriverPage(out, week, component, onGoal = openGoal, onBack = ::close); return
+                }
+            }
         }
-        var index by rememberSaveable { mutableIntStateOf(weeks.lastIndex) }
-        val shown = index.coerceIn(0, weeks.lastIndex)
-        val week = weeks[shown]
-        AgeLessHero(week, isLatest = shown == weeks.lastIndex)
-        NarrativeCard(week)
-        if (week.levers.isNotEmpty()) LeversCard(week)
-        AgelessSection(stringResource(R.string.forge_al_where))
-        DomainsCard(week)
-        if (weeks.size > 1) {
-            AgelessSection(stringResource(R.string.forge_al_over_time))
-            OverTimeCard(weeks, shown, onPick = { index = it })
-        }
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-            HubRow(Icons.Rounded.WbTwilight, Forge.colors.charge, stringResource(R.string.forge_al_rhythm),
-                   stringResource(R.string.forge_al_rhythm_sub), onOpenRhythm)
-        }
-        Text(stringResource(R.string.forge_al_beta), style = Forge.type.caption, color = Forge.colors.textTertiary)
     }
+    var about by remember { mutableStateOf(false) }
+    SettingsColumn(scroll) {
+        PageTitle(stringResource(R.string.forge_ageless_title), onBack) {
+            IconButton(onClick = { about = true }) {
+                Icon(Icons.Outlined.Info, contentDescription = StudioText.t("About AgeLess"), tint = Forge.sceneInk.secondary)
+            }
+        }
+        val out = output
+        when {
+            week != null && out != null -> {
+                ForgeAgeEmber(week, held = { scroll.isScrollInProgress })
+                week.pace?.let { ForgeAgingSpeed(week, it) }
+                HeroCard(out, week, isLatest = shown == weeks.lastIndex)
+                AgelessSection(StudioText.t("What is moving it"))
+                DriversCard(out, week, onOpen = { open(DRIVER + it) })
+                if (week.levers.isNotEmpty()) LeversCard(out, week) { l ->
+                    open(if (l.goalId != null) GOAL + l.goalId else SET_GOAL + l.component)
+                }
+                if (weeks.size > 1) {
+                    AgelessSection(StudioText.t("Over time"))
+                    OverTimeCard(weeks, shown, onPick = { picked = it })
+                }
+                week.vo2max?.let { FitnessQuestion(it) }
+                ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+                    HubRow(Icons.Rounded.WbTwilight, Forge.colors.charge, stringResource(R.string.forge_al_rhythm),
+                           stringResource(R.string.forge_al_rhythm_sub), onOpenRhythm)
+                    HubRow(Icons.Rounded.Checklist, Forge.colors.charge, StudioText.t("How this is figured"),
+                           StudioText.t("What it reads, and what it is not")) { open(METHOD) }
+                }
+                Text(stringResource(R.string.forge_al_beta), style = Forge.type.caption, color = Forge.sceneInk.tertiary)
+            }
+            !loaded -> ForgePageLoading(cards = 2)
+            else -> {
+                ForgePagePhoto(R.drawable.age_less_intro_photo, height = 96.dp)
+                AgelessCard { AgeLessBuilding(out?.building) }
+            }
+        }
+        // One more age, so it stands with AgeLess whether or not AgeLess has enough weeks yet.
+        ForgeFitnessAge(viewModel)
+    }
+    if (about) AgeLessAboutSheet(onDismiss = { about = false })
 }
 
 @Composable
-private fun AgelessSection(title: String) {
+internal fun AgelessSection(title: String) {
     Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text,
          modifier = Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
 }
 
 @Composable
-private fun AgelessCard(content: @Composable () -> Unit) {
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
+internal fun AgelessCard(wash: Color? = null, content: @Composable () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4, wash = wash) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
 }
 
-/** The pace in words: how many years of ageing one calendar year brings at the current habits. */
+/** A card's quiet heading (iOS `ForgeFont.rowLabel`). */
 @Composable
-private fun paceSentence(week: CoreAgeLess.Week, pace: Double): String {
-    val n = number(abs(pace), 1)
-    return stringResource(when (week.paceClass) {
-        "reversing" -> R.string.forge_al_pace_reversing
-        "slowing" -> R.string.forge_al_pace_slowing
-        "accelerating" -> R.string.forge_al_pace_accelerating
-        else -> R.string.forge_al_pace_steady
-    }, n)
+internal fun AgelessLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary, modifier = modifier)
 }
 
 @Composable
-private fun AgeLessHero(week: CoreAgeLess.Week, isLatest: Boolean) {
-    val gap = week.age - week.actualAge
-    AgelessCard {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(years(week.age), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.heroMax, fontWeight = FontWeight.Bold), color = ageColor(gap))
-            Column(Modifier.padding(bottom = 8.dp)) {
-                Text(stringResource(R.string.forge_al_age), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                Text(stringResource(R.string.forge_al_actual_age, years(week.actualAge)), style = Forge.type.caption, color = Forge.colors.textSecondary)
+internal fun AgelessChip(text: String, ink: Color, ground: Color, alpha: Float = AGELESS_WASH) {
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ink,
+         modifier = Modifier.background(ground.copy(alpha = ground.alpha * alpha), CircleShape).padding(horizontal = 10.dp, vertical = 5.dp))
+}
+
+/**
+ * iOS's `ForgeAgeLessBuilding`: the nights read so far against the nights AgeLess wants and each measure it cannot do
+ * without, ticked once there is something behind it; or that the age is being worked out, when the nights are there and
+ * no pass has stored a count yet. Null while nothing could be read.
+ */
+@Composable
+internal fun AgeLessBuilding(building: CoreAgeLess.Building?) {
+    val colors = Forge.colors
+    val head = Forge.type.title2.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold)
+    if (building == null) { ForgeLinesLoading(lines = 3); return }
+    if (building.calculating) {
+        Text(StudioText.t("Calculating your age"), style = head, color = colors.text)
+        Text(StudioText.t("Your nights are here. The age follows with the next update of your data."), style = Forge.type.body,
+             color = colors.textSecondary)
+        return
+    }
+    Text(StudioText.t("Reading your first nights"), style = head, color = colors.text)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(StudioText.t("%lld of %lld nights", building.nights, building.need), color = colors.text, modifier = Modifier.weight(1f),
+                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
+            val left = building.need - building.nights
+            Text(if (left > 0) StudioText.t("%lld to go", left) else StudioText.t("Enough nights"), style = Forge.type.caption,
+                 color = colors.textSecondary)
+        }
+        Box(Modifier.fillMaxWidth().height(8.dp).background(colors.inset, CircleShape)) {
+            val share = if (building.need > 0) building.nights.toFloat() / building.need else 0f
+            if (share > 0f) Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().background(colors.charge, CircleShape))
+        }
+    }
+    val present = StudioText.t("ready")
+    val absent = StudioText.t("missing")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        building.parts.forEach { part ->
+            Row(Modifier.semantics(mergeDescendants = true) { stateDescription = if (part.missing) absent else present },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(if (part.missing) Icons.Rounded.RadioButtonUnchecked else Icons.Rounded.CheckCircle, null,
+                     tint = if (part.missing) colors.textTertiary else colors.charge, modifier = Modifier.size(20.dp))
+                Text(part.name, style = Forge.type.body, color = if (part.missing) colors.textSecondary else colors.text)
             }
         }
-        ForgeAgeLine(week.actualAge, week.age, week.projectedAge, Modifier.fillMaxWidth().height(74.dp))
-        week.pace?.let { pace ->
-            Text(paceSentence(week, pace), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-            week.projectedAge?.let { Text(stringResource(R.string.forge_al_in6, years(it)), style = Forge.type.body, color = Forge.colors.textSecondary) }
-        }
+    }
+    Text(StudioText.t("AgeLess will not guess from a partial picture. It names an age once all of this is there."),
+         style = Forge.type.caption, color = colors.textTertiary)
+}
+
+/** The verdict in words: both ages, the story of the week and how many days stand behind it. */
+@Composable
+private fun HeroCard(output: CoreAgeLess.Output, week: CoreAgeLess.Week, isLatest: Boolean) {
+    val helper = week.helper?.let { output.measure(it)?.name }
+    val lever = week.lever?.let { output.measure(it)?.name }
+    val (title, body) = when (week.narrative) {
+        "reversing" -> R.string.forge_ageless_n_reversing to helper?.let { stringResource(R.string.forge_ageless_b_reversing, it) }
+        "youngerSteady" -> R.string.forge_ageless_n_younger_steady to helper?.let { stringResource(R.string.forge_ageless_b_younger_steady, it) }
+        "youngerAccelerating" -> R.string.forge_ageless_n_younger_acc to lever?.let { stringResource(R.string.forge_ageless_b_younger_acc, it) }
+        "olderImproving" -> R.string.forge_ageless_n_older_improving to lever?.let { stringResource(R.string.forge_ageless_b_older_improving, it) }
+        else -> R.string.forge_ageless_n_older_acc to lever?.let { stringResource(R.string.forge_ageless_b_older_acc, it) }
+    }
+    AgelessCard {
+        Text(StudioText.t("%@ instead of %@ years", ageLessYears(week.age), ageLessYears(week.actualAge)),
+             style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
+        Text(stringResource(title), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+        Text(body ?: stringResource(R.string.forge_ageless_b_filling), style = Forge.type.body, color = Forge.colors.textSecondary)
         Text(if (isLatest) stringResource(R.string.forge_al_based, week.coveredDays)
-             else stringResource(R.string.forge_al_week_based, weekLabel(week.day), week.coveredDays),
+             else stringResource(R.string.forge_al_week_based, week.label, week.coveredDays),
              style = Forge.type.caption, color = Forge.colors.textTertiary)
     }
 }
 
-/**
- * iOS's `ForgeAgeLessSummary`: the top of the AgeLess page on the same age line, opening the page. Today's wide
- * AgeLess card draws it; without a week it still opens the page, which says what is missing.
- */
+/** Every measure with the years it adds or takes off, largest first, each opening its own page. */
 @Composable
-internal fun ForgeAgeLessSummary(week: CoreAgeLess.Week?, onOpen: () -> Unit) {
+private fun DriversCard(output: CoreAgeLess.Output, week: CoreAgeLess.Week, onOpen: (String) -> Unit) {
     val colors = Forge.colors
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), contentPadding = ForgeMetrics.space4) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        Column(Modifier.padding(vertical = 4.dp)) {
+            week.ranked.forEachIndexed { i, d ->
+                val measure = output.measure(d.component) ?: return@forEachIndexed
+                val years = d.years ?: 0.0
+                if (i > 0) Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                val spoken = listOfNotNull(measure.name, signedYears(years), d.valueText).joinToString(", ")
+                Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(d.component) }
+                           .semantics(mergeDescendants = true) { contentDescription = spoken }
+                           .padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(measure.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                             modifier = Modifier.weight(1f))
+                        Text(signedYears(years), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = ageColor(years))
+                        Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+                    }
+                    d.position?.let { ForgeDriverScaleSlim(measure, it) }
+                }
+            }
+        }
+    }
+}
+
+/** iOS's `ForgeAgeLessLevers`: the next steps that take the most years off, each with its goal and its way into the plan. */
+@Composable
+private fun LeversCard(output: CoreAgeLess.Output, week: CoreAgeLess.Week, onGoal: (CoreAgeLess.Lever) -> Unit) {
+    val colors = Forge.colors
+    AgelessCard {
+        AgelessLabel(StudioText.t("What would move it"))
+        week.levers.forEachIndexed { i, lever ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(28.dp).background(colors.charge.copy(alpha = AGELESS_WASH), CircleShape), contentAlignment = Alignment.Center) {
+                    Text((i + 1).toString(), style = Forge.type.subhead.copy(fontWeight = FontWeight.Bold), color = colors.chargeInk)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(output.measure(lever.component)?.name ?: "", style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                    Text(stringResource(R.string.forge_join_arrow, lever.currentText, lever.nextText), style = Forge.type.captionNumber,
+                         color = colors.textSecondary)
+                    LeverActions(lever, onGoal)
+                }
+                LeverYears(lever)
+            }
+        }
+    }
+}
+
+/** The goal that sets a next step, or the one already running, beside its way into the training plan. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun LeverActions(lever: CoreAgeLess.Lever, onGoal: (CoreAgeLess.Lever) -> Unit, plan: Boolean = true) {
+    val colors = Forge.colors
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                               verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val label = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold)
+        if (lever.goalId != null) {
+            Row(Modifier.heightIn(min = 30.dp).clickable(role = Role.Button) { onGoal(lever) }.padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
+                Text(StudioText.t("Goal running"), style = label, color = colors.textSecondary)
+            }
+        } else if (lever.goal != null) {
+            Row(Modifier.heightIn(min = 30.dp).background(colors.charge.copy(alpha = AGELESS_WASH), CircleShape)
+                    .clickable(role = Role.Button) { onGoal(lever) }.padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(com.noop.ui.forge.studio.studioSymbol("flag.fill"), null, tint = colors.chargeInk, modifier = Modifier.size(14.dp))
+                Text(StudioText.t("Set as goal"), style = label, color = colors.chargeInk)
+            }
+        }
+        if (plan) com.noop.ui.forge.studio.ForgeAgeLessPlanButton(lever.component)
+    }
+}
+
+@Composable
+internal fun LeverYears(lever: CoreAgeLess.Lever) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(signedNumber(lever.years), style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.chargeInk)
+        Text(StudioText.t("years"), style = Forge.type.caption, color = Forge.colors.textTertiary)
+    }
+}
+
+/** The other question next to the age: how fit the body is, which is a measure and not an age. */
+@Composable
+private fun FitnessQuestion(vo2: Double) {
+    AgelessCard {
+        AgelessLabel(StudioText.t("A different question"))
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(ageLessNumber(vo2, 0), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Bold),
+                 color = Forge.colors.text)
+            Text(StudioText.t("fitness (VO₂max)"), style = Forge.type.caption, color = Forge.colors.textSecondary,
+                 modifier = Modifier.padding(bottom = 6.dp))
+        }
+        Text(StudioText.t("How much oxygen your body can use is a measure of fitness. It is one of the things that moves your age, not an age of its own."),
+             style = Forge.type.body, color = Forge.colors.textSecondary)
+    }
+}
+
+/** The AgeLess age week by week against the dashed actual age; held, a week is read; a tap picks the week the page shows. */
+@Composable
+private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int) -> Unit) {
+    val colors = Forge.colors
+    val actual = weeks[shown].actualAge
+    val values = weeks.map { it.age } + actual
+    val lo = kotlin.math.floor(values.min()) - 1
+    val hi = kotlin.math.ceil(values.max()) + 1
+    val tint = ageTint(weeks[shown].age - actual)
+    val ruler = colors.textSecondary
+    val surface = colors.surface
+    val grid = colors.divider
+    val axis = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, color = colors.textSecondary)
+    val measurer = rememberTextMeasurer()
+    val label = stringResource(R.string.forge_al_chart_label)
+    val picked = weeks[shown].label + ", " + ageLessYears(weeks[shown].age)
+    // The axis on the leading side, clear of the newest week's dot.
+    val gutter = 30.dp
+    val edge = 8.dp
+    fun place(x: Float, width: Float, left: Float, right: Float): Int =
+        if (weeks.size == 1) 0
+        else (((x - left) / (width - left - right).coerceAtLeast(1f)) * (weeks.size - 1)).roundToInt().coerceIn(0, weeks.lastIndex)
+    AgelessCard {
+        val reader = rememberChartReader(weeks)
+        ForgeChartReadout(reader, shown) { i -> weeks.getOrNull(i)?.let { ChartReading(ageLessYears(it.age), it.label) } }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val leftPx = with(density) { gutter.toPx() }
+        val edgePx = with(density) { edge.toPx() }
+        fun x(i: Int, width: Float) = leftPx + (width - leftPx - edgePx) * (if (weeks.size == 1) 0.5f else i / (weeks.size - 1f))
+        fun y(v: Double, height: Float) = ((hi - v) / (hi - lo)).toFloat() * height
+        Canvas(Modifier.fillMaxWidth().height(140.dp)
+                .forgeChartReading(reader, weeks.size) { at, size -> place(at.x, size.width.toFloat(), leftPx, edgePx) }
+                .forgeChartMark(reader) { i -> weeks.getOrNull(i)?.let { ChartMark(x(i, size.width), y(it.age, size.height), tint) } }
+                // The drag for a reader who cannot see where to touch: TalkBack's up and down step through the weeks.
+                .semantics {
+                    stateDescription = picked
+                    if (weeks.size > 1) {
+                        progressBarRangeInfo = ProgressBarRangeInfo(shown.toFloat(), 0f..weeks.lastIndex.toFloat(), (weeks.size - 2).coerceAtLeast(0))
+                        setProgress { onPick(it.roundToInt().coerceIn(0, weeks.lastIndex)); true }
+                    }
+                }
+                .spokenChart(label, weeks.map { it.age }, ChartFigure.Number(1))
+                .pointerInput(weeks.size) { detectTapGestures { onPick(place(it.x, size.width.toFloat(), leftPx, edgePx)) } }) {
+            ForgeChart.ticks(lo, hi).forEach { v ->
+                forgeGridLine(grid, y(v, size.height), left = leftPx)
+                val l = measurer.measure(ageLessNumber(v, 0), axis)
+                drawText(l, topLeft = Offset(0f, (y(v, size.height) - l.size.height / 2f).coerceIn(0f, maxOf(0f, size.height - l.size.height))))
+            }
+            drawLine(ruler, Offset(leftPx, y(actual, size.height)), Offset(size.width, y(actual, size.height)), 1.5.dp.toPx(),
+                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
+            val at = weeks.mapIndexed { i, wk -> Offset(x(i, size.width), y(wk.age, size.height)) }
+            forgeTrendLine(at, tint, surface, floor = null, end = false)
+            // One dot: the week whose figures stand above, the newest until another is picked.
+            forgeDot(at[shown], tint, surface)
+        }
+        if (weeks.size > 1) {
+            Row(Modifier.fillMaxWidth().padding(start = gutter).clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(weeks.first(), weeks.last()).forEach { Text(it.label, style = Forge.type.caption, color = colors.textSecondary) }
+            }
+            val change = weeks[shown].age - weeks.first().age
+            AgelessChip(if (abs(change) < 0.05) StudioText.t("No change since %@", weeks.first().label)
+                        else StudioText.t("%@ since %@", signedYears(change), weeks.first().label), ageColor(change), ageTint(change))
+        }
+        Text(StudioText.t("Dashed: your actual age. Hold to read, tap to show another week."), style = Forge.type.caption, color = colors.textSecondary)
+    }
+}
+
+/** The cards that lead to the page, with their heading and chevron. */
+@Composable
+private fun AgeLessEntry(onOpen: () -> Unit, wash: Color? = null, content: @Composable () -> Unit) {
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), contentPadding = ForgeMetrics.space4, wash = wash) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Rounded.HourglassBottom, null, tint = colors.text, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.forge_ageless_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.text, modifier = Modifier.weight(1f))
                 Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
             }
-            if (week != null) {
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(years(week.age), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Bold),
-                         color = ageColor(week.age - week.actualAge))
-                    Text(stringResource(R.string.forge_al_actual_age, years(week.actualAge)), style = Forge.type.caption,
-                         color = colors.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
+            content()
+        }
+    }
+}
+
+/**
+ * iOS's `ForgeAgeLessHero`, the way in from Health: the small ring with the aging speed beside it, or what the first age
+ * still waits for. [output] is null while the week is read.
+ */
+@Composable
+internal fun ForgeAgeLessHealthCard(output: CoreAgeLess.Output?, onOpen: () -> Unit) {
+    val week = output?.weeks?.lastOrNull()
+    AgeLessEntry(onOpen, wash = week?.let { ageTint(it.age - it.actualAge) }) {
+        when {
+            week != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ForgeAgeEmber(week, Modifier.width(150.dp), compact = true)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    week.pace?.let {
+                        Text(StudioText.t("Aging speed"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
+                        Text(paceText(it), color = if (it < 1) Forge.colors.chargeInk else Forge.colors.effortInk,
+                             style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Light, fontFeatureSettings = "tnum"))
+                        Text(paceState(week.paceClass), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    }
+                    Text(StudioText.t("%@ instead of %@ years", ageLessYears(week.age), ageLessYears(week.actualAge)),
+                         style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.padding(top = 4.dp))
                 }
-                ForgeAgeLine(week.actualAge, week.age, week.projectedAge, Modifier.fillMaxWidth().height(70.dp))
-                week.pace?.let { Text(paceSentence(week, it), style = Forge.type.caption, color = colors.textSecondary) }
-            } else {
-                Text(stringResource(R.string.forge_al_health_age), style = Forge.type.caption, color = colors.textSecondary)
             }
+            else -> AgeLessBuilding(output?.building)
+        }
+    }
+}
+
+/**
+ * iOS's `ForgeAgeLessSummary`: the top of the AgeLess page on one age line, opening the page. Today's wide AgeLess card
+ * draws it; without a week it still opens the page, which says what is missing. [output] is null while the week is read.
+ */
+@Composable
+internal fun ForgeAgeLessSummary(output: CoreAgeLess.Output?, onOpen: () -> Unit) {
+    val colors = Forge.colors
+    val week = output?.weeks?.lastOrNull()
+    AgeLessEntry(onOpen) {
+        if (week != null) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Text(ageLessYears(week.age), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Bold),
+                     color = ageColor(week.age - week.actualAge))
+                Text(StudioText.t("AgeLess age · actual %@", ageLessYears(week.actualAge)), style = Forge.type.caption,
+                     color = colors.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            ForgeAgeLine(week.actualAge, week.age, week.projectedAge, Modifier.fillMaxWidth().height(70.dp))
+            week.pace?.let { Text(paceSentence(week, it), style = Forge.type.caption, color = colors.textSecondary) }
+        } else if (output == null) {
+            ForgeLinesLoading()
+        } else {
+            Text(stringResource(R.string.forge_al_health_age), style = Forge.type.caption, color = colors.textSecondary)
         }
     }
 }
@@ -210,22 +516,22 @@ internal fun ForgeAgeLessSummary(week: CoreAgeLess.Week?, onOpen: () -> Unit) {
 internal fun ForgeAgeLine(actual: Double, age: Double, projected: Double?, modifier: Modifier) {
     val colors = Forge.colors
     val younger = age <= actual
-    val tint = if (younger) colors.charge else colors.effort
+    val tint = ageTint(age - actual)
     val ink = ageColor(age - actual)
     val points = listOfNotNull(actual, age, projected)
     val lo = points.min() - 1.5
     val hi = points.max() + 1.5
-    val gapText = if (younger) stringResource(R.string.forge_al_years_younger, years(actual - age))
-                  else stringResource(R.string.forge_al_years_older, years(age - actual))
+    val gapText = if (younger) stringResource(R.string.forge_al_years_younger, ageLessYears(actual - age))
+                  else stringResource(R.string.forge_al_years_older, ageLessYears(age - actual))
     val actualWord = stringResource(R.string.forge_al_actual)
     val sixMonths = stringResource(R.string.forge_al_in_6_months)
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val measurer = rememberTextMeasurer()
     val gapStyle = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold, color = ink)
     val smallStyle = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, color = colors.textSecondary)
     val track = colors.inset
     val card = colors.surface
     val secondary = colors.textSecondary
-    androidx.compose.foundation.Canvas(modifier) {
+    Canvas(modifier) {
         val w = size.width
         fun x(v: Double) = ((v - lo) / (hi - lo)).toFloat() * w
         val mid = 30.dp.toPx()
@@ -255,269 +561,17 @@ internal fun ForgeAgeLine(actual: Double, age: Double, projected: Double?, modif
     }
 }
 
-@Composable
-private fun NarrativeCard(week: CoreAgeLess.Week) {
-    val helper = week.helper?.let { componentName(it) }
-    val lever = week.lever?.let { componentName(it) }
-    val (title, body) = when (week.narrative) {
-        "reversing" -> R.string.forge_ageless_n_reversing to helper?.let { stringResource(R.string.forge_ageless_b_reversing, it) }
-        "youngerSteady" -> R.string.forge_ageless_n_younger_steady to helper?.let { stringResource(R.string.forge_ageless_b_younger_steady, it) }
-        "youngerAccelerating" -> R.string.forge_ageless_n_younger_acc to lever?.let { stringResource(R.string.forge_ageless_b_younger_acc, it) }
-        "olderImproving" -> R.string.forge_ageless_n_older_improving to lever?.let { stringResource(R.string.forge_ageless_b_older_improving, it) }
-        else -> R.string.forge_ageless_n_older_acc to lever?.let { stringResource(R.string.forge_ageless_b_older_acc, it) }
-    }
-    AgelessCard {
-        Text(stringResource(title), style = Forge.type.title2, color = Forge.colors.text)
-        Text(body ?: stringResource(R.string.forge_ageless_b_filling), style = Forge.type.body, color = Forge.colors.textSecondary)
-    }
-}
-
-@Composable
-private fun LeversCard(week: CoreAgeLess.Week) {
-    val biggest = week.levers.maxOf { -it.years }.coerceAtLeast(0.01)
-    AgelessCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_ageless_levers), style = Forge.type.title2, color = Forge.colors.text,
-                 modifier = Modifier.weight(1f))
-            week.leversYears?.let { Text(signedYears(it), style = Forge.type.subhead, color = ForgeTokens.StrandPalette.agelessYoungDeep.resolve()) }
-        }
-        week.levers.forEachIndexed { i, lever ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.forge_join_rank, i + 1, componentName(lever.component)), style = Forge.type.body, color = Forge.colors.text,
-                         modifier = Modifier.weight(1f))
-                    Text(signedYears(lever.years), style = Forge.type.subhead, color = ForgeTokens.StrandPalette.agelessYoungDeep.resolve())
-                }
-                Text(stringResource(R.string.forge_join_arrow, valueText(lever.component, lever.current), valueText(lever.component, lever.next)),
-                     style = Forge.type.caption, color = Forge.colors.textSecondary)
-                // iOS `ForgeAgeLessPlanButton` under the lever's values: the three training levers into the followed
-                // Studio plan, or into a new one (draws nothing for the other levers).
-                com.noop.ui.forge.studio.ForgeAgeLessPlanButton(lever.component)
-                Bar(position = (-lever.years / biggest).coerceIn(0.0, 1.0), target = null, filled = true)
-            }
-        }
-    }
-}
-
-/** iOS's domain rows: each area in its colour and symbol, its years as a bar either side of zero, opening its measures. */
-@Composable
-private fun DomainsCard(week: CoreAgeLess.Week) {
-    val colors = Forge.colors
-    val span = (week.domains.maxOfOrNull { abs(it.years) } ?: 1.0).coerceAtLeast(1.0)
-    var open by remember { mutableStateOf(setOf<String>()) }
-    val showsMeasures = stringResource(R.string.forge_al_shows_measures)
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
-            week.domains.forEachIndexed { i, d ->
-                if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                val (icon, tint) = when (d.domain) {
-                    "sleep" -> Icons.Rounded.Bedtime to colors.rest
-                    "activity" -> Icons.AutoMirrored.Rounded.DirectionsWalk to ForgeTokens.StrandPalette.metricAmber.resolve()
-                    else -> Icons.Rounded.Favorite to ForgeTokens.StrandPalette.metricRose.resolve()
-                }
-                val name = domainName(d.domain)
-                val signed = signedYears(d.years)
-                val spoken = stringResource(R.string.forge_join_dot, name, signed)
-                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = if (d.domain in open) open - d.domain else open + d.domain }
-                        .semantics(mergeDescendants = true) { contentDescription = spoken; onClick(label = showsMeasures) { false } }
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(30.dp).clip(CircleShape).background(Brush.linearGradient(listOf(tint.copy(alpha = 0.75f), tint))),
-                        contentAlignment = Alignment.Center) {
-                        Icon(icon, null, tint = Color.White, modifier = Modifier.size(15.dp))
-                    }
-                    Text(name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1,
-                         modifier = Modifier.width(70.dp))
-                    YearsBar(d.years, span, Modifier.weight(1f).height(14.dp))
-                    Text(signed, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = ageColor(d.years),
-                         textAlign = TextAlign.End, modifier = Modifier.width(70.dp))
-                    Icon(if (d.domain in open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null,
-                         tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-                }
-                if (d.domain in open) Measures(d)
-            }
-            Row(Modifier.fillMaxWidth().padding(start = 98.dp, end = 92.dp, top = 2.dp, bottom = 8.dp)) {
-                Text(stringResource(R.string.forge_al_younger), style = Forge.type.caption.copy(fontWeight = FontWeight.Medium),
-                     color = ageColor(-1.0), modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.forge_al_older), style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = ageColor(1.0))
-            }
-        }
-    }
-}
-
-/** iOS's `ForgeYearsBar`: years off to the left in the Charge colour, years on to the right in the Effort colour. */
-@Composable
-private fun YearsBar(years: Double, span: Double, modifier: Modifier) {
-    val colors = Forge.colors
-    val track = colors.inset
-    val line = colors.divider
-    val fill = if (years <= 0) colors.charge else colors.effort
-    androidx.compose.foundation.Canvas(modifier) {
-        val half = size.width / 2
-        val len = maxOf((minOf(abs(years) / span, 1.0) * half).toFloat(), 3.dp.toPx())
-        drawRoundRect(track, topLeft = Offset(0f, (size.height - 8.dp.toPx()) / 2), size = Size(size.width, 8.dp.toPx()),
-                      cornerRadius = CornerRadius(4.dp.toPx()))
-        drawRect(line, topLeft = Offset(half, 0f), size = Size(1.5.dp.toPx(), size.height))
-        drawRoundRect(fill, topLeft = Offset(if (years <= 0) half - len else half, (size.height - 10.dp.toPx()) / 2),
-                      size = Size(len, 10.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx()))
-    }
-}
-
-/** One area's measures, each with its value, trend arrow, years and where it sits on its bar. */
-@Composable
-private fun Measures(domain: CoreAgeLess.Domain) {
-    Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.forge_al_measures_key), style = Forge.type.caption, color = Forge.colors.textSecondary)
-        domain.measures.forEach { m ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(componentName(m.component), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                    val arrow = when (m.trendRising) { true -> " ↑"; false -> " ↓"; null -> "" }
-                    Text((m.value?.let { valueText(m.component, it) } ?: "–") + arrow, style = Forge.type.subhead,
-                         color = when (m.trendBetter) { true -> ageColor(-1.0); false -> ageColor(1.0); null -> Forge.colors.textSecondary })
-                    m.years?.let {
-                        Spacer(Modifier.width(ForgeMetrics.space2))
-                        Text(signedYears(it), style = Forge.type.caption, color = ageColor(it))
-                    }
-                }
-                Bar(position = m.position, target = m.targetPosition)
-            }
-        }
-    }
-}
-
-/** The AgeLess age week by week against the dashed actual age; held, a week is read; a tap picks the week the page shows. */
-@Composable
-private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int) -> Unit) {
-    val colors = Forge.colors
-    val actual = weeks[shown].actualAge
-    val values = weeks.map { it.age } + actual
-    val lo = kotlin.math.floor(values.min()) - 1
-    val hi = kotlin.math.ceil(values.max()) + 1
-    val tint = if (weeks[shown].age <= actual) colors.charge else colors.effort
-    val ruler = colors.textSecondary
-    val selected = colors.text
-    val label = stringResource(R.string.forge_al_chart_label)
-    val picked = weekLabel(weeks[shown].day) + ", " + years(weeks[shown].age)
-    val surface = Forge.colors.surface
-    AgelessCard {
-        val pick: (Float, Float) -> Unit = { x, w ->
-            onPick(if (weeks.size == 1) 0 else ((x / w) * (weeks.size - 1)).roundToInt().coerceIn(0, weeks.lastIndex))
-        }
-        val reader = rememberChartReader(weeks)
-        ForgeChartReadout(reader, shown) { i -> weeks.getOrNull(i)?.let { ChartReading(years(it.age), weekLabel(it.day)) } }
-        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(140.dp)
-                .forgeChartReading(reader, weeks.size) { at, size ->
-                    if (weeks.size == 1) 0 else ((at.x / size.width) * (weeks.size - 1)).roundToInt().coerceIn(0, weeks.lastIndex)
-                }
-                .forgeChartMark(reader) { i -> weeks.getOrNull(i)?.let { wk ->
-                    val pad = 8.dp.toPx()
-                    val w = size.width - 2 * pad
-                    ChartMark(pad + if (weeks.size == 1) w / 2 else w * i / (weeks.size - 1), ((hi - wk.age) / (hi - lo)).toFloat() * size.height, tint)
-                } }
-                // The drag for a reader who cannot see where to touch: TalkBack's up and down step through the weeks.
-                .semantics {
-                    stateDescription = picked
-                    if (weeks.size > 1) {
-                        progressBarRangeInfo = ProgressBarRangeInfo(shown.toFloat(), 0f..weeks.lastIndex.toFloat(), (weeks.size - 2).coerceAtLeast(0))
-                        setProgress { onPick(it.roundToInt().coerceIn(0, weeks.lastIndex)); true }
-                    }
-                }
-                .spokenChart(label, weeks.map { it.age }, ChartFigure.Number(1))
-                .pointerInput(weeks.size) { detectTapGestures { pick(it.x, size.width.toFloat()) } }) {
-            val pad = 8.dp.toPx()
-            val w = size.width - 2 * pad
-            fun px(i: Int) = pad + if (weeks.size == 1) w / 2 else w * i / (weeks.size - 1)
-            fun py(v: Double) = ((hi - v) / (hi - lo)).toFloat() * size.height
-            drawLine(ruler, Offset(0f, py(actual)), Offset(size.width, py(actual)), 1.5.dp.toPx(),
-                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
-            val at = weeks.mapIndexed { i, wk -> Offset(px(i), py(wk.age)) }
-            forgeTrendLine(at, tint, surface, floor = null, end = false)
-            // One dot: the week whose figures stand above, the newest until another is picked.
-            forgeDot(at[shown], if (shown == weeks.lastIndex) tint else selected, surface)
-        }
-        if (weeks.size > 1) Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
-            listOf(weeks.first(), weeks.last()).forEach { Text(weekLabel(it.day), style = Forge.type.caption, color = Forge.colors.textSecondary) }
-        }
-        Text(com.noop.core.StudioText.t("Dashed: your actual age. Hold to read, tap to show another week."), style = Forge.type.caption, color = Forge.colors.textSecondary)
-    }
-}
-
-/** A thin track with a dot at [position] (0…1) and an optional target tick, or a filled share when [filled]. */
-@Composable
-private fun Bar(position: Double?, target: Double?, filled: Boolean = false) {
-    val accent = ForgeTokens.StrandPalette.agelessYoung.resolve()
-    BoxWithConstraints(Modifier.fillMaxWidth().height(12.dp)) {
-        val w = maxWidth
-        Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))
-                .background(Forge.colors.inset))
-        if (filled && position != null) {
-            Box(Modifier.align(Alignment.CenterStart).width(w * position.toFloat()).height(4.dp).clip(RoundedCornerShape(2.dp))
-                    .background(accent))
-        }
-        target?.let {
-            Box(Modifier.align(Alignment.CenterStart).offset(x = w * it.toFloat() - 1.dp).width(2.dp).height(12.dp)
-                    .background(Forge.colors.textTertiary))
-        }
-        if (!filled && position != null) {
-            // Whole at both ends of the track.
-            Box(Modifier.align(Alignment.CenterStart).offset(x = (w * position.toFloat() - 6.dp).coerceIn(0.dp, maxOf(0.dp, w - 12.dp))).size(12.dp).clip(CircleShape)
-                    .background(accent))
-        }
-    }
-}
-
-@Composable
-private fun ageColor(years: Double): Color =
-    if (years <= 0) ForgeTokens.StrandPalette.agelessYoungDeep.resolve() else ForgeTokens.StrandPalette.agelessOld.resolve()
-
-private fun number(v: Double, digits: Int): String =
+internal fun ageLessNumber(v: Double, digits: Int): String =
     NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = digits; maximumFractionDigits = digits }.format(v)
 
-private fun years(v: Double): String = number(v, 1)
+internal fun ageLessYears(v: Double): String = ageLessNumber(v, 1)
+
+/** "−0.9" or "+1.2": a signed figure where the unit stands beside it. */
+internal fun signedNumber(v: Double): String = ageLessYears(abs(v)).let { if (abs(v) < 0.05) it else if (v < 0) "−$it" else "+$it" }
 
 @Composable
-private fun signedYears(v: Double): String = when {
-    abs(v) < 0.05 -> stringResource(R.string.forge_ageless_yrs, years(abs(v)))
-    v < 0 -> stringResource(R.string.forge_ageless_yrs_minus, years(abs(v)))
-    else -> stringResource(R.string.forge_ageless_yrs_plus, years(v))
+internal fun signedYears(v: Double): String = when {
+    abs(v) < 0.05 -> stringResource(R.string.forge_ageless_yrs, ageLessYears(abs(v)))
+    v < 0 -> stringResource(R.string.forge_ageless_yrs_minus, ageLessYears(abs(v)))
+    else -> stringResource(R.string.forge_ageless_yrs_plus, ageLessYears(v))
 }
-
-@Composable
-private fun domainName(d: String): String = stringResource(when (d) {
-    "sleep" -> R.string.forge_ageless_d_sleep
-    "activity" -> R.string.forge_ageless_d_activity
-    else -> R.string.forge_ageless_d_fitness
-})
-
-@Composable
-private fun componentName(c: String): String = stringResource(when (c) {
-    "sleepDuration" -> R.string.forge_ageless_c_sleepDuration
-    "sleepConsistency" -> R.string.forge_ageless_c_sleepConsistency
-    "dailySteps" -> R.string.forge_ageless_c_dailySteps
-    "zone13" -> R.string.forge_ageless_c_zone13
-    "zone45" -> R.string.forge_ageless_c_zone45
-    "strength" -> R.string.forge_ageless_c_strength
-    "vo2max" -> R.string.forge_ageless_c_vo2max
-    "restingHR" -> R.string.forge_ageless_c_restingHR
-    else -> R.string.forge_ageless_c_leanMass
-})
-
-/** A measure's value in everyday units, as `HealthspanSection.value` writes it. */
-@Composable
-private fun valueText(c: String, v: Double): String {
-    val whole = NumberFormat.getIntegerInstance(Locale.getDefault()).format(v.roundToInt())
-    return when (c) {
-        "sleepDuration" -> stringResource(R.string.forge_ageless_h, number(v, 1))
-        "sleepConsistency", "leanMass" -> NumberFormat.getPercentInstance(Locale.getDefault()).format(v / 100)
-        "dailySteps" -> whole
-        "zone13", "zone45", "strength" -> stringResource(R.string.forge_ageless_minwk, whole)
-        "vo2max" -> number(v, 1)
-        else -> stringResource(R.string.forge_ageless_bpm, whole)
-    }
-}
-
-/** "Oct 25" for the Saturday a week is stored under, as iOS's `weekLabel`. */
-private fun weekLabel(saturday: String): String = runCatching {
-    LocalDate.parse(saturday).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
-}.getOrDefault(saturday)

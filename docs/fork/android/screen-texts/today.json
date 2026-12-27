@@ -101,7 +101,6 @@
   {"text": "Needs more data", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "Apple Watch. Needs more data to score this yet.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "needs a tracked night", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
-  {"text": "{} of {} nights", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "No heart rate for this day", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "One five-minute block of heart rate today", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "No heart rate stored for today yet", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},

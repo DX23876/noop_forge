@@ -28,12 +28,64 @@ final class CoreAgeLessTests: XCTestCase {
         XCTAssertEqual(week.day, day)
         XCTAssertEqual(week.actualAge, 40)
         XCTAssertTrue(week.provisional)
-        XCTAssertEqual(week.domains.map(\.domain), ["sleep", "activity", "fitness"])
-        let steps = try XCTUnwrap(week.domains.flatMap(\.measures).first { $0.component == "dailySteps" })
-        XCTAssertEqual(steps.value, 6_000)
+        let steps = try XCTUnwrap(week.details.first { $0.component == "dailySteps" })
+        XCTAssertNotNil(steps.valueText)
         XCTAssertNotNil(steps.position)
+        XCTAssertNotNil(steps.place)
+        XCTAssertEqual(steps.of, 3)
+        // Better is to the right on every curve, also where lower is better.
+        XCTAssertEqual(output.measures.count, HealthspanEngine.Component.allCases.count)
+        for m in output.measures { XCTAssertGreaterThanOrEqual(m.ticks.first ?? 0, m.ticks.last ?? 0, m.component) }
+        XCTAssertNil(output.building)
+        XCTAssertNotNil(week.levers.first?.goalTemplate)
         XCTAssertFalse(week.levers.isEmpty)
         XCTAssertEqual(week.delta, week.age - week.actualAge, accuracy: 1e-9)
+    }
+
+    /// Before the first age: the count and the missing parts of the last pass, or that the age is being worked out when
+    /// the nights are there and no pass has stored a count (the iPhone's `ForgeAgeLessBuilding`).
+    func testFirstNightsSayWhatIsMissing() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = Date()
+        let none = await CoreAgeLess.snapshot(reader: reader, age: 40, sex: "male", now: now)
+        let empty = try XCTUnwrap(none.building)
+        XCTAssertFalse(empty.calculating)
+        XCTAssertEqual(empty.nights, 0)
+        XCTAssertEqual(empty.need, HealthspanWindow.minimumNights)
+        XCTAssertTrue(empty.parts.allSatisfy(\.missing))
+
+        let gap = HealthspanWindow.Gap(nights: 12, missing: [.dailySteps])
+        let some = CoreAgeLess.building(gap: gap, slept: 12)
+        XCTAssertEqual(some.nights, 12)
+        XCTAssertEqual(some.parts.filter(\.missing).map(\.component), ["dailySteps"])
+        XCTAssertTrue(CoreAgeLess.building(gap: nil, slept: 30).calculating)
+        XCTAssertFalse(CoreAgeLess.building(gap: nil, slept: 29).calculating)
+        XCTAssertFalse(CoreAgeLess.building(gap: gap, slept: 30).calculating)
+    }
+
+    /// The weekly fitness age beside it: a value at the end of the scale is a bound, and without one the rows say what
+    /// is missing.
+    func testFitnessAgeStates() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = Date()
+        let none = await CoreAgeLess.fitness(reader: reader, age: 40, sex: "male", heightCm: 180, weightKg: 80,
+                                             waistCm: 0, manualVO2: nil, now: now)
+        XCTAssertNil(none.value)
+        XCTAssertEqual(none.confidence, "notReady")
+        XCTAssertEqual(none.rows.filter(\.fixable).map(\.key), ["waist"])
+        XCTAssertTrue(none.needsWaist)
+
+        let day = StoreReader.localDayKey(now.addingTimeInterval(-86_400))
+        _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: "fitness_age", value: 20)],
+                                               deviceId: "my-whoop-noop")
+        let floor = await CoreAgeLess.fitness(reader: reader, age: 40, sex: "male", heightCm: 180, weightKg: 80,
+                                              waistCm: 90, manualVO2: (day: day, value: 55), now: now)
+        XCTAssertEqual(floor.value, "≤20")
+        XCTAssertEqual(floor.younger, true)
+        XCTAssertEqual(floor.vo2max, 55)
+        XCTAssertTrue(floor.stops)
     }
 }
 

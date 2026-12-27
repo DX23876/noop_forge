@@ -87,8 +87,8 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeImportedHistoryEnd.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeTrends*.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt"]
     },
     "ageless": {
-      "ios": ["StrandiOS/Forge/ForgeAge*.swift", "StrandiOS/Forge/ForgeAgingSpeed.swift", "Strand/Screens/AgeLess*.swift", "Strand/Screens/Healthspan*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAgeLess.kt"]
+      "ios": ["StrandiOS/Forge/ForgeAge*.swift", "StrandiOS/Forge/ForgeAgingSpeed.swift", "Strand/Screens/AgeLess*.swift", "Strand/Screens/Healthspan*.swift", "StrandiOS/Forge/ForgeDriver*.swift", "Strand/Data/HealthspanText.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAgeLess*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFitnessAge.kt"]
     },
     "rhythm": {
       "ios": ["Strand/Screens/Rhythm*.swift"],
@@ -119,7 +119,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeCoach*.kt", "android/app/src/main/java/com/noop/ui/Coach*.kt", "android/app/src/main/java/com/noop/ui/ChatGpt*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMorningSuggestion.kt"]
     },
     "scores": {
-      "ios": ["StrandiOS/Forge/ForgeChargeDetailView.swift", "StrandiOS/Forge/ForgeScoreDetailViews.swift", "StrandiOS/Forge/ForgeScoreDay.swift", "StrandiOS/Forge/ForgeScoreTrend.swift", "StrandiOS/Forge/ForgeDriver*.swift", "Strand/Screens/ChargeBreakdown*.swift"],
+      "ios": ["StrandiOS/Forge/ForgeChargeDetailView.swift", "StrandiOS/Forge/ForgeScoreDetailViews.swift", "StrandiOS/Forge/ForgeScoreDay.swift", "StrandiOS/Forge/ForgeScoreTrend.swift", "Strand/Screens/ChargeBreakdown*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeChargeBreakdown.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeScorePages.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeScoreDay.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExplainer.kt"]
     },
     "weekly-report": {

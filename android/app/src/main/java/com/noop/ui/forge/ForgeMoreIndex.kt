@@ -809,7 +809,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
         return
     }
     if (dest == MoreDest.AgeLess) {
-        ForgeAgeLessPage(onBack, onOpenRhythm = { onOpen(MoreDest.RhythmAge) })
+        ForgeAgeLessPage(viewModel, onBack, onOpenRhythm = { onOpen(MoreDest.RhythmAge) })
         return
     }
     if (dest == MoreDest.Momentum) {

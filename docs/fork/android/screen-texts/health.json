@@ -1,4 +1,4 @@
-{"open_at_most": 35, "texts": [
+{"open_at_most": 32, "texts": [
   {"text": "HRV reading not started", "file": "HRVSnapshotView.swift", "why": "open"},
   {"text": "Capturing. {} seconds remaining, {} beats collected.", "file": "HRVSnapshotView.swift", "why": "open"},
   {"text": "HRV {} milliseconds", "file": "HRVSnapshotView.swift", "why": "open"},
@@ -18,14 +18,11 @@
   {"text": "Fair", "file": "HealthView.swift", "why": "unshown: no iPhone page opens RecoveryContributorsSection"},
   {"text": "vs age {}", "file": "HealthView.swift", "why": "open"},
   {"text": "Reading your Fitness Age…", "file": "HealthView.swift", "why": "open"},
-  {"text": "About the same as your age", "file": "HealthView.swift", "why": "open"},
   {"text": "Opens Settings to add your waist measurement", "file": "HealthView.swift", "why": "open"},
   {"text": "Fitness Age {}{}, {}. Tap to see the trend.", "file": "HealthView.swift", "why": "open"},
   {"text": "How accurate is this? Hide the data behind your Fitness Age", "file": "HealthView.swift", "why": "open"},
   {"text": "How accurate is this? Show the data behind your Fitness Age", "file": "HealthView.swift", "why": "open"},
   {"text": "Built from published methods (Nes/HUNT) on {}. It's a fitness comparison against an average peer your age, not a biological or medical age.", "file": "HealthView.swift", "why": "open"},
-  {"text": "Estimate (partial data)", "file": "HealthView.swift", "why": "open"},
-  {"text": "Not enough data yet", "file": "HealthView.swift", "why": "open"},
   {"text": "A few more days and we can show your Vitality.", "file": "HealthView.swift", "why": "unshown: no iPhone page opens VitalitySection"},
   {"text": "Reading your Vitality…", "file": "HealthView.swift", "why": "unshown: no iPhone page opens VitalitySection"},
   {"text": "Vitality {} out of 100", "file": "HealthView.swift", "why": "unshown: no iPhone page opens VitalitySection"},
