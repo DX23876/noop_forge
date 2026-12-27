@@ -127,7 +127,9 @@ struct ForgeHealthView: View {
         .sheet(item: $tilePick) { pick in tilePicker(pick) }
         .forgeMovedNote(.health, $movedNote)
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
-        .task(id: "\(repo.reloadKey(.series, .daily, .body, .profile))|\(healthspanEnabled)") {
+        // With the caches in the key: while an analysis pass runs the counters stand still, and the card said
+        // "Calculating your age" beside a page that already named it.
+        .task(id: "\(repo.reloadKeyWithCaches(.series, .daily, .body, .profile))|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; healthspanRead = true; return }
             let week = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.exactAge, sex: sex)
             guard !Task.isCancelled else { return }

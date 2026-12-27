@@ -355,7 +355,10 @@ extension CoachSettingsView {
         Label {
             Text(coach.provider == .custom
                  ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Data sharing is a separate, off-by-default choice you make after connecting, under Privacy & data."
-                 : "This is the only feature that leaves \(Platform.deviceNounPhrase), and only once you turn it on. Sending a summary of your metrics to \(coach.provider.displayName) using your own key is a separate, off-by-default choice under Privacy & data, once you're connected.")
+                 // No provider is named before the wearer connected one: the preset read as a choice already made.
+                 : coach.isConfigured
+                 ? "Your questions go to \(coach.provider.displayName). Whether your values go along is a separate choice under Privacy & data. It starts switched off."
+                 : "Nothing goes to an AI service until you choose one and connect it. Whether your values go along is a separate choice under Privacy & data. It starts switched off.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

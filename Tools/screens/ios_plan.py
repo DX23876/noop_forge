@@ -25,8 +25,9 @@ DEFAULT_SHOTS = "en de ru pl zh en-pseudo"
 ATTACHMENT_PREFIX = "noopscreen"
 
 
-# The first visit to Nutrition opens its setup over the page; a capture wants the page itself.
-CAPTURE_ARGS = ["-food.setup.done", "YES"]
+# The first visit to Nutrition, the goals and the energy plan opens an introduction instead of the page; a capture wants
+# the page itself.
+CAPTURE_ARGS = ["-food.setup.done", "YES", "-goals.introSeen", "YES", "-energy.onboarding.seen", "YES"]
 
 
 def build_plan(reg: dict, out: Path, appearance: str = "light", tier: str = "core", ids: list[str] | None = None,

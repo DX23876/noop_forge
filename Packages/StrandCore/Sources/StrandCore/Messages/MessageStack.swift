@@ -25,7 +25,8 @@ public enum MessageStack {
         public var read: Bool
         /// The inbox calls it unread and new: what was read on an earlier day has changed since.
         public var fresh: Bool
-        /// What a goal measures, for its picture (`MessagePictures.harmless`); nil when it is not known.
+        /// What a goal measures (`MessagePictures.harmless`) or the sport of a session, for its picture; nil when it is not
+        /// known.
         public var subject: String?
 
         public init(id: String, kind: String, at: Int? = nil, severity: Double = 0, read: Bool = false, fresh: Bool = false,

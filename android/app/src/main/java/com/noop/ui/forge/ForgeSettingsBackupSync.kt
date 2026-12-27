@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.BackupFailures
 import com.noop.core.CoreBackupChecks
+import com.noop.core.StudioText
 import com.noop.data.DataBackup
 import com.noop.ingest.WhoopCsvExporter
 import com.noop.ui.AppViewModel
@@ -309,7 +310,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
             // anyone turns auto-backup on.
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = warning(), modifier = Modifier.size(16.dp))
-                Text(stringResource(R.string.l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8),
+                Text(StudioText.t("These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust."),
                      style = Forge.type.caption, color = warning(), modifier = Modifier.weight(1f))
             }
         }

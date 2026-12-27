@@ -452,7 +452,10 @@ public enum AnalysisRecipe {
     // release yet; the bump is its own (owner decision 2026-12-23) so a build that already ran AI-41 rebuilds too.
     // AI-42 also reads a night's skin temperature on the scale its own rows show (`skinTempFamily(of:)`) instead of
     // the registered model's, so nights from before a change between a 4.0 and a 5.0/MG get theirs back.
-    public static let currentVersion = 42
+    // AI-43 (2026-12-27): a food with a trace of alcohol (a banana, bread, juice, alcohol-free beer) no longer answers
+    // "Alcohol: yes" for its day (`JournalSources.drunkAlcohol`). The rebuild's `journalFood` step writes the food
+    // log's answers over the whole history again, and `journalEffects` compares the days anew.
+    public static let currentVersion = 43
 
     /// The first recipe whose migration is the full rebuild. Repairs of stored inputs (`LegacyRepair`) are owed by
     /// the recipe that shipped each one, before and after this.

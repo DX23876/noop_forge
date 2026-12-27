@@ -144,6 +144,9 @@ public enum Bridge {
             // And the demo's goals, inside the host that holds the persisted goal image: on this phone
             // that host is the only place where the shared goal store is the real one.
             await CoreGoalHost.with(reader.store) { DemoDataset.seedGoalsIfEmpty() }
+            // The goals page itself, not the introduction of someone who has never opened it (iPhone:
+            // `AppleDemoSeeder`, `CAPTURE_ARGS` in Tools/screens/ios_plan.py).
+            _ = await CorePrefs.write(key: GoalPrefs.introSeenKey, value: true, store: reader.store)
             done.signal()
         }
         BlockingWait.wait(done)

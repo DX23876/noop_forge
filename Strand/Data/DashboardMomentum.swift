@@ -56,7 +56,7 @@ enum DashboardMomentum {
     static func context(displayDay: DailyMetric?,
                         allDays: [DailyMetric],
                         hrvBaseline: BaselineState?,
-                        restTraits: RestTraitLookup,
+                        sleepDebtMin: Double?,
                         dayKey: String,
                         isToday: Bool,
                         steps: DailyStepsReading?,
@@ -68,7 +68,7 @@ enum DashboardMomentum {
         c.displayDay = displayDay
         c.allDays = allDays
         c.hrvBaseline = hrvBaseline
-        c.restTraits = restTraits
+        c.sleepDebtMin = sleepDebtMin
         c.dayKey = dayKey
         c.isToday = isToday
 
@@ -118,7 +118,7 @@ enum DashboardMomentum {
     static func todayContext(repo: Repository, model: AppModel?, displayDay: DailyMetric?, allDays: [DailyMetric],
                              dayKey: String, stepGoal: Int, now: Date) async -> MomentumBuilder.Context {
         var c = context(displayDay: displayDay, allDays: allDays, hrvBaseline: repo.chargeBaselines?.hrv,
-                        restTraits: repo.restTraits, dayKey: dayKey, isToday: true,
+                        sleepDebtMin: await repo.sleepDebtMin(now: now), dayKey: dayKey, isToday: true,
                         steps: DailyStepsReading.resolve(strapSteps: displayDay?.steps, appleSteps: nil, estimatedSteps: nil),
                         stepGoal: stepGoal, live: LiveInput(model: model), trainingGuidance: repo.trainingGuidance)
         c.moments = await repo.livelyMoments(now: now)

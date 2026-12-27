@@ -56,7 +56,7 @@ struct TrainingPlanBuilderView: View {
         .onChangeCompat(of: step) { _ in proxy.scrollTo(Self.top, anchor: .top) }
         }
         .forgeScreenBackground()
-        .safeAreaInset(edge: .bottom) { if !onBoard { footer } }
+        .safeAreaInset(edge: .bottom) { if !onBoard { footer.footBar() } }
         .navigationTitle(onBoard ? Text(adjusting == nil ? PlanBoardText.boardTitle : PlanBoardText.adjustTitle)
                                  : Text("Build a plan"))
         #if os(iOS)

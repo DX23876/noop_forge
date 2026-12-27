@@ -133,7 +133,6 @@ private struct ForgeYouGroundFacts: View {
     var body: some View {
         let now = Date()
         let needLearned = WindDownNudge.hasLearnedSleepNeed
-        let wakeSet = WindDownNudge.hasSetWakeTime
         let bed = ForgeToday.plannedBedtime(now: now)
         HStack(spacing: NoopMetrics.space3) {
             fact(symbol: "moon.zzz.fill", tint: ForgeColor.rest,
@@ -146,13 +145,20 @@ private struct ForgeYouGroundFacts: View {
                 fact(symbol: "bed.double.fill",
                      tint: ThemeControls.active.icons == .plain ? ForgeColor.accent : AppleInspiredColorRole.orange.color,
                      label: Text("Bedtime"),
-                     value: bed.map { Text($0, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)) }
+                     value: bed.map { Text(verbatim: AppClock.hourMinute($0)) }
                         ?? Text("Not set yet"),
-                     source: wakeSet ? Text("from your wake time") : Text("Set your wake time"))
+                     source: wakeSource(now: now))
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("Opens alarms, where the wake time is set."))
         }
+    }
+
+    /// Where the bedtime comes from. Until a wake time is set it is counted back from the one Alarms starts with, and
+    /// the line names that time: "Set your wake time" beside a bedtime left open what the bedtime rests on.
+    private func wakeSource(now: Date) -> Text {
+        guard !WindDownNudge.hasSetWakeTime, let wake = ForgeToday.plannedWake(now: now) else { return Text("from your wake time") }
+        return Text("if you get up at \(AppClock.hourMinute(wake))")
     }
 
     private func fact(symbol: String, tint: Color, label: Text, value: Text, source: Text) -> some View {

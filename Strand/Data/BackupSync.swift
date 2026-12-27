@@ -440,9 +440,8 @@ enum FolderBackup {
     /// Counts the run and, for the daily catch-up, rings the bell once backups have failed twice.
     private static func noteRun(_ outcome: BackupChecks.RunOutcome, automatic: Bool) {
         guard BackupChecks.noteRun(outcome), automatic else { return }
-        AlertInbox.post(.backupFailing,
-                        title: String(localized: "Backups are failing"),
-                        message: String(localized: "Forge could not save a working backup to your folder. Open Backup to see what is wrong."))
+        let words = AppMessageText.backupFailing()
+        AlertInbox.post(.backupFailing, title: words.title, message: words.body)
     }
 
     /// True while backups keep failing: the red mark on the Backup page.

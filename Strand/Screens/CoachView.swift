@@ -234,6 +234,7 @@ struct CoachView: View {
                     voiceStatusLine
                     composer
                 }
+                .footBar()
             }
         }
         .sheet(item: $activeSheet) { which in

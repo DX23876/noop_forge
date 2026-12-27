@@ -1283,7 +1283,7 @@ private val LOWER_IS_BETTER = setOf("rhr", "resp_rate", "fitness_age", "body_age
 /** A day key as the strip writes it: day and month, no year, since every mark is inside thirty days. */
 private fun shortDayLabel(day: String): String? = runCatching {
     java.time.LocalDate.parse(day).format(
-        java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault()))
+        java.time.format.DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM"), java.util.Locale.getDefault()))
 }.getOrNull()
 
 /** Which of the two narrow sizes a shrunk card is drawn at, iOS's `TileSize`. */
@@ -1374,7 +1374,7 @@ private fun WideMeasureChart(days: List<String>, values: List<Double>, tint: Col
     val points = days.zip(values).map { (d, v) -> CoreRead.Point(d, v) }
     val lo = values.min(); val hi = values.max()
     val pad = ((hi - lo) * 0.1).takeIf { it > 0 } ?: 1.0
-    val formatter = remember { java.time.format.DateTimeFormatter.ofPattern("d. MMM") }
+    val formatter = remember { java.time.format.DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM")) }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         LineChart(points, days = points.size, lo = lo - pad, hi = hi + pad,
                   average = null, tint = tint,

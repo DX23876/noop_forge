@@ -2100,7 +2100,7 @@ struct StepsCalibrationSheet: View {
     }()
     private static func grouped(_ n: Int) -> String { groupedFormatter.string(from: NSNumber(value: n)) ?? "\(n)" }
     private static let shortDayFormatter: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("EEEdMMM"); return f
     }()
     /// "yyyy-MM-dd" → "EEE d MMM" for the table's day column.
     private static func shortDay(_ key: String) -> String {

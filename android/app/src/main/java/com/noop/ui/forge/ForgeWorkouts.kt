@@ -298,21 +298,19 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     }
 }
 
-/** This week's count, time and Effort total, as iOS's `weekNumbers`. */
+/** This week's count, time and highest Strain, as iOS's `weekNumbers`. */
 @Composable
 private fun WeekNumbers(week: List<WorkoutRow>, loading: Boolean) {
     val effortFormat = rememberEffortFormat()
     val minutes = week.sumOf { (it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60 }.let { Math.round(it).toInt() }
     val time = durationWords(minutes)
-    // A session without heart rate has no Effort: the total says how many it counts (iOS).
-    val strains = week.mapNotNull { it.strain }
-    val effortLabel = if (strains.size == week.size || strains.isEmpty()) stringResource(R.string.forge_wk_effort_total)
-                      else StudioText.t("Effort, %lld of %lld workouts", strains.size, week.size)
+    // The hardest session's Strain: the scores run on a curve up to 100, so a sum of them is no figure (iOS).
+    val hardest = week.mapNotNull { it.strain }.maxOrNull()
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Stat(week.size.toString().takeUnless { loading }, stringResource(R.string.forge_wk_this_week_n), Modifier.weight(1f))
             Stat(time.takeUnless { loading }, stringResource(R.string.forge_wk_time), Modifier.weight(1f))
-            Stat((if (strains.isEmpty() && week.isNotEmpty()) "–" else effortFormat(strains.sum())).takeUnless { loading }, effortLabel, Modifier.weight(1f))
+            Stat((hardest?.let(effortFormat) ?: "–").takeUnless { loading }, StudioText.t("Highest Strain"), Modifier.weight(1f))
         }
     }
 }

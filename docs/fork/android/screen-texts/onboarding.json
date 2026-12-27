@@ -19,7 +19,6 @@
   {"text": "It's charged and worn. The sensor needs skin contact to wake.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "It isn't held by the WHOOP phone app. Only one host at a time: close the app or turn off its Bluetooth.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "It's within about a metre of {}.", "file": "OnboardingWizard.swift", "why": "open"},
-  {"text": "Exercise distance & pace", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Everything stays on {}: no account, no cloud.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Forge taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on {}.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Strain nudges and your smart alarm tap your wrist the moment they fire.", "file": "OnboardingWizard.swift", "why": "open"},
@@ -33,5 +32,6 @@
   {"text": "Apple Watch (Beta)", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Your Apple Watch", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Three habits make the scores as good as the watch allows.", "file": "OnboardingWizard.swift", "why": "open"},
-  {"text": "In the Health app, set a sleep schedule and turn on Track Sleep with Apple Watch.", "file": "OnboardingWizard.swift", "why": "open"}
+  {"text": "In the Health app, set a sleep schedule and turn on Track Sleep with Apple Watch.", "file": "OnboardingWizard.swift", "why": "open"},
+  {"text": "Alerts and reminders", "file": "OnboardingWizard.swift", "why": "words: Notifications and Alerts, the name of that group in Android's settings"}
 ]}

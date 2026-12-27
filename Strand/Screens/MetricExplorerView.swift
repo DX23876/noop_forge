@@ -36,7 +36,7 @@ private func longDate(_ d: Date) -> String {
     let f = DateFormatter()
     f.locale = AppLanguage.activeLocale
     f.timeZone = TimeZone(identifier: "UTC")
-    f.dateFormat = "d MMM yyyy"
+    f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
     return f.string(from: d)
 }
 
@@ -273,7 +273,7 @@ enum MetricDetailSteps {
             let formatter = DateFormatter()
             formatter.locale = AppLanguage.activeLocale
             formatter.timeZone = TimeZone(identifier: "UTC")
-            formatter.dateFormat = "MMMM yyyy"
+            formatter.setLocalizedDateFormatFromTemplate("MMMMyyyy")
             return formatter.string(from: date)
         }
     }
@@ -481,7 +481,8 @@ func vitalReadingDateLabel(_ day: String, now: Date = Date(), locale: Locale = A
     let formatter = DateFormatter()
     formatter.locale = locale
     formatter.timeZone = TimeZone(identifier: "UTC")
-    formatter.dateFormat = "EEE d MMM"
+    // The parts in the reader's own order, as the chart above writes them ("Fri, Dec 25", "Fr., 25. Dez.").
+    formatter.setLocalizedDateFormatFromTemplate("EEEdMMM")
     let dated = formatter.string(from: date)
     formatter.dateFormat = "EEE"
     let weekday = formatter.string(from: date)

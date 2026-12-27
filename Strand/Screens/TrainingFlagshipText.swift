@@ -126,7 +126,11 @@ enum TrainingFlagshipText {
 
     // MARK: How was yesterday? (Q72) and the modes
 
-    static var yesterdayTitle: String { String(localized: "How was yesterday?") }
+    /// The question names the day of the session it asks about: this morning's swim is not yesterday.
+    static func checkTitle(startTs: Int, now: Date = Date()) -> String {
+        StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(startTs))) == StoreReader.localDayKey(now)
+            ? String(localized: "How was your workout today?") : String(localized: "How was yesterday?")
+    }
     static func yesterdayEffort(_ sport: String) -> String { String(localized: "How hard did \(sport) feel?") }
     static func effort(_ e: YesterdayCheck.Effort) -> String {
         switch e {

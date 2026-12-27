@@ -3310,7 +3310,18 @@ final class Repository: ObservableObject {
         }
     }
 
-    /// The owner's hidden pattern list (memory coach package 5): what the weekly pass stored, worded as on Android.
+    /// Today's sleep debt in minutes as the Sleep tab's ledger shows it (`SleepDebtRead.debtMin`), for the places that
+    /// only name it. Read once per refresh of the store.
+    func sleepDebtMin(now: Date = Date()) async -> Double? {
+        let day = Self.localDayKey(now), seq = refreshSeq
+        if let memo = sleepDebtMemo, memo.seq == seq, memo.day == day { return memo.minutes }
+        guard let store = await ensureStore() else { return nil }
+        let minutes = await SleepDebtRead.debtMin(reader: storeReader(store), now: now)
+        sleepDebtMemo = (seq, day, minutes)
+        return minutes
+    }
+    private var sleepDebtMemo: (seq: Int, day: String, minutes: Double?)?
+
     /// The lively moments for now (`LivelyMomentsText`): the morning talk and an honoured workout, as Momentum rows.
     func livelyMoments(now: Date = Date()) async -> [MomentumMessage] {
         guard let store = await ensureStore() else { return [] }
@@ -3326,6 +3337,7 @@ final class Repository: ObservableObject {
         if kind == .morningTalk { scheduleJournalIndexRefresh() }
     }
 
+    /// The owner's hidden pattern list (memory coach package 5): what the weekly pass stored, worded as on Android.
     func hiddenPatternWords() async -> HiddenPatternsText.Words? {
         guard let store = await ensureStore() else { return nil }
         let rows = (try? await HiddenPatternsPass.trusted(store: store)) ?? []

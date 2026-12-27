@@ -15,11 +15,11 @@ public enum FoodDemoSeed {
         [.init(query: "bls:C133000", grams: 80), .init(query: "bls:M111300", grams: 250), .init(query: "bls:F304100", grams: 100)],
         [.init(query: "bls:B101000", grams: 120), .init(query: "bls:Q611000", grams: 10), .init(query: "bls:E111132", grams: 120),
          .init(query: "bls:G561100", grams: 100)],
-        [.init(query: "bls:M710100", grams: 250), .init(query: "bls:F503100", grams: 120), .init(query: "bls:H120100", grams: 20)],
+        [.init(query: "bls:M710100", grams: 250), .init(query: "bls:F301100", grams: 150), .init(query: "bls:H120100", grams: 20)],
     ]
     static let lunches: [[Dish]] = [
         [.init(query: "bls:V413182", grams: 200), .init(query: "bls:C352032", grams: 250), .init(query: "bls:G312152", grams: 200)],
-        [.init(query: "bls:X5A8030", grams: 250), .init(query: "bls:B101000", grams: 60), .init(query: "bls:G543100", grams: 120)],
+        [.init(query: "bls:X464913", grams: 300), .init(query: "bls:B101000", grams: 60), .init(query: "bls:G543100", grams: 120)],
         [.init(query: "bls:E500032", grams: 250), .init(query: "bls:U010182", grams: 150), .init(query: "bls:G561100", grams: 150)],
     ]
     static let dinners: [[Dish]] = [
@@ -28,8 +28,8 @@ public enum FoodDemoSeed {
         [.init(query: "bls:M713100", grams: 250), .init(query: "bls:K110132", grams: 350), .init(query: "bls:Q160000", grams: 10)],
     ]
     static let snacks: [[Dish]] = [
-        [.init(query: "bls:F110100", grams: 180), .init(query: "bls:H210100", grams: 30)],
-        [.init(query: "bls:F503100", grams: 120)],
+        [.init(query: "bls:F302100", grams: 150), .init(query: "bls:H210100", grams: 30)],
+        [.init(query: "bls:F533100", grams: 200)],
     ]
 
     /// The branded product with borrowed nutrients, as a wearer would have scanned it.

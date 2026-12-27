@@ -2893,11 +2893,15 @@ final class AICoachEngine: ObservableObject {
         let habitual = await repo.habitualMidsleepSec()
         var text = Self.formatSleepDetail(recentDays: recent, sessions: sessions, habitualMidsleepSec: habitual)
 
-        // Rolling sleep-debt ledger over the last 30 nights (14-night window inside the engine).
-        // Measured against the same need the Sleep screen's ledger uses (AI-34: the newest night's stored one).
-        let ledger = SleepDebt.ledger(series: all.suffix(30).map { ($0.day, $0.totalSleepMin) },
-                                      needHours: repo.restTraits.currentNeedMin(days: all.map(\.day)) / 60.0)
-        if !ledger.nights.isEmpty {
+        // The Sleep screen's own ledger (`SleepDebtRead`: naps credited, the newest night's stored need), so the coach
+        // names the debt the wearer sees.
+        var ledger: SleepDebtLedger?
+        if let store = await repo.storeHandle() {
+            let debt = await SleepDebtRead.inputs(reader: StoreReader(store: store, activeDeviceId: repo.deviceId,
+                                                                      registeredWhoopIds: [repo.deviceId]))
+            ledger = SleepDebt.ledger(series: debt.series, needHours: debt.needHours)
+        }
+        if let ledger, !ledger.nights.isEmpty {
             let bal = ledger.balanceMin / 60
             let need = ledger.needMin / 60
             text += "\n\n" + String(format: "Sleep debt (rolling %d nights vs a %.1fh need): %+.1fh %@",

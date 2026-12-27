@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import android.content.Context
+import com.noop.core.CoreEnergyPlan
 import com.noop.core.SwiftCore
 import org.json.JSONObject
 
@@ -37,6 +38,9 @@ object DemoPerson {
                 "profile.waistCm" to person.getDouble("waistCm"),
             ),
         )
+        // The energy plan's rate the weight goal asks for, so the calorie goal goes the goal's way.
+        val rate = person.optDouble("targetKgPerWeek", 0.0)
+        if (rate != 0.0) CoreEnergyPlan.setTargetKgPerWeek(context, rate)
         return true
     }
 }

@@ -182,7 +182,9 @@ enum CoreFood {
             guard let todayDate = WeightSeries.date(forDay: today),
                   let start = Calendar.current.date(byAdding: .day, value: -FoodRepeat.window, to: todayDate),
                   let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: todayDate) else { return "null" }
-            let history = (try? await store.foodLogEntries(from: StoreReader.localDayKey(start), to: StoreReader.localDayKey(yesterday))) ?? []
+            // Named in the app language, like the day's meals (iOS `ForgeFoodModel.findHabit`).
+            let history = await FoodLog.named((try? await store.foodLogEntries(from: StoreReader.localDayKey(start),
+                                                                               to: StoreReader.localDayKey(yesterday))) ?? [])
             let todayEntries = (try? await store.foodLogEntries(from: today, to: today)) ?? []
             guard let habit = FoodRepeat.suggestion(history: history, todayEntries: todayEntries, today: today, now: date("now")) else { return "null" }
             return CoreRead.json(HabitWire(kind: habit.kind.rawValue, days: habit.days, entries: habit.entries.map(EntryWire.init),
@@ -361,7 +363,7 @@ enum CoreFood {
             let references = CoreFoodMore.references(args)
             if string("span") == "day" {
                 // One day as a nutrition label: the same rows, over that day's entries only.
-                let entries = (try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? []
+                let entries = await FoodLog.named((try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? [])
                 let supplements = await FoodSupplements.entries(store: store, from: string("day"), to: string("day"))
                 return CoreRead.json(FoodNutrientReport.report(entries: entries, supplements: supplements, from: string("day"), to: string("day"), references: references))
             }

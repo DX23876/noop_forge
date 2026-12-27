@@ -325,13 +325,13 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                           Triple(com.noop.core.StudioText.t("Need %@", durationWords(loaded.needMin)), colors.textSecondary, true)))
         }
         ForgeCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.forge_wr_load), style = Forge.type.headline, color = colors.text)
+            Text(stringResource(R.string.forge_effort), style = Forge.type.headline, color = colors.text)
             Spacer(Modifier.height(ForgeMetrics.space2))
             ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Effort, it) }, thisWeek.lastIndex { it.effort }, colors.effort, { i ->
                 ChartReading(thisWeek.values[i].effort?.let { String.format(locale, if (scale == EffortScale.WHOOP) "%.1f" else "%.0f", eff(it)) }.orEmpty(), dayTitles[i])
             }) {
                 WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.lastIndex { it.effort }, null,
-                         Modifier.spokenChart(stringResource(R.string.forge_wr_load), thisWeek.values.mapNotNull { v -> v.effort?.let { eff(it) } },
+                         Modifier.spokenChart(stringResource(R.string.forge_effort), thisWeek.values.mapNotNull { v -> v.effort?.let { eff(it) } },
                                               ChartFigure.Number(if (scale == EffortScale.WHOOP) 1 else 0)))
             }
             WeekAxis(thisWeek.days.map(::narrow))

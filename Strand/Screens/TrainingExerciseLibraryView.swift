@@ -559,6 +559,7 @@ private struct TrainingExerciseDetailView: View {
                 .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 .padding(NoopMetrics.screenPadding)
                 .background(.ultraThinMaterial)
+                .footBar()
             }
         }
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

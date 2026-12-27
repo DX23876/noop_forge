@@ -460,6 +460,8 @@ struct TrendsDashboardView: View {
             ? await LiveEffort.today(repo: repo, profile: profile)
             : nil
 
+        let sleepDebtMin = selectedDayOffset == 0 ? await repo.sleepDebtMin() : nil
+
         guard !Task.isCancelled, key == loadKey, generation == loadGeneration else { return }
         if hydrationSequence != repo.hydrationSeq { next.hydrationTotalML = hydrationTotalML }
         snapshot = next
@@ -467,7 +469,7 @@ struct TrendsDashboardView: View {
         lastLoadedAt = Date()
         DashboardMomentum.publish(
             context: DashboardMomentum.context(displayDay: next.displayDay, allDays: allDays,
-                                               hrvBaseline: repo.chargeBaselines(forDay: selectedDayKey)?.hrv, restTraits: repo.restTraits,
+                                               hrvBaseline: repo.chargeBaselines(forDay: selectedDayKey)?.hrv, sleepDebtMin: sleepDebtMin,
                                                dayKey: selectedDayKey, isToday: selectedDayOffset == 0,
                                                steps: steps, stepGoal: momentumStepGoal, live: liveInput),
             allDays: allDays,

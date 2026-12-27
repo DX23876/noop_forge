@@ -13,7 +13,7 @@ import WhoopStore
 // The day a moment belongs to is the journal's (`JournalObservations.day(forTimestamp:mainSleepOnset:)`): a coffee
 // at 00:30 before bed belongs to the evening before.
 //
-// Analysis migration required: no. Stored inputs from sources; the effects read them on their next run.
+// Stored inputs from sources; the effects read them on their next run.
 
 public enum JournalSources {
 
@@ -46,6 +46,21 @@ public enum JournalSources {
     /// another source at the same time (`JournalObservations.isDuplicate`).
     static let typicalCaffeinePrefix = "caffeine-typical:"
 
+    /// The least alcohol, in standard drinks, and the least strength, in grams per 100 g (0.5 % by volume), that make an
+    /// entry a drink. Food tables carry traces: a ripe banana has 0.15 g per 100 g, and bread, juice, kefir and
+    /// alcohol-free beer some too. Without this line each of them answered "Alcohol: yes" for its day.
+    static let leastDrinks = 0.1
+    static let leastAlcoholPer100g = 0.4
+
+    /// The alcohol of an entry in grams when it is a drink, nil for none and for a trace.
+    static func drunkAlcohol(_ entry: FoodLogEntry) -> Double? {
+        guard let grams = entry.totals[FoodNutrient.alcoholG.rawValue],
+              grams >= leastDrinks * JournalBehaviourCatalog.gramsPerStandardDrink else { return nil }
+        // A quick entry may have no weight; what was entered as alcohol then counts.
+        if let weight = entry.grams, weight > 0, grams / weight * 100 <= leastAlcoholPer100g { return nil }
+        return grams
+    }
+
     /// Meals, alcohol (standard drinks) and caffeine (mg) from food log entries.
     public static func foodEvents(_ entries: [FoodLogEntry], onsets: [String: Int], now: Int) -> [JournalEvent] {
         var out: [JournalEvent] = []
@@ -62,7 +77,7 @@ public enum JournalSources {
             out.append(event(id, ts: ts, source: source, externalId: "meal:" + meal.id, onsets: onsets, now: now))
         }
         for entry in entries {
-            if let grams = entry.totals[FoodNutrient.alcoholG.rawValue], grams > 0 {
+            if let grams = drunkAlcohol(entry) {
                 out.append(event("alcohol", ts: entry.loggedAt, amount: grams / JournalBehaviourCatalog.gramsPerStandardDrink,
                                  unit: .drinks, source: source, externalId: "alcohol:" + entry.id, onsets: onsets, now: now))
             }

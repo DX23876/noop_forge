@@ -79,8 +79,7 @@ final class MomentumBuilderTests: XCTestCase {
         i.isToday = false
         i.measuredSteps = 4_000
         i.stepGoal = 10_000
-        i.sleepNeedHours = 8
-        i.weekSleepHours = [5, 5, 5, 5, 5, 5, 5]
+        i.sleepDebtMin = 300
         let out = kinds(i)
         XCTAssertFalse(out.contains(.stepGoal))
         XCTAssertFalse(out.contains(.sleepCatchUp))
@@ -182,24 +181,20 @@ final class MomentumBuilderTests: XCTestCase {
 
     // MARK: - Sleep
 
-    func testSleepOwedNeedsANeedToMeasureAgainst() {
+    /// The one debt of the app: what the Sleep tab's ledger shows, "on target" there included.
+    func testSleepOwedIsTheLedgersDebt() {
         var i = MomentumBuilder.Inputs()
-        i.weekSleepHours = [6, 6, 6]
-        XCTAssertNil(MomentumBuilder.sleepOwedMinutes(i), "no personal need means no debt claim")
-    }
-
-    func testSleepOwedSumsOnlyTheShortfall() {
-        var i = MomentumBuilder.Inputs()
-        i.sleepNeedHours = 8
-        i.weekSleepHours = [7, 9, 7.5]   // 1h + 0 + 0.5h short — the long night must not pay off the debt
-        XCTAssertEqual(MomentumBuilder.sleepOwedMinutes(i), 90)
+        XCTAssertNil(MomentumBuilder.sleepOwedMinutes(i), "no ledger means no debt claim")
+        i.sleepDebtMin = 8
+        XCTAssertNil(MomentumBuilder.sleepOwedMinutes(i), "the ledger reads this as on target")
+        i.sleepDebtMin = 61.2
+        XCTAssertEqual(MomentumBuilder.sleepOwedMinutes(i), 61)
     }
 
     /// One debt, one card: by day it is a note, in the evening it is tonight's action, never both at once.
     func testSleepDebtIsSaidOnceAtAnyHour() {
         var i = MomentumBuilder.Inputs()
-        i.sleepNeedHours = 8
-        i.weekSleepHours = [7, 7, 7, 7, 7]
+        i.sleepDebtMin = 90
         for hour in 0..<24 {
             i.hourOfDay = hour
             let out = kinds(i)

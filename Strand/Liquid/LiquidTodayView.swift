@@ -269,6 +269,7 @@ struct LiquidTodayView: View {
     @AppStorage("momentum.snoozed") private var momentumSnoozedRaw = ""
     @AppStorage("momentum.stepGoal") private var momentumStepGoal = 0
     @State private var momentumFeed: [MomentumMessage] = []
+    @State private var momentumSleepDebtMin: Double?
     @State private var momentumFeedRevision = 0
     /// The day's full feed, hidden messages included — what the Momentum page shows.
     @State private var momentumAllFeed: [MomentumMessage] = []
@@ -929,7 +930,11 @@ struct LiquidTodayView: View {
             hydrationTotalML = value
         }
         // Momentum is resolved here, not in the body — see `TodayView.MomentumKey`.
-        .task(id: momentumKey) { rebuildMomentum() }
+        .task(id: momentumKey) {
+            momentumSleepDebtMin = await repo.sleepDebtMin()
+            guard !Task.isCancelled else { return }
+            rebuildMomentum()
+        }
         // Honour a one-shot "open Live Session" request (the coach chat's action chip, or any future
         // deep-link) — fires on the flag itself, not just on appear, so it still works when Today is
         // ALREADY the active tab and RootTabView's own tab switch is a no-op. Tab roots stay alive across
@@ -2026,7 +2031,7 @@ struct LiquidTodayView: View {
         c.lastScoredDay = cachedPriorScored
         c.allDays = repo.days
         c.hrvBaseline = repo.chargeBaselines(forDay: selectedDayKey)?.hrv
-        c.restTraits = repo.restTraits
+        c.sleepDebtMin = selectedDayOffset == 0 ? momentumSleepDebtMin : nil
         c.dayKey = selectedDayKey
         c.isToday = selectedDayOffset == 0
         // The carried provenance the Charge hero already resolved, so both read the same date.

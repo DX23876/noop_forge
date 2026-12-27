@@ -1118,7 +1118,7 @@ internal fun nearestCompareDayForX(
 // Device locale so the weekday/month names translate (a non-English user shouldn't see an English
 // tooltip date). Same pattern + device locale as the iOS twin, so both localize consistently.
 private val compareTooltipDateFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault())
+    DateTimeFormatter.ofPattern(displayDatePattern("EEEdMMMyyyy"), Locale.getDefault())
 
 private fun prettyCompareDay(day: String): String =
     runCatching { LocalDate.parse(day).format(compareTooltipDateFormatter) }.getOrDefault(day)

@@ -880,10 +880,19 @@ private struct ScanStep: View {
         StepShell(title: String(localized: "Find your strap"),
                   subtitle: live.bonded ? String(localized: "Connected. Let's go.") : String(localized: "Pick your strap below, then tap Scan. Forge will find it.")) {
             VStack(spacing: 24) {
-                RadarSweep(active: scanning && !live.bonded && !live.strapRadio.isProblem, bonded: live.bonded)
-                    .frame(width: 220, height: 220)
+                // With Bluetooth itself in the way there is nothing to search: a small radar leaves the reason its place
+                // right under the status, where it used to be cut off by the button.
+                RadarSweep(active: scanning && !live.bonded && !radioInTheWay, bonded: live.bonded)
+                    .frame(width: radioInTheWay ? 120 : 220, height: radioInTheWay ? 120 : 220)
 
                 statusLine
+
+                if radioInTheWay {
+                    // The system named the reason, so the search and its "that's normal" would be wrong here.
+                    StrapRadioNotice(radio: live.strapRadio)
+                        .frame(maxWidth: 480)
+                        .transition(.opacity)
+                }
 
                 if !live.bonded {
                     VStack(spacing: 8) {
@@ -910,12 +919,7 @@ private struct ScanStep: View {
                             .frame(maxWidth: 360)
                     }
 
-                    if live.strapRadio.isProblem {
-                        // The system named the reason, so the search and its "that's normal" would be wrong here.
-                        StrapRadioNotice(radio: live.strapRadio)
-                            .frame(maxWidth: 480)
-                            .transition(.opacity)
-                    } else {
+                    if !radioInTheWay {
                         Button(action: { startScan() }) {
                             Label(scanning ? "Scanning…" : "Scan", systemImage: "dot.radiowaves.left.and.right")
                         }
@@ -941,6 +945,9 @@ private struct ScanStep: View {
         }
         .onDisappear { scanning = false }
     }
+
+    /// Bluetooth is off, refused or missing while no strap is connected.
+    private var radioInTheWay: Bool { !live.bonded && live.strapRadio.isProblem }
 
     private var statusLine: some View {
         Group {
@@ -1112,7 +1119,7 @@ private struct ProfileStep: View {
 
     private let sexes: [(String, String)] = [
         ("male", String(localized: "Male")), ("female", String(localized: "Female")),
-        ("nonbinary", String(localized: "Other"))
+        ("nonbinary", String(localized: "Non-binary"))
     ]
 
     var body: some View {
@@ -1170,8 +1177,8 @@ private struct ProfileStep: View {
                         Divider().overlay(StrandPalette.hairline)
 
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Exercise distance & pace").strandOverline()
-                            Picker("Exercise distance & pace", selection: distanceSystemBinding) {
+                            Text("Distance & pace").strandOverline()
+                            Picker("Distance & pace", selection: distanceSystemBinding) {
                                 Text("Kilometres").tag(UnitSystem.metric.rawValue)
                                 Text("Miles").tag(UnitSystem.imperial.rawValue)
                             }
@@ -1365,9 +1372,22 @@ private struct NotificationsStep: View {
     /// first-run only, but a `repeatForever` is a `repeatForever` wherever it lives.
     @ObservedObject private var motion = NoopMotionState.shared
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
+
+    /// Nearly every alert starts switched off, so the page says where they are turned on instead of promising a buzz; a
+    /// watch or a ring has no strap to buzz at all.
+    private var subtitle: String {
+        #if os(iOS)
+        let page = String(localized: "Alerts and reminders")
+        return device == .appleWatch || device == .oura
+            ? String(localized: "Forge can remind you of what you choose. You turn it on later in Settings, under \(page).")
+            : String(localized: "Your strap can tap your wrist. It stays quiet until you turn on what you want in Settings, under \(page).")
+        #else
+        return String(localized: "Forge can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.")
+        #endif
+    }
+
     var body: some View {
-        StepShell(title: String(localized: "Stay in the loop"),
-                  subtitle: String(localized: "Forge can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.")) {
+        StepShell(title: String(localized: "Stay in the loop"), subtitle: subtitle) {
             VStack(spacing: 24) {
                 ZStack {
                     Circle()
@@ -1525,6 +1545,8 @@ private struct AppearanceStep: View {
 }
 
 private struct StepShell<Content: View>: View {
+    /// How far the page fades out above the footer.
+    private static var fade: CGFloat { 32 }
     var title: String? = nil
     var subtitle: String? = nil
     @ViewBuilder var content: () -> Content
@@ -1552,9 +1574,17 @@ private struct StepShell<Content: View>: View {
                 content()
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 24)
+            .padding(.top, 24)
+            .padding(.bottom, 24 + Self.fade)
         }
         .scrollIndicators(.hidden)
+        // The page dissolves toward the fixed footer: a hard edge cut cards in half and nothing said that it goes on.
+        .mask {
+            VStack(spacing: 0) {
+                Rectangle()
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: Self.fade)
+            }
+        }
         #if os(iOS)
         // #697/#horizontal-swipe parity, see ScreenScaffold. First-run wizard, every step routes
         // through this one shell, so a single fix here covers the whole onboarding flow.

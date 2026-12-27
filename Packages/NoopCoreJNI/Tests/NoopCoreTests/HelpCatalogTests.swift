@@ -131,4 +131,14 @@ final class HelpCatalogTests: XCTestCase {
         XCTAssertEqual(HelpTips.topic(ofMessage: inbox.messages[0]), .backup)
         XCTAssertEqual(AppMessageKind.didYouKnow.priority.notificationKind, nil, "a tip never notifies")
     }
+
+    /// A tip raised before the language changed reads in the new one: its words come from the topic, not from storage.
+    func testAStoredTipIsWrittenAgainFromItsTopic() {
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .helpTip, id: "help-tip:backup", title: "Alter Titel", body: "Alter Text", now: 1_800_000_000)
+        XCTAssertEqual(inbox.messages[0].shownTitle, HelpTopic.backup.title)
+        XCTAssertEqual(inbox.messages[0].shownBody, HelpTopic.backup.body)
+        _ = inbox.upsert(kind: .smartAlarm, id: "smart-alarm:1", title: "Alter Titel", body: "Alter Text", now: 1_800_000_000)
+        XCTAssertEqual(inbox.messages.last?.shownBody, AppMessageText.smartAlarm().body)
+    }
 }

@@ -1119,7 +1119,8 @@ struct ForgeTodayView: View {
         var out: [TodayMessages.Item] = []
         if let guidance = repo.trainingGuidance,
            let item = TodayMessages.advice(guidance.advice, coach: adviceWords?.text, basis: snapshot.basisLine,
-                                           day: TodayMessages.day(read: guidance.today)) {
+                                           day: TodayMessages.day(read: guidance.today),
+                                           nightMeasured: snapshot.ownCharge != nil) {
             out.append(item)
         }
         out += snapshot.stateMessages.map { TodayMessages.state($0, day: day) }
@@ -1132,7 +1133,8 @@ struct ForgeTodayView: View {
                   TodayMessages.onCard(momentum: m.kind.rawValue, tileOnBoard: tileOnBoard) else { continue }
             let asks = !m.answers.isEmpty && m.answered == nil
             TodayMessages.momentum(kind: m.kind.rawValue, tone: m.tone.rawValue, headline: m.headline, detail: m.detail,
-                                   actionLine: m.actionLine, asks: asks, topic: topic?.rawValue, day: feedDay).map { out.append($0) }
+                                   actionLine: m.actionLine, asks: asks, topic: topic?.rawValue, answerKey: m.answerKey,
+                                   day: feedDay).map { out.append($0) }
         }
         todaysProposal.map {
             out.append(TodayMessages.proposal(id: $0.id.uuidString, sport: WorkoutSource.localizedDisplaySport($0.sport)))
@@ -1777,7 +1779,9 @@ struct ForgeTodayView: View {
     private static func meals(repo: Repository, now: Date) async -> (meals: [ForgeTimeline.Meal], days: Set<String>) {
         guard let store = await repo.storeHandle(),
               let first = Calendar.current.date(byAdding: .day, value: -(ForgeTimeline.shownDays - 1), to: now) else { return ([], []) }
-        let entries = (try? await store.foodLogEntries(from: Repository.localDayKey(first), to: Repository.localDayKey(now))) ?? []
+        // In the app language, as Nutrition names them (`FoodLog.day`), whichever language they were logged in.
+        let entries = await FoodLog.named((try? await store.foodLogEntries(from: Repository.localDayKey(first),
+                                                                           to: Repository.localDayKey(now))) ?? [])
         return (ForgeTimeline.meals(entries, title: FoodText.meal), Set(entries.map(\.day)))
     }
 

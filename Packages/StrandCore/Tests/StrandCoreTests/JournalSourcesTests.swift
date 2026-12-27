@@ -34,6 +34,22 @@ final class JournalSourcesTests: XCTestCase {
         XCTAssertEqual(Set(events.map(\.id)).count, events.count)
     }
 
+    func testATraceOfAlcoholIsNoDrink() {
+        let d = "2026-12-05"
+        func entry(_ id: String, grams: Double?, alcohol: Double) -> FoodLogEntry {
+            FoodLogEntry(id: id, loggedAt: ts(d, 12), day: d, meal: nil, foodId: nil, name: id, grams: grams, per100g: nil,
+                         totals: ["alcohol_g": alcohol], origin: .quick, createdAt: 1, updatedAt: 1)
+        }
+        XCTAssertNil(JournalSources.drunkAlcohol(entry("banana", grams: 120, alcohol: 0.18)))
+        XCTAssertNil(JournalSources.drunkAlcohol(entry("two kilos of bananas", grams: 2_000, alcohol: 3)))
+        XCTAssertNil(JournalSources.drunkAlcohol(entry("alcohol-free beer", grams: 500, alcohol: 1.9)))
+        XCTAssertEqual(JournalSources.drunkAlcohol(entry("beer", grams: 500, alcohol: 20)), 20)
+        XCTAssertEqual(JournalSources.drunkAlcohol(entry("shandy", grams: 500, alcohol: 9.9)), 9.9)
+        XCTAssertEqual(JournalSources.drunkAlcohol(entry("quick entry", grams: nil, alcohol: 14)), 14)
+        let kinds = JournalSources.foodEvents([entry("banana", grams: 120, alcohol: 0.18)], onsets: [:], now: 1).map(\.behaviourId)
+        XCTAssertFalse(kinds.contains("alcohol"))
+    }
+
     func testWorkoutsAndNaps() {
         let d = "2026-12-05"
         let rows = [

@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -201,6 +203,7 @@ private fun driverSpoken(label: String, points: Int, value: String, usual: Strin
 }
 
 /** One "Why N?" row, as iOS's `ForgeWhyRow`: the factor, its value, its direction, the 0 to 100 track with the usual. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WhyRow(label: String, value: String, delta: Int, usual: String?, track: Pair<Double, Double?>?,
                    band: ClosedFloatingPointRange<Double>? = null, spoken: String? = null) {
@@ -212,11 +215,17 @@ internal fun WhyRow(label: String, value: String, delta: Int, usual: String?, tr
                if (spoken == null) Modifier.semantics(mergeDescendants = true) { }
                else Modifier.clearAndSetSemantics { contentDescription = spoken }),
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The factor and what it did on one line, the figure and the usual range under it (iOS). One long word that does
+        // not fit beside it ("Herzfrequenzvariabilität") takes the line to itself instead of breaking in the middle.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            ForgeDirection(delta)
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, modifier = Modifier.weight(1f))
             Text(value, style = Forge.type.bodyNumber.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
             Spacer(Modifier.width(ForgeMetrics.space2))
-            ForgeDirection(delta)
+            Text(usual.orEmpty(), style = Forge.type.footnote, color = colors.textSecondary, textAlign = TextAlign.End,
+                 modifier = Modifier.weight(1f))
         }
         track?.let { (v, u) ->
             Canvas(Modifier.fillMaxWidth().height(14.dp)) {
@@ -243,7 +252,6 @@ internal fun WhyRow(label: String, value: String, delta: Int, usual: String?, tr
                 }
             }
         }
-        usual?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
     }
 }
 

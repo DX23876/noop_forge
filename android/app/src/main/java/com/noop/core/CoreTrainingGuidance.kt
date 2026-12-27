@@ -41,7 +41,8 @@ object CoreTrainingGuidance {
                     val balanceHint: Boolean, val complete: Boolean,
                     val fromOwnGoal: Boolean = false, val strengthMinutesLine: String? = null)
     data class Food(val ateTooLittle: Boolean, val ateOverPlan: Boolean, val proteinLow: Boolean)
-    data class Rating(val sessionId: String, val sport: String, val startTs: Long, val endTs: Long)
+    /** [title]: "How was yesterday?", or today for a session of today, worded by the core. */
+    data class Rating(val sessionId: String, val sport: String, val startTs: Long, val endTs: Long, val title: String = "")
     data class Movable(val id: String, val title: String, val tomorrow: String)
     /** The safety layer's constraints and notes (`TrainingSafety.Constraints` in the core). */
     data class Safety(val stop: Boolean = false, val noProgression: Boolean = false, val doctorNote: Boolean = false,
@@ -167,7 +168,8 @@ object CoreTrainingGuidance {
             }
         } ?: emptyList()
         val rating = o.optJSONObject("askRating")?.let {
-            Rating(it.optString("sessionId"), it.optString("sport"), it.optLong("startTs"), it.optLong("endTs"))
+            Rating(it.optString("sessionId"), it.optString("sport"), it.optLong("startTs"), it.optLong("endTs"),
+                   it.optString("title"))
         }
         val movable = o.optJSONObject("movablePlan")?.let {
             Movable(it.optString("id"), it.optString("title"), it.optString("tomorrow"))
