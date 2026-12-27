@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="forge_h_usual_from_nights">
-        <item quantity="one">обычно %1$s, на основе %2$d ночи</item>
-        <item quantity="few">обычно %1$s, на основе %2$d ночей</item>
-        <item quantity="many">обычно %1$s, на основе %2$d ночей</item>
-        <item quantity="other">обычно %1$s, на основе %2$d ночи</item>
-    </plurals>
     <plurals name="forge_h_tomorrow_assumes_nights">
         <item quantity="one">Если сегодня поспишь около %1$s, как в последнюю ночь (%2$d).</item>
         <item quantity="few">Если сегодня поспишь около %1$s, как в последние ночи (%2$d).</item>
