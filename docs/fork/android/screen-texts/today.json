@@ -1,4 +1,4 @@
-{"open_at_most": 123, "texts": [
+{"open_at_most": 122, "texts": [
   {"text": "{} pages still on the strap", "file": "LiquidTodayView.swift", "why": "words: the same sentence, spoken on the strap page's sync line (StrapSyncSection.kt)"},
   {"text": "{}. Tap to pick a day, swipe to change day.", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Profile and settings", "file": "LiquidTodayView.swift", "why": "open"},
@@ -170,7 +170,6 @@
   {"text": "Hides the walks", "file": "ForgeTodayView.swift", "why": "open"},
   {"text": "Shows each walk", "file": "ForgeTodayView.swift", "why": "open"},
   {"text": "Today so far", "file": "ForgeTodayView.swift", "why": "open"},
-  {"text": "Nothing yet today", "file": "ForgeTodayWidgets.swift", "why": "open"},
   {"text": "No heart rate in the last hour", "file": "ForgeTodayWidgets.swift", "why": "open"},
   {"text": "Stress is estimated from your heart rate over the hours. It describes load on your body, not a judgement.", "file": "ForgeTodayWidgets.swift", "why": "open"},
   {"text": "Reading your vitals…", "file": "ForgeVitalsReadout.swift", "why": "open"},

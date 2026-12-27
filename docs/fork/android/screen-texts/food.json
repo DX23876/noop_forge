@@ -1,4 +1,4 @@
-{"open_at_most": 108, "texts": [
+{"open_at_most": 105, "texts": [
   {"text": "Foods you scan or type in, and your recipes.", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Find branded products too", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Log a portion of {}", "file": "FoodAddSheet.swift", "why": "open"},

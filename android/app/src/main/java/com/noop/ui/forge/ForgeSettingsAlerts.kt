@@ -895,7 +895,8 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
     val toggleIllness = rememberNotificationToggle(viewModel::setIllnessWatchEnabled) { viewModel.setIllnessWatchEnabled(true) }
     SettingsCard(
         stringResource(R.string.nav_health),
-        null,
+        StudioText.t("Watches your resting HR, HRV, skin temperature and respiration against your own 28-day baseline. On-device and approximate: informational only, not a diagnosis.") + "\n" +
+            StudioText.t("Optional, on-device reads from your nightly signals. Each is off by default: for awareness only, never a diagnosis."),
     ) {
         ToggleRow(
             StudioText.t("Early signs of illness"),

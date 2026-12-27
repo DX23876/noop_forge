@@ -1,4 +1,4 @@
-{"open_at_most": 277, "texts": [
+{"open_at_most": 276, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
