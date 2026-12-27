@@ -39,10 +39,12 @@ final class CoreRoutesTests: XCTestCase {
         XCTAssertEqual(own?.compactMap { $0["headline"] as? String }.count, 1, "one line on the workout's page")
         let way = try await json("routes.way", last, store) as? [String: Any]
         XCTAssertGreaterThan((way?["points"] as? [Any])?.count ?? 0, 100)
+        XCTAssertEqual(way?["shortest"] as? Double, RouteStretch.minMeters)
 
         let found = try await json("routes.stretches", ["family": "running"], store) as? [String: Any]
         let list = try XCTUnwrap((found?["stretches"] as? [String: Any])?["found"] as? [[String: Any]])
         let stretch = try XCTUnwrap(list.first?["stretch"])
+        XCTAssertEqual((found?["texts"] as? [String: Any])?.count, list.count)
         let named = try await json("routes.nameStretch", ["stretch": stretch, "name": "Canal"], store) as? [String: Any]
         XCTAssertEqual(named?["name"] as? String, "Canal")
         let refused = try await json("routes.markStretch", last.merging(["fromM": 0, "toM": 50, "name": "x"]) { a, _ in a }, store) as? [String: Any]

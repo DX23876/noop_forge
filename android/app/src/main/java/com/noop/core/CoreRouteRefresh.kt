@@ -9,6 +9,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,6 +39,11 @@ object CoreRouteRefresh {
     private val waiting = AtomicBoolean(false)
     private val running = Mutex()
 
+    /** Workouts done and all there were, while older ones are read; null when nothing waits. */
+    data class Progress(val done: Int, val of: Int)
+    private val _progress = MutableStateFlow<Progress?>(null)
+    val progress: StateFlow<Progress?> = _progress.asStateFlow()
+
     /** Once per process, when the first screen opens. */
     fun afterLaunch(context: Context) {
         if (launched.compareAndSet(false, true)) start(context, AFTER_LAUNCH_MS)
@@ -58,17 +66,22 @@ object CoreRouteRefresh {
     private suspend fun run(context: Context) {
         // Every workout handed over is off the list; one that will not leave it ends the run.
         val handed = HashSet<CoreWorkoutKey>()
-        while (true) {
+        var all = 0
+        try { while (true) {
             val answer = CoreRoutes.refresh(context, PASS).json ?: return
+            val open = (answer.int("left") ?: 0) + (answer.int("open") ?: 0)
+            all = maxOf(all, handed.size + open)
+            if (open > 0) _progress.value = Progress(all - open, all)
             val due = answer.optJSONArray("due").objects()
                 .map { CoreWorkoutKey(it.getString("deviceId"), it.getLong("startTs"), it.getString("sport")) }.filter { handed.add(it) }
             for (workout in due) {
                 CoreRoutes.put(context, workout, points(context, workout))
+                _progress.value = _progress.value?.let { it.copy(done = minOf(it.done + 1, it.of)) }
                 yield()
             }
             if (due.isEmpty() && (answer.int("left") ?: 0) == 0) return
             yield()
-        }
+        } } finally { _progress.value = null }
     }
 
     private fun points(context: Context, workout: CoreWorkoutKey): List<CoreFix> =
