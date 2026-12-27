@@ -67,7 +67,7 @@ public struct TrackLaps: Equatable, Sendable {
     static let sameLapShare = 0.35
     static let maxAccuracyM = 25.0
 
-    public let lane: TrackLane
+    public private(set) var lane: TrackLane
     public private(set) var state = State.waiting
     public private(set) var laps: [Lap] = []
     private var start: Double?
@@ -104,6 +104,17 @@ public struct TrackLaps: Equatable, Sendable {
 
     /// The runner starts: the clock of the first lap. Without this the first usable position starts it.
     public mutating func begin(at ts: Double) { if start == nil { start = ts; if state == .waiting { state = .counting } } }
+
+    /// The runner goes to another lane: counting begins again from here, with the length of that lane. The laps before it stay as
+    /// they are; the part of a lap run so far belongs to neither lane and is dropped.
+    public mutating func change(to lane: TrackLane, at ts: Double) {
+        guard ts.isFinite, lane != self.lane else { return }
+        self.lane = lane
+        line = nil; heading = nil; side = nil; last = nil; anchor = nil
+        satellites = []; saidNoLoop = false
+        run = 0; away = false
+        if start != nil { start = ts; state = .counting }
+    }
 
     public mutating func step(_ f: TimedFix) -> Event? {
         guard RouteTrack.isValid(f.fix), f.ts.isFinite, f.accuracyM.map({ (0...Self.maxAccuracyM).contains($0) }) ?? true,
@@ -151,7 +162,7 @@ public struct TrackLaps: Equatable, Sendable {
         guard ts.isFinite else { return nil }
         guard let from = start else { begin(at: ts); return nil }
         // Just before or after the loop closed by itself: the finger is the better clock, the lap is the same.
-        if let l = laps.last, l.how != .tap, ts - l.endTs < Self.sameLapShare * l.seconds, ts > l.startTs {
+        if let l = laps.last, l.how != .tap, isRunningSince(l), ts - l.endTs < Self.sameLapShare * l.seconds, ts > l.startTs {
             laps[laps.count - 1].endTs = ts
             laps[laps.count - 1].how = .tap
             start = ts
@@ -170,9 +181,13 @@ public struct TrackLaps: Equatable, Sendable {
 
     /// Takes the last lap back; its time belongs to the running one again.
     public mutating func undo() {
-        guard let l = laps.popLast() else { return }
+        guard let l = laps.last, isRunningSince(l) else { return }
+        laps.removeLast()
         start = l.startTs
     }
+
+    /// The running lap began where this one ended, and not at a change of the lane.
+    private func isRunningSince(_ l: Lap) -> Bool { start.map { abs($0 - l.endTs) < 0.01 } ?? false }
 
     private mutating func closed(at ts: Double, laps count: Int) -> Event? {
         // A tap has closed this lap already: a loop closing shortly after it is the same one.

@@ -722,6 +722,7 @@ final class AppModel: ObservableObject {
             self?.maintainWorkoutAutoPause(at: date)
             self?.advanceWorkoutGuidance(at: date)
             self?.advanceRawDonation(at: date)
+            if let self { LiveWorkoutExtras.shared.tick(self, at: date) }
         }
         wireRawDonationRecorder()
         gpsRecorder.onAcceptedPoint = { [weak self] point, meters in
@@ -1803,6 +1804,9 @@ final class AppModel: ObservableObject {
                                                                      startTs: recording.row.startTs,
                                                                      sport: recording.row.sport),
                                                      store: store)
+                } else {
+                    await LiveWorkoutExtras.shared.storeLaps(startTs: recording.row.startTs, endTs: recording.timeline.endUnixSeconds ?? Double(recording.row.endTs),
+                                                             key: WorkoutKey(deviceId: recording.deviceId, startTs: recording.row.startTs, sport: recording.row.sport), store: store)
                 }
                 if let elevation = Repository.recordedElevation([recording], row: recording.row,
                                                                  deviceId: recording.deviceId) {

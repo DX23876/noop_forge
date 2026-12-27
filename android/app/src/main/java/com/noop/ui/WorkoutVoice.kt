@@ -140,6 +140,15 @@ class WorkoutVoice(context: Context) {
      *  iOS's `phaseChanged` and `paceCue`. */
     fun guidance(text: String) { if (WorkoutVoicePrefs.enabled(app)) say(text) }
 
+    /** As [guidance], and as a quiet message while the app is not in front (off the route). */
+    fun warn(text: String) { guidance(text); notifyIfAway(text) }
+
+    /** The voice is saying something right now. */
+    val isSpeaking: Boolean get() = runCatching { tts?.isSpeaking == true }.getOrDefault(false)
+
+    /** Headphones are in, or the wearer allowed the speaker. */
+    fun mayBeHeard(): Boolean = WorkoutVoicePrefs.speaker(app) || headphones()
+
     fun paused() { stop(); if (WorkoutVoicePrefs.enabled(app)) say(words().getString(R.string.wv_paused)) }
     fun resumed() { if (WorkoutVoicePrefs.enabled(app)) say(words().getString(R.string.wv_resumed)) }
 

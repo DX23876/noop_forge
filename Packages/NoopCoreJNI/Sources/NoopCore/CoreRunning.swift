@@ -111,6 +111,16 @@ enum CoreRunning {
             guard var t = tracks[token] else { return CoreStudio.error("token") }
             t.undo(); tracks[token] = t
             return track(token, [], miles: miles)
+        case "studio.running.track.lane":
+            guard var t = tracks[token], let lane = (args["lane"] as? NSNumber)?.intValue, let ts = double("ts") else { return CoreStudio.error("token") }
+            t.change(to: TrackLane(lane: lane, lapM: t.lane.lapM), at: ts); tracks[token] = t
+            return track(token, [], miles: miles, extra: ["laneText": CorePhrase.text(RunningText.Track.lane(t.lane))])
+        case "studio.running.track.save":
+            // The workout is stored: its laps go beside it, and the counting is over.
+            guard var t = tracks[token], let key = CoreMeasures.key(args) else { return CoreStudio.error("token") }
+            if let ts = double("ts") { _ = t.finish(at: ts) }
+            tracks[token] = nil
+            return CoreStudio.object(["saved": await IntervalLibrary.recordTrackLaps(t.laps, key: key, store: store), "laps": t.laps.count])
         case "studio.running.track.close": tracks[token] = nil; return CoreStudio.object(["closed": true])
         default: return nil
         }
