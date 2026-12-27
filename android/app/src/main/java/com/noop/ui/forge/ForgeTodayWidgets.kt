@@ -498,6 +498,12 @@ internal object TodayWidgets {
         context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit().putBoolean(BELOW_TIMELINE_KEY, below).apply()
     }
 
+    /** Today's tiles as the core compares them (`TodayStart.token`): the kind, a measure by its catalogue key, `#` where the size was changed. */
+    internal fun tokens(context: Context): List<String> = load(context).map { w ->
+        (if (w.kind == TodayWidget.Kind.Measure) "measure:" + (KeyMetric.fromRaw(w.key)?.catalogKey() ?: w.key.orEmpty()) else w.kind.raw) +
+            (if (w.span > 1 || w.wide != null || w.numbersOnly == true) "#" else "")
+    }
+
     /**
      * The widgets an onboarding proposal places (`OnboardingTile`, read through the core): a measure by its catalogue
      * key turned into this store's spelling (a Key Metric where one exists), a card by its kind. Kinds this build

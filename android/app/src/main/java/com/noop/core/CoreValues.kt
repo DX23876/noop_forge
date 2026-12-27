@@ -12,9 +12,12 @@ object CoreValues {
 
 /** The order of Today after the setup's question about goals (`onboarding.today`; core-training-care.md, 7). */
 object CoreTodayStart {
-    /** [layout]: Today's tiles by their catalogue key, missing when none was ever stored. The caller saves only when `arrange` is true. */
-    suspend fun read(context: Context, picked: List<String>, dropped: List<String>, layout: List<String>?): CoreAnswer =
-        CoreAsk.ask(context, "onboarding.today", args("picked" to picked, "dropped" to dropped, "layout" to layout))
+    /**
+     * [layout]: Today's tiles by their catalogue key, missing when none was ever stored. The caller saves only when `arrange` is true.
+     * Without [save] nothing is kept: the priorities page shows what the picks would lay out.
+     */
+    suspend fun read(context: Context, picked: List<String>, dropped: List<String>, layout: List<String>?, save: Boolean = true): CoreAnswer =
+        CoreAsk.ask(context, "onboarding.today", args("picked" to picked, "dropped" to dropped, "layout" to layout, "save" to save))
 }
 
 /** Numbers in a reply of the coach, held against what it was given (`check.coach`; core-coach-check.md, 1). */

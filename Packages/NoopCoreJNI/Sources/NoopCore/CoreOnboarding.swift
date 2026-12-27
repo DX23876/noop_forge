@@ -45,11 +45,13 @@ enum CoreOnboarding {
     struct Laid: Encodable { let arrange: Bool; let tiles: [Tile] }
 
     /// Leaving the tiles page (`TodayStart`): keeps the picks and answers what Today starts with, or `arrange` false when the order on it is
-    /// somebody's own.
-    static func today(picked ids: [String], dropped: [String], layout: [String]?) -> Laid {
+    /// somebody's own. Without `save` it only says what would be laid, for the page where the picks are made.
+    static func today(picked ids: [String], dropped: [String], layout: [String]?, save: Bool = true) -> Laid {
         let picked = ids.compactMap(OnboardingPackage.init(rawValue:))
-        OnboardingPriorities.save(picked)
-        guard let laid = TodayStart.tiles(picked: picked, dropped: Set(dropped.compactMap(OnboardingTile.init(rawValue:))), layout: layout)
+        let without = Set(dropped.compactMap(OnboardingTile.init(rawValue:)))
+        if save { OnboardingPriorities.save(picked) }
+        guard let laid = save ? TodayStart.tiles(picked: picked, dropped: without, layout: layout)
+            : TodayStart.proposal(picked: picked, dropped: without, layout: layout)
         else { return Laid(arrange: false, tiles: []) }
         return Laid(arrange: true, tiles: laid.map(tile))
     }

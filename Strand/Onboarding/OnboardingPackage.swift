@@ -260,12 +260,17 @@ enum TodayStart {
             || layout == (defaults.string(forKey: key) ?? "").split(separator: ",").map(String.init) && !layout.isEmpty
     }
 
+    /// What `tiles` would lay out, written nowhere: the priorities page shows it while the wearer still picks.
+    static func proposal(picked: [OnboardingPackage], dropped: Set<OnboardingTile> = [], layout: [String]?, defaults: UserDefaults = .standard) -> [OnboardingTile]? {
+        guard mayArrange(layout, defaults: defaults) else { return nil }
+        let out = OnboardingPackage.tiles(for: picked).filter { !dropped.contains($0) }
+        return out.isEmpty ? nil : out
+    }
+
     /// The tiles to lay out, in order, for the ranked picks without the ones the wearer dropped. Nil leaves Today as it is: somebody arranged it,
     /// or nothing would be left on it.
     static func tiles(picked: [OnboardingPackage], dropped: Set<OnboardingTile> = [], layout: [String]?, defaults: UserDefaults = .standard) -> [OnboardingTile]? {
-        guard mayArrange(layout, defaults: defaults) else { return nil }
-        let out = OnboardingPackage.tiles(for: picked).filter { !dropped.contains($0) }
-        guard !out.isEmpty else { return nil }
+        guard let out = proposal(picked: picked, dropped: dropped, layout: layout, defaults: defaults) else { return nil }
         defaults.set(out.map(token).joined(separator: ","), forKey: key)
         return out
     }

@@ -30,7 +30,12 @@ object CoreOnboarding {
         if (!SwiftCore.available) return emptyList()
         val args = JSONObject().put("picked", JSONArray(picked)).put("save", save).toString()
         val o = SwiftCore.call("onboarding.tiles", args)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return emptyList()
-        val a = o.optJSONArray("tiles") ?: return emptyList()
+        return tiles(o)
+    }
+
+    /** The tiles of an answer (`onboarding.tiles`, `onboarding.today`), in its order. */
+    fun tiles(answer: JSONObject): List<Tile> {
+        val a = answer.optJSONArray("tiles") ?: return emptyList()
         return (0 until a.length()).map { a.getJSONObject(it).let { t ->
             Tile(t.getString("id"), t.getString("title"), t.getString("sentence"), t.getString("kind"),
                  if (t.isNull("key")) null else t.optString("key").takeIf { k -> k.isNotEmpty() },
