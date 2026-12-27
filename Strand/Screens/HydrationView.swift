@@ -51,7 +51,7 @@ struct HydrationView: View {
     /// The day's water as it stands beside its goal.
     private var shownTotal: WaterUnits.Figure { units.total(totalML, of: Double(goalML)) }
     private var fraction: Double { HydrationGoal.fraction(totalML: totalML, goalML: goalML) }
-    private var percent: Int { HydrationGoal.percent(totalML: totalML, goalML: goalML) }
+    private var percent: Int { WaterUnits.percent(totalML, of: Double(goalML)) }
 
     var body: some View {
         ScreenScaffold(title: "Hydration",

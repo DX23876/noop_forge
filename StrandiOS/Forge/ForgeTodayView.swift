@@ -1612,7 +1612,7 @@ struct ForgeTodayView: View {
         case .drink:
             NavigationLink(value: TabRoute.hydration) {
                 factRow(symbol: "drop.fill", tint: StrandPalette.metricCyan, title: String(localized: "Drink"), detail: String(localized: "Today so far"),
-                        time: time(entry), value: WaterText.number(WaterText.units.total(value)),
+                        time: time(entry), value: WaterText.number(WaterText.units.total(value, of: Double(repo.hydrationGoalML(profileSex: profile.sex)))),
                         unit: WaterText.unit(WaterText.units.total(value).measure))
                     .forgeEventTile()
             }

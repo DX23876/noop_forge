@@ -155,6 +155,8 @@ fun HydrationScreen(viewModel: AppViewModel) {
 
     val fraction = if (goalMl > 0) (totalMl / goalMl).toFloat() else 0f
     val accent = hydrationAccent
+    // The day beside its goal, figure and share from the core, as on Nutrition and the iPhone.
+    val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
 
     // #798 - the custom-amount entry. Logs any whole-ml amount the Sip/Cup/Bottle quick buttons don't
     // cover (a bespoke container), clamped to a sane upper bound, then routed through the SAME
@@ -222,7 +224,6 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clearAndSetSemantics {},
                         ) {
-                            val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
                             CountUpText(
                                 value = shown.number,
                                 format = { shown.counting(it) },
@@ -253,11 +254,11 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             .fillMaxWidth()
                             .semantics {
                                 contentDescription =
-                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, com.noop.analytics.HydrationGoal.percent(totalMl, goalMl))
+                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, shown.percent ?: 0)
                             },
                     )
                     Text(
-                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, com.noop.analytics.HydrationGoal.percent(totalMl, goalMl)),
+                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, shown.percent ?: 0),
                         style = NoopType.footnote,
                         // On the card, not over the vessel: white vanished on the light hero fill.
                         color = Palette.textSecondary,
