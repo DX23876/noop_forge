@@ -39,7 +39,11 @@ public enum DaySessionText {
         }
     }
 
-    public static func howLong(_ c: StudioDaySession.Choice) -> CatalogPhrase { CatalogPhrase("daySession.long", "About %lld minutes.", [.int(c.minutes)]) }
+    /// A followed plan with nothing for today and no next session to name.
+    public static let planRest = CatalogPhrase("daySession.planRest", "Today is a rest day in your plan.")
+
+    public static func howLong(_ c: StudioDaySession.Choice) -> CatalogPhrase { about(minutes: c.minutes) }
+    public static func about(minutes: Int) -> CatalogPhrase { CatalogPhrase("daySession.long", "About %lld minutes.", [.int(minutes)]) }
 
     public static func howHard(_ c: StudioDaySession.Choice) -> CatalogPhrase {
         switch c.family {

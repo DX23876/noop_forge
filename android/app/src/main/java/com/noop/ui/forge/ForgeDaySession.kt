@@ -113,6 +113,24 @@ internal fun ForgeDaySessionPage(viewModel: AppViewModel, onBack: () -> Unit, on
     var saved by remember { mutableStateOf(false) }
     LaunchedEffect(key, again) { readDay(context).let { if (it.ok || answer?.ok != true) answer = it } }
 
+    /** A routine of the plan, or one the core made for today, in the logger. */
+    suspend fun startRoutine(id: String) {
+        val draft = withContext(Dispatchers.IO) {
+            CoreRead.open(context)
+            CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context))
+        }
+        if (draft == null) notStarted = true
+        else { onBack(); ForgeDesign.openTraining = "session"; select(ForgeTab.Training) }
+    }
+
+    /** A session of the followed plan, which counts in it. */
+    fun startPlanned(row: JSONObject, day: JSONObject) {
+        when (row.str("start")) {
+            "guided" -> guided = JSONObject().put("session", row.optJSONObject("session")).put("planId", day.optString("planId")).put("profile", day.optJSONObject("profile"))
+            "routine" -> row.str("routineId")?.let { id -> scope.launch { starting = true; notStarted = false; startRoutine(id); starting = false } }
+        }
+    }
+
     fun start(choice: JSONObject) {
         val session = choice.optJSONObject("session") ?: return
         scope.launch {
@@ -121,14 +139,7 @@ internal fun ForgeDaySessionPage(viewModel: AppViewModel, onBack: () -> Unit, on
             val out = CoreDaySession.start(context, session).json
             when (out?.str("start")) {
                 "guided" -> guided = JSONObject().put("session", out.optJSONObject("session")).put("profile", out.optJSONObject("profile"))
-                "routine" -> {
-                    val draft = withContext(Dispatchers.IO) {
-                        CoreRead.open(context)
-                        CoreTraining.startDraft(listOf(out.optString("routineId")), TrainingStepPrefs.roundArgs(context))
-                    }
-                    if (draft == null) notStarted = true
-                    else { onBack(); ForgeDesign.openTraining = "session"; select(ForgeTab.Training) }
-                }
+                "routine" -> startRoutine(out.optString("routineId"))
                 else -> notStarted = true
             }
             starting = false
@@ -153,9 +164,20 @@ internal fun ForgeDaySessionPage(viewModel: AppViewModel, onBack: () -> Unit, on
         else when (day.str("state")) {
             "paused" -> if (day.optBoolean("seeDoctor")) Sentence(day, Icons.Rounded.HealthAndSafety, pauseWay(onOpen))
                         else Sentence(day, studioSymbol("pause.circle"), pauseWay(onOpen))
-            "planned" -> Sentence(day, studioSymbol("calendar"), StudioText.t("This week's plan") to {
-                onBack(); ForgeDesign.openTraining = "weekPlan"; select(ForgeTab.Training)
-            })
+            "planned" -> {
+                val way = StudioText.t("This week's plan") to { onBack(); ForgeDesign.openTraining = "weekPlan"; select(ForgeTab.Training) }
+                when (day.str("plan")) {
+                    "sessions" -> {
+                        day.optJSONArray("planned").objects().forEach { row ->
+                            PlannedCard(row, day.optString("startText"), starting, notStarted) { startPlanned(row, day) }
+                        }
+                        ForgeTextAction(way.first, Forge.colors.trainingAccent, way.second)
+                    }
+                    "done" -> Sentence(day, studioSymbol("checkmark.circle"), way)
+                    "rest" -> Sentence(day, studioSymbol("moon.zzz"), way)
+                    else -> Sentence(day, studioSymbol("calendar"), way)
+                }
+            }
             "stop" -> Sentence(day, Icons.Rounded.HealthAndSafety)
             "waiting" -> Sentence(day, studioSymbol("bed.double"))
             "done" -> Sentence(day, studioSymbol("checkmark.circle"))
@@ -178,7 +200,7 @@ internal fun ForgeDaySessionPage(viewModel: AppViewModel, onBack: () -> Unit, on
             }
         }
     }
-    // Without a plan: the core saves it as an ordinary workout and no plan counts it.
+    // Without a plan the core saves it as an ordinary workout; the followed plan's own session counts in it.
     guided?.let { script ->
         val close: () -> Unit = { guided = null; again++ }
         ForgeOverlayPage(onDismiss = close) {
@@ -202,6 +224,19 @@ private fun SessionCard(c: JSONObject, startText: String, starting: Boolean, not
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Fact(Icons.Rounded.Speed, c.optString("howHard"))
             Fact(studioSymbol("lightbulb"), c.optString("why"))
+            PlanSolidButton(startText, "play.fill", busy = starting, onClick = onStart)
+            if (notStarted) Text(StudioText.t("This could not be started. Please try again."), style = Forge.type.caption, color = Forge.colors.text)
+        }
+    }
+}
+
+/** A session of the followed plan: its photo with name and length, and its start where it has one. */
+@Composable
+private fun PlannedCard(row: JSONObject, startText: String, starting: Boolean, notStarted: Boolean, onStart: () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        StudioPhotoHeader(photo = row.optString("photo"), title = row.optString("title"), eyebrow = row.str("howLong"), height = 220.dp,
+                          modifier = Modifier.clip(RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius)))
+        if (row.str("start") != null) Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PlanSolidButton(startText, "play.fill", busy = starting, onClick = onStart)
             if (notStarted) Text(StudioText.t("This could not be started. Please try again."), style = Forge.type.caption, color = Forge.colors.text)
         }

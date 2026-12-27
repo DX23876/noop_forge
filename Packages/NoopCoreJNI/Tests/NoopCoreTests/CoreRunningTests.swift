@@ -250,5 +250,11 @@ final class CoreRunningTests: XCTestCase {
         let day = try await call("studio.day.today", [:], r)
         XCTAssertEqual(day["state"] as? String, "planned", "\(day)")
         XCTAssertNil(day["session"])
+        // The page names today's session of the plan with its length and starts it.
+        XCTAssertEqual(day["plan"] as? String, "sessions", "\(day)")
+        let planned = try XCTUnwrap((day["planned"] as? [[String: Any]])?.first)
+        XCTAssertEqual((planned["title"] as? String)?.isEmpty, false)
+        XCTAssertNotNil(planned["howLong"])
+        XCTAssertEqual(planned["start"] as? String, "guided")
     }
 }
