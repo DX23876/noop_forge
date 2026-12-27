@@ -19,6 +19,12 @@ For every installed pack NOOP records the source URL, attribution, rights holder
 
 The Alps day-cycle set (`alps1`...`alps10` in `Strand/Resources/Assets.xcassets` and `StrandiOS/Resources/Assets.xcassets`) is ten AI-generated images of one imaginary Alpine lake scene, lit for ten times of day, produced with ChatGPT image generation from a text prompt by the fork's owner. It contains no photograph, no third-party artwork and no real place, and it is not derived from any source image. The Coast set (`coast1`...`coast10`) is made the same way: ten AI-generated images of one imaginary dune path to the sea, lit for ten times of day. The painted meadow set (`scene1`...`scene10`) predates it and is unchanged.
 
+## Photographs on the message card
+
+The 131 pictures of Today's message card (`msg_*` in `StrandiOS/Resources/Assets.xcassets` and
+`android/app/src/main/res/drawable-nodpi`) are AI-generated images, produced with ChatGPT image generation from text
+prompts written for this app. They show no real person and no real place, and they are not derived from any source image.
+
 ## Theme fonts and the Lumen look
 
 The app bundles 75 font families for its themes, all under the SIL Open Font License 1.1, from
