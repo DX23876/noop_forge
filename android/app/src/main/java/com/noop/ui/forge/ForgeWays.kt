@@ -63,6 +63,8 @@ internal class WaysMapPage(json: JSONObject) {
     val years = page.optJSONArray("years")?.let { a -> List(a.length()) { a.optInt(it) } }.orEmpty()
     val families = json.optJSONArray("families").objects().map { it.optString("id") to it.optString("text") }
     val emptyText = json.str("emptyText")
+    val onceText = json.optString("onceText")
+    val mostText = json.optString("mostText")
 }
 
 /** The ground of a drawing of ways. */
@@ -155,7 +157,7 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
                 }
             } else if (!ownFailed) ForgeCard(Modifier.fillMaxWidth()) {
                 ForgeStateLine(if (mine == null) ForgeShown.Loading()
-                               else ForgeShown.Empty(StudioText.t("You have no recorded route for this sport yet. After your first one it can appear here.")))
+                               else ForgeShown.Empty(mine.emptyText))
             }
             if (ownFailed) ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Failed { round++ }) }
         }
@@ -192,10 +194,10 @@ private fun WaysChoiceBar(page: WaysMapPage, family: String, year: Int, onFamily
 private fun WaysLegend(page: WaysMapPage, modifier: Modifier = Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         Text(StudioText.t("%lld workouts", page.sessions), style = Forge.type.subhead, color = Forge.colors.text)
-        if (page.maxUses > 1) listOf(1 to 0, page.maxUses to (page.lines.maxOfOrNull { it.level } ?: 0)).forEach { (uses, level) ->
+        if (page.maxUses > 1) listOf(page.onceText to 0, page.mostText to (page.lines.maxOfOrNull { it.level } ?: 0)).forEach { (uses, level) ->
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(24.dp).height(WaysLevel.width(level).dp).clearAndSetSemantics {}.background(Forge.colors.trainingAccent.copy(alpha = WaysLevel.opacity(level)), CircleShape))
-                Text(if (uses == 1) StudioText.t("Used once") else StudioText.t("Used %lld times", uses), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                Text(uses, style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         }
     }

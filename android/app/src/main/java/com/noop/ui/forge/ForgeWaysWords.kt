@@ -80,7 +80,7 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
         private fun distance(json: JSONObject, units: UnitSystem) = UnitFormatter.distanceFromMeters(json.optDouble("distanceM"), units)
 
         private fun climb(json: JSONObject, wire: JSONObject, units: UnitSystem) = Fact(StudioText.t("Climb"),
-            json.dbl("climbM")?.let { UnitFormatter.elevationFromMeters(it, units) } ?: wire.str("climbUnknownText") ?: StudioText.t("Climb not measured"))
+            json.dbl("climbM")?.let { UnitFormatter.elevationFromMeters(it, units) } ?: wire.str("climbUnknownText").orEmpty())
 
         private fun shape(json: JSONObject) = Fact(StudioText.t("Shape"), StudioText.t(if (json.optBoolean("isLoop")) "Loop" else "One way"))
         private fun last(json: JSONObject) = Fact(StudioText.t("Last time"), dayAndMonth(json.optString("lastDay")))
@@ -100,13 +100,13 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
 }
 
 /** What `routes.own` answered, ready to draw. */
-internal class OwnWays(val courses: List<ShownWay>, val routes: List<Pair<String, ShownWay>>, val families: List<Pair<String, String>>) {
+internal class OwnWays(val courses: List<ShownWay>, val routes: List<Pair<String, ShownWay>>, val families: List<Pair<String, String>>, val emptyText: String) {
     companion object {
         fun of(json: JSONObject, units: UnitSystem): OwnWays {
             val families = json.optJSONArray("families").objects().map { it.optString("id") to it.optString("text") }
             val words = families.toMap()
             return OwnWays(json.optJSONArray("courses").objects().mapNotNull { ShownWay.course(it, units) },
-                           json.optJSONArray("routes").objects().mapNotNull { r -> ShownWay.own(r, words, units)?.let { (r.optJSONObject("route")?.optString("family") ?: "") to it } }, families)
+                           json.optJSONArray("routes").objects().mapNotNull { r -> ShownWay.own(r, words, units)?.let { (r.optJSONObject("route")?.optString("family") ?: "") to it } }, families, json.optString("emptyText"))
         }
     }
 }

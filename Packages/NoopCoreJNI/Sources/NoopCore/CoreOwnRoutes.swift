@@ -13,7 +13,7 @@ enum CoreOwnRoutes {
     }
     struct RouteWire: Encodable { var route: OwnRoutes.Own; var polyline: String; var usesText: String; var climbUnknownText: String? }
     struct CourseWire: Encodable { var course: OwnRouteBook.Course; var polyline: String }
-    struct Wire: Encodable { var routes: [RouteWire]; var courses: [CourseWire]; var families: [FamilyWire] }
+    struct Wire: Encodable { var routes: [RouteWire]; var courses: [CourseWire]; var families: [FamilyWire]; var emptyText = CorePhrase.text(RouteSuggestionText.missing(.noRoutes)) }
 
     static func run(_ args: [String: Any], store: WhoopStore) async -> String {
         let clock = CoreClock(args)
