@@ -393,7 +393,7 @@ enum SettingsSearchCatalog {
             title: "Style",
             keywords: ["theme", "dark mode", "light mode", "preset", "accent colour", "app icon",
                        "coloured icons", "tab bar", "rings", "score rings", "classic rings", "living rings",
-                       "coloured rings"]
+                       "coloured rings", "own theme", "chart line", "grid", "sleep stage pattern", "colour blind"]
         ),
         SettingsSearchEntry(
             id: .background,
