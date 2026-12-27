@@ -1,0 +1,7 @@
+{"open_at_most": 5, "strings": [
+  {"name": "forge_roadmap_next", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
+  {"name": "forge_roadmap_suggest", "why": "open"},
+  {"name": "forge_roadmap_suggest_note", "why": "open"},
+  {"name": "donation_not_in_it", "why": "open"},
+  {"name": "donation_sports_title", "why": "open"}
+]}

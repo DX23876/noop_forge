@@ -16,5 +16,8 @@
 # apple 119 -> 113 on 2026-12-08: six of these were stale catalog entries no source spelled any more,
 # removed with `i18n_audit.py --remove-stale` (I18N_CI_PLAN.md Ü9).
 
-android 35
+# android 35 -> 38 on 2026-12-27 is not three new strings: since the generated file exists the gate reads
+# every file of `values/`, and three had stood in files beside strings.xml unseen.
+
+android 38
 apple 112

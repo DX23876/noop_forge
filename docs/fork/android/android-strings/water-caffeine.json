@@ -1,0 +1,14 @@
+{"open_at_most": 12, "strings": [
+  {"name": "l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900", "why": "open"},
+  {"name": "l10n_caffeine_log_flag_drinks_late_enough_to_still_af311272", "why": "open"},
+  {"name": "l10n_caffeine_log_have_your_last_caffeine_by_about_16b09033", "why": "open"},
+  {"name": "l10n_caffeine_log_late_caffeine_nudge_6b2ff690", "why": "open"},
+  {"name": "l10n_hydration_screen_clear_today_1be870ea", "why": "open"},
+  {"name": "l10n_hydration_screen_custom_amount_f7219236", "why": "open"},
+  {"name": "l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889", "why": "open"},
+  {"name": "hydration_subtitle", "why": "open"},
+  {"name": "caffeine_bedtime_cutoff_a11y", "why": "open"},
+  {"name": "caffeine_logged_toast", "why": "open"},
+  {"name": "caffeine_most_recent_intake_ago", "why": "open"},
+  {"name": "caffeine_intakes_in_estimate", "why": "open"}
+]}

@@ -1,0 +1,8 @@
+{"open_at_most": 6, "texts": [
+  {"text": "Change on the trend", "file": "WeightDetailView.swift", "why": "open"},
+  {"text": "Stretch", "file": "WeightDetailView.swift", "why": "open"},
+  {"text": "Weight history", "file": "WeightDetailView.swift", "why": "open"},
+  {"text": "Delete weigh-in", "file": "WeightDetailView.swift", "why": "open"},
+  {"text": "Lowest weigh-in of 10 days", "file": "WeightTrackerSheets.swift", "why": "open"},
+  {"text": "Notifications are off for NOOP Forge. Turn them on in the system settings.", "file": "WeightTrackerSheets.swift", "why": "open"}
+]}

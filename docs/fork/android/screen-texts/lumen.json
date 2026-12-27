@@ -1,0 +1,5 @@
+{"open_at_most": 3, "texts": [
+  {"text": "Top", "file": "LumenCards.swift", "why": "open"},
+  {"text": "Set a wake time", "file": "LumenTiles.swift", "why": "open"},
+  {"text": "Set up in Settings", "file": "LumenTiles.swift", "why": "open"}
+]}

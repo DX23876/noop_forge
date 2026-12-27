@@ -68,6 +68,21 @@ catalog instead), catalog keys returned for the UI to translate, log and asserti
 - `// i18n: prompt|developer|data|table` alone on a line in the first 40 lines of a file, or the same as a
   `core` entry in `Tools/i18n_allow.json` when the file should not carry it.
 
+## Android's words come from the catalogue
+
+`Strand/Resources/Localizable.xcstrings` is the one source for both phones (2026-12-27). A string resource is a
+name for a catalogue key: `docs/fork/android/string-links.json` holds the links, and
+`Tools/gen_android_strings.py` writes `values*/strings_catalogue.xml` from them in every language. Never edit
+those files; change the catalogue and run the script. Kotlin keeps reading `R.string.<name>`.
+
+- A new Android text: `python3 Tools/gen_android_strings.py --link <name> '<catalogue key>'`.
+- A text only Android can say (a permission dialog, battery optimisation, a notification channel): an entry with
+  `"why": "android: <reason>"` in `docs/fork/android/android-strings/<screen group>.json`.
+- The entries with `"why": "open"` there are older texts whose words differ from the iPhone's. `--list <group>` shows
+  each beside the nearest iPhone text. Their number only goes down.
+- `test_gen_android_strings.py` and the commit hook hold all of this, and that no value asks for an argument its
+  Kotlin callers do not pass.
+
 ## Android: lint and the pseudo-locale
 
 - **Not text, not translated.** A string that never reaches the screen as words (a Compose animation

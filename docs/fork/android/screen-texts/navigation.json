@@ -1,0 +1,9 @@
+{"open_at_most": 7, "texts": [
+  {"text": "Opens Experiments, where this can be switched off.", "file": "ForgeNavigation.swift", "why": "open"},
+  {"text": "Strength in Effort", "file": "ForgeNavigation.swift", "why": "open"},
+  {"text": "Blood oxygen on a WHOOP 4.0", "file": "ForgeNavigation.swift", "why": "open"},
+  {"text": "Training-based VO₂max", "file": "ForgeNavigation.swift", "why": "open"},
+  {"text": "This session is no longer stored.", "file": "ForgeNavigation.swift", "why": "open"},
+  {"text": "Opens the iPhone's settings", "file": "ForgePermissions.swift", "why": "open"},
+  {"text": "Search for a value like resting heart rate, a page like Workouts or a setting like the alarm.", "file": "ForgeSearchView.swift", "why": "open"}
+]}

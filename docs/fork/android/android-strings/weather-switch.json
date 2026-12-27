@@ -1,0 +1,7 @@
+{"open_at_most": 5, "strings": [
+  {"name": "forge_your_data_on_phone", "why": "open"},
+  {"name": "forge_your_data_ecg", "why": "open"},
+  {"name": "e_delete_goes", "why": "open"},
+  {"name": "e_delete_stays", "why": "open"},
+  {"name": "e_delete_confirm_title", "why": "open"}
+]}

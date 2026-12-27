@@ -51,6 +51,9 @@ import sys
 import pathlib
 
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gen_android_strings as android  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SW = ROOT / "Strand/System/AppChangelog.swift"
 KT = ROOT / "android/app/src/main/java/com/noop/ui/AppChangelog.kt"
@@ -77,7 +80,18 @@ def esc_xml(s: str) -> str:
 
 
 def write_title_strings(key: str, title: str, locales: dict) -> None:
-    """Add `key` to values/ and each Android locale, before </resources>. Idempotent."""
+    """Give Android the title. A title the text catalogue already holds is linked to it, like every other text;
+    otherwise `key` goes into values/ and each Android locale, before </resources>, until the catalogue has it:
+    `Tools/gen_android_strings.py --check` then asks for the link. Idempotent."""
+    if key in android.links_of(android.Source()):
+        return
+    strings = android.Source().json(android.CATALOGUE, {"strings": {}})["strings"]
+    if title in strings:
+        android.adopt(ROOT, {key: android.link_of(title, None, strings)})
+        print(f"  {key}: linked to the text catalogue")
+        return
+    print(f"  the text catalogue has no {title!r} yet: add it there, then "
+          f"`python3 Tools/gen_android_strings.py --link {key} {title!r}`")
     missing = []
     for loc, d in LOCALE_DIRS.items():
         path = RES / d / "strings.xml"

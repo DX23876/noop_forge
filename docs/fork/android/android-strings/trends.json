@@ -1,0 +1,5 @@
+{"open_at_most": 3, "strings": [
+  {"name": "forge_average_value", "why": "open"},
+  {"name": "forge_vs_previous", "why": "open"},
+  {"name": "forge_not_enough_days", "why": "open"}
+]}
