@@ -531,6 +531,7 @@ struct ForgeTrainingView: View {
                 }
             }
             .padding(.top, 12)
+            YearInSportRow()
             if recent.isEmpty, recentLoaded {
                 Text("Workouts you record or import appear here.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)

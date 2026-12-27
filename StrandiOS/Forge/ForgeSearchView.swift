@@ -19,11 +19,14 @@ struct ForgeSearchView: View {
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
     @AppStorage(AppTabs.storageKey) private var freeTabRaw = ""
+    private var extras = ExtraSwitches()
     /// What Health's list shows (`ForgeHealthAllIn`) is what the search finds.
     private var switches: AppPages.Switches {
         AppPages.Switches(cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies), ageless: HealthspanFeature.isEnabled,
                           dailyRhythm: dailyRhythmShown, beatToBeat: !repo.activeDeviceIsAppleWatch, coach: CoachFeaturePrefs.isEnabled,
-                          nutritionTab: AppTabs.isTab(.food, stored: freeTabRaw, coachOn: CoachFeaturePrefs.isEnabled))
+                          nutritionTab: AppTabs.isTab(.food, stored: freeTabRaw, coachOn: CoachFeaturePrefs.isEnabled),
+                          cycleOffered: cycleEnabled || profile.cycleAwarenessApplies, sober: extras.sober, medication: extras.medication,
+                          forgecore: extras.forgecore)
     }
 
     /// Where a screen result goes. Each case pushes the value its stack already knows.

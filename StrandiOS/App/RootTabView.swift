@@ -175,7 +175,9 @@ struct RootTabView: View {
         // Same for the redesign's pushed pages and sheets, which the board comparison captures one by one.
         if let i = args.firstIndex(of: "--demo-route"), i + 1 < args.count {
             // Effort and Rest take Today's values, so they are opened from the rings instead.
-            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress, "jetlag": .jetLag, "strengthchanges": .strengthChanges, "endurancestrength": .enduranceStrength, "trainingstudio": .trainingStudio, "race": .race, "data": .data, "history": .history, "finishsetup": .finishSetup, "readylooks": .readyLooks]
+            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress, "jetlag": .jetLag, "strengthchanges": .strengthChanges, "endurancestrength": .enduranceStrength, "trainingstudio": .trainingStudio, "race": .race, "data": .data, "history": .history, "finishsetup": .finishSetup, "readylooks": .readyLooks,
+                "extras": .extras, "daysession": .daySession, "runwalk": .runWalk, "planpause": .planPause, "speed": .speed, "heat": .heat, "strengthtest": .strengthTest, "ways": .ways, "privateplaces": .privatePlaces, "newroutes": .newRoutes,
+                "yearinsport": .yearInSport, "mealplan": .mealPlan, "shoppinglist": .shoppingList, "labreport": .labReport, "sober": .sober, "medication": .medication, "agesliders": .ageSliders, "forgecore": .forgecore, "bodyscan": .bodyScan, "straphelp": .strapHelp]
             // The cycle demo turns cycle tracking on; the seeder adds the cycle with `--demo-cycle`.
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
@@ -1019,7 +1021,7 @@ struct RootTabView: View {
             Group {
                 switch dest {
                 case .insightsHub: InsightsHubView()
-                case .labBook: LabBookView()
+                case .labBook: ForgePrivateGate(area: .healthRecords) { LabBookView() }
                 case .fusedRecord: FusedRecordHost()
                 case .rhythm: RhythmHost(onClose: { routedPillar = nil })
                 case .devices: DevicesView()
@@ -1727,7 +1729,7 @@ enum MoreDestination: Hashable, Codable {
         // Every route to AgeLess opens the new page.
         case .ageless:         ForgeAgeLessView()
         case .rhythmAge:       RhythmAgeDetailView()
-        case .labBook:         LabBookView()
+        case .labBook:         ForgePrivateGate(area: .healthRecords) { LabBookView() }
         case .stress:          StressView()
         case .breathe:         BreathingView()
         case .rhythm:          RhythmHost()

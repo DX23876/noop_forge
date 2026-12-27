@@ -16,7 +16,7 @@ struct YourDataView: View {
     #endif
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     @EnvironmentObject private var repo: Repository
-    /// The one switch kept in the database, where both phones and a backup find it.
+    /// The switches for the weather are kept in the database, where both phones and a backup find them.
     @State private var weatherOn = false
 
     var body: some View {
@@ -38,7 +38,9 @@ struct YourDataView: View {
 
     private func readWeather() async {
         guard let store = await repo.storeHandle() else { return }
-        weatherOn = await RaceWeatherKeeper.consent(store) == true
+        // Two questions, one way out: the forecast for races and plans, and the hours of past workouts.
+        let past = (try? await PastWeather.consent(store)) ?? nil
+        weatherOn = await RaceWeatherKeeper.consent(store) == true || past == true
     }
 
     // MARK: - What is recorded
@@ -103,6 +105,16 @@ struct YourDataView: View {
             ForEach(routes, id: \.exit) { route in
                 exitRow(route.exit, route.state)
             }
+            #if os(iOS)
+            // Not a way out but what holds back on one: a shared way ends before these places.
+            if PageReady.privatePlaces {
+                NavigationLink(destination: ForgePrivatePlacesPage()) {
+                    SettingsLinkLabel(icon: SettingsIcon("eye.slash", hue: .pink), title: Text(verbatim: AppPages.title(.privatePlaces)),
+                                      info: Text("Around these places a shared way is left out."))
+                }
+                .buttonStyle(.plain)
+            }
+            #endif
         }
     }
 

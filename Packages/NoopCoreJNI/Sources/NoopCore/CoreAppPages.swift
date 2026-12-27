@@ -38,7 +38,9 @@ enum CoreAppPages {
         func on(_ key: String, _ fallback: Bool) -> Bool { args[key] as? Bool ?? fallback }
         let switches = AppPages.Switches(cycle: on("cycle", false), ageless: on("ageless", true),
                                          dailyRhythm: on("dailyRhythm", false), beatToBeat: on("beatToBeat", true),
-                                         coach: on("coach", true), nutritionTab: on("nutritionTab", true), apple: false)
+                                         coach: on("coach", true), nutritionTab: on("nutritionTab", true), apple: false,
+                                         cycleOffered: on("cycleOffered", false), sober: on("sober", false),
+                                         medication: on("medication", false), forgecore: on("forgecore", false))
         let search = AppPages.searchable(switches).map {
             Wire.Page(id: $0.rawValue, title: AppPages.title($0), place: AppPages.place($0, nutritionTab: switches.nutritionTab), keywords: AppPages.keywords($0),
                       opens: $0.opens?.rawValue)

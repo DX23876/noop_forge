@@ -19,6 +19,10 @@ struct WorkoutCompletionView: View {
                         .font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
                     saveStatus
                     takeaway
+                    #if os(iOS)
+                    MedalLine(row: completion.recording.row, saved: completion.status == .saved)
+                    RunWalkCheck(row: completion.recording.row, saved: completion.status == .saved)
+                    #endif
                     metrics
                     if let personalBest = completion.personalBest { WorkoutPersonalBestView(result: personalBest) }
                     WorkoutRecordingSectionsView(timeline: completion.recording.timeline,

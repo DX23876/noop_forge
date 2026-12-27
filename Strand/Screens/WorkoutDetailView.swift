@@ -839,7 +839,13 @@ extension WorkoutDetailView {
                        subtitle: "\(forgeWhen)", lazy: true) {
             GoalContributionNote(row: row)
             forgeStats
+            #if os(iOS)
+            WorkoutBestTimesLine(row: row)
+            #endif
             routeCard
+            #if os(iOS)
+            WorkoutWaysLink(row: row)
+            #endif
             WorkoutElevationCard(series: elevationSeries, elevation: elevation, sport: row.sport,
                                  system: distanceUnitSystem)
             ForEach(recordings) { recording in
@@ -849,6 +855,9 @@ extension WorkoutDetailView {
                                              elevation: elevationSeries)
             }
             WorkoutMeasuresView(card: measures)
+            #if os(iOS)
+            ReserveRideCard(row: row)
+            #endif
             forgeHeart
             forgeRecovery
             SessionEchoCardView(card: echo)

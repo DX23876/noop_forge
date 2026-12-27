@@ -123,6 +123,7 @@ struct StudioSessionSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             dayAndLength
             variants
+            RoutesThatFitRow(session: session)
             if let tip = StudioSessionText.tip(session) {
                 Label {
                     Text(tip).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

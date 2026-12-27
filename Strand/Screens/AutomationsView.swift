@@ -157,6 +157,7 @@ struct AutomationsView: View {
             quietHoursRows
             #endif
             morningSummaryRow
+            MessagePictureSwitch()
             JournalReminderRow(asRows: true)
             if strap { inactivityRows }
         }

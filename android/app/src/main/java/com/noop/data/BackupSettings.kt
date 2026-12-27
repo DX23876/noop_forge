@@ -147,6 +147,10 @@ object BackupSettingsCodec {
         "today.tilesBelowTimeline" to Kind.BOOL,
         // The cards on Today as one JSON list, each with its kind, catalogue key and size.
         "today.widgets" to Kind.STRING,
+        // What the wearer turned on under Extras. The lock of those pages is not carried: a new phone locks them.
+        "extras.sober" to Kind.BOOL,
+        "extras.medication" to Kind.BOOL,
+        "extras.figure" to Kind.BOOL,
     )
 
     /**
@@ -226,7 +230,9 @@ object BackupSettingsBridge {
                                             "today.header", "tabs.choice", "haptics.level")
     /** Whitelisted switches and where `noop_prefs` keeps them. */
     internal val BOOL_KEYS = mapOf("today.showsTimeline" to "forge.today.showsTimeline",
-                                   "today.tilesBelowTimeline" to "forge.today.tilesBelowTimeline")
+                                   "today.tilesBelowTimeline" to "forge.today.tilesBelowTimeline",
+                                   "extras.sober" to "extras.sober", "extras.medication" to "extras.medication",
+                                   "extras.figure" to "extras.figure")
     /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
     internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
     /** Whether a food block whose every line is sure skips its preview; read by the food block screen. */

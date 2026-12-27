@@ -61,6 +61,7 @@ struct ForgeLogSheet: View {
                         dueBlock(due)
                     }
                 }
+                DueDoses()
                 ForEach(content.blocks, id: \.self) { block($0) }
                 if coachFeatureEnabled { coachRow }
                 if !stacks.isEmpty { sets }

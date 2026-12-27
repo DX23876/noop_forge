@@ -1,0 +1,26 @@
+import SwiftUI
+
+/// The switches of the Extras page: what a person has to want before the app shows anything of it. Off until the wearer
+/// turns one on; off again hides the matter and deletes nothing. The keys are the same on both phones and in a backup.
+///
+/// The cycle keeps its own switches (`AppModel.cycleAwarenessKey`); Extras is a second door to them.
+///
+/// Analysis migration required: no. Presentation only.
+enum ExtraFeatures {
+    static let soberKey = "extras.sober"
+    static let medicationKey = "extras.medication"
+    static let figureKey = "extras.figure"
+    /// Forgecore stands under Experiments, not under Extras.
+    static let forgecoreKey = "experiments.forgecore"
+
+    /// Whether one is on, for code that is no view (reminders, the plus).
+    static func isOn(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
+}
+
+/// The same switches for a view, drawn again when one of them is flipped.
+struct ExtraSwitches: DynamicProperty {
+    @AppStorage(ExtraFeatures.soberKey) private(set) var sober = false
+    @AppStorage(ExtraFeatures.medicationKey) private(set) var medication = false
+    @AppStorage(ExtraFeatures.figureKey) private(set) var figure = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private(set) var forgecore = false
+}

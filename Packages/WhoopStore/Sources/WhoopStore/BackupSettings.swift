@@ -188,6 +188,10 @@ public enum BackupSettings {
         // `journal.customBehaviors` not in `appleDefaultsKey`: the iPhone keeps the list as data under two keys, so the
         // app layer (`DataBackup`) bridges it.
         "today.widgets": .string,
+        // What the wearer turned on under Extras (round B). The lock of those pages is not carried: a new phone locks them.
+        "extras.sober": .bool,
+        "extras.medication": .bool,
+        "extras.figure": .bool,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -256,6 +260,9 @@ public enum BackupSettings {
         "today.header": "today.header",
         "tabs.choice": "tabs.choice",
         "haptics.level": "haptics.level",
+        "extras.sober": "extras.sober",
+        "extras.medication": "extras.medication",
+        "extras.figure": "extras.figure",
         "today.showsTimeline": "forge.today.showsTimeline",
         "today.tilesBelowTimeline": "forge.today.tilesBelowTimeline",
     ]

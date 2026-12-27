@@ -3,7 +3,8 @@ import XCTest
 
 /// The one page table both phones read (`AppPages`), and its way to Android (`pages.all`).
 final class CoreAppPagesTests: XCTestCase {
-    private let everything = AppPages.Switches(cycle: true, ageless: true, dailyRhythm: true, beatToBeat: true, coach: true)
+    private let everything = AppPages.Switches(cycle: true, ageless: true, dailyRhythm: true, beatToBeat: true, coach: true,
+                                               cycleOffered: true, sober: true, medication: true, forgecore: true)
 
     func testEveryPageInAListIsFoundByTheSearch() {
         let found = Set(AppPages.searchable(everything))
@@ -46,7 +47,7 @@ final class CoreAppPagesTests: XCTestCase {
     }
 
     func testAndroidGetsTheSameTable() async throws {
-        let text = await CoreCall.run("pages.all", #"{"cycle":true,"dailyRhythm":true}"#)
+        let text = await CoreCall.run("pages.all", #"{"cycle":true,"dailyRhythm":true,"cycleOffered":true,"sober":true,"medication":true,"forgecore":true}"#)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
         let search = try XCTUnwrap(json["search"] as? [[String: Any]])
         var android = everything
@@ -68,7 +69,7 @@ final class CoreAppPagesTests: XCTestCase {
         XCTAssertEqual(ids(.history), [.trends, .weeklyReport, .dailyRhythm, .whatWorks, .allMetrics, .compare])
         XCTAssertTrue(ids(.you).isSuperset(of: [.strap, .data, .learned, .help, .achievements]))
         XCTAssertTrue(ids(.data).isSuperset(of: [.dataSources, .appleHealth, .backup, .exportAll, .deleteAll, .storage, .yourData]))
-        XCTAssertEqual(AppPages.list(.health, everything).flatMap(\.rows).count, 13)
+        XCTAssertEqual(AppPages.list(.health, everything).flatMap(\.rows).filter { ![.sober, .medication].contains($0.id) }.count, 13)
         let found = Set(AppPages.searchable(everything))
         XCTAssertTrue(found.isSuperset(of: [.live, .muscles, .arrangeToday, .data, .history, .trends, .backup, .dataSources]))
     }
@@ -84,6 +85,35 @@ final class CoreAppPagesTests: XCTestCase {
         XCTAssertTrue(rows.allSatisfy { !($0["purpose"] ?? "").isEmpty })
         XCTAssertEqual(Set((json["states"] as? [String: String] ?? [:]).keys), Set(AppPermissions.State.allCases.map(\.rawValue)))
         XCTAssertFalse(AppPermissions.kinds(apple: true).contains(.wristAlerts))
+    }
+
+    /// Round B: a page is in no list and in no search before its package has filled it, whatever is switched on.
+    func testAPageWithoutContentIsFoundNowhere() {
+        let ready: [AppPages.ID: Bool] = [
+            .daySession: PageReady.daySession, .runWalk: PageReady.runWalk, .planPause: PageReady.planPause, .speed: PageReady.speed,
+            .heat: PageReady.heat, .strengthTest: PageReady.strengthTest, .ways: PageReady.ways, .privatePlaces: PageReady.privatePlaces,
+            .newRoutes: PageReady.newRoutes, .yearInSport: PageReady.yearInSport, .mealPlan: PageReady.mealPlan,
+            .shoppingList: PageReady.shoppingList, .labReport: PageReady.labReport, .sober: PageReady.sober, .medication: PageReady.medication,
+            .ageSliders: PageReady.ageSliders, .strapHelp: PageReady.strapHelp, .forgecore: PageReady.forgecore, .bodyScan: PageReady.bodyScan]
+        let found = Set(AppPages.searchable(everything))
+        let listed = Set(AppPages.Tab.allCases.flatMap { AppPages.list($0, everything) }.flatMap(\.rows).map(\.id))
+        for (id, isReady) in ready {
+            XCTAssertEqual(found.contains(id), isReady, "\(id)")
+            if !isReady { XCTAssertFalse(listed.contains(id), "\(id) is a dead row") }
+        }
+    }
+
+    /// Extras stands in You only while it has something to offer; Forgecore only while its switch is on.
+    func testWhatThePersonHasToWantFirst() {
+        func you(_ s: AppPages.Switches) -> [AppPages.ID] { AppPages.list(.you, s).flatMap(\.rows).map(\.id) }
+        XCTAssertTrue(you(AppPages.Switches(cycleOffered: true)).contains(.extras))
+        XCTAssertEqual(you(AppPages.Switches()).contains(.extras), PageReady.sober || PageReady.medication || PageReady.figure)
+        let off = Set(AppPages.Tab.allCases.flatMap { AppPages.list($0, AppPages.Switches()) }.flatMap(\.rows).map(\.id))
+        XCTAssertTrue(off.isDisjoint(with: [.sober, .medication, .forgecore]))
+        XCTAssertFalse(AppPages.searchable(AppPages.Switches()).contains(.forgecore))
+        // Somebody who looks for the counter finds it before it is on, and lands on Extras.
+        XCTAssertEqual(AppPages.searchable(AppPages.Switches()).contains(.sober), PageReady.sober)
+        XCTAssertEqual(AppPages.title(.forgecore), "Forgecore")
     }
 
     /// Something to do is carried out through the ways the help already knows, never through a page of its own.

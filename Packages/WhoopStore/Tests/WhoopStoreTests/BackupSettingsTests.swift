@@ -252,6 +252,22 @@ final class BackupSettingsTests: XCTestCase {
         XCTAssertEqual(cards["today.widgets"] as? String, #"[{"kind":"goals"}]"#)
     }
 
+    /// What was turned on under Extras crosses a backup; the lock of those pages never does, so a new phone locks them.
+    func testExtrasCrossABackupAndTheirLockDoesNot() throws {
+        let source = try freshDefaults()
+        source.set(true, forKey: "extras.sober")
+        source.set(false, forKey: "extras.medication")
+        source.set(false, forKey: "lock.sober")
+        let encoded = try XCTUnwrap(BackupSettings.encode(BackupSettings.snapshot(from: source)))
+        let destination = try freshDefaults()
+        BackupSettings.apply(BackupSettings.decode(encoded), to: destination)
+        XCTAssertEqual(destination.object(forKey: "extras.sober") as? Bool, true)
+        XCTAssertEqual(destination.object(forKey: "extras.medication") as? Bool, false)
+        XCTAssertNil(destination.object(forKey: "extras.figure"), "never set, never written")
+        XCTAssertNil(destination.object(forKey: "lock.sober"))
+        XCTAssertFalse(BackupSettings.whitelist.keys.contains { $0.hasPrefix("lock.") })
+    }
+
     /// The food block's "log sure blocks without a preview" switch (plan "Topf aus Zutaten", N7) crosses a backup
     /// as a JSON boolean under the same key on both platforms.
     func testFoodBlockPreviewSwitchSurvivesARestore() throws {

@@ -855,6 +855,8 @@ final class AppModel: ObservableObject {
             await self.adoptJournalStoresOnce()
             await self.intelligence.prepareAnalysisRecipe()
             try? await Task.sleep(nanoseconds: 6_000_000_000)  // give the first offload a moment
+            // The ways of the workouts, once per start: best times, ways and heat read them.
+            if let store = await self.repo.storeHandle() { RouteRefresh.start(store: store) }
             // FIX 2(a): DEFER the heavy one-shot 4000-day heal/rescore while an import is in flight. A
             // large Apple Health import is the worst-case launch overlap , running a 4000-iteration heal
             // + rescore concurrently with the import's parse+writes is what produced the ~1-minute app-wide
@@ -1818,6 +1820,7 @@ final class AppModel: ObservableObject {
                 lastWorkout = recording.row
                 // The saved session goes to intervals.icu when workout upload is on and automatic.
                 IntervalsICUAutoRunner.afterWorkoutSaved(repo: repo)
+                RouteRefresh.start(store: store)
                 let personalBest = try? await repo.personalBest(for: recording)
                 if let best = personalBest {
                     // A note on the messages page too (plan B4), so it is still there after the summary closes.

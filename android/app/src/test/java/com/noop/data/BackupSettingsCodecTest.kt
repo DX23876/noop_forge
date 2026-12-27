@@ -136,6 +136,18 @@ class BackupSettingsCodecTest {
         assertTrue(BackupSettingsBridge.PLAIN_STRING_KEYS.containsAll(listOf("today.header", "tabs.choice", "haptics.level")))
     }
 
+    /** What was turned on under Extras crosses a backup; the lock of those pages never does. */
+    @Test fun extrasCrossABackupAndTheirLockDoesNot() {
+        val json = requireNotNull(BackupSettingsCodec.encode(mapOf(
+            "extras.sober" to true, "extras.medication" to false, "extras.figure" to true, "lock.sober" to false)))
+        val back = BackupSettingsCodec.decode(json)
+        assertEquals(true, back["extras.sober"])
+        assertEquals(false, back["extras.medication"])
+        assertEquals(true, back["extras.figure"])
+        assertTrue(BackupSettingsCodec.WHITELIST.keys.none { it.startsWith("lock.") })
+        assertEquals("extras.sober", BackupSettingsBridge.BOOL_KEYS["extras.sober"])
+    }
+
     /**
      * Tester report 2026-12-15: an activity the Mac detected was never detected on the phone the backup was restored
      * onto. Detection is the shared core on every platform but runs only while its switch is on, and the switch was

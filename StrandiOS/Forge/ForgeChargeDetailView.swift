@@ -66,6 +66,13 @@ enum ForgeRoute: Hashable, Codable {
     case finishSetup, readyLooks
     /// What is still coming in the first weeks (`WhatIsComing`), opened from its message on Today.
     case whatIsComing
+    /// What a person has to want first, each with its switch and its lock.
+    case extras
+    /// The pages of round B. Each is filled by its package; `PageReady` says which can already be found.
+    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+    case mealPlan, shoppingList, labReport, ageSliders, strapHelp, forgecore
+    /// The private pages. They open behind their switch and their lock.
+    case sober, medication, bodyScan
 }
 
 extension View {
@@ -96,7 +103,7 @@ extension View {
             case .strengthSession(let id): ForgeStrengthSessionHost(workoutId: id)
             case .inbox: ForgeInboxPage()
             case .workout(let startTs, let sport): ForgeWorkoutDetailHost(startTs: startTs, sport: sport)
-            case .cycle: ForgeCycleView()
+            case .cycle: ForgePrivateGate(area: .cycle) { ForgeCycleView() }
             case .food: ForgeFoodView(onAsk: onAsk)
             case .foodAdd: ForgeFoodView(onAsk: onAsk, opensAdd: true)
             case .fitnessProgress: TrainingLoadView(page: .fitness)
@@ -116,6 +123,26 @@ extension View {
             case .finishSetup: ForgeFinishSetupPage()
             case .readyLooks: ForgeReadyLooksView()
             case .whatIsComing: ForgeWhatIsComingPage()
+            case .extras: ForgeExtrasPage()
+            case .daySession: ForgeDaySessionPage()
+            case .runWalk: ForgeRunWalkPage()
+            case .planPause: ForgePlanPausePage()
+            case .speed: ForgeSpeedPage()
+            case .heat: ForgeHeatPage()
+            case .strengthTest: StrengthTestWeekPage()
+            case .ways: ForgeWaysPage()
+            case .privatePlaces: ForgePrivatePlacesPage()
+            case .newRoutes: ForgeNewRoutesPage()
+            case .yearInSport: ForgeYearInSportPage()
+            case .mealPlan: ForgeMealPlanPage()
+            case .shoppingList: ForgeShoppingListPage()
+            case .labReport: ForgeLabReportPage()
+            case .sober: ForgeSwitchedPage(area: .sober) { ForgeSoberPage() }
+            case .medication: ForgeSwitchedPage(area: .medication) { ForgeMedicationPage() }
+            case .ageSliders: ForgeAgeSlidersPage()
+            case .forgecore: ForgeDayBatteryPage()
+            case .bodyScan: ForgeSwitchedPage(area: .bodyScan) { ForgeBodyScanPage() }
+            case .strapHelp: ForgePlainPage(title: AppPages.title(.strapHelp), tab: .today) { StrapHelpList() }
             }
         }
     }

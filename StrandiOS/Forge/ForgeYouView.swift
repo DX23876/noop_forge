@@ -21,6 +21,8 @@ struct ForgeYouView: View {
     /// Nutrition leads the rows here while another page has its place in the tab bar.
     @AppStorage(AppTabs.storageKey) private var freeTabRaw = ""
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachOn = false
+    /// Whether Extras has the cycle to offer.
+    @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
 
     var body: some View {
         ScrollView {
@@ -35,7 +37,8 @@ struct ForgeYouView: View {
                 }
                 ForgeFinishSetupLine()
                 ForgeAllInGroups(groups: ForgeAllIn.groups(.you, AppPages.Switches(
-                    beatToBeat: !repo.activeDeviceIsAppleWatch, nutritionTab: AppTabs.isTab(.food, stored: freeTabRaw, coachOn: coachOn))))
+                    beatToBeat: !repo.activeDeviceIsAppleWatch, nutritionTab: AppTabs.isTab(.food, stored: freeTabRaw, coachOn: coachOn),
+                    cycleOffered: cycleEnabled || profile.cycleAwarenessApplies)))
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, NoopMetrics.space2)

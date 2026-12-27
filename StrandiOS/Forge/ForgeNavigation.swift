@@ -191,6 +191,26 @@ extension AppPages.ID {
         case .startWorkout: return "play"
         case .status: return "bandage"
         case .addDevice: return "plus.circle"
+        case .extras: return "square.stack.3d.up.badge.automatic"
+        case .daySession: return "figure.run"
+        case .runWalk: return "figure.walk"
+        case .planPause: return "pause.circle"
+        case .speed: return "stopwatch"
+        case .heat: return "thermometer.sun"
+        case .strengthTest: return "scalemass"
+        case .ways: return "map"
+        case .privatePlaces: return "eye.slash"
+        case .newRoutes: return "point.topleft.down.to.point.bottomright.curvepath"
+        case .yearInSport: return "sparkles.rectangle.stack"
+        case .mealPlan: return "menucard"
+        case .shoppingList: return "cart"
+        case .labReport: return "doc.text.viewfinder"
+        case .sober: return "leaf"
+        case .medication: return "pills"
+        case .ageSliders: return "slider.horizontal.below.rectangle"
+        case .strapHelp: return "checklist"
+        case .forgecore: return "circle.dotted.circle"
+        case .bodyScan: return "figure.arms.open"
         }
     }
 
@@ -266,6 +286,26 @@ extension AppPages.ID {
         case .storage: return .forge(.storage)
         case .deleteAll: return .forge(.deleteAll)
         case .yourData: return .forge(.yourData)
+        case .extras: return .forge(.extras)
+        case .daySession: return .forge(.daySession)
+        case .runWalk: return .forge(.runWalk)
+        case .planPause: return .forge(.planPause)
+        case .speed: return .forge(.speed)
+        case .heat: return .forge(.heat)
+        case .strengthTest: return .forge(.strengthTest)
+        case .ways: return .forge(.ways)
+        case .privatePlaces: return .forge(.privatePlaces)
+        case .newRoutes: return .forge(.newRoutes)
+        case .yearInSport: return .forge(.yearInSport)
+        case .mealPlan: return .forge(.mealPlan)
+        case .shoppingList: return .forge(.shoppingList)
+        case .labReport: return .forge(.labReport)
+        case .sober: return .forge(.sober)
+        case .medication: return .forge(.medication)
+        case .ageSliders: return .forge(.ageSliders)
+        case .forgecore: return .forge(.forgecore)
+        case .bodyScan: return .forge(.bodyScan)
+        case .strapHelp: return .forge(.strapHelp)
         // Things to do: `opens` has answered already, or the tab hands the action over.
         case .arrangeToday, .trainingSettings, .foodData, .addSleep, .startWorkout, .status, .addDevice: return nil
         }
@@ -329,6 +369,7 @@ struct ForgeHealthAllIn: View {
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
+    var extras = ExtraSwitches()
     /// Daily rhythm's door, by `RhythmAgeFeature.isShown`: read once per refresh, not on every redraw.
     @State private var dailyRhythm = false
 
@@ -336,7 +377,8 @@ struct ForgeHealthAllIn: View {
         ForgeAllInFooter(tab: .health, groups: ForgeAllIn.groups(.health, AppPages.Switches(
             cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies),
             ageless: HealthspanFeature.isEnabled,
-            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch), without: without))
+            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch, sober: extras.sober, medication: extras.medication),
+            without: without))
             // empty-card: Health's groups always hold entries
             .task(id: "\(repo.refreshSeq)|\(rhythmAgeEnabled)") {
                 dailyRhythm = RhythmAgeFeature.isShown(repo: repo, enabled: rhythmAgeEnabled)
@@ -347,9 +389,11 @@ struct ForgeHealthAllIn: View {
 /// Today's list. "Messages" asks the bell to open (`presentUpdatesInbox`), so the inbox has one presenter.
 struct ForgeTodayAllIn: View {
     @EnvironmentObject private var router: NavRouter
+    private var extras = ExtraSwitches()
 
     var body: some View {
-        ForgeAllInFooter(tab: .today, groups: ForgeAllIn.groups(.today, actions: [.messages: { router.presentUpdatesInbox = true }]))
+        ForgeAllInFooter(tab: .today, groups: ForgeAllIn.groups(.today, AppPages.Switches(forgecore: extras.forgecore),
+                                                                    actions: [.messages: { router.presentUpdatesInbox = true }]))
     }
 }
 

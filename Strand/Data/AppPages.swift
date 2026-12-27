@@ -32,6 +32,11 @@ enum AppPages {
         case intervalsICU, selfHostedPush, testCentre, whatNoopReads, siri
         // Things to do rather than pages: the search carries them out (`HelpTarget`)
         case startWorkout, status, addDevice
+        // Round B (`PageReady`): in no list and in no search until the page has its content
+        case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+        case mealPlan, shoppingList, labReport, sober, medication, ageSliders, strapHelp, forgecore, bodyScan
+        // What a person has to want first, behind one row in You
+        case extras
 
         /// An action of its tab (a settings sheet, an add sheet) the tab itself carries out.
         var isAction: Bool { [.trainingSettings, .foodData, .addSleep].contains(self) }
@@ -88,6 +93,16 @@ enum AppPages {
         var nutritionTab = true
         /// False on Android, which has no page for `appleOnly` ids.
         var apple = true
+        /// The cycle can be switched on under Extras: the profile allows it, or it is on.
+        var cycleOffered = false
+        /// Switched on by the wearer under Extras.
+        var sober = false
+        var medication = false
+        /// Switched on by the wearer under Experiments.
+        var forgecore = false
+
+        /// Whether Extras has anything to offer. An empty page is no page.
+        var extras: Bool { cycleOffered || PageReady.sober || PageReady.medication || PageReady.figure }
 
         func shows(_ id: ID) -> Bool {
             if id.appleOnly, !apple { return false }
@@ -97,7 +112,36 @@ enum AppPages {
             case .dailyRhythm: return dailyRhythm
             case .heartRhythm: return beatToBeat
             case .coach: return coach
+            case .extras: return extras
+            case .sober: return PageReady.sober && sober
+            case .medication: return PageReady.medication && medication
+            case .forgecore: return PageReady.forgecore && forgecore
+            case .daySession: return PageReady.daySession
+            case .runWalk: return PageReady.runWalk
+            case .planPause: return PageReady.planPause
+            case .speed: return PageReady.speed
+            case .heat: return PageReady.heat
+            case .strengthTest: return PageReady.strengthTest
+            case .ways: return PageReady.ways
+            case .privatePlaces: return PageReady.privatePlaces
+            case .newRoutes: return PageReady.newRoutes
+            case .yearInSport: return PageReady.yearInSport
+            case .mealPlan: return PageReady.mealPlan
+            case .shoppingList: return PageReady.shoppingList
+            case .labReport: return PageReady.labReport
+            case .ageSliders: return PageReady.ageSliders && ageless
+            case .strapHelp: return PageReady.strapHelp && beatToBeat
+            case .bodyScan: return PageReady.bodyScan
             default: return true
+            }
+        }
+
+        /// The search finds two private pages before they are switched on: somebody who looks for them is led to Extras.
+        func finds(_ id: ID) -> Bool {
+            switch id {
+            case .sober: return PageReady.sober
+            case .medication: return PageReady.medication
+            default: return shows(id)
             }
         }
     }
@@ -181,6 +225,27 @@ enum AppPages {
         case .startWorkout: return String(localized: "Start workout")
         case .status: return String(localized: "Sick, injured or a break")
         case .addDevice: return String(localized: "Add a device")
+        case .extras: return String(localized: "Extras")
+        case .daySession: return String(localized: "Your session for today")
+        case .runWalk: return String(localized: "Run with walking breaks")
+        case .planPause: return String(localized: "Pause the plan")
+        case .speed: return String(localized: "Speed and best times")
+        case .heat: return String(localized: "Used to heat")
+        case .strengthTest: return String(localized: "Find your weights")
+        case .ways: return String(localized: "Your ways")
+        case .privatePlaces: return String(localized: "Private places")
+        case .newRoutes: return String(localized: "New routes")
+        case .yearInSport: return String(localized: "Your year in sport")
+        case .mealPlan: return String(localized: "Meal plan")
+        case .shoppingList: return String(localized: "Shopping list")
+        case .labReport: return String(localized: "Read a report")
+        case .sober: return String(localized: "Sober counter")
+        case .medication: return String(localized: "Medication plan")
+        case .ageSliders: return String(localized: "What if")
+        case .strapHelp: return String(localized: "Connection help")
+        // One name in every language.
+        case .forgecore: return "Forgecore"
+        case .bodyScan: return String(localized: "Body scan")
         }
     }
 
@@ -188,28 +253,48 @@ enum AppPages {
     static func place(_ id: ID, nutritionTab: Bool = true) -> String {
         switch id {
         case .food where !nutritionTab: return String(localized: "You")
-        case .charge, .momentum, .messages, .arrangeToday, .status: return String(localized: "Today")
+        case .charge, .momentum, .messages, .arrangeToday, .status, .forgecore: return String(localized: "Today")
         case .trainingStudio, .race, .exercises, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
-             .trainingSettings, .startWorkout:
+             .trainingSettings, .startWorkout, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .privatePlaces,
+             .newRoutes, .yearInSport:
             return String(localized: "Training")
-        case .energyDay, .energyPlan, .water, .foodData, .food: return String(localized: "Nutrition")
+        case .energyDay, .energyPlan, .water, .foodData, .food, .mealPlan, .shoppingList: return String(localized: "Nutrition")
         case .alarms, .addSleep, .jetLag: return String(localized: "Sleep")
         case .vitals, .live, .heartDay, .ecg, .heartRhythm, .weight, .body, .healthRecords, .cycle, .stress, .mood, .breathe,
-             .ageless, .history, .coach:
+             .ageless, .history, .coach, .labReport, .sober, .medication, .ageSliders, .bodyScan:
             return String(localized: "Health")
         case .trends, .weeklyReport, .whatWorks, .allMetrics, .compare: return title(.history)
-        case .journal, .achievements, .strap, .data, .learned, .help: return String(localized: "You")
+        case .journal, .achievements, .strap, .data, .learned, .help, .extras: return String(localized: "You")
         case .dataSources, .appleHealth, .miBand, .valuesBySource, .sourceChoice, .backup, .exportAll, .shortcutsExport, .storage,
              .deleteAll, .yourData:
             return title(.data)
         case .scoringModel, .automations, .intervalsICU, .testCentre, .whatNoopReads, .siri: return String(localized: "Settings")
-        case .devices, .addDevice, .powerSaving: return title(.strap)
+        case .devices, .addDevice, .powerSaving, .strapHelp: return title(.strap)
         case .dailyRhythm, .selfHostedPush: return String(localized: "Experiments")
         }
     }
 
     /// The English words a page is found by beside its title; `SearchWordTable` carries them into the other languages.
-    static func keywords(_ id: ID) -> [String] {
+    static func keywords(_ id: ID) -> [String] { ownKeywords(id) + readyKeywords(id) }
+
+    /// What a page is also found by once a part of it has its content (`PageReady`).
+    private static func readyKeywords(_ id: ID) -> [String] {
+        let parts: [(Bool, [String])]
+        switch id {
+        case .workouts:
+            parts = [(PageReady.restoreWorkout, ["restore workout", "shorten workout"]), (PageReady.sharePicture, ["share picture"])]
+        case .weekPlan: parts = [(PageReady.moveSession, ["move session", "another day"])]
+        case .startWorkout:
+            parts = [(PageReady.followRoute, ["follow route"]), (PageReady.stepBeat, ["cadence", "metronome"]),
+                     (PageReady.trackMode, ["track", "laps", "400 m"])]
+        case .endurance: parts = [(PageReady.reserve, ["reserve", "w prime"])]
+        case .goals: parts = [(PageReady.weekSuggestion, ["challenge"])]
+        default: parts = []
+        }
+        return parts.filter(\.0).flatMap(\.1)
+    }
+
+    private static func ownKeywords(_ id: ID) -> [String] {
         switch id {
         case .charge: return ["recovery", "charge", "readiness", "calibration", "getting to know you"]
         case .momentum: return ["priority", "what matters", "levers", "today"]
@@ -287,13 +372,33 @@ enum AppPages {
         case .startWorkout: return ["start training", "record workout", "start workout", "new workout"]
         case .status: return ["sick", "ill", "illness", "injured", "break", "rest day", "status", "active"]
         case .addDevice: return ["add device", "pair", "new strap", "connect strap"]
+        case .extras: return ["extras", "private", "optional", "hide"]
+        case .daySession: return ["session today", "what should I train", "no plan"]
+        case .runWalk: return ["couch to 5k", "walk run", "run walk", "start running"]
+        case .planPause: return ["pause", "ill", "holiday"]
+        case .speed: return ["best times", "personal best", "5k", "10k", "marathon time", "am I getting fitter", "segments"]
+        case .heat: return ["heat", "hot", "acclimatisation"]
+        case .strengthTest: return ["test week", "one rep max", "find weights"]
+        case .ways: return ["map", "routes", "heatmap", "where I ran"]
+        case .privatePlaces: return ["private place", "home", "hide"]
+        case .newRoutes: return ["new route", "loop"]
+        case .yearInSport: return ["year", "wrapped", "year in review"]
+        case .mealPlan: return ["meal plan", "recipes", "what to eat"]
+        case .shoppingList: return ["shopping list", "groceries"]
+        case .labReport: return ["blood test", "lab", "report", "scan a report"]
+        case .sober: return ["alcohol", "nicotine", "quit", "smoking", "sober"]
+        case .medication: return ["medication", "medicine", "pills", "reminder"]
+        case .ageSliders: return ["body age what if", "what if", "sliders"]
+        case .strapHelp: return ["not connecting", "connection", "troubleshooting", "strap not found"]
+        case .forgecore: return ["energy today", "how much is left"]
+        case .bodyScan: return ["scan", "3D"]
         case .trainingSettings, .foodData: return []
         }
     }
 
     /// What the search offers, in the order it lists it: every page, and the things to do both phones know a way to.
     static func searchable(_ switches: Switches) -> [ID] {
-        ID.allCases.filter { (!$0.isAction || $0.opens != nil) && switches.shows($0) }
+        ID.allCases.filter { (!$0.isAction || $0.opens != nil) && switches.finds($0) }
     }
 
     // MARK: - All in <tab>
@@ -317,6 +422,7 @@ enum AppPages {
                 Row(id: .charge, subtitle: String(localized: "What moved it today"), topic: .heart),
                 Row(id: .momentum, subtitle: String(localized: "What is next"), topic: .goals),
                 Row(id: .messages, subtitle: String(localized: "Letters from the coach and app messages"), topic: .coach),
+                Row(id: .forgecore, subtitle: String(localized: "How much is left of today"), topic: .device, lab: true),
             ])]
         case .training:
             // Its settings are the sliders in the tab's header; the muscles are a page of Strength.
@@ -327,6 +433,7 @@ enum AppPages {
                 Row(id: .weekPlan, subtitle: String(localized: "What is planned for each day"), topic: .training),
                 Row(id: .routines, subtitle: String(localized: "Schedule, routines, imports, past sessions"), topic: .training, hue: .brown),
                 Row(id: .goals, subtitle: String(localized: "Week, month and long term"), topic: .goals),
+                Row(id: .ways, subtitle: String(localized: "Map, routes and private places"), topic: .training, hue: .teal),
             ]), Group(title: String(localized: "Understand"), rows: [
                 Row(id: .workouts, subtitle: String(localized: "Thirteen weeks at a glance"), topic: .training, hue: .green),
                 Row(id: .strength, subtitle: String(localized: "Volume, sessions and muscles"), topic: .training, hue: .indigo),
@@ -358,10 +465,12 @@ enum AppPages {
                 Row(id: .body, subtitle: String(localized: "Measurements and composition"), topic: .body, hue: .teal),
                 Row(id: .healthRecords, subtitle: String(localized: "Blood tests, blood pressure, appointments"), topic: .body, hue: .blue),
                 Row(id: .cycle, subtitle: String(localized: "Phase, period and your nights"), topic: .body, hue: .brown),
+                Row(id: .medication, subtitle: String(localized: "What to take, and when"), topic: .body, hue: .cyan),
             ]), Group(title: String(localized: "Mind"), rows: [
                 Row(id: .stress, subtitle: String(localized: "Through the day"), topic: .mind),
                 Row(id: .mood, subtitle: String(localized: "How your days felt"), topic: .mind, hue: .green),
                 Row(id: .breathe, subtitle: String(localized: "Guided breathing"), topic: .mind, hue: .indigo),
+                Row(id: .sober, subtitle: String(localized: "Your days without"), topic: .mind, hue: .teal),
             ]), Group(title: String(localized: "Over time"), rows: [
                 Row(id: .ageless, subtitle: String(localized: "Your body age"), topic: .goals),
                 Row(id: .history, subtitle: String(localized: "Trends, weekly report, every measure side by side"), topic: .neutral),
@@ -381,6 +490,7 @@ enum AppPages {
                 // Only while another page has its place in the tab bar.
                 Row(id: .food, subtitle: String(localized: "Meals, calories and nutrients"), topic: .food),
                 Row(id: .achievements, subtitle: String(localized: "What you reached so far"), topic: .training),
+                Row(id: .extras, subtitle: String(localized: "Off until you want it"), topic: .mind),
                 Row(id: .strap, subtitle: String(localized: "Battery, sync, devices"), topic: .device),
                 Row(id: .data, subtitle: String(localized: "Bring in, back up, export or delete"), topic: .water),
                 Row(id: .learned, subtitle: String(localized: "What your answers changed, and how to take it back"), topic: .coach),
