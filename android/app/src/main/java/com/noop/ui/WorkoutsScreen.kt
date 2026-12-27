@@ -1260,7 +1260,7 @@ private fun SessionsSection(
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.weight(1f)) {
-                SectionHeader(title = com.noop.core.StudioText.t(if (com.noop.ui.forge.ForgeDesign.preview) "Sessions" else "All Sessions"),
+                SectionHeader(title = if (com.noop.ui.forge.ForgeDesign.preview) com.noop.core.StudioText.t("Sessions") else uiString(R.string.l10n_workouts_screen_all_sessions_03bc4eb4),
                     overline = if (com.noop.ui.forge.ForgeDesign.preview) null else stringResource(R.string.forge_wo_log), trailing = stringResource(R.string.forge_wo_n_total, rows.size))
             }
             if (anySelectable) SelectPill(selectionMode, onToggleSelectMode)

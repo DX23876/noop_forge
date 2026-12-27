@@ -943,9 +943,10 @@ private fun WidgetCell(w: TodayWidget, editing: Boolean, modifier: Modifier, onR
     }
 }
 
-/** True while a Today tile is drawn as its figure alone, without the thirty-day line (iOS `numbersOnly`). */
 /** Set on a small tile that has a row to itself. */
 internal val LocalTileAlone = androidx.compose.runtime.compositionLocalOf { false }
+
+/** True while a Today tile is drawn as its figure alone, without the thirty-day line (iOS `numbersOnly`). */
 internal val LocalNumbersOnly = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable

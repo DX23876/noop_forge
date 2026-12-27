@@ -62,7 +62,7 @@ Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop 
         BreathProtocol(
             id: "coherence_5_5",
             title: "Coherence 5.5",
-            subtitle: "In and out equally long, about 5.5 breaths a minute",
+            subtitle: "In and out equally long, about 5.5 breaths a minute",   // i18n: ignore the app looks the line up in its catalogue
             edu: "Equal inhale and exhale at about 5.5 breaths per minute — a common coherence / resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session.",
             sessionHint: "Try about 10 minutes.",
             mode: .playable,
