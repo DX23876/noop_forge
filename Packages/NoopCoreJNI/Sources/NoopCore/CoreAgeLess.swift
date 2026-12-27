@@ -55,7 +55,7 @@ enum CoreAgeLess {
         var component: String; var current: Double; var next: Double; var years: Double
         var currentText: String; var nextText: String
         /// The open goal on the same number, or the template the lever turns into.
-        var goalId: String?; var goalTemplate: String?
+        var goalId: String?; var goalWords: String?; var goalTemplate: String?
         var goalValue: Double?; var goalStep: Double?; var goalHigher: Bool?
     }
     struct Detail: Encodable {
@@ -208,7 +208,7 @@ enum CoreAgeLess {
         return Lever(component: l.component.rawValue, current: l.currentValue, next: l.newValue, years: l.years,
                      currentText: HealthspanText.value(l.component, l.currentValue),
                      nextText: HealthspanText.value(l.component, l.newValue),
-                     goalId: running?.id.uuidString, goalTemplate: prefill?.template.rawValue,
+                     goalId: running?.id.uuidString, goalWords: running.map(AgeLessGoalLink.words), goalTemplate: prefill?.template.rawValue,
                      goalValue: prefill?.leverValue, goalStep: prefill?.stepSize, goalHigher: prefill?.higherIsBetter)
     }
 

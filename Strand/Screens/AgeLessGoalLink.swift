@@ -34,7 +34,7 @@ enum AgeLessGoalLink {
         }
     }
 
-    /// The templates that count as the same number as a measure, for "Goal running": a lean-mass lever is
+    /// The templates that count as the same number as a measure, for the running goal's row: a lean-mass lever is
     /// already served by a body-fat or a lean-mass goal. Templates, not metrics, because the three weekly
     /// rhythms share one metric and differ only in what their weeks count.
     static func templates(for c: HealthspanEngine.Component) -> Set<GoalTemplateID> {
@@ -51,6 +51,13 @@ enum AgeLessGoalLink {
             (goal.status == .active || goal.status == .paused)
                 && goal.templateId.flatMap(GoalTemplateID.init(rawValue:)).map { wanted.contains($0) } == true
         }
+    }
+
+    /// The running goal with what it asks for: "Goal: 7 h 30 min". One that counts kept weeks says its name instead.
+    static func words(_ goal: CoachGoal) -> String {
+        guard let metric = goal.templateId.flatMap(GoalTemplateID.init(rawValue:))?.metric, metric != .weeklyAdherence, let target = goal.target
+        else { return String(localized: "Goal: \(goal.title)") }
+        return String(localized: "Goal: \(LongTermFormat.value(target, metric))")
     }
 
     /// The prefill for a lever; nil when the measure has no template yet.

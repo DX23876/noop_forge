@@ -448,7 +448,8 @@ struct ForgeAgeLessGoalButton: View {
     var body: some View {
         if let running = AgeLessGoalLink.runningGoal(for: lever.component, in: goals.goals) {
             NavigationLink { LongTermGoalPage(goalId: running.id) } label: {
-                Label("Goal running", systemImage: "chevron.right").labelStyle(.titleAndIcon)
+                Label(AgeLessGoalLink.words(running), systemImage: "chevron.right").labelStyle(.titleAndIcon)
+                    .multilineTextAlignment(.leading).tapArea(7)
                     .font(ForgeFont.text(.footnote, .semibold)).foregroundStyle(ForgeColor.secondary)
             }
             .buttonStyle(.plain)

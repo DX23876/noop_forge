@@ -24,7 +24,7 @@ final class AgeLessGoalLinkTests: XCTestCase {
         XCTAssertEqual(AgeLessGoalLink.template(for: .leanMass), .bodyFat)
         for c in HealthspanEngine.Component.allCases {
             let t = try XCTUnwrap(AgeLessGoalLink.template(for: c), "\(c)")
-            // "Goal running" recognises the lever's own template, and the goal prices back onto the measure.
+            // The running goal recognises the lever's own template, and the goal prices back onto the measure.
             XCTAssertTrue(AgeLessGoalLink.templates(for: c).contains(t), "\(c)")
             XCTAssertEqual(AgeLessGoalLink.agelessTarget(template: t, target: 50)?.component, c, "\(c)")
             XCTAssertNotNil(GoalCatalog.template(t), "\(c)")
@@ -89,7 +89,15 @@ final class AgeLessGoalLinkTests: XCTestCase {
         XCTAssertEqual(AgeLessGoalLink.runningGoal(for: .zone45, in: [vigorous])?.id, vigorous.id)
     }
 
-    /// "Goal running" counts open goals on the same number only.
+    /// A running goal's row says what it asks for; one that counts kept weeks says its name.
+    func testARunningGoalSaysWhatItAsksFor() {
+        let steps = CoachGoal(title: "Walk more", target: 9_000, templateId: GoalTemplateID.stepsAverage.rawValue)
+        XCTAssertTrue(AgeLessGoalLink.words(steps).contains(LongTermFormat.value(9_000, .stepsAverage)), AgeLessGoalLink.words(steps))
+        let weeks = CoachGoal(title: "Active weeks", target: 10, templateId: GoalTemplateID.moderateWeekly.rawValue)
+        XCTAssertTrue(AgeLessGoalLink.words(weeks).contains("Active weeks"))
+    }
+
+    /// Only an open goal on the same number is a running one.
     func testRunningGoalMatchesTheSameNumber() {
         let stepDays = CoachGoal(kind: .activity, title: "Step days", templateId: GoalTemplateID.stepDays.rawValue,
                                  measure: .init(metric: .weeklyAdherence))

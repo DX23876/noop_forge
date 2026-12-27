@@ -81,7 +81,7 @@ struct ForgeRunWalkPage: View {
     private var ready: Bool { (answer != nil || olderStep != nil) && StudioRunWalk.dayRange.contains(days.count) }
 
     @ViewBuilder private var offer: some View {
-        StudioPhotoHeader(photo: StudioKind.photo(.running), title: RunWalkText.title.words, height: 200)
+        StudioPhotoHeader(photo: StudioKind.photo(.running), title: RunWalkText.goal.words, height: 200)
             .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
         Text(verbatim: RunWalkText.pitch.words).font(ForgeFont.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
         if let olderStep {

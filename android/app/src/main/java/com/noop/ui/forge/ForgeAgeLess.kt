@@ -338,7 +338,7 @@ internal fun LeverActions(lever: CoreAgeLess.Lever, onGoal: (CoreAgeLess.Lever) 
             Row(Modifier.heightIn(min = 30.dp).clickable(role = Role.Button) { onGoal(lever) }.padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
-                Text(StudioText.t("Goal running"), style = label, color = colors.textSecondary)
+                Text(lever.goalWords.orEmpty(), style = label, color = colors.textSecondary)
             }
         } else if (lever.goal != null) {
             Row(Modifier.heightIn(min = 30.dp).background(colors.charge.copy(alpha = AGELESS_WASH), CircleShape)

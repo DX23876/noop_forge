@@ -124,7 +124,7 @@ internal class ShownStretch(history: JSONObject, wire: JSONObject) {
 @Composable
 internal fun StretchesSection(wire: JSONObject?, vm: AppViewModel, onChange: () -> Unit) {
     var opened by remember { mutableStateOf<ShownStretch?>(null) }
-    SpeedHeading(StudioText.t("Stretches"))
+    SpeedHeading(StudioText.t("Parts of your routes"))
     if (wire == null) { ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Loading(3)) }; return }
     val all = remember(wire) {
         val s = wire.optJSONObject("stretches")

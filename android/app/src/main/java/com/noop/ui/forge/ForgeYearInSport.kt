@@ -78,7 +78,8 @@ internal fun YearInSportPages(year: Int?, onBack: () -> Unit) {
     }
     val shown = deck
     SettingsColumn(scroll) {
-        PageTitle(shown?.title ?: MoreDest.YearInSport.pageTitle(), onBack)
+        // The year alone while its cards are there: the first of them carries the whole name, large, on its picture.
+        PageTitle(shown?.let { if (it.empty == null) it.year.toString() else it.title } ?: MoreDest.YearInSport.pageTitle(), onBack)
         if (shown == null) {
             if (failed) ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Failed { attempt++ }) } else ForgePageLoading(cards = 2)
             return@SettingsColumn
