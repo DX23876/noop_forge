@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The app's one answer to large text: one column instead of two, the value under its label instead of beside it, no
-// fixed widths and no cut lines. Every page asks `isLargeText`; the Android twin is `LargeText.kt`.
+// fixed widths and no cut lines. Every page asks `isLargeText`; the Android twin is `ForgeLargeText.kt`.
 //
 // Analysis migration required: no.
 

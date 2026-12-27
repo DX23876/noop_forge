@@ -239,6 +239,8 @@ struct HealthspanPaceSlider: View {
 struct HealthspanLeversCard: View {
     let week: HealthspanWeek
     @ObservedObject private var goals = CoachGoalStore.shared
+    /// The goal's weight and distance follow the units.
+    @FollowsSettings private var followed
 
     /// The years all levers together would remove, computed on the combined inputs rather than summed,
     /// since the curves do not add up exactly.

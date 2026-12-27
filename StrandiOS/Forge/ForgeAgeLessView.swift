@@ -444,6 +444,8 @@ struct ForgeAgeLessLevers: View {
 struct ForgeAgeLessGoalButton: View {
     let lever: HealthspanEngine.Lever
     @ObservedObject private var goals = CoachGoalStore.shared
+    /// The goal's weight and distance follow the units.
+    @FollowsSettings private var followed
 
     var body: some View {
         if let running = AgeLessGoalLink.runningGoal(for: lever.component, in: goals.goals) {
