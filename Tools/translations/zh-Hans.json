@@ -9129,5 +9129,14 @@
   "Mark read": "标为已读",
   "%lld s missing": "缺少 %lld 秒",
   "%lld s startup": "启动 %lld 秒",
-  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "仅支持单向导出。Forge 无法从该端点恢复数据，也不提供接收端。"
+  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "仅支持单向导出。Forge 无法从该端点恢复数据，也不提供接收端。",
+  "Marked moment": "已标记的时刻",
+  "Marked moments": "已标记的时刻",
+  "Deleted: marked moment": "已删除：已标记的时刻",
+  "Delete all marked moments?": "删除所有已标记的时刻？",
+  "Their notes go with them. They also leave the timeline and the full day.": "它们的备注会一并删除。它们也会从时间线和完整一天视图中消失。",
+  "Strap alarm not set": "手环闹钟未设置",
+  "Your strap last reported an alarm for %@, not for %@.": "你的手环上次报告的闹钟是 %@，而不是 %@。",
+  "Your strap last reported no alarm, so it will not buzz at %@.": "你的手环上次没有报告任何闹钟，所以 %@ 不会震动。",
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "在解决之前，请在手机上设一个闹钟。每次手环连接时，Forge 都会重新发送时间。如果问题持续，请在“设备”页面重启手环，或将其充满电。"
 }

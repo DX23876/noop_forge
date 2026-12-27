@@ -44,6 +44,7 @@ enum WeeklyDigestSource {
 /// The weekly digest as a single card (for Today / Trends). Renders nothing
 /// (an empty view) when there's no data this week, so it's safe to always place.
 struct WeeklyDigestCard: View {
+    @FollowsSettings private var followed
     @EnvironmentObject var repo: Repository
 
     var body: some View {
@@ -64,6 +65,7 @@ struct WeeklyDigestCard: View {
 
 /// The weekly digest as a full screen (for a sidebar `.digest` case).
 struct WeeklyDigestView: View {
+    @FollowsSettings private var followed
     @EnvironmentObject var repo: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.

@@ -11,7 +11,8 @@ enum FoodBlockInbox {
     static let queueKey = "food.blockInbox.queue"
     /// Counts every `put`, so a page on screen sees a new text arrive.
     static let revisionKey = "food.blockInbox.revision"
-    static var defaults: UserDefaults? { UserDefaults(suiteName: WidgetSnapshot.suiteName) }
+    /// One instance for the app: a page that follows `revisionKey` is matched to its store by identity (`StoredSetting`).
+    nonisolated(unsafe) static let defaults = UserDefaults(suiteName: WidgetSnapshot.suiteName)
 
     /// Serializes every read-modify-write of the queue: the push runner's background round, the shortcut and the
     /// Food page reach it at the same time, and two unlocked writers lose or repeat a block.

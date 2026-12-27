@@ -114,6 +114,9 @@ extension View {
 }
 
 struct GoalsOverviewView: View {
+    @FollowsSettings(
+        "profile.sex", DailyGoalStarter.doneKey, GoalPrefs.pinnedKey, GoalsOverviewView.linkOfferDismissedKey,
+        PeriodGoalStore.chainQuestionKey) private var followed
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var goals = CoachGoalStore.shared
     @ObservedObject private var periodGoals = PeriodGoalStore.shared

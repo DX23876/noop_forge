@@ -6,6 +6,7 @@ import StrandCore
 /// One weekly or monthly goal in full (design §7): where it stands, how to get there, how it went,
 /// what counted, what it serves, and its settings.
 struct PeriodGoalDetailView: View {
+    @FollowsSettings(TrainingPreferences.restWeekdaysKey) private var followed
     let goalId: UUID
 
     @EnvironmentObject private var repo: Repository
@@ -897,6 +898,7 @@ struct PeriodGoalDetailView: View {
 
 /// The days of a month as a calendar, one cell per day, filled by how much the day contributed.
 struct GoalMonthCalendar: View {
+    @FollowsSettings private var followed
     let snapshot: PeriodGoalSnapshot
 
     var body: some View {
@@ -930,6 +932,7 @@ struct GoalMonthCalendar: View {
 
 /// Seven weekday chips in the training week's order.
 struct RestDaysPicker: View {
+    @FollowsSettings private var followed
     @Binding var selection: Set<Int>
 
     var body: some View {

@@ -2734,7 +2734,6 @@
     <string name="forge_gx_t4">Auszeiten sind eingeplant</string>
     <string name="forge_gx_t5">Fünf Arten von Zielen</string>
     <string name="forge_gym_use_it">Übernehmen</string>
-    <string name="forge_h_badge_estimated">Geschätzt</string>
     <string name="forge_h_badge_in_range">In deinem Bereich</string>
     <string name="forge_h_hr_asleep">Schlafend</string>
     <string name="forge_h_hr_before_sleep">Vor dem Schlafen</string>
@@ -5105,7 +5104,6 @@
     <string name="fsp3_dt_buzz_back">Zurück-Vibrieren (Bestätigung)</string>
     <string name="fsp3_dt_haptic_clock">Uhrzeit vibrieren</string>
     <string name="fsp3_dt_mark_moment">Moment markieren</string>
-    <string name="fsp3_dt_moments">Aktuelle Momente</string>
     <string name="fsp3_dt_none">Nichts</string>
     <string name="fsp3_dt_sleep_mark">Schlafmarke erfassen</string>
     <string name="fsp3_haptics_blurb">Wähle, bei welchen Hinweisen dein Handgelenk vibriert: beim Atmen, beim Timer oder im Training.</string>
@@ -7279,7 +7277,6 @@
     <string name="smart_alarm_check_strap_alarm_help">Die Antwort des Straps erscheint im Strap-Log und im Diagnose-Export, samt der empfangenen Rohbytes.</string>
     <string name="smart_alarm_title">Guten Morgen</string>
     <string name="spo2_strap_estimate_caption">vom Strap</string>
-    <string name="spo2_toggle_on_no_data">Schalter EIN · noch keine Schätzung</string>
     <string name="spo2_whoop4_unconfirmed_caption">unbestätigt</string>
     <string name="steps_average_30">Ø Schritte 30 Tage</string>
     <string name="steps_average_subtitle">Fließender Durchschnitt der letzten 30 Tage</string>

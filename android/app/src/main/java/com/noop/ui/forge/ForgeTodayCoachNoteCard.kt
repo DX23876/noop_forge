@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,12 +29,13 @@ internal fun ForgeCoachNoteCard(onOpenCoach: () -> Unit) {
     val tint = ForgeTokens.StrandPalette.metricPurple.resolve()
     val context = LocalContext.current
     // The line and, for a note of an earlier day, which day that was.
-    val note by produceCachedState<Pair<String, String?>?>("today.w.coachNote", null) {
+    val written by com.noop.core.CoreTimeline.revision.collectAsState()
+    val note by produceCachedState<Pair<String, String?>?>("today.w.coachNote", null, written) {
         withContext(Dispatchers.IO) {
             runCatching {
                 com.noop.core.CoreCoach.notes().maxByOrNull { it.date }?.let { n ->
-                    val written = com.noop.widget.StoredCoachBrief(n.headline, n.date * 1000)
-                    n.headline.replace("**", "").trim() to if (written.isToday()) null else written.stamp(context)
+                    val brief = com.noop.widget.StoredCoachBrief(n.headline, n.date * 1000)
+                    n.headline.replace("**", "").trim() to if (brief.isToday()) null else brief.stamp(context)
                 }
             }.getOrNull() ?: ("" to null)
         }

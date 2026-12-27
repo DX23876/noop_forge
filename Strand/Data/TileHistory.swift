@@ -216,6 +216,10 @@ extension StoreReader {
     ///   value a night from the strongest source that has it (`NightVitals`), the strap's own saturation included.
     /// - **Weight** is the wearer's weigh-ins over the health store's (`WeightSeries`), as the Weight page has it.
     /// - **Body fat and lean mass** take what the wearer typed on the Body page over the health store's.
+    /// - **Active energy** is what the phone's health store counted. Health Connect's import keeps it in its daily row
+    ///   alone, so that row is read behind the store's series. The strap's `activeKcalEst` is never read here: despite
+    ///   its name it is a whole-day burn with the resting part in it. The energy model fills the other days
+    ///   (`Repository.tileHistory`, `CoreEnergyDetail.activeHistory`).
     /// - Everything else takes each day from its gallery source, and a day that source lacks from any other
     ///   catalogue source of the same measure. Until 2026-12-27 another source was asked only when the first was
     ///   empty, so one old import hid every later day of the source in use.
@@ -294,6 +298,10 @@ extension StoreReader {
             lanes.append((source, await exploreSeries(key: key, source: source, from: from, to: to,
                                                       dailyRows: dailyRows,
                                                       suppressedSleepWakeDays: suppressedSleepWakeDays)))
+            if key == "active_kcal" {
+                let rows = (try? await store.appleDaily(deviceId: source, from: from, to: to)) ?? []
+                lanes.append((source, rows.compactMap { row in row.activeKcal.map { (day: row.day, value: $0) } }))
+            }
         }
         return TileHistory(lanes: lanes)
     }

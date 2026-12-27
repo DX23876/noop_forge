@@ -39,6 +39,9 @@ import com.noop.core.CoreCoach
 import com.noop.core.StudioText
 import org.json.JSONObject
 
+/** The stored access-mode id for the deep-insights level (an id, never shown). */
+private const val ACCESS_DEEP_INSIGHTS = "deepInsights"
+
 /**
  * Which part of [CoachSharedSettingsCards] to draw: the coaching cards, the privacy cards, or all of them. Coaching
  * is the Personality page; Contact holds the proactive level ("When the coach gets in touch").
@@ -159,7 +162,7 @@ private fun CoachDataLevelCards(vm: CoachViewModel, s: CoreCoach.CoachSettings) 
                 else when (s.accessMode) {
                     "essentials" -> StudioText.t("Core health, workouts, planning and memory.")
                     "personal" -> StudioText.t("Adds stress, ordinary logs and personal patterns.")
-                    "deepInsights" -> StudioText.t("Adds compact long-term trends; sensitive journal data stays off.")
+                    ACCESS_DEEP_INSIGHTS -> StudioText.t("Adds compact long-term trends; sensitive journal data stays off.")
                     else -> StudioText.t("Custom access choices. Sensitive journal data needs its own extra switch.")
                 },
                 style = NoopType.footnote, color = Palette.textSecondary,

@@ -1175,6 +1175,7 @@ struct OverviewDashboardView: View {
 /// One "Deine Gesundheit" row: icon tile, name, value, an optional status dot+word (only when the
 /// underlying metric has a real baseline to judge — see `OverviewHealthStatus`), and a chevron.
 private struct OverviewHealthRow: View {
+    @FollowsSettings private var followed
     let card: DashboardCard
     let valueText: String
     let day: DailyMetric?

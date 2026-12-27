@@ -10,6 +10,7 @@ import StrandDesign
 /// Shown while the app raises the hint, also after its message was put away on Today. A leaf of its own observing the app
 /// model, so the live stream does not redraw the page.
 struct ForgeIllnessBlock: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var model: AppModel
     @WatchedRepository(.refresh) private var repo: Repository
 

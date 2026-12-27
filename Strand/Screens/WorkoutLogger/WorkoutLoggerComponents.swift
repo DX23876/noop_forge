@@ -8,6 +8,7 @@ import WhoopProtocol
 
 /// Where the session stands at a glance: active time without pauses, completed sets and progress.
 struct WorkoutLoggerHeader<HeartRate: View>: View {
+    @FollowsSettings private var followed
     @ObservedObject var model: NativeWorkoutSessionModel
     private let heartRate: HeartRate
 
@@ -512,6 +513,7 @@ struct EffortPickerSheet: View {
 
 /// The running rest or timed set, pinned above the bottom edge so it never scrolls away while logging.
 struct WorkoutRestDock: View {
+    @FollowsSettings("training.restRules") private var followed
     let timer: WorkoutTimerState
     @ObservedObject var model: NativeWorkoutSessionModel
     /// The live trace the new design's rest page draws. Absent where no strap or watch feeds the session.
@@ -682,6 +684,7 @@ struct WorkoutRestDock: View {
 
 /// The rest at full size: the clock, what comes next, the heart settling, the same controls as the dock.
 struct ForgeRestPage: View {
+    @FollowsSettings("training.restRules") private var followed
     @ObservedObject var model: NativeWorkoutSessionModel
     var effort: StrengthLiveEffort?
     var provider: WorkoutPhysiologyProvider = .none

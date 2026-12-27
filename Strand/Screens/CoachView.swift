@@ -20,6 +20,8 @@ import AppKit
 /// `CoachSettingsView` (behind the gear); past conversations live in `CoachHistoryView` (the history
 /// button). See `docs/CONTRIBUTING.md` for the design-system rules this screen follows.
 struct CoachView: View {
+    @FollowsSettings(
+        CoachChatPrefs.autoReadAloudKey, CoachChatPrefs.replyLanguageKey, CoachChatPrefs.showSuggestionsKey) private var followed
     @EnvironmentObject var coach: AICoachEngine
     /// Injected at the app root (`StrandApp`/`StrandiOSApp`) — resolves from the environment wherever
     /// this view is actually presented, since Coach is always reached from within that root's hierarchy.

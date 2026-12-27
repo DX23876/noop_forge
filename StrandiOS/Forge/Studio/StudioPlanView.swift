@@ -447,6 +447,7 @@ struct StudioForecastPage: View {
 
 /// One goal's outlook: what it is now, the band the plan points to, and how much of the goal's need the plan covers.
 struct StudioOutlookRow: View {
+    @FollowsSettings private var followed
     let outlook: StudioGoalOutlook
     let goals: [StudioGoal]
 

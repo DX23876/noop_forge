@@ -62,6 +62,9 @@ struct ForgeWidgetCard<Content: View>: View {
 
 /// Tonight: when to be in bed for a full night, and beside it the alarm that will ring. Opens Alarms.
 struct ForgeTonightWidget: View {
+    @FollowsSettings(
+        "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedAt",
+        "alarm.lastReportedDeviceId", "alarm.lastReportedEpoch", "alarm.rejectStreak") private var followed
     /// Over two columns: the bedtime, with the alarm at its right.
     var compact: TileSize? = nil
 

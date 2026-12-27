@@ -30,7 +30,8 @@ enum CoreCoach {
     static let freshDataOps: Set<String> = [
         "coach.send", "coach.sendPhoto", "coach.brief", "coach.regenerate", "coach.deeper", "coach.card",
         "coach.morning", "coach.morning.set", "coach.morning.confirmWake", "coach.morning.decide",
-        "coach.plan.compare", "coach.messages.compose", "coach.foodLogCart", "coach.foodClassifyKept", "coach.foodCart",
+        "coach.plan.compare", "coach.messages.compose", "coach.notes.run", "coach.notes.speaks", "coach.note.answer", "coach.note.rewrite",
+        "coach.explain", "coach.foodLogCart", "coach.foodClassifyKept", "coach.foodCart",
     ]
 
     /// The engine for this store and strap, made on first use and kept for the process, so the transcript and a
@@ -137,6 +138,7 @@ enum CoreCoach {
         // The semantic memory (2026-12-12): status, model install and the runs WorkManager starts. Its own prefix, since
         // `coach.memory.*` are the remembered facts below (add, update, remove, ...), which a shared prefix swallowed.
         if op.hasPrefix("coach.semantic.") { return await CoreCoachMemory.run(op, args: args, coach: coach) }
+        if let done = await CoreTimeline.act(op, args: args, coach: coach) { return done }
         let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         switch op {
         case "coach.models": return await models(coach, args)
@@ -279,39 +281,23 @@ enum CoreCoach {
             // The coach's own notes of the last days for the new design's Today rail, as `ForgeTodayView` gathers
             // them: every message the coach started, split into kicker, headline and body by `ForgeTimeline.splitNote`,
             // with what the wearer asked after it and the answer, until the coach speaks up on its own again.
-            struct FollowUp: Encodable { var question: String, answer: String }
             struct Note: Encodable {
                 var id: String, date: Double, origin: String, kicker: String?, headline: String, body: String
-                var workoutId: String?, basis: String?, replies: [String], followUps: [FollowUp]
-                /// What the coach read, as the "Why" sheet lists it: the tools it called and the local context it used.
-                var read: [String]
+                var workoutId: String?, basis: String?, replies: [String], followUps: [CoreTimeline.FollowUp], read: [String]
             }
-            let cutoff = Date().addingTimeInterval(-Double((args["days"] as? NSNumber)?.intValue ?? 3) * 86_400)
-            var notes: [Note] = []
-            for conversation in coach.conversations {
-                let thread = conversation.messages
-                for (index, m) in thread.enumerated() where m.role == .assistant && m.origin.isCoachInitiated && m.date >= cutoff {
-                    var followUps: [FollowUp] = []
-                    var j = index + 1
-                    while j < thread.count, !(thread[j].role == .assistant && thread[j].origin.isCoachInitiated) {
-                        if thread[j].role == .user, j + 1 < thread.count, thread[j + 1].role == .assistant {
-                            followUps.append(FollowUp(question: thread[j].text, answer: thread[j + 1].text)); j += 2
-                        } else { j += 1 }
-                    }
-                    let split = ForgeTimeline.splitNote(m.text)
-                    notes.append(Note(id: m.id.uuidString, date: m.date.timeIntervalSince1970, origin: m.origin.rawValue,
-                                      kicker: split.kicker, headline: split.headline, body: split.body, workoutId: m.workoutId,
-                                      basis: m.basis, replies: m.replies, followUps: followUps,
-                                      read: {
-                                          var seen = Set<String>()
-                                          return (m.toolsUsed.map {
-                                              $0.replacingOccurrences(of: "get_", with: "").replacingOccurrences(of: "_", with: " ")
-                                          } + m.localContextUsed.map(\.rawValue)).filter { seen.insert($0).inserted }
-                                      }()))
-                }
+            let found = coach.timelineNotes(days: (args["days"] as? NSNumber)?.intValue ?? 3)
+            let notes = found.notes.map { n -> Note in
+                let split = ForgeTimeline.splitNote(n.text)
+                return Note(id: n.id, date: n.date.timeIntervalSince1970, origin: n.origin.rawValue, kicker: split.kicker,
+                            headline: split.headline, body: split.body, workoutId: n.workoutId, basis: n.basis, replies: n.replies,
+                            followUps: n.followUps.map { CoreTimeline.FollowUp(question: $0.question, answer: $0.answer) },
+                            read: found.messages[n.id].map(CoreTimeline.read) ?? [])
             }
             struct Out: Encodable { var notes: [Note] }
             return CoreRead.json(Out(notes: notes.sorted { $0.date > $1.date }))
+        case "coach.timeline":
+            // Today's rail as the iPhone builds it (`CoreTimeline`).
+            return CoreRead.json(await CoreTimeline.run(args, reader: reader, coach: coach))
         case "coach.goalTip":
             // The coach's tip on a long-term goal's page (`LongTermGoalTipCard`): the tip kept for today, or with
             // `generate` a new one when that is due, which blocks for one cheap call. Without the coach, a connection
@@ -580,7 +566,7 @@ enum CoreCoach {
             }
         case "coach.info", "coach.info.ack":
             // The first-use note and "How Coach works" (`CoachFirstUseSheet`, `CoachInfoView`).
-            if op == "coach.info.ack" { UserDefaults.standard.set(true, forKey: CoachInfoState.acknowledgedKey) }
+            if op == "coach.info.ack" { CoachInfoState.acknowledge() }
             return CoreRead.json(CoachInfoState(coach))
         case "coach.identity":
             return CoreRead.json(IdentityState(CoreCoachIdentity.load()))
@@ -1414,6 +1400,16 @@ struct MemoryState: Encodable {
 struct CoachInfoState: Encodable {
     /// `CoachFirstUse.acknowledgedKey` on Apple.
     static let acknowledgedKey = "coach.firstUseAcknowledged"
+    /// Until 2026-12-27 Android's note said data goes out "only when you ask". Now it names the coach's own notes, and
+    /// they are only written once that was read, so whoever read the older one sees it once more.
+    static let notesReadKey = "coach.firstUseNotesRead"
+    static var isAcknowledged: Bool {
+        UserDefaults.standard.bool(forKey: acknowledgedKey) && UserDefaults.standard.bool(forKey: notesReadKey)
+    }
+    static func acknowledge() {
+        UserDefaults.standard.set(true, forKey: acknowledgedKey)
+        UserDefaults.standard.set(true, forKey: notesReadKey)
+    }
     struct Point: Encodable { var title: String, body: String }
     struct Section: Encodable { var title: String, paras: [String] }
     var acknowledged: Bool
@@ -1424,7 +1420,7 @@ struct CoachInfoState: Encodable {
 
     @MainActor init(_ coach: AICoachEngine) {
         func l(_ key: String) -> String { key.localizedCatalogValue }
-        acknowledged = UserDefaults.standard.bool(forKey: Self.acknowledgedKey)
+        acknowledged = Self.isAcknowledged
         firstTitle = l("Before you talk to your coach")
         firstSubtitle = l("A quick, honest heads-up — not fine print.")
         more = l("How it works, and exactly what's shared")
@@ -1438,7 +1434,7 @@ struct CoachInfoState: Encodable {
                   body: l("For anything medical, or anything that really matters, talk to a qualified professional. The coach can be wrong and can miss context you didn't share.")),
             coach.dataConsent
                 ? Point(title: l("It works with your data"),
-                        body: l("To answer well, it sends a short summary of your relevant metrics to the provider you chose — using your own key, and only when you ask. Nothing is sent otherwise."))
+                        body: l("To answer well, it sends a short summary of your relevant metrics to the provider you chose, using your own key. That happens when you ask, and for its short notes after a workout and in the evening: at most three a day, never between 22:00 and 07:00, and each kind can be turned off. Nothing is sent otherwise."))
                 : Point(title: l("It needs your data, off by default"),
                         body: l("Data sharing is OFF right now, so answers stay generic. Turn on \"Let the coach use my data\" in Settings → Privacy & data to have it answer from your real metrics — using your own key, and only when you ask.")),
         ]
@@ -1454,6 +1450,7 @@ struct CoachInfoState: Encodable {
             Section(title: l("What stays here, what's sent"), paras: [
                 String(localized: "Everything is computed on \(device). The coach is the ONE feature in Forge that talks to the internet."),
                 l("When you ask a question with data sharing on, it sends a short text summary or a permitted tool result to your chosen provider — never raw sensor streams or unrestricted database access. With data sharing off, it sends only your question. Nothing leaves until you ask or opt into a Coach automation."),
+                l("In the new design the coach also writes short notes on its own: one after a workout and an evening recap. Each sends the same kind of short summary, at most three coach notes a day, never between 22:00 and 07:00, and only with data sharing on. They use the cheaper model for card reads, or your provider's own cheaper model. Each kind can be turned off from the note itself."),
                 l("Deep historical questions use on-device aggregates, not years of daily rows. Sensitive journal information is excluded unless you separately allow it in Data access for an explicitly sensitive question."),
             ]),
             Section(title: l("Provider & model"), paras: [

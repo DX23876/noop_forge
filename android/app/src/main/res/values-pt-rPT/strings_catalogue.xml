@@ -2751,7 +2751,6 @@
     <string name="forge_gx_t4">As pausas estão previstas</string>
     <string name="forge_gx_t5">Cinco tipos de objetivos</string>
     <string name="forge_gym_use_it">Usar</string>
-    <string name="forge_h_badge_estimated">Estimado</string>
     <string name="forge_h_badge_in_range">No teu alcance</string>
     <string name="forge_h_hr_asleep">Adormecido</string>
     <string name="forge_h_hr_before_sleep">Antes de dormir</string>
@@ -5134,7 +5133,6 @@
     <string name="fsp3_dt_buzz_back">Buzz de volta (confirmar)</string>
     <string name="fsp3_dt_haptic_clock">Avise a hora</string>
     <string name="fsp3_dt_mark_moment">Marque um momento</string>
-    <string name="fsp3_dt_moments">Momentos recentes</string>
     <string name="fsp3_dt_none">Nada</string>
     <string name="fsp3_dt_sleep_mark">Registar uma marca de sono</string>
     <string name="fsp3_haptics_blurb">Escolhe que avisos durante a sessão fazem vibrar o teu pulso numa sessão de respiração, temporizador ou treino.</string>
@@ -7321,7 +7319,6 @@
     <string name="smart_alarm_check_strap_alarm_help">A resposta da pulseira aparece no registo e na exportação de diagnóstico, com os bytes recebidos.</string>
     <string name="smart_alarm_title">Bom dia</string>
     <string name="spo2_strap_estimate_caption">da pulseira</string>
-    <string name="spo2_toggle_on_no_data">ativado · ainda sem estimativa</string>
     <string name="spo2_whoop4_unconfirmed_caption">não confirmado</string>
     <string name="steps_average_30">Média de passos de 30 dias</string>
     <string name="steps_average_subtitle">Média móvel dos últimos 30 dias</string>

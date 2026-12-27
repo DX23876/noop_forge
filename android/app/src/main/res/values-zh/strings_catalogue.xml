@@ -2717,7 +2717,6 @@
     <string name="forge_gx_t4">休息已计划在内</string>
     <string name="forge_gx_t5">五种目标</string>
     <string name="forge_gym_use_it">使用</string>
-    <string name="forge_h_badge_estimated">估计的</string>
     <string name="forge_h_badge_in_range">在你的范围内</string>
     <string name="forge_h_hr_asleep">已入睡</string>
     <string name="forge_h_hr_before_sleep">入睡前</string>
@@ -5076,7 +5075,6 @@
     <string name="fsp3_dt_buzz_back">回震（确认）</string>
     <string name="fsp3_dt_haptic_clock">震动报时</string>
     <string name="fsp3_dt_mark_moment">标记一刻</string>
-    <string name="fsp3_dt_moments">近期时刻</string>
     <string name="fsp3_dt_none">无</string>
     <string name="fsp3_dt_sleep_mark">记录一个睡眠标记</string>
     <string name="fsp3_haptics_blurb">选择在呼吸练习、计时器或训练期间，哪些提示会震动你的手腕。</string>
@@ -7237,7 +7235,6 @@
     <string name="smart_alarm_check_strap_alarm_help">手环的回应会出现在手环日志和诊断导出中，并附带收到的原始字节。</string>
     <string name="smart_alarm_title">早上好</string>
     <string name="spo2_strap_estimate_caption">来自手环</string>
-    <string name="spo2_toggle_on_no_data">已开启 · 暂无估算</string>
     <string name="spo2_whoop4_unconfirmed_caption">未确认</string>
     <string name="steps_average_30">30 天平均步数</string>
     <string name="steps_average_subtitle">最近 30 天的滚动平均值</string>

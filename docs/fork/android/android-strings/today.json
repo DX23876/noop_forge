@@ -1,4 +1,4 @@
-{"open_at_most": 31, "strings": [
+{"open_at_most": 30, "strings": [
   {"name": "steps_average_coverage", "why": "open"},
   {"name": "l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca", "why": "open"},
   {"name": "l10n_today_screen_baselines_learned_on_device_over_14_359f6812", "why": "open"},
@@ -13,7 +13,6 @@
   {"name": "today_unit_rpm", "why": "open"},
   {"name": "today_vs_your_baseline", "why": "open"},
   {"name": "today_what_drove_charge", "why": "open"},
-  {"name": "today_sleep_source_last_night", "why": "open"},
   {"name": "today_charge_driver_guidance", "why": "open"},
   {"name": "today_confidence_solid", "why": "open"},
   {"name": "today_confidence_building", "why": "open"},

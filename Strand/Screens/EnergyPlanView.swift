@@ -20,6 +20,9 @@ import WhoopStore
 // presentation only; all nutrition precedence and energy calculations remain unchanged.
 
 struct EnergyPlanView: View {
+    @FollowsSettings(
+        EnergyPlanStore.formulaLogKey, EnergyPlanStore.measuredRateKey,
+        NutritionSourcePreferences.preferredHealthSourceKey) private var followed
     /// The weekly rate follow Settings › Units; observed so a switch redraws it.
     @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
     private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }

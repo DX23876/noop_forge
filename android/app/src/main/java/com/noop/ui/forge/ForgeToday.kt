@@ -548,10 +548,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
-            if (shown == today && timelineFirst) {
-                ForgeTodayTimeline(viewModel, undo, onSleep = { selectTab(ForgeTab.Sleep) },
+            val timeline: @Composable () -> Unit = {
+                ForgeTodayTimeline(viewModel, undo, ready = scoresRead, charge = heroDay.charge,
+                                   ownCharge = if (scores != null) scores?.ownCharge else heroDay.charge, effort = heroDay.effort,
+                                   nightPending = state?.messages.hasKind("state.nightPending"), onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) })
             }
+            if (shown == today && timelineFirst) timeline()
             if (shown == today && !timelineFirst) TodayGroupGap()
             // The rings' own figures for the theme's set, so a tile says what the ring above it says (iOS `LumenTodayRings`).
             // A past day has its own figures above; the tiles are today's page (iOS's past day has none either).
@@ -564,10 +567,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenStrap = openBattery,
                                  onOpenDest = { more.push(MoreRoute.Dest(it)) })
             }
-            if (shown == today && showsTimeline != false && !timelineFirst) {
-                ForgeTodayTimeline(viewModel, undo, onSleep = { selectTab(ForgeTab.Sleep) },
-                                   onOpen = { more.push(MoreRoute.Dest(it)) })
-            }
+            if (shown == today && showsTimeline != false && !timelineFirst) timeline()
         } else if (style != "liquid") {
             // The Trends and Overview styles (Settings › Dashboard) draw their own header and blocks.
             val batteryPct = rememberLive(viewModel) { it.batteryPct }
@@ -1228,3 +1228,7 @@ internal fun effortTargetWord(effortStored: Double, target: ClosedFloatingPointR
     effortStored > target.endInclusive -> R.string.forge_a_above_target
     else -> R.string.forge_a_within_target
 }
+
+/** Whether one of the state's messages for the message card is of [kind]. */
+private fun org.json.JSONArray?.hasKind(kind: String): Boolean =
+    this != null && (0 until length()).any { optJSONObject(it)?.optString("kind") == kind }

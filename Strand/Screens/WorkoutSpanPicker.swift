@@ -17,6 +17,7 @@ import StrandCore
 // saving goes through the sheet's own validated path.
 
 struct WorkoutSpanPicker: View {
+    @FollowsSettings private var followed
     let repo: Repository
     @Binding var start: Date
     @Binding var end: Date

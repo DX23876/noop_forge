@@ -1432,6 +1432,7 @@ struct ForgeMomentumWidget: View {
 
 /// A measure as the Health focus tiles draw it: its name, the latest value, the last 30 days.
 struct ForgeMeasureWidget: View {
+    @FollowsSettings(DashboardMomentum.Keys.stepGoal) private var followed
     let key: String
     let source: String?
     /// Over two columns (owner, 2026-11-11): the usual and the last 30 days' range under the figure.

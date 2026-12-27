@@ -26,6 +26,7 @@ import Foundation
 // here because TodayView's own sheet is view-private); the sleep row pushes the Sleep screen.
 
 struct CoupledView: View {
+    @FollowsSettings(TrainingGuidanceAdviceStore.key) private var followed
     @EnvironmentObject var repo: Repository
     /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
     @WatchedRepository(.energy) private var counters: Repository

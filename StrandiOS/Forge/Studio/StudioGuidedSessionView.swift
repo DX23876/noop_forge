@@ -77,6 +77,7 @@ final class StudioGuidedModel: ObservableObject {
 }
 
 struct StudioGuidedSessionView: View {
+    @FollowsSettings private var followed
     @StateObject private var model: StudioGuidedModel
     /// The live strap pulse, read by the caller from the one live source.
     let heartRate: () -> Int?
