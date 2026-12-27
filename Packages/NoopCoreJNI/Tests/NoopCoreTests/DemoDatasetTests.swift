@@ -328,6 +328,57 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertNotNil(week.pace)
     }
 
+    /// A week with runs in it has active minutes, and the pulse of the last night has a line to draw.
+    func testTheWeekHasActiveMinutesAndTheNightAPulse() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await DemoDataset.seedIfEmpty(store: store, today: day)
+        let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId, registeredWhoopIds: [])
+        let today = DemoDataset.dayKey(day)
+        let minutes = await reader.storedActiveMinutesByDay(fromDay: WeeklyDigestEngine.addDays(today, -6), toDay: today)
+        XCTAssertGreaterThan(minutes.values.map(\.equivalentMinutes).reduce(0, +), 90)
+        let night = try XCTUnwrap(DemoDataset.build(today: day).sleeps.last { $0.endTs <= Int(day.timeIntervalSince1970) })
+        let buckets = await reader.hrBuckets(from: night.startTs, to: night.endTs)
+        XCTAssertGreaterThan(buckets.count, 60)
+        let low = try XCTUnwrap(buckets.map(\.bpm).min())
+        XCTAssertEqual(low, Double(night.restingHr ?? 0), accuracy: 4, "the chart's low is the night's resting pulse")
+    }
+
+    /// The seeded pulse feeds charts only: the pass that runs when the demo opens leaves every day as it was written.
+    @MainActor
+    func testTheDailyPassLeavesTheDemosDaysAlone() async throws {
+        let store = try await WhoopStore.inMemory(), now = Date()
+        _ = try await DemoDataset.seedIfEmpty(store: store, today: now)
+        let today = DemoDataset.dayKey(now), from = WeeklyDigestEngine.addDays(today, -13)
+        func days() async throws -> [[DailyMetric]] {
+            var out: [[DailyMetric]] = []
+            for id in [DemoDataset.deviceId, DemoDataset.computedDeviceId] {
+                out.append(try await store.dailyMetrics(deviceId: id, from: from, to: today))
+            }
+            return out
+        }
+        let before = try await days()
+        let person = DemoDataset.person(today: now)
+        _ = await CoreAnalysis.run(store: store, deviceId: DemoDataset.deviceId,
+                                   profile: .init(age: Double(person.ageYears), sex: "male", weightKg: 73, heightCm: 180,
+                                                  hrMaxOverride: 0))
+        let after = try await days()
+        XCTAssertEqual(before[0], after[0], "the shown days")
+        for (old, new) in zip(before[1], after[1]) {
+            XCTAssertEqual(old.recovery, new.recovery, old.day)
+            XCTAssertEqual(old.totalSleepMin, new.totalSleepMin, old.day)
+            XCTAssertEqual(old.strain, new.strain, old.day)
+        }
+        XCTAssertEqual(before[1].count, after[1].count)
+    }
+
+    /// The day's drinks are the day's total, none of them later than now.
+    func testTheDrinksAddUpToTheDaysWater() {
+        let now = day.addingTimeInterval(15 * 3_600)
+        let drinks = DemoDataset.drinks(today: now)
+        XCTAssertEqual(Double(drinks.map(\.ml).reduce(0, +)), DemoDataset.build(today: now).hydration.last?.value)
+        XCTAssertTrue(drinks.allSatisfy { $0.at <= now && $0.ml > 0 })
+    }
+
     /// Nothing is logged in the future: seeded in the afternoon, the evening's session is not yet done.
     func testNothingStartsAfterTheSeedingMoment() {
         let now = day.addingTimeInterval(15 * 3_600)

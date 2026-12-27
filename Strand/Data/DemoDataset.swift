@@ -88,6 +88,13 @@ public enum DemoDataset {
             try await store.saveWorkoutRecording(run.row, deviceId: deviceId, payloadJSON: payload,
                                                  computedEnergy: false)
         }
+        // The pulse of the last three days, for the night's chart, the day's stress and the full-day page.
+        try await DemoPulseSeed.seed(
+            store: store, deviceId: deviceId, sleeps: nights,
+            sessions: (plan.whoopWorkouts + plan.appleWorkouts + plan.recordedRuns.map(\.row))
+                .map { .init(start: $0.startTs, end: $0.endTs, bpm: $0.avgHr) }
+                + plan.lifts.map { .init(start: $0.startedAt, end: $0.endedAt, bpm: nil) },
+            now: today)
         // The plan last: its week references its routines, and `upsertTrainingPlan` is the call that
         // writes them in that order.
         //
@@ -190,17 +197,17 @@ public enum DemoDataset {
     /// something true to stand on.
     ///
     /// Three, all measurable from what this dataset already wrote, and all template-free kinds: a weight
-    /// goal whose baseline IS the dataset's last weigh-in, four sessions a week, and seven and a half
-    /// hours of sleep. A goal whose baseline disagreed with the history behind it would make every
-    /// progress reading in the app wrong at once, which is the opposite of what a demo account is for.
+    /// goal that starts from the weight the dataset had on the day it was set, four sessions a week, and seven
+    /// and a half hours of sleep. A goal whose baseline disagreed with the history behind it would make every
+    /// progress reading in the app wrong at once: "0 % of the way" beside six kilos lost (photo round 2026-12-27).
     static func goals(today: Date = Date()) -> [CoachGoal] {
-        let weight = build(today: today).weights.last?.weightKg ?? 79.5
+        let weight = bodyWeight(daysAgo: goalAge), target = 69.0
         let created = today.addingTimeInterval(-42 * 86_400)
         return [
             CoachGoal(id: UUID(uuidString: "D0000000-0000-4000-B000-000000000001")!, kind: .weight,
-                      title: "Down to \(Int((weight - 4).rounded())) kg", baseline: weight,
-                      target: (weight - 4).rounded(), targetDate: today.addingTimeInterval(84 * 86_400),
-                      motivation: "Lighter on the hills.", createdAt: created),
+                      title: "Down to \(Int(target)) kg", baseline: weight,
+                      target: target, targetDate: today.addingTimeInterval(98 * 86_400),
+                      motivation: "Lighter on the hills.", createdAt: today.addingTimeInterval(-Double(goalAge) * 86_400)),
             CoachGoal(id: UUID(uuidString: "D0000000-0000-4000-B000-000000000002")!, kind: .consistency,
                       title: "Train four times a week", baseline: 3, target: 4,
                       targetDate: today.addingTimeInterval(56 * 86_400),
@@ -280,6 +287,17 @@ public enum DemoDataset {
                weightKg: build(today: today).weights.last?.weightKg ?? 79.5)
     }
 
+    /// The demo person's weight on its line: 79.5 kg at the start of the history, 75.5 kg when they set their weight goal
+    /// (`goalAge` days ago) and 72.7 kg today, so the way so far, the rate and the forecast tell one story.
+    static func bodyWeight(daysAgo: Int) -> Double {
+        let now = 72.7, atGoal = 75.5, first = 79.5
+        guard daysAgo > goalAge else { return now + (atGoal - now) * Double(daysAgo) / Double(goalAge) }
+        return atGoal + (first - atGoal) * Double(daysAgo - goalAge) / Double(max(1, days - 1 - goalAge))
+    }
+
+    /// How long ago the demo person set the weight goal, in days.
+    static let goalAge = 84
+
     public static func build(today: Date = Date()) -> Plan {
         var rng = Generator(seed: 0xC0FFEE)
         var daily: [DailyMetric] = [], sleeps: [CachedSleepSession] = [], weights: [BodyWeightRow] = []
@@ -292,7 +310,6 @@ public enum DemoDataset {
         calendar.timeZone = .current
         let start = calendar.startOfDay(for: today).addingTimeInterval(-Double(days - 1) * 86_400)
 
-        var weight = 79.5
         var fitness = 0.0
         // The training is decided first and drawn from a generator of its own, so the day's recovery and
         // effort follow the sessions, and the sessions' sets and splits never shift the physiology's figures.
@@ -353,16 +370,20 @@ public enum DemoDataset {
             let bedtime = calendar.date(bySettingHour: 23, minute: 10, second: 0,
                                         of: date.addingTimeInterval(-86_400)) ?? date
             let onset = Int(bedtime.timeIntervalSince1970) + Int(rng.next() * 3600 - 1800)
-            let inBed = Int((totalSleep + totalSleep * (100 - efficiency) / 100) * 60)
+            // In bed, asleep and awake are one sum: the night's span, its stages and its efficiency name the same minutes.
+            let inBed = Int((totalSleep / efficiency * 100).rounded()) * 60
+            let awake = max(0, inBed / 60 - Int((deep + rem + light).rounded()))
             // The mean heart rate of the main sleep, a few beats over the night's resting low, where the engine
             // writes it: AgeLess reads its resting-heart-rate measure from this series.
             computed.append(MetricPoint(day: day, key: "rhr_primary_session", value: Double(rhr) + 3))
             sleeps.append(CachedSleepSession(startTs: onset, endTs: onset + inBed, efficiency: round1(efficiency),
                                              restingHr: rhr, avgHrv: round1(hrv),
                                              stagesJSON: stagesJSON(deep: deep, rem: rem, light: light,
-                                                                    awake: disturbances)))
+                                                                    awake: awake)))
 
-            weight += rng.gauss(-0.02, 0.18)
+            // The body's own weight on its line and the scale's daily wobble on top of it. Added up day by day, the
+            // wobble had bent the last weeks flat, so the forecast named a date years away beside six kilos lost.
+            let weight = bodyWeight(daysAgo: days - 1 - i) + rng.gauss(0, 0.18)
             series.append(MetricPoint(day: day, key: "weightKg", value: round2(weight)))
             // Not every day: a wearer steps on the scales now and then, and "last weighed two days ago" is
             // one of the facts the wider tile is supposed to be able to say.
@@ -373,7 +394,10 @@ public enum DemoDataset {
             }
             series.append(MetricPoint(day: day, key: "bodyFatPct",
                                       value: round1(clamp(18 - fitness * 0.2 + rng.gauss(0, 0.4), 10, 24))))
-            let need = clamp(totalSleep + rng.gauss(25, 20), 420, 560)
+            // The one need of the account, the eight hours its settings start from: a need that moved from night to night
+            // stood beside it as 7 h 57 min. The draw stays, so that every figure after it keeps its value.
+            _ = rng.gauss(25, 20)
+            let need = 480.0
             series.append(MetricPoint(day: day, key: "sleep_performance",
                                       value: round1(min(totalSleep / need * 100, 100))))
             series.append(MetricPoint(day: day, key: "sleep_consistency",
@@ -396,15 +420,31 @@ public enum DemoDataset {
                                     walkingHr: Int(rng.gauss(108, 6)), weightKg: round2(weight)))
 
             var slot = 0
+            // The day's active minutes, as the daily pass writes them from the strap's pulse, which the demo has none of:
+            // without them a week with two runs in it read "0 of 150 active minutes". Everyday walking from the steps,
+            // a run or another endurance session by its length, a time trial's own stretch as vigorous.
+            var active = ActiveMinutesDay(everydayModerate: steps / 1_100)
             for session in week[i] {
                 let progress = Double(i) / Double(days - 1)
                 let made = workout(session, date: date, slot: slot, weekend: weekend, dayIndex: i,
                                    progress: progress, dayStrain: strain, weightKg: weight,
                                    calendar: calendar, rng: &training)
                 slot += 1
+                let minutes = (made.row.endTs - made.row.startTs) / 60
+                switch session {
+                case .push, .pull: active.sessionModerate += minutes / 6
+                case .timeTrial(let km): active.sessionVigorous += 4 * km; active.sessionModerate += max(0, minutes - 4 * km)
+                case .easyRun, .longRun: active.sessionModerate += minutes
+                case .walk, .other: active.sessionModerate += minutes / 2
+                }
                 if let lift = made.lift { lifts.append(lift) }
                 if let run = made.recorded { recordedRuns.append(run); continue }
                 if made.fromStrap { whoopWorkouts.append(made.row) } else { appleWorkouts.append(made.row) }
+            }
+            for (key, minutes) in [(ActiveMinutesDay.seriesKeys.sessionModerate, active.sessionModerate),
+                                   (ActiveMinutesDay.seriesKeys.sessionVigorous, active.sessionVigorous),
+                                   (ActiveMinutesDay.seriesKeys.everydayModerate, active.everydayModerate)] {
+                computed.append(MetricPoint(day: day, key: key, value: Double(minutes)))
             }
         }
 
@@ -475,6 +515,22 @@ public enum DemoDataset {
         return Plan(daily: daily, weights: weights, sleeps: sleeps, series: series, computedSeries: computed,
                     hydration: hydration, apple: apple, whoopWorkouts: whoopWorkouts, appleWorkouts: appleWorkouts,
                     cycle: cycle, lifts: lifts, recordedRuns: recordedRuns)
+    }
+
+    /// Today's water as single drinks, spread from half past seven to `today`: the Drinking page lists drinks, and a
+    /// total without any read "No drinks logged yet" under 1.7 litres. They add up to the seeded total.
+    static func drinks(today: Date) -> [(at: Date, ml: Int)] {
+        let total = Int(build(today: today).hydration.last?.value ?? 0)
+        let wake = Calendar.current.startOfDay(for: today).addingTimeInterval(7.5 * 3_600)
+        let first = min(wake, today.addingTimeInterval(-600))
+        var parts: [Int] = [], left = total
+        while left > 0 {
+            let next = min(left, parts.count % 3 == 1 ? 500 : 250)
+            parts.append(next)
+            left -= next
+        }
+        let step = max(60, today.timeIntervalSince(first) / Double(max(1, parts.count)))
+        return parts.enumerated().map { (first.addingTimeInterval(Double($0.offset) * step), $0.element) }
     }
 
     // MARK: - Training
