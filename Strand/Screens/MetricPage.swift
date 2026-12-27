@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import StrandAnalytics
 import StrandCore
@@ -235,13 +236,24 @@ struct MetricStateMissing: View {
     let metric: MetricStates.Metric?
     var stress: DaytimeStress.Result?
     var fallback: MissingValue = .wearing
+    @Environment(\.dashboardAppModel) private var appModel
     @State private var state: ValueState?
+    /// Whether the strap is connected, nil until it is heard. Only a change reads the reason again.
+    @State private var connected: Bool?
+
+    private struct Asked: Equatable { let metric: MetricStates.Metric?; let connected: Bool? }
+
+    private var connection: AnyPublisher<Bool, Never> {
+        appModel.map { $0.live.$connected.removeDuplicates().eraseToAnyPublisher() } ?? Empty().eraseToAnyPublisher()
+    }
 
     var body: some View {
         MetricMissing(missing: state.map { .state($0, metric) } ?? fallback)
-            .task(id: metric) {
+            .onReceive(connection) { if connected != $0 { connected = $0 } }
+            .task(id: Asked(metric: metric, connected: connected)) {
                 guard let metric else { return }
-                state = await repo.missingState(metric, stress: stress)
+                let read = await repo.missingState(metric, stress: stress, connected: connected ?? appModel?.live.connected)
+                if !Task.isCancelled { state = read }
             }
     }
 }
