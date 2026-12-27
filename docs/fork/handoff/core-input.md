@@ -341,10 +341,12 @@ exercises that ship with the app, and `input.line` leaves `foods` empty.
 
 ## Checked
 
-- `swift test`, after the review fixes: StrandTraining 1032, StrandImport 525, StrandCore 2146, NoopCoreJNI 1099. No failure except
-  `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`, which fails in this container because it
-  runs as root, with or without this branch.
-- `Tools/` Python tests: 4 of 887 do not pass. Three (`test_help_wording`) ask for the translations of help texts that came
-  with `base/small-fixes`; the fourth is the translation gate, which lists those and the words of the import package.
-- Not run: any Xcode build, any Android build. No Kotlin was changed, and of the screens only `LabReportReviewView`.
+- `swift test` on `cloud/core-coach-check`: StrandImport 542, StrandTraining 1034, WhoopStore 1247, NoopCoreJNI 1105, StrandCore 2165. No
+  failure except `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`, which fails in this container
+  because it runs as root, with or without this branch.
+- Android: `compileFullDebugKotlin` passes, without building the Swift core for the phone.
+- `Tools/` Python tests: 5 of 887 do not pass. Three (`test_help_wording`) ask for the translations of help texts that came
+  with `base/small-fixes`; the fourth is the translation gate, which lists those and the words of the import package; the
+  fifth wants `docs/fork/TEST_MATRIX.md` written again (`python3 Tools/test_inventory.py --write`), best once after merging.
+- Not run: any Xcode build, any phone, Vision, a real photo. No Kotlin was changed, and of the screens only `LabReportReviewView`.
 - All sheets and phrases are invented; no real person's data is in the tests.
