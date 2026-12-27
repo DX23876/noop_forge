@@ -567,6 +567,7 @@ struct ForgeTodayWidgetArea: View {
                                 cell(w)
                                     .frame(width: width(w, in: row))
                                     .frame(maxWidth: width(w, in: row) == nil ? .infinity : nil)
+                                    .environment(\.forgeTileAlone, !editing && row.count == 1 && w.size == .small)
                             }
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -804,8 +805,60 @@ struct ForgeTodayTile: View {
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent: Int?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
+    @Environment(\.forgeTileAlone) private var alone
 
     var body: some View {
+        if alone && !numbersOnly { row } else { tile }
+    }
+
+    /// The tile that has a row to itself: one low line instead of a tall card whose right half is empty.
+    private var row: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
+                .frame(width: 20).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text).lineLimit(1)
+                if let line = rowLine {
+                    Text(verbatim: line).font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            if value != nil, let foot {
+                foot.view(tint: tint, height: 24).frame(width: 72)
+            } else if value != nil, let trend, trend.count > 1 {
+                Sparkline(values: TileTrendLine.eased(trend),
+                          gradient: Gradient(colors: [rowLineColor.opacity(0.3), rowLineColor]),
+                          lineWidth: 1.75, showsArea: false)
+                    .frame(width: 72, height: 24).accessibilityHidden(true)
+            }
+            if loading && value == nil {
+                LoadingBar(width: 48, height: 18)
+            } else if let value {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(verbatim: value).font(ForgeFont.rowLabel.monospacedDigit()).foregroundStyle(ForgeColor.text)
+                    if !unit.isEmpty { Text(verbatim: unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+                }
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, ForgeSpacing.cardPadding).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+        .background(ForgeCardSurface(radius: ForgeRadius.card))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var rowLineColor: Color { ThemeControls.active.lines == .measure ? tint : ForgeColor.tabTint(.today) }
+
+    /// The words under the name in the low row: the goal, the usual, the tile's own caption, or why it is empty.
+    private var rowLine: String? {
+        guard value != nil else { return loading ? nil : caption ?? String(localized: "No data yet") }
+        let goal = goalText.map { String(localized: "of \([$0, unit].filter { !$0.isEmpty }.joined(separator: " "))") }
+        return ForgeMeasureWidget.joined([goal, delta, caption])
+    }
+
+    private var tile: some View {
         // Matches the area's columns: two at the accessibility text sizes, so not dense there.
         let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isAccessibilitySize
         // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
@@ -1680,7 +1733,7 @@ struct ForgeMeasureWidget: View {
                            // The measure's own fact first; the usual-and-range line stays for the measures
                            // whose fact is not built yet, so nothing loses what it already said.
                            caption: caption(m),
-                           delta: Self.delta(key: key, values: values),
+                           delta: detailed ? Self.delta(key: key, values: values) : Self.againstUsual(key: key, values: values),
                            deltaColor: Self.deltaTone(key: key, values: values),
                            tint: Self.tint(key),
                            trend: values.count > 1 ? Array(values.suffix(30)) : nil,
@@ -1780,6 +1833,15 @@ struct ForgeMeasureWidget: View {
 
     /// The change against the wearer's usual and its colour, from the reading Android shares (`MeasureTileReading`).
     static func delta(key: String, values: [Double]) -> String? { MeasureTileReading.delta(key: key, values: values) }
+
+    /// The small tile's line under its figure: which way it moved and what is usual, "↘ usually 80". A bare "−23" named
+    /// neither its unit nor what it was measured against; over two columns the caption says the usual already.
+    static func againstUsual(key: String, values: [Double]) -> String? {
+        guard let delta = delta(key: key, values: values),
+              let usual = MeasureTileReading.summary(key: key, values: values)?.usual else { return nil }
+        guard let arrow = delta.split(separator: " ").first, delta.contains(" ") else { return String(localized: "as usual") }
+        return "\(arrow) " + String(localized: "usually \(usual)")
+    }
 
     /// "usually 53 bpm · range 51 to 58", from the shared `MeasureTileReading.summary`.
     /// What a tile over two columns adds, per measure (owner, 2026-11-18): a fact about the wearer's own

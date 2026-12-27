@@ -535,7 +535,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                    basis = scores?.basisLine,
                                    rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }))
             }
-            TodayGroupGap()
+            // The goals line follows the message card at a card's distance, as on the iPhone; a past day's figures are a group.
+            if (shown < today) TodayGroupGap()
             if (shown < today) ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel)
             if (shown == today) {
                 ForgeActivityPrompt()

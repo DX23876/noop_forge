@@ -284,11 +284,13 @@ struct ForgeTodayView: View {
                                 .onReceive(NotificationCenter.default.publisher(for: .noopWakeConfirmed)) { _ in Task { await load() } }
                             goalsLine
                             }
-                            ActivitySuggestionPrompt(compact: true)
-                                .background(ForgeColor.card.opacity(max(0.90, surfaceOpacity)),
-                                            in: RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                         }
                         .padding(.horizontal, ForgeSpacing.gutterToday)
+                        // Outside the stack above: with nothing to ask it is empty, and inside it still took a card's gap,
+                        // so the page had 16 points above the goals line and 40 below it.
+                        ActivitySuggestionPrompt(compact: true, surface: ForgeColor.card.opacity(max(0.90, surfaceOpacity)),
+                                                 radius: ForgeRadius.card, topGap: ForgeSpacing.cardGap)
+                            .padding(.horizontal, ForgeSpacing.gutterToday)
                     }
                     VStack(alignment: .leading, spacing: ForgeSpacing.cardGap) {
                         if ForgeProto.today {
@@ -574,7 +576,7 @@ struct ForgeTodayView: View {
                 ForEach(dayOpen || day.id != todayKey ? blocks : Array(blocks.prefix(3))) { block in
                     switch block {
                     case .card(let entry):
-                        railed(time: entry.timed ? Self.railTimeText(entry.date) : nil, tint: railTint(entry.kind)) {
+                        railed(time: entry.timed ? Self.timeText(entry.date) : nil, tint: railTint(entry.kind)) {
                             timelineEntry(entry)
                         }
                         .id(entry.id)
@@ -612,8 +614,11 @@ struct ForgeTodayView: View {
 
     // MARK: Rail
 
-    /// The column the times stand in, wide enough for "23:59" and "11:59 p" at the default text size.
-    private static let railTimeWidth: CGFloat = 44
+    /// The column the times stand in, wide enough for "23:59", or for "11:59 PM" where the clock has twelve hours.
+    private static var railTimeWidth: CGFloat {
+        let halves = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: AppLanguage.activeLocale)?.contains("a") == true
+        return halves ? 60 : 44
+    }
     /// The column the line and its dots run in.
     private static let railLineWidth: CGFloat = 20
 
@@ -661,7 +666,7 @@ struct ForgeTodayView: View {
     /// Where the reader stands in the day: the time now on a small capsule, at the top of today.
     private var nowMark: some View {
         HStack(alignment: .center, spacing: 0) {
-            Text(Self.railTimeText(Date()))
+            Text(Self.timeText(Date()))
                 .font(ForgeFont.overDate.monospacedDigit())
                 .foregroundStyle(ForgeColor.effortInk)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -696,17 +701,6 @@ struct ForgeTodayView: View {
 
     private static func timeText(_ date: Date) -> String {
         date.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
-    }
-
-    /// The rail's own short time: "9:00 PM" becomes "9:00 p" where the clock has twelve hours, so the
-    /// column stays narrow and the cards beside it keep their width. A 24-hour clock is unchanged. The narrow
-    /// marker is still two letters in some regions (Australia's "11:29 am"), which the column cut to "11:29…".
-    static func railTimeText(_ date: Date, locale: Locale = AppLanguage.activeLocale) -> String {
-        let full = date.formatted(.dateTime.hour(.defaultDigits(amPM: .narrow)).minute().locale(locale))
-        let digits = date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(locale))
-        let marker = full.replacingOccurrences(of: digits, with: "").trimmingCharacters(in: .whitespaces)
-        guard full.contains(digits), marker.count > 1, let first = marker.first else { return full }
-        return full.hasPrefix(digits) ? "\(digits) \(first)" : "\(first) \(digits)"
     }
 
     /// One of the day's large entries on its own card: the morning, the evening, a coach note, a notice.
@@ -1608,7 +1602,7 @@ struct ForgeTodayView: View {
         switch kind {
         case .drink:
             NavigationLink(value: TabRoute.hydration) {
-                factRow(symbol: "drop.fill", tint: StrandPalette.metricCyan, title: String(localized: "Drink"), detail: nil,
+                factRow(symbol: "drop.fill", tint: StrandPalette.metricCyan, title: String(localized: "Drink"), detail: String(localized: "Today so far"),
                         time: time(entry), value: WaterText.number(WaterText.units.total(value)),
                         unit: WaterText.unit(WaterText.units.total(value).measure))
                     .forgeEventTile()

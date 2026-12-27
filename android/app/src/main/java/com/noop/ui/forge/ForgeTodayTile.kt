@@ -73,6 +73,13 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
     // iOS `largeFigure`: without its line the figure sits at the foot of the tile, set larger.
     val figureOnly = LocalNumbersOnly.current && below == null
     val sparkHeight = sparkHeightOverride ?: if (dense) 22.dp else 28.dp
+    if (LocalTileAlone.current && !figureOnly && below == null && overlay == null) {
+        val line = if (value == null) (if (phase == ForgeLoadPhase.Loading) null else caption ?: noData)
+                   else listOfNotNull(goalWithUnit?.let { com.noop.core.StudioText.t("of %@", it) }, delta, caption)
+                       .joinToString(" · ").ifEmpty { null }
+        AloneTile(icon, tint, label, value, unit, line, trend, foot, phase == ForgeLoadPhase.Loading, modifier)
+        return
+    }
     Box(modifier.heightIn(min = ForgeTokens.NoopMetrics.tileHeight.dp)) {
         ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp, wash = tint) {
             Column(Modifier.fillMaxWidth().then(if (figureOnly || (foot != null && value != null)) Modifier.fillMaxHeight() else Modifier)
@@ -148,14 +155,41 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
     }
 }
 
+/** The tile that has a row to itself: one low line instead of a tall card whose right half is empty (iOS `ForgeTodayTile.row`). */
+@Composable
+private fun AloneTile(icon: ImageVector, tint: Color, label: String, value: String?, unit: String, line: String?,
+                      trend: List<Double>?, foot: ForgeTileFoot?, loading: Boolean, modifier: Modifier) {
+    val colors = Forge.colors
+    ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp, wash = tint) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
+            Column(Modifier.weight(1f)) {
+                Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1,
+                     overflow = TextOverflow.Ellipsis)
+                if (line != null) Text(line, style = Forge.type.footnote, color = colors.textSecondary)
+            }
+            if (value != null && foot != null) Box(Modifier.width(72.dp)) { ForgeTileFootView(foot, tint, 24.dp) }
+            else if (value != null && trend != null && trend.size > 1) Box(Modifier.width(72.dp)) {
+                KeyTileSpark(trend, forgeLineTint(ForgeTab.Today, tint), 24.dp, lineWidth = 1.75.dp)
+            }
+            if (loading) ForgeLoadingBar(48.dp, 18.dp)
+            else if (value != null) Row(verticalAlignment = Alignment.Bottom) {
+                Text(value, style = Forge.type.bodyNumber, color = colors.text, maxLines = 1)
+                if (unit.isNotEmpty()) Text(unit, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1,
+                                            modifier = Modifier.padding(start = 3.dp, bottom = 1.dp))
+            }
+        }
+    }
+}
+
 /**
  * The change as a quiet caption in the secondary text colour, no tinted capsule (calm round, 2026-12-18, as iOS). The
  * tone stays in the call for the screens that still colour it; the tile no longer does.
  */
 @Composable
 private fun DeltaText(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 1, softWrap = false,
-         modifier = modifier)
+    ShrinkText(text, Forge.type.caption, Forge.colors.textSecondary, 0.8f, modifier)
 }
 
 /**
