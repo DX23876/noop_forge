@@ -94,6 +94,55 @@ public enum SoberText {
             : CatalogPhrase("sober.length.days", "%lld days", [.int(days)])
     }
 
+    /// How long it runs, as the page's large figure. The first day is counted in hours, so it does not open with a zero.
+    public static func counted(_ status: SoberCounter.Status) -> CatalogPhrase {
+        guard status.days == 0 else { return length(days: status.days) }
+        let hours = status.seconds / 3_600
+        if hours == 1 { return CatalogPhrase("sober.length.hour", "1 hour") }
+        return hours > 0 ? CatalogPhrase("sober.length.hours", "%lld hours", [.int(hours)])
+            : CatalogPhrase("sober.length.now", "Just started")
+    }
+
+    /// "Less instead of none": what was had this week, against the limit where one was entered.
+    public static func week(_ less: SoberCounter.Less) -> CatalogPhrase {
+        guard let limit = less.limit else { return CatalogPhrase("sober.week.used", "%@ this week", [.text(figure(less.used))]) }
+        return CatalogPhrase("sober.outside.week", "%@ of %@ this week", [.text(figure(less.used)), .text(figure(limit))])
+    }
+
+    /// What the limit leaves for this week, as a fact and without a verdict. Nil without a limit.
+    public static func weekLeft(_ less: SoberCounter.Less) -> CatalogPhrase? {
+        guard let limit = less.limit, let left = less.left else { return nil }
+        if left > 0 { return CatalogPhrase("sober.week.left", "%@ left for this week", [.text(figure(left))]) }
+        return less.used > limit ? CatalogPhrase("sober.week.over", "More than you planned this week. The next one starts fresh.")
+            : CatalogPhrase("sober.week.reached", "That is what you planned for this week.")
+    }
+
+    /// How strong an urge was, 1 to 5, in words.
+    public static func strength(_ level: Int) -> CatalogPhrase {
+        let level = min(5, max(1, level)), id = "sober.strength.\(level)"
+        switch level {
+        case 1: return CatalogPhrase(id, "Barely there")
+        case 2: return CatalogPhrase(id, "Light")
+        case 3: return CatalogPhrase(id, "Noticeable")
+        case 4: return CatalogPhrase(id, "Strong")
+        default: return CatalogPhrase(id, "Very strong")
+        }
+    }
+
+    /// Why something was not done, beside the field it is about.
+    public static func refusal(_ r: SoberCounter.Refusal) -> CatalogPhrase {
+        let id = "sober.refusal.\(r.rawValue)"
+        switch r {
+        case .noticeDue: return CatalogPhrase(id, "Read the note first, then you can start.")
+        case .alreadyThere: return CatalogPhrase(id, "You already count this. Open that counter instead.")
+        case .goalNotOffered: return CatalogPhrase(id, "This counter does not count that.")
+        case .nameMissing: return CatalogPhrase(id, "Give it a name.")
+        case .time: return CatalogPhrase(id, "That time does not fit here. Choose another one.")
+        case .state: return CatalogPhrase(id, "This counter is not running right now.")
+        case .notFound: return CatalogPhrase(id, "This is not there anymore.")
+        }
+    }
+
     // MARK: - After a relapse
 
     /// Said after a relapse was logged. No blame, and the time before it still counts.
@@ -169,9 +218,8 @@ public enum SoberText {
         case (.paused, _): return Outside(title: title, body: CatalogPhrase("sober.outside.paused", "Paused"))
         case (.ended, _): return Outside(title: title, body: open)
         case (.counting, .less):
-            guard !privacyLock, let less = status.less, let limit = less.limit else { return Outside(title: title, body: open) }
-            return Outside(title: title, body: CatalogPhrase("sober.outside.week", "%@ of %@ this week",
-                                                             [.text(figure(less.used)), .text(figure(limit))]))
+            guard !privacyLock, let less = status.less, less.limit != nil else { return Outside(title: title, body: open) }
+            return Outside(title: title, body: week(less))
         case (.counting, .none): return Outside(title: title, body: length(days: status.days))
         }
     }

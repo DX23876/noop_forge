@@ -45,6 +45,8 @@ internal object ForgeExtras {
     fun set(context: Context, key: String, on: Boolean) {
         NoopPrefs.of(context).edit().putBoolean(key, on).apply()
         changes++
+        // Off, nothing is reminded of and the journal asks for its medicines again.
+        if (key == MEDICATION) com.noop.notif.MedicationReminder.refreshSoon(context)
     }
 
     /** A switch that lives elsewhere (the cycle's) was flipped. */

@@ -1355,14 +1355,14 @@ private fun weekdayInitial(day: String): String =
 
 // MARK: - Journal habits
 
-/** What a habit goal can count: the journal's active entries, not a feeling and not derived, by name (as on the iPhone). */
+/** What a habit goal can count: the core decides (`canBeHabit`), here by name (as on the iPhone). */
 @Composable
 internal fun journalHabits(): List<com.noop.core.CoreJournal.Entry>? {
     val context = LocalContext.current
     var items by remember { mutableStateOf<List<com.noop.core.CoreJournal.Entry>?>(null) }
     LaunchedEffect(Unit) {
         items = withContext(Dispatchers.IO) {
-            com.noop.core.CoreJournal.entries(context).filter { it.active && !it.archived && !it.isFeeling && !it.derived }
+            com.noop.core.CoreJournal.entries(context).filter { it.canBeHabit }
                 .sortedBy { it.name.lowercase(Locale.getDefault()) }
         }
     }

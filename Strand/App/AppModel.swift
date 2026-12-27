@@ -3833,6 +3833,8 @@ final class AppModel: ObservableObject {
         // One gate (phase 3, Q59, Q60): tracking on, the audience rule, and no hormonal contraception, menopause or
         // irregular cycle in the profile.
         guard cycleAwarenessEnabled, CycleAwarenessPrefs.phaseApplies() else {
+            // What was planned for the fertile days goes with it.
+            FertileReminder.replan()
             cyclePhase = nil; cycleCurve = []; cycleCurrent = nil; return
         }
         // The nights, the logged starts and the day log go through the reading the Android core shares

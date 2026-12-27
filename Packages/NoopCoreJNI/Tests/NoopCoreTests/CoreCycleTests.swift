@@ -73,6 +73,20 @@ final class CoreCycleTests: XCTestCase {
         XCTAssertEqual(back["verdict"] as? String, "needsConfirmation")
     }
 
+    /// One prediction: the dial's window is the forecast's, it needs no nights, and once late there is no window left to draw.
+    func testTheDialsWindowIsTheForecasts() {
+        let starts = ["2026-01-01", "2026-01-29", "2026-02-26", "2026-03-26"]
+        func snap(_ today: String, _ context: CycleContext = .none) -> CycleSnapshot {
+            CycleSnapshot.make(result: nil, starts: starts, log: [:], days: [], today: today, context: context)
+        }
+        XCTAssertEqual(snap("2026-04-20").nextWindow, 3...4)
+        XCTAssertEqual(snap("2026-04-20").forecast, .expected(.init(earliestDay: "2026-04-23", latestDay: "2026-04-24")))
+        XCTAssertNil(snap("2026-04-27").nextWindow)
+        guard case .late(let days, _, _)? = snap("2026-04-27").forecast else { return XCTFail("late is said, not hidden") }
+        XCTAssertEqual(days, 3)
+        XCTAssertNil(snap("2026-04-20", .hormonalContraception).forecast)
+    }
+
     func testOneWarmNightIsNotTheRiseAndADipDoesNotMoveIt() {
         // The shift is "three over six" (`CycleShiftRule`, decision 2026-12-10). The engine's elevation edges it
         // replaced opened on every single warm night, so cycle day 8 here would have been the rise, and a one-night

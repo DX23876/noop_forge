@@ -58,6 +58,15 @@ final class CoreSoberTests: XCTestCase {
         let entries = try XCTUnwrap(detail["entries"] as? [[String: Any]])
         XCTAssertEqual(entries.map { $0["triggerText"] as? String }, ["Birthday", "Stress"])
         XCTAssertEqual((detail["nights"] as? [[String: Any]])?.count, 3)
+        // What the page draws comes finished: the figure, the way, how strong, how long each stretch was.
+        let shown = try XCTUnwrap(detail["counter"] as? [String: Any])
+        XCTAssertEqual(shown["countedText"] as? String, "2 days")
+        XCTAssertEqual(shown["longestText"] as? String, "10 days")
+        XCTAssertEqual((shown["path"] as? [[String: Any]])?.isEmpty, false)
+        XCTAssertEqual((shown["habit"] as? [String: Any])?["moneyPerWeek"] as? Double, 21)
+        XCTAssertEqual(entries.compactMap { $0["strengthText"] as? String }, ["Strong"])
+        XCTAssertEqual((detail["stretches"] as? [[String: Any]])?.map { $0["text"] as? String }, ["2 days", "10 days"])
+        XCTAssertEqual((choices["strengths"] as? [String])?.count, 5)
         XCTAssertEqual((detail["patterns"] as? [String: Any])?["missingText"] as? String, "3 more entries until something can repeat.")
 
         let undone = try await dict("sober.undoRelapse", ["id": id, "now": start + 12 * day])
@@ -89,6 +98,7 @@ final class CoreSoberTests: XCTestCase {
                                   ("sober.start", ["kind": "nicotine", "goal": "less"], "goalNotOffered")] as [(String, [String: Any], String)] {
             let answer = try await dict(op, args)
             XCTAssertEqual(answer["error"] as? String, error, op)
+            if error == "goalNotOffered" { XCTAssertEqual(answer["text"] as? String, "This counter does not count that.") }
         }
     }
 }

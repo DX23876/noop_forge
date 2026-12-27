@@ -181,7 +181,7 @@ struct ForgeCycleSummaryCard: View {
     private func subline(_ snap: ForgeCycleSnapshot) -> String? {
         var parts: [String] = []
         if case .during? = snap.fertileStatus, let detail = snap.fertileLine?.detail { parts.append(detail.prefix(1).uppercased() + String(detail.dropFirst()) + ".") }
-        if let next = snap.nextLine { parts.append(next + ".") }
+        if let next = snap.nextLine, snap.forecast != .learning { parts.append(next.hasSuffix(".") ? next : next + ".") }
         if snap.fertile != nil { parts.append(String(localized: "Rough estimate, not birth control.")) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
@@ -280,11 +280,12 @@ struct ForgeFertileReminderToggles: View {
     @AppStorage(FertileReminder.enabledKey) private var enabled = false
     @AppStorage(FertileReminder.discreetKey) private var discreet = true
     @State private var denied = false
+    @StateObject private var consent = FertileReminderConsentModel()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Toggle(isOn: Binding(get: { enabled }, set: { on in
-                FertileReminder.setEnabled(on) { outcome in denied = outcome == .denied }
+                consent.turn(on) { outcome in denied = outcome == .denied }
             })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Remind me of my fertile days").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
@@ -294,6 +295,10 @@ struct ForgeFertileReminderToggles: View {
                 }
             }
             .noopTint(ForgeColor.accent)
+            .fertileReminderQuestion(consent) { outcome in denied = outcome == .denied }
+            if consent.says(enabled) {
+                FertileReminderConsentRow(model: consent, enabled: enabled) { outcome in denied = outcome == .denied }
+            }
             if denied {
                 Text("Notifications are off for NOOP Forge. Turn them on in the iPhone Settings app.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.effort)

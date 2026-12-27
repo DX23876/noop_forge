@@ -56,6 +56,12 @@ public enum AgeSlidersText {
         }
     }
 
+    /// The body weight that goes with a moved share of lean mass (`HealthspanSliders.weightKg`), in the wearer's unit.
+    public static func weight(_ kg: Double, imperial: Bool) -> CatalogPhrase {
+        imperial ? CatalogPhrase("ageSliders.weightLb", "With your muscle kept, that would be a body weight of about %.0f lb", [.double(kg * 2.204_622_621_8)])
+            : CatalogPhrase("ageSliders.weightKg", "With your muscle kept, that would be a body weight of about %.0f kg", [.double(kg)])
+    }
+
     public static func pace(_ p: HealthspanSliders.Pace) -> CatalogPhrase {
         p.isStudied ? CatalogPhrase("ageSliders.studied", "A study reached this pace") : CatalogPhrase("ageSliders.estimated", "This pace is an estimate")
     }

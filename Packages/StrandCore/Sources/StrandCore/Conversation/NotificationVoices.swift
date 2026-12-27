@@ -304,6 +304,8 @@ public enum NotificationExemption: String, CaseIterable, Sendable {
     case wristMirror
     /// The running fasting timer the wearer started (Android's ongoing notification, the iPhone's Live Activity).
     case fastingTimer
+    /// The reminder of the medication plan, at the times the wearer entered.
+    case medicationReminder
 }
 
 extension ConversationLedger.Book {

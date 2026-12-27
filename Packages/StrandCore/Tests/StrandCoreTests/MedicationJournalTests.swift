@@ -165,4 +165,31 @@ final class MedicationJournalTests: XCTestCase {
         let links = try await store.raceRecords(.medicationLink); XCTAssertTrue(links.isEmpty)
         let covered = try await MedicationJournal.covered(on: today, store: store); XCTAssertTrue(covered.isEmpty)
     }
+
+    func testAMedicineOfTheListIsLeftOutOfTheJournalPageAndOfHabitGoals() async throws {
+        let store = try await WhoopStore.inMemory(), id = try await medicine(store)
+        try await store.upsertJournalBehaviourSettings([.init(id: id, active: true, updatedTs: now)])
+        func asks() async -> Bool {
+            let page = await JournalBook.dayPage(reader: reader(store), day: today, today: today, languageTag: "en")
+            return (page.mostlySame + page.groups.flatMap(\.rows)).contains { $0.id == id }
+        }
+        func habit() async -> Bool {
+            await JournalBook.entries(reader: reader(store), today: today, languageTag: "en").first { $0.id == id }?.canBeHabit == true
+        }
+        var asked = await asks(), counts = await habit()
+        XCTAssertTrue(asked); XCTAssertTrue(counts)
+        _ = try await MedicationJournal.take(.init(behaviourId: id), as: entry(), store: store, now: now, timeZone: zone)
+        asked = await asks(); counts = await habit()
+        XCTAssertFalse(asked, "ticked in the list, not asked for again"); XCTAssertFalse(counts, "the coach reads the names of goals")
+
+        // Switched off, the journal asks again and nothing is reminded of; the coach still hears no name.
+        try await MedicationPlan.setOn(false, store: store)
+        asked = await asks(); counts = await habit()
+        let quiet = try await MedicationPlan.reminders(store: store, now: now, timeZone: zone)
+        XCTAssertTrue(asked); XCTAssertFalse(counts); XCTAssertTrue(quiet.isEmpty)
+        try await MedicationPlan.setOn(true, store: store)
+        let back = try await MedicationPlan.reminders(store: store, now: now, timeZone: zone)
+        asked = await asks()
+        XCTAssertFalse(asked); XCTAssertFalse(back.isEmpty)
+    }
 }

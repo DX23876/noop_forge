@@ -100,6 +100,7 @@ class NoopApplication : Application() {
         kotlin.concurrent.thread(name = "reminder-refresh", isDaemon = true) {
             runCatching { com.noop.notif.BodyMeasurementReminder.refresh(this) }
             runCatching { com.noop.notif.JournalReminder.refresh(this) }
+            runCatching { com.noop.notif.MedicationReminder.refresh(this) }
         }
         // The tiles' fixed tables (units, colours), so the first Today draws with them and no screen waits for them.
         kotlin.concurrent.thread(name = "tile-tables", isDaemon = true) { runCatching { com.noop.core.CoreTile.warm() } }

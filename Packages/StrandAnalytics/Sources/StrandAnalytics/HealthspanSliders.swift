@@ -28,6 +28,23 @@ public enum HealthspanSliders {
         /// What the measure adds to the age today (negative: takes off).
         public let years: Double
         public var id: String { component.rawValue }
+
+        /// The values the slider stops at, rising: today's, every `step` from it to either side, and the two ends.
+        public var stops: [Double] {
+            let down = Int((value - low) / step + 1e-9), up = Int((high - value) / step + 1e-9)
+            var out = (-down...up).map { value + Double($0) * step }
+            if let first = out.first, first - low > step * 1e-6 { out.insert(low, at: 0) }
+            if let last = out.last, high - last > step * 1e-6 { out.append(high) }
+            return out
+        }
+    }
+
+    /// The ages a wearer can wish for: the half years below today's, nearest first, as far as fifteen years down.
+    public static func wishes(below today: Double) -> [Double] {
+        let first = (today * 2 - 1e-9).rounded(.down) / 2
+        // Less than a tenth below today would read as the same number.
+        let start = today - first < 0.1 ? first - 0.5 : first
+        return (0..<30).map { start - Double($0) / 2 }.filter { $0 > 0 }
     }
 
     /// The limits of a slider, never leaving today's value out. What the wearer does can take any everyday value; what

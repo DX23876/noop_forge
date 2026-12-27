@@ -160,6 +160,8 @@ internal data class CycleSnapshot(
     /** The first likely fertile day while it still lies ahead; what the reminder arms. */
     val fertileStartAhead: LocalDate? = null,
     val dayPhases: List<String?> = emptyList(),
+    /** The next period in the core's words. */
+    val forecast: CoreCycle.Forecast? = null,
 ) {
     val wheelDays: Int get() = minOf(45, maxOf(length, cycleDay ?: 0, (cycleDay ?: 0) + (nextWindow?.last ?: 0)))
     val todayOnWheel: Int? get() = cycleDay ?: dayRange?.let { (it.first + it.last) / 2 }
@@ -172,15 +174,6 @@ internal data class CycleSnapshot(
         cycleDay != null -> CycleText(R.string.forge_cy_day_n, listOf(cycleDay))
         dayRange != null -> CycleText(R.string.forge_cy_day_n_to_n, listOf(dayRange.first, dayRange.last))
         else -> CycleText(R.string.forge_cy_day_unknown)
-    }
-
-    val nextLine: CycleText? get() {
-        val w = nextWindow ?: return null
-        return when {
-            w.last <= 0 -> CycleText(R.string.forge_cy_period_likely_any_day_now)
-            w.first <= 0 -> CycleText(R.string.forge_cy_period_likely_within_n_days, listOf(w.last))
-            else -> CycleText(R.string.forge_cy_period_likely_in_n_to, listOf(w.first, w.last))
-        }
     }
 
     val historyLine: CycleText get() =
@@ -209,6 +202,6 @@ internal data class CycleSnapshot(
             s.shiftDay, s.periodLength, s.nextWindow, s.startDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             s.periodDays, s.cyclesSeen, CycleTypes.Confidence.entries.firstOrNull { it.raw == s.confidence },
             s.temps, s.compare, s.moodsThisPhase, s.fertile, s.fertileDays,
-            s.fertileStartDayAhead?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, s.dayPhases)
+            s.fertileStartDayAhead?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, s.dayPhases, s.forecast)
     }
 }

@@ -63,6 +63,10 @@ public enum JournalBook {
         /// the wearer allows for the journal. Nil, and not in the answer, for every other entry.
         public var onMedicationList: Bool? = nil
 
+        /// Whether a habit goal can count it: active, not a feeling, not derived. A medicine of the medication list is
+        /// left out, since the coach reads the names of goals. Nil, and not in the answer, for one it cannot.
+        public var canBeHabit: Bool? = nil
+
         /// The unit word for `count`: the one form for exactly one, `unitName` otherwise.
         public func unitName(count: Double) -> String? { count == 1 ? (unitNameOne ?? unitName) : unitName }
     }
@@ -134,18 +138,20 @@ public enum JournalBook {
             let listed = onMedicationList.union(settings.filter { onMedicationList.contains($0.id) }.compactMap(\.mergedInto))
             for i in out.indices where listed.contains(out[i].id) { out[i].onMedicationList = true }
         }
+        for i in out.indices where out[i].active && !out[i].archived && !out[i].isFeeling && !out[i].derived && out[i].onMedicationList != true {
+            out[i].canBeHabit = true
+        }
         rememberHabits(out)
         return out
     }
 
-    /// The keys a habit goal can count as of the latest entries build: active, not a feeling, not derived. The coach
-    /// reads these names, so a medicine of the medication list is not among them.
+    /// The keys a habit goal can count (`Entry.canBeHabit`) as of the latest entries build.
     public static var latestHabits: [String] {
         habitsLock.lock(); defer { habitsLock.unlock() }
         return habitsValue
     }
     static func rememberHabits(_ entries: [Entry]) {
-        let ids = entries.filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived && $0.onMedicationList != true }.map(\.id)
+        let ids = entries.filter { $0.canBeHabit == true }.map(\.id)
         habitsLock.lock(); habitsValue = ids; habitsLock.unlock()
     }
     private static let habitsLock = NSLock()
@@ -306,14 +312,18 @@ public enum JournalBook {
         let recent = Set(observations.filter { $0.day >= recentFrom && $0.provenance != .derived }.map(\.behaviourId))
         let entries = entries(settings: settings, recentlyAnswered: recent, languageTag: languageTag,
                               onMedicationList: await MedicationJournal.listed(reader.store))
-        return page(day: day, today: today, observations: observations, entries: entries)
+        return page(day: day, today: today, observations: observations, entries: entries,
+                    askedByList: (try? await MedicationJournal.covered(on: day, store: reader.store)) ?? [])
     }
 
     /// The page from already-read observations. Pure, so the rules are tested without a store.
-    public static func page(day: String, today: String, observations: [JournalObservation], entries: [Entry]) -> DayPage {
+    /// `askedByList`: what the medication list asks for on that day (`MedicationJournal.covered`). It is not asked twice:
+    /// a tick in the list is the mark here.
+    public static func page(day: String, today: String, observations: [JournalObservation], entries: [Entry],
+                            askedByList: Set<String> = []) -> DayPage {
         var byDay: [String: [String: JournalObservation]] = [:]
         for o in observations { byDay[o.day, default: [:]][o.behaviourId] = o }
-        let asked = entries.filter { $0.active && !$0.archived && !$0.derived }
+        let asked = entries.filter { $0.active && !$0.archived && !$0.derived && !askedByList.contains($0.id) }
         let items = asked.map { JournalPrefill.Item(id: $0.id, isFeeling: $0.isFeeling,
                                                     section: JournalSection(rawValue: $0.section) ?? .daily,
                                                     defaultNo: $0.autoMissingIsNo) }

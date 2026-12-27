@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,6 +79,7 @@ private const val DRIVER = "driver:"
 private const val GOAL = "goal:"
 private const val SET_GOAL = "set:"
 private const val METHOD = "method"
+private const val SLIDERS = "sliders"
 
 /**
  * Fork (DX23876): the AgeLess page as iOS's `ForgeAgeLessView`. One question, "am I ageing faster or slower than the
@@ -114,6 +116,7 @@ internal fun ForgeAgeLessPage(viewModel: AppViewModel, onBack: () -> Unit, onOpe
         val out = output ?: return
         val openGoal: (CoreAgeLess.Lever) -> Unit = { l -> open(if (l.goalId != null) GOAL + l.goalId else SET_GOAL + l.component) }
         when {
+            page == SLIDERS -> { ForgeAgeSlidersPage(viewModel, onBack = ::close, onOpen = {}); return }
             page == METHOD -> { AgeLessMethodPage(out, onBack = ::close); return }
             page.startsWith(GOAL) -> {
                 ForgeGoalsPage(onBack = { changed++; close() }, initialPage = "lt:" + page.removePrefix(GOAL)); return
@@ -149,6 +152,9 @@ internal fun ForgeAgeLessPage(viewModel: AppViewModel, onBack: () -> Unit, onOpe
                 DriversCard(out, week, onOpen = { open(DRIVER + it) })
                 if (week.levers.isNotEmpty()) LeversCard(out, week) { l ->
                     open(if (l.goalId != null) GOAL + l.goalId else SET_GOAL + l.component)
+                }
+                if (pageReady("ageSliders")) ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+                    HubRow(Icons.Rounded.Tune, Forge.colors.charge, MoreDest.AgeSliders.pageTitle(), StudioText.t("Your age with other habits")) { open(SLIDERS) }
                 }
                 if (weeks.size > 1) {
                     AgelessSection(StudioText.t("Over time"))

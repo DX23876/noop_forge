@@ -21,7 +21,8 @@ class CycleSnapshotTest {
                      "temps":[{"day":1,"value":0.0},{"day":20,"value":0.4}],"startDay":"2026-11-01","periodDays":["2026-11-01"],
                      "compare":{"tempDelta":0.4,"rhrDelta":3},"cyclesSeen":1,"confidence":"solid","moodsThisPhase":{"calm":2},
                      "fertile":{"firstDay":8,"lastDay":14,"basis":"confirmedByRise","pastRiseDays":[],"status":"over"},
-                     "fertileDays":["2026-11-08"],"dayPhases":["period","period","period","period","period","follicular"]}}
+                     "fertileDays":["2026-11-08"],"dayPhases":["period","period","period","period","period","follicular"]},
+         "forecast":{"state":"expected","earliestDay":"2026-11-28","latestDay":"2026-12-01","maybeNotLogged":false,"text":"Next period likely between 28 Nov and 1 Dec"}}
     """.trimIndent()
 
     @Test fun theCoresAnswerReadsIntoThePage() {
@@ -33,6 +34,7 @@ class CycleSnapshotTest {
         assertEquals(20, snap.cycleDay); assertEquals(CyclePhase.Luteal, snap.phase)
         assertEquals(LocalDate.parse("2026-11-01"), snap.startDate)
         assertEquals(8..11, snap.nextWindow)
+        assertEquals("Next period likely between 28 Nov and 1 Dec", snap.forecast!!.text)
         assertEquals(CyclePhase.Period, snap.phase(1)); assertEquals(CyclePhase.Follicular, snap.phase(6)); assertNull(snap.phase(30))
         assertEquals(0.4, snap.compare!!.tempDelta!!, 1e-9)
         assertEquals(com.noop.R.string.forge_cy_fertile_days_are_over, snap.fertileLine!!.first.res)

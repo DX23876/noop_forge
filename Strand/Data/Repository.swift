@@ -3410,9 +3410,9 @@ final class Repository: ObservableObject {
         return coach.entries
     }
 
-    /// What a habit goal can count: the journal's active entries, not a feeling and not derived, by name.
+    /// What a habit goal can count (`JournalBook.Entry.canBeHabit`), by name.
     func journalHabitChoices() async -> [JournalBook.Entry] {
-        await journalBookEntries().filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived }
+        await journalBookEntries().filter { $0.canBeHabit == true }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 

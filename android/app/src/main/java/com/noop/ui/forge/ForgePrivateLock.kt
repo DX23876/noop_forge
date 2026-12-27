@@ -138,6 +138,17 @@ internal fun rememberPhoneCheck(onDone: (Boolean) -> Unit): () -> Boolean {
     }
 }
 
+/** Something private is on the screen as long as this is composed: the overview of recent apps shows none of it. */
+@Composable
+internal fun PrivateOnScreen() {
+    val context = LocalContext.current
+    DisposableEffect(Unit) {
+        val activity = context.activity()
+        PrivateLock.showed(activity)
+        onDispose { PrivateLock.hid(activity) }
+    }
+}
+
 /**
  * The lock in front of a private page. The page itself is not built before the check passed, so nothing of it is read or drawn.
  */
@@ -145,11 +156,7 @@ internal fun rememberPhoneCheck(onDone: (Boolean) -> Unit): () -> Boolean {
 internal fun ForgePrivateGate(area: PrivateArea, onBack: () -> Unit, content: @Composable () -> Unit) {
     val context = LocalContext.current
     if (PrivateLock.isOpen(context, area)) {
-        DisposableEffect(area) {
-            val activity = context.activity()
-            PrivateLock.showed(activity)
-            onDispose { PrivateLock.hid(activity) }
-        }
+        PrivateOnScreen()
         content()
         return
     }

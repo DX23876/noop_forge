@@ -40,6 +40,7 @@ enum StaleBatteryBackgroundScheduler {
                 // periodic wake keeps that window full while the app stays closed.
                 BodyMeasurementReminder.refresh()
                 JournalReminder.refresh()
+                await MedicationReminder.refresh()
                 // The dial's pause may have ended while the app stayed closed: its reminders come back.
                 await VoiceGate.refresh()
                 // A time zone the phone moved into while the app stayed closed: the one jet-lag notification.
