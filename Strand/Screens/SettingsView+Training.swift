@@ -90,7 +90,7 @@ extension SettingsPageContent {
     var trainingWeightStepRow: some View {
         FormRow(icon: SettingsIcon("plusminus", hue: .green), label: "Weight step",
                 info: Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly."),
-                caption: Text("How much − and + change a weight.")) {
+                caption: Text("How much each tap on − and + changes a weight.")) {
             Picker("Weight step", selection: trainingWeightIncrementBinding) {
                 ForEach(trainingWeightUnit == .pounds
                         ? TrainingPreferences.imperialWeightIncrementChoicesKg

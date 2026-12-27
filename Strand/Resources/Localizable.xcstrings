@@ -1011842,7 +1011842,7 @@
         }
       }
     },
-    "How much − and + change a weight." : {
+    "How much each tap on − and + changes a weight." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1021880,7 +1021880,7 @@
         }
       }
     },
-    "Working out your age" : {
+    "Calculating your age" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
