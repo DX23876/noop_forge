@@ -160,19 +160,7 @@ struct WorkoutSelectionScreen: View {
             #endif
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if configuresRoute, let selectedSport {
-                    WorkoutStartConfigurationPanel(
-                        sport: selectedSport,
-                        gpsEnabled: $gpsEnabled,
-                        actionVerb: actionVerb,
-                        onStart: startSelected,
-                        targetZone: offersZoneTraining ? targetZone : nil,
-                        onReady: onReady == nil ? nil : readySelected
-                    )
-                    .padding(.horizontal, NoopMetrics.screenPadding)
-                    .padding(.vertical, NoopMetrics.space3)
-                    .background(.ultraThinMaterial)
-                }
+                startPanel
             }
             .background {
                 if NoopVisualStyle.skin != .forge { StrandPalette.surfaceBase.ignoresSafeArea() }
@@ -264,6 +252,27 @@ struct WorkoutSelectionScreen: View {
         selectedSportName = sport.name
         gpsEnabled = offersStrength ? WorkoutStartSettings.remembered(for: sport).gpsEnabled
                                     : sport.defaultGpsEnabled
+    }
+
+    @ViewBuilder private var startPanel: some View {
+        if configuresRoute, let selectedSport {
+            WorkoutStartConfigurationPanel(
+                sport: selectedSport,
+                gpsEnabled: $gpsEnabled,
+                actionVerb: actionVerb,
+                onStart: startSelected,
+                targetZone: offersZoneTraining ? targetZone : nil,
+                onReady: readyAction
+            )
+            .padding(.horizontal, NoopMetrics.screenPadding)
+            .padding(.vertical, NoopMetrics.space3)
+            .background(.ultraThinMaterial)
+        }
+    }
+
+    private var readyAction: (() -> Void)? {
+        guard onReady != nil else { return nil }
+        return { readySelected() }
     }
 
     private func startSelected() {
