@@ -234,4 +234,11 @@ class UnitFormatterTest {
         assertEquals("—", UnitFormatter.paceFromSecPerKm(0.0, UnitSystem.IMPERIAL))
         assertEquals("—", UnitFormatter.paceFromSecPerKm(-1.0, UnitSystem.METRIC))
     }
+
+    @Test
+    fun heightsAreWholeMetresOrFeet() {
+        assertEquals("412 m", UnitFormatter.elevationFromMeters(412.4, UnitSystem.METRIC))
+        assertEquals("1352 ft", UnitFormatter.elevationFromMeters(412.0, UnitSystem.IMPERIAL))
+        assertEquals("0 m", UnitFormatter.elevationFromMeters(0.0, UnitSystem.METRIC))
+    }
 }

@@ -28,11 +28,14 @@ enum CoreLoops {
     struct Choice: Encodable { var id: String, text: String }
     struct Range: Encodable { var shortestM: Double, longestM: Double }
     struct ChoicesWire: Encodable {
+        /// The words above and below the choices, there before anything is searched.
+        var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method)
         var ground = LoopWish.Ground.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
         var hills = LoopWish.Hills.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
         var ranges = Dictionary(uniqueKeysWithValues: LoopWish.Sport.allCases.map { s in (s.rawValue, Range(shortestM: LoopWish.range(s).lowerBound, longestM: LoopWish.range(s).upperBound)) })
     }
-    struct RowWire: Encodable { var row: RouteRegions.Row; var name: String; var megabytes: Int; var stateText: String; var askText: String }
+    /// `address`: where the file lies; none while nothing is published.
+    struct RowWire: Encodable { var row: RouteRegions.Row; var name: String; var megabytes: Int; var stateText: String; var askText: String; var address: String? }
     struct RowsWire: Encodable { var title = CorePhrase.text(RouteRegionText.title), introText = CorePhrase.text(RouteRegionText.intro); var regions: [RowWire] }
     struct InstalledWire: Encodable { var region: RouteRegions.Installed; var problemText: String? }
     /// Where the list of regions lies. Without an `address` nothing is published yet, and the page says `notYetText`.
@@ -82,7 +85,8 @@ enum CoreLoops {
                 guard let list = try list(args) else { return badArgs }
                 return CoreRead.json(RowsWire(regions: RouteRegions.rows(list, folder: folder, here: place, language: language).map {
                     RowWire(row: $0, name: $0.entry.name(language), megabytes: RouteRegionText.megabytes($0.entry.bytes), stateText: CorePhrase.text(RouteRegionText.state($0.state)),
-                            askText: CorePhrase.text(RouteRegionText.ask($0.entry, language: language)))
+                            askText: CorePhrase.text(RouteRegionText.ask($0.entry, language: language)),
+                            address: rowAddress($0.entry))
                 }))
             case "regions.installed":
                 return CoreRead.json(RouteRegions.installed(in: folder).map { InstalledWire(region: $0, problemText: $0.problem.map { CorePhrase.text(RouteRegionText.refusal($0)) }) })
@@ -100,6 +104,8 @@ enum CoreLoops {
             return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(RouteRegionText.refusal(r))])
         } catch { return op == "loops.find" ? #"{"error":"read"}"# : #"{"error":"write"}"# }
     }
+
+    private static func rowAddress(_ entry: RouteRegions.Entry) -> String? { RouteRegionHost.list.map { RouteRegionHost.file(entry, list: $0).absoluteString } }
 
     /// `list` is the text of the list of regions as it was loaded.
     private static func list(_ args: [String: Any]) throws -> RouteRegions.List? { try (args["list"] as? String).map { try RouteRegions.list(Data($0.utf8)) } }

@@ -437,7 +437,7 @@ is that address, for both phones (`regions.host` on Android). While it is nil th
 | A plan without steps | `kind` and `family`, with `meters` or `minutes` |
 | The wearer | `sport` (`running`, `cycling`), `meters` or `minutes`, `ground` (`any`, `firm`, `soft`), `hills` (`any`, `flat`, `hilly`) |
 
-Minutes become metres through the wearer's own pace, as for their recorded routes. `loops.choices` gives the choices with their words and the possible
+Minutes become metres through the wearer's own pace, as for their recorded routes. `loops.choices` gives the title, the method and the choices with their words and the possible
 lengths (running 3 to 25 km, cycling 10 to 100 km). `longer` and `looser` (both off) are for the second try, see "When the time is up".
 
 | Answer | Meaning |
