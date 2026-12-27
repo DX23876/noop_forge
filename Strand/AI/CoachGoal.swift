@@ -808,7 +808,10 @@ final class CoachGoalStore: ObservableObject {
                     spec.weeklyGoalId = adoptable.id
                 } else {
                     let weekly = PeriodGoal(metric: .workouts, period: .week,
-                                            target: sessions, parentGoalId: goal.id)
+                                            target: sessions, parentGoalId: goal.id,
+                                            // The goal has been running since it was set: a weekly goal that began today
+                                            // counted 0 workouts in a week whose sessions Training lists.
+                                            createdAt: goal.createdAt)
                     guard periodStore.canAdd(weekly) == nil else { continue }
                     periodStore.commit(weekly, today: today)
                     spec.weeklyGoalId = weekly.id

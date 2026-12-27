@@ -39,7 +39,7 @@ object CoreTrainingGuidance {
     data class Week(val start: String, val minutes: Int, val everydayMinutes: Int, val ratedMinutes: Int,
                     val strengthDays: Int, val targetLow: Int, val targetHigh: Int, val strengthDaysLow: Int,
                     val balanceHint: Boolean, val complete: Boolean,
-                    val fromOwnGoal: Boolean = false)
+                    val fromOwnGoal: Boolean = false, val strengthMinutesLine: String? = null)
     data class Food(val ateTooLittle: Boolean, val ateOverPlan: Boolean, val proteinLow: Boolean)
     data class Rating(val sessionId: String, val sport: String, val startTs: Long, val endTs: Long)
     data class Movable(val id: String, val title: String, val tomorrow: String)
@@ -162,7 +162,8 @@ object CoreTrainingGuidance {
                 val w = arr.getJSONObject(i)
                 Week(w.optString("start"), w.optInt("minutes"), w.optInt("everydayMinutes"), w.optInt("ratedMinutes"),
                      w.optInt("strengthDays"), w.optInt("targetLow"), w.optInt("targetHigh"), w.optInt("strengthDaysLow"),
-                     w.optBoolean("balanceHint"), w.optBoolean("complete"), w.optBoolean("fromOwnGoal"))
+                     w.optBoolean("balanceHint"), w.optBoolean("complete"), w.optBoolean("fromOwnGoal"),
+                     optString(w, "strengthMinutesLine"))
             }
         } ?: emptyList()
         val rating = o.optJSONObject("askRating")?.let {

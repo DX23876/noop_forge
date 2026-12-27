@@ -197,6 +197,7 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: 
                                                style = Forge.type.footnote, color = colors.textSecondary)
             if (week.ratedMinutes > 0) Text(stringResource(R.string.forge_tg_rated, week.ratedMinutes),
                                             style = Forge.type.footnote, color = colors.textSecondary)
+            week.strengthMinutesLine?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
             if (guidance.carried) Text(stringResource(R.string.forge_tg_carried), style = Forge.type.footnote, color = colors.textSecondary)
             if (week.balanceHint) Text(stringResource(R.string.forge_tg_balance), style = Forge.type.footnote, color = colors.textSecondary)
             if (showsRule) Text(stringResource(R.string.forge_tg_enough_caption), style = Forge.type.footnote, color = colors.textSecondary)

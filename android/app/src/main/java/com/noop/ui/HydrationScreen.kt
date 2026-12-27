@@ -253,11 +253,11 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             .fillMaxWidth()
                             .semantics {
                                 contentDescription =
-                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, kotlin.math.min(100, (fraction * 100).toInt()))
+                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, com.noop.analytics.HydrationGoal.percent(totalMl, goalMl))
                             },
                     )
                     Text(
-                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, kotlin.math.min(100, (fraction * 100).toInt())),
+                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, com.noop.analytics.HydrationGoal.percent(totalMl, goalMl)),
                         style = NoopType.footnote,
                         // On the card, not over the vessel: white vanished on the light hero fill.
                         color = Palette.textSecondary,

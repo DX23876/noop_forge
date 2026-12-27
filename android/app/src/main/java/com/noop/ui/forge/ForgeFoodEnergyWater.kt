@@ -73,7 +73,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
             val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
             val goalLine = water?.takeIf { goalMl > 0 }?.let {
                 com.noop.core.StudioText.t("of %@", amount(goalMl.toDouble()).text) + " · " +
-                    NumberFormat.getPercentInstance(Locale.getDefault()).format(it / goalMl.toDouble())
+                    NumberFormat.getPercentInstance(Locale.getDefault()).format(com.noop.analytics.HydrationGoal.percent(it, goalMl) / 100.0)
             }
             FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
                           stringResource(R.string.nav_hydration), goalLine, water?.let { amount(it).value }, amount(0.0).unit, onHydration)

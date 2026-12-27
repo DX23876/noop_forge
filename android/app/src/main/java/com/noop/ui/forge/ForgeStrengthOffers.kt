@@ -181,16 +181,10 @@ private fun WeekRow(row: CoreStrengthRound.WeekRow) {
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(row.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-            Text(row.reason, style = Forge.type.caption, color = Forge.colors.textSecondary)
+            if (row.reason.isNotBlank()) Text(row.reason, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
         Text(StudioText.t("%lld sets", row.sets), color = Forge.colors.text,
              style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"))
-        if (row.sets != row.baseSets) {
-            val planned = StudioText.t("%lld in your plan", row.baseSets)
-            Text("%+d".format(row.sets - row.baseSets).replace('-', '−'), color = strengthAccent(),
-                 style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-                 modifier = Modifier.semantics { contentDescription = planned })
-        }
     }
 }
 

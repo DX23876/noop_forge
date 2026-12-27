@@ -124,7 +124,8 @@ struct TrainingEnoughCard: View {
                         .accessibilityHidden(true)
                     Text(TrainingGuidanceText.minutesLine(week)).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Text(TrainingGuidanceText.strengthLine(week)).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    ForEach([TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week)].compactMap { $0 },
+                    ForEach([TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
+                                 TrainingGuidanceText.strengthMinutesLine(week)].compactMap { $0 },
                             id: \.self) { line in
                         Text(line).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     }

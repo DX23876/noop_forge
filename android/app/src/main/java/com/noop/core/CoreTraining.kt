@@ -41,7 +41,9 @@ object CoreTraining {
                         val sessions: List<Session>, val hasDraft: Boolean, val activity: List<ActivityDay>,
                         val muscles: MuscleAnalytics,
                         /** Tonnes per finished week, oldest first, and the four-week change in percent (`StrengthWeeklyVolume`). */
-                        val weeklyTonnes: List<Double> = emptyList(), val fourWeekChange: Int? = null)
+                        val weeklyTonnes: List<Double> = emptyList(), val fourWeekChange: Int? = null,
+                        /** The first day of the oldest and of the newest week in [weeklyTonnes], in seconds. */
+                        val weeklyTonnesEnds: List<Long> = emptyList())
     data class Starter(val index: Int, val title: String, val exercises: List<String>)
 
     data class DraftSet(val id: String, val index: Int, val warmup: Boolean, val weightKg: Double?, val reps: Int?,
@@ -433,7 +435,8 @@ object CoreTraining {
         val tonnes = o.optJSONArray("weeklyTonnes")?.let { a -> (0 until a.length()).map { a.getDouble(it) } }.orEmpty()
         val change = if (o.has("fourWeekChange") && !o.isNull("fourWeekChange")) o.getInt("fourWeekChange") else null
         return Snapshot(exercises, routines, week, sessions, o.has("draft") && !o.isNull("draft"), activity, muscles,
-                        tonnes, change)
+                        tonnes, change,
+                        o.optJSONArray("weeklyTonnesEnds")?.let { a -> (0 until a.length()).map(a::getLong) }.orEmpty())
     }
 
     internal fun parseDraft(json: String): Draft? {

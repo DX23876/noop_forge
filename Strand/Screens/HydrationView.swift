@@ -49,7 +49,7 @@ struct HydrationView: View {
 
     private var goalML: Int { repo.hydrationGoalML(profileSex: profile.sex) }
     private var fraction: Double { HydrationGoal.fraction(totalML: totalML, goalML: goalML) }
-    private var percent: Int { min(100, Int((fraction * 100).rounded(.towardZero))) }
+    private var percent: Int { HydrationGoal.percent(totalML: totalML, goalML: goalML) }
 
     var body: some View {
         ScreenScaffold(title: "Hydration",
@@ -202,7 +202,9 @@ struct HydrationView: View {
         ForgeSectionHeading("Today's drinks")
         if entries.isEmpty && importedML <= 0 {
             card(padding: 18) {
-                Text("No drinks logged yet. Tap Sip, Cup or Bottle to start.")
+                // A day's total can stand without its single drinks (logged on another device, or restored).
+                Text(totalML > 0 ? "Today's total came without its single drinks. New ones are listed here."
+                     : "No drinks logged yet. Tap Sip, Cup or Bottle to start.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

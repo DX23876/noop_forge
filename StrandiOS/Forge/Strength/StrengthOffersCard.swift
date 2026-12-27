@@ -185,16 +185,13 @@ struct StrengthWeekCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
-                        Text(row.reason).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        if !row.reason.isEmpty {
+                            Text(row.reason).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        }
                     }
                     Spacer(minLength: 8)
                     Text("\(row.sets) sets").font(ForgeFont.roundedText(.title3, .bold)).monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
-                    if row.sets != row.baseSets {
-                        Text(StrengthRoundText.signed(row.sets - row.baseSets)).font(ForgeFont.caption.weight(.semibold))
-                            .monospacedDigit().foregroundStyle(ForgeColor.trainingAccent)
-                            .accessibilityLabel(Text("\(row.baseSets) in your plan"))
-                    }
                 }
                 .accessibilityElement(children: .combine)
             }
