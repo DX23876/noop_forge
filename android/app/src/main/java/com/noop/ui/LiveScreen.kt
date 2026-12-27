@@ -169,8 +169,9 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // The new design reads top to bottom as iOS's `forgeBody`: the pulse and whether it can be believed, what can be
     // done with it, everything technical folded under Details (photo round, 2026-12-27).
     val forge = ForgeDesign.preview
-    val signal = if (forge) com.noop.ui.forge.StrapReadingWords.of(live, activeIsWhoop, bpm != null, ouraWear) else null
-    val linked = live.connected
+    val signal = if (forge) com.noop.ui.forge.rememberReadingWords(live, activeIsWhoop, bpm != null, ouraWear) else null
+    // A ring counts as linked once it is let in, not while the radio alone is up (iOS `needsConnection`).
+    val linked = if (activeIsOura) ringPhase == com.noop.ble.OuraLiveSource.LinkPhase.AUTHENTICATED else live.connected
 
     // The runtime Bluetooth permission gates scanning. If it isn't granted, the Connect button
     // REQUESTS it (rather than silently doing nothing), then connects once allowed. Shared with
@@ -299,11 +300,24 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // the radio connects. Mirrors the macOS offlineConnectCallout.
         // WHOOP only (#2305): under a ring this card named the ring over a button that ran a WHOOP
         // connect — the #2303 reporter's Re-scan ran a full 5/MG handshake with the ring active.
+        //
+        // The new design has one such card for every device without a link: a chest strap, a watch or an import had an
+        // empty page here, and a ring no way to the devices.
+        if (forge && !linked) item {
+            when {
+                activeIsWhoop -> com.noop.ui.forge.ForgeLiveConnect(signal?.title ?: StudioText.t("Not connected"), signal?.detail,
+                    if (live.scanning) StudioText.t("Searching…") else StudioText.t("Scan & connect"), enabled = !live.scanning,
+                    onAction = { requestConnect() }, onManageDevices = manageDevices)
+                activeIsOura -> com.noop.ui.forge.ForgeLiveConnect(ringStatusCopy(ringPhase, streaming = false), null,
+                    uiString(R.string.l10n_live_screen_reconnect_ring_3111ab8f), enabled = true,
+                    onAction = { viewModel.reconnectOuraRing() }, onManageDevices = manageDevices)
+                else -> com.noop.ui.forge.ForgeLiveConnect(StudioText.t("Not connected"), null, action = null, enabled = false,
+                    onAction = {}, onManageDevices = manageDevices)
+            }
+        }
         if (activeIsWhoop && !live.connected) {
-            item {
-            if (forge) com.noop.ui.forge.ForgeLiveConnect(signal, live.scanning, onConnect = { requestConnect() },
-                                                          onManageDevices = manageDevices)
-            else OfflineConnectCallout(
+            if (!forge) item {
+            OfflineConnectCallout(
                 scanning = live.scanning,
                 onConnect = { requestConnect() },
             )
@@ -315,7 +329,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         }
         // The ring's own above-the-fold affordance: its link phase and a reconnect, shown until `auth OK`
         // — the same "no link yet" slot the WHOOP callout fills.
-        if (activeIsOura && ringPhase != com.noop.ble.OuraLiveSource.LinkPhase.AUTHENTICATED) {
+        if (!forge && activeIsOura && ringPhase != com.noop.ble.OuraLiveSource.LinkPhase.AUTHENTICATED) {
             item {
             RingConnectCallout(phase = ringPhase, onReconnect = { viewModel.reconnectOuraRing() })
             }
@@ -448,7 +462,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // Wrapping the whole block in one lazy item, they'd lose that inter-child spacing — so an explicit
         // `Column(spacedBy(20.dp))` inside the item reproduces the exact gaps (the if-branch's single card
         // is unaffected). Spacing to the neighbouring items is the LazyColumn's own `spacedBy(20.dp)`.
-        if (!forge || activeConnection || activeWorkout != null) item {
+        if (!forge || linked || activeWorkout != null) item {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         val w = activeWorkout
         if (w != null) {
@@ -584,11 +598,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
 
             // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R stream,
             // so it's gated on a bonded connection just like the workout/refresh actions above.
-            if (forge) { if (activeConnection) com.noop.ui.forge.ForgeCard(Modifier.fillMaxWidth()) {
-                com.noop.ui.forge.ForgeLinkRow(StudioText.t("HRV reading"),
-                    StudioText.t("Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies."),
-                    onClick = { showHrvSnapshot = true })
-            } } else OutlinedButton(
+            if (forge) com.noop.ui.forge.ForgeHrvReadingRow(enabled = activeConnection, onClick = { showHrvSnapshot = true })
+            else OutlinedButton(
                 onClick = { showHrvSnapshot = true },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = activeConnection,
@@ -650,7 +661,12 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // `ble.connect(selectedModel)`), so WHOOP only (#2305); a ring gets its own row; any other brand
         // keeps the "Manage devices" row alone.
         if (forge) {
-            if (activeIsOura) item {
+            // The picker above names a model; without this nothing on the page would start looking for it.
+            if (activeIsWhoop && linked && !live.bonded) item {
+                com.noop.ui.forge.ForgeLiveButton(if (live.scanning) StudioText.t("Searching…") else StudioText.t("Re-scan"),
+                    enabled = !live.scanning, onClick = { requestConnect() })
+            }
+            if (activeIsOura && linked) item {
                 RingControls(phase = ringPhase, streaming = live.connected && live.streamingLiveHR,
                     onReconnect = { viewModel.reconnectOuraRing() })
             }
@@ -809,7 +825,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
 
         // Foolproof connection walkthrough — detects each blocker (WHOOP app, Bluetooth,
         // permission) and offers a one-tap fix. Hidden once the strap is bonded.
-        if (!live.bonded) {
+        // It speaks of the WHOOP app, so the new design keeps it off a ring's and a chest strap's page.
+        if (!live.bonded && (activeIsWhoop || !forge)) {
             item {
             ConnectionHelp(viewModel, modifier = Modifier.fillMaxWidth())
             }

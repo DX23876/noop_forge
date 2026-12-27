@@ -336,7 +336,9 @@ struct LiveView: View {
             Button { showHRVSnapshot = true } label: {
                 ForgeTileRow(symbol: "waveform.path.ecg", tint: StrandPalette.chargeColor,
                              title: String(localized: "HRV reading"),
-                             subtitle: String(localized: "Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies."),
+                             subtitle: activeConnection
+                                ? String(localized: "Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies.")
+                                : String(localized: "Works with a strap that is paired with Forge."),
                              showsChevron: true) { EmptyView() }
             }
             .buttonStyle(LiquidPressStyle())
@@ -1179,7 +1181,7 @@ private struct ForgeLiveDetails: View {
 
     private var worn: String {
         switch live.signal(hasPulse: liveHR.liveBPM != nil) {
-        case .notConnected, .connecting: return none
+        case .notConnected, .searching, .connecting: return none
         case .offWrist: return String(localized: "No")
         case .waiting, .pulseOnly, .good: return String(localized: "Yes")
         }

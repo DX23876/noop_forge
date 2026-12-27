@@ -17,6 +17,7 @@ public final class LiveState: ObservableObject {
         didSet {
             guard connected != oldValue else { return }
             connectedAt = connected ? Date() : nil
+            if connected, searching { searching = false }
             onLinkChange?(connected)
         }
     }
@@ -595,6 +596,10 @@ public final class LiveState: ObservableObject {
     /// What the system last said about Bluetooth (`StrapRadioState`), written only by `BLEManager` from its central's
     /// state updates. Setup and Today's strap warning name the cause from here; it ends with the next update.
     @Published public var strapRadio: StrapRadioState = .unknown
+
+    /// The phone is scanning for the strap to connect to (not the pairing step's list), so Live says "Searching…"
+    /// instead of "Not connected". Written only by `BLEManager`.
+    @Published public var searching = false
 
     /// True while a historical offload session is running, so screens can say "Syncing strap
     /// history…" instead of presenting half-loaded data as final (#77).
@@ -1373,7 +1378,8 @@ extension LiveState {
             fullyPaired: activeIsWhoop ? encryptedBond : true,
             hasPulse: hasPulse,
             worn: LiveConsoleReadout.isWorn(ouraWearState: ouraWearState, worn: worn, connected: connected,
-                                            streamingLiveHR: streamingLiveHR)))
+                                            streamingLiveHR: streamingLiveHR),
+            searching: activeIsWhoop && searching))
     }
 }
 
