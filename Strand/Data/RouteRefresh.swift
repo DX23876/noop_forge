@@ -26,6 +26,7 @@ actor RouteRefresh {
         repeat {
             again = false
             await Self.once(store)
+            await RouteReading.shared.report(open: 0)
         } while again
         running = false
     }
@@ -34,14 +35,18 @@ actor RouteRefresh {
         do {
             // The iPhone keeps its lines in a file of its own, Android in the store.
             let lines = RouteStore.loadMap().mapValues(\.polyline)
-            while try await RouteDigests.refresh(store: store, files: lines, now: now) > 0 { await Task.yield() }
+            while case let left = try await RouteDigests.refresh(store: store, files: lines, now: now), left > 0 {
+                await RouteReading.shared.report(open: left)
+                await Task.yield()
+            }
             // Every workout handed over is off the list, so the list ends; one that will not leave it ends the run.
             var handed: Set<WorkoutKey> = []
             while true {
-                let due = try await RouteDigests.due(store: store).filter { !handed.contains($0) }
+                let due = try await RouteDigests.due(store: store, limit: .max).filter { !handed.contains($0) }
                 guard !due.isEmpty else { return }
-                for key in due {
+                for (i, key) in due.enumerated() {
                     handed.insert(key)
+                    await RouteReading.shared.report(open: due.count - i)
                     try await RouteDigests.put(points(of: key), for: key, store: store, now: now)
                 }
             }

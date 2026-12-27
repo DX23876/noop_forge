@@ -41,6 +41,8 @@ struct CardioView: View {
     @State private var openDetail: DetailTarget?
     /// The measured VO₂max (`MeasuredVO2`), the running anchor's last resort (Q35).
     @State private var measuredVO2: MeasuredVO2Point?
+    /// The chosen sport's best times stand on the page "Speed and best times", so the bands are not shown here as well.
+    @State private var bestsElsewhere = false
     @State private var testing = false
     @State private var pageTop = PageTop()
     /// Bumped when a test is saved, so the page reads the stored tests again.
@@ -115,9 +117,17 @@ struct CardioView: View {
         .task(id: repo.refreshSeq) {
             model.zoneSet = profile.hrZoneSet
             await model.load(repo: repo)
+            #if !os(iOS)
             measuredVO2 = await repo.measuredVO2Series(days: 120).last.map { MeasuredVO2Point(day: $0.day, value: $0.value) }
+            #endif
             await scrollToDemoBottom(proxy)
         }
+        #if os(iOS)
+        .task(id: "\(model.selectedSport ?? "")|\(repo.refreshSeq)") {
+            guard let sport = model.selectedSport, let store = await repo.storeHandle() else { bestsElsewhere = false; return }
+            bestsElsewhere = await SpeedBook.hasBests(sport: sport, store: store, timeZone: .current)
+        }
+        #endif
         // `onChange`, not a second `.task(id:)` — that also fires on first appearance, which would load
         // the whole workout history twice on every visit.
         .onChangeCompat(of: model.range) { _ in
@@ -172,8 +182,13 @@ struct CardioView: View {
         sportMix
         activityTiles(proxy)
         sportProgress.id("progress")
+        #if os(iOS)
+        CardioSpeedCard()
+        #endif
         forgeBests
+        #if !os(iOS)
         forgeRunTimes
+        #endif
         forgeFitnessTest
         forgeSessions
         TrainingHistoryLink(focus: .cardio) {
@@ -235,7 +250,7 @@ struct CardioView: View {
                         Divider().overlay(StrandPalette.hairline)
                         forgeBestRow(String(localized: "Longest"), "clock.fill", durationText(longest.value), longest.day)
                     }
-                    ForEach(CardioDistanceBand.allCases, id: \.self) { band in
+                    ForEach(bestsElsewhere ? [] : CardioDistanceBand.allCases, id: \.self) { band in
                         if let best = model.bests.fastestPaceByBand[band] {
                             Divider().overlay(StrandPalette.hairline)
                             forgeBestRow(bandTitle(band), "bolt.fill",
@@ -247,99 +262,16 @@ struct CardioView: View {
         }
     }
 
-    /// "Your running times" (Training Load plan Q35, Q36, Q40): likely race times with their range and the
-    /// wearer's paces, from their own best run of the last eight weeks or else their measured VO₂max
-    /// (`RunAnchor`). Nothing without either: no prediction from heart rate alone.
+    /// "Your running times" and the paces on the Mac; the iPhone has them on its page "Speed and best times".
     @ViewBuilder private var forgeRunTimes: some View {
-        let today = Repository.localDayKey(Date())
         let runs = RunAnchor.performances(model.sessions.map {
             (day: $0.day, sport: $0.sport, meters: $0.distanceM, seconds: $0.durationS)
         })
         if let anchor = RunAnchor.resolve(performances: runs, measured: measuredVO2.map { ($0.day, $0.value) },
-                                          today: today) {
+                                          today: Repository.localDayKey(Date())) {
             ForgeSectionHeading("Your running times", note: RunTimesText.source(anchor))
-            NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    ForEach(Array(RunAnchor.predictions(anchor).enumerated()), id: \.offset) { index, p in
-                        if index > 0 { Divider().overlay(StrandPalette.hairline) }
-                        ForgeTileRow(symbol: "flag.checkered", tint: StrandPalette.cardioColor,
-                                     title: RunTimesText.distance(p.distance),
-                                     subtitle: p.needsLongRuns ? RunTimesText.marathonNote : nil) {
-                            VStack(alignment: .trailing, spacing: 2) {
-                                ForgeRowFigure(value: RunTimesText.time(p.seconds))
-                                Text(RunTimesText.range(p)).font(StrandFont.caption)
-                                    .foregroundStyle(StrandPalette.textSecondary)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    if anchor.aged {
-                        Text(RunTimesText.agedNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            pacesCard(vdot: anchor.vdot)
-        }
-    }
-
-    /// Each pace zone with its symbol on its intensity's colour and a band on one shared scale, slow on the left
-    /// and fast on the right, so the four ranges read as one ladder instead of a table of numbers.
-    private func pacesCard(vdot: Double) -> some View {
-        let zones = RunAnchor.Zone.allCases.map { ($0, RunAnchor.pace($0, vdot: vdot)) }
-        let slowest = zones.map(\.1.upperBound).max() ?? 1, fastest = zones.map(\.1.lowerBound).min() ?? 0
-        let span = max(1, slowest - fastest)
-        return NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(RunTimesText.pacesTitle).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                ForEach(zones, id: \.0) { zone, pace in
-                    let look = Self.paceLook(zone)
-                    HStack(alignment: .center, spacing: 12) {
-                        Image(systemName: look.symbol)
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .foregroundStyle(StrandPalette.forgeOnAccent)
-                            .frame(width: 40, height: 40)
-                            .background(look.tint, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(RunTimesText.zone(zone)).font(.system(.subheadline, weight: .semibold))
-                                    .foregroundStyle(StrandPalette.textPrimary)
-                                Spacer(minLength: 8)
-                                Text(RunTimesText.paceRange(fast: Self.paceNumber(UnitFormatter.paceFromSecPerKm(pace.lowerBound, system: units)),
-                                                            slow: UnitFormatter.paceFromSecPerKm(pace.upperBound, system: units)))
-                                    .font(.system(.subheadline, design: .rounded).monospacedDigit())
-                                    .foregroundStyle(StrandPalette.textSecondary)
-                            }
-                            GeometryReader { geo in
-                                let w = geo.size.width
-                                // Slow on the left: a pace's position is how far it is below the slowest.
-                                let left = CGFloat((slowest - pace.upperBound) / span) * w
-                                let right = CGFloat((slowest - pace.lowerBound) / span) * w
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(StrandPalette.hairline).frame(height: 6)
-                                    Capsule().fill(look.tint).frame(width: max(6, right - left), height: 6).offset(x: left)
-                                }
-                            }
-                            .frame(height: 6)
-                            .accessibilityHidden(true)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                Text(RunTimesText.pacesCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    /// A pace zone's symbol and the heart-rate zone colour it sits in.
-    static func paceLook(_ zone: RunAnchor.Zone) -> (symbol: String, tint: Color) {
-        switch zone {
-        case .easy: return ("leaf.fill", StrandPalette.zone2)
-        case .marathon: return ("figure.run", StrandPalette.zone3)
-        case .threshold: return ("flame.fill", StrandPalette.zone4)
-        case .interval: return ("bolt.fill", StrandPalette.zone5)
+            RunTimesCard(anchor: anchor)
+            PaceZonesCard(vdot: anchor.vdot, units: units)
         }
     }
 
@@ -357,12 +289,6 @@ struct CardioView: View {
             }
             .buttonStyle(.plain)
         }
-    }
-
-    /// A formatted pace without its unit ("6:45 /km" to "6:45"), for the first half of a range that names the
-    /// unit once at its end.
-    static func paceNumber(_ pace: String) -> String {
-        pace.split(separator: " ").first.map(String.init) ?? pace
     }
 
     private func forgeBestRow(_ title: String, _ symbol: String, _ value: String, _ day: String) -> some View {

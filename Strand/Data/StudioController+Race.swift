@@ -37,6 +37,12 @@ extension StudioController {
         return left >= -30 ? goal : nil
     }
 
+    /// "What you could run": the recent runs, the result the wearer entered, and the distance of the race ahead.
+    func runOutlook(store: WhoopStore, stopped: Bool, now: Int, timeZone: TimeZone) async -> RunOutlook.Reading {
+        await RunningBook.outlook(store: store, profile: active?.setup.effectiveProfile(profile) ?? profile, race: active.flatMap { shownRace($0) },
+                                  stopped: stopped, now: now, timeZone: timeZone)
+    }
+
     /// Everything stored about one race. `plan` gives the forecast of form on the day.
     func raceSources(_ goal: StudioGoal, setup: StudioSetup, plan: StudioPlan?, repo: any StudioRepository) async -> RaceSources? {
         guard let store = await repo.studioStore() else { return nil }
