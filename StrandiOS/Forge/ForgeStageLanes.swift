@@ -600,6 +600,8 @@ struct ForgeSleepWeekStrip: View {
     let days: [DailyMetric]
     /// The nightly need in minutes, the one the head and the Rest score use.
     let needMin: Double
+    /// Time asleep as the head says it. An imported day row can hold another length for the same night.
+    var shownAsleepMin: Double = 0
 
     private static let parser: DateFormatter = {
         let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian)
@@ -618,7 +620,8 @@ struct ForgeSleepWeekStrip: View {
         return (0..<7).reversed().compactMap { back in
             guard let date = Calendar(identifier: .gregorian).date(byAdding: .day, value: -back, to: end) else { return nil }
             let key = Self.parser.string(from: date)
-            return (key, date, (byDay[key] ?? nil).map { $0 / 60 })
+            let minutes = back == 0 && shownAsleepMin > 0 ? shownAsleepMin : byDay[key] ?? nil
+            return (key, date, minutes.map { $0 / 60 })
         }
     }
 

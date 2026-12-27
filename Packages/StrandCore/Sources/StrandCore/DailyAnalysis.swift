@@ -391,6 +391,16 @@ public final class DailyAnalysis {
             self.rhr = rhr; self.source = source; self.confidence = confidence; self.drivers = drivers
             self.skinTempRel = skinTempRel
         }
+
+        /// The days a page lists beside every other readout of them: a day an import won shows the stored row, the figures
+        /// its badge names and every other page shows, not what this phone made of the same night.
+        public static func shown(_ scored: [Computed], stored: [DailyMetric]) -> [Computed] {
+            let byDay = Dictionary(stored.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
+            return scored.map { day in
+                guard day.source != .computed, let row = byDay[day.day] else { return day }
+                return Computed(stored: row, source: day.source)
+            }
+        }
     }
 
     /// The platform the pass runs on: its settings snapshot, the strap log, the values that survive a

@@ -23,7 +23,9 @@ struct IntelligenceView: View {
     /// Newest first: what this phone scored, or the stored days while it has scored none itself. With an imported
     /// history the page said "No scored nights yet" beside months of them; Android reads the stored days as well.
     private var results: [IntelligenceEngine.Computed] {
-        guard intelligence.results.isEmpty else { return intelligence.results }
+        guard intelligence.results.isEmpty else {
+            return IntelligenceEngine.Computed.shown(intelligence.results, stored: repo.days)
+        }
         return repo.days.reversed()
             .filter { $0.recovery != nil || $0.strain != nil || ($0.totalSleepMin ?? 0) > 0 }
             .map { .init(stored: $0, source: repo.importedSleep[$0.day] == nil ? .computed : .whoopImport) }

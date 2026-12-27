@@ -1048,7 +1048,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
             }
             Column(anchor.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
-                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()))
+                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()),
+                                                                                         shownAsleepMin = SleepSummary.of(night).asleepMin)
                     "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
                         ForgeStageLanes(night, zone, viewModel, days, tiles)
                     }

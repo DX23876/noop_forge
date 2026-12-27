@@ -70,14 +70,17 @@ private fun clockHours(hours: Double): String {
  * the shown night in full colour. Read from the same stored nightly totals the History chart draws.
  */
 @Composable
-internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needMin: Double) {
+internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needMin: Double,
+                                 /** Time asleep as the head says it; an imported day row can hold another length for the same night. */
+                                 shownAsleepMin: Int = 0) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     val end = runCatching { LocalDate.parse(wakeDay) }.getOrNull() ?: return
     val byDay = remember(days) { days.associate { it.day to it.totalSleepMin } }
     val rows = (6 downTo 0).map { back ->
         val date = end.minusDays(back.toLong())
-        Triple(date.toString(), date, byDay[date.toString()]?.let { it / 60 })
+        val minutes = if (back == 0 && shownAsleepMin > 0) shownAsleepMin.toDouble() else byDay[date.toString()]
+        Triple(date.toString(), date, minutes?.let { it / 60 })
     }
     val needH = needMin / 60
     val top = max(needH, rows.mapNotNull { it.third }.maxOrNull() ?: needH) * 1.1

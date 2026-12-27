@@ -694,7 +694,8 @@ struct ForgeSleepView: View {
         case "week":
             if let wakeKey, let night {
                 // The shown night's own need, so the line and the head's "short of your need" name one figure.
-                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: ForgeNightNeed.needMin(night, repo: repo))
+                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: ForgeNightNeed.needMin(night, repo: repo),
+                                    shownAsleepMin: night.stages.asleep)
             }
         case "stages":
             if let night, night.stages.total > 0 { ForgeStageLanes(night: night, typicalMin: model.map { m in

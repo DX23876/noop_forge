@@ -1439,4 +1439,18 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         XCTAssertEqual(day.source, .whoopImport)
         XCTAssertTrue(day.drivers.isEmpty, "why it came out so is only known for a day scored here")
     }
+
+    func testADayAnImportWonIsListedWithTheStoredFigures() {
+        let stored = DailyMetric(day: "2026-06-02", totalSleepMin: 435, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
+                                 disturbances: nil, restingHr: 52, avgHrv: 61, recovery: 22, strain: 8, exerciseCount: nil)
+        let own = DailyAnalysis.Computed(day: "2026-06-02", recovery: nil, strain: 40, sleepMin: nil, hrv: nil, rhr: nil)
+        var won = own
+        won.source = .whoopImport
+        let shown = DailyAnalysis.Computed.shown([own, won], stored: [stored])
+        XCTAssertNil(shown[0].recovery, "a day this phone scored keeps its own figures")
+        XCTAssertEqual(shown[0].strain, 40)
+        XCTAssertEqual(shown[1].recovery, 22)
+        XCTAssertEqual(shown[1].strain, 8)
+        XCTAssertEqual(shown[1].source, .whoopImport)
+    }
 }
