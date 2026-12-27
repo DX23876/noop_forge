@@ -1,4 +1,5 @@
 import XCTest
+import StrandCore
 @testable import Strand
 
 /// Pins `ChatMessage`'s Codable round-trip, in particular the P6 addition of `toolsUsed` (the evidence
@@ -93,5 +94,18 @@ final class ChatMessageCodableTests: XCTestCase {
 
     func testUniqueToolsOfEmptyListIsEmpty() {
         XCTAssertTrue(ChatMessage.uniqueTools(from: []).isEmpty)
+    }
+
+    /// A marked figure survives the store, and each version of a regenerated reply keeps its own.
+    func testMarkedFiguresStayWithTheirVersion() throws {
+        let old = "Your HRV was 71 ms.", new = "Your HRV was 54 ms last night."
+        let mark = CoachFigureMark(start: 13, length: 2, text: "71", reason: .otherValue, replyLength: old.utf16.count)
+        let message = ChatMessage(role: .assistant, text: old, figureMarks: [mark])
+        let back = try JSONDecoder().decode(ChatMessage.self, from: JSONEncoder().encode(message))
+        XCTAssertEqual(back.figureMarks, [mark])
+        XCTAssertNotNil(CoachFigureMarks.shown(back.text, back.figureMarks))
+        let later = back.withVersions([old, new], showing: 1)
+        XCTAssertNil(CoachFigureMarks.shown(later.text, later.figureMarks))
+        XCTAssertNotNil(CoachFigureMarks.shown(old, later.figureMarks))
     }
 }

@@ -47,6 +47,9 @@ import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -70,6 +73,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
+import com.noop.core.StudioText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.ai.ChatMsg
@@ -485,3 +491,32 @@ internal fun coachJpeg(context: Context, uri: android.net.Uri): ByteArray? = run
 /** A file in the app cache the camera writes into, shared through the app's FileProvider. */
 internal fun coachCameraFile(context: Context): File =
     File(context.cacheDir, "coach-camera").apply { mkdirs() }.let { File(it, "shot.jpg") }
+
+/** "One figure was not found in what the coach was given.", and on a tap which one and why it stands out (iOS `CoachFigureNote`). */
+@Composable
+internal fun CoachFigureNote(figures: ChatMsg.Figures, open: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
+    val state = StudioText.t(if (open) "Open" else "Closed")
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.clickable(role = Role.Button, onClick = onToggle)
+                .semantics { stateDescription = state }.heightIn(min = 40.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.AutoMirrored.Rounded.HelpOutline, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(14.dp))
+            Text(figures.line, style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f, fill = false))
+            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null,
+                                            tint = Palette.textSecondary, modifier = Modifier.size(14.dp))
+        }
+        if (open) {
+            figures.rows.forEach { (figure, why) ->
+                Row(Modifier.semantics(mergeDescendants = true) {},
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(figure, style = NoopType.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Palette.textPrimary)
+                    Text(why, style = NoopType.caption, color = Palette.textSecondary)
+                }
+            }
+            Text(figures.explain, style = NoopType.caption, color = Palette.textTertiary)
+        }
+    }
+}

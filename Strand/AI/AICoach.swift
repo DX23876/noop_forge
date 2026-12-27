@@ -122,13 +122,16 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     let voiceFile: String?
     /// Whether a voice message was transcribed on the device rather than by the provider.
     let voiceOnDevice: Bool
+    /// Figures of the reply that stood neither in the data the coach was given nor follow from it (`CoachFigureCheck`).
+    /// Each names the text it was found in, so earlier versions of a regenerated reply keep theirs.
+    let figureMarks: [CoachFigureMark]
 
     init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(),
          toolsUsed: [String] = [], localContextUsed: [LocalContextCategory] = [], origin: Origin = .reply,
          memoryWrites: [UUID] = [], receipts: [CoachWriteReceipt] = [], workoutId: String? = nil,
          replies: [String] = [], basis: String? = nil,
          anchor: String? = nil, rating: Int? = nil, versions: [String] = [], photoFile: String? = nil,
-         voiceFile: String? = nil, voiceOnDevice: Bool = false) {
+         voiceFile: String? = nil, voiceOnDevice: Bool = false, figureMarks: [CoachFigureMark] = []) {
         self.id = id
         self.role = role
         self.text = text
@@ -147,11 +150,12 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         self.photoFile = photoFile
         self.voiceFile = voiceFile
         self.voiceOnDevice = voiceOnDevice
+        self.figureMarks = figureMarks
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, role, text, date, toolsUsed, localContextUsed, origin, memoryWrites, workoutId, replies, basis, anchor
-        case rating, versions, photoFile, voiceFile, voiceOnDevice, receipts
+        case rating, versions, photoFile, voiceFile, voiceOnDevice, receipts, figureMarks
     }
 
     init(from decoder: Decoder) throws {
@@ -174,21 +178,25 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         photoFile = try c.decodeIfPresent(String.self, forKey: .photoFile)
         voiceFile = try c.decodeIfPresent(String.self, forKey: .voiceFile)
         voiceOnDevice = try c.decodeIfPresent(Bool.self, forKey: .voiceOnDevice) ?? false
+        figureMarks = (try? c.decodeIfPresent([CoachFigureMark].self, forKey: .figureMarks)) ?? []
     }
 
     /// The one field-preserving copy every `replacing…` helper goes through, so a new field can never be
     /// dropped by a helper that forgot to list it.
     private func copy(text: String? = nil, toolsUsed: [String]? = nil, memoryWrites: [UUID]? = nil,
                       receipts: [CoachWriteReceipt]? = nil,
-                      rating: Int?? = nil, versions: [String]? = nil) -> ChatMessage {
+                      rating: Int?? = nil, versions: [String]? = nil, figureMarks: [CoachFigureMark]? = nil) -> ChatMessage {
         ChatMessage(id: id, role: role, text: text ?? self.text, date: date,
                     toolsUsed: toolsUsed ?? self.toolsUsed, localContextUsed: localContextUsed, origin: origin,
                     memoryWrites: memoryWrites ?? self.memoryWrites, receipts: receipts ?? self.receipts,
                     workoutId: workoutId, replies: replies,
                     basis: basis, anchor: anchor, rating: rating ?? self.rating,
                     versions: versions ?? self.versions, photoFile: photoFile, voiceFile: voiceFile,
-                    voiceOnDevice: voiceOnDevice)
+                    voiceOnDevice: voiceOnDevice, figureMarks: figureMarks ?? self.figureMarks)
     }
+
+    /// The same message with more figures marked, those of its earlier versions kept.
+    func marking(_ marks: [CoachFigureMark]) -> ChatMessage { marks.isEmpty ? self : copy(figureMarks: figureMarks + marks) }
 
     /// The same message with a rating (or none).
     func rated(_ value: Int?) -> ChatMessage { copy(rating: .some(value)) }
@@ -472,6 +480,8 @@ final class AICoachEngine: ObservableObject {
     @Published var activeTool: CoachTool?
     /// The earlier versions of the reply being regenerated, attached to the new one when it lands.
     var pendingVersions: [String] = []
+    /// The marked figures of those versions, which travel with them.
+    var pendingFigureMarks: [CoachFigureMark] = []
     @Published var errorText: String?
     /// The same failure as `errorText`, but TYPED, so the error row can offer the right way forward
     /// (re-authenticate / retry / nothing) instead of pattern-matching a localized sentence — which
@@ -1585,6 +1595,7 @@ final class AICoachEngine: ObservableObject {
         // The reply being replaced is kept as an earlier version, so "1 of 2" can bring it back.
         if let old = msgs[lastUserIdx...].last(where: { $0.role == .assistant && !$0.text.isEmpty }) {
             pendingVersions = old.versions.isEmpty ? [old.text] : old.versions
+            pendingFigureMarks = old.figureMarks
         }
         for m in msgs[lastUserIdx...] where m.role == .assistant {
             chartsByMessage[m.id] = nil
@@ -2117,6 +2128,8 @@ final class AICoachEngine: ObservableObject {
             context = noConsentNote
         }
         let wire = wireMessages(context: Self.context(context, entryPage: entryPage))
+        // What the tools answer in this turn, kept until the reply's figures were looked up in it.
+        let given = TurnToolOutputs()
 
         // Streaming path when the provider supports it (Anthropic): the reply appears token-by-token in
         // a live-growing assistant bubble. Any tool rounds run inline. Other providers keep the plain
@@ -2140,7 +2153,9 @@ final class AICoachEngine: ObservableObject {
                         messages: wire,
                         tools: requestTools,
                         runTool: { [weak self] name, input in
-                            await self?.runCoachTool(name, input: input, allowedTools: Set(requestTools)) ?? ""
+                            let output = await self?.runCoachTool(name, input: input, allowedTools: Set(requestTools)) ?? ""
+                            given.texts.append(output)
+                            return output
                         },
                         onDelta: { [weak self] delta in self?.appendDelta(delta, to: replyId) },
                         session: session
@@ -2164,6 +2179,7 @@ final class AICoachEngine: ObservableObject {
                                                             memoryWrites: takeMemoryWrites(), receipts: takeReceipts())
                 }
                 flushPendingArtifacts(ifStillOn: requestConversationID)
+                await markFigures(of: replyId, wire: wire, tools: given.texts)
             } catch let e as AICoachError {
                 // Its own empty bubble goes either way; the shared state only while it is still live.
                 // A superseded turn's failure is not the live question's failure, and its charts are
@@ -2185,19 +2201,21 @@ final class AICoachEngine: ObservableObject {
         do {
             let reply = try await CoachUsageLog.countingAQuestion {
                 try await callProvider(key: key, messages: wire, tools: requestTools,
-                                       systemPrompt: requestSystemPrompt)
+                                       systemPrompt: requestSystemPrompt, onTool: { given.texts.append($0) })
             }
             let clean = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
             // Superseded: the reply belongs to a question nobody is waiting for any more. It is dropped
             // without touching the live turn's pending charts, which are not this turn's to discard.
             guard isLiveTurn(turn) else { return }
             guard activeConversationID == requestConversationID else { discardPendingCharts(); return }
-            appendMessage(ChatMessage(role: .assistant,
+            let replyId = UUID()
+            appendMessage(ChatMessage(id: replyId, role: .assistant,
                                       text: clean.isEmpty ? String(localized: "(no reply)") : clean,
                                       toolsUsed: reply.toolsUsed, localContextUsed: localContextUsed,
                                       memoryWrites: takeMemoryWrites(), receipts: takeReceipts()))
             flushPendingCharts()
             flushPendingCards()
+            await markFigures(of: replyId, wire: wire, tools: given.texts)
         } catch let e as AICoachError {
             guard isLiveTurn(turn) else { return }
             discardPendingCharts(); setError(e)
@@ -2208,6 +2226,34 @@ final class AICoachEngine: ObservableObject {
                 setError(error)
             }
         }
+    }
+
+    /// Collects one turn's tool answers; a class so the tool closures of both request paths can write to it.
+    private final class TurnToolOutputs { var texts: [String] = [] }
+
+    /// Looks up the figures of a finished reply in what the model was given for it and keeps those that stood nowhere, for
+    /// the mark in the chat (`CoachFigureMarks`). On the phone, without a model; the reply itself is never changed. Where
+    /// the check cannot place a figure nothing is marked.
+    private func markFigures(of id: UUID, wire: [(role: ChatMessage.Role, content: String)], tools: [String]) async {
+        guard let message = messages.first(where: { $0.id == id }), message.role == .assistant else { return }
+        // As the chat shows it: without the "Show me" marker.
+        let reply = HelpCatalog.split(message.text).text
+        guard reply.contains(where: \.isNumber) else { return }
+        let sent = wire.lastIndex { $0.role == .user }
+        let evidence = CoachFigureCheck.Evidence(
+            context: sent.map { wire[$0].content } ?? "", tools: tools,
+            // What the wearer said of themselves, the question last: the check reads which day was asked about from it.
+            wearer: ([ownInstructions, memoryContextAllowed ? CoachMemory.shared.pinnedBlock : ""]
+                     + messages.filter { $0.role == .user }.map(\.text)).filter { !$0.isEmpty },
+            earlier: wire.indices.filter { $0 != sent }.map { wire[$0].content }
+                + messages.filter { $0.role == .assistant && $0.id != id }.map(\.text))
+        let language = CoachReplyLanguage.current.identifier, today = StoreReader.localDayKey(Date())
+        let marks = await Task.detached(priority: .userInitiated) {
+            CoachFigureMarks.marks(CoachFigureCheck.check(reply: reply, language: language, evidence: evidence, today: today), reply: reply)
+        }.value
+        // Found again by id: another chat may stand open by now, and then the mark has nowhere to go.
+        guard !marks.isEmpty, let idx = messages.firstIndex(where: { $0.id == id }) else { return }
+        messages[idx] = messages[idx].marking(marks)
     }
 
     /// Append a streamed text delta to the in-flight assistant message (matched by id). `ChatMessage.text`
@@ -5361,7 +5407,8 @@ final class AICoachEngine: ObservableObject {
     private func callProvider(key: String,
                               messages: [(role: ChatMessage.Role, content: String)],
                               tools requestedTools: [CoachTool]? = nil,
-                              systemPrompt requestedSystemPrompt: String? = nil) async throws -> CoachToolReply {
+                              systemPrompt requestedSystemPrompt: String? = nil,
+                              onTool: ((String) -> Void)? = nil) async throws -> CoachToolReply {
         let availableTools = requestedTools ?? coachTools
         let prompt = requestedSystemPrompt ?? systemPrompt
         if toolCallingActive, !availableTools.isEmpty, let toolClient = provider.client as? ToolCallingClient {
@@ -5374,6 +5421,7 @@ final class AICoachEngine: ObservableObject {
                 runTool: { [weak self] name, input in
                     let output = await self?.runCoachTool(name, input: input, allowedTools: Set(availableTools)) ?? ""
                     self?.noteSources.append(output)
+                    onTool?(output)
                     return output
                 },
                 session: session

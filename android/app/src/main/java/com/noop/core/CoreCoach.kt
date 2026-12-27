@@ -749,7 +749,11 @@ object CoreCoach {
                     rating = if (m.has("rating") && !m.isNull("rating")) m.optInt("rating") else null,
                     versionIndex = if (m.has("versionIndex") && !m.isNull("versionIndex")) m.optInt("versionIndex") else null,
                     versionCount = m.optInt("versionCount"), photoPath = opt(m, "photoPath"), voicePath = opt(m, "voicePath"),
-                    voiceOnDevice = m.optBoolean("voiceOnDevice"), receipts = receipts)
+                    voiceOnDevice = m.optBoolean("voiceOnDevice"), receipts = receipts,
+                    figures = m.optJSONObject("figures")?.let { f ->
+                        ChatMsg.Figures(f.getString("text"), f.getString("line"),
+                                        f.optJSONArray("rows").jsonObjects().map { it.getString("text") to it.getString("why") }, f.optString("explain"))
+                    })
         }
         val error = if (o.isNull("error")) null else o.optString("error").takeIf { it.isNotEmpty() }
         return State(messages, o.optBoolean("sending"), error, o.optBoolean("configured"), o.optString("name"),

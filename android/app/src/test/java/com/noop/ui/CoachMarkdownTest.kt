@@ -100,4 +100,15 @@ class CoachMarkdownTest {
         assertEquals(listOf(listOf("HRV", "72")), table.rows)
         assertEquals(3, next)
     }
+
+    @Test
+    fun a_marked_figure_shows_its_text_and_carries_the_mark() {
+        val plain = parseInline("Your HRV was [71](forge-figure:0) ms.", Color.Unspecified)
+        assertEquals("Your HRV was 71 ms.", plain.text)
+        assertEquals(listOf(13 to 15), plain.getStringAnnotations(FIGURE_MARK, 0, plain.length).map { it.start to it.end })
+        val bold = parseInline("**[71](forge-figure:1) ms**", Color.Unspecified)
+        assertEquals("71 ms", bold.text)
+        assertEquals(1, bold.getStringAnnotations(FIGURE_MARK, 0, bold.length).size)
+        assertEquals("[x] stays", parseInline("[x] stays", Color.Unspecified).text)
+    }
 }

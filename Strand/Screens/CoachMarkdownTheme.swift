@@ -15,6 +15,14 @@ import StrandDesign
 /// heading levels are allowed to actually differ, line spacing is set for reading rather than for
 /// fitting, and the space between blocks is what carries the structure.
 extension MarkdownUI.Theme {
+    /// The same for a reply with marked figures: the mark is a link that leads nowhere, so it keeps the text's colour and
+    /// has a dotted line instead.
+    static let strandWithFigures = MarkdownUI.Theme.strand
+        .link {
+            ForegroundColor(StrandPalette.textPrimary)
+            UnderlineStyle(.init(pattern: .dot))
+        }
+
     static let strand = MarkdownUI.Theme()
         // Base body text — mirrors StrandFont.body (15 / regular).
         // 16 rather than 15: `StrandFont.body` is sized for labels and rows, and a long answer read
