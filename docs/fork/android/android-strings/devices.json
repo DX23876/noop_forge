@@ -1,4 +1,4 @@
-{"open_at_most": 53, "strings": [
+{"open_at_most": 50, "strings": [
   {"name": "l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a", "why": "open"},
   {"name": "l10n_add_device_wizard_one_phone_at_a_time_cff4ff44", "why": "open"},
   {"name": "l10n_add_device_wizard_the_ring_is_not_bricked_to_5efd1b3d", "why": "open"},
@@ -22,13 +22,10 @@
   {"name": "l10n_connection_help_won_t_connect_run_through_these_cfef82f3", "why": "open"},
   {"name": "l10n_connection_help_your_strap_is_connected_and_we_8ab98ac6", "why": "open"},
   {"name": "whoop4_direct_broadcast_explainer", "why": "open"},
-  {"name": "forge_pair_title", "why": "open"},
-  {"name": "forge_pair_whoop5", "why": "open"},
   {"name": "forge_pair_other", "why": "open"},
   {"name": "forge_pair_other_detail", "why": "open"},
   {"name": "forge_pair_prep5", "why": "open"},
   {"name": "forge_pair_prep4", "why": "open"},
-  {"name": "forge_pair_searching", "why": "open"},
   {"name": "cx_whoop_merge_confirm_backup", "why": "open"},
   {"name": "cx_whoop_merge_core_failed", "why": "open"},
   {"name": "forge_bat_hours_left", "why": "open"},

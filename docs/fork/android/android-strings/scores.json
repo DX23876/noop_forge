@@ -1,8 +1,7 @@
-{"open_at_most": 9, "strings": [
+{"open_at_most": 8, "strings": [
   {"name": "today_driver_baseline_ms", "why": "open"},
   {"name": "today_driver_baseline_bpm", "why": "open"},
   {"name": "today_driver_baseline_br_min", "why": "open"},
-  {"name": "today_driver_at_baseline", "why": "open"},
   {"name": "forge_cb_pts", "why": "open"},
   {"name": "forge_cb_pts_plus", "why": "open"},
   {"name": "forge_sp_effort_how_text", "why": "open"},

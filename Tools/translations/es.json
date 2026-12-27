@@ -9045,5 +9045,14 @@
   "Strap alarm not set": "Alarma de la pulsera no establecida",
   "Your strap last reported an alarm for %@, not for %@.": "Tu pulsera informó por última vez de una alarma para %@, no para %@.",
   "Your strap last reported no alarm, so it will not buzz at %@.": "Tu pulsera no informó de ninguna alarma, así que no vibrará a las %@.",
-  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Pon una alarma en tu teléfono hasta que esto se resuelva. Forge envía la hora de nuevo cada vez que la pulsera se conecta. Si sigue pasando, reinicia la pulsera en la página Dispositivos o cárgala por completo."
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Pon una alarma en tu teléfono hasta que esto se resuelva. Forge envía la hora de nuevo cada vez que la pulsera se conecta. Si sigue pasando, reinicia la pulsera en la página Dispositivos o cárgala por completo.",
+  "Every number is read on this phone. Your coach provider writes the words around them from the data you allowed in Coach settings.": "Cada número se lee en este teléfono. Tu proveedor del coach escribe las palabras que los rodean a partir de los datos que permitiste en los ajustes del Coach.",
+  "Never asks during your quiet hours.": "Nunca pregunta durante tus horas de silencio.",
+  "Never asks between %@ and %@.": "Nunca pregunta entre las %1$@ y las %2$@.",
+  "Calibrated by hand": "Calibrado a mano",
+  "Estimated from %lld days your phone also counted": "Estimado a partir de %lld días que tu teléfono también contó",
+  "Estimated from 1 day your phone also counted": "Estimado a partir de 1 día que tu teléfono también contó",
+  "Connect your phone's step count to estimate steps": "Conecta el recuento de pasos de tu teléfono para estimar los pasos",
+  "Need %lld more days where your phone also counted steps": "Faltan %lld días en los que tu teléfono también cuente pasos",
+  "Need 1 more day where your phone also counted steps": "Falta 1 día en el que tu teléfono también cuente pasos"
 }

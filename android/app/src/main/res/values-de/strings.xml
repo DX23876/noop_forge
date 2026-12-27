@@ -21,22 +21,19 @@
     <!-- Trends / Explore / Deep Timeline , see the English values/strings.xml comment for scope.
          Wording matches the existing iOS/macOS German catalog entries where one exists. -->
 
-    <string name="explore_import_title">Importiere zuerst deine Historie</string>
     <string name="explore_pick_metric">Metrik wählen</string>
     <string name="explore_over_visible_window">Über das sichtbare Fenster</string>
     <string name="explore_empty_metric">Noch kein(e) %1$s aufgezeichnet. Synchronisiere deinen Strap, um diesen Trend zu füllen.</string>
-    <string name="explore_single_reading">Nur ein Messwert im Zeitraum — vergrößere das Fenster, um einen Trend zu sehen.</string>
+    <string name="explore_single_reading">Nur ein Messwert im Zeitraum. Vergrößere das Fenster, um einen Trend zu sehen.</string>
 
     <string name="timeline_subtitle">Jede Sekunde deines Tages. Bis zu 3 Tage zurückziehen.</string>
-    <string name="timeline_min">MIN</string>
-    <string name="timeline_max">MAX</string>
 
     <!-- Power saving (#477) -->
     <string name="fast_link_phy">Schnellere Bluetooth-Verbindung (experimentell)</string>
     <string name="fast_link_phy_desc">Fordert einen schnelleren Bluetooth-Funkmodus an, während dein Strap seinen gespeicherten Verlauf abgibt. Dieselben Daten brauchen weniger Sendezeit, der Abgleich kann also früher fertig sein und etwas weniger Akku im Strap kosten. Dein Strap muss das aber können, und es geht etwas Reichweite verloren. Neu und unerprobt: Wenn der Abgleich wackelig wird, sobald dein Telefon weiter weg liegt, schalte es wieder aus.</string>
     <string name="fast_history_sync">Schnellere Verlaufssynchronisierung (experimentell)</string>
     <string name="fast_history_sync_desc">Fordert von Android eine schnellere Bluetooth-Verbindung an, während dein Strap seinen gespeicherten Verlauf abgibt, damit ein großer Rückstand früher aufholt. Nur während des Abgleichs selbst, deine Herzfrequenz live und der nächtliche Strom bleiben unberührt. Neu und unerprobt: Wenn es nicht hilft oder mehr Akku kostet als es bringt, schalte es wieder aus und sag es im Issue-Tracker.</string>
-    <string name="keep_alive_needed_vendor">Dein Telefon (%1$s) kann Hintergrund-Apps stoppen, um Akku zu sparen — dadurch können Forge nächtliche Schlaf- und Erholungsdaten entgehen. Tippe auf „Zulassen“, um Forge auf die Whitelist zu setzen.\n\nAndroid fragt „Akkuoptimierung beenden?“ und warnt, dass Forge deinen Akku entladen könnte — das ist Androids Standardformulierung für jede App, die im Hintergrund laufen darf. Tippe auf Zulassen. Der Akku wird von der nächtlichen Synchronisierung verbraucht, die du oben bereits aktiviert hast; dies verhindert nur, dass Android sie vorzeitig beendet.</string>
+    <string name="keep_alive_needed_vendor">Dein Telefon (%1$s) kann Hintergrund-Apps stoppen, um Akku zu sparen. Dadurch können Forge nächtliche Schlaf- und Erholungsdaten entgehen. Tippe auf „Zulassen“, um Forge auf die Whitelist zu setzen.\n\nAndroid fragt „Akkuoptimierung beenden?“ und warnt, dass Forge deinen Akku entladen könnte. Das ist Androids Standardformulierung für jede App, die im Hintergrund laufen darf. Tippe auf Zulassen. Der Akku wird von der nächtlichen Synchronisierung verbraucht, die du oben bereits aktiviert hast; dies verhindert nur, dass Android sie vorzeitig beendet.</string>
 
     <!-- #453 generated Compose literal migration -->
     <string name="l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a">Ein WHOOP-Strap koppelt sich mit genau einem Gerät. Solange er mit Forge verbunden ist, sendet er nicht an die offizielle WHOOP-App, und andersherum genauso. Das ist umkehrbar: Du kannst ihn jederzeit wieder in der anderen App koppeln.</string>
@@ -56,13 +53,10 @@
     <string name="l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900">Nach deinem %1$s Cutoff - kann noch im Bett aktiv sein.</string>
     <string name="l10n_caffeine_log_late_caffeine_nudge_6b2ff690">Late-Coffein-Nudge</string>
     <string name="l10n_coach_screen_api_key_hidden_f3cde531">API-Schlüssel (versteckt)</string>
-    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">Frage nach deiner kürzlichen Genesung, Belastung, Schlaf oder HRV.</string>
     <string name="l10n_coach_screen_coach_error_error_ad9c8c46">Trainerfehler: %1$s</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Gib eine Modell-ID ein, die der Anbieter akzeptiert.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Modelle von Anbietern abrufen</string>
-    <string name="l10n_coach_screen_key_header_3f2a9b10">Schlüssel-Header</string>
     <string name="l10n_coach_screen_model_selected_tap_to_change_043056c1">Modell: %1$s. Tippen zum Ändern.</string>
-    <string name="l10n_coach_screen_send_message_c70a890d">Nachricht senden</string>
     <string name="l10n_coach_screen_use_bearer_for_most_local_servers_4429ab64">Verwende Bearer für die meisten lokalen Server; verwende x-api-key für Gateways, die den Schlüssel in diesem Header verlangen.</string>
     <string name="l10n_coach_screen_use_model_8d558ce2">Modell verwenden</string>
     <string name="l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad">Für den Vergleich werden mindestens zwei Metriken mit Verlaufsdaten benötigt.</string>
@@ -154,7 +148,6 @@
     <string name="l10n_smart_alarm_screen_while_you_re_inside_the_window_8700ca3b">Solange du im Fenster bist, beobachtet Forge deine Herzfrequenz live vom Strap. Im Tiefschlaf liegt sie nahe an deinem nächtlichen Tiefpunkt und bleibt ruhig. Hebt sie sich darüber (ein Zeichen, dass du leichter schläfst oder dich langsam regst), weckt dich Forge etwas früher, damit du aus einer leichteren Phase hochkommst.</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Fensterlänge</string>
     <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s Stunden</string>
-    <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Keine Stress-Geschichte noch</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Schreibe auch das Strap-Protokoll in das Systemprotokoll (Logcat) für die Entwicklung über adb. Standardmäßig ausgeschaltet.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android läuft dies über WorkManager (Doze kann es verzögern).</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Debug-Protokoll</string>
@@ -473,20 +466,18 @@
     <string name="l10n_today_screen_baselines_learned_on_device_over_14_359f6812">Die Normalwerte lernt Forge über 14 Tage auf dem Gerät. Die Balken sind ein ungefährer Blick auf jedes Signal gegenüber einem üblichen Bereich für Erwachsene, kein ärztlicher Rat.</string>
     <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Ein aufgeräumtes PDF auf einer Seite zum Weitergeben, mit deiner Erholung, deinem Schlaf, deiner HRV, deinem Ruhepuls und deiner Belastung über einen Zeitraum. Es entsteht auf deinem Telefon und bleibt dort, nichts verlässt das Gerät.</string>
     <string name="l10n_trends_report_the_share_sheet_can_save_the_ecddbca7">Das Sharesheet kann das PDF in Dateien speichern oder es weiterleiten.</string>
-    <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Trends Report (PDF)</string>
     <string name="l10n_wheel_picker_accessibility_tap_to_choose_1314c4ed">%1$s. Tippe, um zu wählen.</string>
     <!-- #453 manually migrated complex Kotlin templates. -->
     <string name="live_workout_saved_summary">✓ %1$s gespeichert · %2$s</string>
     <string name="stress_score_accessibility">Stress %1$s von 3, %2$s</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
-    <string name="timeline_metric_rmssd">HRV (5 min)</string>
     <plurals name="lab_book_readings_count">
         <item quantity="one">%1$d Messwert · dein eigener Eintrag</item>
         <item quantity="other">%1$d Messwerte · deine eigenen Einträge</item>
     </plurals>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Zuletzt geteilt "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Teilen pausiert – die Health-Connect-Berechtigung wurde entzogen. Zum erneuten Erteilen tippen.</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Letztes Teilen unvollständig – Forge versucht es automatisch erneut.</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Teilen pausiert: Die Health-Connect-Berechtigung wurde entzogen. Zum erneuten Erteilen tippen.</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Letztes Teilen unvollständig. Forge versucht es automatisch erneut.</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d Tag in Folge</item>
         <item quantity="other">%1$d Tage in Folge</item>
@@ -530,19 +521,18 @@
     <string name="onboarding_connect_searching_subtitle">Forge beginnt automatisch mit der Suche. Während dein Strap gekoppelt wird, kannst du bereits fortfahren.</string>
     <string name="onboarding_connect_permission_subtitle">Erlaube den Bluetooth-Zugriff und starte die Suche, um deinen Strap zu finden. Du kannst ihn auch später verbinden.</string>
     <string name="onboarding_state_connected_pairing">Verbunden · Kopplung läuft</string>
-    <string name="onboarding_rescan">Erneut suchen</string>
     <string name="onboarding_connect_background_body">Wenn dein Strap in der Nähe ist, hält Forge die Bluetooth-Verbindung im Hintergrund aufrecht. Während die Kopplung läuft, kannst du bereits dein Profil einrichten und Daten importieren.</string>
     <string name="onboarding_age_accessibility">Alter, %1$d Jahre</string>
     <string name="onboarding_failed">fehlgeschlagen</string>
     <string name="onboarding_health_connect_denied">Der Zugriff auf Health Connect wurde nicht gewährt.</string>
     <string name="onboarding_import_history_body">Mit einem WHOOP-Export kannst du bisherige Daten zu Erholung, Belastung, Schlaf und Workouts übernehmen. Über Health Connect kannst du Schritte, Herzfrequenz, HRV, Schlaf und Gewicht aus Android-Datenquellen importieren.</string>
     <string name="onboarding_notifications_subtitle">Forge kann dir ans Handgelenk tippen, wenn dein Handy etwas von dir will. Ganz ohne Blick aufs Display.</string>
-    <string name="onboarding_notifications_status_body">Forge hält die Bluetooth-Verbindung im Hintergrund aufrecht, damit deine Daten aktuell bleiben. Eine einzelne, lautlose Statusbenachrichtigung zeigt dir, dass dein Strap verbunden ist – ohne dich zu stören.</string>
+    <string name="onboarding_notifications_status_body">Forge hält die Bluetooth-Verbindung im Hintergrund aufrecht, damit deine Daten aktuell bleiben. Eine einzelne, lautlose Statusbenachrichtigung zeigt dir, dass dein Strap verbunden ist, ohne dich zu stören.</string>
     <string name="onboarding_notifications_permission">Erlaube Benachrichtigungen, wenn Android danach fragt, damit Forge dich auf dem Laufenden halten kann.</string>
     <string name="l10n_stress_glance_widget_resumes_in_the_morning_a640b49f">Wird morgens fortgesetzt</string>
     <plurals name="stress_hours_excluded_moving">
-        <item quantity="one">%1$d Stunde ausgeschlossen — du warst in Bewegung.</item>
-        <item quantity="other">%1$d Stunden ausgeschlossen — du warst in Bewegung.</item>
+        <item quantity="one">%1$d Stunde ausgeschlossen: Du warst in Bewegung.</item>
+        <item quantity="other">%1$d Stunden ausgeschlossen: Du warst in Bewegung.</item>
     </plurals>
     <plurals name="score_state_detail_calibrating">
         <item quantity="one">Dein Normalwert wird aufgebaut. Noch etwa %1$d Nacht, bis deine Werte persönlich sind.</item>
@@ -590,9 +580,7 @@
     <string name="today_unit_rpm">Atemz./Min.</string>
     <string name="today_vs_your_baseline">vs. deinem Basiswert</string>
     <string name="today_what_drove_charge">Einflüsse auf Recovery</string>
-    <string name="today_steps_headline_manual">Manuell kalibriert</string>
     <string name="today_steps_headline_calibrated">Aus %1$d Tagen mit Smartphone-Schritten geschätzt</string>
-    <string name="today_steps_headline_connect_phone">Verbinde die Schrittzählung deines Smartphones, um Schritte zu schätzen</string>
     <string name="today_steps_headline_more_days">Noch %1$d Tage mit Smartphone-Schritten nötig</string>
     <string name="today_charge_driver_guidance">Jede Zeile zeigt, um wie viele Punkte dieses Signal deine Recovery gegenüber deinem geräteinternen Basiswert verändert hat. Näherungswert, keine medizinische Beratung.</string>
     <string name="today_confidence_solid">STABIL</string>
@@ -600,7 +588,6 @@
     <string name="today_driver_baseline_ms">Basiswert %1$d ms</string>
     <string name="today_driver_baseline_bpm">Basiswert %1$d bpm</string>
     <string name="today_driver_baseline_br_min">Basiswert %1$s Atemz./Min.</string>
-    <string name="today_driver_at_baseline">auf dem Basiswert</string>
     <string name="today_driver_a11y">%1$s, %2$s, %3$s, %4$s Punkte, %5$s</string>
     <string name="settings_waist_footnote_set">Dein VO₂max nutzt deinen Taillenumfang für eine genauere Schätzung</string>
     <string name="l10n_app_changelog_training_load_a_vo_max_without_f9205a67">Trainingsbelastung, VO₂max ohne Maßband und deutlich weniger Akku fürs Neuberechnen</string>
@@ -756,7 +743,6 @@
     <string name="forge_no_nights">Noch keine Nächte. Trag den Strap im Bett und synchronisiere morgens.</string>
     <string name="forge_average_value">Durchschnitt %1$s</string>
     <string name="forge_vs_previous">%1$s gegenüber den %2$d Tagen davor</string>
-    <string name="forge_not_enough_days">Noch zu wenige Tage für einen Verlauf.</string>
     <string name="forge_backup_exported">Backup gespeichert.</string>
     <string name="forge_backup_imported_body">Forge startet neu, um die eingespielten Daten zu laden.</string>
     <string name="forge_settings_weight_health_connect">Aus Health Connect; ändere es dort oder in den klassischen Einstellungen.</string>
@@ -771,29 +757,23 @@
     <string name="forge_testing">Testversion</string>
     <string name="forge_hr_at">um %1$s</string>
     <string name="forge_hr_spoken_at">Herzfrequenz %1$d Schläge pro Minute um %2$s</string>
-    <string name="forge_pair_title">Strap koppeln</string>
-    <string name="forge_pair_whoop5">WHOOP 5.0 oder MG</string>
     <string name="forge_pair_other">Anderes Gerät</string>
     <string name="forge_pair_other_detail">Pulsgurte, Fitnessgeräte und Ringe</string>
     <string name="forge_pair_prep5">WHOOP 5.0 und MG koppeln immer nur mit einem Telefon: Entkopple den Strap zuerst in der offiziellen WHOOP-App und versetze ihn dann in den Kopplungsmodus, am Handgelenk und wach.</string>
     <string name="forge_pair_prep4">Leg deinen WHOOP 4.0 ans Handgelenk und sorge dafür, dass er wach ist und gerade nicht mit der offiziellen WHOOP-App verbunden ist.</string>
-    <string name="forge_pair_searching">Suche nach Straps in der Nähe…</string>
     <string name="forge_settings_hrv_rescoring">Deine letzten Nächte werden neu bewertet. Recovery aktualisiert sich danach.</string>
     <string name="forge_settings_wellness_detail">Optionale Wellness-Signale, standardmäßig aus</string>
     <string name="forge_settings_advanced_detail">Proben, Diagnose, Rohdaten-Export und Trends-Bericht</string>
     <string name="forge_more_no_results">Keine Treffer</string>
-    <string name="forge_training_finish_empty">Hake mindestens einen Satz ab, um das Training zu speichern.</string>
     <string name="forge_training_not_saved">Diese Änderung wurde nicht gespeichert. Versuch es nochmal.</string>
     <string name="forge_training_finish_clock">Die Uhr deines Geräts steht vor dem Beginn dieses Trainings, es hat also noch keine Dauer. Prüfe Datum und Uhrzeit und speichere erneut.</string>
     <string name="forge_training_finish_gone">Dieses Training ist nicht mehr offen. Es wurde entweder schon gespeichert oder an anderer Stelle beendet.</string>
     <string name="forge_training_finish_failed">Das Training konnte nicht gespeichert werden. Nichts ist verloren, versuche es erneut, und wenn es weiter fehlschlägt, teile deinen Strap-Log.</string>
     <string name="forge_report_unattributed">Nicht zugeordnete Sätze</string>
     <string name="forge_report_120_days">120 Tage</string>
-    <string name="forge_report_best_volume">Höchstes Sitzungsvolumen</string>
     <string name="forge_report_bodyweight_coverage">%1$d Sätze berechnet · %2$d Sätze ohne zeitnahe Gewichtsmessung</string>
     <string name="forge_report_details_method">Ergänze Übungen und Arbeitssätze. Zeitpunkt, Dauer und Herzfrequenz bleiben am importierten Originaleintrag.</string>
     <string name="forge_report_distance_coverage">Distanz in %1$d von %2$d Sitzungen erfasst</string>
-    <string name="forge_report_failure">Muskelversagen</string>
     <string name="forge_report_feedback_prompt">Antippen: Wie fühlt sich der Muskel jetzt an?</string>
     <string name="forge_report_invalid_sets">Wähle 1 bis 20 Arbeitssätze pro Übung.</string>
     <string name="forge_report_load_share">Cardio-Last nach Sportart</string>
@@ -824,7 +804,6 @@
     <string name="forge_lifting_privacy">Deine Datei bleibt auf diesem Gerät. Zeiten ohne Zeitzone verwenden die Gerätezeitzone. Ein erneuter Import aktualisiert die Einheiten.</string>
     <string name="forge_lifting_success">%1$d Trainings importiert · %2$d übersprungen</string>
     <string name="forge_lifting_failed">Import fehlgeschlagen. Wähle einen gültigen Hevy-CSV- oder Liftosaur-JSON-Export unter 64 MB.</string>
-    <string name="forge_hevy_not_connected">Verbinde Hevy zuerst mit deinem API-Schlüssel.</string>
     <string name="forge_hevy_rate_limited">Hevy begrenzt gerade die Anfragen. Versuche es später erneut.</string>
     <string name="forge_hevy_store_failed">Die Daten auf diesem Telefon konnten nicht geöffnet werden. Es wurde nichts geändert, versuche es gleich noch einmal.</string>
     <string name="forge_hevy_network_failed">Hevy ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
@@ -836,8 +815,6 @@
         <item quantity="other">%1$d Trainings gespeichert</item>
     </plurals>
     <string name="forge_hevy_last_sync">Letzte Synchronisierung: %1$s</string>
-    <string name="forge_hevy_auto_6h">Alle 6 Std.</string>
-    <string name="forge_hevy_auto_12h">Alle 12 Std.</string>
     <string name="forge_hevy_auto_note">Neue Hevy-Trainings kommen von selbst dazu, solange du Internet hast. Den genauen Zeitpunkt wählt Android.</string>
     <string name="forge_hevy_pages">Seite %1$d von %2$d</string>
     <string name="forge_hevy_skipped_exercises">%1$d Übungen übersprungen</string>
@@ -915,9 +892,8 @@
     <string name="coach_more_actions">Weitere Aktionen</string>
     <string name="coach_stop_reply">Antwort stoppen</string>
     <string name="coach_identity_subtitle">Name, Bild und Ton</string>
-    <string name="coach_identity_photo_note">Dein Foto bleibt auf diesem Handy. Der Coach sieht dein Bild nie — nur sein Name und sein Ton erreichen deinen Anbieter.</string>
+    <string name="coach_identity_photo_note">Dein Foto bleibt auf diesem Handy. Der Coach sieht dein Bild nie. Nur sein Name und sein Ton erreichen deinen Anbieter.</string>
     <string name="coach_memory_forget_all_body">Alle Fakten, die sich der Coach merkt, werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="forge_goals_past_reached">Erreicht</string>
 
     <string name="forge_st_notify_early">5 Sekunden früher benachrichtigen</string>
     <string name="forge_rest_ending">Die Pause endet bald. Mach dich bereit für den nächsten Satz.</string>
@@ -944,7 +920,6 @@
     <string name="food_barcode_is">Barcode %1$s</string>
     <string name="food_portion_whole_pack_of">Ganze Packung (%1$d × %2$s)</string>
     <string name="food_not_found_list">Nicht gefunden, bitte selbst hinzufügen: %1$s</string>
-    <string name="food_nothing_found">Auf dem Handy nichts gefunden.</string>
     <string name="food_mode_none_note">Forge sucht im Bundeslebensmittelschlüssel und in deinen eigenen Lebensmitteln auf dem Handy. Nichts geht ins Netz.</string>
     <string name="food_mode_packs_note">Produkte der Länder, die du herunterlädst, sucht Forge auf dem Handy, ohne Internet.</string>
     <string name="food_on_phone">Auf diesem Handy</string>
@@ -1022,13 +997,9 @@
     <string name="forge_plan_block_running">Die Vorgaben folgen dem Block Woche für Woche.</string>
 
     <!-- The routine editor: sets, rests, progression and supersets. -->
-    <string name="forge_routine_rest_short">%1$d s Pause</string>
-    <string name="forge_routine_add_work_set">Arbeitssatz</string>
     <string name="forge_routine_add_warmup_set">Aufwärmsatz</string>
     <string name="forge_routine_warmup_rest">Aufwärmpause %1$d s</string>
-    <string name="forge_routine_superset_with_next">Supersatz mit der nächsten Übung</string>
     <string name="forge_routine_superset_remove">Supersatz auflösen</string>
-    <string name="forge_routine_note">Notiz zur Übung</string>
     <string name="forge_routine_remove_set">Satz entfernen</string>
     <string name="forge_routine_no_sets">Noch keine Sätze</string>
     <string name="forge_import_problems_title">Nicht alles konnte importiert werden</string>
@@ -1064,7 +1035,6 @@
     <string name="forge_sl_tonight_target">Ziel für heute Nacht</string>
     <string name="forge_sl_selected_night">Gewählte Nacht</string>
     <string name="forge_sl_marker_mean">Markierung = dein Mittelwert</string>
-    <string name="forge_st_vs_baseline">gegen 30 Tage Normalwert</string>
     <string name="forge_roadmap_suggest_note">Das geht an den Entwickler, nicht an die anderen Leute mit Forge. Sichtbar wird nichts, bevor es freigegeben ist.</string>
     <string name="donation_not_in_it">Nicht dabei: kein Name, keine Mailadresse, keine Gerätekennung, kein Ort, keine Route, keine Herzdaten. Die Zeiten zählen vom Beginn der Aufnahme, nicht von der Uhrzeit.</string>
     <string name="donation_sports_title">Bei diesen Sportarten aufnehmen</string>
@@ -1259,7 +1229,6 @@
     <string name="tc_imu_receiving">IMU-Pakete kommen an (Typ %1$s)</string>
     <string name="tc_imu_write_failed">Schreiben fehlgeschlagen: %1$s</string>
     <string name="forge_energy_digestion_in_burn">Verdauung: etwa %1$d kcal am Tag, schon im Verbrauch enthalten</string>
-    <string name="forge_workout_remove_import">Aus Forge löschen?</string>
     <string name="forge_hc_disconnect">Health Connect trennen</string>
     <string name="forge_hc_disconnect_title">Health Connect trennen?</string>
     <string name="forge_hc_disconnect_body">Forge hört sofort auf zu lesen und zu schreiben und gibt seine Health-Connect-Berechtigungen zurück. Was schon in Health Connect und in Forge ist, bleibt. Du kannst dich jederzeit wieder verbinden.</string>
@@ -1388,7 +1357,6 @@
     <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
     <string name="food_block_copied">Vorlage kopiert</string>
     <string name="food_block_clipboard_empty">In der Zwischenablage ist kein Text.</string>
-    <string name="food_pot_servings">Portionen</string>
     <string name="food_block_paste_button">Einsetzen</string>
     <string name="notif_app_gestures">Tippe auf eine App, um ihre Kanäle zu sehen. Zum Entfernen gedrückt halten.</string>
     <string name="notif_discovered_apps_empty">Tippe auf NOOP Forge, um die Kanäle zu sehen.</string>
@@ -1417,7 +1385,6 @@
     <string name="wrist_master_off">Handgelenkalarme deaktiviert</string>
     <string name="wrist_shared_pattern">%1$s · Gemeinsamer Kanal</string>
     <string name="wrist_shared_help">Änderungen gelten für alle Benachrichtigungen in diesem Kanal.</string>
-    <string name="training_wrist_disabled">Aktiviere die Handgelenk-Hinweise in den Einstellungen, um diese Signale zu nutzen.</string>
     <string name="notif_manage_app_alerts">Hinweise für App-Benachrichtigungen verwalten</string>
     <string name="notif_search_apps">Apps suchen</string>
     <string name="notif_enable_new_apps">Strap-Alarme für neue Apps aktivieren</string>
@@ -1517,5 +1484,4 @@
         <item quantity="one">%1$d Hinweis zum Bremsen</item>
         <item quantity="other">%1$d Hinweise zum Bremsen</item>
     </plurals>
-    <string name="goal_start_date">Startdatum verwenden</string>
 </resources>

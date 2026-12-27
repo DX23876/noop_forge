@@ -1,12 +1,8 @@
-{"open_at_most": 10, "strings": [
-  {"name": "explore_import_title", "why": "open"},
+{"open_at_most": 6, "strings": [
   {"name": "explore_pick_metric", "why": "open"},
   {"name": "explore_over_visible_window", "why": "open"},
   {"name": "explore_empty_metric", "why": "open"},
   {"name": "explore_single_reading", "why": "open"},
   {"name": "timeline_subtitle", "why": "open"},
-  {"name": "timeline_min", "why": "open"},
-  {"name": "timeline_max", "why": "open"},
-  {"name": "l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad", "why": "open"},
-  {"name": "timeline_metric_rmssd", "why": "open"}
+  {"name": "l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad", "why": "open"}
 ]}

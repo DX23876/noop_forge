@@ -1,4 +1,4 @@
-{"open_at_most": 449, "texts": [
+{"open_at_most": 448, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -53,7 +53,6 @@
   {"text": "Off by default. A found nap waits here for your yes or no.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Not a nap", "file": "AutomationsView.swift", "why": "open"},
   {"text": "A gentle wrist buzz when you've been sitting too long, a nudge to get up and move. Inferred from the strap's motion on each history sync, so it lags real time by a sync or two.", "file": "AutomationsView.swift", "why": "open"},
-  {"text": "Wrist alerts are off, so this cannot buzz yet.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Buzz strength", "file": "AutomationsView.swift", "why": "open"},
   {"text": "How strong the buzz is.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Buzz until tapped", "file": "AutomationsView.swift", "why": "open"},

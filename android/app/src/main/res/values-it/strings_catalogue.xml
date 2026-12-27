@@ -804,6 +804,7 @@
     <string name="explore_description_effort">Carico cardiovascolare giornaliero, su una scala da 0 a 100 (era da 0 a 21).</string>
     <string name="explore_description_rest">Quanto è stato rigenerante il tuo sonno: durata, efficienza, profondo+REM, orari.</string>
     <string name="explore_import_body">Importa prima la tua cronologia. Un\'esportazione WHOOP in Sorgenti dati riempie in circa un minuto ogni metrica che puoi esplorare qui.</string>
+    <string name="explore_import_title">Importa la tua cronologia</string>
     <string name="explore_latest">Più recente</string>
     <string name="explore_max">Max</string>
     <string name="explore_metric_average_heart_rate">Frequenza cardiaca media</string>
@@ -1126,6 +1127,7 @@
     <string name="food_note_too_few">Ancora troppo pochi giorni registrati</string>
     <string name="food_note_uncertain">Il %1$s delle calorie non ha un gruppo alimentare, quindi il voto è incerto.</string>
     <string name="food_note_unplaced">Il %1$s delle calorie non ha un gruppo alimentare.</string>
+    <string name="food_nothing_found">Nessun risultato</string>
     <string name="food_nutrient_mostly_model">Per lo più stimato dal tuo coach.</string>
     <string name="food_nutrient_too_few">Troppo pochi dei tuoi alimenti lo indicano.</string>
     <string name="food_nutrients">Nutrienti</string>
@@ -1174,6 +1176,7 @@
     <string name="food_pot_restate_no">Solo le porzioni future</string>
     <string name="food_pot_restate_title">Modificare anche le porzioni già registrate?</string>
     <string name="food_pot_restate_yes">Modificale anche</string>
+    <string name="food_pot_servings">Porzioni</string>
     <string name="food_pots">Pentole</string>
     <string name="food_previous_day">Giorno precedente</string>
     <string name="food_products">%1$s prodotti</string>
@@ -2656,6 +2659,7 @@
     <string name="forge_goals_over">%1$s oltre l’obiettivo</string>
     <string name="forge_goals_past">Obiettivi passati</string>
     <string name="forge_goals_past_archived">Archiviato</string>
+    <string name="forge_goals_past_reached">Raggiunto</string>
     <string name="forge_goals_past_set_aside">Mettere da parte</string>
     <string name="forge_goals_pause">Pausa</string>
     <string name="forge_goals_pause_life">La vita è diventata impegnativa</string>
@@ -2787,6 +2791,8 @@
     <string name="forge_heart_rate">Frequenza cardiaca</string>
     <string name="forge_help_subtitle">Dove trovare ogni cosa e come funziona</string>
     <string name="forge_help_title">Guida rapida</string>
+    <string name="forge_hevy_auto_12h">Ogni 12 ore</string>
+    <string name="forge_hevy_auto_6h">Ogni 6 ore</string>
     <string name="forge_hevy_auto_daily">Giornalieri</string>
     <string name="forge_hevy_auto_off">Disattivato</string>
     <string name="forge_hevy_auto_title">Importa automaticamente</string>
@@ -2799,6 +2805,7 @@
     <string name="forge_hevy_history">Importazione della tua storia di allenamento…</string>
     <string name="forge_hevy_key">Chiave API di Hevy</string>
     <string name="forge_hevy_loading_routines">Caricamento delle tue routine…</string>
+    <string name="forge_hevy_not_connected">Inserisci prima la chiave API di Hevy.</string>
     <string name="forge_hevy_not_pro">L\'API di Hevy è disponibile solo per account Hevy Pro. La tua chiave è valida, ma questo account non può usarla.</string>
     <string name="forge_hevy_remove">Eliminare i dati…</string>
     <string name="forge_hevy_remove_body">Questo elimina le sessioni, gli obiettivi e gli esercizi Forge sincronizzati da Hevy. Il tuo account Hevy rimane invariato.</string>
@@ -3523,6 +3530,7 @@
     <string name="forge_next_night">Notte successiva</string>
     <string name="forge_night_range">%1$s → %2$s</string>
     <string name="forge_no_data">Ancora nessun dato</string>
+    <string name="forge_not_enough_days">Non ci sono ancora abbastanza giorni.</string>
     <string name="forge_nut_eaten_of">%1$s di %2$s kcal mangiate</string>
     <string name="forge_nut_title">Nutrizione</string>
     <string name="forge_nut_week">Questa settimana</string>
@@ -3534,7 +3542,10 @@
     <string name="forge_nx_tomorrow">Domani</string>
     <string name="forge_page_race">Gara</string>
     <string name="forge_pair_rescan">Cerca di nuovo</string>
+    <string name="forge_pair_searching">Ricerca del tuo bracciale</string>
+    <string name="forge_pair_title">Aggiungi un dispositivo</string>
     <string name="forge_pair_whoop4">WHOOP 4.0</string>
+    <string name="forge_pair_whoop5">WHOOP 5 / MG</string>
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_percent">%1$d%%</string>
     <string name="forge_percent_value">%1$s %%</string>
@@ -3724,6 +3735,7 @@
     <string name="forge_report_balance">Equilibrio</string>
     <string name="forge_report_balance_method">Le serie dirette contano una volta, quelle indirette una metà. È questa distinzione a dare senso ai numeri settimanali per muscolo.</string>
     <string name="forge_report_best_e1rm">Miglior 1RM · stimato</string>
+    <string name="forge_report_best_volume">La migliore sessione</string>
     <string name="forge_report_bests">I tuoi migliori</string>
     <string name="forge_report_bodyweight_volume">Volume del peso corporeo</string>
     <string name="forge_report_cancel">Annulla</string>
@@ -3737,6 +3749,7 @@
     <string name="forge_report_energy">Energia</string>
     <string name="forge_report_exercise">Esercizio</string>
     <string name="forge_report_exercise_progress">Progresso dell\'esercizio</string>
+    <string name="forge_report_failure">Fino al cedimento</string>
     <string name="forge_report_feedback_method">Carico stimato ancora su ciascun muscolo, rispetto a quello che lascia dietro di sé una delle tue sessioni abituali. Si presume quanto velocemente svanisce, non misurato: le tue risposte sono ciò che lo corregge.</string>
     <string name="forge_report_fresh">Fresco</string>
     <string name="forge_report_full_body">Corpo intero</string>
@@ -3863,18 +3876,22 @@
     <string name="forge_roadmap_unvote">Togli il tuo voto</string>
     <string name="forge_roadmap_vote">Vota questo</string>
     <string name="forge_routine_about_minutes">Circa %1$d minuti, con i recuperi così come sono.</string>
+    <string name="forge_routine_add_work_set">Serie di lavoro</string>
     <string name="forge_routine_delete_detail">Gli allenamenti completati rimangono nella tua cronologia.</string>
     <string name="forge_routine_edit">Modifica routine</string>
     <string name="forge_routine_exclude">Escludi dalla progressione automatica</string>
     <string name="forge_routine_goes_into">Va in %1$s.</string>
+    <string name="forge_routine_note">Note esercizi</string>
     <string name="forge_routine_progression">Progressione</string>
     <string name="forge_routine_progression_double">Doppia progressione</string>
     <string name="forge_routine_progression_linear">Lineare</string>
     <string name="forge_routine_progression_off">Disattivato</string>
     <string name="forge_routine_progression_time">Progressione a tempo</string>
     <string name="forge_routine_rest">Riposo %1$d s</string>
+    <string name="forge_routine_rest_short">Riposo %1$d s</string>
     <string name="forge_routine_seconds">%1$d s</string>
     <string name="forge_routine_set_number">Serie %1$d</string>
+    <string name="forge_routine_superset_with_next">Superserie con l\'esercizio successivo</string>
     <string name="forge_routine_warmup_set">Riscaldamento</string>
     <string name="forge_score_missing">%1$s, %2$s</string>
     <string name="forge_score_spoken">%1$s %2$d</string>
@@ -4225,6 +4242,7 @@
     <string name="forge_st_today">Oggi</string>
     <string name="forge_st_trend">Andamento dello stress</string>
     <string name="forge_st_vibration">Vibrazione</string>
+    <string name="forge_st_vs_baseline">vs linea di base a 30 giorni</string>
     <string name="forge_st_warmup_rest">Recupero riscaldamento: %1$d s</string>
     <string name="forge_st_weight_unit">Unità di peso</string>
     <string name="forge_stage_awake">Sveglio</string>
@@ -4796,6 +4814,7 @@
     <string name="forge_training_discard">Scarta allenamento</string>
     <string name="forge_training_exercises_count">%1$d esercizi</string>
     <string name="forge_training_finish">Fine</string>
+    <string name="forge_training_finish_empty">Completa almeno una serie prima di terminare l\'allenamento.</string>
     <string name="forge_training_kg">kg</string>
     <string name="forge_training_new_routine">Nuova routine</string>
     <string name="forge_training_overline">Pianifica e registra</string>
@@ -4955,6 +4974,7 @@
     <string name="forge_woke">Sveglio</string>
     <string name="forge_working">Elaborazione…</string>
     <string name="forge_workout_actions">Azioni dell\'allenamento</string>
+    <string name="forge_workout_remove_import">Elimina da Forge</string>
     <string name="forge_workout_remove_import_apple">Resta in Apple Health. Forge non lo importerà di nuovo.</string>
     <string name="forge_workout_remove_import_file">Il file non viene modificato. Forge non importerà più questa sessione.</string>
     <string name="forge_workout_remove_import_hc">Resta in Health Connect. Forge non lo importerà di nuovo.</string>
@@ -5377,6 +5397,7 @@
     <string name="fw_tonight_now">È ora di andare a letto</string>
     <string name="fw_weighed">Pesato %1$s</string>
     <string name="fw_workouts_unit">allenamenti</string>
+    <string name="goal_start_date">Data di inizio</string>
     <string name="goal_start_reading">Pesata iniziale: %1$s il %2$s</string>
     <string name="goal_start_weight">Peso iniziale</string>
     <string name="gp_complete">Piano completato. Termina l’allenamento quando sei pronto.</string>
@@ -5965,6 +5986,7 @@
     <string name="l10n_caffeine_log_log_a_coffee_tea_or_energy_982bde5b">Registra un caffè, un tè o un energy drink e Forge mostra una stima approssimativa di quanto potrebbe essere ancora attivo. È una guida basata su una tipica emivita di 5-6 ore, non una misurazione.</string>
     <string name="l10n_caffeine_log_logged_today_0071a46c">Registrato oggi</string>
     <string name="l10n_caffeine_log_remove_e963907d">Rimuovi</string>
+    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">Chiedi della tua Recovery, del tuo Strain, del tuo Sleep e dei tuoi allenamenti, partendo dai tuoi numeri.</string>
     <string name="l10n_coach_screen_ask_your_coach_b1577d4c">Chiedi al tuo coach…</string>
     <string name="l10n_coach_screen_cancel_77dfd213">Annulla</string>
     <string name="l10n_coach_screen_coach_b32c9ad3">Coach</string>
@@ -5974,10 +5996,12 @@
     <string name="l10n_coach_screen_connect_b65463cb">Collega</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Disconnetti</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Disconnetti fornitore</string>
+    <string name="l10n_coach_screen_key_header_3f2a9b10">Intestazione della chiave API</string>
     <string name="l10n_coach_screen_let_the_coach_use_my_data_405d1188">Consenti al Coach di usare i miei dati</string>
     <string name="l10n_coach_screen_provider_displayname_model_8b39f761">%1$s · %2$s</string>
     <string name="l10n_coach_screen_reset_to_default_39c90eb7">Ripristina predefiniti</string>
     <string name="l10n_coach_screen_save_key_f5216b3a">Salva chiave</string>
+    <string name="l10n_coach_screen_send_message_c70a890d">Invia</string>
     <string name="l10n_coach_screen_server_url_1d5d1eff">URL del server</string>
     <string name="l10n_coach_screen_suggested_prompt_prompt_379c0b15">Suggerimento proposto: %1$s</string>
     <string name="l10n_coach_screen_thinking_a60d9c9c">Pensando…</string>
@@ -6610,6 +6634,7 @@
     <string name="l10n_stress_screen_calm_time_fa546d52">Tempo di calma</string>
     <string name="l10n_stress_screen_hf_power_3a9fd8c9">Segnale di riposo</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sh</string>
+    <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Ancora nessuna cronologia.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Giorni recenti ancora insufficienti per tracciare un andamento. Importa una cronologia o continua a indossare la tua fascia.</string>
     <string name="l10n_stress_screen_of_3_46203495">di 3</string>
     <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">su richiesta · battiti di oggi</string>
@@ -6685,6 +6710,7 @@
     <string name="l10n_trends_explore_screen_sleep_3cac34e6">Sonno</string>
     <string name="l10n_trends_explore_screen_sleep_efficiency_b4b5c293">Efficienza del sonno</string>
     <string name="l10n_trends_report_export_pdf_3dd7d56a">Esporta PDF</string>
+    <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Report degli andamenti</string>
     <string name="l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e">%1$s%2$s</string>
     <string name="l10n_updates_inbox_screen_clear_all_c043160a">Cancella tutto</string>
     <string name="l10n_updates_inbox_screen_earlier_13f7aee7">Prima</string>
@@ -7073,6 +7099,7 @@
     <string name="onboarding_other">Altro</string>
     <string name="onboarding_profile_subtitle">Così zone, calorie e i tuoi valori abituali sono su misura per te.</string>
     <string name="onboarding_recovery_body">Recovery, Strain e Sleep mostrano quanto sei pronto, quanto hai fatto e come hai dormito.</string>
+    <string name="onboarding_rescan">Riscansiona</string>
     <string name="onboarding_ring_connected">Anello collegato</string>
     <string name="onboarding_ring_keep_body">Salta questo passaggio e importa più tardi l’esportazione di Oura in Fonti dati.</string>
     <string name="onboarding_ring_keep_title">Preferisci tenere l’app Oura?</string>
@@ -7445,13 +7472,16 @@
     <string name="timeline_lane_sleep">Sonno</string>
     <string name="timeline_lane_workouts">Allenamenti</string>
     <string name="timeline_loading_day">Caricamento della giornata…</string>
+    <string name="timeline_max">Max</string>
     <string name="timeline_metric_band_sleep_state">Stato del sonno secondo la fascia</string>
     <string name="timeline_metric_heart_rate">Frequenza cardiaca</string>
     <string name="timeline_metric_motion">Movimento</string>
     <string name="timeline_metric_movement">Movimento</string>
     <string name="timeline_metric_respiration">Respirazione</string>
+    <string name="timeline_metric_rmssd">HRV (RMSSD)</string>
     <string name="timeline_metric_skin_temp">Temp. pelle</string>
     <string name="timeline_metric_spo2">SpO₂</string>
+    <string name="timeline_min">Min</string>
     <string name="timeline_my_whoop">Il mio WHOOP</string>
     <string name="timeline_nothing_offloaded">Ancora niente scaricato per questo intervallo.</string>
     <string name="timeline_other_sources_no_offload">Altre sorgenti non scaricano dati grezzi al secondo sul dispositivo.</string>
@@ -7699,6 +7729,7 @@
     <string name="today_driver_above_limiting">sopra la linea di base, limita il recupero</string>
     <string name="today_driver_above_supporting">sopra la linea di base, favorisce il recupero</string>
     <string name="today_driver_above_too_small">sopra la linea di base, differenza troppo piccola per modificare Recovery</string>
+    <string name="today_driver_at_baseline">alla linea di base</string>
     <string name="today_driver_below_good_night">sotto una buona notte, limita il recupero</string>
     <string name="today_driver_below_limiting">sotto la linea di base, limita il recupero</string>
     <string name="today_driver_below_supporting">sotto la linea di base, favorisce il recupero</string>
@@ -7800,6 +7831,8 @@
         <item quantity="many">%1$s allenamenti</item>
         <item quantity="other">%1$s allenamenti</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Collega il conteggio passi del telefono per stimare i passi</string>
+    <string name="today_steps_headline_manual">Calibrato a mano</string>
     <string name="today_training_read_explanation">Una lettura per l\'allenamento, separata dal tuo punteggio Recovery.</string>
     <string name="today_unit_bpm">bpm</string>
     <string name="today_unit_ms">ms</string>
@@ -7808,6 +7841,7 @@
     <string name="today_what_shaped_it">Cosa l\'ha plasmato</string>
     <string name="today_workouts_14_days">14 giorni</string>
     <string name="today_workouts_activity">Attività</string>
+    <string name="training_wrist_disabled">Gli avvisi al polso sono spenti, quindi per ora non può vibrare.</string>
     <string name="trends_all_history">Tutta la cronologia</string>
     <string name="trends_avg">Media</string>
     <string name="trends_calendar">Calendario</string>

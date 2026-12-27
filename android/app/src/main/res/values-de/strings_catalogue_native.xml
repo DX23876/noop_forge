@@ -34,7 +34,7 @@
     <string name="forge_g_what_works_sub__native">Breit · die Gewohnheit, die deine Erholung am meisten bewegt</string>
     <string name="forge_goals_slot_sleep__native">Schlaf</string>
     <string name="forge_health_trends_sub__native">Erholung, Belastung und Schlaf über Monate</string>
-    <string name="forge_hevy_detail__native">Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro – der Schlüssel findest du unter hevy.com/settings?developer.</string>
+    <string name="forge_hevy_detail__native">Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro. Der Schlüssel findest du unter hevy.com/settings?developer.</string>
     <string name="forge_hf_sleep__native">Schlaf</string>
     <string name="forge_il_tomorrow_charge__native">Erholung von morgen</string>
     <string name="forge_lab_strength_effort__native">Kraft in der Belastung</string>
@@ -83,7 +83,7 @@
     <string name="forge_wr_charge_pct__native">Erholung %1$d %%</string>
     <string name="forge_wr_sleep__native">Schlaf</string>
     <string name="forge_ww_empty__native">Beantworte ein paar Wochen das Journal, dann siehst du, was deine Erholung bewegt.</string>
-    <string name="fsp1_hz_changes_note__native">Sie ändern nicht deinen Belastungswert: der misst gegen deine Herzfrequenzreserve nach einer publizierten Methode mit eigenen festen Schwellen — so bleibt deine Historie vergleichbar. Ebenso wenig ändern sie Zonenbalken aus einem WHOOP-Export, die WHOOPs eigene Bereiche tragen.</string>
+    <string name="fsp1_hz_changes_note__native">Sie ändern nicht deinen Belastungswert: der misst gegen deine Herzfrequenzreserve nach einer publizierten Methode mit eigenen festen Schwellen, so bleibt deine Historie vergleichbar. Ebenso wenig ändern sie Zonenbalken aus einem WHOOP-Export, die WHOOPs eigene Bereiche tragen.</string>
     <string name="fsp5_repair_reset__native">Normalwert der Erholung zurücksetzen</string>
     <string name="fsp5_repair_reset_done_title__native">Normalwert der Erholung wird neu kalibriert</string>
     <string name="fsp5_repair_reset_note__native">Startet den Aufbau von Erholung und HRV-Normalwert ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, den Normalwert verzogen hat. Dein Verlauf bleibt.</string>
@@ -97,6 +97,7 @@
     <string name="jb_outcome_charge__native">Erholung</string>
     <string name="jb_outcome_rest__native">Schlaf</string>
     <string name="l10n_app_changelog_effort_recalibrated_2e0ebab7__native">Belastung neu kalibriert</string>
+    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca__native">Frag nach deiner Erholung, deiner Belastung, deinem Schlaf und deinen Workouts, gestützt auf deine eigenen Zahlen.</string>
     <string name="l10n_health_screen_effort_8c974bc6__native">Belastung</string>
     <string name="l10n_health_screen_recovery_ea924f72__native">Erholung</string>
     <string name="l10n_health_screen_rest_b79e5f48__native">Schlaf</string>
