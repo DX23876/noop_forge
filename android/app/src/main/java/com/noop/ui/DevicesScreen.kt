@@ -174,6 +174,9 @@ fun DevicesScreen(
     var showAddWizard by remember { mutableStateOf(false) }
     var switchTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
     var strapCompare by remember { mutableStateOf<StrapCompareData?>(null) }
+    // Set by "Disconnect" until the link is really gone.
+    var disconnecting by remember { mutableStateOf(false) }
+    LaunchedEffect(live.connected) { disconnecting = false }
     var renameTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
     var removeTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
     var deleteDataTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
@@ -350,6 +353,7 @@ fun DevicesScreen(
                 pairingHint = if (device.status == DeviceStatus.active.name) live.pairingHint else null,
                 // Reboot in flight + link currently down → StudioText.t("Reconnecting…") (#166).
                 isReconnecting = device.status == DeviceStatus.active.name && live.rebootInProgress && !live.connected,
+                isDisconnecting = device.status == DeviceStatus.active.name && disconnecting && live.connected,
                 // The live battery belongs to whichever device is ACTIVE + connected. A WHOOP, a generic
                 // strap and an FTMS machine all funnel into live.batteryPct, but an Oura ring does NOT: it
                 // reports its own charge, so an active ring row used to draw the strap's stale number under
@@ -405,7 +409,7 @@ fun DevicesScreen(
                     { Toast.makeText(context, StudioText.t("Reconnecting…"), Toast.LENGTH_SHORT).show(); viewModel.connect() }
                 } else null,
                 onDisconnect = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device)) {
-                    { Toast.makeText(context, uiString(R.string.device_disconnecting), Toast.LENGTH_SHORT).show(); viewModel.disconnect() }
+                    { disconnecting = true; viewModel.disconnect() }
                 } else null,
                 onEcgReading = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device) &&
                     com.noop.ble.PuffinExperiment.from(context).ecgEnabled
@@ -863,6 +867,8 @@ private fun DeviceCard(
     /** The active strap's link dropped for a user-initiated reboot and NOOP is auto-reconnecting (#166).
      *  Drives the transient StudioText.t("Reconnecting…") pill; false for every non-reboot state. */
     isReconnecting: Boolean = false,
+    /** "Disconnect" was tapped and the link is still closing. */
+    isDisconnecting: Boolean = false,
     dimmed: Boolean = false,
     /** The active+connected device's live battery percent (0–100) — surfaced the same way for WHOOP, a
      *  generic strap, or an FTMS machine. null when not active/connected or no battery was reported. */
@@ -953,7 +959,7 @@ private fun DeviceCard(
                     StatePill(StudioText.t("Beta"), tone = StrandTone.Warning, showsDot = false)
                     Spacer(Modifier.width(6.dp))
                 }
-                StatePill(device, isActive, isLiveConnected, bondRefused, isReconnecting)
+                StatePill(device, isActive, isLiveConnected, bondRefused, isReconnecting, isDisconnecting)
             }
 
             // What this device CAPTURES — honest, per-model (not the generic stored set, which would
@@ -1143,12 +1149,14 @@ internal fun devicePillState(
     isLiveConnected: Boolean,
     /** The strap NOOP should be holding a link to; an import or a watch is in use without one. */
     expectsLink: Boolean = false,
+    isDisconnecting: Boolean = false,
 ): DevicePillState = when {
     isArchived -> DevicePillState(StudioText.t("Removed"), StrandTone.Neutral, showsDot = false)
     !isActive -> DevicePillState(StudioText.t("Paired"), StrandTone.Neutral)
     // Reboot window (#166): the user's Restart dropped the link and NOOP is auto-reconnecting. Show it
     // as intentional rather than a silent drop to "Active"; clears to StudioText.t("Active · Live") once the link is back.
     isReconnecting -> DevicePillState(StudioText.t("Reconnecting…"), StrandTone.Warning, pulsing = true)
+    isDisconnecting -> DevicePillState(StudioText.t("Disconnecting…"), StrandTone.Neutral)
     // #221: BLE-connected but the encrypted bond was refused — no data flows, so this must not read
     // as StudioText.t("Active · Live").
     bondRefused -> DevicePillState(StudioText.t("Connected · not paired"), StrandTone.Warning)
@@ -1165,6 +1173,7 @@ private fun StatePill(
     isLiveConnected: Boolean,
     bondRefused: Boolean = false,
     isReconnecting: Boolean = false,
+    isDisconnecting: Boolean = false,
 ) {
     val state = devicePillState(
         isArchived = device.status == DeviceStatus.archived.name,
@@ -1173,6 +1182,7 @@ private fun StatePill(
         bondRefused = bondRefused,
         isLiveConnected = isLiveConnected,
         expectsLink = SourceCoordinator.isWhoop(device),
+        isDisconnecting = isDisconnecting,
     )
     StatePill(state.label, tone = state.tone, showsDot = state.showsDot, pulsing = state.pulsing)
 }

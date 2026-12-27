@@ -274,8 +274,8 @@ final class IntervalsICUModel: ObservableObject {
         status.needsInbox(direction, now: Int(Date().timeIntervalSince1970))
     }
 
-    /// How many the last download skipped.
-    var lastDownloadSkipped: Int { status.download.lastSkipped?.values.reduce(0, +) ?? 0 }
+    /// How many the last run of a direction skipped.
+    func lastSkipped(_ direction: IntervalsICUDirection) -> Int { status[direction].lastSkipped?.values.reduce(0, +) ?? 0 }
 
     private func report(_ text: String, failed: Bool) {
         message = text

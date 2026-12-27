@@ -47,6 +47,13 @@ class DevicePillStateTest {
         )
     }
 
+    @Test
+    fun disconnecting_saysSoWhileTheLinkCloses() {
+        assertEquals("Disconnecting…", devicePillState(
+            isArchived = false, isActive = true, isReconnecting = false,
+            bondRefused = true, isLiveConnected = true, expectsLink = true, isDisconnecting = true).label)
+    }
+
     /** The strap in use without a link is not "Active": that green word read as connected. */
     @Test
     fun strapWithoutALink_saysSo() {
