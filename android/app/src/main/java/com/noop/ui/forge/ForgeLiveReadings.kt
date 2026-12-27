@@ -46,22 +46,22 @@ import com.noop.ui.relativeAgoShown
 import org.json.JSONObject
 
 /**
- * How the link and the reading are, resolved and worded in the core (`StrapSignal`, `StrapSignalText`) for both phones:
+ * How the link and the reading are, resolved and worded in the core (`StrapReadingState`, `StrapReadingText`) for both phones:
  * the Live page's pulse, the words beside it and its details all read this one answer.
  */
-internal data class StrapSignalWords(val signal: String, val title: String, val detail: String?) {
+internal data class StrapReadingWords(val signal: String, val title: String, val detail: String?) {
     val good: Boolean get() = signal == "good"
     val linked: Boolean get() = signal != "notConnected"
 
     companion object {
-        fun parse(json: String?): StrapSignalWords? = runCatching {
+        fun parse(json: String?): StrapReadingWords? = runCatching {
             val o = JSONObject(json ?: return null)
-            StrapSignalWords(o.getString("signal"), o.getString("title"),
+            StrapReadingWords(o.getString("signal"), o.getString("title"),
                 if (o.isNull("detail")) null else o.getString("detail"))
         }.getOrNull()
 
         /** Null only without the core. */
-        fun of(live: LiveState, activeIsWhoop: Boolean, hasPulse: Boolean, ouraWear: OuraWearState?): StrapSignalWords? {
+        fun of(live: LiveState, activeIsWhoop: Boolean, hasPulse: Boolean, ouraWear: OuraWearState?): StrapReadingWords? {
             if (!SwiftCore.available) return null
             val streams = live.connected && live.streamingLiveHR
             val args = JSONObject()
@@ -81,7 +81,7 @@ internal data class StrapSignalWords(val signal: String, val title: String, val 
  * step that helps when it cannot (iOS `ForgeLiveHero`).
  */
 @Composable
-internal fun ForgeLiveHero(bpm: Int?, words: StrapSignalWords?) {
+internal fun ForgeLiveHero(bpm: Int?, words: StrapReadingWords?) {
     val colors = Forge.colors
     val tint = if (bpm == null) colors.textTertiary else colors.heart
     // What arrived since the page opened; only for the trace.
@@ -118,7 +118,7 @@ internal fun ForgeLiveHero(bpm: Int?, words: StrapSignalWords?) {
 
 /** No link yet: how it is, what helps, one button for it and the way to the devices (iOS `forgeConnectCard`). */
 @Composable
-internal fun ForgeLiveConnect(words: StrapSignalWords?, scanning: Boolean, onConnect: () -> Unit, onManageDevices: () -> Unit) {
+internal fun ForgeLiveConnect(words: StrapReadingWords?, scanning: Boolean, onConnect: () -> Unit, onManageDevices: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
@@ -140,7 +140,7 @@ internal fun ForgeLiveConnect(words: StrapSignalWords?, scanning: Boolean, onCon
  * the housekeeping stands on iOS's Devices page).
  */
 @Composable
-internal fun ForgeLiveDetails(live: LiveState, words: StrapSignalWords?, deviceName: String, activeIsWhoop: Boolean,
+internal fun ForgeLiveDetails(live: LiveState, words: StrapReadingWords?, deviceName: String, activeIsWhoop: Boolean,
                               ouraBatteryPct: Int?, rmssd: Double?, maxHr: Int, zone5Bpm: Int, canSync: Boolean,
                               onSync: () -> Unit, onBuzz: (() -> Unit)?, onRefresh: () -> Unit, onManageDevices: () -> Unit) {
     val colors = Forge.colors

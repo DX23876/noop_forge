@@ -1363,9 +1363,9 @@ public final class LiveState: ObservableObject {
 }
 
 extension LiveState {
-    /// How the link and the reading are, resolved once for the Live page and Today's header (`StrapSignal`). The pulse is
+    /// How the link and the reading are, resolved once for the Live page and Today's header (`StrapReadingState`). The pulse is
     /// passed in, because the shown figure is `LiveHeartRateHub`'s and not this object's.
-    func signal(hasPulse: Bool) -> StrapSignal {
+    func signal(hasPulse: Bool) -> StrapReadingState {
         let ring = connected && streamingLiveHR
         return .resolve(.init(
             connected: connected,

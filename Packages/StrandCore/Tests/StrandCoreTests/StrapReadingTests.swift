@@ -1,9 +1,9 @@
 import XCTest
 @testable import StrandCore
 
-final class StrapSignalTests: XCTestCase {
+final class StrapReadingTests: XCTestCase {
     private func signal(connected: Bool = true, trusted: Bool = true, full: Bool = true, pulse: Bool = true,
-                        worn: Bool? = true, searching: Bool = false) -> StrapSignal {
+                        worn: Bool? = true, searching: Bool = false) -> StrapReadingState {
         .resolve(.init(connected: connected, trusted: trusted, fullyPaired: full, hasPulse: pulse, worn: worn,
                        searching: searching))
     }
@@ -28,6 +28,6 @@ final class StrapSignalTests: XCTestCase {
     }
 
     func testOnlyAMissingLinkIsUnlinked() {
-        XCTAssertEqual(StrapSignal.allCases.filter { !$0.isLinked }, [.notConnected])
+        XCTAssertEqual(StrapReadingState.allCases.filter { !$0.isLinked }, [.notConnected])
     }
 }

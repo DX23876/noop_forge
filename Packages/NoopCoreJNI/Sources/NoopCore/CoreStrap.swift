@@ -130,7 +130,7 @@ enum CoreStrap {
         case "strap.signal":
             // How the link and the reading are, resolved and worded once for both phones.
             func flag(_ key: String) -> Bool { args[key] as? Bool ?? false }
-            return CoreRead.json(StrapSignalText.words(.resolve(.init(
+            return CoreRead.json(StrapReadingText.words(.resolve(.init(
                 connected: flag("connected"), trusted: flag("trusted"), fullyPaired: flag("fullyPaired"),
                 hasPulse: flag("hasPulse"), worn: args["worn"] as? Bool, searching: flag("searching")))))
         case "strap.radioText":

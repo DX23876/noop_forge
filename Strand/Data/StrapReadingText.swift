@@ -1,19 +1,19 @@
 import Foundation
 import StrandCore
 
-/// The plain words for `StrapSignal`: how it is, and what helps when it is not good. One text for the iPhone, the Mac and
+/// The plain words for `StrapReadingState`: how it is, and what helps when it is not good. One text for the iPhone, the Mac and
 /// Android (core op `strap.signal`). No word for the radio, the bond or the packets; those stand under Details.
 ///
 /// Analysis migration required: no. Presentation only.
-enum StrapSignalText {
+enum StrapReadingText {
     struct Words: Equatable, Encodable {
-        let signal: StrapSignal
+        let signal: StrapReadingState
         let title: String
         /// The step that helps; nil when nothing is needed.
         let detail: String?
     }
 
-    static func words(_ signal: StrapSignal) -> Words {
+    static func words(_ signal: StrapReadingState) -> Words {
         switch signal {
         case .notConnected:
             return Words(signal: signal, title: String(localized: "Not connected"),

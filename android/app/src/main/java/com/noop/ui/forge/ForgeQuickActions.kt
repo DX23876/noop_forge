@@ -94,7 +94,7 @@ internal fun rememberHeaderBattery(viewModel: AppViewModel): HeaderBattery? {
     val live = rememberLive(viewModel) { it.steady() }
     val name by viewModel.activeDeviceName.collectAsState()
     val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
-    // Linked is what the Live page calls linked (`StrapSignal`), so the header and Live cannot disagree.
+    // Linked is what the Live page calls linked (`StrapReadingState`), so the header and Live cannot disagree.
     val row = StrapRowStatus.of(named = name != null, onAir = live.connected,
                                 syncing = live.backfilling, charging = live.charging, batteryPct = live.batteryPct)
     if (row == StrapRow.None || !activeIsWhoop) return null

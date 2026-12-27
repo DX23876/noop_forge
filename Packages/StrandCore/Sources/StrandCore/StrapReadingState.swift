@@ -5,7 +5,7 @@ import Foundation
 /// the words beside it and Today's header now ask this.
 ///
 /// Analysis migration required: no. Presentation only.
-public enum StrapSignal: String, Codable, CaseIterable, Sendable {
+public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     case notConnected
     /// The radio is up or being looked for, but nothing may be believed yet.
     case connecting
@@ -39,7 +39,7 @@ public enum StrapSignal: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    public static func resolve(_ f: Facts) -> StrapSignal {
+    public static func resolve(_ f: Facts) -> StrapReadingState {
         guard f.connected else { return f.searching ? .connecting : .notConnected }
         guard f.trusted else { return .connecting }
         // A heartbeat that arrives beats an older "taken off".

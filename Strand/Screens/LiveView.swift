@@ -298,7 +298,7 @@ struct LiveView: View {
 
     /// No link yet: how it is, what helps, one button for it and the way to the devices.
     private var forgeConnectCard: some View {
-        let words = StrapSignalText.words(live.signal(hasPulse: false))
+        let words = StrapReadingText.words(live.signal(hasPulse: false))
         return NoopCard {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -1011,7 +1011,7 @@ private struct ForgeLiveHero: View {
     }()
     #endif
     /// The one answer to "is it connected and is the reading good", from the same pulse the figure shows.
-    private var words: StrapSignalText.Words { StrapSignalText.words(live.signal(hasPulse: bpm != nil)) }
+    private var words: StrapReadingText.Words { StrapReadingText.words(live.signal(hasPulse: bpm != nil)) }
 
     /// The vessel fill: the beat as a fraction of the wearer's own maximum (nil = nothing to pour).
     private var fill: Double? {

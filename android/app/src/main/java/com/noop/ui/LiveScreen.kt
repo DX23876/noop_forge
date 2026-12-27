@@ -169,7 +169,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // The new design reads top to bottom as iOS's `forgeBody`: the pulse and whether it can be believed, what can be
     // done with it, everything technical folded under Details (photo round, 2026-12-27).
     val forge = ForgeDesign.preview
-    val signal = if (forge) com.noop.ui.forge.StrapSignalWords.of(live, activeIsWhoop, bpm != null, ouraWear) else null
+    val signal = if (forge) com.noop.ui.forge.StrapReadingWords.of(live, activeIsWhoop, bpm != null, ouraWear) else null
     val linked = live.connected
 
     // The runtime Bluetooth permission gates scanning. If it isn't granted, the Connect button

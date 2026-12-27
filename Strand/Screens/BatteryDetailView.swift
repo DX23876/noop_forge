@@ -152,7 +152,7 @@ struct DashboardBatteryButton: View {
 
     /// The state the button draws, for a caller deciding whether to draw it at all.
     static func state(_ live: LiveState) -> StrapBatteryDisplayState {
-        // Connected or not is the Live page's own answer (`StrapSignal`), so the header and Live cannot disagree.
+        // Connected or not is the Live page's own answer (`StrapReadingState`), so the header and Live cannot disagree.
         .resolve(activeIsWhoop: live.activeIsWhoop, connected: live.signal(hasPulse: false).isLinked,
                  batteryPct: live.batteryPct, charging: live.charging, ringPct: nil, ringCharging: false)
     }
