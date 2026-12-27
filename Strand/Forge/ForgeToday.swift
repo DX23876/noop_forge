@@ -77,11 +77,6 @@ enum ForgeToday {
         }
     }
 
-    /// The 25 % and 75 % marks of a series (linear between ranks), nil under 7 values.
-    static func middleHalf(_ values: [Double]) -> (low: Double, high: Double)? {
-        DriverUsualRange.middleHalf(values)
-    }
-
     /// A value and a range on one 0 to 100 track (`DriverUsualRange.place`, shared with Android's core).
     static func place(_ value: Double, low: Double, high: Double) -> (position: Double, band: ClosedRange<Double>) {
         DriverUsualRange.place(value, low: low, high: high)

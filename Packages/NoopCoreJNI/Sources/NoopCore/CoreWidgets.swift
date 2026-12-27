@@ -99,7 +99,7 @@ enum CoreWidgets {
         var vitals: [Vital] = []
         if let night = rows.last(where: { $0?.spo2Pct != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil }) ?? nil {
             if let v = night.spo2Pct { vitals.append(Vital(id: "spo2", value: v, usual: usual(monthRows.map { $0?.spo2Pct }))) }
-            if let v = night.respRateBpm { vitals.append(Vital(id: "resp", value: v, usual: usual(monthRows.map { $0?.respRateBpm }))) }
+            if let v = night.respRateBpm { vitals.append(Vital(id: "resp", value: v, usual: vitalUsual("resp", rowsAll) { $0.respRateBpm })) }
             if let v = night.skinTempDevC { vitals.append(Vital(id: "skinTemp", value: v, usual: usual(monthRows.map { $0?.skinTempDevC }))) }
         }
 
@@ -107,9 +107,16 @@ enum CoreWidgets {
             days: keys, charge: rows.map { $0?.recovery }, effort: rows.map { $0?.strain },
             hrv: rows.map { $0?.avgHrv }, rhr: rows.map { $0?.restingHr.map(Double.init) },
             sleepHours: rows.map { $0?.totalSleepMin.map { $0 / 60 } }, steps: keys.map { stepsByDay[$0] },
-            hrvUsual: usual(monthRows.map { $0?.avgHrv }), rhrUsual: usual(monthRows.map { $0?.restingHr.map(Double.init) }),
+            hrvUsual: vitalUsual("hrv", rowsAll) { $0.avgHrv },
+            rhrUsual: vitalUsual("rhr", rowsAll) { $0.restingHr.map(Double.init) },
             sleep: sleep, stepsGoal: stepsGoal, weight: weight, workouts: workouts,
             activeDays: activeDays, activeFirstDay: longest.first ?? "", vitals: vitals))
+    }
+
+    /// The usual range the app's own pages give the newest night (`VitalReadout.personalRange`).
+    static func vitalUsual(_ key: String, _ rows: [DailyMetric], _ figure: (DailyMetric) -> Double?) -> Usual? {
+        VitalReadout.personalRange(key: key, readings: rows.compactMap { r in figure(r).map { (day: r.day, value: $0) } })
+            .map { Usual(low: $0.lowerBound, high: $0.upperBound) }
     }
 
     // MARK: - The iPhone's `FitnessWidgetMath`, the same arithmetic

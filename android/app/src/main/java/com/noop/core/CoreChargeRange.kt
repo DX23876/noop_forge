@@ -4,16 +4,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Fork (DX23876): a Charge driver's usual range from the shared core (`DriverUsualRange`, as iOS
- * `ForgeChargeDetailView.usualRange`): the middle half of the nights before, and the night placed on a 0 to 100 track
- * with that range in its middle third. Null under seven nights. Blocking; call off the main thread.
+ * Fork (DX23876): a Charge driver's usual range from the shared core (`ScoreDay.usualRange`): the one the driver's own
+ * page and the Health tab give the night, and the night placed on a 0 to 100 track with that range in its middle third.
+ * Null until the usual is known. Blocking; call off the main thread.
  */
 object CoreChargeRange {
     data class Range(val low: Double, val high: Double, val position: Double, val bandLow: Double, val bandHigh: Double)
 
-    fun of(value: Double, before: List<Double>): Range? {
+    /** [label] as the core names the driver, [nights] as (day, figure), oldest first and with [day] itself. */
+    fun of(label: String, day: String, nights: List<Pair<String, Double>>): Range? {
         if (!SwiftCore.available) return null
-        val json = SwiftCore.call("charge.usualRange", JSONObject().put("value", value).put("before", JSONArray(before)).toString())
+        val json = SwiftCore.call("charge.usualRange", JSONObject().put("label", label).put("day", day)
+            .put("nights", JSONArray().apply { nights.forEach { (d, v) -> put(JSONArray().put(d).put(v)) } }).toString())
             ?: return null
         return runCatching {
             val o = JSONObject(json)

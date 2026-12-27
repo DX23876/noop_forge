@@ -16,7 +16,7 @@ final class CoreHRVWeekTests: XCTestCase {
     func testAReadingCarriesItsWordsAndItsChart() async throws {
         let o = try await answer(nights(50) { $0 >= 43 ? 30 : $0 % 2 == 0 ? 60 : 40 }, today: TrendLongView.dayKey(epoch: 20_049))
         XCTAssertEqual(o["place"] as? String, "below")
-        XCTAssertEqual(o["line"] as? String, "Your week: below your usual range")
+        XCTAssertEqual(o["line"] as? String, "Your week of HRV: below your usual")
         XCTAssertEqual((o["trailDays"] as? [String])?.count, HRVWeek.trailDays)
         XCTAssertEqual((o["trailMs"] as? [Double])?.count, HRVWeek.trailDays)
         XCTAssertTrue((o["detail"] as? String)?.contains("average 30 ms") == true)
@@ -24,9 +24,9 @@ final class CoreHRVWeekTests: XCTestCase {
 
     func testMissingNightsAreCountedInWords() async throws {
         let two = try await answer(nights(12) { _ in 50 }, today: TrendLongView.dayKey(epoch: 20_011))
-        XCTAssertEqual(two["line"] as? String, "Your week: 2 more nights")
+        XCTAssertEqual(two["line"] as? String, "Your week of HRV: 2 more nights")
         XCTAssertNil(two["place"] as? String)
         let one = try await answer(nights(13) { _ in 50 }, today: TrendLongView.dayKey(epoch: 20_012))
-        XCTAssertEqual(one["line"] as? String, "Your week: 1 more night")
+        XCTAssertEqual(one["line"] as? String, "Your week of HRV: 1 more night")
     }
 }

@@ -9,7 +9,7 @@ import org.json.JSONObject
  */
 object CoreHrvWeek {
     data class Reading(
-        /** "Your week: in your usual range", or how many nights are missing, in the app's language. */
+        /** "Your week of HRV: as usual", or how many nights are missing, in the app's language. */
         val line: String,
         val detail: String?,
         val weekMs: Double?, val lowMs: Double?, val highMs: Double?,

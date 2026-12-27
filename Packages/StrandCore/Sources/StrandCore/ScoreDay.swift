@@ -87,7 +87,7 @@ public struct ScoreDay: Sendable {
     public let missing: Missing?
     /// The night's Rest, which is also the Charge driver "Sleep quality".
     public let rest: Double?
-    /// The day's stored row and the thirty days before it, for a driver's usual range.
+    /// The day's stored row and the days before it, for a driver's usual range.
     public let row: DailyMetric?
     public let before: [DailyMetric]
     public let baselines: ChargeBaselines.Resolved?
@@ -109,6 +109,29 @@ public struct ScoreDay: Sendable {
         case "Skin temperature": return row.skinTempDevC
         default: return nil
         }
+    }
+
+    /// A Charge driver's usual range on the night of `row`: the range the Health tab's tile and the measure's own page
+    /// give that night (`VitalReadout.personalRange`), so the reason a score names never has a range of its own.
+    /// Nil until the wearer's usual is known, where the row keeps its single usual value.
+    public static func usualRange(_ label: String, row: DailyMetric, days: [DailyMetric]) -> ClosedRange<Double>? {
+        let readings = (days.filter { $0.day < row.day } + [row]).compactMap { d in
+            figure(label, d).map { (day: d.day, value: $0) }
+        }
+        return usualRange(label, on: row.day, readings: readings)
+    }
+
+    /// The same range from the driver's own nightly figures, for a caller that has no day rows.
+    public static func usualRange(_ label: String, on day: String, readings: [(day: String, value: Double)])
+        -> ClosedRange<Double>? {
+        let key: String? = switch label {
+        case "Heart rate variability": "hrv"
+        case "Resting heart rate": "rhr"
+        case "Respiratory rate": "resp"
+        case "Skin temperature": "skin"
+        default: nil
+        }
+        return key.flatMap { VitalReadout.personalRange(key: $0, on: day, readings: readings) }
     }
 }
 
@@ -134,8 +157,6 @@ public struct ScoreDayNavigation: Equatable, Sendable {
 public enum ScoreDayRead {
     /// The days a usual value is the mean of: what the score pages hold of today (`Repository.refresh`).
     public static let windowDays = 120
-    /// The nights before a driver's usual range is read from (`DriverUsualRange`).
-    public static let usualRangeNights = 30
     public static let chartDays = 14
 
     /// The arrows and the calendar around `day`, from the stored rows of every day.
@@ -206,7 +227,7 @@ public enum ScoreDayRead {
         }
         return ScoreDay(kind: kind, day: day, score: score,
                         missing: score == nil ? missing(kind: kind, row: row, baselines: baselines) : nil,
-                        rest: rest, row: row, before: Array(days.filter { $0.day < day }.suffix(usualRangeNights)),
+                        rest: rest, row: row, before: days.filter { $0.day < day },
                         baselines: baselines, drivers: breakdown?.drivers ?? [], confidence: breakdown?.confidence,
                         target: target, night: night, factors: factors, chart: Array(chart.suffix(chartDays)))
     }

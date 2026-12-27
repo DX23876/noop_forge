@@ -73,6 +73,9 @@ extension View {
         navigationDestination(for: ForgeRoute.self) { route in
             switch route {
             case .charge: ForgeScoreDayHost(kind: .charge) { ForgeChargeDetailView(onAsk: onAsk) }
+            // Opened without the ring's figure (a tile, a link), the page reads it the way Today's ring does.
+            case .effort(nil, _, _): ForgeScoreDayHost(kind: .effort) { ForgeScoreToday(kind: .effort, onAsk: onAsk) }
+            case .rest(nil, _, _): ForgeScoreDayHost(kind: .rest) { ForgeScoreToday(kind: .rest, onAsk: onAsk) }
             case .effort(let stored, let charge, _):
                 ForgeScoreDayHost(kind: .effort) { ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk) }
             case .rest(let rest, let caption, _):
@@ -161,9 +164,8 @@ struct ForgeChargeDetailView: View {
     /// The night's figure for a driver, read from a day row, by the driver's label.
     static func driverFigure(_ label: String, _ d: DailyMetric) -> Double? { ScoreDay.figure(label, d) }
 
-    /// A driver's usual range, as the prototype drew it: the middle half (25 % to 75 %) of the 30 nights
-    /// before the shown one, the night's figure placed on a track around it. Nil under 7 nights, where the
-    /// row keeps its single usual value.
+    /// A driver's usual range, the one its own page and the Health tab show (`ScoreDay.usualRange`), and the night's
+    /// figure placed on a track around it. Nil until the usual is known, where the row keeps its single usual value.
     private func usualRange(_ label: String) -> (text: String, position: Double, band: ClosedRange<Double>)? {
         guard let row else { return nil }
         return Self.usualRange(label, row: row, days: repo.days)
@@ -174,9 +176,8 @@ struct ForgeChargeDetailView: View {
     static func usualRange(_ label: String, row: DailyMetric, days: [DailyMetric])
         -> (text: String, position: Double, band: ClosedRange<Double>)? {
         guard let value = Self.driverFigure(label, row) else { return nil }
-        let before = days.filter { $0.day < row.day }.suffix(30).compactMap { Self.driverFigure(label, $0) }
-        guard let q = ForgeToday.middleHalf(before) else { return nil }
-        let placed = ForgeToday.place(value, low: q.low, high: q.high)
+        guard let q = ScoreDay.usualRange(label, row: row, days: days) else { return nil }
+        let placed = ForgeToday.place(value, low: q.lowerBound, high: q.upperBound)
         let decimals = label == "Resting heart rate" || label == "Heart rate variability" ? 0 : 1
         func f(_ x: Double) -> String {
             x.formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
@@ -187,7 +188,7 @@ struct ForgeChargeDetailView: View {
         case "Respiratory rate": " /min"
         default: " °C"
         }
-        let span = String(localized: "\(f(q.low)) to \(f(q.high))")
+        let span = String(localized: "\(f(q.lowerBound)) to \(f(q.upperBound))")
         return (String(localized: "usually \(span + unit)"), placed.position, placed.band)
     }
 

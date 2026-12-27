@@ -10,7 +10,7 @@ public enum MetricDetailTrend {
     /// The days the mean line averages over, counted back from each reading.
     public static let meanDays = 7
     /// The span the direction sentence looks back over.
-    public static let directionDays = 30
+    public static let directionDays = 28
 
     /// Which way the last `directionDays` went, half against half.
     public enum Direction: Equatable, Sendable { case rose, fell, steady }
@@ -36,16 +36,6 @@ public enum MetricDetailTrend {
         return (mean - sd)...(mean + sd)
     }
 
-    /// The wearer's normal range: the trusted personal baseline plus or minus `VitalBands.sigmaK` sigma,
-    /// the same fold and the same width the vitals grid judges a reading in or out of range by. Nil until
-    /// the baseline is trusted, because a range folded from a few nights would be a guess drawn as fact.
-    public static func normalRange(history: [Double?], cfg: MetricCfg) -> ClosedRange<Double>? {
-        let state = Baselines.foldHistory(history, cfg: cfg)
-        guard state.trusted else { return nil }
-        let half = VitalBands.sigmaK * Baselines.sigma(state)
-        return (state.baseline - half)...(state.baseline + half)
-    }
-
     /// The mean of the readings in the `meanDays` days up to and including each reading's own day.
     /// A reading with fewer than three in its window gets no mean point, so the line starts once it means
     /// something and breaks where the data does.
@@ -69,7 +59,9 @@ public enum MetricDetailTrend {
 
     /// The last `directionDays` days, the later half against the earlier one (`TrendWindow.change`).
     /// Steady when the move is smaller than half the spread of the readings themselves: a shift inside
-    /// the day-to-day wobble is not a direction. Nil when either half is too thin to compare.
+    /// the day-to-day wobble is not a direction. Nil when either half is too thin to compare, and nil instead of
+    /// steady when the newest reading itself stands far off the rest: "held steady" beside a plunge is not true of
+    /// what the chart shows, and one day is not a direction either.
     public static func direction(_ points: [(date: Date, value: Double)], now: Date) -> Direction? {
         let span = Double(directionDays) * 86_400
         let start = now.addingTimeInterval(-span)
@@ -82,7 +74,10 @@ public enum MetricDetailTrend {
         let values = window.map(\.value)
         let mean = values.reduce(0, +) / Double(values.count)
         let sd = (values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(max(1, values.count - 1))).squareRoot()
-        if abs(change.absolute) < 0.5 * sd { return .steady }
+        if abs(change.absolute) < 0.5 * sd {
+            guard sd > 0, let newest = window.last?.value else { return .steady }
+            return abs(newest - mean) > 2 * sd ? nil : .steady
+        }
         return change.absolute > 0 ? .rose : .fell
     }
 }

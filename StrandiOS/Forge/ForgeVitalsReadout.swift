@@ -64,11 +64,9 @@ final class ForgeVitalsReadout: ObservableObject {
             return .none
         }
 
-        /// Count personal verdicts when there are any. Population ranges still have their own tile caption.
+        /// Counted over the very tiles the page shows below it, each by its own caption ("In your range", "Typical range").
         var headline: VitalReadout.Headline {
-            let scored = readings.filter { $0.value != nil }.map(\.banding)
-            let personal = scored.filter { $0.basis == .personal && $0.band != .noData }
-            return VitalReadout.headline(personal.isEmpty ? scored : personal)
+            VitalReadout.headline(readings.filter { $0.value != nil }.map(\.banding))
         }
 
         /// The newest day any counted vital was measured, for a head with nothing current to count.
@@ -299,7 +297,7 @@ final class ForgeVitalsReadout: ObservableObject {
             return (String(localized: "Not enough nights yet to know your usual range"),
                     recalculating ? String(localized: "Recalculating, so figures may still change.") : nil)
         case .counted(let inRange, let of):
-            return (String(localized: "\(inRange) of \(of) in your usual range"),
+            return (String(localized: "\(inRange) of \(of) in range"),
                     recalculating ? String(localized: "Recalculating, so figures may still change.") : nil)
         }
     }

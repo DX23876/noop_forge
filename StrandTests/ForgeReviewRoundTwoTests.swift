@@ -8,13 +8,6 @@ final class ForgeReviewRoundTwoTests: XCTestCase {
 
     // MARK: Charge reasons: the usual range
 
-    func testMiddleHalfIsTheQuartilesAndNeedsSevenNights() {
-        XCTAssertNil(ForgeToday.middleHalf([1, 2, 3, 4, 5, 6]))
-        let q = ForgeToday.middleHalf([9, 1, 5, 3, 7, 2, 8, 4, 6])
-        XCTAssertEqual(q?.low, 3)
-        XCTAssertEqual(q?.high, 7)
-    }
-
     func testPlaceKeepsTheRangeAndAFarValueOnTheTrack() {
         let inside = ForgeToday.place(50, low: 46, high: 57)
         XCTAssertTrue(inside.band.contains(inside.position))

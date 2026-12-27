@@ -25,12 +25,35 @@ final class MetricDetailTrendTests: XCTestCase {
         XCTAssertNil(MetricDetailTrend.direction(series([50, 51, 52]), now: now))
     }
 
-    func testNormalRangeOnlyWhenTrustedAndCentredOnBaseline() {
-        XCTAssertNil(MetricDetailTrend.normalRange(history: [50, 52, 48], cfg: Baselines.hrvCfg))
-        let steady: [Double?] = (0..<40).map { $0 % 2 == 0 ? 48 : 52 }
-        let r = MetricDetailTrend.normalRange(history: steady, cfg: Baselines.hrvCfg)
-        XCTAssertNotNil(r)
-        if let r { XCTAssertTrue(r.contains(50)); XCTAssertLessThan(r.lowerBound, 48); XCTAssertGreaterThan(r.upperBound, 52) }
+    func testAPlungeOnTheLastDayIsNotSteady() {
+        // Two even halves and then 20 ms down on the last day: neither "steady" nor a direction.
+        let plunge = series((0..<29).map { $0 % 2 == 0 ? 76 : 80 } + [57])
+        XCTAssertNil(MetricDetailTrend.direction(plunge, now: now))
+    }
+}
+
+final class VitalPersonalRangeTests: XCTestCase {
+    private func readings(_ values: [Double]) -> [(day: String, value: Double)] {
+        values.enumerated().map { (String(format: "2026-%02d-%02d", 10 + $0.offset / 30, $0.offset % 30 + 1), $0.element) }
+    }
+
+    func testOneNightHasOneRangeWhereverItIsRead() throws {
+        // 60 steady nights, then a hard drop. The range is what the nights before say, so the drop cannot widen the
+        // range it is judged by, and a page reads the same edges as the Health tab's tile.
+        let all = readings((0..<60).map { $0 % 2 == 0 ? 74 : 84 } + [57])
+        let last = try XCTUnwrap(all.last)
+        let range = try XCTUnwrap(VitalReadout.personalRange(key: "hrv", on: last.day, readings: all))
+        let tile = try XCTUnwrap(VitalReadout.usualBand(
+            key: "hrv", value: 57, history: VitalBands.calendarSeries(all.dropLast().map { ($0.day, Optional($0.value)) })))
+        XCTAssertEqual(range.lowerBound, tile.low)
+        XCTAssertEqual(range.upperBound, tile.high)
+        XCTAssertEqual(range.contains(57), tile.isInside)
+    }
+
+    func testNoRangeBeforeTheUsualIsKnown() {
+        let few = readings([50, 52, 48, 51, 50, 49, 53, 50])
+        XCTAssertNil(VitalReadout.personalRange(key: "hrv", on: few.last!.day, readings: few))
+        XCTAssertNil(VitalReadout.personalRange(key: "hrv", on: "2027-01-01", readings: few))
     }
 }
 
