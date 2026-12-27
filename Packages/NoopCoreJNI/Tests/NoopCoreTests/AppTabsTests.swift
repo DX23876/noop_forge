@@ -18,7 +18,7 @@ final class AppTabsTests: XCTestCase {
                 XCTAssertEqual(AppTabs.isTab(page, stored: stored.rawValue, coachOn: true), page == stored, "\(page) with \(stored)")
             }
         }
-        XCTAssertFalse(AppTabs.isTab(.sleep, stored: "sleep", coachOn: true), "a fixed tab is none of the choices")
+        XCTAssertFalse(AppTabs.isTab(.water, stored: "water", coachOn: true), "a page under a fixed tab is none of the choices")
     }
 
     func testWithTheCoachOffItsPlaceGoesBackToNutrition() {
