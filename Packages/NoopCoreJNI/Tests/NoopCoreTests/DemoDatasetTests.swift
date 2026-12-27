@@ -86,6 +86,17 @@ final class DemoDatasetTests: XCTestCase {
             XCTAssert((30...36).contains(d.skinTempC ?? -1), "wrist temperature \(d.skinTempC ?? -1) is not a worn one")
         }
         for s in plan.sleeps { XCTAssertGreaterThan(s.endTs, s.startTs) }
+        // Every night has its stages in order, end to end over the time in bed, and they add up to the day's own minutes.
+        for (s, row) in zip(plan.sleeps, plan.daily) {
+            let night = try? XCTUnwrap(SleepNight.segments(s.stagesJSON, sessionStart: s.effectiveStartTs))
+            guard let night else { continue }
+            XCTAssertEqual(night.intervals.first?.start, 0)
+            XCTAssertEqual(night.intervals.last.map { Int($0.end) }, s.endTs - s.startTs)
+            for (a, b) in zip(night.intervals, night.intervals.dropFirst()) { XCTAssertEqual(a.end, b.start) }
+            XCTAssertEqual(night.minutes.deep, row.deepMin ?? 0, accuracy: 0.02)
+            XCTAssertEqual(night.minutes.rem, row.remMin ?? 0, accuracy: 0.02)
+            XCTAssertEqual(night.minutes.light, row.lightMin ?? 0, accuracy: 0.02)
+        }
         for w in plan.whoopWorkouts {
             XCTAssertGreaterThan(w.endTs, w.startTs)
             XCTAssertNotNil(w.zonesJSON, "a strap workout carries its zones, as a real import does")

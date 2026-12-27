@@ -23,6 +23,8 @@ struct ForgeWeeklyReportView: View {
     /// Rest by day, seeded from what this page or Today last read in this run (the same series), read again behind.
     @State private var restByDay: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.rest"))
         ?? ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.restByDay ?? [:]
+    /// Steps by day from the source the wearer chose, as Today's tile reads them: the daily row holds only the strap's own.
+    @State private var stepsByDay: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.steps")) ?? [:]
     /// Rest has been read once; until then its ring would show a week without nights.
     @State private var restKnown = false
     @State private var scrolledPast = false
@@ -52,7 +54,7 @@ struct ForgeWeeklyReportView: View {
         return ForgeWeekly.weeks(containing: anchor, calendar: calendar, dayKey: { Repository.localDayKey($0) }) { key in
             let d = byDay[key]
             return .init(charge: d?.recovery, effort: d?.strain, rest: restByDay[key],
-                         asleepMin: d?.totalSleepMin, steps: d?.steps.map(Double.init))
+                         asleepMin: d?.totalSleepMin, steps: stepsByDay[key])
         }
     }
 
@@ -94,9 +96,11 @@ struct ForgeWeeklyReportView: View {
             ForgeScoreDayHost(kind: opened.kind, day: opened.day) { ForgeScoreToday(kind: opened.kind, onAsk: onAsk) }
         }
         .task {
-            // The three reads side by side; none depends on another.
+            // The four reads side by side; none depends on another.
             let repo = repo
             async let restRead = repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 21)
+            async let stepsRead = repo.resolvedSteps(from: Repository.localDayKey(Date().addingTimeInterval(-21 * 86_400)),
+                                                     to: Repository.localDayKey(Date()))
             async let workoutsRead = repo.workoutRows(days: 9, reconcileHrCap: 0)
             async let weightRead = Self.weightSnapshot(repo: repo)
             let series = await restRead
@@ -104,6 +108,10 @@ struct ForgeWeeklyReportView: View {
             restKnown = true
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
             ForgeLastValues.keep(restByDay, ForgeLastValues.dayKey("weekly.rest"))
+            let steps = await stepsRead.points
+            guard !Task.isCancelled else { return }
+            stepsByDay = Dictionary(steps.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+            ForgeLastValues.keep(stepsByDay, ForgeLastValues.dayKey("weekly.steps"))
             let rows = await workoutsRead
             guard !Task.isCancelled else { return }
             workouts = rows

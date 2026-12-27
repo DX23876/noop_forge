@@ -26,7 +26,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -192,7 +192,7 @@ internal fun SpokenSetSheet(entry: String, onDismiss: () -> Unit, onSave: suspen
                             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                                 several.forEachIndexed { i, one ->
                                     if (i > 0) HubDivider()
-                                    HubRow(Icons.Rounded.FitnessCenter, Forge.colors.trainingAccent, one.optString("value"), one.optString("title")) { typed = emptyMap(); card = one }
+                                    HubRow(Icons.Rounded.Dumbbell, Forge.colors.trainingAccent, one.optString("value"), one.optString("title")) { typed = emptyMap(); card = one }
                                 }
                             }
                         } else Text(answer?.str("refusal").orEmpty(), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = Forge.type.body, color = Forge.colors.text)

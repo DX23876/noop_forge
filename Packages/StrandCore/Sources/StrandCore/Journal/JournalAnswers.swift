@@ -135,6 +135,17 @@ public enum JournalAnswers {
         entries(await JournalObservations.read(reader: reader, from: from, to: to))
     }
 
+    /// How many answers the wearer gave per day, for a line that says so. What Forge filled in from meals, workouts or
+    /// other answers' times is not one of them: the wearer wrote nothing, and those already stand on the page themselves.
+    public static func givenByDay(_ observations: [JournalObservation]) -> [String: Int] {
+        let given = observations.filter { $0.provenance != .measured && $0.provenance != .derived }
+        return Dictionary(grouping: entries(given), by: \.day).mapValues(\.count)
+    }
+
+    public static func givenByDay(reader: StoreReader, from: String, to: String) async -> [String: Int] {
+        givenByDay(await JournalObservations.read(reader: reader, from: from, to: to))
+    }
+
     /// The resolver for the wearer's stored decisions.
     public static func resolver(store: WhoopStore) async -> JournalWordingResolver {
         await JournalWordingResolver.load(store: store)

@@ -36,7 +36,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.HowToReg
@@ -1106,7 +1106,7 @@ private fun ShapeCard(o: CoreTrainingLoad.Output) {
     val lanes = listOf(o.strength, o.cardio)
     if (lanes.none { it.monotony != null || it.weekOverWeek != null }) return
     LoadSection(stringResource(R.string.forge_tl_shape), stringResource(R.string.forge_tl_spread_ramp)) { ForgeCard(Modifier.fillMaxWidth()) {
-        ShapeRow(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_th_strength), o.strength)
+        ShapeRow(Icons.Rounded.Dumbbell, stringResource(R.string.forge_th_strength), o.strength)
         Spacer(Modifier.height(ForgeMetrics.space3))
         androidx.compose.material3.HorizontalDivider(color = Forge.colors.border.copy(alpha = 0.5f), thickness = ForgeMetrics.hairline)
         Spacer(Modifier.height(ForgeMetrics.space3))
@@ -1153,7 +1153,7 @@ private fun LoadDetailPage(o: CoreTrainingLoad.Output, d: LoadDetail, onClose: (
             LoadDetail.Adaptation -> {
                 OverlineHeader(stringResource(R.string.forge_tl_adaptation), stringResource(R.string.forge_tl_performance_evidence))
                 ForgeCard(Modifier.fillMaxWidth()) {
-                    AdaptationRow(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_th_strength), o.strengthAdaptation)
+                    AdaptationRow(Icons.Rounded.Dumbbell, stringResource(R.string.forge_th_strength), o.strengthAdaptation)
                     Spacer(Modifier.height(ForgeMetrics.space3))
                     AdaptationRow(Icons.Rounded.Favorite, stringResource(R.string.forge_tl_cardiovascular), o.cardioAdaptation)
                     Spacer(Modifier.height(ForgeMetrics.space3))
@@ -1210,7 +1210,7 @@ private fun LoadDetailPage(o: CoreTrainingLoad.Output, d: LoadDetail, onClose: (
             }
             LoadDetail.Maturity -> Text(maturityDetail(maturity(o)), style = Forge.type.body, color = Forge.colors.textSecondary)
             LoadDetail.Basis -> ForgeCard(Modifier.fillMaxWidth()) {
-                BasisRow(Icons.Rounded.FitnessCenter, share(o.strength), o.trustedShare, strengthCoverage(o))
+                BasisRow(Icons.Rounded.Dumbbell, share(o.strength), o.trustedShare, strengthCoverage(o))
                 Spacer(Modifier.height(ForgeMetrics.space3))
                 BasisRow(Icons.Rounded.Favorite, share(o.cardio), o.trustedShare, cardioCoverage(o.cardio))
             }

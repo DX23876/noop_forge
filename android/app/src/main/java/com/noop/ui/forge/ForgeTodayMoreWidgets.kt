@@ -24,7 +24,7 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
@@ -293,11 +293,11 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
     val trainingAccent = Forge.colors.trainingAccent
     val onTrainingAccent = Forge.colors.onTrainingAccent
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpenTraining), wash = trainingAccent) {
-        WidgetHead(title, Icons.Rounded.FitnessCenter, trainingAccent)
+        WidgetHead(title, Icons.Rounded.Dumbbell, trainingAccent)
         val routine = next?.routine
         if (next != null && routine != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ForgeCategoryMark(Icons.Rounded.FitnessCenter, trainingAccent, 40.dp)
+                ForgeCategoryMark(Icons.Rounded.Dumbbell, trainingAccent, 40.dp)
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(routine.title, style = Forge.type.headline, color = colors.text, maxLines = 2)
                     Text(androidx.compose.ui.res.pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseCount, routine.exerciseCount),

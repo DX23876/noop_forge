@@ -377,14 +377,13 @@ public enum DemoDataset {
             let onset = Int(bedtime.timeIntervalSince1970) + Int(rng.next() * 3600 - 1800)
             // In bed, asleep and awake are one sum: the night's span, its stages and its efficiency name the same minutes.
             let inBed = Int((totalSleep / efficiency * 100).rounded()) * 60
-            let awake = max(0, inBed / 60 - Int((deep + rem + light).rounded()))
             // The mean heart rate of the main sleep, a few beats over the night's resting low, where the engine
             // writes it: AgeLess reads its resting-heart-rate measure from this series.
             computed.append(MetricPoint(day: day, key: "rhr_primary_session", value: Double(rhr) + 3))
             sleeps.append(CachedSleepSession(startTs: onset, endTs: onset + inBed, efficiency: round1(efficiency),
                                              restingHr: rhr, avgHrv: round1(hrv),
-                                             stagesJSON: stagesJSON(deep: deep, rem: rem, light: light,
-                                                                    awake: awake)))
+                                             stagesJSON: stagesJSON(start: onset, end: onset + inBed, deep: deep, rem: rem,
+                                                                    light: light)))
 
             // The body's own weight on its line and the scale's daily wobble on top of it. Added up day by day, the
             // wobble had bent the last weeks flat, so the forecast named a date years away beside six kilos lost.
@@ -850,10 +849,38 @@ public enum DemoDataset {
         return (mean, variance.squareRoot())
     }
 
-    static func stagesJSON(deep: Double, rem: Double, light: Double, awake: Int) -> String {
-        """
-        {"deep":\(round1(deep)),"rem":\(round1(rem)),"light":\(round1(light)),"awake":\(awake)}
-        """
+    /// The night in the stretches a strap reads it in: four cycles, the deep sleep early and the REM late, a short
+    /// waking after each and the rest of the time in bed awake at the end. With the lengths alone one phone made up an
+    /// order for the stages and the other left the lanes and the band out (photo round 2026-12-27). Every stage adds up
+    /// to its own minutes.
+    static func stagesJSON(start: Int, end: Int, deep: Double, rem: Double, light: Double) -> String {
+        func seconds(_ minutes: Double) -> Int { Int((round1(minutes) * 60).rounded()) }
+        /// `total` in parts of the given shares; the last takes what rounding left.
+        func parts(_ total: Int, _ shares: [Double]) -> [Int] {
+            var out = shares.dropLast().map { Int(Double(total) * $0) }
+            out.append(total - out.reduce(0, +))
+            return out
+        }
+        let deeps = parts(seconds(deep), [0.45, 0.35, 0.20]) + [0]
+        let rems = parts(seconds(rem), [0.10, 0.20, 0.30, 0.40])
+        let lights = parts(seconds(light), [0.16, 0.08, 0.12, 0.14, 0.12, 0.14, 0.14, 0.10])
+        let awake = parts(max(0, end - start - seconds(deep) - seconds(rem) - seconds(light)), [0.12, 0.18, 0.15, 0.55])
+        var at = start
+        var out: [String] = []
+        func add(_ stage: String, _ length: Int) {
+            let to = min(at + length, end)
+            guard to > at else { return }
+            out.append("{\"start\":\(at),\"end\":\(to),\"stage\":\"\(stage)\"}")
+            at = to
+        }
+        for cycle in 0..<4 {
+            add("light", lights[cycle * 2])
+            add("deep", deeps[cycle])
+            add("light", lights[cycle * 2 + 1])
+            add("rem", rems[cycle])
+            add("wake", awake[cycle])
+        }
+        return "[\(out.joined(separator: ","))]"
     }
 
     static func zonesJSON(_ z: [Double]) -> String {

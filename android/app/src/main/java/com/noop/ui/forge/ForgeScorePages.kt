@@ -331,6 +331,9 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
                   // The target stands once on the page: in the sentence as soon as there is an Effort to place.
                   if (sentence != null) null else target?.let { stringResource(R.string.forge_sp_target, whole(it.start), whole(it.endInclusive)) },
                   stringResource(R.string.forge_effort), sentence, format)
+        val trend = remember(days, scale) { days.map { it.first to shown(it.second) } }
+        // The ring is today's; without an Effort yet nothing is said about yesterday's.
+        if (days.lastOrNull()?.first == today.toString()) ScoreUsual(trend, "strain") { String.format(Locale.getDefault(), if (max <= 21) "%.1f" else "%.0f", it) }
         // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
         ForgeEffortLabNote()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -342,9 +345,6 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
                 Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary)
             } else ForgeDayWorkouts(todays, format) { openWorkout = it }
         }
-        val trend = remember(days, scale) { days.map { it.first to shown(it.second) } }
-        // The ring is today's; without an Effort yet nothing is said about yesterday's.
-        if (days.lastOrNull()?.first == today.toString()) ScoreUsual(trend, "strain") { String.format(Locale.getDefault(), if (max <= 21) "%.1f" else "%.0f", it) }
         ForgeScoreTrend(StudioText.t("Your days"), trend, max, colors.effort, bars = true,
                         bands = remember(days, scale) { days.mapNotNull { d -> effortTargetStored(d.third)?.let { d.first to shown(it.start)..shown(it.endInclusive) } }.toMap() },
                         caption = stringResource(R.string.forge_sp_band), loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
@@ -393,6 +393,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
         }
         ScoreHero(rest, colors.rest, OrganicMetric.Rest, rest?.let { stringResource(RestWord.of(it)) },
                   stringResource(R.string.forge_rest), sentence)
+        ScoreUsual(days, "sleep_performance") { scorePercentText(it) }
         model?.let { m ->
             // Last night's efficiency as the Sleep tab reads it for the same night (`SleepShaped`), so the two
             // pages cannot disagree; the day rows only give the usual. Steadiness carries the Sleep tab's name.
@@ -423,7 +424,6 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                 }
             }
         }
-        ScoreUsual(days, "sleep_performance") { it.roundToInt().toString() }
         ForgeScoreTrend(StudioText.t("Your nights"), days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("sleep_performance") { ScoreExplainer(stringResource(R.string.forge_sp_rest_how), stringResource(R.string.forge_sp_rest_how_text), ExplainedScore.Rest, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
@@ -507,17 +507,24 @@ internal fun rememberChargeNight(viewModel: AppViewModel): ChargeNight {
     // The core says whether Charge is learning its baseline, as Today's ring asks it: after a recalibration no
     // earlier night stands in then (iOS `ChargeDisplay.resolve`).
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val learnedNights by produceCachedState<Int?>("score.charge.learned.$todayKey", null, revision) {
+    val snapshotKey = "score.charge.snapshot.$todayKey"
+    val snapshot by produceCachedState<com.noop.core.CoreTodaySnapshot.Snapshot?>(snapshotKey, null, revision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            com.noop.core.CoreTodaySnapshot.read(context)?.takeIf { it.chargeState == "calibrating" }?.calibratingNights
+            com.noop.core.CoreTodaySnapshot.read(context)
         }
     }
+    val learnedNights = snapshot?.takeIf { it.chargeState == "calibrating" }?.calibratingNights
     // The row the ring reads: today's once scored, else the last scored night carried over.
     val row = today?.takeIf { it.recovery != null }
         ?: recent.lastOrNull { it.recovery != null && it.day <= todayKey }.takeIf { learnedNights == null }
     val baselines = remember(inputs, row) { row?.let { inputs?.resolve(it.day) } }
-    val drivers = remember(baselines, row, traits) { com.noop.ui.recoveryChargeDrivers(baselines, row, traits) }
+    // "Sleep quality" is the Rest the ring beside it shows, so the rows wait for it instead of opening on another.
+    val snapshotRead = ForgeTabCache.isRead(snapshotKey)
+    val ringRest = snapshot?.takeIf { it.restDay != null && it.restDay == row?.day }?.rest
+    val drivers = remember(baselines, row, traits, ringRest, snapshotRead) {
+        if (snapshotRead) com.noop.ui.recoveryChargeDrivers(baselines, row, traits, ringRest) else emptyList()
+    }
     // Each driver's usual range from the nights before the shown one, read and placed by the shared core.
     val ranges by produceCachedState("score.charge.ranges.${viewModel.activeStrapId}.${row?.day}",
                                      emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
@@ -587,7 +594,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         // The band's colour, as Today's ring draws the same figure (`chargeRing`, one resolver for both).
         ScoreHero(pct, pct?.let { colors.chargeRing(it) } ?: colors.charge, OrganicMetric.Charge, bandWord,
                   stringResource(R.string.forge_charge), null)
-        ForgeIllnessBlock(viewModel)
+        ScoreUsual(days, "recovery") { scorePercentText(it) }
         // Only today's own Charge sets today's target; a carried one names its night above instead.
         val todayTarget = todayEffortTarget(if (carried) null else pct)
         todayTarget?.let { t ->
@@ -595,6 +602,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                  style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.effort.legibleText(),
                  textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
+        ForgeIllnessBlock(viewModel)
         if (drivers.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ForgeSectionLabel(pct?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
@@ -617,7 +625,6 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                          com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
                      }.padding(horizontal = 14.dp, vertical = 10.dp))
         }
-        ScoreUsual(days, "recovery") { it.roundToInt().toString() }
         ForgeScoreTrend(StudioText.t("Your days"), days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("recovery") { ScoreExplainer(stringResource(R.string.forge_ch_how), stringResource(R.string.forge_ch_how_text), ExplainedScore.Charge, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))

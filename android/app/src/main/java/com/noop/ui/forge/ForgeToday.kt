@@ -725,8 +725,8 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
                  headerWords: com.noop.core.CoreTodayHeader? = null) {
     val colors = Forge.colors
     // VoiceOver's words beside each figure (item 6): the band word, and whose night a carried figure is.
-    val chargeBand = day?.charge?.let { stringResource(chargeBandWord(it)) }
-    val restBand = day?.rest?.let { stringResource(RestWord.of(it)) }
+    val chargeBand = day?.charge?.let { stringResource(chargeBandWord(it)).lowercase(java.util.Locale.getDefault()) }
+    val restBand = day?.rest?.let { stringResource(RestWord.of(it)).lowercase(java.util.Locale.getDefault()) }
     // Today's own Charge only: a carried night sets no Effort target (item 3).
     val ownCharge = if (scores != null) scores.ownCharge else day?.charge
     val effortTarget = todayEffortTarget(ownCharge)

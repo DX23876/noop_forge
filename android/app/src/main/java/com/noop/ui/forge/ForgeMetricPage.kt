@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreCharts
 import com.noop.core.StudioText
+import com.noop.ui.displayDatePattern
 import com.noop.ui.logicalDayKeyNow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -139,13 +140,16 @@ internal fun MetricTimeBar(window: CoreCharts.Window, back: Int, onBack: (Int) -
     val from = window.from
     val to = window.to
     Row(modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (from != null && to != null) {
-            TimeArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, StudioText.t("The time before"), window.hasEarlier) { onBack(back + 1) }
-            Text(metricWindowWords(from, to), style = Forge.type.subhead, color = Forge.colors.textSecondary, maxLines = 1,
-                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            TimeArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, StudioText.t("The time after"), back > 0) { onBack(back - 1) }
+        // The arrows and the words take all but the large button: beside an equal weight for the empty room the words had
+        // half the row and were cut ("30 Nov to 27 ...").
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            if (from != null && to != null) {
+                TimeArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, StudioText.t("The time before"), window.hasEarlier) { onBack(back + 1) }
+                Text(metricWindowWords(from, to), style = Forge.type.subhead, color = Forge.colors.textSecondary, maxLines = 1,
+                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                TimeArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, StudioText.t("The time after"), back > 0) { onBack(back - 1) }
+            }
         }
-        Box(Modifier.weight(1f))
         large()
     }
 }
@@ -159,14 +163,16 @@ private fun TimeArrow(icon: ImageVector, label: String, enabled: Boolean, onClic
     }
 }
 
-/** "1 to 28 Dec", with the year once it is not this one. */
+/** "1 to 28 Dec" or "Dec 1 to Dec 28", in the reader's own order, with the year once it is not this one. */
 internal fun metricWindowWords(from: String, to: String, today: LocalDate = LocalDate.now(), locale: Locale = Locale.getDefault()): String {
     val a = runCatching { LocalDate.parse(from) }.getOrNull() ?: return from
     val b = runCatching { LocalDate.parse(to) }.getOrNull() ?: return to
     val thisYear = a.year == today.year && b.year == today.year
-    val day = DateTimeFormatter.ofPattern(if (thisYear) "d MMM" else "d MMM yyyy", locale)
+    val pattern = displayDatePattern(if (thisYear) "dMMM" else "dMMMy", locale)
+    val day = DateTimeFormatter.ofPattern(pattern, locale)
     if (a == b) return b.format(day)
-    val first = if (thisYear && a.month == b.month) a.format(DateTimeFormatter.ofPattern("d", locale)) else a.format(day)
+    // Only where the day stands first can the month be said once.
+    val first = if (thisYear && a.month == b.month && pattern.startsWith("d")) a.format(DateTimeFormatter.ofPattern("d", locale)) else a.format(day)
     return StudioText.t("%@ to %@", first, b.format(day))
 }
 

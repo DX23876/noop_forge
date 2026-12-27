@@ -134,7 +134,7 @@ struct MetricTimeBar<Large: View>: View {
         .buttonStyle(.plain).disabled(!enabled).accessibilityLabel(Text(label))
     }
 
-    /// "1 to 28 Dec", with the year once it is not this one.
+    /// "1 to 28 Dec" or "Dec 1 to Dec 28", in the reader's own order, with the year once it is not this one.
     static func words(_ window: ClosedRange<Date>, calendar: Calendar = .current) -> String {
         guard !calendar.isDate(window.lowerBound, inSameDayAs: window.upperBound) else { return ChartMoment.day(window.lowerBound, calendar: calendar) }
         let thisYear = calendar.isDate(window.lowerBound, equalTo: Date(), toGranularity: .year)
@@ -144,9 +144,11 @@ struct MetricTimeBar<Large: View>: View {
         var number = Date.FormatStyle.dateTime.day().locale(AppLanguage.activeLocale)
         number.timeZone = calendar.timeZone
         let sameMonth = calendar.isDate(window.lowerBound, equalTo: window.upperBound, toGranularity: .month)
-        let from = sameMonth && thisYear ? window.lowerBound.formatted(number)
+        let to = window.upperBound.formatted(thisYear ? day : day.year())
+        // Only where the day stands first can the month be said once: "1 to 28 Dec", but "Dec 1 to Dec 28".
+        let from = sameMonth && thisYear && to.hasPrefix(window.upperBound.formatted(number)) ? window.lowerBound.formatted(number)
             : window.lowerBound.formatted(thisYear ? day : day.year())
-        return String(localized: "\(from) to \(window.upperBound.formatted(thisYear ? day : day.year()))")
+        return String(localized: "\(from) to \(to)")
     }
 }
 

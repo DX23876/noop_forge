@@ -592,6 +592,9 @@ public enum CoreCall {
             await DemoExtrasSeed.seedIfNeeded(store: store)
             // Meals and workouts into the journal at once, not only at the next daily pass.
             await JournalSources.run(reader: reader)
+            // The seed compared the journal before those answers were in it: What works said 17 days with alcohol
+            // where the iPhone's demo counts the 4 with a logged drink too (photo round 2026-12-27).
+            await JournalEffectsPass.run(reader: reader, force: true)
             return CoreRead.json(["seeded": wrote])
         }
         // The Training Studio (`CoreStudio`): the shared `StudioController` and every Studio page.

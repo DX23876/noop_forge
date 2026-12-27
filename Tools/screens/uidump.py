@@ -90,6 +90,28 @@ def visible_texts(nodes: list[Node], screen: Bounds, package: str | None = None)
     return out
 
 
+def not_responding(nodes: list[Node], package: str) -> str | None:
+    """The system's "... isn't responding" dialog over the page: its headline, or None. The dialog belongs to the
+    system's own package and stands with two buttons, "Close app" and "Wait", whatever language the app shows; its
+    buttons carry the same ids in every language."""
+    system = [n for n in nodes if n.pkg == "android" and n.pkg != package]
+    for n in system:
+        if n.rid.endswith(("id/aerr_wait", "id/aerr_close")) or "isn't responding" in n.text or "isn’t responding" in n.text:
+            return next((m.text for m in system if m.text), "a system dialog")
+    return None
+
+
+# What a page says while its first read runs: `R.string.forge_a_loading` (every loading card carries it as its
+# description) and Momentum's own line, in English and German; other languages wait the full time once per page.
+LOADING_WORDS = frozenset({"loading", "wird geladen", "Finding what matters today", "Das Wichtigste für heute wird gesucht",
+                           "Calculating your age", "Dein Alter wird berechnet"})
+
+
+def still_loading(nodes: list[Node], package: str) -> bool:
+    """Whether the page still shows a stand-in for something it is reading."""
+    return any(n.pkg == package and (n.text in LOADING_WORDS or n.desc in LOADING_WORDS) for n in nodes)
+
+
 def scroll_container(nodes: list[Node], screen: Bounds, package: str | None = None,
                      min_height_share: float = 0.25) -> Bounds | None:
     """The page's scrolling container: the largest scrollable node that is taller than wide-ish and at least a

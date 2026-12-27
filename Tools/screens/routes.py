@@ -305,8 +305,13 @@ def _kotlin_target(expr: str) -> str:
         return f"ForgeSettingsPage.{m.group(1)}"
     if expr.startswith("Target.Settings(null, null)"):
         return "ForgeSettings"
-    m = re.match(r"Target\.(\w+)", expr)
-    return f"Target.{m.group(1)}" if m else expr
+    m = re.match(r"Target\.(\w+)(?:\((.*)\))?\s*$", expr)
+    if not m:
+        return expr
+    # A target with an argument is a page per argument: without it Effort and Rest counted as the Recovery page, and
+    # Recovery and Steps as the HRV page, so a photo round never opened four of them (2026-12-27).
+    argument = (m.group(2) or "").rsplit(".", 1)[-1]
+    return f"Target.{m.group(1)}({argument})" if argument else f"Target.{m.group(1)}"
 
 
 def android_known_routes(text: str | None = None) -> set[str]:

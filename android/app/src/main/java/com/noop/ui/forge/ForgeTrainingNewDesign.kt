@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.ListAlt
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
@@ -59,6 +59,7 @@ import com.noop.core.CoreTraining
 import com.noop.data.WorkoutRow
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
+import kotlin.math.roundToInt
 
 /*
  * Fork (DX23876), Forge parity 2026-11: the Training tab's cards in the new design, rebuilt from iOS's
@@ -122,16 +123,17 @@ internal fun TrainingSectionHead(title: String, link: String?, onLink: () -> Uni
 }
 
 /**
- * The strength plan as one card, as iOS's `ForgeStrengthPlanCard`: "Today" over the routine due today (the plan's name
- * without one), its size and the plan's progress, a chevron to the plan and one menu for what changes today's session.
+ * The strength plan as one card, as iOS's `ForgeStrengthPlanCard`: "Today" over the routine due today, else the [next]
+ * session under its weekday (the plan's name without either), its size and the plan's progress, a chevron to the plan and one menu for what changes today's session.
  * Starting lives in the tab's one big button (owner 2026-12-05: two start buttons on one screen).
  */
 @Composable
 internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop.core.CorePlans.Plan?,
                                   onOpenPlan: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
-                                  onSkip: ((String?) -> Unit)? = null) {
+                                  onSkip: ((String?) -> Unit)? = null, next: Pair<String, CoreTraining.Routine>? = null) {
     val colors = Forge.colors
     val tint = Forge.colors.trainingAccent
+    val shown = routine ?: next?.second
     val context = androidx.compose.ui.platform.LocalContext.current
     var texts by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Map<String, String>>(emptyMap()) }
     var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -145,28 +147,36 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
             else -> pl.days.count { it.value.isNotEmpty() }.let { pluralStringResource(R.plurals.forge_tr_training_days_week, it, it) }
         }
     }
-    val caption = routine?.let { r ->
+    val caption = shown?.let { r ->
         val exercises = pluralStringResource(R.plurals.forge_nx_exercises, r.exerciseIds.size, r.exerciseIds.size)
         progress?.let { "$exercises · $it" } ?: exercises
     } ?: progress
+    // The block's weeks gone (iOS `blockShare`); a plan without a block has none.
+    val gone = plan?.block?.takeIf { it.weeks > 0 }?.let { b ->
+        if (b.isFinished) 1.0 else b.week?.let { it.toDouble() / b.weeks }
+    }
     val shorter = stringResource(R.string.forge_tr_coach_shorter_prompt)
     val other = stringResource(R.string.forge_tr_coach_other_prompt)
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).clickable(enabled = plan != null && onOpenPlan != null, role = Role.Button) { onOpenPlan?.invoke() },
                 verticalAlignment = Alignment.CenterVertically) {
-                if (routine != null && routine.muscles.values.any { it > 0 }) {
-                    MiniMusclePreview(routine.muscles, height = 52.dp)
+                if (shown != null && shown.muscles.values.any { it > 0 }) {
+                    MiniMusclePreview(shown.muscles, height = 52.dp)
                 } else if (plan != null) {
                     ForgePagePhoto(R.drawable.strength_plan_photo, modifier = Modifier.width(56.dp), height = 44.dp)
                 } else {
-                    ForgeCategoryMark(Icons.Rounded.FitnessCenter, colors.effort, 44.dp)
+                    ForgeCategoryMark(Icons.Rounded.Dumbbell, colors.effort, 44.dp)
                 }
                 Spacer(Modifier.width(ForgeMetrics.space3))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(if (routine != null) stringResource(R.string.forge_tr_card_today) else stringResource(R.string.forge_tr_strength_plan),
+                    Text(when {
+                             routine != null -> stringResource(R.string.forge_tr_card_today)
+                             next != null -> dayName(next.first)
+                             else -> stringResource(R.string.forge_tr_strength_plan)
+                         },
                          style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
-                    Text(routine?.title ?: plan?.title?.ifEmpty { null } ?: stringResource(R.string.forge_tr_strength_plan),
+                    Text(shown?.title ?: plan?.title?.ifEmpty { null } ?: stringResource(R.string.forge_tr_strength_plan),
                          style = Forge.type.headline, color = colors.text)
                     caption?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
                 }
@@ -201,6 +211,10 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
                     }
                 }
             }
+        }
+        gone?.let {
+            Spacer(Modifier.height(ForgeMetrics.space4))
+            GoalProgressBar(it.coerceIn(0.0, 1.0), TrainingLane.Strength.color)
         }
     }
 }
@@ -252,7 +266,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
         week.forEachIndexed { i, row ->
             if (i > 0) Box(Modifier.padding(start = 64.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
             val start = java.time.Instant.ofEpochSecond(row.startTs).atZone(zone)
-            val minutes = ((row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60).toInt()
+            val minutes = ((row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60).roundToInt()
             var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             Box {
             // Holding a row opens nothing, as iOS: holding is for arranging pages (package 9), the button is the menu.
@@ -270,7 +284,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
                          color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val distance = row.distanceM?.takeIf { it > 0 }?.let { " · " + com.noop.ui.UnitFormatter.distanceFromMeters(it, distanceSystem) }.orEmpty()
                     Text(stringResource(R.string.forge_lw_when, start.format(dayFormat), start.format(clock),
-                                        durationWords(minutes)) + distance,
+                                        com.noop.core.StudioText.t("%lld min", minutes)) + distance,
                          style = Forge.type.caption, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 row.strain?.let { e ->
@@ -325,7 +339,7 @@ internal fun TrainingAnalysisGroup(onLoad: () -> Unit, onFitness: () -> Unit, on
                          com.noop.core.StudioText.t("What your training builds"), Modifier.weight(1f), onFitness)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            AnalysisTile(Icons.Rounded.FitnessCenter, ForgeTokens.Color.systemOrange.resolve(), stringResource(R.string.forge_th_strength),
+            AnalysisTile(Icons.Rounded.Dumbbell, ForgeTokens.Color.systemOrange.resolve(), stringResource(R.string.forge_th_strength),
                          com.noop.core.StudioText.t("Sets, volume and records"), Modifier.weight(1f), onStrength)
             AnalysisTile(Icons.Rounded.DirectionsRun, ForgeTokens.Color.systemGreen.resolve(), stringResource(R.string.forge_tl_cardio),
                          com.noop.core.StudioText.t("Pace, distance and endurance"), Modifier.weight(1f), onCardio)

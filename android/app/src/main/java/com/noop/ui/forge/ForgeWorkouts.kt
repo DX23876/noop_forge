@@ -340,7 +340,7 @@ private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, o
     val start = Instant.ofEpochSecond(row.startTs).atZone(zone)
     val minutes = ((row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60).roundToInt()
     val parts = listOfNotNull(start.format(DateTimeFormatter.ofPattern("EEE", locale)) + " " + start.format(clock),
-                              durationWords(minutes),
+                              com.noop.core.StudioText.t("%lld min", minutes),
                               row.distanceM?.takeIf { it > 0 }?.let { UnitFormatter.distanceFromMeters(it, UnitPrefs.distanceSystem(context)) })
     var menu by remember { mutableStateOf(false) }
     Box {

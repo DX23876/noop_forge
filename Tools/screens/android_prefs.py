@@ -20,6 +20,8 @@ KEY_TERMS = "noop.acceptedTermsVersion"
 KEY_ONBOARDED = "noop.onboarded"
 # The first visit to Nutrition opens its setup over the page; a capture wants the page (same key on both phones).
 KEY_FOOD_SETUP_DONE = "food.setup.done"
+# The energy plan opens an introduction the first time (`CAPTURE_ARGS` in ios_plan.py says the same).
+KEY_ENERGY_INTRO = "energy.onboarding.seen"
 KEY_CHANGELOG = "noop.lastSeenChangelogVersion"
 
 
@@ -74,4 +76,4 @@ def capture_prefs(existing: str | None, language: str | None, extra: dict[str, s
     return prefs_xml(existing,
                      strings={KEY_LANGUAGE: language, KEY_TERMS: terms_version(), KEY_CHANGELOG: changelog_version(),
                               **(extra or {})},
-                     booleans={KEY_ONBOARDED: True, KEY_FOOD_SETUP_DONE: True})
+                     booleans={KEY_ONBOARDED: True, KEY_FOOD_SETUP_DONE: True, KEY_ENERGY_INTRO: True})

@@ -26,7 +26,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardDoubleArrowUp
@@ -102,7 +102,7 @@ enum class TrainingLane { Strength, Cardio;
         ?: (if (this == Strength) LaneColors.strengthDeep else LaneColors.cardioDeep).resolve()
     val bright: Color @Composable get() = forgeLaneTone(this == Strength, deeper = false)
         ?: (if (this == Strength) LaneColors.strengthBright else LaneColors.cardioBright).resolve()
-    val icon: ImageVector get() = if (this == Strength) Icons.Rounded.FitnessCenter else Icons.Rounded.Favorite
+    val icon: ImageVector get() = if (this == Strength) Icons.Rounded.Dumbbell else Icons.Rounded.Favorite
     val title: String @Composable get() = stringResource(if (this == Strength) R.string.forge_th_strength else R.string.forge_tl_cardio)
 }
 
@@ -520,7 +520,7 @@ fun StatusHistoryStrip(weeks: List<Triple<String, String?, String?>>) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        row(Icons.Rounded.FitnessCenter) { it.second }
+        row(Icons.Rounded.Dumbbell) { it.second }
         row(Icons.Rounded.Favorite) { it.third }
         Row(Modifier.padding(start = 24.dp)) {
             Text(weeks.firstOrNull()?.first?.let(::shortDate) ?: "", style = Forge.type.caption,

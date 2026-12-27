@@ -69,6 +69,8 @@ data class UpdateItem(
     val read: Boolean = false,
     val deepLink: String? = null,
     val restorePayload: String? = null,
+    /** The state this row stands for (iOS `alertKey`): it is posted once and leaves when the state ends. */
+    val alertKey: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -79,6 +81,7 @@ data class UpdateItem(
         put("read", read)
         if (deepLink != null) put("deepLink", deepLink)
         if (restorePayload != null) put("restorePayload", restorePayload)
+        if (alertKey != null) put("alertKey", alertKey)
     }
 
     companion object {
@@ -91,6 +94,7 @@ data class UpdateItem(
             read = o.optBoolean("read", false),
             deepLink = if (o.has("deepLink")) o.optString("deepLink") else null,
             restorePayload = if (o.has("restorePayload")) o.optString("restorePayload") else null,
+            alertKey = if (o.has("alertKey")) o.optString("alertKey") else null,
         )
     }
 }
@@ -210,6 +214,18 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
             items.add(item)
         }
         evictOverflow()
+        persist()
+    }
+
+    /**
+     * Keeps the rows under [prefix] at exactly [live] (key, title, text): a new state gets one row, a row already there
+     * keeps its read mark, and one whose state ended leaves. Mirrors the Swift `CoachNotifier.syncGoalMonitoring`.
+     */
+    fun syncAlerts(prefix: String, live: List<Triple<String, String, String>>) {
+        val (gone, fresh) = alertChanges(items.toList(), prefix, live)
+        if (gone.isEmpty() && fresh.isEmpty()) return
+        items.removeAll { it.id in gone }
+        items.addAll(fresh)
         persist()
     }
 
@@ -424,7 +440,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
             UpdateItem(
                 kind = UpdateKind.WHATS_NEW,
                 title = if (title.isEmpty()) StudioText.t("What's new in Forge %@", version) else title,
-                message = StudioText.t("Forge %@ is here. Tap to read what is new.", version),
+                message = StudioText.t("Forge %@ is here. Tap to read what's new.", version),
                 // #984: this row promised "tap to read what's new" while carrying NO deep link, so the
                 // tap resolved to nothing and only marked it read. Every release since the inbox shipped
                 // has posted an entry that could not be opened.
@@ -477,6 +493,18 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
          */
         fun deepLinkTarget(item: UpdateItem): String? =
             item.deepLink ?: WHATS_NEW_DEEP_LINK.takeIf { item.kind == UpdateKind.WHATS_NEW }
+
+        /** The ids that leave and the rows that join so that [items] under [prefix] match [live] (key, title, text). */
+        internal fun alertChanges(items: List<UpdateItem>, prefix: String, live: List<Triple<String, String, String>>)
+            : Pair<Set<String>, List<UpdateItem>> {
+            val keys = live.map { it.first }.toSet()
+            val held = items.mapNotNull { it.alertKey }.toSet()
+            val gone = items.filter { it.alertKey?.startsWith(prefix) == true && it.alertKey !in keys }.map { it.id }.toSet()
+            val fresh = live.filter { it.first !in held }.map { (key, title, text) ->
+                UpdateItem(kind = UpdateKind.STRAP_ALERT, title = title, message = text, alertKey = key)
+            }
+            return gone to fresh
+        }
 
         /** Inbox guard-rails (#521). Cap the informational ([UpdateKind.READING]/[WHATS_NEW]) backlog and
          *  collapse an identical informational post landing within this window into the existing row, so

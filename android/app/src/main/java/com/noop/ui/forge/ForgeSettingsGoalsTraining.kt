@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import com.noop.core.CorePrefs
 import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
@@ -189,7 +189,7 @@ internal fun TrainingSettingsSection(
     val unitLabels = listOf(stringResource(R.string.forge_st_kg), stringResource(R.string.forge_st_lb))
     // The unit has its one place with the other units; people look for it here too.
     SettingsCard(null, null) {
-        TileLinkRow(Icons.Rounded.FitnessCenter, MenuHue.brown.color(), stringResource(R.string.forge_st_weight_unit), null,
+        TileLinkRow(Icons.Rounded.Dumbbell, MenuHue.brown.color(), stringResource(R.string.forge_st_weight_unit), null,
                     value = unitLabels[unitIds.indexOf(unit).coerceAtLeast(0)], onClick = onOpenUnits)
     }
     // The step of the minus and plus buttons for dumbbells, machines and cables (iOS "Weight step"); a pound

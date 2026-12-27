@@ -40,8 +40,6 @@
   {"text": "Stretch", "file": "ForgeSleepDebtView.swift", "why": "unshown: a name inside the chart, neither drawn nor read aloud"},
   {"text": "Base", "file": "ForgeSleepTrend.swift", "why": "unshown: a name inside the chart, neither drawn nor read aloud"},
   {"text": "{} night by night", "file": "ForgeSleepTrend.swift", "why": "words: the trend speaks its metric and what the line shows (ForgeDaysTrend)"},
-  {"text": "Zoom out", "file": "ForgeSleepTrend.swift", "why": "words: the large view of the trend pinches and has its own buttons (ForgeDaysTrend)"},
-  {"text": "Zoom in", "file": "ForgeSleepTrend.swift", "why": "words: the large view of the trend pinches and has its own buttons (ForgeDaysTrend)"},
   {"text": "Floor", "file": "ForgeStageLanes.swift", "why": "unshown: a name inside the chart, neither drawn nor read aloud"},
   {"text": "Tomorrow morning, estimate", "file": "ForgeTomorrowCharge.swift", "why": "words: read aloud as title, range and basis (forge_h_tomorrow_spoken)"}
 ]}

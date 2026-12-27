@@ -2,15 +2,12 @@ package com.noop.ui
 
 import com.noop.core.StudioText
 import com.noop.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,53 +55,26 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.noop.analytics.HydrationGoal
 import com.noop.analytics.HydrationStore
 import com.noop.core.CoreWater
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-// MARK: - Hydration detail (MVP, opt-in, local-only) — LIQUID restyle
-//
-// Liquid finish (matching the liquid Today pilot — TodayScreen.kt / LiquidScreenSky.kt / LiquidPrimitives.kt):
-// the day-of-sky settles behind the header (LiquidScreenSky, gated on the same showDayCycleBackground pref),
-// the headline fill becomes a LiquidVessel (water in a vessel — the literal fit) with the litre figure
-// counting up over it, the daily goal reads as a LiquidTube, and the quick-log controls are liquid-press
-// tiles. Everything below stays crisp: the 7-day mini bars are a multi-bar chart (not a single value, so no
-// tube), the flat cards keep the frosted surface. All data bindings, the pure HydrationGoal engine, and the
-// local-only HydrationStore reads/writes are UNCHANGED — this is a restyle only. Mirrors the iOS HydrationView.
-
-/** The reset accent blue (matches NoopButton's pinned iOS `StrandPalette.accent`: #234F9E / #60A0E0). */
-private val hydrationAccent: Color
-    @Composable get() = if (Palette.isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
-
-// MARK: - Liquid hero tokens (shared with the liquid Today hero card)
-//
-// The frosted translucent near-black the hydration vessel floats on (mock rgba(13,14,20,.80)), so the vessel
-// + the white count-up litre figure read crisp over the day-of-sky. Radius 26 + a white@0.11 hairline give
-// the frosted-glass edge. Same numbers as the liquid Today heroCard (TodayScreen.kt LIQUID_HERO_*).
-private val LIQUID_HERO_RADIUS = 26.dp
+// The water page (iOS `HydrationView`, new design): the day as a glass filling toward the goal with its figures under it,
+// the quick amounts, today's single drinks and the last seven days. Reads and writes go through `HydrationStore`; every
+// amount and share is the core's.
 
 /**
- * The Hydration detail screen. The goal's effort bump uses today's Effort/strain (0..100) read from the
- * view-model's `today` row (null leaves the bump at 0). The screen reads/writes via [viewModel].repo;
- * the SharedPreferences-backed profile sex is read once. A log tap appends to the local-only day total
- * and refreshes the vessel + history.
+ * The water page. A log tap adds to the day (`HydrationStore`) and reads the page again.
  */
 @Composable
 fun HydrationScreen(viewModel: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val today by viewModel.today.collectAsStateWithLifecycle()
-    val strain = today?.strain
-
-    val sex = remember { ProfileStore.from(context).sex }
-    val goalMl = remember(sex, strain) { HydrationGoal.dailyGoalMl(sex, strain) }
+    val goalMl = com.noop.ui.forge.rememberWaterGoal(viewModel)
     // Every amount on this page, shown or entered, is in the wearer's unit; what is stored stays in millilitres.
     val units = remember { UnitPrefs.system(context) }
     val quick = remember(units) { CoreWater.quick(units) }
@@ -147,10 +116,10 @@ fun HydrationScreen(viewModel: AppViewModel) {
     }
     val log: (Int) -> Unit = { amount -> change { HydrationStore.log(context, viewModel.repo, amount) } }
 
-    val fraction = if (goalMl > 0) (totalMl / goalMl).toFloat() else 0f
-    val accent = hydrationAccent
+    val fraction = goalMl?.takeIf { it > 0 }?.let { (totalMl / it).toFloat() } ?: 0f
+    val accent = Palette.metricCyan
     // The day beside its goal, figure and share from the core, as on Nutrition and the iPhone.
-    val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
+    val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl?.toDouble()) }
 
     if (settingCustom) {
         AmountDialog(StudioText.t("Custom size"), accent, units, quick, customMl, onDismiss = { settingCustom = false }) { ml ->
@@ -189,123 +158,75 @@ fun HydrationScreen(viewModel: AppViewModel) {
     // opted-out user still gets the plain surface. Mirrors the liquid Today scaffold.
     LazyScreenScaffold(
         title = uiString(R.string.l10n_hydration_screen_hydration_bdfb040f),
-        subtitle = uiString(R.string.hydration_subtitle),
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards fills the viewport so the transparent cards reveal the sky the whole way
         // down (Today / Trends / Sleep / metric-detail parity - same two prefs, same two behaviours).
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
-        // HERO — the day's intake as a LiquidVessel (water in a vessel: the literal fit), with the litre
-        // figure counting up over it, floating on the frosted translucent-black liquid hero card so it reads
-        // crisp on the day-of-sky. The daily goal is a LiquidTube beneath. Same fraction math + accent +
-        // litre values as the GlowRing this replaced. Mirrors the iOS liquid hero idiom (HeroScoreVessel).
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
-                    .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-                    .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
-                    .padding(20.dp),
-            ) {
+            NoopCard(padding = 18.dp) {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        // The vessel fills to the goal fraction in the hydration accent. It runs LIVE (per-frame
-                        // slosh + tilt) once anything is logged today; a fresh empty day poses it static so the
-                        // launch isn't fighting a live canvas. Honours Reduce Motion internally.
-                        LiquidVessel(
-                            value = fraction.toDouble().coerceIn(0.0, 1.0),
-                            tint = accent,
-                            animated = totalMl > 0.0,
-                            modifier = Modifier.size(184.dp),
+                    com.noop.ui.forge.ForgeWaterGlass(fraction)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CountUpText(
+                            value = shown.number,
+                            format = { shown.counting(it) },
+                            style = NoopType.number(44f, weight = FontWeight.Bold),
+                            color = Palette.textPrimary,
+                            modifier = Modifier.alignByBaseline(),
                         )
-                        // The litre count-up over the vessel — white, tabular, a soft shadow for legibility,
-                        // hit-transparent (clearAndSetSemantics + no clickable) so a tap falls THROUGH to the
-                        // vessel (LiquidVessel owns its own tap→splash+haptic). Mirrors the iOS HeroScoreCell.
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.clearAndSetSemantics {},
-                        ) {
-                            CountUpText(
-                                value = shown.number,
-                                format = { shown.counting(it) },
-                                style = NoopType.number(40f, weight = FontWeight.Bold).copy(
-                                    shadow = Shadow(
-                                        color = Color.Black.copy(alpha = 0.5f),
-                                        offset = Offset(0f, 1f),
-                                        blurRadius = 6f,
-                                    ),
-                                ),
-                                color = Color.White,
-                            )
-                            Text(
-                                StudioText.t("of %@", CoreWater.total(goalMl.toDouble(), units).text),
-                                style = NoopType.subhead,
-                                color = Color.White.copy(alpha = 0.72f),
-                            )
+                        // Nothing stands beside the figure until the day's Strain was read: the goal leans on it, and a
+                        // page opened cold said "of 3.7 L" for a moment and 4.2 L after it (photo round 2026-12-27).
+                        goalMl?.let {
+                            Text(StudioText.t("of %@", CoreWater.total(it.toDouble(), units).text), style = NoopType.title2,
+                                 color = Palette.textSecondary, modifier = Modifier.alignByBaseline())
                         }
                     }
-                    // DAILY GOAL — a genuine single-value progress bar, so it reads as a LiquidTube (static:
-                    // it sits in a detail hero, not a live surface). Same goal fraction as the vessel.
-                    LiquidTube(
-                        frac = fraction.toDouble().coerceIn(0.0, 1.0),
-                        tint = accent,
-                        height = Metrics.progressHeight,
-                        animated = false,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics {
-                                contentDescription =
-                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, shown.percent ?: 0)
-                            },
-                    )
-                    Text(
-                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, shown.percent ?: 0),
-                        style = NoopType.footnote,
-                        // On the card, not over the vessel: white vanished on the light hero fill.
-                        color = Palette.textSecondary,
-                    )
+                    shown.percent?.let {
+                        Text(uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, it),
+                             style = NoopType.footnote, color = Palette.textTertiary)
+                    }
                 }
             }
         }
 
         // Sip / Cup / Bottle, and under them the wearer's own amount (iOS `forgeAddCard`).
         item {
-            SectionHeader(StudioText.t("Add a drink"))
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    quick.amounts.forEach { amount ->
-                        LiquidLogTile(
-                            label = amount.name,
-                            spoken = amount.name + ", " + CoreWater.drink(amount.ml.toDouble(), units).spoken,
-                            icon = vesselIcon(amount.vessel),
-                            accent = accent,
-                            modifier = Modifier.weight(1f),
-                        ) { log(amount.ml) }
-                    }
-                }
-                // The own size only when it is one: equal to Sip, Cup or Bottle it would be the same button twice.
-                if (quick.amounts.any { it.ml == customMl }) {
-                    NoopButton(StudioText.t("Set your own amount"), leadingIcon = Icons.Filled.WaterDrop,
-                               kind = NoopButtonKind.Secondary, modifier = Modifier.fillMaxWidth()) { settingCustom = true }
-                } else {
-                    val spoken = StudioText.t("Log your own amount, %@", CoreWater.drink(customMl.toDouble(), units).spoken)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        NoopButton(StudioText.t("Custom %@", drink(customMl.toDouble())), leadingIcon = Icons.Filled.WaterDrop,
-                                   kind = NoopButtonKind.Secondary,
-                                   modifier = Modifier.weight(1f).semantics { contentDescription = spoken }) { log(customMl) }
-                        IconButton(onClick = { settingCustom = true }) {
-                            Icon(Icons.Filled.Edit, contentDescription = StudioText.t("Set custom container size"), tint = Palette.textPrimary)
+            NoopCard(padding = 18.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(StudioText.t("Add a drink"), style = NoopType.headline, color = Palette.textPrimary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        quick.amounts.forEach { amount ->
+                            LiquidLogTile(
+                                label = amount.name,
+                                spoken = amount.name + ", " + CoreWater.drink(amount.ml.toDouble(), units).spoken,
+                                icon = vesselIcon(amount.vessel),
+                                accent = accent,
+                                modifier = Modifier.weight(1f),
+                            ) { log(amount.ml) }
                         }
                     }
+                    // The own size only when it is one: equal to Sip, Cup or Bottle it would be the same button twice.
+                    if (quick.amounts.any { it.ml == customMl }) {
+                        NoopButton(StudioText.t("Set your own amount"), leadingIcon = Icons.Filled.WaterDrop,
+                                   kind = NoopButtonKind.Secondary, modifier = Modifier.fillMaxWidth()) { settingCustom = true }
+                    } else {
+                        val spoken = StudioText.t("Log your own amount, %@", CoreWater.drink(customMl.toDouble(), units).spoken)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            NoopButton(StudioText.t("Custom %@", drink(customMl.toDouble())), leadingIcon = Icons.Filled.WaterDrop,
+                                       kind = NoopButtonKind.Secondary,
+                                       modifier = Modifier.weight(1f).semantics { contentDescription = spoken }) { log(customMl) }
+                            IconButton(onClick = { settingCustom = true }) {
+                                Icon(Icons.Filled.Edit, contentDescription = StudioText.t("Set custom container size"), tint = Palette.textPrimary)
+                            }
+                        }
+                    }
+                    Text(quick.line, style = NoopType.footnote, color = Palette.textTertiary)
                 }
-                Text(quick.line, style = NoopType.footnote, color = Palette.textTertiary)
             }
         }
 
@@ -356,11 +277,11 @@ fun HydrationScreen(viewModel: AppViewModel) {
         // 7-DAY HISTORY — flat mini bars, today on the right. Kept CRISP: this is a multi-bar mini chart
         // (one bar per day), not a single-value progress bar, so a tube would flatten it — leave it as-is.
         item {
+            SectionHeader(StudioText.t("Last 7 days"))
+        }
+        item {
             NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Overline(uiString(R.string.hydration_last_7_days))
-                    HydrationHistoryBars(history = history, goalMl = goalMl, accent = accent, units = units)
-                }
+                HydrationHistoryBars(history = history, goalMl = goalMl ?: 0, accent = accent, units = units)
             }
         }
 
@@ -383,13 +304,7 @@ private fun vesselIcon(vessel: String): ImageVector = when (vessel) {
     else -> ImageVector.vectorResource(R.drawable.ic_water_bottle)
 }
 
-/**
- * One quick-log tile (Sip / Cup / Bottle) as a liquid-press control. The tile owns a single
- * [MutableInteractionSource] wired to BOTH its `clickable` and `Modifier.liquidPress`, so the whole tile
- * settles inward (0.975 scale / 0.86 alpha) on press — the iOS LiquidPressStyle feel — then fires [onLog].
- * A frosted card surface + an accent-tinted icon tile keep it on the liquid palette. Mirrors the iOS
- * hydration quick-add button.
- */
+/** One quick amount, tinted in water's colour (iOS `forgeDrinkButton`): its vessel over its name. */
 @Composable
 private fun LiquidLogTile(
     label: String,
@@ -400,35 +315,25 @@ private fun LiquidLogTile(
     onLog: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val ink = accent.legibleOnWash(0.13f)
     Column(
         modifier = modifier
             .liquidPress(interaction)
-            .clip(RoundedCornerShape(Metrics.cardRadius))
-            .frostedCardSurface(cornerRadius = Metrics.cardRadius)
+            .clip(RoundedCornerShape(com.noop.ui.forge.ForgeMetrics.controlRadius))
+            .background(accent.copy(alpha = 0.13f))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 onClickLabel = StudioText.t("Log %@", spoken),
                 onClick = onLog,
             )
-            .padding(vertical = 14.dp),
+            .heightIn(min = 60.dp)
+            .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .background(accent.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = accent.legibleOnWash(0.14f), modifier = Modifier.size(17.dp))
-        }
-        Text(
-            label,
-            style = NoopType.headline.copy(fontWeight = FontWeight.SemiBold),
-            color = Palette.textPrimary,
-        )
+        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+        Text(label, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1)
     }
 }
 

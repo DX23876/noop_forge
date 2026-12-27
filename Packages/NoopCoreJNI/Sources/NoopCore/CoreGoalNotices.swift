@@ -62,6 +62,12 @@ public enum CoreGoalNotices {
         /// already told to keep.
         public var events: [PageEvent] = []
         public var posted: [String] = []
+        /// The long-term goals that need a look now (`GoalEventPlan.watched`); a row whose key is gone leaves the list.
+        public var watch: [Watch] = []
+    }
+
+    public struct Watch: Encodable {
+        public var key: String, title: String, body: String
     }
 
     public struct PageEvent: Encodable {
@@ -84,7 +90,8 @@ public enum CoreGoalNotices {
             return PageMarks(marks: marks.map { PageMark(id: $0.id, title: String(localized: "Milestone reached"), body: $0.line) },
                              ledger: encoded,
                              events: events.map { PageEvent(kind: $0.kind.rawValue, id: $0.id, title: $0.title, body: $0.body) },
-                             posted: kept)
+                             posted: kept,
+                             watch: GoalEventPlan.watched(model.snapshots).map { Watch(key: $0.key, title: $0.title, body: $0.body) })
         }
     }
 

@@ -366,6 +366,9 @@ internal fun lineChartSegmentRanges(count: Int, segmentIds: List<String>?): List
     return ranges
 }
 
+/** The room [LineChart] keeps above and below its line, for whatever is drawn on the same scale around it. */
+internal fun androidx.compose.ui.unit.Density.lineChartPad(): Float = (if (ForgeDesign.preview) ForgeChart.line.toPx() else 2.5f) + 4f
+
 /**
  * Line chart with an optional soft vertical gradient fill under the curve. Height is
  * taken from [modifier] (e.g. `Modifier.height(Metrics.chartHeight)`). A faint
@@ -506,8 +509,8 @@ internal fun LineChart(
                 .fillMaxSize()
                 .drawWithCache {
                     val strokePx = if (forge) ForgeChart.line.toPx() else 2.5f
-                    val topPad = strokePx + 4f
-                    val bottomPad = strokePx + 4f
+                    val topPad = lineChartPad()
+                    val bottomPad = topPad
                     val pts = pointsFor(cleanValues, size.width, size.height, topPad, bottomPad, yDomain, cleanTimestamps)
                     // Same bounds as the series, through the same helper, so the rule cannot end up at a
                     // plausible-looking wrong height if either scale ever changes.

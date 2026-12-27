@@ -7,9 +7,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.noop.ui.legibleOnWash
 import kotlin.math.abs
 import androidx.compose.foundation.layout.heightIn
@@ -184,7 +183,9 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                                             onShareWeek = { shareWeek = true }, onReport = { reportOpen = true })
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
+        // The top inset stands outside the scroll: inside it the content ran up under the clock.
+        Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).verticalScroll(rememberScrollState())
+            .padding(bottom = padding.calculateBottomPadding())
             .padding(horizontal = ForgeMetrics.gutterDetail),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
     ) {
@@ -253,8 +254,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     if (reportOpen) {
         ForgeOverlayPage(onDismiss = { reportOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                           .padding(WindowInsets.systemBars.asPaddingValues())
+                Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
                            .padding(horizontal = ForgeMetrics.screenPadding),
                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                     PageTitle(StudioText.t("Export trends report"), onBack = { reportOpen = false })

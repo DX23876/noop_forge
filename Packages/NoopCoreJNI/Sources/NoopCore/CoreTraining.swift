@@ -29,6 +29,8 @@ public enum CoreTraining {
         /// The seven days of the current week with the routines planned on each (`TrainingPlan.effectiveRoutineIds`:
         /// the weekly schedule unless a day has its own override).
         public var week: [PlannedDay]
+        /// The next planned session after today (`TrainingPlan.nextRoutine`), for the plan's card on a day without one.
+        public var next: NextRoutine?
         /// Each routine's planned muscle involvement (`TrainingMuscleProjection.routine`), keyed by routine id, for the
         /// small front and back figures on its card.
         public var routineMuscles: [String: [String: Double]]
@@ -40,6 +42,8 @@ public enum CoreTraining {
         /// The weekdays (ISO, Monday 1) each routine is scheduled on, keyed by routine id.
         public var routineWeekdays: [String: [Int]]
     }
+
+    public struct NextRoutine: Encodable { public var day: String, routineId: String }
 
     public struct ActivityDay: Encodable {
         public var day: String, minutes: Double
@@ -226,6 +230,8 @@ public enum CoreTraining {
                         week: week(plan: plan, workouts: workouts,
                                    skippedToday: await PlanSkipping.skipped(store: store,
                                                                             day: StoreReader.localDayKey(Date()))),
+                        next: plan.nextRoutine(after: StoreReader.localDayKey(Date()))
+                            .map { NextRoutine(day: $0.day, routineId: $0.routine.id.uuidString) },
                         routineMuscles: routineMuscles,
                         activity: TrainingActivityDay.pastYear(sessions: history.sessions, weekStart: weekStartsOn)
                             .map { ActivityDay(day: $0.day, minutes: $0.minutes) },

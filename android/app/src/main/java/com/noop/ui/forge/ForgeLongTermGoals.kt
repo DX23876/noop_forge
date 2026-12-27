@@ -42,7 +42,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DirectionsWalk
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material3.AlertDialog
@@ -612,7 +612,7 @@ private fun areaKey(area: String): String = when (area) {
 
 private fun areaIcon(area: String): ImageVector = when (area) {
     "endurance" -> Icons.Rounded.DirectionsRun
-    "training" -> Icons.Rounded.FitnessCenter
+    "training" -> Icons.Rounded.Dumbbell
     "fitness" -> Icons.Rounded.Favorite
     "daily" -> Icons.Rounded.DirectionsWalk
     "body" -> Icons.Rounded.MonitorWeight

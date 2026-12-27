@@ -650,7 +650,8 @@ struct ForgeTrainingView: View {
         let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
         var parts = [LiquidTodayView.workoutDayText(start) + " " + start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))]
         let secs = row.durationS ?? Double(max(row.endTs - row.startTs, 0))
-        parts.append(String(localized: "\(Int(secs / 60)) min"))
+        // Rounded as in the workouts list: one session, one length.
+        parts.append(String(localized: "\(Int((secs / 60).rounded())) min"))
         if let dm = row.distanceM, dm > 0 { parts.append(UnitFormatter.distanceFromMeters(dm, system: distanceSystem)) }
         return parts.joined(separator: " · ")
     }

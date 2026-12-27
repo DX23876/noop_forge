@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
         }
         // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
         // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
-        lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
+        com.noop.LaunchWork.later { kotlinx.coroutines.runBlocking { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
         // The coach memory works its backlog at the daily-use pace while the app is open and, with "always ready",
         // loads its model now (iOS `semanticMemoryAppBecameActive`).
         val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
@@ -256,40 +256,37 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // The jobs below wait until the first page stands (`LaunchWork`).
         // Re-arm the daily debug export (#510) so its schedule self-heals after a reboot or app update
         // (WorkManager is KEEP, so this is a no-op when already scheduled, and cancels itself when the
-        // feature is off). Wrapped because a WorkManager hiccup must never block launch.
-        runCatching { DebugExportScheduler.reschedule(applicationContext) }
+        // feature is off). A WorkManager hiccup must never block launch.
+        com.noop.LaunchWork.later { DebugExportScheduler.reschedule(applicationContext) }
 
         // K5: self-heal the scheduled Coach morning-brief job (no-op when off / already scheduled).
-        runCatching { CoachBriefScheduler.reschedule(applicationContext) }
+        com.noop.LaunchWork.later { CoachBriefScheduler.reschedule(applicationContext) }
 
         // The coach memory's night run while charging (iOS `SemanticMemoryBackgroundTask`).
-        runCatching { com.noop.ai.CoachMemoryScheduler.reschedule(applicationContext) }
+        com.noop.LaunchWork.later { com.noop.ai.CoachMemoryScheduler.reschedule(applicationContext) }
 
         // The coach's daily check-in and plan reminders (`CoachCheckIn`, `PlanReminder`): re-armed after a reboot
         // or update, and in "When I wake up" mode the wake time is learned again on every launch, as iOS does.
-        lifecycleScope.launch(Dispatchers.IO) { runCatching { CoachReminders.refreshOnLaunch(applicationContext) } }
+        com.noop.LaunchWork.later { CoachReminders.refreshOnLaunch(applicationContext) }
 
         // Backup & Sync (#791): self-heal the daily auto-backup schedule (no-op when off / no folder),
         // and run a DEFERRED on-launch catch-up backup. Must-fix #4: the catch-up is gated on the toggle
         // being ON, runs fully off the main thread on Dispatchers.IO, and is launched AFTER the
         // launch-critical setup so a 100MB+ whole-DB zip can never block app startup. Cheap (two prefs
         // reads) when the feature is off, which is the default.
-        runCatching { BackupSync.reschedule(applicationContext) }
+        com.noop.LaunchWork.later { BackupSync.reschedule(applicationContext) }
         // The automatic Hevy import: re-arm the worker on the chosen interval (cancelled when off or no key).
-        lifecycleScope.launch(Dispatchers.IO) { runCatching { HevyAutoImportScheduler.reschedule(applicationContext) } }
+        com.noop.LaunchWork.later { HevyAutoImportScheduler.reschedule(applicationContext) }
         // The automatic intervals.icu runs: re-arm the worker (cancelled without a key or an automatic direction).
-        lifecycleScope.launch(Dispatchers.IO) { runCatching { IntervalsICUAutoScheduler.reschedule(applicationContext) } }
-        lifecycleScope.launch(Dispatchers.IO) {
-            runCatching { BackupSync.catchUpIfDue(applicationContext) }
-        }
+        com.noop.LaunchWork.later { IntervalsICUAutoScheduler.reschedule(applicationContext) }
+        com.noop.LaunchWork.later { BackupSync.catchUpIfDue(applicationContext) }
 
         // Experimental self-hosted push: launch only queues a catch-up when fully configured and
         // enabled. The Activity never reads health rows, credentials, or performs network I/O.
-        lifecycleScope.launch(Dispatchers.IO) {
-            runCatching { SelfHostedPushScheduler.enqueueLaunchCatchUp(applicationContext) }
-        }
+        com.noop.LaunchWork.later { SelfHostedPushScheduler.enqueueLaunchCatchUp(applicationContext) }
 
         // Load the Light/Dark/System + chart-colour preferences before first composition so the theme
         // and chart ramps are correct from the very first frame (no flash).

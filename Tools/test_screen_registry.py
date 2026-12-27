@@ -33,6 +33,15 @@ class RouteParserFloorTests(unittest.TestCase):
         self.assertEqual(items["route:you"], "Target.You")
         self.assertEqual(items["route:page-languageunits"], "ForgeSettingsPage.LanguageUnits")
 
+    def test_android_pages_with_an_argument_are_told_apart(self):
+        # Photo round 2026-12-27: Effort and Rest counted as the Recovery page, Recovery and Steps as the HRV page, and
+        # the Energy day opened the plan, so none of the five was ever photographed.
+        items = routes.android_items()
+        for names in (("charge", "forge-effort", "forge-rest"), ("metric-hrv", "metric-recovery", "metric-steps"),
+                      ("energy", "energyplan")):
+            self.assertEqual(len({items[f"route:{n}"] for n in names}), len(names), names)
+        self.assertEqual(items["route:energy"], "MoreDest.EnergyDay")
+
     def test_android_known_routes_lists_every_resolved_route(self):
         # knownRoutes() is the app's own self-check; a name added to resolveRoute but not there is invisible to it.
         resolved = {k.split(":", 1)[1] for k in routes.android_routes() if not k.startswith("route:page-")}

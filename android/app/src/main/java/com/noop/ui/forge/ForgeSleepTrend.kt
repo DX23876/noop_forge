@@ -2,7 +2,9 @@ package com.noop.ui.forge
 
 import com.noop.core.CoreCharts
 import com.noop.core.ChartFigure
+import com.noop.core.StudioText
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.horizontalScroll
@@ -19,6 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.ZoomOut
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -123,6 +131,7 @@ internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need
     val consistency = read?.let { storedConsistency + it } ?: storedConsistency
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SleepSectionTitle(stringResource(R.string.forge_sl_history))
+        MetricSpanSwitch(span.span) { span.choose(it) }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SleepTrendMetric.entries.forEach { m ->
                 val on = m == metric
@@ -165,14 +174,17 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
     val ref = if (hours) needHours else usual
     val look = remember(nightly, metric, unit, ref) {
         val values = nightly.map { it.second } + ref
-        val (low, high, ticks) = daysScale(if (hours) values + 0.0 else values)
+        // The need is a mark of the scale, so the dotted line has its figure beside it (iOS `chartYAxis`).
+        val (low, high, ticks) = if (hours) Triple(0.0, maxOf(values.max(), needHours) + 0.5,
+                                                   listOf(0.0, (needHours / 2).roundToInt().toDouble(), needHours))
+                                 else daysScale(values)
         DaysLook(low, high, ticks, bars = hours, axis = metric::format, said = { metric.words(it, unit) }, figure = metric.figure(unit),
                  spoken = metric::spokenValue)
     }
     val tint = metric.tint(Forge.colors)
     val total = hours || metric == SleepTrendMetric.RESTORATIVE
     ForgeDaysTrend(nightly, span, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY, look, tint, metric.title(),
-                   height = 200.dp, usual = ref, weekly = true) {
+                   height = 200.dp, usual = ref, weekly = true, showsSpan = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             repeat(3) { Box(Modifier.padding(end = 2.dp).size(3.dp).background(tint, CircleShape)) }
             Spacer(Modifier.width(6.dp))
@@ -183,6 +195,22 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
                  }), style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(metric.words(ref, unit), style = Forge.type.caption, color = Forge.colors.textSecondary)
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            val spans = remember { CoreCharts.spans() }
+            ZoomButton(Icons.Rounded.ZoomOut, StudioText.t("Zoom out"), spans.beside(span.span, longer = true)) { span.choose(it) }
+            ZoomButton(Icons.Rounded.ZoomIn, StudioText.t("Zoom in"), spans.beside(span.span, longer = false)) { span.choose(it) }
+        }
+    }
+}
+
+/** The span beside the shown one, as the iPhone's two magnifiers: a longer or a shorter stretch, dimmed at either end. */
+@Composable
+private fun ZoomButton(icon: ImageVector, label: String, to: CoreCharts.Span?, onChoose: (String) -> Unit) {
+    Box(Modifier.size(48.dp).clickable(enabled = to != null, role = Role.Button) { to?.let { onChoose(it.id) } },
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.size(34.dp).alpha(if (to != null) 1f else com.noop.ui.Palette.disabledOpacity)
+                .background(Forge.colors.inset, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = label, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
         }
     }
 }

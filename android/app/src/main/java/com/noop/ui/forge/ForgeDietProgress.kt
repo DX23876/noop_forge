@@ -18,7 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowCircleDown
 import androidx.compose.material.icons.rounded.ArrowCircleUp
 import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Icon
@@ -182,7 +182,7 @@ private fun DietRecompLines(p: CoreDietPlan.Progress, compact: Boolean) {
             RecompLine(stringResource(R.string.forge_dg_strength), strength > 1,
                        if (strength >= 0) Icons.Rounded.ArrowCircleUp else Icons.Rounded.ArrowCircleDown, "${signed(strength, 0)} %")
         } else if (!compact) {
-            RecompLine(stringResource(R.string.forge_dg_strength), null, Icons.Rounded.FitnessCenter, stringResource(R.string.forge_dg_log_strength))
+            RecompLine(stringResource(R.string.forge_dg_strength), null, Icons.Rounded.Dumbbell, stringResource(R.string.forge_dg_log_strength))
         }
     }
 }

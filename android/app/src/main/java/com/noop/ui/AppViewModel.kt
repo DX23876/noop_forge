@@ -1185,6 +1185,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 reconcileStrapAlarm()  // #5/#59/#536: one reconcile covers both strap-alarm features
             }
         }
+        // The bedtime, the wind-down nudge and the Tonight widget count back from the need the Sleep tab states.
+        viewModelScope.launch {
+            restTraits.collect { traits ->
+                val moved = withContext(Dispatchers.IO) { windDownStore.adoptSleepNeed(traits, java.time.LocalDate.now().toString()) }
+                if (moved && windDownStore.enabled) WindDownScheduler.schedule(
+                    appContext, windDownStore, phoneAlarmStore.targetMinutes, phoneAlarmStore.targetOverrides,
+                )
+            }
+        }
         // Recompute the illness banner + today's row whenever cached days change.
         viewModelScope.launch {
             recentDays.collect { days ->
@@ -1373,6 +1382,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     NoopPrefs.setTsHealPending(appContext, false)
                 }
             }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
+            // A pass owed whatever the sync says: the start's own, and one after a purge of badly dated rows.
+            var owed = true
             while (isActive) {
                 // #547 RE-POLLUTION: a sync since the last tick may have flagged a re-heal (its ingest gate
                 // dropped bad-clock records). Re-run the purge BEFORE this tick's rescore so the affected days
@@ -1385,38 +1396,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                 "Heal #547: purged $purged row(s) with an implausible timestamp " +
                                     "(bad strap clock detected this sync); rescoring clean days.",
                             )
+                            owed = true
                         }
                         NoopPrefs.setTsHealPending(appContext, false)
                     }
                 }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
-                // #836 parity (Android): the 15-min tick is a backstop, not a data-driven refresh. Every real
-                // update (sync, import, edit, recalibrate, the #547 heal above) rescores via its own path and
-                // moves the complete raw-input fingerprint, so skip the heavy 21-day rescore when every scoring stream is unchanged
-                // since the last COMPLETED run. Mirrors the Swift analyzeRecent(force:false) gate; the watermark
-                // advances only on success (below), so an interrupted run can never hide unscored data.
-                val analyzeFp = repository.analysisFingerprint()
-                // #1538: attribute the tick that is about to run. An idle-tick pass previously emitted NO
-                // trigger line at all — a "re-score: done" with nothing before it — so a strap log could not
-                // be read by pairing trigger->done, and a stalled background pass was easy to misattribute to
-                // the post-offload caller. Only logged when the gate lets the pass through, so a skipped tick
-                // stays silent and the 15-min cadence does not pad the log. newData is necessarily yes here:
-                // the gate IS the fingerprint-changed test. Twin of the Swift analyzeRecent(force:)
-                // attribution. Read the watermark ONCE — the gate and the log line must agree, and a second
-                // read could straddle a concurrent write from a completing pass.
-                val analyzeHasNewData = analyzeFp != NoopPrefs.analyzeWatermark(appContext)
-                if (analyzeHasNewData) ble.externalLog("re-score: trigger=idle newData=yes")
-                // The core scores the days in its own pass (CoreShadow); the watermark and the stamp below still
-                // record that this tick saw the raw inputs move.
-                if (analyzeHasNewData) {
-                    NoopPrefs.setAnalyzeWatermark(appContext, analyzeFp)
-                    // #1735: the watermark says WHAT was scored, never WHEN. "re-score: done" goes only to
-                    // the live log, so hours later the rolling buffer has dropped it and an export cannot
-                    // tell a pass that ran from one that never did - which is half of "my ride still is not
-                    // showing". Stamp the completion; AndroidDiagnostics renders it beside "Data write".
-                    runCatching {
-                        NoopPrefs.of(appContext).edit()
-                            .putLong("score.lastPassAt", System.currentTimeMillis() / 1000).apply()
+                // Apple's two passes that no sync starts: one at every start, or after a purge, over the days whose
+                // strap data moved (the core skips it when none did), and one while the strap holds its history back. Everything else
+                // (sync, import, edit) asks for its own pass. The watermark moves only with a pass: until 2026-12-27
+                // this tick moved it and scored nothing, so a sync that ended just after one read "nothing changed".
+                val fingerprint = repository.analysisFingerprint()
+                val newData = fingerprint != NoopPrefs.analyzeWatermark(appContext)
+                val withoutSync = !owed && newData && withContext(Dispatchers.IO) {
+                    com.noop.core.CoreAnalysisMaintenance.withoutSyncDue(appContext, ble.state.value)
+                }
+                if (owed || withoutSync) {
+                    ble.externalLog("re-score: trigger=${if (owed) "launch" else "no-sync"} newData=${if (newData) "yes" else "no"}")
+                    withContext(Dispatchers.IO) {
+                        com.noop.core.CoreAnalysisMaintenance.catchUp(appContext, repository, deviceId)
                     }
+                    if (newData) {
+                        NoopPrefs.setAnalyzeWatermark(appContext, fingerprint)
+                        // #1735: stamp the completion; AndroidDiagnostics renders it beside "Data write".
+                        runCatching {
+                            NoopPrefs.of(appContext).edit()
+                                .putLong("score.lastPassAt", System.currentTimeMillis() / 1000).apply()
+                        }
+                    }
+                    owed = false
                 }
                 // Opt-in writeback: push the freshly computed nights into Health Connect so other
                 // apps see them. Idempotent (clientRecordId per metric+day), so re-running every

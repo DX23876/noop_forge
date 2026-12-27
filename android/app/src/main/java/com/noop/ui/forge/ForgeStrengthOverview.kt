@@ -21,7 +21,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -117,7 +117,7 @@ private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolea
             SectionHeader(stringResource(R.string.forge_so_recent))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 recent.forEachIndexed { i, session ->
-                    ValueRow(Icons.Rounded.FitnessCenter, colors.effort, session.title, sessionDetail(session),
+                    ValueRow(Icons.Rounded.Dumbbell, colors.effort, session.title, sessionDetail(session),
                              session.workingSets.toString(), stringResource(R.string.forge_so_sets), onOpenDetails)
                     if (i < recent.lastIndex) HubDivider()
                 }

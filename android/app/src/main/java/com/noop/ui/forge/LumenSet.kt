@@ -13,7 +13,7 @@ import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.HourglassBottom
@@ -62,7 +62,7 @@ internal enum class LumenPiece(val raw: String, val icon: ImageVector, val tint:
     Stress("tile.stress", Icons.Rounded.GraphicEq, LumenPalette.stress, R.string.lumen_s_stress),
     Bedtime("tile.bedtime", Icons.Rounded.Bedtime, LumenPalette.bedtime, R.string.lumen_s_bedtime),
     Debt("tile.debt", Icons.Rounded.HourglassBottom, LumenPalette.debt, R.string.lumen_s_debt),
-    Workout("tile.workout", Icons.Rounded.FitnessCenter, LumenPalette.workout, R.string.lumen_s_workout),
+    Workout("tile.workout", Icons.Rounded.Dumbbell, LumenPalette.workout, R.string.lumen_s_workout),
     Weight("tile.weight", Icons.Rounded.MonitorWeight, LumenPalette.weight, R.string.lumen_s_weight),
     Cycle("tile.cycle", Icons.Rounded.TripOrigin, LumenPalette.cycle, R.string.lumen_s_cycle),
     Breathe("tile.breathe", Icons.Rounded.Air, LumenPalette.breathe, R.string.lumen_s_breathe),

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Eco
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -71,7 +70,7 @@ private fun photoFile(context: android.content.Context, name: String) = File(Fil
 /** The Material twin of each `CoachAvatar.presetSymbols` SF Symbol, in the same order. */
 private val symbolIcons: Map<String, ImageVector> = mapOf(
     "figure.mind.and.body" to Icons.Filled.SelfImprovement,
-    "figure.strengthtraining.traditional" to Icons.Filled.FitnessCenter,
+    "figure.strengthtraining.traditional" to Icons.Rounded.Dumbbell,
     "figure.run" to Icons.Filled.DirectionsRun,
     "figure.cooldown" to Icons.Filled.SportsGymnastics,
     "sparkles" to Icons.Filled.AutoAwesome,

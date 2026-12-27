@@ -45,7 +45,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -1777,7 +1777,7 @@ private fun galleryGroups(cycleOn: Boolean): List<Pair<String, List<GalleryOffer
         stringResource(ForgeTab.Training.labelRes) to listOf(
             offer(TodayWidget.Kind.TrainingLoad, Icons.Rounded.BarChart, R.string.forge_g_training_load, R.string.forge_g_training_load_sub),
             offer(TodayWidget.Kind.LastWorkout, Icons.Rounded.DirectionsRun, R.string.forge_g_last_workout, R.string.forge_g_last_workout_sub),
-            offer(TodayWidget.Kind.NextSession, Icons.Rounded.FitnessCenter, R.string.forge_g_next, R.string.forge_g_next_sub),
+            offer(TodayWidget.Kind.NextSession, Icons.Rounded.Dumbbell, R.string.forge_g_next, R.string.forge_g_next_sub),
             offer(TodayWidget.Kind.WeekPlan, Icons.Rounded.CalendarMonth, R.string.forge_g_week_plan, R.string.forge_g_week_plan_sub),
             page(PageCard.Enough), page(PageCard.Muscles)),
         stringResource(ForgeTab.Nutrition.labelRes) to listOfNotNull(
@@ -1920,7 +1920,6 @@ private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: B
 @Composable
 private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifier, onOpen: () -> Unit, detailed: Boolean = false) {
     val context = LocalContext.current
-    val today by viewModel.today.collectAsState()
     val coreRevision = rememberDataKey("series")
     // Opens on the last read of this process, and until the day's first read the tile has its loading look rather
     // than a "0.0 L" that reads like a real day (W2-7).
@@ -1931,13 +1930,12 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
                 com.noop.analytics.HydrationStore.history(viewModel.repo, days = 7).map { it.second } }.getOrNull()
         }
     }
-    val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
     val units = com.noop.ui.UnitPrefs.system(context)
     val amount = { ml: Double -> com.noop.core.CoreWater.total(ml, units) }
     val total = read?.first ?: if (ForgeTabCache.isRead(readKey)) 0.0 else null
     val week = read?.second.orEmpty()
     val drunk = week.filter { it > 0 }
-    val goal = goalMl.toDouble().takeIf { it > 0 }
+    val goal = rememberWaterGoal(viewModel)?.toDouble()?.takeIf { it > 0 }
     androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides (total == null)) {
         ForgeTodayTile(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), stringResource(R.string.forge_w_hydration),
                        total?.let { com.noop.core.CoreWater.total(it, units, goal).value }, amount(0.0).unit,

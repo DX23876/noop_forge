@@ -22,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.Autorenew
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -226,7 +226,7 @@ private fun CoverageRow(muscles: CoreTraining.MuscleAnalytics, mode: MuscleMode)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         // Only what the wearer can act on, as iOS: sets still without a muscle, not how many were mapped and rated.
         if (coverage.mappedSets < coverage.workingSets) {
-            Label(Icons.Rounded.FitnessCenter, com.noop.core.StudioText.t("Sets not yet linked to a muscle: %lld",
+            Label(Icons.Rounded.Dumbbell, com.noop.core.StudioText.t("Sets not yet linked to a muscle: %lld",
                                                                           coverage.workingSets - coverage.mappedSets), tint)
         }
         if (mode == MuscleMode.Balance && !muscles.personalBaseline) {

@@ -63,6 +63,8 @@ internal fun recoveryChargeDrivers(
     baselines: ChargeBaselines.Resolved?,
     displayDay: DailyMetric?,
     restTraits: com.noop.analytics.RestTraitLookup,
+    /** The night's Rest as the ring shows it (core `TodaySnapshot`), an imported one included. */
+    restPct: Double? = null,
 ): List<ChargeDriver> {
     val resolved = baselines ?: return emptyList()
     val day = displayDay ?: return emptyList()
@@ -78,8 +80,9 @@ internal fun recoveryChargeDrivers(
     val respBase = resolved.resp.takeIf { it.usable }
 
     // sleepPerf: the Rest COMPOSITE (/100) when stages exist, else raw efficiency, the SAME derivation
-    // recomputeRecovery uses, so the Sleep driver scores against the headline's own input.
-    val sleepPerf = RestScorer.restFromDaily(day, restTraits)?.let { it / 100.0 } ?: day.efficiency
+    // recomputeRecovery uses, so the Sleep driver scores against the headline's own input. The ring's own figure
+    // first: rebuilt here it missed an imported Rest, and the row said 87 % beside a ring of 91.
+    val sleepPerf = restPct?.let { it / 100.0 } ?: RestScorer.restFromDaily(day, restTraits)?.let { it / 100.0 } ?: day.efficiency
 
     return RecoveryDrivers.chargeDrivers(
         hrv = hrv,

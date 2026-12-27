@@ -116,7 +116,7 @@ internal fun momentumFeed(retry: Int, live: CoreMomentum.Live = CoreMomentum.Liv
         }
     }
     var state by remember { mutableStateOf(MomentumFeedState()) }
-    LaunchedEffect(revision, retry, foregroundRefresh, live) {
+    ForgeRereadEffect(revision, retry, foregroundRefresh, live) {
         // Only a retry after a failed read goes back to "loading". Every other reload keeps what is on
         // screen until the new answer is in: the data revision ticks with each synced batch, and
         // resetting here blanked the Momentum page every few seconds while a strap synced (tester

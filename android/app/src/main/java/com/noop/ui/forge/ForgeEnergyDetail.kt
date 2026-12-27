@@ -52,7 +52,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Weekend
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -456,7 +456,7 @@ private fun Parts(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail) {
         PartRow(Icons.AutoMirrored.Rounded.DirectionsWalk, ForgeTokens.StrandPalette.forgeEnergyMovement.resolve(),
                 stringResource(R.string.forge_en_movement), movement, movement / total)
         HubDivider()
-        PartRow(Icons.Rounded.FitnessCenter, ForgeTokens.StrandPalette.forgeEnergyTraining.resolve(),
+        PartRow(Icons.Rounded.Dumbbell, ForgeTokens.StrandPalette.forgeEnergyTraining.resolve(),
                 stringResource(R.string.forge_en_training), training, training / total)
     }
 }

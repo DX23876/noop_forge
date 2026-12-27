@@ -55,6 +55,8 @@ object CoreTimeline {
         now: Long, workouts: List<WorkoutRow>, nights: List<Triple<Long, Long, Double>>, naps: List<CoreRead.Nap>,
         weighIns: List<CoreBody.Reading>, ecgs: List<CoreEcg.Reading>, fasts: List<CoreFasting.Line>, moments: List<CoreMoments.Line>,
         bedtime: Long?, sleepDebtGrows: Boolean, adviceId: String?, coachOn: Boolean, charge: Double?, ownCharge: Double?, effortScale: String,
+        /** When the last drink of a day was logged, by day; a day without single drinks stands without a time. */
+        drinkTimes: Map<String, Long> = emptyMap(),
     ): JSONObject {
         fun <T> rows(list: List<T>, row: (T) -> JSONObject) = JSONArray().also { a -> list.forEach { a.put(row(it)) } }
         return JSONObject()
@@ -68,6 +70,7 @@ object CoreTimeline {
             .put("fasts", rows(fasts) { JSONObject().put("id", it.id).put("start", it.startTs).put("end", it.endTs).put("text", it.durationText) })
             .put("moments", rows(moments) { JSONObject().put("ts", it.ts).putOpt("note", it.note).putOpt("pulse", it.pulse) })
             .putOpt("bedtime", bedtime).put("sleepDebtGrows", sleepDebtGrows).putOpt("adviceId", adviceId).put("coachOn", coachOn)
+            .put("drinkTimes", JSONObject().apply { drinkTimes.forEach { (day, at) -> put(day, at) } })
             .putOpt("charge", charge).putOpt("ownCharge", ownCharge).put("effortScale", effortScale)
     }
 

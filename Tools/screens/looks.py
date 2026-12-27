@@ -155,8 +155,14 @@ class Look:
         return self.state == "fresh"
 
 
-def add_arguments(ap) -> None:
-    ap.add_argument("--theme", choices=THEMES, default=None, help="theme id to capture in (default: what the app has)")
+# The theme an iPhone run is photographed in unless told otherwise; an Android run takes it by default, so that a page
+# and its twin are held side by side in one look (photo round 2026-12-27).
+PAIR_THEME = "lumen"
+
+
+def add_arguments(ap, theme: str | None = None) -> None:
+    ap.add_argument("--theme", choices=THEMES, default=theme,
+                    help=f"theme id to capture in (default: {theme or 'what the app has'})")
     ap.add_argument("--text", choices=TEXT_SIZES, default="normal", help="text size: normal or the largest the system offers")
     ap.add_argument("--units", choices=UNITS, default=None, help="unit system (default: metric)")
     ap.add_argument("--state", choices=states(), default=None,

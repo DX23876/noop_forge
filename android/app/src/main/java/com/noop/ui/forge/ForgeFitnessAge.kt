@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +67,7 @@ internal fun ForgeFitnessAge(viewModel: AppViewModel) {
     var trend by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
     val revision = rememberDataKey("series", "daily", "body", "profile")
-    LaunchedEffect(revision, changed) {
+    ForgeRereadEffect(revision, changed) {
         val read = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             runCatching { CoreAgeLess.fitness(context) }.getOrNull() to ProfileStore.from(context).age

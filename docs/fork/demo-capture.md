@@ -66,3 +66,11 @@ Both phones seed the same account through the shared core, so a page can be held
 The extras run once per store (cursor `demo.extras.v1`) and only on a store that holds the demo's mornings, so a
 demo store seeded before 2026-12-18 gets them on its next start. The iPhone posts the year letter whenever the
 inbox holds none; Android posts it only with a fresh seed (otherwise Trends' "Your year" builds it).
+
+## Android photo runs
+
+`Tools/screens/capture_android.py` photographs in Lumen, as an iPhone run does, unless `--theme` says otherwise, so a
+page and its twin are held side by side in one look. The first start of a run waits until the launch pass has scored
+the demo's days (`--warm-up`, up to 180 s): AgeLess, Momentum and the energy split come from it. A page that still
+shows loading cards is waited for (`--load-wait`). A page under a system "isn't responding" message is tried once more
+after `--retry-wait` and is not called ok while the message lies over it.

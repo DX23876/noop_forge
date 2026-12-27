@@ -1,4 +1,4 @@
-{"open_at_most": 44, "texts": [
+{"open_at_most": 41, "texts": [
   {"text": "Takes this curve away", "file": "ChartCompanions.swift", "why": "open"},
   {"text": "Lays this curve over the chart", "file": "ChartCompanions.swift", "why": "open"},
   {"text": "Overlay signals, draw conclusions.", "file": "CompareView.swift", "why": "open"},
@@ -16,8 +16,6 @@
   {"text": "Steps chart, {} daily {}, latest {} steps, {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Steps chart, {} weekly {}, latest {} average steps per observed day, {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Steps chart, {} monthly {}, latest {} average steps per observed day, {}", "file": "MetricExplorerView.swift", "why": "open"},
-  {"text": "{} weekly {} · average per observed day · {}", "file": "MetricExplorerView.swift", "why": "open"},
-  {"text": "{} monthly {} · average per observed day · {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Search metrics", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Category", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Expanded", "file": "MetricExplorerView.swift", "why": "open"},
@@ -32,7 +30,6 @@
   {"text": "few readings, showing {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "1 reading · few, so showing {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Few readings, so showing {} · {} readings", "file": "MetricExplorerView.swift", "why": "open"},
-  {"text": "Historical trend", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Why is this going up?", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Why is this going down?", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "How do I keep this going?", "file": "MetricExplorerView.swift", "why": "open"},

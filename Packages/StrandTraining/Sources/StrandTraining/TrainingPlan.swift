@@ -90,6 +90,15 @@ public struct TrainingPlan: Codable, Equatable, Sendable {
         return effectiveRoutineIds(day: day, weekday: weekday).compactMap { byId[$0] }
     }
 
+    /// The first routine of the seven days after `day`, for a card that says what comes next.
+    public func nextRoutine(after day: String) -> (day: String, routine: TrainingRoutine)? {
+        for offset in 1...7 {
+            let next = PlannedWeek.addDays(day, offset)
+            if let routine = routines(day: next, weekday: PlannedWeek.weekday(of: next)).first { return (next, routine) }
+        }
+        return nil
+    }
+
     private func valid(_ ids: [UUID]) -> [UUID] {
         let known = Set(routines.map(\.id))
         var seen = Set<UUID>()

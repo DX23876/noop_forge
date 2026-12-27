@@ -359,6 +359,17 @@ final class JournalAnswersTests: XCTestCase {
         XCTAssertEqual(rows.first { $0.question == "tension.high" }?.answeredYes, true)
     }
 
+    /// Meals, workouts and what follows from other answers' times fill the journal, but the wearer wrote none of them.
+    func testADaysCountHoldsOnlyWhatTheWearerGave() {
+        func observation(_ id: String, _ provenance: JournalObservation.Provenance) -> JournalObservation {
+            JournalObservation(day: "2026-12-01", behaviourId: id, answer: true, provenance: provenance)
+        }
+        XCTAssertEqual(JournalAnswers.givenByDay([observation("alcohol", .wearer), observation("magnesium", .imported),
+                                                  observation("caffeine", .measured), observation("late_meal", .derived)]),
+                       ["2026-12-01": 2])
+        XCTAssertEqual(JournalAnswers.givenByDay([observation("caffeine", .measured)]), [:])
+    }
+
     func testStoredQuestionsResolveToTheSameKey() {
         let table = JournalWordingResolver(decisions: [])
         XCTAssertEqual(JournalAnswers.key(forStored: "Did you feel stressed?", resolver: table), "tension.high")

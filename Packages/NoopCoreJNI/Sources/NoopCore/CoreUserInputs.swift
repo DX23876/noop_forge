@@ -101,9 +101,13 @@ enum CoreUserInputs {
         case "clear":
             new = []
             _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: "hydration", value: 0)], deviceId: "hydration")
+        case "demo":
+            // The demo account's drinks of today (iPhone `Repository.seedDemoDrinksIfEmpty`): its water is written with
+            // the account already, so the list moves none.
+            if old.isEmpty { new = DemoDataset.drinks(today: Date()).map { HydrationEntry(amountMl: $0.ml, loggedAt: $0.at) } }
         default: throw InputError.missingArgument
         }
-        if new != old, args["action"] as? String != "clear" {
+        if new != old, !["clear", "demo"].contains(args["action"] as? String) {
             try await store.adjustMetricSeries(by: HydrationEntries.change(from: old, to: new), day: day, key: "hydration",
                                                deviceId: "hydration")
         }

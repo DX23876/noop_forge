@@ -17,7 +17,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.FilterList
-import androidx.compose.material.icons.rounded.FitnessCenter
+import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.SportsGymnastics
@@ -471,7 +471,7 @@ private fun ExerciseMediaCard(dismissible: Boolean = true, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(colors.surface).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Dumbbell, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.forge_library_animations), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.text, modifier = Modifier.weight(1f))
             if (dismissible) Icon(Icons.Rounded.Close, stringResource(R.string.forge_library_hide), tint = colors.textTertiary,

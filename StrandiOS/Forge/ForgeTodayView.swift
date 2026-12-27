@@ -1794,7 +1794,7 @@ struct ForgeTodayView: View {
             drinks[day] = (await repo.hydrationTotal(day: day), repo.hydrationEntries(day: day).map(\.loggedAt).max())
         }
         let food = await repo.nutritionByDay(from: from, to: to).compactMapValues(\.calories)
-        let journal = Dictionary(grouping: await repo.journalEntries(days: ForgeTimeline.shownDays + 1), by: \.day).mapValues(\.count)
+        let journal = await repo.journalGivenByDay(from: from, to: to)
         return ForgeTimeline.dayLogs(days: keys, drinks: drinks, foodKcal: food, mealDays: foodLogDays, journal: journal)
     }
 

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Thermostat
@@ -120,7 +121,8 @@ internal fun tomorrowWake(now: ZonedDateTime, wakeBase: Int, overrides: Map<Int,
 internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
-    val planned = remember { WindDownStore.from(context).sleepNeedMinutes.toDouble() }
+    val needRevision by WindDownStore.needRevision.collectAsState()
+    val planned = remember(needRevision) { WindDownStore.from(context).sleepNeedMinutes.toDouble() }
     val wake = rememberTomorrowWake(viewModel)
     val bed = com.noop.alarm.PlannedNight.bedtime(wake, planned.toInt())
     val clock = rememberClockFormatter()
@@ -628,18 +630,56 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
     }
 }
 
+/**
+ * The alarm, the evening reminder and the nap check under tonight's bedtime (iOS `tonight`'s two rows), each with how it
+ * stands and one tap from its page. The switches live on those pages: as two cards here they pushed the night's marks
+ * and the history a whole screen down (photo round 2026-12-27).
+ */
 @Composable
-internal fun SmartAlarmRow(subtitle: String, onClick: () -> Unit) {
+internal fun SleepAlarmRows(viewModel: AppViewModel, onAlarms: () -> Unit, onNaps: () -> Unit) {
+    val alarm = rememberAlarmStatement(viewModel)
+    val windDown by viewModel.windDownEnabled.collectAsState()
+    val naps by viewModel.napDetectionEnabled.collectAsState()
+    val pending by viewModel.pendingNaps.collectAsState(initial = emptyList())
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        SleepRow(Icons.Rounded.Alarm, StudioText.t("Alarms"), alarm?.row.orEmpty(), onAlarms)
+        HubDivider(SLEEP_ROW_INSET)
+        SleepRow(Icons.Rounded.Bedtime, StudioText.t("Wind down"),
+                 if (windDown) StudioText.t("Reminder at %@", rememberReminderTime(viewModel)) else StudioText.t("Off"), onAlarms)
+        HubDivider(SLEEP_ROW_INSET)
+        SleepRow(Icons.Rounded.Hotel, StudioText.t("Nap check"), when {
+            !naps -> StudioText.t("Off")
+            pending.isEmpty() -> StudioText.t("On")
+            else -> StudioText.t("%lld waiting for you to confirm", pending.size)
+        }, onNaps)
+    }
+}
+
+/** Where a row's words begin: its padding, its symbol and the gap after it. */
+private val SLEEP_ROW_INSET = ForgeMetrics.space4 + 28.dp + ForgeMetrics.space3
+
+/** When the evening reminder comes: the planned bedtime less its lead. */
+@Composable
+private fun rememberReminderTime(viewModel: AppViewModel): String {
+    val context = LocalContext.current
+    val store = remember(context) { WindDownStore.from(context) }
+    return rememberTomorrowWake(viewModel).minusMinutes((store.sleepNeedMinutes + store.leadMinutes).toLong())
+        .format(rememberClockFormatter())
+}
+
+@Composable
+private fun SleepRow(symbol: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = ForgeMetrics.space3),
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
         // iOS `ForgeRow(plainMark:)`: the symbol alone in the tint in a 28 frame, the title semibold (owner, 2026-11-28).
         Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Alarm, contentDescription = null, tint = colors.rest, modifier = Modifier.size(24.dp))
+            Icon(symbol, contentDescription = null, tint = colors.rest, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.forge_sl_smart_alarm), style = Forge.type.body.copy(fontSize = ForgeDisplaySize.callout, fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(title, style = Forge.type.body.copy(fontSize = ForgeDisplaySize.callout, fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,

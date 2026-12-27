@@ -62,7 +62,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pool
 import androidx.compose.material.icons.filled.Rowing
@@ -1985,7 +1984,7 @@ internal fun sportIcon(sport: String): ImageVector = when (sport.lowercase().tri
     // Per-sport glyphs, parity with the iOS SportIcon catalogue. Exact catalogue names first (each gets
     // its closest Material sports glyph); free-typed / auto-detected labels fall through to the fuzzy
     // matcher below. Sports Material has no dedicated glyph for (Dancing, Frisbee, Archery, Fishing,
-    // Hunting, Curling, Horseback riding, Elliptical, ...) resolve to the generic FitnessCenter there.
+    // Hunting, Curling, Horseback riding, Elliptical, ...) resolve to the generic dumbbell there.
     "running", "treadmill run" -> Icons.AutoMirrored.Filled.DirectionsRun
     "walking", "treadmill walk" -> Icons.AutoMirrored.Filled.DirectionsWalk
     "hiking", "rucking" -> Icons.Filled.Hiking
@@ -2048,7 +2047,7 @@ private fun sportIconFuzzy(sport: String): ImageVector {
         s.contains("handball") -> Icons.Filled.SportsHandball
         s.contains("softball") || s.contains("baseball") || s.contains("bowl") -> Icons.Filled.SportsBaseball
         s.contains("yoga") || s.contains("pilates") || s.contains("meditat") || s.contains("stretch") -> Icons.Filled.SelfImprovement
-        s.contains("strength") || s.contains("weight") || s.contains("lift") -> Icons.Filled.FitnessCenter
+        s.contains("strength") || s.contains("weight") || s.contains("lift") -> Icons.Rounded.Dumbbell
         s.contains("box") || s.contains("martial") || s.contains("jiu") || s.contains("judo") || s.contains("karate") || s.contains("muay") || s.contains("wrestl") || s.contains("fenc") -> Icons.Filled.SportsMartialArts
         s.contains("hiit") || s.contains("functional") || s.contains("gymnast") -> Icons.Filled.SportsGymnastics
         s.contains("tennis") || s.contains("padel") || s.contains("pickle") || s.contains("squash") || s.contains("racquet") || s.contains("badminton") -> Icons.Filled.SportsTennis
@@ -2060,6 +2059,6 @@ private fun sportIconFuzzy(sport: String): ImageVector {
         s.contains("gaming") || s.contains("esport") -> Icons.Filled.SportsEsports
         s.contains("motor") || s.contains("racing") -> Icons.Filled.SportsMotorsports
         s.contains("wheelchair") -> Icons.AutoMirrored.Filled.Accessible
-        else -> Icons.Filled.FitnessCenter
+        else -> Icons.Rounded.Dumbbell
     }
 }

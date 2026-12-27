@@ -4,7 +4,6 @@ import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
@@ -142,14 +141,14 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                      color = Palette.textSecondary)
                 if (strength != null) {
                     val plan = strength.todayTitles.isNotEmpty()
-                    StartCard(Icons.Rounded.FitnessCenter,
+                    StartCard(Icons.Rounded.Dumbbell,
                               androidx.compose.ui.res.stringResource(if (plan) R.string.forge_th_start_today else R.string.forge_th_freestyle),
                               if (plan) strength.todayTitles.joinToString(" · ")
                               else androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle_detail),
                               Palette.accent) { onDismiss(); strength.onStart() }
                     // Every routine as its own card, as iOS lists them under freestyle.
                     strength.routines.forEach { r ->
-                        StartCard(Icons.Rounded.FitnessCenter, r.title,
+                        StartCard(Icons.Rounded.Dumbbell, r.title,
                                   androidx.compose.ui.res.stringResource(R.string.forge_training_exercises_count, r.exercises),
                                   Palette.accent) { onDismiss(); strength.onRoutine(r.id) }
                     }

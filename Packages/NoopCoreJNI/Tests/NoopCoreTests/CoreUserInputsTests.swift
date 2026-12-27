@@ -63,5 +63,12 @@ final class CoreUserInputsTests: XCTestCase {
         _ = try await run(["action": "clear"], "")
         sum = try await total()
         XCTAssertEqual(sum, 0)
+        // The demo account's drinks: a list for the water it wrote itself, so the day does not move, and only once.
+        let demo = try await run(["action": "demo"], "")
+        XCTAssertGreaterThan(demo.drinks.count, 1)
+        let again = try await run(["action": "demo"], demo.entries)
+        XCTAssertEqual(again.drinks.count, demo.drinks.count)
+        sum = try await total()
+        XCTAssertEqual(sum, 0)
     }
 }

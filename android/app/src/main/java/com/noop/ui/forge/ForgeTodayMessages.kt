@@ -173,7 +173,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val all = ready && (waited || (advice != null && feed.loaded && notices != null))
 
     val wake = rememberTomorrowWake(viewModel)
-    val bedtime = remember(wake) { wake.minusMinutes(WindDownStore.from(context).sleepNeedMinutes.toLong()).let { it.hour * 60 + it.minute } }
+    val needRevision by WindDownStore.needRevision.collectAsState()
+    val bedtime = remember(wake, needRevision) { wake.minusMinutes(WindDownStore.from(context).sleepNeedMinutes.toLong()).let { it.hour * 60 + it.minute } }
     LaunchedEffect(found, bedtime, all) {
         if (!all) return@LaunchedEffect
         // Whoever is in the app without having ended the setup under this version knew it before: only they hear what moved.

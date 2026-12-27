@@ -209,6 +209,19 @@ enum CoreAnalysisMaintenance {
         switch op {
         case "analysis.maintenance":
             return CoreRead.json(status())
+        case "analysis.withoutSyncDue":
+            // Whether the idle tick runs the day pass although no history sync completed (`AnalysisWithoutSync`),
+            // the rule `AppModel.runAnalysisWithoutSyncIfDue` reads. The strap's facts are Kotlin's, in unix seconds.
+            func seconds(_ key: String) -> TimeInterval? {
+                guard let value = (args[key] as? NSNumber)?.doubleValue, value > 0 else { return nil }
+                return value
+            }
+            return CoreRead.json(["due": AnalysisWithoutSync.isDue(
+                now: seconds("now") ?? Date().timeIntervalSince1970,
+                historyEmpty: (args["historyEmpty"] as? NSNumber)?.boolValue ?? false,
+                lastSyncedAt: seconds("lastSyncedAt"), lastPassAt: seconds("lastPassAt"),
+                heldBackSeenAt: seconds("heldBackSeenAt"),
+                strapConnected: (args["connected"] as? NSNumber)?.boolValue ?? false)])
         case "analysis.background":
             // The app went to the background or came to the front; in front, a post-offload pass put off in the
             // background runs now, as Apple settles its debt on the next foreground.

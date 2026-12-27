@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.ChartFigure
 import com.noop.core.CoreCharts
 import com.noop.core.StudioText
+import com.noop.ui.displayDatePattern
 import com.noop.ui.vitalReadingDateLabel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -114,7 +115,7 @@ internal fun ForgeDaysChart(curve: DaysCurve, look: DaysLook, tint: Color, title
     val dayStyle = caption.copy(color = colors.textSecondary)
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     val locale = Locale.getDefault()
-    val labels = remember(curve, locale) { dayLabels(curve, locale) }
+    val labels = remember(curve, locale) { dayLabels(curve.first, curve.last, locale) }
     val range = forgeChartRange(or = tint)
     val span = (look.high - look.low).takeIf { it > 0 } ?: 1.0
     // What the scale at the trailing edge and the days under the plot take, by the font in use.
@@ -192,28 +193,29 @@ internal fun ForgeDaysChart(curve: DaysCurve, look: DaysLook, tint: Color, title
 }
 
 /** Under the plot: each weekday up to two weeks, else about four dates, or months over a long stretch. */
-private fun dayLabels(curve: DaysCurve, locale: Locale): List<Pair<Long, String>> {
-    fun date(i: Long) = LocalDate.ofEpochDay(curve.first + i)
-    val last = curve.last - curve.first
+internal fun dayLabels(first: Long, until: Long, locale: Locale): List<Pair<Long, String>> {
+    fun date(i: Long) = LocalDate.ofEpochDay(first + i)
+    val last = until - first
     if (last < 14) return (0..last).map { it to date(it).dayOfWeek.getDisplayName(TextStyle.NARROW, locale) }
-    val format = DateTimeFormatter.ofPattern(if (last > 150) "MMM yy" else "d MMM", locale)
+    val format = DateTimeFormatter.ofPattern(displayDatePattern(if (last > 150) "MMMyy" else "dMMM", locale), locale)
     val step = if (last < 28) 7 else (last / 3).coerceAtLeast(1)
     return (0..last step step).map { it to date(it).format(format) }
 }
 
 /**
  * The part of a metric page every chart of days shares: the span, the arrows, the swipe, the chart and its large view.
- * [points] is all there is, oldest first; the page's [state] says what is shown.
+ * [points] is all there is, oldest first; the page's [state] says what is shown. Without [showsSpan] the page draws the
+ * span's switch itself, where something stands between it and the chart.
  */
 @Composable
 internal fun ForgeDaysTrend(points: List<Pair<String, Double>>, state: MetricSpanState, kind: CoreCharts.Kind, look: DaysLook, tint: Color,
                             title: String, height: Dp = 180.dp, reader: ForgeChartReader? = null, curve: DaysCurve? = null,
                             bands: Map<String, ClosedFloatingPointRange<Double>> = emptyMap(), usual: Double? = null, weekly: Boolean = false,
-                            footer: @Composable ColumnScope.() -> Unit = {}) {
+                            showsSpan: Boolean = true, footer: @Composable ColumnScope.() -> Unit = {}) {
     val window = rememberMetricWindow(state, points)
     val drawn = curve ?: rememberDaysCurve(points, window, kind, weekly)
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        MetricSpanSwitch(state.span) { state.choose(it) }
+        if (showsSpan) MetricSpanSwitch(state.span) { state.choose(it) }
         ForgeCard(Modifier.fillMaxWidth()) {
             Column(Modifier.metricTurns(state.back, window.hasEarlier) { state.back = it }, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 MetricTimeBar(window, state.back, { state.back = it }) {

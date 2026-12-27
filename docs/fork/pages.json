@@ -947,7 +947,7 @@
       "tier": "core",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:energy", "aliases": ["route:tab-energy"]},
-      "android": {"status": "opens", "launch": "route:energy", "aliases": ["route:energyplan"]}
+      "android": {"status": "opens", "launch": "route:energy"}
     },
     {
       "id": "energyplan",
@@ -956,7 +956,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:energyplan", "aliases": ["route:more-energyplan", "screen:energyplan"], "args": ["--demo-skip-energy-onboarding"]},
-      "android": {"status": "missing", "reason": "energyplan opens the one Energy page on Android"}
+      "android": {"status": "opens", "launch": "route:energyplan"}
     },
     {
       "id": "hydration",

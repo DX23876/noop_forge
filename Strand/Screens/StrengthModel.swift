@@ -179,8 +179,14 @@ final class StrengthModel: ObservableObject {
         if let memo = Self.loadMemo, memo.key == memoKey {
             read = memo.value
         } else {
-            read = await Self.read(repo: repo, store: store, now: now, historyDays: historyDays, offset: offset,
-                                     firstWeekday: firstWeekday)
+            // A read the page cancelled comes back empty. Kept, it stood for a history without a session on both
+            // pages until the data moved: the Strength page had neither volume nor sessions beside a plan that
+            // counted twelve (photo round 2026-12-27).
+            guard let fresh = await StressLoadCancellation.read({
+                await Self.read(repo: repo, store: store, now: now, historyDays: historyDays, offset: offset,
+                                firstWeekday: firstWeekday)
+            }) else { return }
+            read = fresh
             Self.loadMemo = (memoKey, read)
         }
         let history = read.history
