@@ -167,10 +167,11 @@ enum TestBundleAssembler {
 
     /// The build channel string for meta.json. Sideloaded iOS reads "sideload" with `signed=false`; an
     /// App Store / TestFlight iOS install reads "App Store"; macOS and Android are fixed per flavour. We
-    /// never fabricate: the iOS read derives from IOSDiagnostics.isSideloaded.
+    /// never fabricate: the iOS read is IOSDiagnostics.isSideloadedBuild(). `finish` runs off the main thread,
+    /// so this must not take a whole IOSDiagnostics.capture(), which is main actor only.
     private static func buildProvenance() -> TestBundleMeta.Build {
         #if os(iOS)
-        let sideloaded = IOSDiagnostics.capture().isSideloaded ?? true
+        let sideloaded = IOSDiagnostics.isSideloadedBuild()
         return TestBundleMeta.Build(channel: sideloaded ? "sideload" : "App Store", signed: !sideloaded)
         #elseif os(macOS)
         // The macOS build ships unsigned/un-notarized for anonymity (it's distributed via GitHub / brew).

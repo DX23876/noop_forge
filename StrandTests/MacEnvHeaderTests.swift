@@ -5,6 +5,7 @@ final class MacEnvHeaderTests: XCTestCase {
 
     #if os(macOS)
     // On macOS the block is now net-new and must carry the OS version plus the charging/AC plus signing lines.
+    @MainActor
     func testMacSummaryLinesPopulated() {
         let lines = IOSDiagnostics.capture().summaryLines()
         XCTAssertFalse(lines.isEmpty)

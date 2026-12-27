@@ -27,22 +27,18 @@ struct IOSDiagnostics {
 
     /// Build a fresh snapshot of the current environment.
     ///
-    /// Two of the iOS reads (`isProtectedDataAvailable`, `backgroundRefreshStatus`) are main-actor
-    /// isolated. Every caller here runs on the main thread (a SwiftUI view body / a button tap), so we
-    /// assume main isolation internally rather than annotating `capture()` `@MainActor` — that keeps it
-    /// callable from a view's computed property and a `View` stored-property default without each call
-    /// site needing its own hop. On macOS this is a plain synchronous return.
+    /// Main actor only: two of the iOS reads (`isProtectedDataAvailable`, `backgroundRefreshStatus`) belong
+    /// to `UIApplication`. The annotation lets the compiler refuse a call from background code; an assumed
+    /// isolation here crashed the problem report, whose slow part runs off the main thread. Code there that
+    /// needs one fact reads its plain helper, such as `isSideloadedBuild()`.
+    @MainActor
     static func capture() -> IOSDiagnostics {
         #if os(iOS)
-        let (protectedData, backgroundRefresh): (Bool, String) = MainActor.assumeIsolated {
-            (UIApplication.shared.isProtectedDataAvailable,
-             Self.backgroundRefreshText(UIApplication.shared.backgroundRefreshStatus))
-        }
         return IOSDiagnostics(
             deviceModel: Self.machineIdentifier(),
             osVersionString: ProcessInfo.processInfo.operatingSystemVersionString,
-            isProtectedDataAvailable: protectedData,
-            backgroundRefresh: backgroundRefresh,
+            isProtectedDataAvailable: UIApplication.shared.isProtectedDataAvailable,
+            backgroundRefresh: Self.backgroundRefreshText(UIApplication.shared.backgroundRefreshStatus),
             isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
             isSideloaded: Self.isSideloadedBuild(),
             sideloadExpiry: Self.provisioningExpiryDate()
@@ -272,8 +268,9 @@ struct IOSDiagnostics {
 
     /// Heuristic: a build is "sideloaded" (a dev / AltStore / free-Apple-ID install) when it ships an
     /// `embedded.mobileprovision` AND has no App Store receipt. App Store / TestFlight builds have a
-    /// receipt and (for App Store) no embedded profile.
-    private static func isSideloadedBuild() -> Bool {
+    /// receipt and (for App Store) no embedded profile. Reads only the bundle and the file system, so it may
+    /// be called from any thread.
+    static func isSideloadedBuild() -> Bool {
         let hasProfile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") != nil
         let receiptExists: Bool = {
             guard let url = Bundle.main.appStoreReceiptURL else { return false }
