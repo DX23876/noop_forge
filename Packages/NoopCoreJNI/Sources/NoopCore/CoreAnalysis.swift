@@ -255,6 +255,27 @@ public enum CoreAnalysis {
         }
     }
 
+    /// Whether a rebuild was tried in this process, so one that cannot finish does not start again with every pass.
+    @MainActor
+    private static var triedRebuild = false
+
+    /// Runs the rebuild a new recipe owes (`DailyAnalysis.prepareAnalysisRecipe`), as the iPhone does at launch: true when
+    /// it ran to its end. Only with the app in front: a job in the background may be ended after ten minutes, and the step
+    /// that scores every day would begin again each time. A rebuild cut short goes on where it was at the next launch.
+    @MainActor
+    private static func rebuiltForRecipe(_ engine: DailyAnalysis, store: WhoopStore) async -> Bool {
+        guard !triedRebuild, !Background.isBackground,
+              (try? await AnalysisRecipe.storedVersion(store)) != AnalysisRecipe.currentVersion else { return false }
+        triedRebuild = true
+        let before = try? await store.cursor(AnalysisRecipe.rebuildCursor)
+        guard await engine.prepareAnalysisRecipe(rebuildingUnmarkedRows: true) else { return false }
+        // A store without computed days is only marked; its first pass still has to run.
+        return (try? await store.cursor(AnalysisRecipe.rebuildCursor)) != before
+    }
+
+    @MainActor
+    static func forgetRebuildForTesting() { triedRebuild = false }
+
     /// Runs the standard daily pass over the last `days` days on `store` and returns today's computed scores.
     @MainActor
     public static func run(store: WhoopStore, deviceId: String, profile: Profile, settings: Settings = .standard,
@@ -274,7 +295,9 @@ public enum CoreAnalysis {
         Background.passRunning(true)
         defer { watcher.cancel(); AnalysisMaintenanceState.finish(unless: .today); Background.passRunning(false) }
         let days = settings.window(days, today: StoreReader.localDayKey(Date()))
-        if settings.historyRescore {
+        if await rebuiltForRecipe(engine, store: store) {
+            // The rebuild derived every day there is, so it has answered this request too.
+        } else if settings.historyRescore {
             await engine.scoringKeptOlderDays(store: store) {
                 await engine.reanalyzeHistoryReusingUnchangedDays(editedSpans: settings.editedSpans)
             }

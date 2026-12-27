@@ -769,8 +769,12 @@ public final class DailyAnalysis {
     /// Anchor or migrate the persisted analytics recipe. A database with no cursor predates this
     /// coordinator; its existing scores are accepted as the baseline so shipping the coordinator itself
     /// does not create the very launch-time 21-day pass it is designed to remove.
+    ///
+    /// `rebuildingUnmarkedRows`: a store without a cursor that already holds computed days is rebuilt instead. Android
+    /// needs it: until the recipe of 2026-12-27 its core never looked at the recipe, so what stands there past the
+    /// ordinary 21 days was scored by whichever version was installed that day.
     @discardableResult
-    public func prepareAnalysisRecipe() async -> Bool {
+    public func prepareAnalysisRecipe(rebuildingUnmarkedRows: Bool = false) async -> Bool {
         guard let store = await repo.storeHandle() else { return false }
         analysisMaintenancePhase = .checking
         do {
@@ -780,6 +784,9 @@ public final class DailyAnalysis {
             let stored = try await AnalysisRecipe.storedVersion(store)
             var fromUpstream = false
             if stored == nil { fromUpstream = (try? await store.openedFromUpstreamMigrations()) ?? false }
+            if stored == nil, rebuildingUnmarkedRows, !fromUpstream {
+                fromUpstream = try await !store.dailyMetrics(deviceId: deviceId + "-noop", from: "0000-01-01", to: "9999-12-31").isEmpty
+            }
             switch AnalysisRecipe.decision(storedVersion: stored, openedFromUpstream: fromUpstream) {
             case .anchorCurrent:
                 try await store.setCursor(AnalysisRecipe.cursor, AnalysisRecipe.currentVersion)

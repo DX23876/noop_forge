@@ -6,9 +6,8 @@ import WhoopStore
 /// reads from the engine (the phase, the live progress, when the last repair finished) and the two repair actions
 /// ("Refresh today", "Recalculate the last 21 days"), answered by the same shared code (`DailyAnalysis`).
 ///
-/// Both actions are diagnostics. Neither touches the analysis recipe cursor: the Android pass never calls
-/// `prepareAnalysisRecipe`, and `manuallyReanalyzeRecent` (which would fulfil a pending recipe migration) is not
-/// used here. The 21 days are the pass the app already runs after a sync (`analyzeRecent(maxDays: 21, force: true,
+/// Both actions are diagnostics. Neither touches the analysis recipe cursor: the rebuild a new recipe owes runs with the first pass
+/// after an update (`CoreAnalysis.run`), and `manuallyReanalyzeRecent` (which would fulfil a pending one) is not used here. The 21 days are the pass the app already runs after a sync (`analyzeRecent(maxDays: 21, force: true,
 /// allowDayReuse: false)`), asked for by the wearer.
 ///
 /// The actions return at once and the page polls `analysis.maintenance`, as the iPhone card observes the engine,

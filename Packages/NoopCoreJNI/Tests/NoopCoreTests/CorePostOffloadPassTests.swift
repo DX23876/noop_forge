@@ -33,6 +33,45 @@ final class CorePostOffloadPassTests: XCTestCase {
         return settings
     }
 
+    /// Android's core never looked at the recipe until 2026-12-27, so its stores hold computed days and no cursor. The first
+    /// pass with the app in front scores all of them again, once; in the background it waits.
+    func testAStoreWithDaysOfAnOlderRecipeIsRebuiltOnceWithTheAppInFront() async throws {
+        CoreAnalysis.Background.resetForTesting(background: true)
+        CoreAnalysis.forgetRebuildForTesting()
+        defer { CoreAnalysis.Background.resetForTesting(background: true); CoreAnalysis.forgetRebuildForTesting() }
+        let store = try await WhoopStore.inMemory()
+        for daysAgo in [2, 30] { try await store.insert(Streams(hr: daytimeHeartRate(daysAgo: daysAgo)), deviceId: "my-whoop") }
+        func pass() async -> [String] {
+            _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile, settings: settings(afterOffload: false), days: 5)
+            return CoreAnalysis.PassLog.drain().filter { $0.hasPrefix("rebuild ") }
+        }
+        let behind = await pass()
+        XCTAssertEqual(behind, [], "in the background nothing is rebuilt")
+        var recipe = try await store.cursor(AnalysisRecipe.cursor)
+        XCTAssertNil(recipe)
+
+        _ = CoreAnalysis.Background.set(background: false)
+        let rebuilt = await pass()
+        XCTAssertTrue(rebuilt.last?.contains("finished, ") ?? false, "\(rebuilt)")
+        recipe = try await store.cursor(AnalysisRecipe.cursor)
+        XCTAssertEqual(recipe, AnalysisRecipe.currentVersion)
+        CoreAnalysis.forgetRebuildForTesting()
+        let again = await pass()
+        XCTAssertEqual(again, [])
+    }
+
+    /// A new install has nothing to rebuild: its first pass marks the recipe and scores as usual.
+    func testAnEmptyStoreIsOnlyMarked() async throws {
+        CoreAnalysis.Background.resetForTesting(background: false)
+        CoreAnalysis.forgetRebuildForTesting()
+        defer { CoreAnalysis.Background.resetForTesting(background: true); CoreAnalysis.forgetRebuildForTesting() }
+        let store = try await WhoopStore.inMemory()
+        _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile, settings: settings(afterOffload: false), days: 5)
+        XCTAssertFalse(CoreAnalysis.PassLog.drain().contains { $0.hasPrefix("rebuild ") })
+        let recipe = try await store.cursor(AnalysisRecipe.cursor)
+        XCTAssertEqual(recipe, AnalysisRecipe.currentVersion)
+    }
+
     func testAPassAfterAnOffloadSkipsWithoutNewDataAndKeepsTheDaysThatDidNotMove() async throws {
         let store = try await WhoopStore.inMemory()
         for daysAgo in 1...3 {
