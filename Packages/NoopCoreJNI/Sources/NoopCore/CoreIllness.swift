@@ -5,10 +5,12 @@ import WhoopStore
 
 /// The illness heads-up for Android from the reading the iPhone runs (`IllnessSignalReading`, phase 3 Q70 and Q76):
 /// the z-scores, the engine, the distance and the cycle context are worked out here, so the Kotlin z-score is gone.
-/// Kotlin words the fired signals ("RHR up") and draws the card. Analysis migration required: no.
+/// Kotlin draws the card and the banner. Analysis migration required: no.
 enum CoreIllness {
     struct Wire: Encodable {
         let score: Double, level: String, firedSignals: [String], suppressedBy: [String], signalCount: Int, copy: String
+        /// The banner's and the notification's words, for a raised or already-unwell level (`IllnessHintText.alert`).
+        let alert: String?
         let message: String?
         let baselineTrusted: Bool
         let restingHR: Double?, skinTemp: Double?, hrv: Double?, respiration: Double?
@@ -49,6 +51,11 @@ enum CoreIllness {
             .filter { $0.answeredYes && recent.contains($0.day) }.map { (question: $0.question, notes: $0.notes) })
     }
 
+    private static func alert(_ r: IllnessSignalEngine.Result, cycleAdjusted: Bool) -> String {
+        let words = IllnessHintText.alert(message: r.message, signals: r.firedSignals)
+        return cycleAdjusted ? words + " " + IllnessHintText.probablyCycle : words
+    }
+
     /// The history a reading needs: the baseline's month and the earlier cycles the wearer's own rise is learned from.
     static let historyDays = CycleCurrentPhase.illnessHistoryDays
 
@@ -66,13 +73,14 @@ enum CoreIllness {
                                             trackingOn: flag("cycleTracking"),
                                             context: CycleContext.stored(args["context"] as? String))
         let cycle = await CycleCurrentPhase.illnessContext(reader: reader, applies: applies, today: today, days: days)
-        let labels = args["labels"] as? [String: String] ?? [:]
+        let labels = IllnessSignalReading.prepare(days).map {
+            IllnessHintText.labels($0.deltas, fahrenheit: flag("fahrenheit"))
+        } ?? [:]
         let named = await causes(days: days, reader: reader)
         let context = IllnessSignalEngine.Context(
-            alcohol: flag("alcohol") || named.contains(.alcohol), stress: flag("stress") || named.contains(.stress),
-            sauna: flag("sauna"), hardOrLateWorkout: flag("hardOrLateWorkout") || named.contains(.hardWorkout),
-            travelPhaseJump: flag("travel") || named.contains(.travel),
-            alreadyUnwell: flag("alreadyUnwell") || named.contains(.sick))
+            alcohol: named.contains(.alcohol), stress: named.contains(.stress),
+            hardOrLateWorkout: named.contains(.hardWorkout), travelPhaseJump: named.contains(.travel),
+            alreadyUnwell: named.contains(.sick))
         guard let out = IllnessSignalReading.evaluate(days, context: context, labels: labels, cycle: cycle) else {
             return "null"
         }
@@ -88,6 +96,7 @@ enum CoreIllness {
             }
         return CoreRead.json(Wire(score: r.score, level: r.level.rawValue, firedSignals: r.firedSignals,
                                   suppressedBy: r.suppressedBy, signalCount: r.signalCount, copy: r.copy,
+                                  alert: raised ? alert(r, cycleAdjusted: out.cycleAdjusted) : nil,
                                   message: r.message?.rawValue, baselineTrusted: out.prepared.baselineTrusted,
                                   restingHR: z(i.restingHR), skinTemp: z(i.skinTemp), hrv: z(i.hrv),
                                   respiration: z(i.respiration), distance: out.distance.distance,

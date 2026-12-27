@@ -649,7 +649,7 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
         contentAlignment = Alignment.TopCenter) {
     Row(Modifier
             .background(colors.surface.copy(alpha = 0.98f), CircleShape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
+            .clickable(onClickLabel = com.noop.core.StudioText.t("Back to the rings"), role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
             .padding(horizontal = 18.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         scores.forEachIndexed { i, v ->

@@ -33,10 +33,11 @@ object CoreTodayStatus {
         Activity(o.getString("activity"), if (o.has("validUntil") && !o.isNull("validUntil")) o.getLong("validUntil") else null)
     }.getOrNull()
 
-    /** [duration] is today, threeDays, thisWeek or untilChanged, as the iOS sheet offers them. */
-    fun setActivity(state: String, duration: String): Boolean =
+    /** [duration] is today, threeDays, thisWeek or untilChanged, as the iOS sheet offers them. [until] is a moment on the
+     *  chosen day in epoch seconds, for the duration `custom`; the core holds that whole day. */
+    fun setActivity(state: String, duration: String, until: Long? = null): Boolean =
         SwiftCore.available && SwiftCore.call("today.setActivity",
-            JSONObject().put("state", state).put("duration", duration).toString())?.contains("\"ok\":true") == true
+            JSONObject().put("state", state).put("duration", duration).apply { if (until != null) put("until", until) }.toString())?.contains("\"ok\":true") == true
 
     internal fun parse(json: String): Status? = runCatching {
         val o = JSONObject(json)

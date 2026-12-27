@@ -94,7 +94,7 @@ internal fun ForgeStatusChip() {
     val active = s == null || s.isActive
     val text = if (active) stringResource(choice.title) else stringResource(choice.title) + " · " + holdsUntilText(s!!)
     Row(Modifier.background(if (active) Forge.colors.inset else choice.color.resolve(), RoundedCornerShape(11.dp))
-            .clickable(role = Role.Button) { editing = true }
+            .clickable(onClickLabel = com.noop.core.StudioText.t("Change your status"), role = Role.Button) { editing = true }
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(choice.icon, null, tint = if (active) Forge.colors.textSecondary else Color.White, modifier = Modifier.size(12.dp))
@@ -102,9 +102,9 @@ internal fun ForgeStatusChip() {
         Text(text, style = Forge.type.caption, color = if (active) Forge.colors.textSecondary else Color.White, maxLines = 1)
     }
     if (editing) {
-        ActivityStatusSheet(s?.state ?: "active", onDismiss = { editing = false }) { state, duration ->
+        ActivityStatusSheet(s?.state ?: "active", onDismiss = { editing = false }) { state, duration, until ->
             scope.launch {
-                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration) }
+                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration, until) }
                 editing = false
                 ActivityStatusRevision.bump()
             }
@@ -124,9 +124,9 @@ internal fun ForgeActivityStatusSheetHost(onDismiss: () -> Unit) {
         current = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTodayStatus.activity()?.state } ?: "active"
     }
     val state = current ?: return
-    ActivityStatusSheet(state, onDismiss = onDismiss) { picked, duration ->
+    ActivityStatusSheet(state, onDismiss = onDismiss) { picked, duration, until ->
         scope.launch {
-            withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(picked, duration) }
+            withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(picked, duration, until) }
             ActivityStatusRevision.bump()
             onDismiss()
         }
@@ -151,7 +151,7 @@ private fun holdsUntilText(status: CoreTodayStatus.Activity): String {
     return stringResource(R.string.forge_as_holds_until, date)
 }
 
-/** The sheet's durations (`SharedActivityStatusSheet.DurationChoice`), without iOS's custom date. */
+/** The sheet's durations (`SharedActivityStatusSheet.DurationChoice`); the date of one's own stands after them. */
 private val DURATIONS = listOf("untilChanged" to R.string.forge_as_until_changed, "today" to R.string.forge_as_today,
                                "threeDays" to R.string.forge_as_3days, "thisWeek" to R.string.forge_as_week)
 
@@ -199,7 +199,7 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
                      .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space1))
         }
         Row(Modifier.background(activityColor.copy(alpha = 0.14f), CircleShape)
-                .clickable(role = Role.Button) { editing = true }
+                .clickable(onClickLabel = com.noop.core.StudioText.t("Change your status"), role = Role.Button) { editing = true }
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(activity.icon, null, tint = activityColor.legibleOnWash(0.14f), modifier = Modifier.size(14.dp))
@@ -210,9 +210,9 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
         }
     }
     if (editing) {
-        ActivityStatusSheet(s.activity, onDismiss = { editing = false }) { state, duration ->
+        ActivityStatusSheet(s.activity, onDismiss = { editing = false }) { state, duration, until ->
             scope.launch {
-                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration) }
+                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration, until) }
                 editing = false
                 revision++
             }
@@ -223,10 +223,12 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
 /** `SharedActivityStatusSheet`: the four states with their subtitles, how long, Apply. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply: (String, String) -> Unit) {
+internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply: (String, String, Long?) -> Unit) {
     val colors = Forge.colors
     var picked by remember { mutableStateOf(current) }
     var duration by remember { mutableStateOf("untilChanged") }
+    var customDay by remember { mutableStateOf(java.time.LocalDate.now()) }
+    var pickingDay by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)
@@ -253,20 +255,53 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
             if (picked != "active") {
                 Text(stringResource(R.string.forge_as_valid_for), style = Forge.type.overline,
                      color = colors.textSecondary)
-                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    DURATIONS.forEach { (raw, label) ->
-                        val on = duration == raw
-                        Text(stringResource(label), style = Forge.type.footnote,
-                             color = if (on) colors.onAccentFixed else colors.text,
-                             modifier = Modifier.background(if (on) colors.accentFill else colors.inset, CircleShape)
-                                 .clickable(role = Role.RadioButton) { duration = raw }
-                                 .padding(horizontal = 12.dp, vertical = 7.dp))
-                    }
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                                                           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    DURATIONS.forEach { (raw, label) -> DurationPill(stringResource(label), duration == raw) { duration = raw } }
+                    // A tap opens the calendar at once; the pill then carries the chosen day.
+                    val own = if (duration == "custom") customDay.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
+                              else com.noop.core.StudioText.t("Custom date")
+                    DurationPill(own, duration == "custom") { pickingDay = true }
                 }
             }
-            Button(colors = solidButtonColors(), onClick = { onApply(picked, duration) }, modifier = Modifier.fillMaxWidth()) {
+            Button(colors = solidButtonColors(), onClick = { onApply(picked, duration, if (duration == "custom")
+                customDay.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toEpochSecond() else null) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_as_apply), style = Forge.type.headline)
             }
         }
     }
+    if (pickingDay) StatusDayPicker(customDay, onDismiss = { pickingDay = false }) {
+        customDay = it; duration = "custom"; pickingDay = false
+    }
+}
+
+@Composable
+private fun DurationPill(label: String, on: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    Text(label, style = Forge.type.footnote, color = if (on) colors.onAccentFixed else colors.text,
+         modifier = Modifier.background(if (on) colors.accentFill else colors.inset, CircleShape)
+             .clickable(role = Role.RadioButton, onClick = onClick)
+             .padding(horizontal = 12.dp, vertical = 7.dp))
+}
+
+/** The day the status ends, today or later: a status that ended yesterday would be none. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StatusDayPicker(day: java.time.LocalDate, onDismiss: () -> Unit, onPick: (java.time.LocalDate) -> Unit) {
+    val utc = java.time.ZoneOffset.UTC
+    val firstDay = java.time.LocalDate.now().atStartOfDay(utc).toInstant().toEpochMilli()
+    val state = androidx.compose.material3.rememberDatePickerState(
+        initialSelectedDateMillis = day.atStartOfDay(utc).toInstant().toEpochMilli(),
+        selectableDates = object : androidx.compose.material3.SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= firstDay
+        })
+    androidx.compose.material3.DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                state.selectedDateMillis?.let { onPick(java.time.Instant.ofEpochMilli(it).atZone(utc).toLocalDate()) }
+            }) { Text(stringResource(R.string.forge_library_ok)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+    ) { androidx.compose.material3.DatePicker(state) }
 }

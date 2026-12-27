@@ -37,7 +37,7 @@ internal fun ForgeVitalsPage(viewModel: AppViewModel, onBack: () -> Unit) {
 /** Three bands' shapes while the days are read, spoken once as loading. */
 @Composable
 private fun VitalsLoading() {
-    val loading = stringResource(R.string.forge_a_loading)
+    val loading = com.noop.core.StudioText.t("Reading your vitals…")
     ForgeCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = loading }, contentPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
             repeat(3) {

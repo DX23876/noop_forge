@@ -788,7 +788,8 @@ internal fun SleepDebtLedger(onOpen: () -> Unit) {
     val rest = Forge.colors.rest
     val line = Forge.colors.border
     // The whole card opens the debt page, a chevron at its top corner as on iOS.
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClickLabel = com.noop.core.StudioText.t("Opens your sleep debt over time"),
+                                                role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
         androidx.compose.foundation.layout.Row(Modifier.padding(bottom = ForgeMetrics.space3),
                                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             // The balance alone: the footer counts the nights, and a fixed "Last 14 nights" was wrong with fewer.
