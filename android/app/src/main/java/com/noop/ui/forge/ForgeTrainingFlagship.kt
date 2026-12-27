@@ -216,8 +216,9 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         // "Your plans", as iOS: every plan in one place, strength beside walking and running, one way to a new plan, the
         // week's plan from the heading, and the coach for today under them while nothing is left today.
         val hub = onNewStrength != null
-        if (showPlans && (plans.isNotEmpty() || !stopped || lines.isNotEmpty() || studioActive || studioDrafts > 0 ||
-                          (hub && (strength != null || strengthToday != null)))) {
+        // On the tab the heading always stands, with training stopped and no plan too: it holds the way to the week, and
+        // the list of pages leaves that page out while this section shows.
+        if (showPlans && (onWeek != null || hub || plans.isNotEmpty() || !stopped || lines.isNotEmpty() || studioActive || studioDrafts > 0)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f)) { SectionTitle(if (hub) stringResource(R.string.forge_tr_your_plans) else m.yourPlan) }
                 if (onWeek != null) TextButton(onClick = onWeek) {

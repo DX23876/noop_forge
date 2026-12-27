@@ -255,7 +255,8 @@ private fun ExplainerCard(effortScale: EffortScale) {
                 Text(uiString(R.string.l10n_intelligence_screen_how_this_works_b895a8c3), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(
-                uiString(R.string.l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6, UnitFormatter.effortScaleMax(effortScale)),
+                StudioText.t("Recovery weighs your HRV against what is usual for you (~55%%), resting heart rate (~20%%), rest quality (~15%%), breathing (~5%%) and how far your skin temperature is from your usual (~5%%). Strain counts how hard your heart worked, from 0 to %@: a minute counts for more the closer your pulse is to your maximum. Sleep comes from movement and heart rate. Everything is calculated on this device from what the strap measured, for every day you wore it.",
+                             UnitFormatter.effortScaleMax(effortScale)),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
@@ -279,7 +280,8 @@ private fun EmptyNote() {
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                uiString(R.string.l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684),
+                // The iPhone's text, one key for both.
+                StudioText.t("This builds from the strap as it syncs. Effort and rest appear after you have worn it and slept a night. Charge needs about four nights of sleep to learn your baseline (you'll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so the night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That's its sync limit, not a fault. Import your WHOOP export to skip the wait."),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )

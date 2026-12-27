@@ -54,6 +54,8 @@ public enum MetricStates {
         /// Today's hours of stress, nil when they were not read. `stressReadings` counts the readings that count for the hour now running.
         public var stress: DaytimeStress.Result?
         public var stressReadings = 0
+        /// Whole waking hours of today that the strap has not handed over yet (`waitingHours`).
+        public var stressHoursOnStrap = 0
         public var minuteOfDay = 12 * 60
         /// The training load lane: whether it shows a comparison, its learning day (`LaneReading.learningDay`) and whether anything was ever trained.
         public var hasLoad = false
@@ -111,6 +113,8 @@ public enum MetricStates {
             guard let r = f.stress else { return .unclear }
             if r.hours.contains(where: \.hasData) { return plain }
             if r.activityMaskedHours > 0 { return .moved }
+            // Worn all morning with the phone elsewhere: the hours are there, only not here. More minutes on the wrist would not help.
+            if f.stressHoursOnStrap > 0 { return .notLoaded }
             // An hour counts from so many readings in it. A watch needs them spread out, which is no plain amount of time.
             let left = DaytimeStress.minHourHRSamples - f.stressReadings, hour = f.minuteOfDay / 60, rest = 3_600 - f.minuteOfDay % 60 * 60
             guard !f.watch, (DaytimeStress.wakingStartHour..<DaytimeStress.wakingEndHour).contains(hour) else { return .wornTooLittle(secondsLeft: nil) }
@@ -169,8 +173,22 @@ public enum MetricStates {
         f.stress = stress
         if !stress.hours.contains(where: \.hasData), let hour = calendar.dateInterval(of: .hour, for: now)?.start {
             f.stressReadings = await reader.beatSupportedHRSamples(from: Int(hour.timeIntervalSince1970), to: Int(now.timeIntervalSince1970)).count
+            if !f.watch, !DeviceBrandCatalog.isOura(reader.activeDeviceId),
+               let arrived = (try? await reader.store.latestStrapTimes(deviceId: reader.activeDeviceId))?.history {
+                f.stressHoursOnStrap = waitingHours(arrived: arrived, now: now, calendar: calendar)
+            }
         }
         return f
+    }
+
+    /// The whole waking hours of today before the one now running of which the strap has handed nothing over: `arrived` is the newest second of its history here.
+    static func waitingHours(arrived: Int, now: Date, calendar: Calendar) -> Int {
+        let midnight = calendar.startOfDay(for: now)
+        guard let start = calendar.date(bySettingHour: DaytimeStress.wakingStartHour, minute: 0, second: 0, of: midnight),
+              let end = calendar.date(bySettingHour: DaytimeStress.wakingEndHour, minute: 0, second: 0, of: midnight),
+              let hour = calendar.dateInterval(of: .hour, for: now)?.start else { return 0 }
+        let from = max(start.timeIntervalSince1970, Double(arrived)), to = min(end, hour).timeIntervalSince1970
+        return max(0, Int((to - from) / 3_600))
     }
 
     static func night(reader: StoreReader, window: SleepWindow, now: Int, minuteOfDay: Int, calendar: Calendar) async -> Night {

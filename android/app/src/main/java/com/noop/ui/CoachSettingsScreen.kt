@@ -272,6 +272,7 @@ private fun CoachStoredAccessRows(vm: CoachViewModel, coachOn: Boolean, divider:
     val keyVersion by vm.keyVersion.collectAsStateWithLifecycle()
     val provider by vm.provider.collectAsStateWithLifecycle()
     var ask by remember { mutableStateOf(false) }
+    var askSignOut by remember { mutableStateOf(false) }
     val access = remember(keyVersion, coachOn) {
         removableAccess(coachOn, com.noop.ai.AiKeyStore.hasKey(context), com.noop.ai.AiKeyStore.readChatGpt(context) != null)
     }
@@ -284,10 +285,11 @@ private fun CoachStoredAccessRows(vm: CoachViewModel, coachOn: Boolean, divider:
                 StoredAccessRow(stringResource(R.string.fsp6_coach_forget_key), Palette.statusCritical, null) { ask = true }
             CoachStoredAccess.SignOut ->
                 StoredAccessRow(stringResource(R.string.chatgpt_account_header), com.noop.ui.forge.Forge.colors.text,
-                                stringResource(R.string.chatgpt_sign_out)) { vm.signOutOfChatGpt(context) }
+                                stringResource(R.string.chatgpt_sign_out)) { askSignOut = true }
         }
     }
     if (ask) ForgetKeyDialog(vm, owner) { ask = false }
+    if (askSignOut) SignOutOfChatGptDialog(vm) { askSignOut = false }
 }
 
 /** A row that acts instead of opening a page: no chevron, the action in the warning colour. */
@@ -303,15 +305,17 @@ private fun StoredAccessRow(title: String, titleColor: Color, action: String?, o
     }
 }
 
+/** Asks before the one stored key goes. [onForget] is what goes with it: Disconnect deletes the key here too, so the
+ * chat's menu asks the same question. */
 @Composable
-private fun ForgetKeyDialog(vm: CoachViewModel, owner: AiProvider, onClose: () -> Unit) {
+internal fun ForgetKeyDialog(vm: CoachViewModel, owner: AiProvider, onForget: (() -> Unit)? = null, onClose: () -> Unit) {
     val context = LocalContext.current
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.fsp6_coach_forget_title, owner.displayName)) },
-        text = { Text(stringResource(R.string.fsp6_coach_forget_message)) },
+        text = { Text(StudioText.t("The key is deleted from this phone. You'll need to paste it again to reconnect.")) },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { onClose(); vm.clearKey(context) }) {
+            androidx.compose.material3.TextButton(onClick = { onClose(); if (onForget != null) onForget() else vm.clearKey(context) }) {
                 Text(stringResource(R.string.fsp6_coach_forget_confirm), color = Palette.statusCritical)
             }
         },

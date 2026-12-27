@@ -63,6 +63,21 @@ final class MetricStatesTests: XCTestCase {
         XCTAssertEqual(MetricStates.resolve(.stress, f), .wornTooLittle(secondsLeft: nil))
     }
 
+    /// A morning worn while the phone was elsewhere is on the strap: "about 5 more minutes" was never true for it.
+    func testHoursStillOnTheStrapAreNotTooLittleWear() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let midnight = cal.date(from: DateComponents(year: 2026, month: 12, day: 27))!, at = Int(midnight.timeIntervalSince1970)
+        let now = midnight.addingTimeInterval(10 * 3_600 + 40 * 60)
+        XCTAssertEqual(MetricStates.waitingHours(arrived: at + 5 * 3_600, now: now, calendar: cal), 4, "6 to 10")
+        XCTAssertEqual(MetricStates.waitingHours(arrived: at + 9 * 3_600 + 60, now: now, calendar: cal), 0, "not one whole hour")
+        XCTAssertEqual(MetricStates.waitingHours(arrived: at, now: midnight.addingTimeInterval(6 * 3_600 + 60), calendar: cal), 0)
+        XCTAssertEqual(MetricStates.waitingHours(arrived: at, now: midnight.addingTimeInterval(23 * 3_600), calendar: cal), 16, "until 22")
+        var f = facts(); f.stress = .empty; f.minuteOfDay = 640; f.stressHoursOnStrap = 4
+        XCTAssertEqual(MetricStates.resolve(.stress, f), .notLoaded)
+        f.stressHoursOnStrap = 0
+        XCTAssertEqual(MetricStates.resolve(.stress, f), .wornTooLittle(secondsLeft: 300))
+    }
+
     /// The minutes left are true: a day with exactly so much more heart rate is scored.
     func testTheTimeLeftIsTheRulesOwn() {
         for have in [0, 5, 100, 599] {

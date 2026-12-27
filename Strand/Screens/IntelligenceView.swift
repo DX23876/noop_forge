@@ -51,7 +51,7 @@ struct IntelligenceView: View {
                 NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
                     HStack(spacing: NoopMetrics.rowSpacing) {
                         ProgressView().controlSize(.small)
-                        Text("Crunching your raw streams…").font(StrandFont.subhead)
+                        Text("Calculating your scores…").font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
@@ -216,7 +216,7 @@ struct IntelligenceView: View {
                         .accessibilityHidden(true)
                     Text("How this works").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 }
-                Text("Charge weighs your HRV against your personal baseline (~55%), resting heart rate (~20%), rest quality (~15%), respiration (~5%) and skin-temperature deviation (~5%). Effort is a 0-\(UnitFormatter.effortScaleMax(effortScale)) cardiovascular load in which each minute of heart rate counts for more the closer it sits to your maximum. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams.")
+                Text("Recovery weighs your HRV against what is usual for you (~55%), resting heart rate (~20%), rest quality (~15%), breathing (~5%) and how far your skin temperature is from your usual (~5%). Strain counts how hard your heart worked, from 0 to \(UnitFormatter.effortScaleMax(effortScale)): a minute counts for more the closer your pulse is to your maximum. Sleep comes from movement and heart rate. Everything is calculated on this device from what the strap measured, for every day you wore it.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // The Charge model made concrete — the five weighted inputs, each its own metric accent.

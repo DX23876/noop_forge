@@ -38,9 +38,12 @@ struct CoachSettingsView: View {
     @AppStorage("ai.chatgpt.welcomed") var chatGPTWelcomed = false
     @AppStorage(StudioCoachReview.settingKey) private var studioWeeklyReview = true
     @State var showChatGPTWelcome = false
-    /// Confirmation gate before `clearKey()` — a deliberately separate, harder-to-reach action from
+    /// Confirmation gate before `clearKey(of:)` — a deliberately separate, harder-to-reach action from
     /// Disconnect (#P4 4.3), since it actually deletes the Keychain key.
-    @State var showForgetKeyConfirm = false
+    /// The provider asked about, since with the coach off each stored key has a row of its own.
+    @State var forgettingKeyOf: AIProvider?
+    /// The same question before the ChatGPT sign-in is revoked.
+    @State var showSignOutConfirm = false
     /// The same gate for the sweeping version, which removes every provider's key at once.
     @State var showForgetAllKeysConfirm = false
     /// Presents the "How Coach works" transparency page (#P6 6.2).

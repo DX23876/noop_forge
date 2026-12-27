@@ -326,7 +326,9 @@ struct LogWaterIntent: AppIntent {
         guard (1...3000).contains(ml) else { throw QuickLogShortcutError.implausible }
         guard let repo = await BackupDataIntent.repository() else { throw QuickLogShortcutError.notRunning }
         let total = await repo.logHydration(amountMl: ml)
-        return .result(dialog: "Logged \(WaterText.drink(Double(ml))) of water. Today: \(WaterText.total(total)).")
+        // Beside the goal, as on every page: it reads as the goal only once that is reached.
+        let goal = Double(repo.hydrationGoalML(profileSex: repo.coachProfile().sex))
+        return .result(dialog: "Logged \(WaterText.drink(Double(ml))) of water. Today: \(WaterText.text(WaterText.units.total(total, of: goal))).")
     }
 }
 

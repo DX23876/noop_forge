@@ -15,7 +15,8 @@ final class StrapReadingTests: XCTestCase {
         XCTAssertEqual(signal(pulse: false, worn: nil), .waiting)
         XCTAssertEqual(signal(pulse: false, worn: false), .offWrist)
         XCTAssertEqual(signal(trusted: false), .connecting)
-        XCTAssertEqual(signal(connected: false, searching: true), .connecting)
+        XCTAssertEqual(signal(connected: false, searching: true), .searching)
+        XCTAssertEqual(signal(searching: true), .good, "a link ends the search")
         XCTAssertEqual(signal(connected: false), .notConnected)
     }
 
@@ -28,6 +29,6 @@ final class StrapReadingTests: XCTestCase {
     }
 
     func testOnlyAMissingLinkIsUnlinked() {
-        XCTAssertEqual(StrapReadingState.allCases.filter { !$0.isLinked }, [.notConnected])
+        XCTAssertEqual(StrapReadingState.allCases.filter { !$0.isLinked }, [.notConnected, .searching])
     }
 }

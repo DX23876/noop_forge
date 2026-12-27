@@ -10,7 +10,8 @@ import WhoopStore
 /// The dashboard can be opened from elsewhere (the More index, the macOS sidebar), and rebuilding the
 /// feed there would mean a second assembly path: two code paths, two sets of inputs, and eventually two
 /// different answers to "what matters right now" on one device. So Today publishes what it resolved and
-/// the other entry points read it.
+/// the other entry points read it. Opened before Today was, the page asks for the same assembly itself
+/// (`DashboardMomentum.publishToday`, which the Forge Today builds its feed with).
 ///
 /// Deliberately NOT persisted: this is derived state with a dwell rule and a time-of-day weighting, and
 /// a stale list restored from disk would be worse than an honest empty one. What DOES persist is the
@@ -33,6 +34,8 @@ final class MomentumStore: ObservableObject {
     func publish(_ messages: [MomentumMessage], recentDays: [DailyMetric], day: String = Repository.logicalDayKey(Date())) {
         let messages = messages.map(withAnswer)
         if self.day != day { self.day = day }
+        // A first feed with nothing in it is resolved too: nothing to flag, not still looking.
+        if updatedAt == nil { updatedAt = Date() }
         guard self.messages != messages else { return }
         self.messages = messages
         self.recentDays = recentDays

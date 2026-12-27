@@ -18,6 +18,9 @@ enum StrapReadingText {
         case .notConnected:
             return Words(signal: signal, title: String(localized: "Not connected"),
                          detail: String(localized: "Keep the strap near your phone, then connect."))
+        case .searching:
+            return Words(signal: signal, title: String(localized: "Searching…"),
+                         detail: String(localized: "Keep your strap near your phone with the app open."))
         case .connecting:
             return Words(signal: signal, title: String(localized: "Connecting…"),
                          detail: String(localized: "This can take a few seconds."))

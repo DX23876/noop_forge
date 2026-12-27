@@ -70,9 +70,13 @@ class QuickLogActivity : Activity() {
                             val ml = QuickShortcuts.waterMl(app)
                             val total = com.noop.analytics.HydrationStore.log((app as NoopApplication).repository, ml)
                             val units = UnitPrefs.system(app)
+                            // Beside the goal, as on every page: it reads as the goal only once that is reached.
+                            val repo = (app as NoopApplication).repository
+                            val strain = repo.daysMerged(app.activeDeviceId).lastOrNull { it.day == com.noop.analytics.HydrationStore.dayKey() }?.strain
+                            val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(ProfileStore.from(app).sex, strain)
                             com.noop.core.StudioText.t("Logged %@ of water. Today: %@.",
                                 com.noop.core.CoreWater.drink(ml.toDouble(), units).text,
-                                com.noop.core.CoreWater.total(total, units).text)
+                                com.noop.core.CoreWater.total(total, units, goalMl.toDouble()).text)
                         }.getOrNull()
                     }
                     Toast.makeText(app, said ?: app.getString(R.string.w2_shortcut_not_saved), Toast.LENGTH_LONG).show()

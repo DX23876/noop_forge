@@ -170,17 +170,15 @@ struct MomentumView: View {
         }
     }
 
-    /// Shown when the feed has not been worked out yet. The assembly lives on the Today screen (see
-    /// `MomentumStore`), so opening this from the index on a cold launch can genuinely arrive first.
+    /// Shown while the feed is being read: opened on a cold launch before Today, the page reads it itself
+    /// (`DashboardMomentum.publishToday`).
     private var unresolvedState: some View {
         NoopCard(padding: NoopMetrics.cardPadding, tint: StrandPalette.chargeColor) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Working out what matters")
+            HStack(spacing: NoopMetrics.rowSpacing) {
+                ProgressView().controlSize(.small)
+                Text("Finding what matters today")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("Open Today once and this fills in.")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -549,12 +547,13 @@ enum MomentumSymbol {
 
 /// Standalone host for the Momentum dashboard — what the More index (iOS) and the sidebar (macOS) open.
 ///
-/// It renders the feed Today published rather than resolving one of its own; see `MomentumStore` for
-/// why. Its actions deep-link through the shared app model, because unlike the Today card it has no
+/// It renders the feed Today published; see `MomentumStore` for why. Opened before Today was, it asks for the
+/// same feed itself. Its actions deep-link through the shared app model, because unlike the Today card it has no
 /// sheet state of its own to flip.
 struct MomentumScreen: View {
     @ObservedObject private var store = MomentumStore.shared
     @EnvironmentObject private var repo: Repository
+    @UnobservedAppModel private var model: AppModel
     @State private var showGoalJourney = false
 
     /// What this surface can honour on its own. Charge-breakdown and live-session are Today's sheets and
@@ -567,6 +566,7 @@ struct MomentumScreen: View {
                      recentDays: store.recentDays.isEmpty ? repo.days : store.recentDays,
                      onAction: { if $0 == .goalJourney { showGoalJourney = true } },
                      availableDestinations: Self.servable)
+            .task(id: "\(repo.loaded)|\(repo.refreshSeq)") { await DashboardMomentum.publishToday(repo: repo, model: model) }
             .sheet(isPresented: $showGoalJourney) {
                 NavigationStack {
                     CoachGoalJourneyScreen()

@@ -92,6 +92,8 @@ final class CoreStrapTests: XCTestCase {
         XCTAssertEqual(good, CoreRead.json(StrapReadingText.words(.good)))
         let off = await CoreCall.run("strap.signal", #"{"connected":true,"trusted":true,"fullyPaired":true,"worn":false}"#)
         XCTAssertEqual(off, CoreRead.json(StrapReadingText.words(.offWrist)))
+        let looking = await CoreCall.run("strap.signal", #"{"connected":false,"searching":true}"#)
+        XCTAssertEqual(looking, CoreRead.json(StrapReadingText.words(.searching)))
         // Whenever something is missing there is a step that helps, and only then.
         for signal in StrapReadingState.allCases {
             XCTAssertEqual(StrapReadingText.words(signal).detail == nil, signal == .good)

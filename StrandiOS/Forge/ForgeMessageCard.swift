@@ -399,9 +399,9 @@ private struct ForgeMessageStackView: View {
             if !centre.cards.isEmpty {
                 stack
                     .padding(.bottom, CGFloat(min(2, centre.cards.count - 1)) * Self.peek)
-                    .transition(.opacity)
+                    .transition(ForgeWordsInTurn.transition)
             } else if centre.undoing != nil {
-                gone.transition(.opacity)
+                gone.transition(ForgeWordsInTurn.transition)
             }
         }
         // The page keeps 12 between two cards; the rings and the message stand 16 apart.
@@ -440,29 +440,21 @@ private struct ForgeMessageStackView: View {
             .rotationEffect(.degrees(turn), anchor: UnitPoint(x: 0.5, y: 1.6))
             .opacity(fade)
             .zIndex(Double(-index))
+            .modifier(CardAnswers(card: card, opened: { opened(card) }, spoken: centre.spoken(card),
+                                  menuOpened: { centre.touch(ahead: 15) }, menu: { menu(card) }))
+            // Only the front card answers; the ones behind only stand there. Said here and not by leaving the answers
+            // out: a card without them would be another view, and moving back it would fade over itself.
+            .allowsHitTesting(first)
             .accessibilityHidden(!first)
-            .modifier(FrontOnly(front: first) { front(card, $0) })
+            .transition(ForgeWordsInTurn.transition)
     }
 
     private func face(_ card: TodayMessages.Card, first: Bool, depth: CGFloat) -> some View {
         let behind: CGFloat = max(0, 1 - depth * 2)
-        return ForgeMessageFace(card: card, ring: rings.ring(card.speaker), warningWord: centre.words.warning,
+        return ForgeMessageFace(card: card, front: first, ring: rings.ring(card.speaker), warningWord: centre.words.warning,
                                 undo: first && centre.undoing != nil ? centre.words.undo : nil,
                                 tip: first ? max(0, 1 - progress * 2) : behind, shown: first ? 1 : behind, depth: depth,
                                 onUndo: { withAnimation(motion) { centre.undo() } }, onAct: { act(card); acted(card) })
-    }
-
-    /// What only the front card answers to.
-    private func front(_ card: TodayMessages.Card, _ content: AnyView) -> some View {
-        content
-            .contentShape(Rectangle())
-            .onTapGesture { if card.opens { opened(card) } }
-            // Nothing moves behind an open menu, which says nothing when it closes.
-            .contextMenu { Group { menu(card) }.onAppear { centre.touch(ahead: 15) } }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: centre.spoken(card)))
-            .accessibilityAddTraits(card.opens ? .isButton : [])
-            .accessibilityActions { menu(card) }
     }
 
     /// The same list for a long press and for VoiceOver.
@@ -559,13 +551,34 @@ private struct ForgeMessageStackView: View {
     }
 }
 
-/// Lets the front card answer and the ones behind only stand there.
-private struct FrontOnly<Front: View>: ViewModifier {
-    let front: Bool
-    @ViewBuilder let with: (AnyView) -> Front
+/// What a card answers to: a tap, a long press and VoiceOver.
+private struct CardAnswers<Menu: View>: ViewModifier {
+    let card: TodayMessages.Card
+    let opened: () -> Void
+    let spoken: String
+    let menuOpened: () -> Void
+    @ViewBuilder let menu: () -> Menu
 
     func body(content: Content) -> some View {
-        if front { with(AnyView(content)) } else { content.allowsHitTesting(false) }
+        content
+            .contentShape(Rectangle())
+            .onTapGesture { if card.opens { opened() } }
+            // Nothing moves behind an open menu, which says nothing when it closes.
+            .contextMenu { Group { menu() }.onAppear(perform: menuOpened) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: spoken))
+            .accessibilityAddTraits(card.opens ? .isButton : [])
+            .accessibilityActions { menu() }
+    }
+}
+
+/// One text gives its place to another: the old words are gone before the new ones come, so two texts never lie on top
+/// of each other. Android fades by the same times (`WORDS_OUT` in `ForgeMessageCard.kt`).
+private enum ForgeWordsInTurn {
+    static let out: Animation = .easeIn(duration: 0.12)
+    static let come: Animation = .easeOut(duration: 0.2).delay(0.12)
+    static var transition: AnyTransition {
+        .asymmetric(insertion: .opacity.animation(come), removal: .opacity.animation(out))
     }
 }
 
@@ -574,6 +587,8 @@ private struct FrontOnly<Front: View>: ViewModifier {
 /// One message as it is drawn: the words, the foot, the speaker's tip or face, the picture, the surface.
 private struct ForgeMessageFace: View {
     let card: TodayMessages.Card
+    /// The card in front. As it changes, its words go before those of the next one come.
+    let front: Bool
     let ring: ForgeMessageRings.Ring?
     let warningWord: String
     /// "Undo" in place of the time, right after the card before it was put away.
@@ -624,6 +639,7 @@ private struct ForgeMessageFace: View {
         .opacity(shown)
         .background { surface.padding(.top, -Self.tipHeight) }
         .overlay(alignment: .topTrailing) { if hasFace { face.padding(.trailing, 18).offset(y: -20).opacity(shown) } }
+        .animation(front ? ForgeWordsInTurn.come : ForgeWordsInTurn.out, value: front)
     }
 
     private var headline: some View {
@@ -674,10 +690,11 @@ private struct ForgeMessageFace: View {
     private var times: some View {
         HStack(spacing: 12) {
             if let undo {
-                ForgeMessageUndo(title: undo, action: onUndo)
+                ForgeMessageUndo(title: undo, action: onUndo).transition(ForgeWordsInTurn.transition)
             } else {
                 Text(verbatim: [card.speaker == "coach" && !hasFace ? CoachIdentityStore.shared.identity.name : "", card.time]
                     .filter { !$0.isEmpty }.joined(separator: " · "))
+                    .transition(ForgeWordsInTurn.transition)
             }
             if let more = card.more { Text(verbatim: more) }
         }

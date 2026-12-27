@@ -487,6 +487,9 @@ final class CoachGoalStore: ObservableObject {
 
     static var shared = CoachGoalStore()
 
+    /// The history line of a goal that was given its template afterwards (stored).
+    static let linkedToTemplate = "Linked to a goal template"
+
     /// Upper bound on simultaneously ACTIVE (active/paused) goals. `CoachGoal.Kind` has 8 cases, so the
     /// one-per-kind rule alone would allow more than this — the real ceiling is this ceiling, not the kind
     /// count, so the limit message should say "N active goals", never imply "one of each kind".
@@ -784,9 +787,20 @@ final class CoachGoalStore: ObservableObject {
     /// A train-regularly goal reads its weeks from a weekly goal, so it gets one: an open weekly workouts
     /// goal without a sport filter that serves no other goal is adopted, otherwise one is created with the
     /// goal's sessions a week. Without room for it the goal is left for a later run.
+    ///
+    /// A weekly goal an earlier release made this way began on that day; it gets its long-term goal's start.
     func assignTemplatesToLegacyGoals(periodStore: PeriodGoalStore? = nil, today: String,
                                       now: Date = Date()) {
         let periodStore = periodStore ?? .shared
+        // Goals an earlier release converted: their weekly goal began on that day. Only one made in the same run counts
+        // (it is as old as the history line, never older), so a weekly goal the wearer set keeps its own start.
+        for goal in goals {
+            guard goal.templateId == GoalTemplateID.trainingWeekly.rawValue, let id = goal.measure?.weeklyGoalId,
+                  let weekly = periodStore.goal(id: id), weekly.parentGoalId == goal.id,
+                  let linked = goal.history.last(where: { $0.what == Self.linkedToTemplate })?.date,
+                  (0...60).contains(weekly.createdAt.timeIntervalSince(linked)) else { continue }
+            periodStore.startWithParent(id, at: goal.createdAt)
+        }
         var updated = goals
         var changed = false
         for index in updated.indices {
@@ -821,7 +835,7 @@ final class CoachGoalStore: ObservableObject {
             }
             updated[index].templateId = template.rawValue
             updated[index].measure = spec
-            updated[index].history.append(.init(date: now, what: "Linked to a goal template"))
+            updated[index].history.append(.init(date: now, what: Self.linkedToTemplate))
             if updated[index].history.count > 20 {
                 updated[index].history.removeFirst(updated[index].history.count - 20)
             }
