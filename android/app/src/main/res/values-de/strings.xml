@@ -2679,8 +2679,6 @@
     <string name="forge_settings_hrv_deep">Tiefschlaf</string>
     <string name="forge_settings_hrv_rescoring">Deine letzten Nächte werden neu bewertet. Recovery aktualisiert sich danach.</string>
     <string name="forge_settings_charge_detail">Normalwert der Recovery neu kalibrieren</string>
-    <string name="forge_settings_icon_titanium">Titan</string>
-    <string name="forge_settings_icon_blue">Blaues Titan</string>
     <string name="forge_settings_auto_backup_detail">Täglich eine datierte Sicherung in einen Ordner</string>
     <string name="forge_settings_imports">Importe</string>
     <string name="forge_settings_data_sources_detail">WHOOP-Verlauf, Apple Health und Health Connect</string>

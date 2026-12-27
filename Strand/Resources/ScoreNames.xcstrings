@@ -3694,6 +3694,28 @@
           }
         }
       }
+    },
+    "Your Charge is as usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ist wie sonst."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Wide · Charge, Effort and Rest as rings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breit · Erholung, Belastung und Schlaf als Ringe"
+          }
+        }
+      },
+      "extractionState" : "manual"
     }
   },
   "version" : "1.0"

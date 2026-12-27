@@ -2614,8 +2614,6 @@
     <string name="forge_settings_hrv_deep">Глубокий сон</string>
     <string name="forge_settings_hrv_rescoring">Последние ночи оцениваются заново. Recovery обновится после этого.</string>
     <string name="forge_settings_charge_detail">Перекалибровать базу Recovery</string>
-    <string name="forge_settings_icon_titanium">Титан</string>
-    <string name="forge_settings_icon_blue">Синий титан</string>
     <string name="forge_settings_auto_backup_detail">Ежедневная копия с датой в папку</string>
     <string name="forge_settings_imports">Импорт</string>
     <string name="forge_settings_data_sources_detail">История WHOOP, Apple Здоровье и Health Connect</string>
