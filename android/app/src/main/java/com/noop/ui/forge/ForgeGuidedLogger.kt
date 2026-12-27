@@ -28,14 +28,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.core.CoreTraining
@@ -54,9 +58,9 @@ import com.noop.ui.legibleText
 
 /** Training's one strong button, tall enough to hit between two sets. */
 @Composable
-private fun GuidedButton(title: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(Forge.colors.trainingFill)
-            .clickable(role = Role.Button, onClick = onClick),
+internal fun GuidedButton(title: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(Forge.colors.trainingFill)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Check, contentDescription = null, tint = studioOnAccent(), modifier = Modifier.size(22.dp))
         Text(title, style = Forge.type.headline, color = studioOnAccent())
@@ -66,7 +70,8 @@ private fun GuidedButton(title: String, onClick: () -> Unit) {
 /** What the guided page can do besides the set itself. */
 internal class GuidedActions(val undo: (() -> Unit)?, val adjust: (field: TrainingSetInput, up: Boolean) -> Unit,
                              val commit: (CoreTraining.DraftSet) -> Unit, val done: (CoreTraining.DraftSet) -> Unit,
-                             val startTimed: (() -> Unit)?, val taken: () -> Unit, val howTo: () -> Unit, val hurts: () -> Unit)
+                             val startTimed: (() -> Unit)?, val taken: () -> Unit, val howTo: () -> Unit, val hurts: () -> Unit,
+                             val speak: () -> Unit)
 
 @Composable
 internal fun GuidedSetPage(step: CoreWorkoutDetail.Step, figures: CoreTraining.Figures?, exercise: CoreTraining.DraftExercise,
@@ -102,6 +107,7 @@ internal fun GuidedSetPage(step: CoreWorkoutDetail.Step, figures: CoreTraining.F
                         StrengthButton(StudioText.t("Start timed set"), Modifier.fillMaxWidth(), tinted = false) { focus.clearFocus(); start() }
                     }
                 }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SpokenSetButton { focus.clearFocus(); actions.speak() } }
                 GuidedButton(step.done) { focus.clearFocus(); actions.done(entry.values(done = true)) }
             }
         }
@@ -126,7 +132,7 @@ internal fun GuidedEnd(step: CoreWorkoutDetail.Step, undo: (() -> Unit)?, onAdd:
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
                 Text(step.allDone, style = Forge.type.title1, color = Forge.colors.text, modifier = Modifier.semantics { heading() })
-                GuidedButton(step.finish, onFinish)
+                GuidedButton(step.finish, onClick = onFinish)
                 TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
                     Text(StudioText.t("Add exercise"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = strengthAccent().legibleText())
                 }
@@ -181,6 +187,23 @@ private fun GuidedValue(field: TrainingSetInput, entry: SetEntry, mass: UnitSyst
                       height = 56.dp,
                       style = Forge.type.title1.copy(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)) // theme-ok: sized to its field, face from the theme
             GuidedStep(Icons.Rounded.Add, "$name, " + StudioText.t("More")) { onStep(true) }
+        }
+    }
+}
+
+/** The same row for a value that only steps through what there is, with a line under it ([detail], the plates of a side). */
+@Composable
+internal fun GuidedChoice(title: String, value: String, detail: String? = null, enabled: Boolean = true, onStep: (up: Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.groupedRadius)).padding(ForgeMetrics.space3),
+           horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(title, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            GuidedStep(Icons.Rounded.Remove, "$title, " + StudioText.t("Less")) { if (enabled) onStep(false) }
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
+                ForgeFigureText(value, forgeFigureStyle(28f), Forge.colors.text)
+                detail?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary, textAlign = TextAlign.Center) }
+            }
+            GuidedStep(Icons.Rounded.Add, "$title, " + StudioText.t("More")) { if (enabled) onStep(true) }
         }
     }
 }

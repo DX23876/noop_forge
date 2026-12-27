@@ -45,6 +45,8 @@ class CoachVoiceInput(
     private val onError: (String) -> Unit,
     /** Dictation ended on its own (an error); the composer drops its listening state. */
     private val onStopped: () -> Unit = {},
+    /** The same sentence as the recogniser could also have heard it, best first, before [onFinal]. A spoken set asks when they disagree. */
+    private val onHeard: ((List<String>) -> Unit)? = null,
 ) {
     /** True from [start] until the wearer stops: a pause ends one recognition, then the next one starts. */
     private var keepListening = false
@@ -58,9 +60,13 @@ class CoachVoiceInput(
      * Below API 31, the on-device-only APIs don't exist, so voice is disabled — matching iOS,
      * which disables voice when `supportsOnDeviceRecognition` is false.
      */
-    fun isAvailable(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    fun isAvailable(): Boolean = isAvailable(context)
+
+    companion object {
+        /** The same without a controller, for a button that is only drawn where it can work. */
+        fun isAvailable(context: Context): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    }
 
     /** Whether RECORD_AUDIO is already granted. */
     fun isPermissionGranted(): Boolean =
@@ -125,10 +131,9 @@ class CoachVoiceInput(
 
             override fun onResults(results: Bundle?) {
                 isRecording = false
-                val text = results
-                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    ?.firstOrNull()
-                    .orEmpty()
+                val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                onHeard?.invoke(heard)
+                val text = heard.firstOrNull().orEmpty()
                 onFinal(text)
                 // A pause ended this recognition; dictation goes on until the wearer stops it, as on iOS.
                 if (keepListening) recognizer?.startListening(intent).also { isRecording = true } else onStopped()

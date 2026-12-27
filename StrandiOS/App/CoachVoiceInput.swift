@@ -60,6 +60,8 @@ final class CoachVoiceInput: ObservableObject {
     @Published private(set) var mode: Mode = .dictation
     /// Everything heard so far in this session.
     @Published var partialTranscript: String = ""
+    /// The same sentence as the recogniser could also have heard it, best first. A spoken set asks when they disagree.
+    private(set) var alternatives: [String] = []
     /// Input level, 0…1, for the recording strip.
     @Published private(set) var level: Float = 0
     /// When the running session started, for its timer.
@@ -205,6 +207,7 @@ final class CoachVoiceInput: ObservableObject {
         self.mode = mode
         committed = ""
         partialTranscript = ""
+        alternatives = []
         statusMessage = nil
         partialHandler = partial
         let token = UUID()
@@ -267,6 +270,7 @@ final class CoachVoiceInput: ObservableObject {
                 guard let self, self.sessionID == token else { return }
                 if let result {
                     let heard = result.bestTranscription.formattedString
+                    self.alternatives = result.transcriptions.prefix(5).map { Self.joined(self.committed, $0.formattedString) }
                     self.partialTranscript = Self.joined(self.committed, heard)
                     self.partialHandler?(self.partialTranscript)
                     if result.isFinal, self.isRecording {

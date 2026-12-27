@@ -115,6 +115,7 @@ import com.noop.analytics.Sport
 import com.noop.analytics.WorkoutSport
 import com.noop.core.CoreGoals
 import com.noop.core.CoreGymCoach
+import com.noop.core.CoreInput
 import com.noop.core.CorePrefs
 import com.noop.core.CoreRead
 import com.noop.core.CoreStrengthRound
@@ -1339,6 +1340,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var painFor by remember { mutableStateOf<Pair<String, CoreTraining.JointPain>?>(null) }
     /** "Machine is taken": the entry and the core's answer, what to do meanwhile. */
     var takenFor by remember { mutableStateOf<Pair<String, CoreTraining.WhileTaken>?>(null) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    // The exercise a set is being spoken for ([SpokenSetSheet]).
+    var speaking by remember { mutableStateOf<String?>(null) }
     // The plate calculator's starting total, while it is open (`TrainingPlateRequest`).
     var plateTarget by remember { mutableStateOf<Double?>(null) }
     // The exercise whose library page, with the wearer's history of it, is open ("Exercise history").
@@ -1719,6 +1723,23 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         lighter = null
         saving.invokeOnCompletion { startRest(exercise, set); askCoach(exercise, set) }
     }
+    /** A spoken set the wearer confirmed (iOS `logSpoken`): the core writes its row and ticks a new one off, then the rest starts as after any tick. */
+    suspend fun logSpoken(proposal: org.json.JSONObject, entry: String): Boolean {
+        val saved = changes.withLock {
+            CoreInput.spokenSave(context, proposal, entry).json?.also { core(context) { CoreTraining.draft() }?.let { draft = it } }
+        } ?: return false
+        val exercise = saved.optString("exercise")
+        val set = saved.optString("set")
+        if (saved.optBoolean("isNew")) {
+            guidedUndo = exercise to set
+            lighter = null
+            ForgeHaptic.COMMIT.play(view)
+            startRest(exercise, set)
+        }
+        askCoach(exercise, set)
+        return true
+    }
+    speaking?.let { entry -> SpokenSetSheet(entry, onDismiss = { speaking = null }) { logSpoken(it, entry) } }
     fun askTaken(entry: String) = scope.launch {
         val dismissed = dismissedTrainingWorkouts(context)
         withContext(Dispatchers.IO) { CoreTraining.whileTaken(context, entry, dismissed) }?.let { takenFor = entry to it }
@@ -1762,7 +1783,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 afterTick(exercise.id, set.id, change { CoreTraining.setValues(exercise.id, typed) })
             },
             startTimed = if (timed) { { rest = null; change { CoreTraining.startTimedSet(exercise.id, set.id) } } } else null,
-            taken = { askTaken(exercise.id) }, howTo = { historyFor = exercise.exerciseId }, hurts = { askPain(exercise) }))
+            taken = { askTaken(exercise.id) }, howTo = { historyFor = exercise.exerciseId }, hurts = { askPain(exercise) },
+            speak = { speaking = exercise.id }))
     }
 
     @Composable
@@ -1916,14 +1938,17 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         if (!set.done && updated.done) afterTick(exercise.id, set.id, saving)
                     }
                 }
-                Row(Modifier.fillMaxWidth().heightIn(min = 40.dp)
-                        .background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.groupedRadius))
-                        .clickable { change { CoreTraining.addSet(exercise.id) } },
-                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.forge_training_add_set), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                         color = Forge.colors.text)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).heightIn(min = 48.dp)
+                            .background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.groupedRadius))
+                            .clickable { change { CoreTraining.addSet(exercise.id) } },
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.forge_training_add_set), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                             color = Forge.colors.text)
+                    }
+                    SpokenSetButton { speaking = exercise.id }
                 }
             }
         }

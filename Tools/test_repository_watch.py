@@ -183,6 +183,7 @@ HANDS_ON = {
     "ForgeWidgetGallery": "handed to the sheets and tiles it opens",
     "ForgeModeOfferLine": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeStrapClockTicker": "read in its minute loop",
+    "StrengthTestWeekCard": "read in a task that runs again with new workouts and sets",
     "StrengthOffersCard": "read in a task or a button, or handed to a child view that follows it itself",
     "StudioActiveCard": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeYearInSportPage": "read in a task that runs again with new workouts and sets",

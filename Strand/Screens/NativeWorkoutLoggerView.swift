@@ -1072,6 +1072,9 @@ struct NativeWorkoutLoggerView: View {
                                                                                  style: .continuous))
             }
             .foregroundStyle(StrandPalette.textPrimary)
+            #if os(iOS)
+            SpokenSetButton(model: model, entry: exercise.id, exercises: exercises) { _, isNew in if isNew { setCompletionHaptic() } }
+            #endif
         }
         .font(StrandFont.subhead.weight(.semibold))
         .buttonStyle(.plain)
@@ -1975,6 +1978,15 @@ struct NativeWorkoutLoggerView: View {
                                            unilateral: definition?.isUnilateral == true)
                         }
                         .id(exercise.sets[step.setIndex].id)
+                        #if os(iOS)
+                        SpokenSetButton(model: model, entry: exercise.id, exercises: exercises) { set, isNew in
+                            guard isNew else { return }
+                            guidedUndo = set
+                            if NativeWorkoutEngine.nextOpenSet(in: model.draft) == nil { model.skipRest() }
+                            setCompletionHaptic()
+                        }
+                        .frame(maxWidth: .infinity)
+                        #endif
                         GuidedButton(title: WorkoutDetailText.done) {
                             focusedSetField = nil
                             guidedUndo = exercise.sets[step.setIndex].id

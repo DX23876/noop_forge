@@ -259,7 +259,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer,
                                                 onSettings = { setup = p.kind }) }
             // The day's strength offers under the plans, as iOS: an easier session, a lift that stands still, a set more or less.
-            if (hub) StrengthOffersCard(rememberStrengthRound())
+            if (hub) { StrengthOffersCard(rememberStrengthRound()); StrengthTestWeekCard() }
             // Everything has been read, no plan is followed or drafted and hardly any training lately: the first-run moment (iOS `firstPlanCard`).
             val noPlanYet = hub && plansRead != null && studio?.optBoolean("newcomer") == true && strengthRead && !studioActive && studioDrafts == 0 &&
                 plans.isEmpty() && strength == null && strengthToday == null && !stopped

@@ -17,6 +17,7 @@ struct ForgeStrengthView: View {
     @StateObject private var round = StrengthRoundModel()
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     @State private var scrolledPast = false
+    @State private var opensTestWeek = false
 
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
 
@@ -27,6 +28,7 @@ struct ForgeStrengthView: View {
                                   scrolledPast: $scrolledPast)
                 nextUp
                 StrengthOffersCard(model: round)
+                StrengthTestWeekCard { opensTestWeek = true }
                 if let week = round.cards?.week, !week.rows.isEmpty { StrengthWeekCard(week: week) }
                 if model.loaded {
                     volume
@@ -41,6 +43,7 @@ struct ForgeStrengthView: View {
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "Strength"), showsTitle: scrolledPast)
+        .navigationDestination(isPresented: $opensTestWeek) { StrengthTestWeekPage() }
         .task(id: repo.reloadKey(.strength, .workouts, .soreness, .body, .profile, .daily)) {
             await hub.load(repo: repo, session: session, weekStartsOn: weekStart)
             await round.load(repo: repo)
@@ -206,6 +209,13 @@ struct ForgeStrengthView: View {
                 NavigationLink(value: ForgeRoute.muscles) {
                     ForgeRow(systemImage: "figure.strengthtraining.traditional", tint: ForgeColor.trainingAccent,
                              title: String(localized: "Muscles"), subtitle: String(localized: "Balance, fatigue and strength on a body map"))
+                }
+                if PageReady.strengthTest {
+                    ForgeRowDivider()
+                    NavigationLink(value: ForgeRoute.strengthTest) {
+                        ForgeRow(systemImage: "scalemass", tint: ForgeColor.trainingAccent, title: AppPages.title(.strengthTest),
+                                 subtitle: String(localized: "A week of light sets that finds your start weights"))
+                    }
                 }
                 ForgeRowDivider()
                 NavigationLink(value: ForgeRoute.enduranceStrength) {

@@ -364,6 +364,21 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         touchAndPersist(immediate: true)
     }
 
+    /// A spoken set the wearer confirmed (`SpokenSetSheet`): its row is written and, for a new set, ticked off with its rest and
+    /// its next weight, like a set logged by hand. An exercise that is not in the workout is added first. The set's id, nil when
+    /// there was nothing to write it to.
+    func logSpoken(_ proposal: SpokenSet.Proposal, near entry: UUID?) -> UUID? {
+        guard let id = proposal.exercise?.id else { return nil }
+        if proposal.kind == .newSet, proposal.isComplete, !draft.exercises.contains(where: { $0.exerciseId == id }) {
+            guard let definition = definitions[id] else { return nil }
+            addExercise(definition)
+        }
+        guard let at = NativeWorkoutEngine.write(proposal, near: entry, definition: definitions[id], in: &draft) else { return nil }
+        let set = draft.exercises[at.exercise].sets[at.set].id
+        if proposal.kind == .newSet { toggleSet(exerciseIndex: at.exercise, setIndex: at.set) } else { touchAndPersist(immediate: true) }
+        return set
+    }
+
     func skipRest() {
         cancelTimer()
     }
