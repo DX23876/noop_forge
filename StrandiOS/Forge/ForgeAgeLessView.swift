@@ -212,6 +212,13 @@ struct ForgeAgeLessView: View {
             }
             .chartYScale(domain: lo...hi)
             .chartXAxis(.hidden)
+            // On the leading side, clear of the newest week's dot.
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                    AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
+                    AxisValueLabel().font(ForgeFont.axis).foregroundStyle(ForgeColor.secondary)
+                }
+            }
             // Holding reads a week, a tap shows the whole page for it.
             .chartOverlay { proxy in
                 ChartReadingLayer(proxy, reader: reader, spots: spots, axis: .place, tapped: { index = $0 }) { _ in tint }
@@ -228,9 +235,17 @@ struct ForgeAgeLessView: View {
                 @unknown default: break
                 }
             }
-            if let first = snapshot.weeks.first, snapshot.weeks.count > 1 {
+            if let first = snapshot.weeks.first, let last = snapshot.weeks.last, snapshot.weeks.count > 1 {
+                HStack {
+                    Text(verbatim: Self.weekLabel(first.day))
+                    Spacer()
+                    Text(verbatim: Self.weekLabel(last.day))
+                }
+                .font(ForgeFont.axis).foregroundStyle(ForgeColor.secondary)
+                .accessibilityHidden(true)
                 let change = snapshot.weeks[shown].result.healthspanAge - first.result.healthspanAge
-                Text("\(HealthspanSection.signedYears(change)) since \(Self.weekLabel(first.day))")
+                Text(abs(change) < 0.05 ? String(localized: "No change since \(Self.weekLabel(first.day))")
+                     : String(localized: "\(HealthspanSection.signedYears(change)) since \(Self.weekLabel(first.day))"))
                     .font(ForgeFont.overDate)
                     .foregroundStyle(change <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
                     .padding(.horizontal, 10).frame(minHeight: 28)

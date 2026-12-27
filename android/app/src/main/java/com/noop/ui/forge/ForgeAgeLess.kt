@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -435,6 +436,9 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
             // One dot: the week whose figures stand above, the newest until another is picked.
             forgeDot(at[shown], if (shown == weeks.lastIndex) tint else selected, surface)
         }
+        if (weeks.size > 1) Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(weeks.first(), weeks.last()).forEach { Text(weekLabel(it.day), style = Forge.type.caption, color = Forge.colors.textSecondary) }
+        }
         Text(com.noop.core.StudioText.t("Dashed: your actual age. Hold to read, tap to show another week."), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
@@ -456,7 +460,8 @@ private fun Bar(position: Double?, target: Double?, filled: Boolean = false) {
                     .background(Forge.colors.textTertiary))
         }
         if (!filled && position != null) {
-            Box(Modifier.align(Alignment.CenterStart).offset(x = w * position.toFloat() - 6.dp).size(12.dp).clip(CircleShape)
+            // Whole at both ends of the track.
+            Box(Modifier.align(Alignment.CenterStart).offset(x = (w * position.toFloat() - 6.dp).coerceIn(0.dp, maxOf(0.dp, w - 12.dp))).size(12.dp).clip(CircleShape)
                     .background(accent))
         }
     }

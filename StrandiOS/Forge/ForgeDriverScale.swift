@@ -39,12 +39,13 @@ struct ForgeDriverScale: View {
                     }
                 }
                 .frame(height: 10)
-                Circle().fill(ForgeColor.text).frame(width: 12, height: 12)
-                    .overlay(Circle().stroke(ForgeColor.card, lineWidth: 2))
-                    .position(x: min(max(w * position(sixMonth), 6), w - 6), y: g.size.height / 2)
+                // The knob on a clean gap in the bar, whole at both ends.
+                Circle().fill(ForgeColor.card).frame(width: 16, height: 16)
+                    .overlay(Circle().fill(ForgeColor.text).frame(width: 10, height: 10))
+                    .position(x: min(max(w * position(sixMonth), 8), w - 8), y: g.size.height / 2)
             }
         }
-        .frame(height: 14)
+        .frame(height: 16)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(format(sixMonth)))
     }
