@@ -169,6 +169,9 @@ import com.noop.update.UpdateWatch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
+/** The name of the energy readout. A name, never translated. */
+private const val FORGECORE_NAME = "Forgecore"
+
 // Settings › Help, Lab and About.
 
 private const val SOURCE_URL = "https://github.com/DX23876/noop_forge"
@@ -268,7 +271,7 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
     // Lab "Forgecore", as on iOS: off until somebody wants to try it. Its name is the same in every language.
     if (pageReady("forgecore")) SettingsCard(title = null, blurb = com.noop.core.StudioText.t(
         "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.")) {
-        ToggleRow("Forgecore", null, ForgeExtras.isOn(context, ForgeExtras.FORGECORE)) { ForgeExtras.set(context, ForgeExtras.FORGECORE, it) }
+        ToggleRow(FORGECORE_NAME, null, ForgeExtras.isOn(context, ForgeExtras.FORGECORE)) { ForgeExtras.set(context, ForgeExtras.FORGECORE, it) }
     }
     // Self-hosted push, from Data and backup (decision 13): a default-off export to a server the wearer owns.
     SettingsCard(title = null, blurb = null) {

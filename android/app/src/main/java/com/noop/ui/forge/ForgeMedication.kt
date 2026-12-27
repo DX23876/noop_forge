@@ -64,6 +64,9 @@ import java.time.format.TextStyle
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
+/** The plus sign before a count of further doses (a sign, not a text). */
+private const val MORE_SIGN = "+"
+
 /** "Hide names in the plus", the iPhone's key (`MedicationFormat.hideNamesKey`). */
 internal object MedicationPrefs {
     private const val HIDE = "medication.hideNames"
@@ -231,8 +234,7 @@ private fun MedicationWeek(days: List<JSONObject>, shown: String?, today: String
                 Text(weekdayName(context, weekdayOf(day), TextStyle.SHORT_STANDALONE), style = Forge.type.footnote, maxLines = 1,
                      color = if (day == shown) Forge.colors.text else Forge.colors.textSecondary)
                 doses.take(4).forEach { MedicationMark(it.getString("state"), 16.dp) }
-                val more = "+${doses.size - 4}"
-                if (doses.size > 4) Text(more, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                if (doses.size > 4) Text(MORE_SIGN + (doses.size - 4), style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
         }
     }

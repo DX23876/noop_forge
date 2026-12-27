@@ -21,6 +21,11 @@ struct WorkoutStepBeatSection: View {
 
     private var usual: StepBeat.Usual? { fromRuns ?? (steps > 0 ? StepBeat.counted(steps, oneFoot: oneFoot) : nil) }
 
+    /// The two core sentences under the switch, one blank line apart.
+    private var beatFooterText: String {
+        [RunningText.Beat.method.words, RunningText.Beat.promise.words].joined(separator: String(repeating: Character(UnicodeScalar(10)), count: 2))
+    }
+
     var body: some View {
         Section {
             Toggle(isOn: $isOn) { Text(verbatim: RunningText.Beat.title.words) }
@@ -40,7 +45,7 @@ struct WorkoutStepBeatSection: View {
             }
         } footer: {
             if isOn {
-                Text(verbatim: "\(RunningText.Beat.method.words)\n\n\(RunningText.Beat.promise.words)")
+                Text(verbatim: beatFooterText)
             }
         }
         .task {

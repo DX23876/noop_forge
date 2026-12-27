@@ -126,7 +126,7 @@ private fun HeatQuestions(ask: String, list: List<JSONObject>, onAnswer: (JSONOb
         Text(ask, Modifier.semantics { heading() }, style = Forge.type.headline, color = Forge.colors.text)
         list.forEach { q ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Text("${WorkoutEditing.displaySport(q.optString("sport"))}, ${shortDate(q.optString("day"))}", style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+                Text(listOf(WorkoutEditing.displaySport(q.optString("sport")), shortDate(q.optString("day"))).joinToString(", "), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                      color = Forge.colors.text)
                 ForgeCardButtons(StudioText.t("Yes"), StudioText.t("No"), onSecond = { onAnswer(q, false) }) { onAnswer(q, true) }
             }

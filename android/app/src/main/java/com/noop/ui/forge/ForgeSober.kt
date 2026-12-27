@@ -59,6 +59,9 @@ import com.noop.ui.legibleText
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
+/** The field of the stretch that holds its end time (a wire name, never shown). */
+private const val END_TS_FIELD = "endTs"
+
 /** What the sober page asks for on a sheet, as on the iPhone (`SoberSheet`). */
 internal sealed interface SoberAsk {
     data object Choose : SoberAsk
@@ -390,8 +393,7 @@ private fun ColumnScope.SoberHistory(detail: JSONObject?, onOpen: (JSONObject) -
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
                     Text(wire.getString("text"), Modifier.weight(1f), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                    val until = stretch.jsonLong("endTs")
-                    Text(until?.let { StudioText.t("%@ to %@", from, PrivateFormat.day(context, it)) } ?: StudioText.t("Since %@", from),
+                    Text(stretch.jsonLong(END_TS_FIELD)?.let { StudioText.t("%@ to %@", from, PrivateFormat.day(context, it)) } ?: StudioText.t("Since %@", from),
                          style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
             }
