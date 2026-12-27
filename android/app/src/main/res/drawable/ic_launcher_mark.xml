@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Forge mark as one shape, for themed icons: the launcher gives it its colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1536" android:viewportHeight="1536">
+    <group android:translateX="256" android:translateY="256">
+        <path android:fillColor="#FF000000"
+            android:pathData="M208.77,625.66A8.00,8.00 0 0 1 195.00,620.12L195.00,437.09A62.00,62.00 0 0 1 212.45,393.97L377.88,223.02A92.00,92.00 0 0 1 443.99,195.00L811.36,195.00A14.00,14.00 0 0 1 822.41,217.60L723.81,344.26A46.00,46.00 0 0 1 687.51,362.00L501.20,362.00A92.00,92.00 0 0 0 434.85,390.27Z" />
+        <path android:fillColor="#FF000000"
+            android:pathData="M239.84,818.85A26.00,26.00 0 0 1 195.00,800.93L195.00,724.43A46.00,46.00 0 0 1 207.72,692.67L422.54,467.53A76.00,76.00 0 0 1 477.53,444.00L715.33,444.00A14.00,14.00 0 0 1 726.37,466.61L619.81,603.28A46.00,46.00 0 0 1 583.54,621.00L464.04,621.00A84.00,84.00 0 0 0 403.17,647.11Z" />
+    </group>
+</vector>

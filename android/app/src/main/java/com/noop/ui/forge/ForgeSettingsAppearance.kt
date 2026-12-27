@@ -160,7 +160,6 @@ import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen
 import com.noop.ui.WhatsNewSheet
 import com.noop.ui.WhoopModelComparisonScreen
-import com.noop.ui.setAppIcon
 import com.noop.ui.waistCmStep
 import com.noop.ui.waistInchesStep
 import com.noop.ui.AppLanguage
@@ -356,7 +355,7 @@ internal fun <T> MenuPicker(enabled: Boolean, current: String, options: List<T>,
 }
 
 @Composable
-internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () -> Unit = {}) {
+internal fun AppearanceSection(change: (() -> Unit) -> Unit, workoutRunning: Boolean = false, onOpenThemes: () -> Unit = {}) {
     val context = LocalContext.current
     SettingsCard(title = stringResource(R.string.fsw4_style), blurb = stringResource(R.string.fsw4_style_blurb)) {
         // The preset first, as iOS: recipes of accent, chart colours, sky and card transparency, derived from the live
@@ -419,14 +418,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () ->
             }
         }
         RowDivider()
-        // The launcher icon swaps manifest aliases through the classic helper; the launcher may take a moment.
-        SettingRow(stringResource(R.string.l10n_settings_screen_app_icon_abde7a74)) {
-            val iconLabel: @Composable (Boolean) -> String = {
-                stringResource(if (it) R.string.forge_settings_icon_blue else R.string.forge_settings_icon_titanium)
-            }
-            MenuPicker(iconLabel(NoopPrefs.appIconNavy(context)), listOf(false, true), label = iconLabel,
-                       onSelect = { navy -> change { setAppIcon(context, navy) } })
-        }
+        AppIconGallery(workoutRunning)
     }
     // iOS's `chartsCard`: the seven chart colour styles (generated from the Swift palette, `ChartStyleTable`) and the
     // trend chart style. Display only; the data stays the same.

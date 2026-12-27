@@ -378,14 +378,14 @@ internal fun ColorProfileTiles(onSelect: (Theme) -> Unit) {
     }
 }
 
-/** A choice of [options] as named pictures, three to a row; the chosen one is outlined and washed in [tint]. */
+/** A choice of [options] as named pictures, [perRow] to a row; the chosen one is outlined and washed in [tint]. */
 @Composable
 internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: Color, label: @Composable (T) -> String,
-                              onSelect: (T) -> Unit, picture: @Composable (T) -> Unit) {
+                              onSelect: (T) -> Unit, perRow: Int = 3, picture: @Composable (T) -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(ForgeMetrics.space4)
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        options.chunked(3).forEach { row ->
+        options.chunked(perRow).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 row.forEach { option ->
                     val chosen = selected(option)
@@ -407,7 +407,7 @@ internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: 
                                    if (chosen) colors.text else colors.textSecondary, minScale = 0.65f)
                     }
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
