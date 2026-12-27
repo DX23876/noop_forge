@@ -67,7 +67,7 @@ final class LabReportSheetTests: XCTestCase {
     /// than the sheet has. `lines` counts whole lines met with range and flag, handed back ones included.
     struct Rate { var values = 0, right = 0, back = 0, left = 0, wrong = 0, lines = 0, lineCount = 0 }
 
-    static func rate(_ url: URL) throws -> (Rate, wrong: [String]) {
+    static func rate(_ url: URL, answer given: LabReport.Answer? = nil) throws -> (Rate, wrong: [String]) {
         let text = try String(contentsOf: url, encoding: .utf8), halves = text.components(separatedBy: "=== expected\n")
         /// Key, value with unit, day.
         func core(_ line: String) -> [String]? {
@@ -77,7 +77,7 @@ final class LabReportSheetTests: XCTestCase {
             return [names[key] ?? key, String(parts[0][space...]).trimmingCharacters(in: .whitespaces), parts.first { $0.hasPrefix("day ") } ?? ""]
         }
         let expected = halves[1].split(separator: "\n").map { $0.hasPrefix("custom_") ? String($0.dropFirst(7)) : String($0) }.compactMap(core)
-        let answer = LabReport.read(halves[0], language: "en")
+        let answer = given ?? LabReport.read(halves[0], language: "en")
         let got = shown(answer).compactMap { line in core(line).map { ($0, line) } }
         var out = Rate(), open = got.map(\.0)
         out.values = expected.count
@@ -104,6 +104,13 @@ final class LabReportSheetTests: XCTestCase {
         return (out, open.map { $0.joined(separator: " ") })
     }
 
+    static func missing(_ url: URL, answer: LabReport.Answer) throws -> [String] {
+        let halves = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "=== expected\n"), got = shown(answer)
+        return halves[1].split(separator: "\n").map { $0.hasPrefix("custom_") ? String($0.dropFirst(7)) : String($0) }.filter { !$0.hasPrefix("- ") && !$0.hasPrefix("dates") && !$0.hasPrefix("#") }
+            .filter { line in let key = names[String(line.prefix { $0 != " " })] ?? String(line.prefix { $0 != " " })
+                return !got.contains { $0.hasPrefix(key + " ") } && !answer.unassigned.contains { $0.markerKey?.replacingOccurrences(of: "custom_", with: "") == key } }
+    }
+
     static func measure(_ folder: String, show: Bool = ProcessInfo.processInfo.environment["LAB_SHOW"] != nil) throws -> Rate {
         var sum = Rate()
         for file in try FileManager.default.contentsOfDirectory(at: Self.folder(folder), includingPropertiesForKeys: nil).filter({ $0.pathExtension == "txt" && $0.lastPathComponent != "README.txt" })
@@ -122,5 +129,12 @@ final class LabReportSheetTests: XCTestCase {
         let rate = try Self.measure("LabSheetsBlind3")
         XCTAssertEqual(rate.wrong, 0)
         XCTAssertGreaterThanOrEqual(rate.right, 299)
+    }
+
+    /// Ten sheets by another author who had seen none of this, first read 169 of 178 with one wrong value.
+    func testFourthBlindSet() throws {
+        let rate = try Self.measure("LabSheetsBlind4")
+        XCTAssertEqual(rate.wrong, 0)
+        XCTAssertGreaterThanOrEqual(rate.right, 176)
     }
 }

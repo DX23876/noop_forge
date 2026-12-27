@@ -42,6 +42,8 @@ struct LabReportReading {
         var prose = false
         /// Latin or Cyrillic words behind the value and its unit; a sentence has many.
         var tail = 0
+        /// Under dates: a result, and a limit where the range stands. One day may be empty, and the limit no result.
+        var hollow = false
     }
 
     private let lines: [Line]
@@ -471,7 +473,7 @@ struct LabReportReading {
         }
 
         if !columns.isEmpty {
-            guard parts.values.count == columns.count else { refuse(.several, line, key: key); return }
+            guard parts.values.count == columns.count, !parts.hollow else { refuse(.several, line, key: key); return }
             let unit = parts.before
             for (value, column) in zip(parts.values, columns) {
                 var one = value
@@ -534,6 +536,9 @@ struct LabReportReading {
         if all.count == count + 1, out.ranges.isEmpty {
             if rangeFirst != false, all[0].value.bound != nil { out.ranges = [all.removeFirst().token] }
             else if rangeFirst != true, all[count].value.bound != nil { out.ranges = [all.removeLast().token] }
+        }
+        if all.count == count, count > 1, out.ranges.isEmpty, all.filter({ $0.value.bound != nil }).count == 1 {
+            out.hollow = (rangeFirst != false && all[0].value.bound != nil) || (rangeFirst != true && all[count - 1].value.bound != nil)
         }
         out.values = all.map(\.value)
         return out

@@ -69,6 +69,27 @@ final class CoreInputTests: XCTestCase {
         XCTAssertNotNil((answer["names"] as? [String: Any])?["creatinine"])
     }
 
+    /// A photo arrives as words with their places, the same page recognised twice; a word without a place is an error, not a gap.
+    func testAPhotographedReportArrivesAsWordsWithTheirPlaces() async throws {
+        func page(_ shift: Int) -> [[String: Any]] {
+            [("Potassium", 70), ("4.2", 600), ("mmol/L", 800), ("3.5-5.1", 1000)].map {
+                ["text": $0.0, "x": $0.1 + shift, "y": 100, "width": $0.0.count * 15, "height": 30, "confidence": 95.0]
+            }
+        }
+        func call(_ readings: [Any]) async throws -> [String: Any] {
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: ["readings": readings, "language": "en"]), as: UTF8.self)
+            return try object(await CoreCall.run("input.lab", json))
+        }
+        let twice = try await call([page(0), page(1)]), once = try await call([page(0)])
+        let sure = try XCTUnwrap((twice["findings"] as? [[String: Any]])?.first), alone = try XCTUnwrap((once["findings"] as? [[String: Any]])?.first)
+        XCTAssertEqual(sure["markerKey"] as? String, "potassium"); XCTAssertEqual(sure["doubts"] as? [String], [])
+        XCTAssertEqual(alone["doubts"] as? [String], ["recognition"])
+        let broken = try await call([[["text": "Potassium", "x": 1]]])
+        XCTAssertNotNil(broken["error"])
+        let empty = try await call([])
+        XCTAssertNotNil(empty["error"])
+    }
+
     func testTheOperationsAreReachedThroughTheBridge() async throws {
         let answer = try object(await CoreCall.run("input.lab", #"{"text":"TSH 2.1 mIU/L"}"#))
         XCTAssertEqual((answer["findings"] as? [Any])?.count, 1)

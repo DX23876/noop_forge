@@ -65,6 +65,10 @@ Exception: the marker names in the last table, which `MarkerCatalog` already car
 | doubt `fasting` | Were you fasting? | Warst du nüchtern? |
 | doubt `name` | Is this the right value? | Ist das der richtige Wert? |
 | doubt `columns` | The columns were torn apart. Please check this value. | Die Spalten waren auseinandergerissen. Bitte prüfe diesen Wert. |
+| doubt `recognition` | Read from a picture. Please compare this value with the sheet. | Von einem Bild gelesen. Bitte vergleiche diesen Wert mit dem Blatt. |
+| Above the values of a photo | We ask when a value isn't certain. Values outside the printed range often need a second look. | Wir fragen nach, wenn ein Wert nicht sicher ist. Werte außerhalb des gedruckten Bereichs brauchen oft einen zweiten Blick. |
+| Nothing found on a photo | No lab values found. Try again with more light and the sheet flat, or type them in. | Keine Laborwerte gefunden. Versuche es mit mehr Licht und flachem Blatt noch einmal oder tippe sie ein. |
+| Choice of the language of the sheet | Language of the sheet | Sprache des Blatts |
 | doubt `flag` | The lab's mark and range don't match. Please check this value. | Markierung und Bereich des Labors passen nicht zusammen. Bitte prüfe diesen Wert. |
 | doubt `range` | Several ranges were printed. None was taken over. | Es standen mehrere Bereiche da. Keiner wurde übernommen. |
 | Heading of `unassigned` | Not taken over | Nicht übernommen |

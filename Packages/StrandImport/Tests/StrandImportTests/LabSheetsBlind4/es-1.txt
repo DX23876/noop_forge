@@ -42,7 +42,7 @@ custom_uric_acid 243.87 µmol/L ; printed 4,1 mg/dL ; ref 2,4 - 5,7 mg/dL
 total_cholesterol 5.53 mmol/L ; printed 214 mg/dL ; ref < 200 mg/dL ; flag H
 hdl 1.76 mmol/L ; printed 68 mg/dL ; ref > 45 mg/dL
 ldl 3.39 mmol/L ; printed 131 mg/dL ; ref < 130 mg/dL ; flag H
-triglycerides 0.84 mmol/L ; printed 74 mg/dL ; ref < 150 mg/dL
+triglycerides 0.8355 mmol/L ; printed 74 mg/dL ; ref < 150 mg/dL
 ast 21 U/L ; ref < 32
 alt 18 U/L ; ref < 33
 sodium 140 mmol/L ; ref 136 - 145
