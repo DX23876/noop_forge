@@ -359,7 +359,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                             style = NoopType.footnote, color = Palette.textTertiary)
                     }
                     displayPoints.lastOrNull()?.let {
-                        Text(formatValue(metric, it.value) + unitSuffix(metric, tempUnit),
+                        Text(com.noop.core.StudioText.t("Latest: %@", formatValue(metric, it.value) + unitSuffix(metric, tempUnit)),
                             style = NoopType.bodyNumber, color = Palette.textPrimary)
                     }
                     // Across the whole screen, with the same reading, the same gaps and the same second curve.

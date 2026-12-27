@@ -1257,8 +1257,8 @@ fun pannedWindow(base: LongRange, deltaSeconds: Long, bounds: LongRange): LongRa
 data class TimelineWorkoutSpan(val start: Long, val end: Long, val sport: String)
 
 /**
- * The single sleep to band for a visible window: the LONGEST candidate overlapping it , the main night,
- * never an afternoon nap. Overlap is strict on both edges, so a night ending exactly at the window start
+ * The single sleep to band for a visible window: the candidate that fills MOST of it, the main night, never an
+ * afternoon nap nor a longer night that only begins in the day's last hour. Overlap is strict on both edges, so a night ending exactly at the window start
  * (or starting exactly at its end) contributes no visible band and does not count.
  *
  * Pure. Twin of Swift `OverviewHRChart.mainSleep`, pinned case-for-case against it in
@@ -1267,7 +1267,7 @@ data class TimelineWorkoutSpan(val start: Long, val end: Long, val sport: String
 fun mainSleepSpan(candidates: List<LongRange>, window: LongRange): LongRange? =
     candidates
         .filter { it.last > window.first && it.first < window.last }
-        .maxByOrNull { it.last - it.first }
+        .maxByOrNull { minOf(it.last, window.last) - maxOf(it.first, window.first) }
 
 /**
  * The workout spans overlapping a visible window, in the order supplied. Edge-TOUCHING spans are kept

@@ -567,7 +567,11 @@ struct FullDayChartView: View {
     }
 
     private var latestReadout: String? {
-        displayPoints.last.map { "\(format($0.value))\(unitSuffix)" }
+        // Named: beside the day's average, lowest and highest a bare figure did not say which of them it is.
+        displayPoints.last.map {
+            let value = format($0.value) + unitSuffix
+            return String(localized: "Latest: \(value)")
+        }
     }
 
     private var unitSuffix: String {

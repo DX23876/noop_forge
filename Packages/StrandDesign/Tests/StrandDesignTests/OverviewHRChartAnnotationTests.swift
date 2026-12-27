@@ -32,6 +32,13 @@ final class OverviewHRChartAnnotationTests: XCTestCase {
         XCTAssertEqual(picked?.label, "7:00")
     }
 
+    /// The night that ended in the day's morning, not the longer one that begins in its last hour.
+    func testMainSleepIsTheOneInsideTheDay() {
+        let morning = sleep(97_000, 121_000)                  // six hours of it inside the day
+        let next = sleep(183_000, 215_000)                    // longer, but only its first hour
+        XCTAssertEqual(OverviewHRChart.mainSleep([morning, next], overlapping: day)?.start, morning.start)
+    }
+
     /// A night that merely STRADDLES the window edge still counts (the pre-midnight onset case #144
     /// lives on) — overlap, not containment.
     func testMainSleepKeepsStraddlingNight() {
