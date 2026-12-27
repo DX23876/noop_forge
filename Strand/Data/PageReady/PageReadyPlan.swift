@@ -2,11 +2,11 @@ import Foundation
 
 extension PageReady {
     /// Today's session without a plan.
-    static let daySession = false
+    static let daySession = true
     /// Running with walking breaks.
-    static let runWalk = false
+    static let runWalk = true
     /// A planned session on another day of the week.
-    static let moveSession = false
+    static let moveSession = true
     /// The plan pauses.
-    static let planPause = false
+    static let planPause = true
 }

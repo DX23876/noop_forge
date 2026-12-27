@@ -2,6 +2,8 @@ package com.noop.ui.forge
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +83,6 @@ internal object ActivityStatusRevision {
 @Composable
 internal fun ForgeStatusChip() {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val revision by ActivityStatusRevision.flow.collectAsState()
     var status by remember { mutableStateOf<CoreTodayStatus.Activity?>(null) }
     var editing by remember { mutableStateOf(false) }
@@ -101,13 +102,7 @@ internal fun ForgeStatusChip() {
         Text(text, style = Forge.type.caption, color = if (active) Forge.colors.textSecondary else Color.White, maxLines = 1)
     }
     if (editing) {
-        ActivityStatusSheet(s?.state ?: "active", onDismiss = { editing = false }) { state, duration ->
-            scope.launch {
-                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration) }
-                editing = false
-                ActivityStatusRevision.bump()
-            }
-        }
+        ActivityStatusSheet(s?.state ?: "active", onDismiss = { editing = false; ActivityStatusRevision.bump() }) { ActivityStatusRevision.bump() }
     }
 }
 
@@ -117,19 +112,12 @@ internal fun ForgeStatusChip() {
 @Composable
 internal fun ForgeActivityStatusSheetHost(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         current = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTodayStatus.activity()?.state } ?: "active"
     }
     val state = current ?: return
-    ActivityStatusSheet(state, onDismiss = onDismiss) { picked, duration ->
-        scope.launch {
-            withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(picked, duration) }
-            ActivityStatusRevision.bump()
-            onDismiss()
-        }
-    }
+    ActivityStatusSheet(state, onDismiss = onDismiss) { ActivityStatusRevision.bump() }
 }
 
 /**
@@ -162,7 +150,6 @@ private val DURATIONS = listOf("untilChanged" to R.string.forge_as_until_changed
 @Composable
 internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var revision by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf<CoreTodayStatus.Status?>(null) }
     var editing by remember { mutableStateOf(false) }
@@ -209,25 +196,39 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
         }
     }
     if (editing) {
-        ActivityStatusSheet(s.activity, onDismiss = { editing = false }) { state, duration ->
-            scope.launch {
-                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration) }
-                editing = false
-                revision++
-            }
-        }
+        ActivityStatusSheet(s.activity, onDismiss = { editing = false; revision++ }) { revision++ }
     }
 }
 
-/** `SharedActivityStatusSheet`: the four states with their subtitles, how long, Apply. */
+/**
+ * `SharedActivityStatusSheet`: the four states with their subtitles, how long, Apply. The sheet writes the status itself and tells
+ * [onApplied]; while a plan is followed its last step asks what happens to it ([PlanPauseStep]).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply: (String, String) -> Unit) {
+internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApplied: () -> Unit) {
     val colors = Forge.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val asksPlan = pageReady("planPause")
+    var asking by remember { mutableStateOf<String?>(null) }
+    fun apply(state: String, duration: String) {
+        scope.launch {
+            withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration) }
+            onApplied()
+            if (asksPlan && planPauseAsks(context, state)) asking = state else onDismiss()
+        }
+    }
     var picked by remember { mutableStateOf(current) }
     var duration by remember { mutableStateOf("untilChanged") }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = colors.canvas) {
+        asking?.let { set ->
+            Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
+                       .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
+                   verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) { PlanPauseStep(set, onDone = onDismiss) }
+            return@ModalBottomSheet
+        }
         Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)
                    .padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -263,7 +264,7 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
                     }
                 }
             }
-            Button(onClick = { onApply(picked, duration) }, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { apply(picked, duration) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_as_apply), style = Forge.type.headline)
             }
         }
