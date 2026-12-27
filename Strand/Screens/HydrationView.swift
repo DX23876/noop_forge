@@ -48,6 +48,8 @@ struct HydrationView: View {
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 
     private var goalML: Int { repo.hydrationGoalML(profileSex: profile.sex) }
+    /// The day's water as it stands beside its goal.
+    private var shownTotal: WaterUnits.Figure { units.total(totalML, of: Double(goalML)) }
     private var fraction: Double { HydrationGoal.fraction(totalML: totalML, goalML: goalML) }
     private var percent: Int { min(100, Int((fraction * 100).rounded(.towardZero))) }
 
@@ -113,8 +115,8 @@ struct HydrationView: View {
                     .frame(width: 104, height: 136)
                     .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    CountUpText(value: units.total(totalML).number,
-                                format: { WaterText.number(units.total(totalML).with(number: $0)) },
+                    CountUpText(value: shownTotal.number,
+                                format: { WaterText.number(shownTotal.with(number: $0)) },
                                 font: StrandFont.rounded(44, weight: .bold),
                                 color: StrandPalette.textPrimary)
                     Text(String(localized: "of \(WaterText.total(Double(goalML), units: units))"))
@@ -225,8 +227,8 @@ struct HydrationView: View {
                     LiquidVessel(value: heroFraction, tint: NoopVisualStyle.skin == .forge ? StrandPalette.metricCyan : StrandPalette.accent, animated: true)
                         .frame(width: 184, height: 184)
                     VStack(spacing: 2) {
-                        CountUpText(value: units.total(totalML).number,
-                                    format: { WaterText.number(units.total(totalML).with(number: $0)) },
+                        CountUpText(value: shownTotal.number,
+                                    format: { WaterText.number(shownTotal.with(number: $0)) },
                                     font: StrandFont.rounded(40, weight: .bold),
                                     color: StrandPalette.textPrimary)
                             .shadow(color: NoopVisualStyle.skin == .forge ? .clear : .black.opacity(0.5), radius: 6, y: 1)
@@ -238,7 +240,7 @@ struct HydrationView: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Hydration today")
-                .accessibilityValue("\(WaterText.number(units.total(totalML))) of \(WaterText.spoken(units.total(Double(goalML))))")
+                .accessibilityValue("\(WaterText.number(shownTotal)) of \(WaterText.spoken(units.total(Double(goalML))))")
 
                 Text("\(percent)% of today's goal")
                     .font(StrandFont.footnote)

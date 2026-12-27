@@ -165,9 +165,11 @@ public enum MessageStack {
     ///
     /// `holding` is the card the wearer is looking at: it stays in front while a finger or a screen reader is on it.
     /// `quiet` says that nobody touched it for a moment: then whatever belongs before it, a new message or a warning,
-    /// comes to the front. A time that ran out never takes it away by itself while Today stays open.
+    /// comes to the front. `reading` says that a screen reader may be at the card: then only a warning does, everything
+    /// else stands behind it until it is put away. A time that ran out never takes it away by itself while Today stays open.
     public static func resolve(_ candidates: [Candidate], state old: State, clock: Clock, day: String,
-                               pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false) -> Result {
+                               pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false,
+                               reading: Bool = false) -> Result {
         var state = old
         let now = clock.now
         var toInbox: [String] = []
@@ -254,8 +256,9 @@ public enum MessageStack {
             cards.append(Card(id: m.candidate.id, kind: m.candidate.kind, speaker: m.traits.speaker, warning: m.traits.warning > 0,
                               picture: nil, since: m.entry.since, stands: stands, page: m.traits.page))
         }
-        if !quiet, let holding, let i = cards.firstIndex(where: { $0.id == holding || $0.stands.contains(holding) }), i > 0 {
-            cards.insert(cards.remove(at: i), at: 0)
+        if !quiet || reading, let holding, let i = cards.firstIndex(where: { $0.id == holding || $0.stands.contains(holding) }) {
+            let place = quiet ? cards.prefix { $0.warning }.count : 0
+            if i > place { cards.insert(cards.remove(at: i), at: place) }
         }
         // A sixth makes the least important one leave: the last by its rank, of those the oldest. Never a warning, never
         // the advice of the day, never the one in front and never the newest, which nobody has seen yet.

@@ -869,7 +869,7 @@ struct ForgeWaterWidget: View {
         NavigationLink(value: TabRoute.hydration) {
             let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
             ForgeTodayTile(label: String(localized: "Hydration"), symbol: "drop.fill",
-                           value: totalML.map { WaterText.number(units.total($0)) },
+                           value: totalML.map { WaterText.number(units.total($0, of: goal)) },
                            unit: WaterText.unit(units.total(0).measure),
                            caption: detailed && average > 0 ? String(localized: "\(WaterText.total(average, units: units)) a day") : nil,
                            tint: StrandPalette.metricCyan,

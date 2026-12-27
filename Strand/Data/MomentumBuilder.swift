@@ -522,7 +522,7 @@ extension MomentumBuilder {
     /// of balance) in one row, the first as its headline and the rest as its detail.
     static func trainingRows(_ g: TrainingGuidanceReader.Snapshot, dayKey: String) -> (advice: MomentumMessage?, note: MomentumMessage?) {
         var advice: MomentumMessage?
-        if g.advice.state != .waitingForNight {
+        if g.advice.state != .waitingForNight || g.advice.reason == .safety {
             let tone: MomentumTone = g.advice.stance == .push ? .positive : g.advice.stance == .steady ? .neutral : .caution
             advice = MomentumMessage(kind: .trainingAdvice, tone: tone,
                                      headline: TrainingGuidanceText.headline(g.advice),
@@ -616,7 +616,8 @@ extension MomentumBuilder {
         i.strainingDaysInARow = strainingRun(c.allDays)
         i.weekLoadRatio = weekLoadRatio(c.allDays)
 
-        if c.isToday, let g = c.trainingGuidance {
+        // Yesterday's guidance, still held in the morning, says nothing about today.
+        if c.isToday, let g = c.trainingGuidance, g.today >= c.dayKey {
             let rows = trainingRows(g, dayKey: c.dayKey)
             i.trainingAdvice = rows.advice
             i.trainingNote = rows.note

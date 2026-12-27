@@ -25,6 +25,7 @@ struct ForgeLogSheet: View {
     var acceptsPhotos = false
     @WatchedRepository() private var repo: Repository
     @UnobservedAppModel private var model: AppModel
+    @EnvironmentObject private var profile: ProfileStore
     @State private var photoItem: PhotosPickerItem?
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     /// The id of the entry picked last, offered again when it stands under "More".
@@ -307,7 +308,11 @@ struct ForgeLogSheet: View {
         .forgeCard(radius: ForgeRadius.card, padding: 12)
     }
 
-    private var waterText: String { WaterText.total(waterML ?? 0) }
+    /// As the water tile writes it: the goal's figure only once the goal is reached.
+    private var waterText: String {
+        let figure = WaterText.units.total(waterML ?? 0, of: Double(repo.hydrationGoalML(profileSex: profile.sex)))
+        return WaterText.text(figure)
+    }
 
     private func addWater(_ title: LocalizedStringKey, ml: Int) -> some View {
         Button {

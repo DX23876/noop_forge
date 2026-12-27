@@ -62,6 +62,23 @@ public enum WaterUnits: String, Codable, Sendable, CaseIterable {
         }
     }
 
+    /// The day's water beside its goal: it reads as the goal only once that is reached, just below it as the step before.
+    public func total(_ ml: Double, of goal: Double?) -> Figure { below(goal, ml, total) }
+
+    /// The same in the unit of a drink, as the watch writes the day.
+    public func drink(_ ml: Double, of goal: Double?) -> Figure { below(goal, ml) { drink($0) } }
+
+    private func below(_ goal: Double?, _ ml: Double, _ figure: (Double) -> Figure) -> Figure {
+        let shown = figure(ml)
+        guard let goal, goal > 0, ml < goal else { return shown }
+        let steps = shown.decimals == 1 ? 10.0 : 1
+        let last = ((figure(goal).number * steps).rounded() - 1) / steps
+        return shown.number > last ? shown.with(number: max(0, last)) : shown
+    }
+
+    /// The share of the goal in percent, cut off: 100 only once it is reached.
+    public static func percent(_ ml: Double, of goal: Double) -> Int { goal > 0 ? Int(ml * 100 / goal) : 0 }
+
     private func ounces(_ ml: Double) -> Double { (ml / Self.mlPerFluidOunce).rounded() }
 
     // MARK: Entering
@@ -96,10 +113,12 @@ public enum WaterUnits: String, Codable, Sendable, CaseIterable {
     public var bottleMl: Int { self == .metric ? 500 : millilitres(16) }
 
     /// The amounts the watch offers beside the wearer's own container, smallest first. In fluid ounces without the sip,
-    /// so the three sizes fit the wrist; a sip is set with the crown there.
+    /// so the three sizes fit the wrist; a sip is set with the crown there. A container that reads like one of them (240 ml
+    /// and a cup are both 8 fl oz) is no button of its own.
     public func wristAmounts(custom: Int?) -> [Int] {
         let own = quickAmounts.filter { self == .metric || $0.vessel != .sip }.map(\.ml)
-        return Set(own + [custom].compactMap { $0 }).filter { $0 > 0 }.sorted()
+        let shown = Set(own.map { drink(Double($0)).number })
+        return (own + [custom].compactMap { $0 }.filter { $0 > 0 && !shown.contains(drink(Double($0)).number) }).sorted()
     }
 
     /// The largest single drink an amount can be entered as, in the wearer's unit.
@@ -110,11 +129,15 @@ public enum WaterUnits: String, Codable, Sendable, CaseIterable {
         amount > 0 ? millilitres(Double(min(amount, largestDrink))) : nil
     }
 
-    /// The next amount of a stepper from a stored one: 10 ml, or the next whole fluid ounce.
+    /// The next amount of a stepper from a stored one: 10 ml, or the next whole fluid ounce. A larger one than can be
+    /// entered here (the watch takes more) goes down in steps too, and no further up.
     public func stepped(_ ml: Int, up: Bool) -> Int {
         switch self {
-        case .metric: return min(largestDrink, max(10, ml + (up ? 10 : -10)))
-        case .imperial: return millilitres(min(Double(largestDrink), max(1, ounces(Double(ml)) + (up ? 1 : -1))))
+        case .metric: return min(max(ml, largestDrink), max(10, ml + (up ? 10 : -10)))
+        case .imperial:
+            let now = ounces(Double(ml))
+            if up, now >= Double(largestDrink) { return max(ml, millilitres(Double(largestDrink))) }
+            return millilitres(max(1, now + (up ? 1 : -1)))
         }
     }
 

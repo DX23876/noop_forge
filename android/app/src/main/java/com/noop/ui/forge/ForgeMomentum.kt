@@ -90,7 +90,8 @@ internal fun rememberMomentumLive(viewModel: com.noop.ui.AppViewModel): CoreMome
                              cycleDayHigh = cycle?.resolvedCycleDay ?: cycle?.cycleDayHigh)
 }
 
-internal data class MomentumFeedState(val loaded: Boolean = false, val messages: List<CoreMomentum.Message>? = null)
+/** [day] is the logical day the messages were read for. */
+internal data class MomentumFeedState(val loaded: Boolean = false, val messages: List<CoreMomentum.Message>? = null, val day: String? = null)
 
 /** Distinguishes an unresolved feed, a failed read and an honestly empty result. */
 @Composable
@@ -120,16 +121,16 @@ internal fun momentumFeed(retry: Int, live: CoreMomentum.Live = CoreMomentum.Liv
         // resetting here blanked the Momentum page every few seconds while a strap synced (tester
         // report, 2026-11-23).
         if (state.messages == null) state = state.copy(loaded = false)
-        val messages = withContext(Dispatchers.IO) {
+        val (day, messages) = withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            CoreMomentum.feed(context, dismissedTrainingWorkouts(context), live)
+            CoreMomentum.logicalDay() to CoreMomentum.feed(context, dismissedTrainingWorkouts(context), live)
         }
-        state = MomentumFeedState(loaded = true, messages = messages)
+        state = MomentumFeedState(loaded = true, messages = messages, day = day)
         // Once a day the coach words the rows itself (`MomentumWords`); the feed is read again when it did.
         if (messages != null && com.noop.ui.BottomBarStyleStore.coachEnabled &&
             withContext(Dispatchers.IO) { com.noop.core.CoreCoach.wordMomentum(context) }) {
             val worded = withContext(Dispatchers.IO) { CoreMomentum.feed(context, dismissedTrainingWorkouts(context), live) }
-            if (worded != null) state = MomentumFeedState(loaded = true, messages = worded)
+            if (worded != null) state = MomentumFeedState(loaded = true, messages = worded, day = day)
         }
     }
     LaunchedEffect(state.messages?.firstOrNull()?.kind) {

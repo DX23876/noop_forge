@@ -84,6 +84,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.core.CoreJournal
 import com.noop.core.CoreQuickLog
@@ -435,6 +436,8 @@ private fun WaterCounter(viewModel: AppViewModel) {
     val context = LocalContext.current
     val units = remember { UnitPrefs.system(context) }
     val quick = remember { com.noop.core.CoreWater.quick(units) }
+    val today by viewModel.today.collectAsStateWithLifecycle()
+    val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(remember { com.noop.ui.ProfileStore.from(context).sex }, today?.strain)
     var totalMl by remember { mutableStateOf<Double?>(null) }
     suspend fun read() { totalMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull() }
     LaunchedEffect(Unit) { read() }
@@ -444,7 +447,8 @@ private fun WaterCounter(viewModel: AppViewModel) {
             Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = cyan, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.forge_log_water_today), style = Forge.type.caption, color = colors.textSecondary)
-                Text(remember(totalMl) { com.noop.core.CoreWater.total(totalMl ?: 0.0, units).text },
+                // As the water tile writes it: the goal's figure only once the goal is reached.
+                Text(remember(totalMl, goalMl) { com.noop.core.CoreWater.total(totalMl ?: 0.0, units, goalMl.toDouble()).text },
                      style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             }
             WaterButton(R.string.forge_log_plus_cup, cyan) { add(quick.cupMl) }

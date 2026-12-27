@@ -121,6 +121,8 @@ struct ForgeTodayView: View {
 
     struct Snapshot: Equatable {
         var loaded = false
+        /// The day the whole page was read for; `effortDay` is ahead of it while a new day's rings stand already.
+        var loadedFor: String?
         var charge: ChargeDisplay = .noData
         /// The first-week line (`FirstWeekLine`), or nil after the first seven days.
         var firstWeek: String?
@@ -280,7 +282,10 @@ struct ForgeTodayView: View {
                             // The wearer's status stands under the title (`ForgeStatusChip`); a detected activity
                             // waiting for an answer follows with its own room.
                             ForgeTodayMessages(found: messages, bedtimeMinute: snapshot.bedtimeMinute, ready: snapshot.loaded,
-                                               rings: messageRings, open: openMessage, act: actOnMessage)
+                                               readFor: .init(page: snapshot.loadedFor, advice: repo.trainingGuidance?.today,
+                                                              momentum: momentumStore.day),
+                                               rings: messageRings, open: openMessage, act: actOnMessage,
+                                               newDay: { foregroundReturns += 1 })
                                 .onReceive(NotificationCenter.default.publisher(for: .noopWakeConfirmed)) { _ in Task { await load() } }
                             goalsLine
                             }
@@ -1129,21 +1134,25 @@ struct ForgeTodayView: View {
     /// What this page itself has to say; the card adds what the app says (`ForgeTodayMessages`) and decides the order.
     private var messages: [TodayMessages.Item] {
         guard snapshot.loaded else { return [] }
-        let day = Repository.logicalDayKey(Date())
+        // Each part goes under the day it was read for, never under a later one.
+        let day = TodayMessages.day(read: snapshot.loadedFor)
         var out: [TodayMessages.Item] = []
-        if let advice = repo.trainingGuidance?.advice, let item = TodayMessages.advice(advice, coach: adviceWords?.text, basis: snapshot.basisLine, day: day) {
+        if let guidance = repo.trainingGuidance,
+           let item = TodayMessages.advice(guidance.advice, coach: adviceWords?.text, basis: snapshot.basisLine,
+                                           day: TodayMessages.day(read: guidance.today)) {
             out.append(item)
         }
         out += snapshot.stateMessages.map { TodayMessages.state($0, day: day) }
         let tileOnBoard = widgetStore.widgets.contains { $0.kind == .momentum }
-        for m in MomentumDoneToday.open(momentumStore.messages, raw: momentumDoneRaw, day: day) {
+        let feedDay = TodayMessages.day(read: momentumStore.day)
+        for m in MomentumDoneToday.open(momentumStore.messages, raw: momentumDoneRaw, day: feedDay) {
             let topic = ForgeNotices.topic(for: m.kind)
             // A kind with a cooldown speaks only when it was let in (`ForgeNotices`).
             guard topic == nil || snapshot.spoken.contains(ForgeNotices.key(m)),
                   TodayMessages.onCard(momentum: m.kind.rawValue, tileOnBoard: tileOnBoard) else { continue }
             let asks = !m.answers.isEmpty && m.answered == nil
             TodayMessages.momentum(kind: m.kind.rawValue, tone: m.tone.rawValue, headline: m.headline, detail: m.detail,
-                                   actionLine: m.actionLine, asks: asks, topic: topic?.rawValue, day: day).map { out.append($0) }
+                                   actionLine: m.actionLine, asks: asks, topic: topic?.rawValue, day: feedDay).map { out.append($0) }
         }
         todaysProposal.map {
             out.append(TodayMessages.proposal(id: $0.id.uuidString, sport: WorkoutSource.localizedDisplaySport($0.sport)))
@@ -2063,6 +2072,7 @@ struct ForgeTodayView: View {
         // or the Health tab asked first.
         await vitals.resolve(repo: repo, now: now)
         next.loaded = true
+        next.loadedFor = todayKey
 
         // The heaviest read last, as on the shipped Today: Effort floors at the stored row, so the live
         // refinement can only raise the ring, never pull it back. A read that changed nothing redraws nothing.

@@ -8,7 +8,10 @@ import StrandTraining
 enum CoreWater {
     private struct Figure: Encodable {
         let number: Double, decimals: Int, value: String, unit: String, text: String, spoken: String
-        init(_ f: WaterUnits.Figure) {
+        /// The share of the goal it stands beside.
+        let percent: Int?
+        init(_ f: WaterUnits.Figure, percent: Int? = nil) {
+            self.percent = percent
             number = f.number; decimals = f.decimals
             value = WaterText.number(f); unit = WaterText.unit(f.measure)
             text = WaterText.text(f); spoken = WaterText.spoken(f)
@@ -20,7 +23,9 @@ enum CoreWater {
         let ml = (args["ml"] as? NSNumber)?.doubleValue ?? 0
         switch op {
         case "water.drink": return CoreRead.json(Figure(units.drink(ml)))
-        case "water.total": return CoreRead.json(Figure(units.total(ml)))
+        case "water.total":
+            let goal = (args["goalMl"] as? NSNumber)?.doubleValue
+            return CoreRead.json(Figure(units.total(ml, of: goal), percent: goal.flatMap { $0 > 0 ? WaterUnits.percent(ml, of: $0) : nil }))
         case "water.card":
             return CoreRead.json(["text": WaterText.total(ml, of: (args["goalMl"] as? NSNumber)?.doubleValue ?? 0, units: units)])
         case "water.quick":

@@ -316,7 +316,8 @@ struct LetterQuestion: Codable, Equatable, Sendable {
 }
 
 /// What holds at this moment, as far as the phone knows it: a message about the strap or the body is asked again
-/// whenever Today's card is laid and whenever one of these changes. Nil says "not known", and then nothing changes.
+/// whenever Today's card is laid and whenever one of these changes. Nil says "not known", and then nothing changes: what
+/// ended stays ended until it is known to be so again.
 struct AppMessageFacts: Codable, Equatable, Sendable {
     /// The strap's charge in percent, from a live reading.
     var battery: Int?
@@ -328,23 +329,36 @@ struct AppMessageFacts: Codable, Equatable, Sendable {
     /// The signs of an illness are raised.
     var illness: Bool?
 
+    /// The hours a strap has to last beyond what the night needs before its warning goes: an estimate moves.
+    private static let nightMargin = 2.0
+
     /// Whether what a message says still holds; nil when these facts cannot tell.
     func hold(_ m: AppMessage, today: Bool) -> Bool? {
         switch m.kind {
         case .batteryLow, .batteryCritical:
             if charging == true { return false }
+            if m.over == true, charging != false { return nil }
             // "Charge the strap now" is said at 12, so it is no longer true a little above the low line already.
             return battery.map { $0 < (m.kind == .batteryLow ? BatteryEstimator.criticalRearmAbovePct : BatteryEstimator.criticalSocPct + 4) }
         case .batteryRuntime:
             if charging == true { return false }
+            if m.over == true, charging != false { return nil }
             return hoursLeft.map { $0 < BatteryEstimator.runtimeRearmHours }
         case .batteryBedtime:
-            // Its night is over, or the strap is on the charger.
-            return !today || charging == true ? false : nil
+            // Its night is over, the strap is on the charger, or it was charged where the phone could not see it.
+            if !today || charging == true { return false }
+            guard let battery else { return nil }
+            guard let hoursLeft, let needed = m.numbers["needed"] else {
+                return battery >= BatteryEstimator.criticalRearmAbovePct ? false : nil
+            }
+            let usable = BatteryEstimator.usableRemainingHours(remainingHours: hoursLeft, currentSoc: Double(battery))
+            if usable >= needed + Self.nightMargin { return false }
+            return usable < needed && (m.over != true || charging == false) ? true : nil
         case .batteryStale:
             return connected == true ? false : nil
         case .batteryFull:
-            return battery.map { $0 >= 95 }
+            // Once it runs down it was full; the next charge says so anew.
+            return m.over == true ? nil : battery.map { $0 >= 95 }
         case .notWorn:
             return connected == true && worn == true ? false : nil
         case .illness:

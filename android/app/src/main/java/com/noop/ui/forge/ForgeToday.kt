@@ -132,6 +132,16 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     // The logical day, as the classic Today and iOS: past midnight the night still belongs to the evening before,
     // and a calendar date would open an empty new day until morning (#144).
     var date by rememberSaveable { mutableStateOf(com.noop.ui.logicalDayNow().toEpochDay()) }
+    // A page left on today goes along when a new day begins, open or not; a past day the wearer chose stays.
+    var todayEpoch by rememberSaveable { mutableStateOf(com.noop.ui.logicalDayNow().toEpochDay()) }
+    fun followDay() {
+        val now = com.noop.ui.logicalDayNow().toEpochDay()
+        if (now == todayEpoch) return
+        if (date == todayEpoch) date = now
+        todayEpoch = now
+    }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { followDay() }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); followDay() } }
     // Opens on the figures Today showed last (`ForgeTabCache`) and reads again behind them.
     var model by remember { mutableStateOf(ForgeTabCache.get<TodayModel>("today")?.takeIf { it.date.toEpochDay() == date }) }
     // Read again whenever the core's data changes (a sync, an import, a new steps source) while Today stays open,
@@ -159,7 +169,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         com.noop.NoopTrace.nextFrame()
         com.noop.NoopTrace.todayValuesShown()
     }
-    val today = com.noop.ui.logicalDayNow()
+    val today = LocalDate.ofEpochDay(todayEpoch)
     val shown = LocalDate.ofEpochDay(date)
     var customizing by remember { mutableStateOf<TodayCustomizationDestination?>(null) }
     var layoutRevision by remember { mutableIntStateOf(0) }

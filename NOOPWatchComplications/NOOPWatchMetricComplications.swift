@@ -232,7 +232,7 @@ struct NOOPMetricView: View {
         if data.snapshot == nil && data.bundle == nil { return String(localized: "Forge · open on iPhone") }
         switch metric {
         case .water:
-            return String(localized: "Water \(ComplicationFormat.water(data.bundle.waterUnits.drink(data.waterMl(at: date))))")
+            return String(localized: "Water \(ComplicationFormat.water(data.bundle.waterUnits.drink(data.waterMl(at: date), of: data.waterGoalMl)))")
         case .hrv:
             return String(localized: "HRV \(valueText) ms")
         case .heartRate:
@@ -347,7 +347,7 @@ struct NOOPMetricView: View {
     }
 
     private var waterCard: some View {
-        let ml = data.waterMl(at: date), units = data.bundle.waterUnits, total = units.drink(ml)
+        let ml = data.waterMl(at: date), units = data.bundle.waterUnits, total = units.drink(ml, of: data.waterGoalMl)
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(total.localized)

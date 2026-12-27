@@ -34,7 +34,7 @@ struct WatchWaterLogPage: View {
                               lineWidth: ForgeWatchPalette.Metrics.ringLineSmall)
                         .frame(width: 40, height: 40)
                         .watchDimmable()
-                    WatchMetricHero(label: String(localized: "Today"), value: units.drink(link.hydrationMl).localized,
+                    WatchMetricHero(label: String(localized: "Today"), value: units.drink(link.hydrationMl, of: goal).localized,
                                     unit: goal.map { String(localized: "of \(WatchLogText.water(units.drink($0)))") }
                                         ?? WatchLogText.waterUnit(units.drink(0).measure),
                                     color: ForgeWatchPalette.hydration, placeholder: "–")

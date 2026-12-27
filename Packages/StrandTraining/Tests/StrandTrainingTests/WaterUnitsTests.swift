@@ -78,4 +78,21 @@ final class WaterUnitsTests: XCTestCase {
         XCTAssertEqual(WaterUnits.imperial.wristAmounts(custom: 237), [237, 355, 473])
         XCTAssertEqual(WaterUnits.imperial.millilitres(WaterUnits.imperial.crown.start), 237)
     }
+
+    /// L6: two amounts that read the same are one button.
+    func testTheWristNeverShowsOneAmountTwice() {
+        XCTAssertEqual(WaterUnits.imperial.wristAmounts(custom: 240), [237, 355, 473])
+        XCTAssertEqual(WaterUnits.imperial.wristAmounts(custom: 250), [237, 355, 473])
+        XCTAssertEqual(WaterUnits.imperial.wristAmounts(custom: 590), [237, 355, 473, 590])
+        XCTAssertEqual(WaterUnits.metric.wristAmounts(custom: 237), [30, 237, 250, 500])
+    }
+
+    /// L7: plus never makes a drink smaller, however large it came from the watch.
+    func testPlusNeverMakesADrinkSmaller() {
+        for units in WaterUnits.allCases {
+            for ml in [3_000, 4_000, 5_000] { XCTAssertGreaterThanOrEqual(units.stepped(ml, up: true), ml, "\(units) \(ml)") }
+            XCTAssertLessThan(units.stepped(4_000, up: false), 4_000)
+            XCTAssertGreaterThan(units.stepped(4_000, up: false), 3_900, "minus takes one step, not a thousand")
+        }
+    }
 }

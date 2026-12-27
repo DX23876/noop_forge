@@ -25,11 +25,14 @@ final class MomentumStore: ObservableObject {
     @Published private(set) var recentDays: [DailyMetric] = []
     /// When the feed was last resolved, so a surface can say how fresh it is.
     @Published private(set) var updatedAt: Date?
+    /// The logical day the feed was read for: yesterday's is not said on Today's message card.
+    @Published private(set) var day: String?
 
     /// Called by Today whenever it rebuilds the feed. Skips the publish when nothing changed, so an
     /// observing dashboard is not re-rendered on every Today body pass.
-    func publish(_ messages: [MomentumMessage], recentDays: [DailyMetric]) {
+    func publish(_ messages: [MomentumMessage], recentDays: [DailyMetric], day: String = Repository.logicalDayKey(Date())) {
         let messages = messages.map(withAnswer)
+        if self.day != day { self.day = day }
         guard self.messages != messages else { return }
         self.messages = messages
         self.recentDays = recentDays
