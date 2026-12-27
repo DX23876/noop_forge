@@ -36,7 +36,7 @@
     <string name="scoring_guide_rest_body__native">Sleep combines sleep duration versus your need, sleep efficiency, restorative deep and REM sleep, and the consistency of sleep and wake times.</string>
     <string name="trends_tl_needs__native">Needs %1$d+ consecutive days of Strain to begin. %2$d so far.</string>
     <string name="l10n_settings_screen_effort_exponential_scale__native">Strain: exponential intensity scale</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc__native">Scores Strain on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting — where hard sets average out against the rests — can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default.</string>
+    <string name="l10n_settings_screen_effort_exponential_scale_desc__native">Scores Strain on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting, where hard sets average out against the rests, can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default.</string>
     <string name="settings_day_cycle_description__native">Choose when steps and in-progress Strain start over. Naps never start a new day.</string>
     <string name="l10n_today_screen_see_the_charge_trend_9dcbcff7__native">See the Recovery trend</string>
     <string name="forge_settings_hrv_rescoring__native">Scoring your recent nights again. Recovery updates when that is done.</string>
@@ -49,7 +49,7 @@
     <string name="forge_ap_rings_colored_detail__native">Flat rings in clear colours: Recovery red to green by its value, Strain blue, Sleep light blue. They stand still and use less battery.</string>
     <string name="lw_effort_building__native">Strain building</string>
     <string name="fsw3_diag_detail__native">Strap log, Recovery recalibration, skin-temp backfill, debug logging</string>
-    <string name="fsp1_zones_note__native">Where each zone starts, as a share of your max heart rate. Changes the zones you see and the ones your coach prescribes — not your Strain score.</string>
+    <string name="fsp1_zones_note__native">Where each zone starts, as a share of your max heart rate. Changes the zones you see and the ones your coach prescribes, not your Strain score.</string>
     <string name="fsp3_st_blurb__native">A once-a-day nudge when your Strain reaches the low end of today\'s optimal strain range, worked out from your recovery.</string>
     <string name="fw_name_charge_week__native">Recovery week</string>
     <string name="fw_desc_charge_week__native">Today\'s Recovery and the last seven days at a glance.</string>

@@ -1,4 +1,4 @@
-{"open_at_most": 37, "strings": [
+{"open_at_most": 36, "strings": [
   {"name": "l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2", "why": "open"},
   {"name": "l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44", "why": "open"},
   {"name": "l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d", "why": "open"},
@@ -12,7 +12,6 @@
   {"name": "onboarding_connect_searching_subtitle", "why": "open"},
   {"name": "onboarding_connect_permission_subtitle", "why": "open"},
   {"name": "onboarding_state_connected_pairing", "why": "open"},
-  {"name": "onboarding_rescan", "why": "open"},
   {"name": "onboarding_connect_background_body", "why": "open"},
   {"name": "onboarding_age_accessibility", "why": "open"},
   {"name": "onboarding_failed", "why": "open"},

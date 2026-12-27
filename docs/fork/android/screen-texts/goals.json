@@ -1,4 +1,4 @@
-{"open_at_most": 234, "texts": [
+{"open_at_most": 233, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -115,7 +115,6 @@
   {"text": "Own goal", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Set goal", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Start from", "file": "LongTermGoalSetupView.swift", "why": "open"},
-  {"text": "Start date", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Start running", "file": "LongTermStartPacks.swift", "why": "open"},
   {"text": "Start packs", "file": "LongTermStartPacks.swift", "why": "open"},
   {"text": "Look", "file": "LongTermStartPacks.swift", "why": "open"},

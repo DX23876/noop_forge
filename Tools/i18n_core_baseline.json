@@ -122,8 +122,6 @@
       "This is a spot reading over a short, still capture, not your overnight HRV baseline. "
     ],
     "Packages/StrandAnalytics/Sources/StrandAnalytics/StepsEstimateEngine.swift": [
-      "Calibrated by hand",
-      "Connect your phone's step count to estimate steps",
       "Estimated from \\(…) day\\(…) your phone also counted",
       "Need \\(…) more day\\(…) where your phone also counted steps"
     ],

@@ -86,6 +86,13 @@ object BiofeedbackPrefs {
     fun setQuietHours(context: Context, on: Boolean) =
         NoopPrefs.of(context).edit().putBoolean(KEY_QUIET_HOURS, on).apply()
 
+    /** When a check-in stays silent, with the wearer's own times: the night [stressConfig] hands the detector (iOS `quietHoursLine`). */
+    fun quietHoursLine(context: Context, night: Pair<Int, Int>): String = com.noop.core.StudioText.t(
+        "Never asks between %@ and %@.",
+        com.noop.ui.forge.studio.StudioReminderScheduler.clock(context, night.first),
+        com.noop.ui.forge.studio.StudioReminderScheduler.clock(context, night.second),
+    )
+
     /**
      * The check-in's own switches; the wrist's master and quiet switch only rule the buzz that mirrors the phone
      * notification. The night is the one every reader resolves (`WristAlertPolicy.quietWindow`), asked for only when

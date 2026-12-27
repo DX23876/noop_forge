@@ -1,4 +1,4 @@
-{"open_at_most": 420, "texts": [
+{"open_at_most": 418, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -75,7 +75,6 @@
   {"text": "Share of your recent work", "file": "MuscleAnalyticsView.swift", "why": "open"},
   {"text": "Against a typical session", "file": "MuscleAnalyticsView.swift", "why": "open"},
   {"text": "No completed sets", "file": "NativeWorkoutLoggerView.swift", "why": "open"},
-  {"text": "Complete at least one set before finishing.", "file": "NativeWorkoutLoggerView.swift", "why": "open"},
   {"text": "Layout", "file": "NativeWorkoutLoggerView.swift", "why": "open"},
   {"text": "Opens the sets of this exercise", "file": "NativeWorkoutLoggerView.swift", "why": "open"},
   {"text": "Add routine", "file": "NativeWorkoutLoggerView.swift", "why": "open"},
@@ -103,7 +102,6 @@
   {"text": "Rate exactly", "file": "SessionRPECard.swift", "why": "open"},
   {"text": "Share of the working weight", "file": "ExerciseProgressionSections.swift", "why": "open"},
   {"text": "Best {} reps", "file": "StrengthCards.swift", "why": "open"},
-  {"text": "Best session", "file": "StrengthCards.swift", "why": "open"},
   {"text": "top set unbeaten for {} weeks", "file": "StrengthCards.swift", "why": "open"},
   {"text": "top set unbeaten for {} days", "file": "StrengthCards.swift", "why": "open"},
   {"text": "Counted sets", "file": "StrengthCards.swift", "why": "open"},

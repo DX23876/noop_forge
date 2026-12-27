@@ -809,6 +809,7 @@
     <string name="explore_description_effort">Сердечно-сосудистая нагрузка за день по шкале 0-100 (было 0-21).</string>
     <string name="explore_description_rest">Насколько восстанавливающим был ваш сон: длительность, эффективность, глубокий+быстрый сон, время.</string>
     <string name="explore_import_body">Сначала импортируйте историю. Данные WHOOP из раздела «Источники данных» примерно за минуту заполнят все показатели, доступные для анализа здесь.</string>
+    <string name="explore_import_title">Импортировать историю</string>
     <string name="explore_latest">Последнее</string>
     <string name="explore_max">Макс.</string>
     <string name="explore_metric_average_heart_rate">Средний пульс</string>
@@ -1132,6 +1133,7 @@
     <string name="food_note_too_few">Пока слишком мало записанных дней</string>
     <string name="food_note_uncertain">У %1$s калорий нет группы продуктов, поэтому оценка неточная.</string>
     <string name="food_note_unplaced">У %1$s калорий нет группы продуктов.</string>
+    <string name="food_nothing_found">Ничего не найдено</string>
     <string name="food_nutrient_mostly_model">В основном оценка коуча.</string>
     <string name="food_nutrient_too_few">Слишком мало твоих продуктов указывают это.</string>
     <string name="food_nutrients">Нутриенты</string>
@@ -1180,6 +1182,7 @@
     <string name="food_pot_restate_no">Только будущие порции</string>
     <string name="food_pot_restate_title">Изменить и уже записанные порции?</string>
     <string name="food_pot_restate_yes">Изменить и их</string>
+    <string name="food_pot_servings">Порции</string>
     <string name="food_pots">Кастрюли</string>
     <string name="food_previous_day">Предыдущий день</string>
     <string name="food_products">Продуктов: %1$s</string>
@@ -2671,6 +2674,7 @@
     <string name="forge_goals_over">%1$s сверх цели</string>
     <string name="forge_goals_past">Прошлые цели</string>
     <string name="forge_goals_past_archived">В архиве</string>
+    <string name="forge_goals_past_reached">Достигнуто</string>
     <string name="forge_goals_past_set_aside">Отложить</string>
     <string name="forge_goals_pause">Пауза</string>
     <string name="forge_goals_pause_life">Жизнь стала занятой</string>
@@ -2804,6 +2808,8 @@
     <string name="forge_heart_rate">Пульс</string>
     <string name="forge_help_subtitle">Где что находится и как это работает</string>
     <string name="forge_help_title">Краткое руководство</string>
+    <string name="forge_hevy_auto_12h">Каждые 12 часов</string>
+    <string name="forge_hevy_auto_6h">Каждые 6 часов</string>
     <string name="forge_hevy_auto_daily">Ежедневные</string>
     <string name="forge_hevy_auto_off">Выкл.</string>
     <string name="forge_hevy_auto_title">Импортировать автоматически</string>
@@ -2816,6 +2822,7 @@
     <string name="forge_hevy_history">Импорт истории тренировок…</string>
     <string name="forge_hevy_key">ключ API Hevy</string>
     <string name="forge_hevy_loading_routines">Загрузка ваших графиков…</string>
+    <string name="forge_hevy_not_connected">Вставьте ключ API Hevy сначала.</string>
     <string name="forge_hevy_not_pro">API Hevy доступен только для аккаунтов Hevy Pro. Ваш ключ действителен, но этот счетчик не поддерживает его.</string>
     <string name="forge_hevy_remove">Удалить данные…</string>
     <string name="forge_hevy_remove_body">У удаление удаляются сессии, наборы и упражнения __Forge__ сгенерированные __Hevy__. Конфигурация __Hevy__ остаётся без изменений.</string>
@@ -3544,6 +3551,7 @@
     <string name="forge_next_night">Следующая ночь</string>
     <string name="forge_night_range">%1$s → %2$s</string>
     <string name="forge_no_data">Данных пока нет</string>
+    <string name="forge_not_enough_days">Пока мало дней.</string>
     <string name="forge_nut_eaten_of">Съедено %1$s из %2$s ккал</string>
     <string name="forge_nut_title">Питание</string>
     <string name="forge_nut_week">На этой неделе</string>
@@ -3555,7 +3563,10 @@
     <string name="forge_nx_tomorrow">Завтра</string>
     <string name="forge_page_race">Забег</string>
     <string name="forge_pair_rescan">Искать снова</string>
+    <string name="forge_pair_searching">Поиск вашего браслета</string>
+    <string name="forge_pair_title">Добавить устройство</string>
     <string name="forge_pair_whoop4">WHOOP 4.0</string>
+    <string name="forge_pair_whoop5">WHOOP 5 / MG</string>
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_percent">%1$d%%</string>
     <string name="forge_percent_value">%1$s %%</string>
@@ -3748,6 +3759,7 @@
     <string name="forge_report_balance">Баланс</string>
     <string name="forge_report_balance_method">Прямые подходы считаются за один, косвенные — за половину. Именно это разделение делает недельные цифры по мышцам осмысленными.</string>
     <string name="forge_report_best_e1rm">Лучший 1ПМ · прибл.</string>
+    <string name="forge_report_best_volume">Лучшая сессия</string>
     <string name="forge_report_bests">Ваши лучшие результаты</string>
     <string name="forge_report_bodyweight_volume">Объем массы тела</string>
     <string name="forge_report_cancel">Отмена</string>
@@ -3761,6 +3773,7 @@
     <string name="forge_report_energy">Энергия</string>
     <string name="forge_report_exercise">Упражнение</string>
     <string name="forge_report_exercise_progress">Прогресс упражнений</string>
+    <string name="forge_report_failure">До отказа</string>
     <string name="forge_report_feedback_method">Приблизительная нагрузка по-прежнему на каждую мышцу, по сравнению с той, которую оставляет после себя одно из ваших обычных занятий. Насколько быстро это затухает, предполагается, а не измеряется — ваши ответы исправят это.</string>
     <string name="forge_report_fresh">Свежий</string>
     <string name="forge_report_full_body">Полное тело</string>
@@ -3887,18 +3900,22 @@
     <string name="forge_roadmap_unvote">Убрать голос</string>
     <string name="forge_roadmap_vote">Проголосовать</string>
     <string name="forge_routine_about_minutes">Около %1$d минут, с отдыхом как задано.</string>
+    <string name="forge_routine_add_work_set">Рабочий подход</string>
     <string name="forge_routine_delete_detail">Завершенные тренировки остаются в вашей истории.</string>
     <string name="forge_routine_edit">Изменить привычку</string>
     <string name="forge_routine_exclude">Исключить из автоматического прогресса</string>
     <string name="forge_routine_goes_into">Входит в %1$s.</string>
+    <string name="forge_routine_note">Примечания к упражнениям</string>
     <string name="forge_routine_progression">Прогрессия</string>
     <string name="forge_routine_progression_double">Двойная прогрессия</string>
     <string name="forge_routine_progression_linear">Линейный</string>
     <string name="forge_routine_progression_off">Выкл.</string>
     <string name="forge_routine_progression_time">Прогрессия по времени</string>
     <string name="forge_routine_rest">Отдых %1$d с</string>
+    <string name="forge_routine_rest_short">Отдых %1$d с</string>
     <string name="forge_routine_seconds">%1$d с</string>
     <string name="forge_routine_set_number">Подход %1$d</string>
+    <string name="forge_routine_superset_with_next">Суперсет со следующим упражнением</string>
     <string name="forge_routine_warmup_set">Разминка</string>
     <string name="forge_score_missing">%1$s, %2$s</string>
     <string name="forge_score_spoken">%1$s %2$d</string>
@@ -4249,6 +4266,7 @@
     <string name="forge_st_today">Сегодня</string>
     <string name="forge_st_trend">Тренд стресса</string>
     <string name="forge_st_vibration">Вибрация</string>
+    <string name="forge_st_vs_baseline">относительно 30-дневной нормы</string>
     <string name="forge_st_warmup_rest">Отдых после разминки: %1$d с</string>
     <string name="forge_st_weight_unit">Единица веса</string>
     <string name="forge_stage_awake">Бодрствование</string>
@@ -4823,6 +4841,7 @@
     <string name="forge_training_discard">Удалить тренировку</string>
     <string name="forge_training_exercises_count">%1$d упражнений</string>
     <string name="forge_training_finish">Завершить</string>
+    <string name="forge_training_finish_empty">Выполните хотя бы один подход перед завершением тренировки.</string>
     <string name="forge_training_kg">кг</string>
     <string name="forge_training_new_routine">Новая программа</string>
     <string name="forge_training_overline">План и журнал</string>
@@ -4984,6 +5003,7 @@
     <string name="forge_woke">Подъём</string>
     <string name="forge_working">Обработка…</string>
     <string name="forge_workout_actions">Действия с тренировкой</string>
+    <string name="forge_workout_remove_import">Удалить из Forge</string>
     <string name="forge_workout_remove_import_apple">Она останется в Apple Health. Forge больше не импортирует её.</string>
     <string name="forge_workout_remove_import_file">Файл не изменится. Forge больше не будет импортировать эту тренировку.</string>
     <string name="forge_workout_remove_import_hc">Она останется в Health Connect. Forge больше не импортирует её.</string>
@@ -5406,6 +5426,7 @@
     <string name="fw_tonight_now">Пора спать</string>
     <string name="fw_weighed">Взвешивание %1$s</string>
     <string name="fw_workouts_unit">тренировок</string>
+    <string name="goal_start_date">Дата начала</string>
     <string name="goal_start_reading">Начальное взвешивание: %1$s, %2$s</string>
     <string name="goal_start_weight">Начальный вес</string>
     <string name="gp_complete">План завершён. Закончите тренировку, когда будете готовы.</string>
@@ -6006,6 +6027,7 @@
     <string name="l10n_caffeine_log_log_a_coffee_tea_or_energy_982bde5b">Запишите кофе, чай или энергетик, и Forge покажет приблизительную оценку того, сколько ещё может действовать. Это ориентир на основе типичного периода полувыведения 5–6 часов, а не измерение.</string>
     <string name="l10n_caffeine_log_logged_today_0071a46c">Записано сегодня</string>
     <string name="l10n_caffeine_log_remove_e963907d">Удалить</string>
+    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">Спрашивай про свои Recovery, Strain, Sleep и тренировки, по твоим собственным данным.</string>
     <string name="l10n_coach_screen_ask_your_coach_b1577d4c">Запросите вашего тренера…</string>
     <string name="l10n_coach_screen_cancel_77dfd213">Отмена</string>
     <string name="l10n_coach_screen_coach_b32c9ad3">ИИ-тренер</string>
@@ -6015,10 +6037,12 @@
     <string name="l10n_coach_screen_connect_b65463cb">Подключить</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Отключить</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Отключить поставщика</string>
+    <string name="l10n_coach_screen_key_header_3f2a9b10">Заголовок ключа API</string>
     <string name="l10n_coach_screen_let_the_coach_use_my_data_405d1188">Разрешить ИИ-тренеру использовать мои данные</string>
     <string name="l10n_coach_screen_provider_displayname_model_8b39f761">%1$s · %2$s</string>
     <string name="l10n_coach_screen_reset_to_default_39c90eb7">Сбросить к значению по умолчанию</string>
     <string name="l10n_coach_screen_save_key_f5216b3a">Сохранить ключ</string>
+    <string name="l10n_coach_screen_send_message_c70a890d">Отправить</string>
     <string name="l10n_coach_screen_server_url_1d5d1eff">URL сервера</string>
     <string name="l10n_coach_screen_suggested_prompt_prompt_379c0b15">Предлагаемый запрос: %1$s</string>
     <string name="l10n_coach_screen_thinking_a60d9c9c">Думая…</string>
@@ -6651,6 +6675,7 @@
     <string name="l10n_stress_screen_calm_time_fa546d52">Спокойное время</string>
     <string name="l10n_stress_screen_hf_power_3a9fd8c9">Сигнал покоя</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sч</string>
+    <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Истории пока нет.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Пока недостаточно недавних данных, чтобы построить тренд. Импортируйте историю или продолжайте носить браслет.</string>
     <string name="l10n_stress_screen_of_3_46203495">из 3</string>
     <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">по запросу · сегодняшние удары сердца</string>
@@ -6726,6 +6751,7 @@
     <string name="l10n_trends_explore_screen_sleep_3cac34e6">Сон</string>
     <string name="l10n_trends_explore_screen_sleep_efficiency_b4b5c293">Эффективность сна</string>
     <string name="l10n_trends_report_export_pdf_3dd7d56a">Экспортировать PDF</string>
+    <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Отчёт по трендам</string>
     <string name="l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e">%1$s%2$s</string>
     <string name="l10n_updates_inbox_screen_clear_all_c043160a">Очистить всё</string>
     <string name="l10n_updates_inbox_screen_earlier_13f7aee7">Раньше</string>
@@ -7115,6 +7141,7 @@
     <string name="onboarding_other">Другое</string>
     <string name="onboarding_profile_subtitle">Чтобы зоны, калории и твои обычные значения подходили именно тебе.</string>
     <string name="onboarding_recovery_body">Recovery, Strain и Sleep показывают, насколько ты готов, сколько сделал и как спал.</string>
+    <string name="onboarding_rescan">Пересканировать</string>
     <string name="onboarding_ring_connected">Кольцо подключено</string>
     <string name="onboarding_ring_keep_body">Пропусти этот шаг и позже импортируй экспорт Oura в разделе «Источники данных».</string>
     <string name="onboarding_ring_keep_title">Хочешь оставить приложение Oura?</string>
@@ -7488,13 +7515,16 @@
     <string name="timeline_lane_sleep">Сон</string>
     <string name="timeline_lane_workouts">Тренировки</string>
     <string name="timeline_loading_day">Загружаем день…</string>
+    <string name="timeline_max">Макс.</string>
     <string name="timeline_metric_band_sleep_state">Состояние сна по данным браслета</string>
     <string name="timeline_metric_heart_rate">Пульс</string>
     <string name="timeline_metric_motion">Движение</string>
     <string name="timeline_metric_movement">Движение</string>
     <string name="timeline_metric_respiration">Дыхание</string>
+    <string name="timeline_metric_rmssd">ВСР (RMSSD)</string>
     <string name="timeline_metric_skin_temp">Темп. кожи</string>
     <string name="timeline_metric_spo2">SpO₂</string>
+    <string name="timeline_min">Мин.</string>
     <string name="timeline_my_whoop">Мой WHOOP</string>
     <string name="timeline_nothing_offloaded">Для этого периода пока ничего не выгружено.</string>
     <string name="timeline_other_sources_no_offload">Другие источники не выгружают необработанные посекундные данные на устройство.</string>
@@ -7742,6 +7772,7 @@
     <string name="today_driver_above_limiting">выше нормы, ограничивает восстановление</string>
     <string name="today_driver_above_supporting">выше нормы, поддерживает восстановление</string>
     <string name="today_driver_above_too_small">выше нормы, разница слишком мала, чтобы изменить Recovery</string>
+    <string name="today_driver_at_baseline">на уровне нормы</string>
     <string name="today_driver_below_good_night">ниже хорошей ночи, ограничивает восстановление</string>
     <string name="today_driver_below_limiting">ниже нормы, ограничивает восстановление</string>
     <string name="today_driver_below_supporting">ниже нормы, поддерживает восстановление</string>
@@ -7845,6 +7876,8 @@
         <item quantity="many">%1$s тренировок</item>
         <item quantity="other">%1$s тренировки</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Подключи счётчик шагов телефона, чтобы оценивать шаги</string>
+    <string name="today_steps_headline_manual">Откалибровано вручную</string>
     <string name="today_training_read_explanation">Тренировочный показатель, отдельный от вашего показателя Recovery.</string>
     <string name="today_unit_bpm">уд/мин</string>
     <string name="today_unit_ms">мис</string>
@@ -7853,6 +7886,7 @@
     <string name="today_what_shaped_it">Что на это повлияло</string>
     <string name="today_workouts_14_days">14 дней</string>
     <string name="today_workouts_activity">Активность</string>
+    <string name="training_wrist_disabled">Уведомления на запястье выключены, поэтому вибрации пока не будет.</string>
     <string name="trends_all_history">Вся история</string>
     <string name="trends_avg">Сред.</string>
     <string name="trends_calendar">Календарь</string>

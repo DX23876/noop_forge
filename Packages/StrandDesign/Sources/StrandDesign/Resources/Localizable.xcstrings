@@ -4539,7 +4539,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (ms) — 30 Tage"
+            "value" : "HRV (ms): 30 Tage"
           }
         },
         "es" : {
@@ -6350,7 +6350,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung — 30 Tage"
+            "value" : "Erholung: 30 Tage"
           }
         },
         "es" : {
@@ -6409,7 +6409,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rückforderung — vergangenes Jahr"
+            "value" : "Rückforderung: vergangenes Jahr"
           }
         },
         "es" : {

@@ -1,4 +1,4 @@
-{"open_at_most": 39, "strings": [
+{"open_at_most": 37, "strings": [
   {"name": "forge_goals_unavailable", "why": "open"},
   {"name": "forge_goals_by_date", "why": "open"},
   {"name": "forge_goals_per_period", "why": "open"},
@@ -34,8 +34,6 @@
   {"name": "forge_lt_risk_text", "why": "open"},
   {"name": "forge_lt_serving", "why": "open"},
   {"name": "forge_lt_weeks", "why": "open"},
-  {"name": "forge_goals_past_reached", "why": "open"},
   {"name": "forge_goals_tally_weeks", "why": "open"},
-  {"name": "forge_goals_tally_months", "why": "open"},
-  {"name": "goal_start_date", "why": "open"}
+  {"name": "forge_goals_tally_months", "why": "open"}
 ]}

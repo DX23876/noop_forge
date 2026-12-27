@@ -10274,5 +10274,14 @@
   "Not used yet. The next session over it counts.": "Non ancora usato. Conta il prossimo allenamento su questo tratto.",
   "Last time as fast as the time before.": "L'ultima volta veloce quanto la volta prima.",
   "Last time %@ faster than the time before.": "L'ultima volta %@ più veloce della volta prima.",
-  "Last time %@ slower than the time before.": "L'ultima volta %@ più lento della volta prima."
+  "Last time %@ slower than the time before.": "L'ultima volta %@ più lento della volta prima.",
+  "Every number is read on this phone. Your coach provider writes the words around them from the data you allowed in Coach settings.": "Ogni numero viene letto su questo telefono. Il tuo fornitore del coach scrive le parole intorno in base ai dati che hai consentito nelle impostazioni del Coach.",
+  "Never asks during your quiet hours.": "Non chiede mai durante le tue ore di silenzio.",
+  "Never asks between %@ and %@.": "Non chiede mai tra le %1$@ e le %2$@.",
+  "Calibrated by hand": "Calibrato a mano",
+  "Estimated from %lld days your phone also counted": "Stimato da %lld giorni che anche il tuo telefono ha contato",
+  "Estimated from 1 day your phone also counted": "Stimato da 1 giorno che anche il tuo telefono ha contato",
+  "Connect your phone's step count to estimate steps": "Collega il conteggio passi del telefono per stimare i passi",
+  "Need %lld more days where your phone also counted steps": "Servono altri %lld giorni in cui anche il tuo telefono conta i passi",
+  "Need 1 more day where your phone also counted steps": "Serve 1 altro giorno in cui anche il tuo telefono conta i passi"
 }

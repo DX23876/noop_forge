@@ -598,7 +598,7 @@ struct AutomationsView: View {
                       isOn: $behavior.stressAutoNudge)
             rowDivider
             ToggleRow(symbol: "moon.fill", label: String(localized: "Respect quiet hours"),
-                      line: String(localized: "Never asks between 10 PM and 7 AM."),
+                      line: BiofeedbackPrefs.quietHoursLine(),
                       isOn: $behavior.stressQuietHours)
             rowDivider
             // Breathing is the mind topic, which the stress check-ins hold in the card; teal is free.

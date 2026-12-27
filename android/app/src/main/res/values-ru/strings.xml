@@ -65,14 +65,11 @@
     <string name="push_endpoint_error_invalid_host">Некорректный хост в URL.</string>
     <string name="push_endpoint_error_invalid_port">Некорректный порт в URL.</string>
     <string name="push_error_enqueue_failed">Не удалось поставить отправку в очередь.</string>
-    <string name="explore_import_title">Сначала импортируйте историю</string>
     <string name="explore_pick_metric">Выберите метрику</string>
     <string name="explore_over_visible_window">За видимый период</string>
     <string name="explore_empty_metric">%1$s ещё не записан. Синхронизируйте браслет, чтобы заполнить этот тренд.</string>
     <string name="explore_single_reading">В диапазоне только одно измерение — расширьте окно, чтобы увидеть тренд.</string>
     <string name="timeline_subtitle">Каждая секунда вашего дня. Прокрутка назад до 3 дней.</string>
-    <string name="timeline_min">Мин.</string>
-    <string name="timeline_max">Макс.</string>
     <string name="fast_link_phy">Ускоренное соединение Bluetooth (эксперимент)</string>
     <string name="fast_link_phy_desc">Запрашивает более быстрый режим радио Bluetooth, пока браслет передаёт сохранённую историю. Те же данные передаются за меньшее время в эфире, поэтому синхронизация может пройти быстрее и немного сэкономить заряд браслета — но браслет должен это поддерживать, и скорость достигается за счёт дальности. Новая и непроверенная функция: если синхронизация станет нестабильной, когда телефон дальше, выключите её.</string>
     <string name="fast_history_sync">Ускоренная синхронизация истории (эксперимент)</string>
@@ -95,13 +92,10 @@
     <string name="l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900">После вашего порога %1$s — может ещё действовать ко сну.</string>
     <string name="l10n_caffeine_log_late_caffeine_nudge_6b2ff690">Напоминание о позднем кофеине</string>
     <string name="l10n_coach_screen_api_key_hidden_f3cde531">Ключ API (скрыт)</string>
-    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">Спросите что угодно о вашем недавнем восстановлении, нагрузке, сне или ВСР.</string>
     <string name="l10n_coach_screen_coach_error_error_ad9c8c46">Ошибка ИИ-тренера: %1$s</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Введите любой идентификатор модели, который принимает провайдер.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Получить модели у провайдера</string>
-    <string name="l10n_coach_screen_key_header_3f2a9b10">Заголовок ключа</string>
     <string name="l10n_coach_screen_model_selected_tap_to_change_043056c1">Модель: %1$s. Нажмите, чтобы изменить.</string>
-    <string name="l10n_coach_screen_send_message_c70a890d">Отправить сообщение</string>
     <string name="l10n_coach_screen_use_bearer_for_most_local_servers_4429ab64">Используйте Bearer для большинства локальных серверов; используйте x-api-key для шлюзов, которым нужен ключ в этом заголовке.</string>
     <string name="l10n_coach_screen_use_model_8d558ce2">Использовать модель</string>
     <string name="l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad">Для сравнения нужны минимум две метрики с историей</string>
@@ -188,7 +182,6 @@
     <string name="l10n_smart_alarm_screen_while_you_re_inside_the_window_8700ca3b">Пока вы внутри окна, Forge следит за живым пульсом с браслета. Глубокий sleep sits near your nightly low and stays steady; when your heart rate lifts above that (a sign you\'re sleeping more lightly or starting to stir), Forge wakes you a little early so you come up from a lighter phase.</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Длина окна</string>
     <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s часов</string>
-    <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Истории стресса пока нет</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Также писать журнал браслета в системный журнал (logcat) для разработки через adb. По умолчанию выключено.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android выполняет это через WorkManager (Doze может задержать).</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Отладочное журналирование</string>
@@ -527,11 +520,9 @@
     <string name="l10n_today_screen_baselines_learned_on_device_over_14_359f6812">Нормы выучены на устройстве за 14 дней. Полосы дают приблизительное представление о каждом signal against a typical adult range, not medical advice.</string>
     <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Аккуратный одностраничный PDF, которым можно поделиться: восстановление, сон, ВСР, пульс в покое and strain over a date range. Built and saved on your phone - nothing leaves the device.</string>
     <string name="l10n_trends_report_the_share_sheet_can_save_the_ecddbca7">Через меню «Поделиться» PDF можно сохранить в Файлы или отправить дальше.</string>
-    <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Отчёт по трендам (PDF)</string>
     <string name="l10n_wheel_picker_accessibility_tap_to_choose_1314c4ed">%1$s. Нажмите, чтобы выбрать.</string>
     <string name="live_workout_saved_summary">✓ %1$s сохранено · %2$s</string>
     <string name="stress_score_accessibility">Стресс %1$s из 3, %2$s</string>
-    <string name="timeline_metric_rmssd">ВСР (5 мин)</string>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Последняя отправка "%1$s</string>
     <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Выгрузка приостановлена — разрешение Health Connect отозвано. Нажмите, чтобы выдать снова.</string>
     <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Последняя отправка не завершилась — Forge повторит автоматически.</string>
@@ -555,7 +546,6 @@
     <string name="onboarding_connect_searching_subtitle">Forge начинает поиск, как только появляется этот шаг. Вы можете продолжать, пока идёт сопряжение.</string>
     <string name="onboarding_connect_permission_subtitle">Разрешите Bluetooth и нажмите «Поиск», чтобы найти браслет, или продолжайте и подключитесь позже.</string>
     <string name="onboarding_state_connected_pairing">Подключено · сопряжение</string>
-    <string name="onboarding_rescan">Искать снова</string>
     <string name="onboarding_connect_background_body">Если браслет рядом, Forge будет поддерживать BLE-соединение в фоне. Вы можете продолжать с профилем и импортом, пока идёт сопряжение.</string>
     <string name="onboarding_age_accessibility">Возраст, %1$d лет</string>
     <string name="onboarding_failed">не удалось</string>
@@ -608,9 +598,7 @@
     <string name="today_unit_rpm">об/мин</string>
     <string name="today_vs_your_baseline">относительно вашей нормы</string>
     <string name="today_what_drove_charge">Что повлияло на Recovery</string>
-    <string name="today_steps_headline_manual">Откалибровано вручную</string>
     <string name="today_steps_headline_calibrated">Оценка по %1$d дням, когда ваш телефон тоже считал</string>
-    <string name="today_steps_headline_connect_phone">Подключите счётчик шагов телефона, чтобы оценивать шаги</string>
     <string name="today_steps_headline_more_days">Нужно ещё %1$d дней, когда ваш телефон тоже считал шаги</string>
     <string name="today_charge_driver_guidance">Каждая строка показывает, на сколько пунктов этот сигнал сдвинул Recovery относительно вашей нормы на устройстве. Приблизительно, не медицинская рекомендация.</string>
     <string name="today_confidence_solid">Стабильный</string>
@@ -618,7 +606,6 @@
     <string name="today_driver_baseline_ms">норма %1$d мс</string>
     <string name="today_driver_baseline_bpm">норма %1$d уд/мин</string>
     <string name="today_driver_baseline_br_min">норма %1$s вд/мин</string>
-    <string name="today_driver_at_baseline">на уровне нормы</string>
     <string name="today_driver_a11y">%1$s, %2$s, %3$s, %4$s пунктов, %5$s</string>
     <string name="settings_waist_footnote_set">Ваш VO₂max использует обхват талии для более точной оценки</string>
     <string name="l10n_app_changelog_training_load_a_vo_max_without_f9205a67">Тренировочная нагрузка, VO₂max без сантиметровой ленты и намного меньше батареи на пересчёты</string>
@@ -725,7 +712,6 @@
     <string name="forge_no_nights">Пока нет ночей. Носите strap во сне и синхронизируйте утром.</string>
     <string name="forge_average_value">Среднее %1$s</string>
     <string name="forge_vs_previous">%1$s по сравнению с предыдущими %2$d днями</string>
-    <string name="forge_not_enough_days">Пока слишком мало дней для тренда.</string>
     <string name="forge_backup_exported">Копия сохранена.</string>
     <string name="forge_backup_imported_body">Forge перезапустится, чтобы загрузить восстановленные данные.</string>
     <string name="forge_settings_weight_health_connect">Из Health Connect; измените там или в классических настройках.</string>
@@ -740,29 +726,23 @@
     <string name="forge_testing">Тестовая версия</string>
     <string name="forge_hr_at">в %1$s</string>
     <string name="forge_hr_spoken_at">Пульс %1$d ударов в минуту в %2$s</string>
-    <string name="forge_pair_title">Сопрячь strap</string>
-    <string name="forge_pair_whoop5">WHOOP 5.0 или MG</string>
     <string name="forge_pair_other">Другое устройство</string>
     <string name="forge_pair_other_detail">Нагрудные пульсометры, тренажёры и кольца</string>
     <string name="forge_pair_prep5">WHOOP 5.0 и MG сопрягаются только с одним телефоном: сначала отвяжите strap в официальном приложении WHOOP, затем включите режим сопряжения, на запястье и активным.</string>
     <string name="forge_pair_prep4">Наденьте WHOOP 4.0 на запястье и убедитесь, что он активен и сейчас не подключён к официальному приложению WHOOP.</string>
-    <string name="forge_pair_searching">Поиск strap поблизости…</string>
     <string name="forge_settings_hrv_rescoring">Последние ночи оцениваются заново. Recovery обновится после этого.</string>
     <string name="forge_settings_wellness_detail">Дополнительные сигналы самочувствия, по умолчанию выключены</string>
     <string name="forge_settings_advanced_detail">Пробы, диагностика, экспорт сырых данных датчиков и отчёт о трендах</string>
     <string name="forge_more_no_results">Ничего не найдено</string>
-    <string name="forge_training_finish_empty">Отметьте хотя бы один подход, чтобы сохранить тренировку.</string>
     <string name="forge_training_not_saved">Это изменение не сохранилось. Попробуйте ещё раз.</string>
     <string name="forge_training_finish_clock">Часы устройства идут раньше начала этой тренировки, поэтому у неё пока нет длительности. Проверьте дату и время и сохраните снова.</string>
     <string name="forge_training_finish_gone">Эта тренировка больше не открыта. Она уже сохранена или завершена в другом месте.</string>
     <string name="forge_training_finish_failed">Не удалось сохранить тренировку. Ничего не потеряно: попробуйте ещё раз, а если не выходит, пришлите журнал браслета.</string>
     <string name="forge_report_unattributed">Нераспределённые подходы</string>
     <string name="forge_report_120_days">120 дней</string>
-    <string name="forge_report_best_volume">Максимальный объём тренировки</string>
     <string name="forge_report_bodyweight_coverage">%1$d подходов рассчитано · %2$d без близкого взвешивания</string>
     <string name="forge_report_details_method">Добавьте упражнения и подходы. Время, длительность и пульс остаются у исходной записи.</string>
     <string name="forge_report_distance_coverage">Дистанция записана в %1$d из %2$d тренировок</string>
-    <string name="forge_report_failure">До отказа</string>
     <string name="forge_report_feedback_prompt">Нажмите, чтобы оценить состояние мышцы</string>
     <string name="forge_report_invalid_sets">Укажите от 1 до 20 рабочих подходов на упражнение.</string>
     <string name="forge_report_load_share">Кардионагрузка по видам спорта</string>
@@ -793,7 +773,6 @@
     <string name="forge_lifting_privacy">Файл остаётся на устройстве. Время без часового пояса использует пояс устройства. Повторный импорт обновляет тренировки.</string>
     <string name="forge_lifting_success">Импортировано тренировок: %1$d · пропущено: %2$d</string>
     <string name="forge_lifting_failed">Ошибка импорта. Выберите корректный CSV Hevy или JSON Liftosaur размером менее 64 МБ.</string>
-    <string name="forge_hevy_not_connected">Сначала подключите Hevy с помощью ключа API.</string>
     <string name="forge_hevy_rate_limited">Hevy ограничивает число запросов. Повторите попытку позже.</string>
     <string name="forge_hevy_store_failed">Не удалось открыть данные на этом телефоне. Ничего не изменилось, попробуй ещё раз чуть позже.</string>
     <string name="forge_hevy_network_failed">Не удалось связаться с Hevy. Проверьте подключение и повторите попытку.</string>
@@ -807,8 +786,6 @@
         <item quantity="other">Сохранено тренировок: %1$d</item>
     </plurals>
     <string name="forge_hevy_last_sync">Последняя синхронизация: %1$s</string>
-    <string name="forge_hevy_auto_6h">Каждые 6 ч</string>
-    <string name="forge_hevy_auto_12h">Каждые 12 ч</string>
     <string name="forge_hevy_auto_note">Новые тренировки из Hevy появляются сами, пока есть подключение. Точный момент выбирает Android.</string>
     <string name="forge_hevy_pages">Страница %1$d из %2$d</string>
     <string name="forge_hevy_skipped_exercises">Пропущено упражнений: %1$d</string>
@@ -892,7 +869,6 @@
     <string name="coach_identity_subtitle">Имя, изображение и тон</string>
     <string name="coach_identity_photo_note">Ваше фото остаётся на этом телефоне. Тренер никогда не видит его — провайдеру передаются только имя и тон.</string>
     <string name="coach_memory_forget_all_body">Все факты, которые помнит тренер, будут удалены. Это нельзя отменить.</string>
-    <string name="forge_goals_past_reached">Достигнута</string>
 
     <string name="forge_st_notify_early">Уведомлять на 5 секунд раньше</string>
     <string name="forge_rest_ending">Отдых скоро закончится. Приготовьтесь к следующему подходу.</string>
@@ -924,7 +900,6 @@
     <string name="food_barcode_is">Штрихкод %1$s</string>
     <string name="food_portion_whole_pack_of">Вся упаковка (%1$d × %2$s)</string>
     <string name="food_not_found_list">Не найдено, добавь сам: %1$s</string>
-    <string name="food_nothing_found">На этом телефоне ничего не найдено.</string>
     <string name="food_mode_none_note">Forge ищет в немецкой базе нутриентов и в твоих продуктах на этом телефоне. Ничего не уходит в сеть.</string>
     <string name="food_mode_packs_note">Продукты загруженных стран ищутся на этом телефоне, без интернета.</string>
     <string name="food_on_phone">На этом телефоне</string>
@@ -1004,13 +979,9 @@
     <string name="forge_plan_block_running">Предписания идут за блоком неделя за неделей.</string>
 
     <!-- The routine editor: sets, rests, progression and supersets. -->
-    <string name="forge_routine_rest_short">%1$d с отдыха</string>
-    <string name="forge_routine_add_work_set">Рабочий подход</string>
     <string name="forge_routine_add_warmup_set">Разминочный подход</string>
     <string name="forge_routine_warmup_rest">Отдых после разминки %1$d с</string>
-    <string name="forge_routine_superset_with_next">Суперсет со следующим упражнением</string>
     <string name="forge_routine_superset_remove">Разбить суперсет</string>
-    <string name="forge_routine_note">Заметка к упражнению</string>
     <string name="forge_routine_remove_set">Убрать подход</string>
     <string name="forge_routine_no_sets">Пока нет подходов</string>
     <string name="forge_import_problems_title">Удалось импортировать не всё</string>
@@ -1056,7 +1027,6 @@
     <string name="forge_sl_tonight_target">цель на эту ночь</string>
     <string name="forge_sl_selected_night">Выбранная ночь</string>
     <string name="forge_sl_marker_mean">отметка = ваше среднее</string>
-    <string name="forge_st_vs_baseline">по сравнению с базой за 30 дней</string>
     <string name="forge_roadmap_suggest_note">Это идёт разработчику, а не другим людям с Forge. Ничто не становится видимым до публикации.</string>
     <string name="donation_not_in_it">Не входит: имя, адрес электронной почты, идентификатор устройства, местоположение, маршрут, данные о сердце. Время отсчитывается от начала записи, а не от времени суток.</string>
     <string name="donation_sports_title">Записывать во время этих видов спорта</string>
@@ -1265,7 +1235,6 @@
     <string name="tc_imu_receiving">Приём пакетов IMU (тип %1$s)</string>
     <string name="tc_imu_write_failed">Ошибка записи: %1$s</string>
     <string name="forge_energy_digestion_in_burn">Пищеварение: около %1$d ккал в день, уже входит в расход</string>
-    <string name="forge_workout_remove_import">Удалить из Forge?</string>
     <string name="forge_hc_disconnect">Отключить Health Connect</string>
     <string name="forge_hc_disconnect_title">Отключить Health Connect?</string>
     <string name="forge_hc_disconnect_body">Forge сразу перестаёт читать и записывать данные и возвращает свои разрешения Health Connect. То, что уже есть в Health Connect и в Forge, остаётся. Подключиться снова можно в любой момент.</string>
@@ -1420,7 +1389,6 @@
     <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
     <string name="food_block_copied">Шаблон скопирован</string>
     <string name="food_block_clipboard_empty">В буфере обмена нет текста.</string>
-    <string name="food_pot_servings">Порции</string>
     <string name="food_block_paste_button">Вставить</string>
     <string name="notif_app_gestures">Нажмите на приложение, чтобы увидеть его каналы. Удерживайте, чтобы убрать из списка.</string>
     <string name="notif_discovered_apps_empty">Нажмите на NOOP Forge, чтобы увидеть каналы.</string>
@@ -1451,7 +1419,6 @@
     <string name="wrist_master_off">Сигналы на запястье отключены</string>
     <string name="wrist_shared_pattern">%1$s · Общий канал</string>
     <string name="wrist_shared_help">Изменения применяются ко всем уведомлениям этого канала.</string>
-    <string name="training_wrist_disabled">Чтобы получать эти сигналы, включите уведомления на запястье в настройках.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями об уведомлениях приложений</string>
     <string name="notif_search_apps">Поиск приложений</string>
     <string name="notif_enable_new_apps">Включать оповещения на браслете для новых приложений</string>
@@ -1557,5 +1524,4 @@
         <item quantity="many">%1$d замедлений</item>
         <item quantity="other">%1$d замедления</item>
     </plurals>
-    <string name="goal_start_date">Использовать дату начала</string>
 </resources>

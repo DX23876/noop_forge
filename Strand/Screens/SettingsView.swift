@@ -1634,6 +1634,30 @@ enum StepsCalibrationFormat {
         default:      return String(localized: "High")
         }
     }
+
+    /// Where the step estimate stands, in the reader's language. The engine's own `headline` is fixed English
+    /// (logs and its tests read it), so no screen prints that one.
+    static func headline(_ status: StepsEstimateEngine.CalibrationStatus) -> String {
+        switch status {
+        case .manual:
+            return String(localized: "Calibrated by hand")
+        case let .calibrated(_, days, _):
+            return days == 1 ? String(localized: "Estimated from 1 day your phone also counted")
+                             : String(localized: "Estimated from \(days) days your phone also counted")
+        case let .needsMoreDays(have, need):
+            // Without a single matching day the countdown would never move: the phone's steps are what is missing.
+            guard have > 0 else { return String(localized: "Connect your phone's step count to estimate steps") }
+            let more = max(0, need - have)
+            return more == 1 ? String(localized: "Need 1 more day where your phone also counted steps")
+                             : String(localized: "Need \(more) more days where your phone also counted steps")
+        }
+    }
+
+    /// The short reason behind an estimated number, after "est.": the days it was learned from, or by hand.
+    static func reason(_ status: StepsEstimateEngine.CalibrationStatus) -> String {
+        guard case let .calibrated(_, days, _) = status else { return headline(status) }
+        return days == 1 ? String(localized: "1 day your phone also counted") : String(localized: "\(days) days your phone also counted")
+    }
 }
 
 /// One recent day's estimated-vs-phone steps comparison row, for the sheet's accuracy table.
@@ -1867,17 +1891,16 @@ struct StepsCalibrationSheet: View {
                     // The no-motion banner at the top of this sheet already explains the real blocker, so
                     // the honest move is to stop competing with it rather than to add more copy.
                     if !strapHasNoMotion {
-                    // #589: a concrete countdown instead of a vague "a few days". Headline comes straight
-                    // from the engine's needsMoreDays state so the wording matches the Today steps tile.
+                    // #589: a concrete countdown instead of a vague "a few days", worded by the same
+                    // `StepsCalibrationFormat.headline` as the Today steps tile.
                     // #693: drive `have` off `profile.stepsCalibrationSampleDays` — the value the engine
                     // persists for the not-yet-calibrated case (IntelligenceEngine.swift sets it to the
                     // usable-day `have`, the SAME source the Today tile reads). `usableMatchedDays` can't be
                     // used here: `loadIfNeeded` early-returns before computing it when coeff == 0 (no fit
                     // yet), so it would always read 0 and the card was stuck on "Need 3 more days".
-                    Text(StepsEstimateEngine.CalibrationStatus
+                    Text(verbatim: StepsCalibrationFormat.headline(
                         .needsMoreDays(have: profile.stepsCalibrationSampleDays,
-                                       need: StepsEstimateEngine.minCalibrationDays)
-                        .headline)
+                                       need: StepsEstimateEngine.minCalibrationDays)))
                         .font(StrandFont.bodyNumber)
                         .foregroundStyle(StrandPalette.accent)
                     Text("These are the days where your phone also counted steps, so Forge can learn how your motion maps to steps. Or set the coefficient manually below.")

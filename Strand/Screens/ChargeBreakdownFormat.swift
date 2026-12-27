@@ -86,13 +86,15 @@ enum ChargeBreakdownFormat {
         // The engine's label + verdict are catalog KEYS (see ChargeDrivers.swift). Interpolating them
         // raw into a String(localized:) template would leave them English in a localized build (the
         // template is the lookup key, its substitutions are not re-localized), so look each up first
-        // and interpolate the already-localized text. valueText/baselineText are numeric read-outs.
+        // and interpolate the already-localized text. valueText/baselineText are read-outs in fixed
+        // English ("15.3 br/min baseline"), which `ForgeToday` turns into the reader's words and marks.
         let label = String(localized: String.LocalizationValue(d.label))
         let verdict = String(localized: String.LocalizationValue(d.verdict))
+        let value = ForgeToday.driverValue(d.valueText)
         if d.baselineText.isEmpty {
-            return String(localized: "\(label): \(pts). \(d.valueText). \(verdict).")
+            return String(localized: "\(label): \(pts). \(value). \(verdict).")
         }
-        return String(localized: "\(label): \(pts). \(d.valueText), \(d.baselineText). \(verdict).")
+        return String(localized: "\(label): \(pts). \(value), \(ForgeToday.driverUsual(d.baselineText)). \(verdict).")
     }
 
     // MARK: - Score-confidence tier chip (A3)
@@ -386,12 +388,12 @@ struct ChargeDriverRow: View {
             }
             // value vs baseline , the baseline line is omitted for terms with no learned baseline.
             HStack(spacing: 6) {
-                Text(driver.valueText)
+                Text(verbatim: ForgeToday.driverValue(driver.valueText))
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textSecondary)
                 if !driver.baselineText.isEmpty {
                     Text("·").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                    Text(driver.baselineText)
+                    Text(verbatim: ForgeToday.driverUsual(driver.baselineText))
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }

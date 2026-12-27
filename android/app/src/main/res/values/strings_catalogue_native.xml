@@ -34,7 +34,7 @@
     <string name="forge_g_what_works_sub__native">Wide · the habit that moves your Recovery most</string>
     <string name="forge_goals_slot_sleep__native">Sleep</string>
     <string name="forge_health_trends_sub__native">Recovery, Strain and Sleep over months</string>
-    <string name="forge_hevy_detail__native">Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Strain. Needs Hevy Pro — the key is at hevy.com/settings?developer.</string>
+    <string name="forge_hevy_detail__native">Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Strain. Needs Hevy Pro. The key is at hevy.com/settings?developer.</string>
     <string name="forge_hf_sleep__native">Sleep</string>
     <string name="forge_il_tomorrow_charge__native">Tomorrow\'s Recovery</string>
     <string name="forge_lab_strength_effort__native">Strength in Strain</string>
@@ -83,7 +83,7 @@
     <string name="forge_wr_charge_pct__native">Recovery %1$d %%</string>
     <string name="forge_wr_sleep__native">Sleep</string>
     <string name="forge_ww_empty__native">Answer the journal for a few weeks to see what moves your Recovery.</string>
-    <string name="fsp1_hz_changes_note__native">They don\'t change your Strain score, which is measured against your heart-rate reserve on a published method with its own fixed thresholds — so your history stays comparable. They also don\'t change zone bars that came in with a WHOOP export, which carry WHOOP\'s own bands.</string>
+    <string name="fsp1_hz_changes_note__native">They don\'t change your Strain score, which is measured against your heart-rate reserve on a published method with its own fixed thresholds, so your history stays comparable. They also don\'t change zone bars that came in with a WHOOP export, which carry WHOOP\'s own bands.</string>
     <string name="fsp5_repair_reset__native">Reset Recovery baseline</string>
     <string name="fsp5_repair_reset_done_title__native">Recovery baseline recalibrating</string>
     <string name="fsp5_repair_reset_note__native">Restarts the roughly 4-night build-up for Recovery and your HRV baseline from tonight. Use it if a bad first week, like wearing it while sick, set your baseline off. Your history stays.</string>
@@ -97,6 +97,7 @@
     <string name="jb_outcome_charge__native">Recovery</string>
     <string name="jb_outcome_rest__native">Sleep</string>
     <string name="l10n_app_changelog_effort_recalibrated_2e0ebab7__native">Strain, recalibrated</string>
+    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca__native">Ask about your Recovery, Strain, Sleep and workouts, grounded in your own numbers.</string>
     <string name="l10n_health_screen_effort_8c974bc6__native">Strain</string>
     <string name="l10n_health_screen_recovery_ea924f72__native">Recovery</string>
     <string name="l10n_health_screen_rest_b79e5f48__native">Sleep</string>

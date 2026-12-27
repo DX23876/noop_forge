@@ -869,6 +869,9 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
     var stress by remember { mutableStateOf(BiofeedbackPrefs.checkInEnabled(context)) }
     var nudge by remember { mutableStateOf(BiofeedbackPrefs.autoNudge(context)) }
     var stressQuiet by remember { mutableStateOf(BiofeedbackPrefs.quietHours(context)) }
+    // The wearer's own quiet times. The core is asked off the main thread; until it answers the stored times stand.
+    var night by remember { mutableStateOf(com.noop.notif.WristAlertPolicy.quietWindow(context)) }
+    LaunchedEffect(Unit) { night = withContext(Dispatchers.IO) { com.noop.notif.WristAlertPolicy.quietWindow(context) } }
     var resonance by remember { mutableStateOf(BiofeedbackPrefs.useResonancePace(context)) }
     fun setAutomatic(value: Boolean) {
         nudge = value
@@ -906,7 +909,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
                       onChange = toggleNudge)
             if (nudge) WristChannelShortcut(StressCheckInNotifier.CHANNEL_ID)
             RowDivider()
-            ToggleRow(StudioText.t("Respect quiet hours"), StudioText.t("Never asks between 10 PM and 7 AM."), stressQuiet) {
+            ToggleRow(StudioText.t("Respect quiet hours"), BiofeedbackPrefs.quietHoursLine(context, night), stressQuiet) {
                 stressQuiet = it; BiofeedbackPrefs.setQuietHours(context, it)
             }
             RowDivider()
