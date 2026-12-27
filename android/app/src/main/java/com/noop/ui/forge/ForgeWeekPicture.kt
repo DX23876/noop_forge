@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import androidx.compose.ui.res.stringResource
 import com.noop.analytics.BalanceRead
 import com.noop.analytics.WeeklyDigest
 import com.noop.analytics.WeeklyFocalPoint
@@ -89,7 +90,7 @@ private fun WeekPicture(digest: WeeklyDigest) {
             }
         }
     }
-    Text("NOOP Forge", style = Forge.type.caption, color = colors.textTertiary)
+    Text(stringResource(R.string.app_name), style = Forge.type.caption, color = colors.textTertiary)
 }
 
 /** The statement in the reader's language (iOS `WeeklyFocalPoint.localizedLine`). */
