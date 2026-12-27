@@ -68,9 +68,13 @@ final class ActivityStatusTests: XCTestCase {
         XCTAssertEqual(ActivityStatus.Duration.thisWeek.validUntil(from: now, calendar: cal), expected)
     }
 
-    func testDurationCustomReturnsExactDate() {
+    func testDurationCustomHoldsTheWholeChosenDay() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
         let chosen = Date(timeIntervalSince1970: 1_800_000_000)
-        XCTAssertEqual(ActivityStatus.Duration.custom(chosen).validUntil(from: Date()), chosen)
+        let until = ActivityStatus.Duration.custom(chosen).validUntil(from: chosen, calendar: cal)
+        XCTAssertEqual(until, cal.date(bySettingHour: 23, minute: 59, second: 59, of: chosen))
+        XCTAssertGreaterThan(until ?? .distantPast, chosen)
     }
 
     func testDurationUntilChangedReturnsNil() {

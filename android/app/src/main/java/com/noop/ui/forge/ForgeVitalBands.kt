@@ -50,15 +50,14 @@ import kotlin.math.roundToLong
 internal val BANDED_KEYS = listOf("hrv", "rhr", "spo2", "resp", "skin")
 
 /**
- * The banded vitals judged against the wearer's own band, as (in range, of): the one count the headline below and the
- * Lumen set's vitals row read. Null while nothing is judged against a personal band (iOS `Snapshot.headline`).
+ * The banded vitals as (in range, of), counted over the very tiles below the headline, each by its own caption ("In
+ * your range", "Typical range"): the one count the headline, the timeline and the Lumen set's vitals row read. Null
+ * while none is judged against a personal band (the core's `VitalReadout.headline`, as the iPhone counts).
  */
-internal fun vitalPersonalCount(vitals: List<Vital>): Pair<Int, Int>? {
-    val personal = vitals.filter {
-        it.key in BANDED_KEYS && it.value != null && it.banding.band != VitalBands.Band.NO_DATA &&
-            it.banding.basis == VitalBands.Basis.PERSONAL
-    }
-    return if (personal.isEmpty()) null else personal.count { it.banding.band == VitalBands.Band.IN_RANGE } to personal.size
+internal fun vitalsInRange(vitals: List<Vital>): Pair<Int, Int>? {
+    val scored = vitals.filter { it.key in BANDED_KEYS && it.value != null && it.banding.band != VitalBands.Band.NO_DATA }
+    if (scored.none { it.banding.basis == VitalBands.Basis.PERSONAL }) return null
+    return scored.count { it.banding.band == VitalBands.Band.IN_RANGE } to scored.size
 }
 
 /**
@@ -69,7 +68,7 @@ internal fun vitalPersonalCount(vitals: List<Vital>): Pair<Int, Int>? {
 @Composable
 internal fun vitalsHead(vitals: List<Vital>, recalculating: Boolean): Pair<String, String?> {
     val scored = vitals.filter { it.key in BANDED_KEYS && it.value != null && it.banding.band != VitalBands.Band.NO_DATA }
-    val counted = vitalPersonalCount(vitals)
+    val counted = vitalsInRange(vitals)
     val unsettled = if (recalculating) StudioText.t("Recalculating, so figures may still change.") else null
     if (scored.isEmpty()) {
         if (recalculating) return StudioText.t("Your vitals are being recalculated") to
@@ -80,7 +79,7 @@ internal fun vitalsHead(vitals: List<Vital>, recalculating: Boolean): Pair<Strin
         else stringResource(R.string.forge_health_no_readings) to StudioText.t("They appear after your first night with the strap.")
     }
     return if (counted == null) stringResource(R.string.forge_vb_no_usual) to unsettled
-    else stringResource(R.string.forge_vb_counted, counted.first, counted.second) to unsettled
+    else StudioText.t("%lld of %lld in range", counted.first, counted.second) to unsettled
 }
 
 /** A day key as a short date: day and month, the year only when it is not this one (iOS `ForgeVitalsReadout.dayText`).

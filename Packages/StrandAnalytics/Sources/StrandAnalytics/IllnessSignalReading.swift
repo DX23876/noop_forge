@@ -34,6 +34,12 @@ public enum IllnessSignalReading {
         public var skinTempUp: Double?
         /// Whether respiration is above the baseline mean.
         public var respirationUp: Bool
+
+        public init(restingHRUp: Int? = nil, hrvDownPercent: Int? = nil, skinTempUp: Double? = nil,
+                    respirationUp: Bool = false) {
+            self.restingHRUp = restingHRUp; self.hrvDownPercent = hrvDownPercent
+            self.skinTempUp = skinTempUp; self.respirationUp = respirationUp
+        }
     }
 
     /// The signals before the engine decides.

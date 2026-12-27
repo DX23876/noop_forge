@@ -105,7 +105,7 @@ internal fun LumenRowWidget(piece: LumenPiece, viewModel: AppViewModel, nav: Lum
         LumenPiece.VitalsRow -> {
             // The vitals the Vitals page bands ([latestVitals], as `ForgeVitalsPage` reads them) and its one count.
             val latest = com.noop.ui.rememberLatestVitals(viewModel)
-            val counted = remember(latest) { vitalPersonalCount(latest) }
+            val counted = remember(latest) { vitalsInRange(latest) }
             val watch = counted?.let { max(0, it.second - it.first) }
             val tone = if ((watch ?: 0) > 0) colors.effort else colors.accent
             LumenDestinationRow(LumenGlyphKind.Lungs, tone, stringResource(R.string.lumen_t_vitals),

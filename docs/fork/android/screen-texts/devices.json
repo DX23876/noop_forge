@@ -1,4 +1,4 @@
-{"open_at_most": 48, "texts": [
+{"open_at_most": 47, "texts": [
   {"text": "Reset it in the Oura app first, then scan.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Scan for your Oura ring", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Ring key, 32 hexadecimal characters", "file": "AddDeviceWizard.swift", "why": "open"},
@@ -12,7 +12,6 @@
   {"text": "Strap battery {} percent, charging", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Strap battery {} percent", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Reconnect help: {}", "file": "DevicesView.swift", "why": "open"},
-  {"text": "Confirmation word", "file": "DevicesView.swift", "why": "open"},
   {"text": "Firmware version {}", "file": "DevicesView.swift", "why": "open"},
   {"text": "Strap locked", "file": "DevicesView.swift", "why": "open"},
   {"text": "Strap unlocked", "file": "DevicesView.swift", "why": "open"},

@@ -65,7 +65,9 @@ struct ActivityStatus: Codable, Equatable {
                 guard let interval = calendar.dateInterval(of: .weekOfYear, for: now) else { return nil }
                 return interval.end
             case .custom(let date):
-                return date
+                // The whole chosen day: the picker hands over a day at the current time, so today chosen would
+                // have ended at once.
+                return calendar.date(bySettingHour: 23, minute: 59, second: 59, of: date) ?? date
             case .untilChanged:
                 return nil
             }

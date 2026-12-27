@@ -1,16 +1,9 @@
-{"open_at_most": 14, "texts": [
-  {"text": "no change", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "up 1 point", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "down 1 point", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "more overnight wear to unlock your {} baseline", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "Getting to know you, {} of {} nights", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "No deep sleep detected", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "The Deep sleep HRV window needs a night with deep-stage sleep to score Charge. Switch to Whole night in Settings, or wait for a night with more deep sleep.", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "Confidence: calibrating", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "Confidence: estimate", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "Confidence: reliable", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "Skin temperature {}. {}. Reliable.", "file": "ChargeBreakdownFormat.swift", "why": "open"},
-  {"text": "Partly estimated: the minutes between your watch's readings come from its movement.", "file": "ForgeScoreDetailViews.swift", "why": "open"},
-  {"text": "Effort {}, target {} to {}", "file": "ForgeScoreDetailViews.swift", "why": "open"},
-  {"text": "Stretch", "file": "ForgeScoreDetailViews.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "more overnight wear to unlock your {} baseline", "file": "ChargeBreakdownFormat.swift", "why": "unshown: only the classic Today and the classic Charge view say it"},
+  {"text": "No deep sleep detected", "file": "ChargeBreakdownFormat.swift", "why": "unshown: only the classic Today says it"},
+  {"text": "The Deep sleep HRV window needs a night with deep-stage sleep to score Charge. Switch to Whole night in Settings, or wait for a night with more deep sleep.", "file": "ChargeBreakdownFormat.swift", "why": "unshown: only the classic Today says it"},
+  {"text": "Skin temperature {}. {}. Reliable.", "file": "ChargeBreakdownFormat.swift", "why": "words: the same row, read aloud line by line (ForgeChargeBreakdown.kt)"},
+  {"text": "Partly estimated: the minutes between your watch's readings come from its movement.", "file": "ForgeScoreDetailViews.swift", "why": "iphone: an Apple Watch as the only source"},
+  {"text": "Effort {}, target {} to {}", "file": "ForgeScoreDetailViews.swift", "why": "words: the bar on Today's timeline says it (ForgeTodayTimeline.kt)"},
+  {"text": "Stretch", "file": "ForgeScoreDetailViews.swift", "why": "unshown: a name inside the chart, never drawn or read"}
 ]}
