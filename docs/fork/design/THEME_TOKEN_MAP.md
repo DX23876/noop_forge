@@ -251,7 +251,13 @@ Fills, rings, dots and washes keep the bright colour. Words and symbols in it ta
 theme's darkest light surface, and stay unchanged in dark: `legibleText` on a card, `legibleOnWash(opacity)` on a wash
 of the same colour (StrandDesign `LegibleText.swift`, Android `LegibleText.kt`). A tinted system button is
 `.noopProminent` (the main action, coloured) or `.noopBordered`, with its colour from `noopTint(_:)`. `statusWarning`
-never colours words: `statusWarningForeground` does. `Tools/test_theme_text_colours.py` holds the last two.
+never colours words: `statusWarningForeground` does.
+
+The one main action of a page, sheet or card is solid in every theme: `.noopProminent`, `NoopButton` `.primary`, Android
+`solidButtonColors()`. What stands beside it is the wash or neutral, a destructive action red words on a wash. A fill
+under words in `onAccent` is `accentFill`, under `onTrainingAccent` `trainingFill`, for a colour chosen at run time
+`solidFill(under:)` with `solidInk(_:)` (Android `solidButton(color)`): the accent, deepened until its words read at
+4.5:1. Symbols, lines and rings keep the accent. `Tools/test_theme_text_colours.py` holds these rules.
 
 ## Not covered by this map
 

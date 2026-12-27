@@ -585,6 +585,7 @@ struct HydrationView: View {
 /// only, NoopButton actions, ARIA labels. The steps and their bounds are `WaterUnits.stepped`; an amount nobody
 /// steps is saved as it was.
 private struct HydrationAmountSheet: View {
+    @FollowsSettings private var followed
     let title: LocalizedStringKey
     let units: WaterUnits
     let initialML: Int

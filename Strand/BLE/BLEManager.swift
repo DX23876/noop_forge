@@ -6510,10 +6510,14 @@ public final class BLEManager: NSObject, ObservableObject {
         send(.getAlarmTime, payload: [0x01])
     }
 
+    /// The strap answered what alarm it holds. For what shows the next alarm with the app closed.
+    var onAlarmAnswered: (() -> Void)?
+
     /// The strap answered the readback with another time, or with none: clear what it holds, then send the
     /// wake time again, one command at a time with room for each answer. The first arm goes out in one burst
     /// with the clock, and in DX23876/noop_forge#165 its SET got no answer at all while the older alarm stayed.
     private func repeatRefusedArm(_ verdict: AlarmReadback.Verdict) {
+        onAlarmAnswered?()
         if AlarmReadback.clearsRejectionStreak(verdict), !alarmClearedForRepeat, let kept = sentArm {
             // Two arms in quick succession: the first one's readback looked like a refusal of the second. The
             // strap has the right time after all, so a repeat that has not begun is called off.
@@ -6555,6 +6559,9 @@ public final class BLEManager: NSObject, ObservableObject {
     /// strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports at a glance.
     private func recordAlarmArm(sentEpoch: Int) {
         let d = UserDefaults.standard
+        // A count of refusals belongs to one strap. A 5.0/MG is never read back, so a count carried over from a 4.0
+        // could not end (Android: `AlarmRefusals.onArm`).
+        if d.string(forKey: "alarm.lastArmDeviceId") != deviceId { d.set(0, forKey: "alarm.rejectStreak") }
         d.set(sentEpoch, forKey: "alarm.lastArmSentEpoch")
         // #1706: WHICH strap this arm went to. Without it the export, and the reject streak, compare
         // this epoch against a readback that on a multi-strap install may be a different device.
@@ -8651,15 +8658,15 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
     /// span is the backlog DEPTH at a glance: a strap that banked weeks of un-synced history has a wide
     /// span and simply needs time to drain oldest-first, vs. a narrow span that should clear quickly.
     // #286 follow-up: delegate to the pure, twin-tested WhoopProtocol.DataRange (byte-identical Swift/Kotlin).
-    static func dataRangeOldestUnix(from frame: [UInt8]) -> Int? {
-        DataRange.oldestUnix(from: frame)
+    static func dataRangeOldestUnix(from frame: [UInt8], cmdOff: Int? = nil) -> Int? {
+        DataRange.oldestUnix(from: frame, cmdOff: cmdOff)
     }
 
     /// #695: process a GET_DATA_RANGE COMMAND_RESPONSE — the #451 raw dump, the #689 pagesBehind backlog, and
     /// the strap's newest/oldest banked window. Shared by the WHOOP4 case (cmdOff 6, `feedsSync: true`) and the
     /// 5/MG case (cmdOff 10, `feedsSync: false`); previously only WHOOP4 ran it (the handler keyed on frame[6]).
     /// `dataRangeNewestUnix`/`dataRangeOldestUnix` SCAN the frame (offset-agnostic), so they work on either
-    /// family; only pagesBehind uses cmdOff.
+    /// family; `pagesBehind` and the oldest record use cmdOff.
     ///
     /// `feedsSync` gates the SYNC-affecting side-effects (strapNewestTs liveness watchdog, #547 backfill
     /// session window, LiveState range) — WHOOP4 only for now. The 5/MG path passes `false`: it LOGS the
@@ -8723,9 +8730,12 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             d.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withSpaceBetweenDateAndTime]
             log("Strap newest banked record: \(d.string(from: Date(timeIntervalSince1970: TimeInterval(newest)))) (from data range)")
             // Also surface the OLDEST banked record so one connect shows the full backlog SPAN (#364).
-            let oldest = BLEManager.dataRangeOldestUnix(from: frame)
+            // #547: the ring's own start closes the session window; the backlog starts at the first record still waiting.
+            if feedsSync, let ringStart = BLEManager.dataRangeOldestUnix(from: frame, cmdOff: cmdOff), ringStart < newest {
+                backfiller?.sessionOldestUnix = ringStart
+            }
+            let oldest = DataRange.firstWaitingUnix(from: frame, cmdOff: cmdOff)
             if let oldest, oldest < newest {
-                if feedsSync { backfiller?.sessionOldestUnix = oldest }   // #547: closes the session-relative window
                 let spanDays = (newest - oldest) / 86_400
                 log("Strap banked history span: \(d.string(from: Date(timeIntervalSince1970: TimeInterval(oldest)))) → newest (~\(spanDays) day\(spanDays == 1 ? "" : "s") of backlog, drained oldest-first)")
             }

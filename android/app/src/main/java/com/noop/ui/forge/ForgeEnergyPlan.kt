@@ -229,8 +229,12 @@ private fun TodayCard(p: CoreEnergyPlan.Plan, onSave: (Double, (Boolean) -> Unit
             }
         }
         p.thermicEffectKcal?.let {
-            Text(stringResource(R.string.forge_energy_digestion_in_burn, it.roundToInt()), style = Forge.type.caption,
-                 color = Forge.colors.textTertiary)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(com.noop.core.StudioText.t("Digesting food"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                Text(com.noop.core.StudioText.t("≈%lld kcal/day", it.roundToInt()), style = Forge.type.caption, color = Forge.colors.text)
+            }
+            Text(com.noop.core.StudioText.t("Digesting food burns energy too, roughly a tenth of the day, more on a high-protein day. It is already part of the burn figures above, so it is shown here and not added again."),
+                 style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
     }
 }

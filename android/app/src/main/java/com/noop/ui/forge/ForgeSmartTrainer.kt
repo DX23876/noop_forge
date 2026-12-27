@@ -49,6 +49,7 @@ import com.noop.core.CoreStudio.int
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.forge.studio.SessionCapsuleButton
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
@@ -163,9 +164,10 @@ private fun TrainerBar(phase: String, active: Boolean, watts: Int, modifier: Mod
         if (active) {
             if (phase == "paused") SessionCapsuleButton(StudioText.t("Resume"), prominent = false, minHeight = 56.dp) { SmartTrainerLink.resume() }
             else SessionCapsuleButton(StudioText.t("Pause"), prominent = false, minHeight = 56.dp, enabled = phase == "holding") { SmartTrainerLink.pause() }
-            Box(Modifier.weight(1f).heightIn(min = 56.dp).clip(CircleShape).background(ForgeTokens.StrandPalette.statusCritical.resolve())
+            val red = ForgeTokens.StrandPalette.statusCritical.resolve()
+            Box(Modifier.weight(1f).heightIn(min = 56.dp).clip(CircleShape).background(red.copy(alpha = 0.16f))
                     .clickable(role = Role.Button) { SmartTrainerLink.stop() }, contentAlignment = Alignment.Center) {
-                Text(StudioText.t("Stop"), style = Forge.type.headline, color = Forge.colors.onDark)
+                Text(StudioText.t("Stop"), style = Forge.type.headline, color = red.legibleOnWash(0.16f))
             }
         } else {
             SessionCapsuleButton(StudioText.t("Start at %lld W", watts), prominent = true, minHeight = 56.dp, modifier = Modifier.weight(1f)) {

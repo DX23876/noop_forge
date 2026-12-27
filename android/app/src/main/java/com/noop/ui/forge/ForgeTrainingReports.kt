@@ -306,8 +306,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
             val maxHR = profile.hrMax.toDouble()
             val edges = profile.hrZoneLowerBounds?.let { it + maxOf(maxHR, it.last()) }
             CoreTrainingReports.cardio(maxHR, profile.sex, edges, days, weekOffset, sport,
-                dismissedTrainingWorkouts(context), profile.vo2maxManual, profile.vo2maxManualDay,
-                com.noop.core.CoreFitness.stored(context))
+                dismissedTrainingWorkouts(context), com.noop.core.CoreFitness.stored(context))
         }
         loaded = true
     }
@@ -397,6 +396,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
             ReportHeading(stringResource(R.string.forge_report_load_share))
             r.loadShares.forEach { ReportFact(it.sport, "${decimal(it.share * 100, 0)}%") }
         }
+        CardioSpeedCard()
         OverlineHeader(stringResource(R.string.forge_report_progress), rangeLabel(r.selection.days))
         ForgeCard(Modifier.fillMaxWidth()) {
             val progress = r.progress
@@ -464,8 +464,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
                 }
             }
             }
-        // "Your running times" and the fitness test (Q35, Q40, Q78), as iOS's `forgeRunTimes` and `forgeFitnessTest`.
-        r.runTimes?.let { CardioRunTimes(it, units) }
+        // The running times stand on the page "Speed and best times" now; the fitness test (Q78) as iOS's `forgeFitnessTest`.
         if (onStartTest != null) r.fitnessTest?.let { row -> CardioFitnessTestRow(row, onStartTest) }
         if (forge) {
             // As iOS's `forgeSessions`: one heading and card per family, each session a tile row that opens it.
@@ -496,14 +495,11 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
     }
 }
 
-/** "Your running times" as iOS's `forgeRunTimes`: the likely times with their range, then the paces. */
+/** Likely race times with their range, as iOS's `RunTimesCard`, on the page "Speed and best times". */
 @Composable
-private fun CardioRunTimes(t: com.noop.core.CoreTrainingReports.RunTimes, units: UnitSystem) {
+internal fun RunTimesCard(t: com.noop.core.CoreTrainingReports.RunTimes) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalAlignment = Alignment.Bottom) {
-        ForgeSectionLabel(t.title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
-        Text(t.source, style = Forge.type.footnote, color = colors.textSecondary)
-    }
+    Text(t.source, style = Forge.type.footnote, color = colors.textSecondary)
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             t.predictions.forEachIndexed { i, p ->
@@ -528,6 +524,12 @@ private fun CardioRunTimes(t: com.noop.core.CoreTrainingReports.RunTimes, units:
             t.agedNote?.let { ReportNote(it) }
         }
     }
+}
+
+/** The four pace zones as one ladder, as iOS's `PaceZonesCard`. */
+@Composable
+internal fun PaceZonesCard(t: com.noop.core.CoreTrainingReports.RunTimes, units: UnitSystem) {
+    val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             ReportHeading(t.pacesTitle)
@@ -749,11 +751,12 @@ private fun ReportLoadChart(ratios: List<CoreTrainingReports.Ratio>, lane: Train
  * the range standing in words over the chart.
  */
 @Composable
-private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, label: String, figure: ChartFigure?,
-                        spoken: (Double) -> Double = { it }, format: (Double) -> String) {
+internal fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, label: String, figure: ChartFigure?,
+                         spoken: (Double) -> Double = { it }, heading: Boolean = true, date: (CoreTrainingReports.Point) -> String = { reportDate(it.day) },
+                         format: (Double) -> String) {
     val ordered = points.sortedBy { it.startTs }
     val valid = ordered.filter { it.value?.isFinite() == true }
-    ReportHeading(label)
+    if (heading) ReportHeading(label)
     if (valid.isEmpty()) { ReportNote(stringResource(R.string.forge_no_data)); return }
     val lo = valid.minOf { it.value!! }; val hi = valid.maxOf { it.value!! }
     val span = (hi - lo).takeIf { it > 0 } ?: maxOf(1.0, kotlin.math.abs(hi) * 0.1)
@@ -762,13 +765,13 @@ private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, la
         ReportNote(format(lo)); ReportNote(format(hi))
     }
     val last = valid.last()
-    val latest = listOf(label, reportDate(last.day), format(last.value!!)).joinToString(", ")
+    val latest = listOf(label, date(last), format(last.value!!)).joinToString(", ")
     val grid = Forge.colors.inset
     val reader = rememberChartReader(valid)
     val first = ordered.first().startTs
     val length = (ordered.last().startTs - first).coerceAtLeast(1)
     val spots = remember(valid) { ForgeChartReadingMath.spots(valid.map { it.startTs.toDouble() to it.value!! }) }
-    val read = { i: Int -> valid.getOrNull(i)?.let { ChartReading(format(it.value!!), reportDate(it.day)) } }
+    val read = { i: Int -> valid.getOrNull(i)?.let { ChartReading(format(it.value!!), date(it)) } }
     ForgeChartReadout(reader, valid.lastIndex, reading = read)
     Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight)
         .forgeChartReading(reader, spots.size) { at, size ->
@@ -803,7 +806,7 @@ private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, la
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        ReportNote(reportDate(ordered.first().day)); ReportNote(reportDate(ordered.last().day))
+        ReportNote(date(ordered.first())); ReportNote(date(ordered.last()))
     }
 }
 

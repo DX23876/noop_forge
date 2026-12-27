@@ -7,6 +7,7 @@ import StrandCore
 /// the full start screen for anything else. Each activity states the route and zone-coach choice it
 /// will start with and offers a visible button to change them first, so nothing hides behind a gesture.
 struct TrainingQuickStartCard: View {
+    @FollowsSettings(RecentSportsPrefs.key, WorkoutStartSettings.key) private var followed
     /// The strength entry: today's plan when one is scheduled, otherwise freestyle.
     enum StrengthEntry {
         case today([TrainingRoutine])
@@ -180,7 +181,7 @@ private struct QuickStartRow<Icon: View>: View {
                     .font(StrandFont.footnote.weight(.bold))
                     .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.forgeOnTrainingAccent : StrandPalette.goldDeepText)
                     .frame(width: 32, height: 32)
-                    .background(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent, in: Circle())
+                    .background(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingFill : StrandPalette.accentFill, in: Circle())
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

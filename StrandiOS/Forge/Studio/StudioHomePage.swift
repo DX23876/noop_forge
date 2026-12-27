@@ -102,7 +102,7 @@ struct StudioHomePage: View {
                 Text(kind == .studio ? TrainingFlagshipText.newPlan : String(localized: "Plan a race"))
                     .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(ForgeColor.trainingAccent))
+                    .background(Capsule().fill(ForgeColor.trainingFill))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -122,7 +122,7 @@ struct StudioHomePage: View {
         case .system(let system): building = StudioBuildRequest(system: system)
         case .coach: onAsk(StudioCoachTexts.build)
         case .importText(let text): onAsk(StudioCoachTexts.importing(text))
-        case .strength, .walk, .run: break   // not offered here (`offerSingle`)
+        case .strength, .walk, .run, .runWalk: break   // not offered here (`offerSingle`)
         }
     }
 }

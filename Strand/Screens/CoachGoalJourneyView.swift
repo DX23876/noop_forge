@@ -9,6 +9,7 @@ import StrandDesign
 /// version, so nothing here can regress into the stacked-sheet bug). The embedder supplies the scroll
 /// scaffold and the title.
 struct CoachGoalJourneyView: View {
+    @FollowsSettings("profile.weightKg", GoalPrefs.longTermLimitKey) private var followed
     @EnvironmentObject private var coach: AICoachEngine
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var goalStore = CoachGoalStore.shared
@@ -522,6 +523,7 @@ struct CoachGoalJourneyView: View {
 /// The coach's goal drafts still waiting for review: the long-term goals page and the goals overview
 /// both show it, so a draft is never only reachable from the coach chat.
 struct CoachSetupDraftsCard: View {
+    @FollowsSettings private var followed
     let proposals: [CoachGoalSetupProposal]
     let open: (UUID) -> Void
 

@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandCore
 
@@ -96,6 +97,7 @@ struct DietProgressCard: View {
 /// Recomposition's three signs, each in words with an arrow: weight steady, fat (or the waist) down, strength up.
 /// A line without readings says how to get them instead of showing nothing.
 struct DietRecompLines: View {
+    @FollowsSettings private var followed
     let recomp: DietProgress.Recomp
     var compact = false
 
@@ -349,16 +351,16 @@ struct DietAdviceCard: View {
         switch s.action {
         case .addKcal, .takeBreakWeek:
             Button(DietText.adviceAction(s.action)) { withAnimation(.smooth) { model.takeAdvice(s) } }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .showProteinFoods:
             Button(DietText.adviceAction(s.action), action: proteinFoods)
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .openWeight:
             NavigationLink(value: TabRoute.weight) { Text(DietText.adviceAction(s.action)) }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .openLog:
             NavigationLink(value: ForgeRoute.foodAdd()) { Text(DietText.adviceAction(s.action)) }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         }
     }
 }

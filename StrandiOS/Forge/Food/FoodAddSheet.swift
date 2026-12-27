@@ -8,6 +8,7 @@ import WhoopStore
 /// The add sheet: search, recent, favourites and own foods, a cart that is checked before anything is saved, a
 /// quick calorie entry, the barcode scanner and, with the coach on, describing a meal.
 struct FoodAddSheet: View {
+    @FollowsSettings(FoodReminders.warnKey) private var followed
     let model: ForgeFoodModel
     /// The meal whose plus opened the sheet: everything added then joins it.
     var slot: FoodAddSlot? = nil

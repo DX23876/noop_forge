@@ -14,6 +14,9 @@ import AppKit
 /// and on its days. Older systems give an app no dependable loud alarm, only a notification that silent mode can mute,
 /// and the page says so instead of promising one. Neither alarm looks for light sleep; that is Android's.
 struct SmartAlarmView: View {
+    @FollowsSettings(
+        "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedDeviceId",
+        "alarm.lastReportedEpoch") private var followed
     // #766: this is now the ONE alarm surface. The strap's silent firmware wake-alarm used to live in a
     // separate card over in Automations, which let users conflate it with the wind-down reminder; it's
     // moved here so every wake/wind-down control sits together. Needs the model (to arm/disarm the strap
@@ -43,9 +46,18 @@ struct SmartAlarmView: View {
     @State private var overrides: [Int: Int] = WindDownNudge.perDayWakeOverrides
 
     // #34: consecutive times the strap reported back a DIFFERENT alarm time than we sent (set in
-    // FrameRouter). ≥2 = the strap is persistently refusing the alarm (a corrupted clock/alarm register),
-    // which the strapRejectedCard surfaces with reset guidance. @AppStorage so it updates live.
+    // FrameRouter). Read by `NextStrapAlarm.strapRefuses`; kept here so the page follows a change live.
     @AppStorage("alarm.rejectStreak") private var alarmRejectStreak = 0
+    /// When the strap last answered what it holds. An answer is judged once the repeats had their time
+    /// (`AlarmReadback.settledAfter`), so the page looks again then.
+    @AppStorage("alarm.lastReportedAt") private var strapAnsweredAt = 0.0
+    @State private var strapAnswerCheckedAt = Date()
+    /// The strap did not take the alarm: the page says so and shows no countdown to it.
+    private var strapRefuses: Bool {
+        // Read here so the page is drawn again when the count changes.
+        _ = alarmRejectStreak
+        return !watchActive && NextStrapAlarm.strapRefuses(at: max(strapAnswerCheckedAt, Date()))
+    }
     /// The 5.0/MG strap alarm's opt-in (Test Centre calls it "Protocol probes"). The alarm is all it switches on.
     @AppStorage(PuffinExperiment.defaultsKey) private var whoop5AlarmAllowed = false
     /// Calendar weekday numbers laid out Monday-first (Mon…Sun → 2,3,4,5,6,7,1), matching AutomationsView.
@@ -98,6 +110,10 @@ struct SmartAlarmView: View {
         }
         .pagePicture("alarm.fill", accent: "moon.fill", tint: StrandPalette.restColor)
         .onAppear(perform: unifyWakeTimesOnce)
+        .task(id: strapAnsweredAt) {
+            try? await Task.sleep(nanoseconds: UInt64(AlarmReadback.settledAfter + 1) * 1_000_000_000)
+            if !Task.isCancelled { strapAnswerCheckedAt = Date() }
+        }
         .sheet(isPresented: $editingWake) { wakeSheet }
         .alert(String(localized: "Notifications are off"), isPresented: $showNotifDeniedAlert) {
             Button(String(localized: "Open Settings")) { NotificationAccess.openSettings() }
@@ -267,14 +283,14 @@ struct SmartAlarmView: View {
         }
     }
 
-    // #34: shown ONLY when the strap has repeatedly reported back a different alarm time than we sent —
-    // i.e. its firmware is refusing the write (a reset/corrupted clock/alarm register). Gated on the alarm
-    // being on and a rejection STREAK (≥2) so a one-off readback quirk never nags. Actionable without
+    // #34: shown ONLY when the strap reports another alarm than the one it was sent and sending it again did not
+    // help (`NextStrapAlarm.strapRefuses`), so a one-off readback quirk never nags. It names the time the strap
+    // reported beside the wanted one (DX23876/noop_forge#165), and no cause, which nobody knows. Actionable without
     // leaving NOOP: Devices › Restart strap reboots it (#166), and a reconnect re-sends the clock; the
     // phone Clock alarm covers the gap meanwhile. It used to send the wearer to the official WHOOP app,
     // which pulls a firmware update on connect and can leave the strap unusable here.
     @ViewBuilder private var strapRejectedCard: some View {
-        if behavior.smartAlarmEnabled && alarmRejectStreak >= 2 {
+        if behavior.smartAlarmEnabled && strapRefuses {
             StrandCard(padding: 20) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -284,13 +300,32 @@ struct SmartAlarmView: View {
                         Text("Your strap isn't accepting the alarm")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text("The strap keeps reporting a different time than Forge sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes.")
+                        if let answer = strapAnswerText {
+                            Text(verbatim: answer)
+                                .font(StrandFont.subhead)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text("Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
+        }
+    }
+
+    /// Which alarm the strap named instead of the wanted one, nil when its last answer is no longer about this alarm.
+    private var strapAnswerText: String? {
+        guard let answer = NextStrapAlarm.strapAnswer(at: Date()) else { return nil }
+        let wanted = NextStrapAlarm.Style.app.format(answer.wanted, skeleton: "EEE")
+        switch answer.held {
+        case .nothing:
+            return String(localized: "Your strap last reported no alarm, so it will not buzz at \(wanted).")
+        case .time(let epoch):
+            let held = NextStrapAlarm.Style.app.format(Date(timeIntervalSince1970: TimeInterval(epoch)), skeleton: "EEE")
+            return String(localized: "Your strap last reported an alarm for \(held), not for \(wanted).")
         }
     }
 
@@ -872,7 +907,7 @@ struct SmartAlarmView: View {
     /// A strap that is merely disconnected is NOT excluded here: `armStrapAlarm` queues and arms on
     /// reconnect, so the alarm is real and the countdown to it is true.
     private var strapAlarmWillArm: Bool {
-        NextStrapAlarm.willArm(whoop5Detected: model.whoop5Detected)
+        NextStrapAlarm.willArm(whoop5Detected: model.whoop5Detected, strapRefuses: strapRefuses)
     }
 
     /// Whether anything goes off at the wake time: the strap, or this iPhone where the strap cannot.

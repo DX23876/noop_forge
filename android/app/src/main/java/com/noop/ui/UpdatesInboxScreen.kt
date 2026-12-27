@@ -207,8 +207,8 @@ fun UpdatesInboxScreen(
                     shape = RoundedCornerShape(percent = 50),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent,
-                        contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText,
+                        containerColor = solidButton().fill,
+                        contentColor = solidButton().ink,
                         disabledContainerColor = Palette.surfaceInset,
                         disabledContentColor = Palette.textTertiary,
                     ),
@@ -757,7 +757,11 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
 private fun CoachPlanActions(onAccept: () -> Unit, onDismiss: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = 6.dp)) {
-        androidx.compose.material3.Button(onClick = onAccept) {
+        androidx.compose.material3.Button(
+            // One of several rows, so a wash: the page's main action is "Mark all read".
+            colors = ButtonDefaults.buttonColors(containerColor = Palette.accent.copy(alpha = 0.16f),
+                                                 contentColor = Palette.accent.legibleOnWash(0.16f)),
+            onClick = onAccept) {
             Text(stringResource(R.string.messages_coach_adjust), style = NoopType.footnote, maxLines = 1)
         }
         androidx.compose.material3.TextButton(onClick = onDismiss) {

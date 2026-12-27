@@ -12,6 +12,7 @@ import StrandAnalytics
 // Sheet idiom matches WhatsNewView: a FIXED macOS frame (a macOS sheet hosting a ScrollView collapses
 // without one) and iOS presentationDetents via `noopSheetPresentation`.
 struct UpdatesInboxView: View {
+    @FollowsSettings(CoachLetterMode.key) private var followed
     @EnvironmentObject var updateStore: UpdateStore
     @EnvironmentObject var router: NavRouter
     /// Activity-detection suggestions of the last two weeks lead the inbox (decision 2026-10-31).
@@ -494,6 +495,7 @@ private struct MessageTopicSwitches: View {
 }
 
 private struct AppMessageRow: View {
+    @FollowsSettings(CoachLetterMode.key) private var followed
     let message: AppMessage
     let onTap: () -> Void
     let onDismiss: () -> Void
@@ -619,7 +621,7 @@ extension AppMessageRow {
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 10).padding(.vertical, 5)
             }
-            .buttonStyle(.noopProminent)
+            .buttonStyle(.noopBordered)
             Button(action: onDismiss) {
                 Text("Not now").font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.textSecondary)

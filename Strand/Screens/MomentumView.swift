@@ -96,6 +96,7 @@ struct MomentumView: View {
                         .font(StrandFont.subhead.weight(.semibold))
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                         .frame(width: 40, height: 40)
+                        // theme-ok: a symbol tile keeps the accent, as every other symbol does
                         .background(m.tone == .neutral ? StrandPalette.forgeAccent : tint(m),
                                     in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                         .accessibilityHidden(true)

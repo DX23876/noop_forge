@@ -12,6 +12,7 @@ import com.noop.core.SwiftCore
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -36,9 +40,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -120,6 +127,10 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
     }
     val plans = days.associateWith(::planned)
     val completed = days.associateWith(::done)
+    val movesDays = pageReady("moveSession")
+    val moveLabel = com.noop.core.StudioText.t("Move to another day")
+    var movingDay by remember { mutableStateOf<String?>(null) }
+    movingDay?.let { day -> com.noop.ui.forge.studio.StudioMoveDaySheet(plan = null, from = day, sessionId = null, onChanged = {}) { movingDay = null } }
     val next = days.firstOrNull { !it.isBefore(today) && plans[it].orEmpty().any { row -> row.open } }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_tr_week_plan), onBack)
@@ -163,7 +174,11 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                     else -> null
                 }
                 val dim = past && doneRows.isEmpty()
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Holding a day of the followed plan moves it. Days gone by and days without a session of that plan stay still.
+                val moves = movesDays && !d.isBefore(today) && !l?.studio?.get(d.toString()).isNullOrEmpty()
+                val hold = if (!moves) Modifier else Modifier.pointerInput(d) { detectTapGestures(onLongPress = { movingDay = d.toString() }) }
+                    .semantics { onLongClick(moveLabel) { movingDay = d.toString(); true } }
+                Row(Modifier.fillMaxWidth().then(hold).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(d.dayOfMonth.toString(), style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold),
                              color = if (dim) colors.textSecondary else colors.text)
@@ -241,7 +256,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
             val prompt = stringResource(R.string.forge_wp_coach_prompt)
             Text(stringResource(R.string.forge_wp_coach), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.onAccent,
                  textAlign = TextAlign.Center,
-                 modifier = Modifier.fillMaxWidth().background(colors.accent, CircleShape).clickable(role = Role.Button) { onAsk(prompt) }
+                 modifier = Modifier.fillMaxWidth().background(colors.accentFill, CircleShape).clickable(role = Role.Button) { onAsk(prompt) }
                      .padding(vertical = 12.dp))
         }
         Spacer(Modifier.height(ForgeMetrics.space6))

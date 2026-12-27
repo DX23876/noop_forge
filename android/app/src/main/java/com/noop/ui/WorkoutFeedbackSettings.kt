@@ -85,6 +85,7 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
                     SwitchLine(stringResource(R.string.wv_speaker), speaker) { speaker = it; WorkoutVoicePrefs.setBool(c, WorkoutVoicePrefs.SPEAKER, it) }
                 }
                 Text(stringResource(R.string.wv_voice_note), style = NoopType.caption, color = Palette.textSecondary)
+                if (sportInfo?.optString("family") == "running") StepBeatSection(asksForSpeaker = !voice)
                 if (gpsEnabled) TextButton(onClick = { editingPlan = true }) { Text(stringResource(R.string.gp_pacer)) }
                 Text(stringResource(R.string.wv_warnings), style = NoopType.headline, color = Palette.textPrimary,
                      modifier = Modifier.padding(top = 8.dp))

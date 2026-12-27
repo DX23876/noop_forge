@@ -73,7 +73,7 @@ internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
         }
         SettingsCard(title = stringResource(R.string.fsw2_lim_legend), blurb = null) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                LegendRow(Support.FULL, stringResource(R.string.fsw2_lim_legend_full))
+                LegendRow(Support.FULL, StudioText.t("Forge shows it, read from the strap and worked out on this device"))
                 LegendRow(Support.PARTIAL, stringResource(R.string.fsw2_lim_legend_partial))
                 LegendRow(Support.NONE, stringResource(R.string.fsw2_lim_legend_none))
             }

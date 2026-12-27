@@ -161,7 +161,7 @@ struct StudioGuidedRun: Equatable {
                                   startTs: Int((startedAt ?? end).timeIntervalSince1970),
                                   endTs: Int(end.timeIntervalSince1970), effort: answers.effort,
                                   feeling: answers.feeling, length: answers.length, sore: answers.sore,
-                                  liked: answers.liked, sensors: ownsSensors)
+                                  liked: answers.liked, sensors: ownsSensors, runWalk: answers.runWalk)
     }
 
     /// The share of a timed step that has run; nil for a step that ends by distance or by hand.
@@ -215,6 +215,11 @@ enum StudioCompletionLogic {
             if let found = StudioMaterialize.session(ofRoutine: id, in: plan) { return found }
         }
         return nil
+    }
+
+    /// Whether the session is a run of the programme with walking breaks, which asks how it was.
+    static func asksRunWalk(_ session: StudioSession) -> Bool {
+        session.id.hasPrefix(StudioRunWalk.sessionPrefix) && StudioRunWalk.step(of: session) != nil
     }
 
     /// The feelings offered, worst to best.

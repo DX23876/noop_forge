@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_alarm_follow_next">Nächstes Vibrieren %1$s, vom Wecker deines Handys.</string>
-    <string name="phone_alarm_follow_none">Auf deinem Handy ist kein Wecker gestellt, also bleibt der Strap still.</string>
 </resources>

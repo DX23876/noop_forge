@@ -3,6 +3,7 @@
      Change the words in the catalogue, the link in docs/fork/android/string-links.json, then run the script. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,UnusedResources">
     <string name="c_strain_target_title__native">Belastungsziel erreicht</string>
+    <string name="data_sources_lifting_subtitle__native">Importiere deinen Krafttrainings-Verlauf aus einem Hevy-CSV-Export oder einem Liftosaur-JSON-Export. Jedes Workout wird eine Kraftsitzung mit einer Trainingsvolumen-Schätzung (Gewicht × Wiederholungen). Es ist eine Volumenzahl, keine gemessene Belastung. Sie ändert nie deine Belastung.</string>
     <string name="explore_category_charge__native">Erholung</string>
     <string name="explore_category_effort__native">Belastung</string>
     <string name="explore_category_rest__native">Schlaf</string>
@@ -95,16 +96,20 @@
     <string name="health_connect_type_sleep__native">Schlaf</string>
     <string name="jb_outcome_charge__native">Erholung</string>
     <string name="jb_outcome_rest__native">Schlaf</string>
+    <string name="l10n_app_changelog_effort_recalibrated_2e0ebab7__native">Belastung neu kalibriert</string>
     <string name="l10n_health_screen_effort_8c974bc6__native">Belastung</string>
     <string name="l10n_health_screen_recovery_ea924f72__native">Erholung</string>
     <string name="l10n_health_screen_rest_b79e5f48__native">Schlaf</string>
     <string name="l10n_health_screen_sleep_3cac34e6__native">Schlaf</string>
+    <string name="l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you__native">Erholung, Belastung und Schlaf werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Erholung braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt Forge, was es kann, ohne eine zu erfinden.</string>
     <string name="l10n_insights_screen_charge_d4e1aee4__native">Erholung</string>
     <string name="l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39__native">Eingestuft, mit Zeitversatz: welche deiner Gewohnheiten deine Erholung wirklich bewegen, plus deine persönliche Alkohol-/Koffein-Dosis-Wirkung.</string>
     <string name="l10n_insights_screen_rest_b79e5f48__native">Schlaf</string>
     <string name="l10n_insights_screen_rest_baseline_b3ac52a5__native">Schlaf-Normalwert</string>
+    <string name="l10n_intelligence_screen_charge_model__native">Erholungsmodell</string>
     <string name="l10n_intelligence_screen_effort_8c974bc6__native">Belastung</string>
     <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560__native">Schätzung aus der heutigen Belastung, deinem typischen Schlaf und deinem Erholungs-Normalwert aus %1$s Nächten, keine Messung. Deine echte Erholung wird aus der HRV von morgen berechnet, wenn du aufwachst.</string>
+    <string name="l10n_intelligence_screen_recovery_strain_and_sleep_scored__native">Forge berechnet deine Erholung, deine Belastung und deinen Schlaf selbst: auf dem Gerät, ohne Cloud.</string>
     <string name="l10n_intelligence_screen_you_ll_likely_wake_around_charge_ed3abe2e__native">Du wachst voraussichtlich mit etwa %1$s ± %2$s Erholung auf, wenn du heute Nacht ungefähr %3$s schläfst.</string>
     <string name="l10n_lab_book_screen_pick_a_wearable_signal_resting_hr_8d8b01a2__native">Wähle ein Wearable-Signal (Ruhepuls, HRV, Schlaf, Erholung, Gewicht …), um es gegen diesen Marker zu stellen. Forge mittelt das Signal über die %1$s vor jeder Messung.</string>
     <string name="l10n_live_screen_effort_8c974bc6__native">Belastung</string>

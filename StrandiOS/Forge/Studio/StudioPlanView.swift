@@ -48,6 +48,10 @@ struct StudioPlanView: View {
     @StateObject private var learned = LearnedThresholds()
     @EnvironmentObject private var wearer: ProfileStore
     @State private var remindersOpen = false
+    @State private var walkBreaksOpen = false
+    @State private var movingDay: StudioMoveDaySheet.Item?
+    /// The session whose sheet closes first, then the move opens: two sheets never stack.
+    @State private var moveNext: StudioMoveDaySheet.Item?
     /// The photo has scrolled under the bar: the bar takes its material and the plan's name.
     @State private var heroGone = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,7 +89,10 @@ struct StudioPlanView: View {
                                     onOpen: { opened = Opened(session: $0, week: selected) },
                                     onMove: { session, day in move(session, to: day) },
                                     exerciseName: studio.exerciseName,
-                                    today: studio.today)
+                                    today: studio.today,
+                                    onHoldDay: PageReady.moveSession ? { day in
+                                        if studio.canMoveDay(plan, day) { movingDay = StudioMoveDaySheet.Item(plan: plan, from: day) }
+                                    } : nil)
                         .id(selected)
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
                     LearnedThresholdsView(cards: learned.offers, filled: false) { card, answer in
@@ -139,7 +146,9 @@ struct StudioPlanView: View {
         }
         .task(id: plan.id) { await loadMeasured() }
         .sheet(isPresented: $remindersOpen) { StudioRemindersSheet(studio: studio, plan: plan) }
-        .sheet(item: $opened, onDismiss: { pendingSwaps = []; pendingLikes = [] }) { item in
+        .sheet(isPresented: $walkBreaksOpen) { StudioWalkBreaksSheet(studio: studio) }
+        .sheet(item: $movingDay) { StudioMoveDaySheet(studio: studio, item: $0, limits: limits) }
+        .sheet(item: $opened, onDismiss: { pendingSwaps = []; pendingLikes = []; movingDay = moveNext; moveNext = nil }) { item in
             StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
                                onSave: { edited in
                                    // Whole-plan swaps first, against the weeks as they were, then this week's edits.
@@ -161,7 +170,8 @@ struct StudioPlanView: View {
                                    Task { await studio.rate(exercise: id, likes: likes, plan: plan, repo: repo) }
                                },
                                nutrition: nutritionLine(item.session, week: item.week),
-                               profile: plan.setup.effectiveProfile(studio.profile))
+                               profile: plan.setup.effectiveProfile(studio.profile),
+                               onMoveDay: moveDay(item))
         }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: plan.setup.effectiveProfile(studio.profile), heartRate: { appModel.bpm },
@@ -247,7 +257,7 @@ struct StudioPlanView: View {
                 Button(String(localized: "Step up")) {
                     save(StudioBalanceLevel.steppedUp(plan, today: studio.today))
                 }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.trainingAccent)
+                .buttonStyle(.noopProminent).noopTint(ForgeColor.trainingAccent)
                 Button(String(localized: "Not yet")) {
                     save(StudioBalanceLevel.postponed(plan, today: studio.today))
                 }
@@ -363,6 +373,15 @@ struct StudioPlanView: View {
                                          onThreshold: { await studio.load(repo: repo) })
             } label: { Label(String(localized: "What your training shows"), systemImage: "person.text.rectangle") }
             Button { remindersOpen = true } label: { Label(String(localized: "Reminders"), systemImage: "bell") }
+            if PageReady.runWalk, StudioController.takesWalkBreaks(plan) {
+                Button { walkBreaksOpen = true } label: { Label(RunWalkText.breaksTitle.words, systemImage: "figure.walk") }
+            }
+            if PageReady.runWalk, plan.runWalk != nil {
+                NavigationLink(value: ForgeRoute.runWalk) { Label(RunWalkText.title.words, systemImage: "figure.run") }
+            }
+            if PageReady.planPause {
+                NavigationLink(value: ForgeRoute.planPause) { Label(String(localized: "Pause the plan"), systemImage: "pause") }
+            }
             Divider()
             Button(role: .destructive) { confirmRest = true } label: {
                 Label(String(localized: "Put plan aside"), systemImage: "pause.circle")
@@ -396,6 +415,14 @@ struct StudioPlanView: View {
             notice = line
         }
         Task { await studio.update(checked, repo: repo) }
+    }
+
+    /// "Move to another day" in a session's sheet; nil for a session that is over, a race or a day the pause holds.
+    private func moveDay(_ item: Opened) -> (() -> Void)? {
+        guard PageReady.moveSession, !item.session.isRace,
+              let day = plan.datedWeek(item.week).first(where: { $0.session.id == item.session.id })?.day,
+              studio.canMoveDay(plan, day) else { return nil }
+        return { moveNext = StudioMoveDaySheet.Item(plan: plan, from: day, sessionId: item.session.id) }
     }
 
     /// The start of a strength session from its sheet: its own routine among today's open ones, nil (no button) for any
@@ -447,6 +474,7 @@ struct StudioForecastPage: View {
 
 /// One goal's outlook: what it is now, the band the plan points to, and how much of the goal's need the plan covers.
 struct StudioOutlookRow: View {
+    @FollowsSettings private var followed
     let outlook: StudioGoalOutlook
     let goals: [StudioGoal]
 

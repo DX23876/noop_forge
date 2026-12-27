@@ -75,9 +75,31 @@ final class RouteBookTests: XCTestCase {
         for key in [a, copy] {
             let own = try await RouteBook.bests(in: key, store: store, timeZone: utc)
             XCTAssertEqual(own.map(\.place), [2, 2, 2], "whichever copy is asked for")
+            XCTAssertEqual(own.map(\.sessions), [3, 3, 3])
+            let line = try XCTUnwrap(RouteBook.headline(own))
+            XCTAssertEqual(line.mark.distanceM, 5_000, "the longest of the equal places")
+            XCTAssertEqual(RouteText.headline(line, distance: "5 km")?.key, "routes.headline.second")
         }
         let unknown = try await RouteDigests.put([], for: WorkoutKey(deviceId: "x", startTs: 1, sport: "Running"), store: store, now: 2)
         XCTAssertFalse(unknown)
+    }
+
+    func testAWayHasItsMetresAndOneRunIsNoRecord() async throws {
+        let store = try await WhoopStore.inMemory()
+        let a = try await add(t0, 6_000, 3, to: store)
+        try await RouteDigests.refresh(store: store, now: 1)
+        var way = try await RouteBook.way(a, store: store, timeZone: utc)
+        XCTAssertNil(way, "a line without times holds no stretch")
+        try await RouteDigests.put(points(6_000, 3, start: t0), for: a, store: store, now: 2)
+        way = try await RouteBook.way(a, store: store, timeZone: utc)
+        let w = try XCTUnwrap(way)
+        XCTAssertEqual(w.meters, 6_000, accuracy: 120)
+        XCTAssertLessThanOrEqual(w.points.count, 802)
+        XCTAssertEqual(w.points.last?.m ?? 0, w.meters, accuracy: 1)
+        XCTAssertTrue(w.part(from: 1_000, to: 2_000).allSatisfy { (1_000...2_000).contains($0.m) })
+        let own = try await RouteBook.bests(in: a, store: store, timeZone: utc)
+        XCTAssertEqual(own.last?.place, 1)
+        XCTAssertNil(RouteBook.headline(own), "there is nothing to be faster than")
     }
 
     func testLinesOfThePhoneCountAndABrokenOneIsNotTriedForever() async throws {

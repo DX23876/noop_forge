@@ -2,6 +2,7 @@ import Foundation
 import XCTest
 import StrandAnalytics
 import StrandCore
+import WhoopProtocol
 import WhoopStore
 @testable import NoopCore
 
@@ -12,6 +13,28 @@ final class CoreProfileTests: XCTestCase {
 
     private func object(_ json: String) -> [String: Any] {
         (try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]) ?? [:]
+    }
+
+    /// The step estimate's fit is made by the pass and kept by the app: without this answer the Android page said
+    /// "not calibrated" however many days were fitted.
+    func testAPassLeavesItsStepFitForTheAppToKeep() async throws {
+        CoreAnalysis.stepCalibration = nil
+        let before = await CoreProfile.run("profile.stepCalibration", [:])
+        XCTAssertEqual(before, "{}", "no pass yet: the app keeps what it has")
+
+        let store = try await WhoopStore.inMemory()
+        let morning = Int(Calendar.current.startOfDay(for: Date().addingTimeInterval(-86_400)).timeIntervalSince1970) + 28_800
+        try await store.insert(Streams(hr: (0..<720).map { HRSample(ts: morning + $0 * 60, bpm: 70 + ($0 % 30)) }),
+                               deviceId: "my-whoop")
+        var profile = CoreAnalysis.Profile(age: 35, sex: "male", weightKg: 80, heightCm: 180, hrMaxOverride: 0)
+        profile.stepsManualCoefficient = 12.5
+        _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile, days: 2)
+        _ = CoreAnalysis.PassLog.drain()
+        let answer = object(await CoreProfile.run("profile.stepCalibration", [:]) ?? "")
+        XCTAssertEqual(answer["coefficient"] as? Double, 12.5)
+        XCTAssertEqual(answer["manual"] as? Bool, true)
+        XCTAssertEqual(answer["hasBankedMotion"] as? Bool, false)
+        CoreAnalysis.stepCalibration = nil
     }
 
     func testMaxHeartRateIsTheManualSettingThenTheMeasuredLevelThenTheAgeFormula() {

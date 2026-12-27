@@ -34,7 +34,6 @@ enum PastWeatherConsent {
     static func answer(_ yes: Bool, repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
         try? await PastWeather.setConsent(yes, store: store)
-        if !yes { PastWeatherHours.deleteAll() }
     }
 }
 #endif

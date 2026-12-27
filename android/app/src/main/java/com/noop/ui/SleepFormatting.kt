@@ -109,6 +109,3 @@ internal fun durationText(minutes: Double): String {
     val m = max(0, minutes.roundToInt())
     return if (m < 60) "${m}m" else "${m / 60}h ${m % 60}m"
 }
-
-internal fun List<Double>.sleepAverageOrNull(): Double? =
-    if (isEmpty()) null else sum() / size

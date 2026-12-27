@@ -39,6 +39,22 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertNotNil(rows[0]["lowS"]); XCTAssertNil(rows[3]["lowS"])
         XCTAssertTrue(rows.allSatisfy { ($0["text"] as? String)?.isEmpty == false })
         XCTAssertTrue((o["basis"] as? String)?.contains("8") ?? false, "\(o)")
+
+        let answer = try await call("studio.running.answer", [:], r)
+        XCTAssertEqual((answer["text"] as? String)?.isEmpty, false)
+        let paces = try await call("studio.running.paces", [:], r)
+        XCTAssertEqual(paces["fromRuns"] as? Bool, true)
+        XCTAssertEqual((paces["paces"] as? [Any])?.count, 4)
+    }
+
+    func testMeasuredFitnessAloneStillGivesPaces() async throws {
+        let r = try await reader()
+        let none = await CoreStudio.run("studio.running.paces", [:], reader: r)
+        XCTAssertEqual(none, "null")
+        let day = StoreReader.localDayKey(Date().addingTimeInterval(-3 * 86_400))
+        let paces = try await call("studio.running.paces", ["manualVO2max": 48, "manualVO2maxDay": day], r)
+        XCTAssertEqual(paces["fromRuns"] as? Bool, false)
+        XCTAssertFalse((paces["predictions"] as? [Any])?.isEmpty ?? true)
     }
 
     func testFitnessAndTheBeat() async throws {
@@ -92,6 +108,23 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertEqual((undone["laps"] as? [[String: Any]])?.count, 0)
         let ended = try await call("studio.running.track.finish", ["token": token, "ts": 1_200.0], r)
         XCTAssertEqual(ended["token"] as? String, token)
+    }
+
+    func testAnotherLaneAndTheLapsBesideTheWorkout() async throws {
+        let r = try await reader()
+        let open = try await call("studio.running.track.open", ["lane": 1, "start": 1_000.0], r)
+        let token = try XCTUnwrap(open["token"] as? String)
+        _ = try await call("studio.running.track.tap", ["token": token, "ts": 1_100.0], r)
+        let lane = try await call("studio.running.track.lane", ["token": token, "lane": 2, "ts": 1_110.0], r)
+        XCTAssertEqual(try XCTUnwrap(lane["lapMeters"] as? Double), 407.04, accuracy: 0.05)
+        XCTAssertNotNil(lane["laneText"])
+        _ = try await call("studio.running.track.tap", ["token": token, "ts": 1_210.0], r)
+        let key: [String: Any] = ["token": token, "ts": 1_220.0, "deviceId": "phone", "startTs": 1_000, "sport": "Running"]
+        let saved = try await call("studio.running.track.save", key, r)
+        XCTAssertEqual(saved["saved"] as? Bool, true)
+        XCTAssertEqual(saved["laps"] as? Int, 2)
+        let again = try await call("studio.running.track.save", key, r)
+        XCTAssertEqual(again["error"] as? String, "token", "the counting is over once it is stored")
     }
 
     func testATestWeekFromTheStartToConfirmedWeights() async throws {

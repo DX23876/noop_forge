@@ -54,6 +54,7 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
 /// Which source counts: the wearable read from Apple Health, where the steps come from and how they are counted. The
 /// imports and readers themselves are the rows above it on the Data page.
 struct ForgeDevicesSourcesView: View {
+    @FollowsSettings(HealthWearableSourceSettings.candidatesKey) private var followed
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
     @AppStorage(StepsSource.defaultsKey) private var stepsSourceRaw = StepsSource.automatic.rawValue

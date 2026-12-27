@@ -41,6 +41,8 @@ object CoreEnergyDetail {
         val comparisonPoints: List<Point>, val comparisonCaption: String?, val comparisonUnavailable: String?,
         /** Eaten per day of the window (`NutritionReads.nutritionByDay`), and a usual day's burn (`EnergyUsualDay`). */
         val intake: Map<String, Double> = emptyMap(), val usualTotal: Double? = null,
+        /** The burn as the Today tile states it, from the page's own days. */
+        val tile: CoreTile.History = CoreTile.History.none,
     )
 
     fun read(context: Context, day: String?, comparison: String, dismissedWorkouts: List<String>): Detail? {
@@ -53,7 +55,22 @@ object CoreEnergyDetail {
         return parse(SwiftCore.call("energy.detail", args.toString()) ?: return null)
     }
 
-    /** Today's summary for the Today card; null without a profile or a figure. */
+    /**
+     * Active energy day by day, from the health stores and, where they counted nothing, from the energy model
+     * (`CoreEnergyDetail.activeHistory`); the tile and its page both read it here. Blocking.
+     */
+    fun activeHistory(context: Context, dismissedWorkouts: List<String>, today: String? = null, from: String? = null): CoreTile.History {
+        if (!SwiftCore.available) return CoreTile.History.none
+        CoreUserInputs.ensure(context)
+        val profile = ProfileStore.from(context)
+        val args = JSONObject().withGoalProfile(profile).withGoalHostSettings(context).put("sex", profile.sex)
+            .put("lastSync", goalLastSync(context)).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+        today?.let { args.put("today", it) }
+        from?.let { args.put("from", it) }
+        val json = SwiftCore.call("energy.activeHistory", args.toString()) ?: return CoreTile.History.none
+        return runCatching { CoreTile.parseHistory(JSONObject(json)) }.getOrDefault(CoreTile.History.none)
+    }
+
     private val repriceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val repriceLock = Mutex()
 
@@ -83,6 +100,7 @@ object CoreEnergyDetail {
         }
     }
 
+    /** Today's summary for the Today card; null without a profile or a figure. */
     fun today(context: Context, dismissedWorkouts: List<String>): Summary? {
         if (!SwiftCore.available) return null
         CoreUserInputs.ensure(context)
@@ -117,6 +135,7 @@ object CoreEnergyDetail {
             comparisonUnavailable = o.str("comparisonUnavailable"),
             intake = o.optJSONObject("intake")?.let { m -> m.keys().asSequence().associateWith { m.getDouble(it) } }.orEmpty(),
             usualTotal = o.dbl("usualTotal"),
+            tile = o.optJSONObject("tile")?.let { runCatching { CoreTile.parseHistory(it) }.getOrNull() } ?: CoreTile.History.none,
         )
     }
 }

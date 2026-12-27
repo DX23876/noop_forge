@@ -57,6 +57,11 @@ class CustomUrlLocalityTest {
     }
 
     @Test
+    fun `OpenRouter runs through the shared core`() {
+        assertTrue(AiProvider.OPENROUTER.requiresCore)
+    }
+
+    @Test
     fun `built in cloud provider endpoints are https only`() {
         AiProvider.entries
             .filter { it != AiProvider.CUSTOM && !it.requiresCore }

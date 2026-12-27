@@ -2947,10 +2947,29 @@ final class Repository: ObservableObject {
         let now = Date()
         let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
         let to = Self.dayString(now.addingTimeInterval(86_400))
-        return await storeReader(store).tileHistory(key: key, from: from, to: to, dailyRows: self.days,
-                                                    suppressedSleepWakeDays: suppressedSleepWakeDays,
-                                                    skinTempPrefer: skinTempPrefer,
-                                                    manualVO2: Self.enteredVO2max())
+        let history = await storeReader(store).tileHistory(key: key, from: from, to: to, dailyRows: self.days,
+                                                           suppressedSleepWakeDays: suppressedSleepWakeDays,
+                                                           skinTempPrefer: skinTempPrefer,
+                                                           manualVO2: Self.enteredVO2max())
+        guard key == "active_kcal" || key == "energy_kcal" else { return history }
+        // Energy a health store has not counted comes from the energy model, the figure the Energy page shows: without it
+        // the tile of a wearer without a watch stayed empty for good. "energy_kcal" is the whole burn, a tile that comes
+        // here from an Android backup.
+        let summaries = await energySummaries(days: days, profile: energyProfile ?? ProfileStore.persistedAnalyticsProfile)
+        return TileHistory(EnergySeries.filling(zip(history.days, history.values).map { (day: $0, value: $1) }, key: key,
+                                              summaries: summaries), filled: history.filled)
+    }
+
+    /// The nights the tiles read of a vital, and so the stretch its usual range is worked out from.
+    nonisolated static let nightVitalsDays = 120
+
+    /// Every night's value of the four night vitals (`NightVitals`), by catalogue key, oldest first: the one read
+    /// behind the Health tiles, Today's tiles and each vital's page.
+    func nightVitals(days: Int = Repository.nightVitalsDays) async -> [String: [NightVitals.Point]] {
+        guard let store = await ensureStore() else { return [:] }
+        let now = Date()
+        return await storeReader(store).nightVitals(from: Self.dayString(now.addingTimeInterval(-Double(days) * 86_400)),
+                                                    to: Self.dayString(now.addingTimeInterval(86_400)))
     }
 
     /// The one VO₂max every headline shows (`MeasuredVO2`: the entered test while it counts, else Apple Health,
@@ -3064,7 +3083,7 @@ final class Repository: ObservableObject {
         // An imported value (a WHOOP export's own kcal) still wins its day.
         let profile = energyProfile ?? ProfileStore.persistedAnalyticsProfile
         let summaries = await energySummaries(days: fullHistory ? 4000 : days, profile: profile)
-        return Self.fillingEnergy(series, key: key, summaries: summaries)
+        return EnergySeries.filling(series, key: key, summaries: summaries)
     }
 
     /// Several Explore series in one store read (`StoreReader.exploreSeries(keys:…)`), each exactly what
@@ -3083,18 +3102,6 @@ final class Repository: ObservableObject {
                                                          suppressedSleepWakeDays: suppressedSleepWakeDays)
         for key in energy { out[key] = await exploreSeries(key: key, source: source, days: days) }
         return out
-    }
-
-    /// `series` with every day it lacks filled from the energy summaries: the day's total for `energy_kcal`,
-    /// its active part for `active_kcal`. Pure, so the precedence (an existing point wins) is testable.
-    nonisolated static func fillingEnergy(_ series: [(day: String, value: Double)], key: String,
-                                          summaries: [DailyEnergySummary]) -> [(day: String, value: Double)] {
-        var byDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { first, _ in first })
-        for summary in summaries where byDay[summary.day] == nil {
-            let value = key == "active_kcal" ? summary.activeBurnedSoFar : summary.totalBurnedSoFar
-            if let value, value.isFinite, value >= 0 { byDay[summary.day] = value }
-        }
-        return byDay.keys.sorted().map { (day: $0, value: byDay[$0]!) }
     }
 
     /// Every catalog metric's Explore series at once, memoized — the cross-catalog scan behind the

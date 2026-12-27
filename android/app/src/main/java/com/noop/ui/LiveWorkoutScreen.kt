@@ -251,6 +251,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     style = NoopType.number(56f), color = Palette.textPrimary,
                 )
             }
+            LiveExtraLine()
 
             // Centered live-HR hero — tinted to the current zone; the zone label sits on the zone rail below.
             HeroHeartRate(bpm = bpm, zone = zone)
@@ -289,6 +290,10 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             // Additive sensor readout — only renders when a connected standard fitness sensor is feeding.
             SensorRow(sensor)
 
+            // Laps on a running track and the route that is followed, once chosen (the iPhone's pages Laps and Metrics).
+            LiveTrackSection(isPaused = w.pausedAtMs != null, hasPositions = w.gpsEnabled)
+            LiveFollowCard()
+
             // #845: a fixed gap before End instead of a weighted Spacer. A weight needs a bounded height to
             // share out, but the column is now scrollable (unbounded), so a weighted Spacer can't size and
             // the End button would no longer be separated from the stats. A constant gap keeps the spacing
@@ -296,17 +301,18 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             Spacer(Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                // One solid button in the row: ending the workout. Pausing is neutral, deleting quiet red.
                 Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = Palette.surfaceInset, contentColor = Palette.textPrimary),
                     onClick = { vm.toggleWorkoutPause() }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(if (w.pausedAtMs != null) uiString(R.string.workout_action_resume) else uiString(R.string.workout_action_pause), style = NoopType.headline) }
                 Button(
                     onClick = { showDeleteConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Palette.statusCritical),
+                    colors = destructiveButtonColors(),
                 ) { Text(uiString(R.string.workout_action_delete), style = NoopType.headline) }
-                Button(
-                    onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
+                Button(colors = solidButtonColors(), onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(uiString(R.string.workout_action_end), style = NoopType.headline) }
             }

@@ -151,8 +151,6 @@ import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
 import com.noop.ui.BackgroundImageStore
 import com.noop.ui.CardAppearance
-import com.noop.ui.BackupSyncScreen
-import com.noop.ui.ClassicSettingsCard
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachViewModel
 import com.noop.ui.DataSourcesScreen
@@ -161,9 +159,7 @@ import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
 import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
-import com.noop.ui.PowerSavingScreen
 import com.noop.ui.ScoringGuideScreen
-import com.noop.ui.SettingsScreen
 import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen

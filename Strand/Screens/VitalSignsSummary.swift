@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandAnalytics
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -130,7 +131,7 @@ enum BodyVitalSigns {
     /// Resolve one metric to a per-day series, taking the FIRST source (by precedence) that carries a value
     /// for each day: imported wins over computed wins over Apple, per `vitalPrecedence`. The tiles and the page
     /// a vital's tile opens both read this, so the two cannot name different figures for one day.
-    fileprivate static func precedencePoints(key: String, sourceRows: [SourcedDailyMetric],
+    private static func precedencePoints(key: String, sourceRows: [SourcedDailyMetric],
                                              _ value: (DailyMetric) -> Double?) -> [VitalPoint] {
         let allowedSources = DailyMetricSource.vitalPrecedence(for: key)
         var byDay: [String: VitalPoint] = [:]
@@ -143,25 +144,28 @@ enum BodyVitalSigns {
         return byDay.values.sorted { $0.day < $1.day }
     }
 
-    /// The daily series a vital's tile resolves, for the page the tile opens, keyed by the catalogue's metric key
-    /// (`hrv`, `rhr`, `resp_rate`, `spo2`). `fromAppleHealth` marks a day the strap had no value for. Nil for any
-    /// other key.
-    static func tileSeries(metricKey: String, sourceRows: [SourcedDailyMetric])
-        -> [(day: String, value: Double, fromAppleHealth: Bool)]? {
-        let pts: [VitalPoint]
-        switch metricKey {
-        case "hrv": pts = precedencePoints(key: "hrv", sourceRows: sourceRows, \.avgHrv)
-        case "rhr": pts = precedencePoints(key: "rhr", sourceRows: sourceRows) { $0.restingHr.map(Double.init) }
-        case "resp_rate": pts = precedencePoints(key: "resp", sourceRows: sourceRows, \.respRateBpm)
-        case "spo2": pts = precedencePoints(key: "spo2", sourceRows: sourceRows, \.spo2Pct)
-        default: return nil
+    /// The night vitals from source-tagged rows alone (`NightVitals`), for a caller without a store: previews and the
+    /// tests. The app reads them from the store (`Repository.nightVitals`), which is the same rule over more sources.
+    static func nights(sourceRows: [SourcedDailyMetric], oxygenByDay: [String: Double] = [:]) -> [String: [NightVitals.Point]] {
+        var out: [String: [NightVitals.Point]] = [:]
+        for key in NightVitals.keys {
+            var lanes: [(origin: NightVitals.Origin, values: [(day: String, value: Double)])] =
+                DailyMetricSource.vitalPrecedence(for: key).map { source in
+                    (source.nightOrigin, sourceRows.filter { $0.source == source }.compactMap { row in
+                        NightVitals.column(key, row.metric).map { (row.metric.day, $0) }
+                    })
+                }
+            if key == "spo2" { lanes.append((.strapOxygen, oxygenByDay.map { ($0.key, $0.value) })) }
+            out[key] = NightVitals.merged(lanes)
         }
-        return pts.map { (day: $0.day, value: $0.value, fromAppleHealth: $0.source == .appleHealth) }
+        return out
     }
 
     static func readings(sourceRows: [SourcedDailyMetric],
                          temperatureUnit: TemperatureUnit,
                          now: Date = Date(),
+                         // The nights as the store resolves them; nil derives them from `sourceRows`.
+                         nights: [String: [NightVitals.Point]]? = nil,
                          spo2CandidateByDay: [String: Double] = [:],
                          hrvOverCountByDay: [String: Double] = [:],
                          // #1846: the Settings lead-with choice, so this tile agrees with Today and the
@@ -173,16 +177,14 @@ enum BodyVitalSigns {
             precedencePoints(key: key, sourceRows: sourceRows, value)
         }
 
-        // Prefer the logical day's value; otherwise the most recent day that has one — so a vital still
+        // The newest day that has a value, the logical day's own where it has one — so a vital still
         // shows after a day with no wear instead of blanking to "—". That carry is STALENESS-BOUNDED
         // (`Baselines.vitalCarryDays`): it exists to survive a missed night, not to keep a months-old
         // reading under a section headed "Latest". Unbounded, `pts.last` reached back arbitrarily far —
         // a WHOOP CSV import that ended 30 Jul kept this tile reading "15.6 rpm" a fortnight later. The
         // "· 30 Jul ·" in `stateCaption` was not enough: the eye takes the headline number for today's.
         func latest(_ pts: [VitalPoint]) -> VitalPoint? {
-            if let today = pts.last(where: { $0.day == logicalDay }) { return today }
-            return Baselines.freshestCarried(pts.map { (day: $0.day, value: $0) },
-                                             todayKey: logicalDay)?.value
+            Baselines.freshestCarried(pts.map { (day: $0.day, value: $0) }, todayKey: logicalDay)?.value
         }
 
         func history(before day: String?, _ pts: [VitalPoint]) -> [Double?] {
@@ -192,25 +194,19 @@ enum BodyVitalSigns {
             }.map { ($0.day, Optional($0.value)) })
         }
 
-        let respPoints = points(key: "resp", \.respRateBpm)
-        let spo2Points = points(key: "spo2", \.spo2Pct)
-        // #103/queue-11a: SpO₂ candidate — WHOOP `spo2_candidate_82`, or an Oura owner's ceiling@100
-        // `0x6F` mean (device-conditional, computed in IntelligenceEngine; this view just reads whatever
-        // landed in metricSeries). When no calibrated spo2Pct exists AND the toggle is ON, the candidate
-        // mean is passed in from metricSeries as a fallback. Neither candidate is a validated calibration
-        // and both ship behind this one default-off toggle, never as `spo2Pct` (CLAUDE.md derived-
-        // biosignal rule). Built into VitalPoints so the tile + sparkline + `latest()` resolve it the
-        // same way.
-        let spo2CandidateOn = PuffinExperiment.spo2CandidateDisplayEnabled && !spo2CandidateByDay.isEmpty
-        let spo2CandidatePoints: [VitalPoint] = spo2CandidateOn
-            ? spo2CandidateByDay.map { (day, value) in
-                VitalPoint(day: day, value: value, source: .noopComputed)
-            }.sorted { $0.day < $1.day }
-            : []
+        let nights = nights ?? Self.nights(sourceRows: sourceRows, oxygenByDay: spo2CandidateByDay)
+        func night(_ key: String) -> [VitalPoint] {
+            (nights[key] ?? []).map { VitalPoint(day: $0.day, value: $0.value, source: .init($0.origin),
+                                                 isStrapOxygen: $0.origin == .strapOxygen) }
+        }
+        let respPoints = night("resp_rate")
+        // One line of nights: a calibrated or imported figure where a night has one, else what the strap measured
+        // itself (5.0 and MG). The newest night wins whichever of them it is.
+        let spo2Points = night("spo2")
         // No raw SpO₂ reading: `spo2Red` / `spo2Ir` are the v24 words @68 / @70, the long-term averages of the
         // strap's capacitive wear sensor (docs/BLE_REVERSE_ENGINEERING.md), not red and infrared light.
-        let rhrPoints = points(key: "rhr") { $0.restingHr.map(Double.init) }
-        let hrvPoints = points(key: "hrv", \.avgHrv)
+        let rhrPoints = night("rhr")
+        let hrvPoints = night("hrv")
         let skinPoints = points(key: "skin", \.skinTempDevC)
         // #1636: the night's ABSOLUTE, when the strap measured one. Nights scored before that column
         // shipped carry only the deviation and refill on the next scoring pass, so this is empty until
@@ -218,11 +214,8 @@ enum BodyVitalSigns {
         let skinAbsPoints = points(key: "skin", \.skinTempC)
 
         let respRow = latest(respPoints)
-        // #103/queue-11a: fall back to the spo2_candidate mean when no calibrated spo2Pct exists. The
-        // candidate is labelled "from the strap" in the tile caption so it is never read as
-        // a calibrated blood-oxygen percentage.
-        let spo2Row = latest(spo2Points) ?? latest(spo2CandidatePoints)
-        let spo2IsCandidate = spo2Row != nil && latest(spo2Points) == nil
+        let spo2Row = latest(spo2Points)
+        let spo2IsCandidate = spo2Row?.isStrapOxygen == true
         let rhrRow = latest(rhrPoints)
         let hrvRow = latest(hrvPoints)
         let skinRowDeviation = latest(skinPoints)
@@ -349,10 +342,8 @@ enum BodyVitalSigns {
                 source: spo2Row?.source,
                 missingCaption: spo2IsCandidate
                     ? PuffinExperiment.spo2CandidateCaption
-                    : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
-                       ? String(localized: "toggle ON · no estimate yet")
-                       : String(localized: "No SpO₂ import or Health value")),
-                sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points)
+                    : String(localized: "No SpO₂ import or Health value"),
+                sparkline: trail(spo2Points)
             ),
             BodyVitalReading(
                 key: "rhr",
@@ -494,9 +485,27 @@ private struct VitalPoint: Equatable {
     let day: String
     let value: Double
     let source: DailyMetricSource
+    /// Blood oxygen as the strap measured it itself, kept beside the daily row.
+    var isStrapOxygen = false
 }
 
 private extension DailyMetricSource {
+    var nightOrigin: NightVitals.Origin {
+        switch self {
+        case .whoopImport: return .imported
+        case .noopComputed, .localCache: return .computed
+        case .appleHealth: return .health
+        }
+    }
+
+    init(_ origin: NightVitals.Origin) {
+        switch origin {
+        case .imported, .band: self = .whoopImport
+        case .computed, .strapOxygen: self = .noopComputed
+        case .health: self = .appleHealth
+        }
+    }
+
     /// Source precedence for a vital, highest first. Skin temp deliberately omits Apple Health — it
     /// has no 1:1 Apple equivalent for the strap's ±deviation reading, so an Apple absolute value must
     /// not stand in for it. localCache is always last (previews/tests).

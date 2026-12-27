@@ -127,6 +127,9 @@ public struct RouteFollower: Equatable, Sendable {
         public var backTo: RouteFix?
         /// Metres of the way left out by short cuts or by joining it later.
         public var skippedM: Double
+        /// Where `backTo` lies as seen in the direction of moving: 0 straight ahead, 90 to the right, -90 to the left. nil until the
+        /// runner has moved a little, because a phone in a pocket does not know where its wearer looks.
+        public var turn: Double? = nil
     }
 
     // Assumptions, set by the made-up noisy tracks in `RouteFollowerTests`.
@@ -166,12 +169,30 @@ public struct RouteFollower: Equatable, Sendable {
     /// Where the way was left, and the position before this one.
     private var offFrom: RouteFix?
     private var previous: RouteFix?
+    /// The direction of moving over the last steps of `courseM`, degrees from north, and where the running step began.
+    private var course: Double?
+    private var courseFrom: RouteFix?
+    static let courseM = 15.0
 
     public init(_ route: RouteToFollow) { self.route = route }
 
     public var reading: Reading {
-        Reading(state: state, doneM: done, leftM: max(0, route.meters - (done ?? 0)), offM: state == .off || state == .toStart ? off : nil,
-                backTo: state == .off || state == .toStart ? nearest : nil, skippedM: skipped)
+        let isAway = state == .off || state == .toStart
+        return Reading(state: state, doneM: done, leftM: max(0, route.meters - (done ?? 0)), offM: isAway ? off : nil,
+                       backTo: isAway ? nearest : nil, skippedM: skipped, turn: isAway ? turn : nil)
+    }
+
+    private var turn: Double? {
+        guard let nearest, let here = last?.fix, let course else { return nil }
+        let t = (RouteMatch.heading(here, nearest) - course).truncatingRemainder(dividingBy: 360)
+        return t > 180 ? t - 360 : t <= -180 ? t + 360 : t
+    }
+
+    private mutating func move(over fix: RouteFix) {
+        guard let from = courseFrom else { courseFrom = fix; return }
+        guard RouteMatch.distance(from, fix) >= Self.courseM else { return }
+        course = RouteMatch.heading(from, fix)
+        courseFrom = fix
     }
 
     /// Time passes without a position, for a phone that hears nothing.
@@ -192,6 +213,7 @@ public struct RouteFollower: Equatable, Sendable {
         if let l = last, gap > 0, gap <= Self.silentSeconds, RouteMatch.distance(l.fix, fix.fix) / gap > 30 { return nil }
         previous = last?.fix
         last = fix
+        move(over: fix.fix)
         var event: Event?
         if state == .noSignal {
             state = before == .wrongWay ? .on : before

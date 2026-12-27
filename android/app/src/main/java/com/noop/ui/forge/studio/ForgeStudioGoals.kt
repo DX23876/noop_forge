@@ -494,7 +494,7 @@ private fun DayChips(days: List<JSONObject>, on: (JSONObject) -> Boolean, onTap:
         for (day in days) {
             val isOn = on(day)
             Box(Modifier.weight(1f).widthIn(min = 40.dp).heightIn(min = 36.dp).clip(CircleShape)
-                    .background(if (isOn) builderAccent() else studioFill())
+                    .background(if (isOn) Forge.colors.trainingFill else studioFill())
                     .clickable(role = Role.Checkbox) { onTap(day) }
                     .clearAndSetSemantics { contentDescription = day.optString("name"); selected = isOn },
                 contentAlignment = Alignment.Center) {

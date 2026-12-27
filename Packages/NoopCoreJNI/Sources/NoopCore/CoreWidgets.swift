@@ -97,8 +97,11 @@ enum CoreWidgets {
             }.max()
 
         var vitals: [Vital] = []
-        if let night = rows.last(where: { $0?.spo2Pct != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil }) ?? nil {
-            if let v = night.spo2Pct { vitals.append(Vital(id: "spo2", value: v, usual: usual(monthRows.map { $0?.spo2Pct }))) }
+        // Blood oxygen from the source that has the night, the strap's own reading included (`NightVitals`).
+        let oxygen = Dictionary(await reader.nightVital(key: "spo2", from: month.first ?? "", to: month.last ?? "")
+            .map { ($0.day, $0.value) }, uniquingKeysWith: { a, _ in a })
+        if let night = rows.last(where: { ($0.flatMap { oxygen[$0.day] }) != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil }) ?? nil {
+            if let v = oxygen[night.day] { vitals.append(Vital(id: "spo2", value: v, usual: usual(month.map { oxygen[$0] }))) }
             if let v = night.respRateBpm { vitals.append(Vital(id: "resp", value: v, usual: vitalUsual("resp", rowsAll) { $0.respRateBpm })) }
             if let v = night.skinTempDevC { vitals.append(Vital(id: "skinTemp", value: v, usual: usual(monthRows.map { $0?.skinTempDevC }))) }
         }

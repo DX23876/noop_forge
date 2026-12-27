@@ -10,6 +10,7 @@ import WhoopStore
 /// the list (`Repository.dismissedSleepManagementWindows`, #515), with what the last action on the list did.
 /// The undo strip lasts seconds; this list is how a night deleted by mistake comes back afterwards.
 struct DeletedSleepNightsSection: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var repo: Repository
     @Environment(\.dashboardAppModel) private var appModel
     @State private var deletedSleepWindows: [DeletedSleepWindow] = []

@@ -1,6 +1,5 @@
-{"open_at_most": 9, "strings": [
+{"open_at_most": 8, "strings": [
   {"name": "forge_goals_no_data_yet", "why": "open"},
-  {"name": "forge_energy_own_kg", "why": "open"},
   {"name": "forge_energy_digestion_in_burn", "why": "open"},
   {"name": "energy_scale_proposal_watch", "why": "open"},
   {"name": "energy_scale_offstate_watch", "why": "open"},

@@ -437,6 +437,15 @@
                 <action android:name="android.service.notification.ConditionProviderService" />
             </intent-filter>
         </service>
+        <!-- Brings the background connection back after a restart or an app update (DX23876/noop_forge#192). -->
+        <receiver android:name="com.noop.ble.StrapReconnectReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name="com.noop.notif.QuietHoursReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

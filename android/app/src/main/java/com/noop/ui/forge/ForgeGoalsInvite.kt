@@ -41,6 +41,7 @@ import com.noop.R
 import com.noop.core.CoreGoals
 import com.noop.core.CorePrefs
 import com.noop.core.CoreRead
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,7 +94,7 @@ internal fun ForgeGoalsInvite(onCreated: () -> Unit, onOtherGoals: () -> Unit) {
                  style = Forge.type.footnote, color = colors.textSecondary)
             Spacer(Modifier.height(ForgeMetrics.space2))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                Button(onClick = {
+                Button(colors = solidButtonColors(), onClick = {
                     scope.launch {
                         withContext(Dispatchers.IO) { CoreGoals.addPeriodGoal("workouts", "week", s.target, null) }
                         onCreated()
@@ -153,7 +154,7 @@ internal fun ForgeGoalsIntro(onDone: () -> Unit) {
                         .clickable(role = Role.Tab) { page = i })
             }
         }
-        Button(onClick = { if (page < INTRO_PAGES.lastIndex) page++ else finish() }, modifier = Modifier.fillMaxWidth()) {
+        Button(colors = solidButtonColors(), onClick = { if (page < INTRO_PAGES.lastIndex) page++ else finish() }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(if (page < INTRO_PAGES.lastIndex) R.string.forge_gx_next else R.string.forge_gx_go),
                  style = Forge.type.headline)
         }

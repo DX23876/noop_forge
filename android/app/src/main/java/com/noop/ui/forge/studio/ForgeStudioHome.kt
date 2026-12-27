@@ -131,7 +131,7 @@ private fun StudioHomeStart(race: Boolean, title: String, loaded: Boolean, hasPl
                 } else {
                     if (hasPlan) Text(StudioText.t("Your current plan has no race. It stays as it is until you start a new one."),
                                       style = Forge.type.caption, color = Forge.colors.textSecondary)
-                    Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(studioTint("trainingAccent"))
+                    Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(Forge.colors.trainingFill)
                             .clickable(role = Role.Button) { if (race) building = JSONObject().put("race", true) else choosing = true },
                         contentAlignment = Alignment.Center) {
                         val label = if (race) StudioText.t("Plan a race") else StudioText.t("New plan")

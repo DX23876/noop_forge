@@ -1,4 +1,4 @@
-{"open_at_most": 37, "texts": [
+{"open_at_most": 36, "texts": [
   {"text": "What is planned, what is broken, and what you would like", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Help build it", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Teach the app to recognise your sports", "file": "ProjectPages.swift", "why": "open"},
@@ -6,7 +6,6 @@
   {"text": "A report keeps a code, so a question can reach you. You can also send one without that.", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Nothing open", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Open reports on the project's issue tracker.", "file": "ProjectPages.swift", "why": "open"},
-  {"text": "Ask for something", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Arrived. It is read before it appears here, which can take a few days.", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Nothing published yet", "file": "ProjectPages.swift", "why": "open"},
   {"text": "Wishes appear here once they have been read. Yours can be the first.", "file": "ProjectPages.swift", "why": "open"},

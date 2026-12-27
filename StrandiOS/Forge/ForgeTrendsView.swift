@@ -200,7 +200,7 @@ struct ForgeTrendsView: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .background {
-                            if on { Capsule().fill(ForgeColor.accent).matchedGeometryEffect(id: "range", in: rangeSpace) }
+                            if on { Capsule().fill(ForgeColor.accentFill).matchedGeometryEffect(id: "range", in: rangeSpace) }
                         }
                         .tapArea(5)
                 }

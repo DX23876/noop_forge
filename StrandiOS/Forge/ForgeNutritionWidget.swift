@@ -31,7 +31,7 @@ struct ForgeNutritionWidget: View {
                 ForgeCardTile(symbol: "fork.knife", label: String(localized: "Nutrition"),
                               value: lead?.value, unit: lead == nil ? "" : "kcal",
                               caption: compact == .medium ? ForgeMeasureWidget.joined([lead?.words, proteinLine]) : lead?.words,
-                              tint: StrandPalette.energyHighlight, route: ForgeRoute.food, loading: loading,
+                              tint: StrandPalette.energyHighlight, open: .card(.nutrition), loading: loading,
                               foot: reading?.eatenShare.map { .share($0) })
             } else {
                 full
@@ -75,7 +75,7 @@ struct ForgeNutritionWidget: View {
     }
 
     @ViewBuilder private var full: some View {
-        NavigationLink(value: ForgeRoute.food) {
+        LumenOpening(open: .card(.nutrition)) {
             VStack(alignment: .leading, spacing: 12) {
                 ForgeTileHeader(symbol: "fork.knife", title: String(localized: "Nutrition"), tint: StrandPalette.energyHighlight)
                 if let r = reading, let lead {
@@ -117,7 +117,6 @@ struct ForgeNutritionWidget: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .forgeCard(radius: ForgeRadius.card, padding: 16, wash: StrandPalette.energyHighlight)
         }
-        .buttonStyle(LiquidPressStyle())
     }
 
     /// Protein against its goal as its own bar; carbs and fat as one line, since few eat towards those.

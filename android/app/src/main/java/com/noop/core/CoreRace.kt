@@ -46,7 +46,8 @@ object CoreRace {
         }
     }
 
-    private fun body(address: String): String? = runCatching {
+    /** The answer of an address the core named, or null. Blocking. */
+    internal fun body(address: String): String? = runCatching {
         val url = URL(address)
         if (url.protocol != "https") return null
         val conn = (url.openConnection() as HttpURLConnection).apply {

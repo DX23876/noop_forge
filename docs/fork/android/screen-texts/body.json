@@ -1,4 +1,4 @@
-{"open_at_most": 25, "texts": [
+{"open_at_most": 24, "texts": [
   {"text": "Every value in this sheet is stored at this one instant.", "file": "BodyCaptureSheet.swift", "why": "open"},
   {"text": "Measured with", "file": "BodyCaptureSheet.swift", "why": "open"},
   {"text": "For a value you had measured. The tape estimate on the Body page is kept separate — a DEXA result and a circumference estimate are different measurements and never share a line.", "file": "BodyCaptureSheet.swift", "why": "open"},
@@ -13,7 +13,6 @@
   {"text": "Intermediate type", "file": "BodyClockDialCard.swift", "why": "open"},
   {"text": "Evening type", "file": "BodyClockDialCard.swift", "why": "open"},
   {"text": "Pose", "file": "BodyPhotosView.swift", "why": "open"},
-  {"text": "Retake today's photo", "file": "BodyPhotosView.swift", "why": "open"},
   {"text": "These stay on this device. They are not written to your photo library, not included in a Forge backup, and excluded from iCloud device backup. Camera metadata, including location, is stripped when the photo is saved.", "file": "BodyPhotosView.swift", "why": "open"},
   {"text": "Method", "file": "BodySiteDetailView.swift", "why": "open"},
   {"text": "Edit or delete this reading", "file": "BodySiteDetailView.swift", "why": "open"},

@@ -166,7 +166,7 @@ private fun FreeDayChoice(c: CoreFreeDaySleep.Card, editing: Boolean, onOpen: ()
             val on = w in c.weekdays
             val name = dayOf(w).getDisplayName(TextStyle.FULL, locale)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) Forge.colors.accent else Forge.colors.inset)
+                Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) Forge.colors.accentFill else Forge.colors.inset)
                         .clickable(role = Role.Button) { onTap(w) }
                         .semantics { contentDescription = name; selected = on },
                     contentAlignment = Alignment.Center) {

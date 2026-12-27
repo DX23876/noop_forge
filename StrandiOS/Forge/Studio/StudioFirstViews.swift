@@ -182,7 +182,7 @@ struct StudioFirstButton: View {
             }
             .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onTrainingAccent)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Capsule().fill(ForgeColor.trainingAccent))
+            .background(Capsule().fill(ForgeColor.trainingFill))
         }
         .buttonStyle(StudioPressStyle())
     }
@@ -193,6 +193,7 @@ struct StudioFirstButton: View {
 /// The card a followed first plan shows instead of the plan's own: the workout waiting, the question for the days, or
 /// the look back. In the four weeks themselves the plan's own card stands.
 struct StudioFirstCard: View {
+    @FollowsSettings private var followed
     @ObservedObject var studio: StudioController
     let plan: StudioPlan
     let state: StudioFirstState
@@ -268,7 +269,7 @@ struct StudioFirstCard: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))
+                        .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.fill))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

@@ -68,6 +68,40 @@ final class LegibleTextTests: XCTestCase {
         }
     }
 
+    /// Words on a solid button read in light and dark, for the accents of every theme and any colour a page chooses.
+    func testWordsReadOnEverySolidFill() throws {
+        for theme in try ThemeCatalog.all + [written()] {
+            let c = ResolvedTheme(theme).colors
+            let white = "#FFFFFF"
+            let light = [c.accent?.light ?? "#007AFF", c.trainingAccent?.light ?? "#F05A00"] + Self.tints
+            let dark = [c.accent?.dark ?? "#0A84FF", c.trainingAccent?.dark ?? "#FF7A00"] + Self.tints
+            for (fills, isDark, on) in [(light, false, c.onAccent?.light ?? white), (dark, true, c.onAccent?.dark ?? white)] {
+                for hex in fills {
+                    let ink = LegibleText.ink(rgb(on), on: rgb(hex), dark: isDark)
+                    let fill = LegibleText.fill(rgb(hex), under: ink)
+                    XCTAssertGreaterThanOrEqual(LegibleText.contrast(ink, fill), LegibleText.minimumContrast,
+                                                "\(theme.id) \(on) on \(hex) dark \(isDark)")
+                }
+            }
+        }
+    }
+
+    /// The same numbers as Android's `theSolidFillsMatchTheIPhones`.
+    func testTheSolidFillsOfBlueAndOrange() {
+        let white: RGB = (1, 1, 1), black: RGB = (0, 0, 0)
+        for (hex, want) in [("#007AFF", "#0070EB"), ("#0A84FF", "#0974E0"), ("#F05A00", "#CA4C00")] {
+            let fill = LegibleText.fill(rgb(hex), under: white)
+            XCTAssertEqual(fill.r, rgb(want).r, accuracy: 0.006, hex)
+            XCTAssertEqual(fill.g, rgb(want).g, accuracy: 0.006, hex)
+            XCTAssertEqual(fill.b, rgb(want).b, accuracy: 0.006, hex)
+        }
+        // Training in dark: black on the bright orange, unchanged. White on it gives way to black there only.
+        XCTAssertTrue(LegibleText.fill(rgb("#FF7A00"), under: black) == rgb("#FF7A00"))
+        XCTAssertTrue(LegibleText.ink(white, on: rgb("#FF7A00"), dark: true) == black)
+        XCTAssertTrue(LegibleText.ink(white, on: rgb("#0A84FF"), dark: true) == white)
+        XCTAssertTrue(LegibleText.ink(white, on: rgb("#FFCC00"), dark: false) == white)
+    }
+
     func testAnAlreadyReadableColourIsLeftAlone() {
         let c = LegibleText.readable((0.1, 0.1, 0.4), on: (1, 1, 1), wash: 0.18)
         XCTAssertTrue(c == (0.1, 0.1, 0.4))

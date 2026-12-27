@@ -162,52 +162,31 @@ enum DashboardCard: String, CaseIterable, Identifiable {
     /// Canonical order used to list the disabled remainder in the editor.
     static let canonicalOrder: [DashboardCard] = allCases
 
-    /// Canonical first-hop destination. Several persisted card identifiers deliberately differ from
-    /// MetricCatalog keys, so constructing a route from `rawValue` silently opens the wrong screen.
+    /// Where the card leads, from the one table every tile opens by (`TileTargets`). Until 2026-12-27 the steps, breathing
+    /// and blood oxygen cards opened one source's page, picked by which daily row held a value, and the breathing card of a
+    /// strap wearer could open Apple Health's empty one.
     var detailRoute: TabRoute {
-        switch self {
-        case .hrv:         return .metricSourced(key: "hrv", source: Repository.whoopSource)
-        case .restingHr:   return .metricSourced(key: "rhr", source: Repository.whoopSource)
-        case .respiratory: return .metricSourced(key: "resp_rate", source: "apple-health")
-        case .steps:       return .metricSourced(key: "steps", source: "apple-health")
-        // The rolling-average card renders its own detail; its first hop is the same steps series.
-        case .stepsAverage30: return .metric("steps")
-        case .bloodOxygen: return .metricSourced(key: "spo2", source: Repository.whoopSource)
-        case .skinTemp:    return .metricSourced(key: "skin_temp", source: Repository.whoopSource)
-        case .fitnessAge:  return .metricSourced(key: "fitness_age", source: Repository.whoopSource)
-        case .vo2max:      return .metric(MeasuredVO2.measuredKey)
-        case .vitality:    return .metricSourced(key: "vitality", source: Repository.whoopSource)
-        case .sleep:       return .sleep
-        case .calories:    return .energy
-        case .stress:      return .stress
-        case .hydration:   return .hydration
-        case .coupled:     return .coupled
-        case .weight:      return .weight
+        switch TileTargets.dashboardCards[rawValue] {
+        case .measure(let key)?: return .tileMeasure(key)
+        case .page(.energyDay)?: return .energy
+        case .page(.stress)?: return .stress
+        case .page(.water)?: return .hydration
+        case .page(.weight)?: return .weight
         // #1862: the card opens a sheet rather than pushing, so both Today styles special-case it before
         // reaching here. This is the honest fallback for any caller that does route by identifier.
-        case .coach:       return .coach
+        case .page(.coach)?: return .coach
+        case .sleep?: return .sleep
+        case .coupled?: return .coupled
+        // Not reached while every card has its line in the table, which `TileProofIOSTests` holds.
+        default: return .tileMeasure(rawValue)
         }
     }
+}
 
-    /// Route to the provider that supplied the value this lightweight dashboard actually rendered.
-    /// The static route remains the persistence/catalog default; this resolver handles the explicit
-    /// Apple fallback used by dashboard rows.
-    func detailRoute(day: DailyMetric?, appleDay: AppleDaily?) -> TabRoute {
-        switch self {
-        case .steps:
-            return day?.steps != nil
-                ? .metricSourced(key: "steps", source: Repository.whoopSource)
-                : .metricSourced(key: "steps", source: "apple-health")
-        case .respiratory:
-            return day?.respRateBpm != nil
-                ? .metricSourced(key: "resp_rate", source: Repository.whoopSource)
-                : .metricSourced(key: "resp_rate", source: "apple-health")
-        case .bloodOxygen:
-            return day?.spo2Pct != nil
-                ? .metricSourced(key: "spo2", source: Repository.whoopSource)
-                : .metricSourced(key: "spo2", source: "apple-health")
-        default: return detailRoute
-        }
+extension TabRoute {
+    /// A measure's page as its tile opens it: over every source the tile reads, not one of them.
+    static func tileMeasure(_ key: String) -> TabRoute {
+        .metricSourced(key: key, source: MetricCatalog.detailSource(key: key, source: TileMeasures.source(forKey: key)))
     }
 }
 

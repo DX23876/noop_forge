@@ -2,6 +2,7 @@ import SwiftUI
 import StrandDesign
 
 struct CoachGoalSetupReviewView: View {
+    @FollowsSettings("profile.weightKg") private var followed
     let proposalId: UUID
     var onFinish: () -> Void = {}
 

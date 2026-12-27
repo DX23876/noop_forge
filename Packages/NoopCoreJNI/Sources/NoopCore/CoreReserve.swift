@@ -12,7 +12,7 @@ enum CoreReserve {
     struct RideWire: Encodable {
         var reserve: EffortReserve, course: EffortReserve.Course
         var efforts: [EffortWire]
-        var title: String, lowestText: String, aboutText: String, tooLowText: String?
+        var title: String, lowestText: String, explainText: String, aboutText: String, tooLowText: String?
     }
     struct LiveWire: Encodable {
         /// 0 to 1, and the steps a screen shows.
@@ -39,7 +39,7 @@ enum CoreReserve {
             case .success(let r):
                 return CoreRead.json(RideWire(
                     reserve: r.reserve, course: r.course, efforts: r.course.efforts.map { EffortWire(effort: $0, text: CorePhrase.text(ReserveText.effort($0))) },
-                    title: CorePhrase.text(ReserveText.title), lowestText: CorePhrase.text(ReserveText.left(r.course.lowest)),
+                    title: CorePhrase.text(ReserveText.title), lowestText: CorePhrase.text(ReserveText.left(r.course.lowest)), explainText: CorePhrase.text(ReserveText.explain),
                     aboutText: CorePhrase.text(ReserveText.about), tooLowText: r.course.tooLow ? CorePhrase.text(ReserveText.tooLow) : nil))
             }
         default: return #"{"error":"unknownOp"}"#

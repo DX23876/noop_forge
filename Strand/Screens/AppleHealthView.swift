@@ -41,6 +41,8 @@ struct AppleHealthLoadKey: Equatable {
 }
 
 struct AppleHealthView: View {
+    // The offer to repair the HRV history goes once the bridge has noted the repair as done.
+    @FollowsSettings("noop.health.hrvSdnnRepair.v2.done") private var followed
     @EnvironmentObject var repo: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.

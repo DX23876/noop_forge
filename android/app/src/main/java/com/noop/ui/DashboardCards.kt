@@ -67,6 +67,8 @@ enum class DashboardCard(
     // every other card it carries NO metric value of its own, it is a navigation row that opens the full
     // CoupledScreen. It is NOT in [defaultSelection], so a fresh install never shows it until the user adds
     // it via CUSTOMISE. Mirrors iOS DashboardCard.coupled (raw "coupled", byte-identical across OS).
+    // Android has no such screen since the classic Today went (2026-12-08): the id stays for a restored backup, the card
+    // is neither offered nor drawn ([offered]), because a card that opens nothing is worse than none.
     COUPLED("coupled", R.string.today_card_coupled, R.string.today_card_coupled_subtitle, "", Icons.Filled.Hexagon),
 
     // Optional, default-OFF (#1862): opens the Coach launcher BOTTOM SHEET rather than a screen — the one
@@ -92,8 +94,11 @@ enum class DashboardCard(
             STRESS, FITNESS_AGE, VITALITY, HRV, RESTING_HR,
         )
 
+        /** The cards this phone offers: every one that has a place to lead to. */
+        val offered: List<DashboardCard> = entries.filter { it != COUPLED }
+
         /** Canonical order used to list the disabled remainder in the editor (matches iOS allCases order). */
-        val canonicalOrder: List<DashboardCard> = entries.toList()
+        val canonicalOrder: List<DashboardCard> = offered
 
         fun hiddenOptions(shown: List<DashboardCard>): List<DashboardCard> = canonicalOrder.filter { it !in shown }
     }
@@ -113,7 +118,7 @@ object DashboardCardPrefs {
     /** The enabled cards in display order. An empty/unset value yields the default selection. */
     fun enabled(context: Context): List<DashboardCard> {
         val prefs = NoopPrefs.of(context)
-        val enabled = decodeEnabled(prefs.getString(KEY_SELECTION, null))
+        val enabled = decodeEnabled(prefs.getString(KEY_SELECTION, null)).filter { it in DashboardCard.offered }
         // Move an explicit prior opt-in once; removing the old token prevents re-enabling after hiding.
         val legacy = prefs.getString("today.keyMetrics", null)?.split(",")?.map { it.trim() }.orEmpty()
         if ("stepsAverage30" !in legacy) return enabled

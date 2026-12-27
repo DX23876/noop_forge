@@ -51,6 +51,13 @@ enum class AiProvider(
         endpoint = "https://generativelanguage.googleapis.com/v1beta/models",
     ),
 
+    /** OpenRouter (BYO key): one key for many models. Reached only through the shared core, like OpenAI. */
+    OPENROUTER(
+        displayName = "OpenRouter",
+        defaultModel = "",
+        endpoint = "",
+    ),
+
     /**
      * A generic OpenAI-compatible server the user points at — typically a LOCAL LLM such as
      * Ollama, LM Studio or llama.cpp (`http://localhost:11434/v1`), or any self-hosted gateway.
@@ -64,7 +71,16 @@ enum class AiProvider(
         endpoint = "",
     );
 
-    val requiresCore: Boolean get() = this == OPENAI || this == CHATGPT
+    val requiresCore: Boolean get() = this == OPENAI || this == CHATGPT || this == OPENROUTER
+
+    /** The provider's own page for making a key (iOS `apiKeyHelpURL`); none for a self-hosted server or a sign-in. */
+    val keyPage: String? get() = when (this) {
+        OPENAI -> "https://platform.openai.com/api-keys"
+        ANTHROPIC -> "https://console.anthropic.com/settings/keys"
+        GEMINI -> "https://aistudio.google.com/apikey"
+        OPENROUTER -> "https://openrouter.ai/keys"
+        CUSTOM, CHATGPT -> null
+    }
 
     companion object {
         /** Resolve a provider by its persisted [name], falling back to [OPENAI]. */

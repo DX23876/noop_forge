@@ -195,6 +195,11 @@ object ScheduledReportNotifier {
         ) return
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            // The coach's own note tells about this session, so its summary says nothing (iOS `ReportSummary.workout`).
+            if (newestWorkoutTs != null && CoachNoteNotifier.speaksAfter(context, newestWorkoutTs)) {
+                NoopPrefs.setReportLastWorkoutTs(context, newestWorkoutTs)
+                return
+            }
             // A glance under the day's budget (decision 3); the after-workout moment stays the rating question's.
             val answer = ConversationGate.voice("workout-summary", "workout-summary.${newestWorkoutTs ?: 0}")
             if (!answer.speak) {

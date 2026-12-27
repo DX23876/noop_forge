@@ -372,7 +372,10 @@ object CoreCoach {
         val morningLetter: Boolean = true, val eveningLetter: Boolean = true, val letterEarliest: Int = 360,
         /** How detailed both letters are (`CoachDailyLetters.Length`) and its choices. */
         val letterLength: String = "normal", val letterLengths: List<Choice> = emptyList(),
+        /** "What the coach may read" before a service is connected: the level and what it lets through. */
+        val preview: AccessPreview? = null,
     )
+    data class AccessPreview(val mode: String, val granted: List<String>, val withheld: List<String>)
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
     data class Usage(val title: String, val line: String, val detail: String?)
 
@@ -422,6 +425,10 @@ object CoreCoach {
             morningLetter = o.optBoolean("morningLetter", true), eveningLetter = o.optBoolean("eveningLetter", true),
             letterEarliest = o.optInt("letterEarliest", 360),
             letterLength = o.optString("letterLength", "normal"), letterLengths = choices("letterLengths"),
+            preview = o.optJSONObject("preview")?.let { p0 ->
+                fun names(k: String) = p0.optJSONArray(k).let { a -> (0 until (a?.length() ?: 0)).map { a!!.getString(it) } }
+                AccessPreview(p0.optString("mode"), names("granted"), names("withheld"))
+            },
         )
     }
 
@@ -546,6 +553,13 @@ object CoreCoach {
     fun testConnection(context: Context, settings: Settings, dismissedWorkouts: List<String>): Pair<Boolean, String>? {
         configure(context, settings, dismissedWorkouts)
         val o = call("coach.test", "{}") ?: return null
+        return o.optString("ok").isNotEmpty() to o.optString("line")
+    }
+
+    /** What OpenRouter reports for this key (`openRouterBalanceBar`): whether it answered, and the line saying so. */
+    fun openRouterBalance(context: Context, settings: Settings, dismissedWorkouts: List<String>): Pair<Boolean, String>? {
+        configure(context, settings, dismissedWorkouts)
+        val o = call("coach.openRouterBalance", "{}") ?: return null
         return o.optString("ok").isNotEmpty() to o.optString("line")
     }
 
@@ -699,6 +713,7 @@ object CoreCoach {
         AiProvider.CHATGPT -> "chatGPT"
         AiProvider.ANTHROPIC -> "anthropic"
         AiProvider.GEMINI -> "gemini"
+        AiProvider.OPENROUTER -> "openRouter"
         AiProvider.CUSTOM -> "custom"
     }
 

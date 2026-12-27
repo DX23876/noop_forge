@@ -461,7 +461,7 @@ struct TrainingHubView: View {
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         HStack(spacing: NoopMetrics.space2) {
                             Button("Build a plan") { showingPlanBuilder = true }
-                                .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                                .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                             Button("New routine") {
                                 editingRoutine = .new(in: model.activeStrengthProgram?.id)
                             }
@@ -543,7 +543,7 @@ struct TrainingHubView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
                     .frame(width: 44, height: 44)
-                    .background(StrandPalette.forgeTrainingAccent, in: Circle())
+                    .background(StrandPalette.forgeTrainingFill, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Start \(routine.title)"))

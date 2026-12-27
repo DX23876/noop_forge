@@ -252,6 +252,9 @@ internal class WorkoutsController(
                                      w.sport.name, w.gpsEnabled, zone, w.targetZone)
     }
 
+    /** What [LiveExtras] may use of this workout: its voice, the strap under the same choice as the zone cues, a tap of the phone. */
+    private val extrasOut by lazy { LiveExtras.Out(workoutVoice, buzz = { buzz(it, HapticPrefs.WORKOUT) }, tap = ::phoneTap) }
+
     /** Runs the voice each second while a workout is active; it primes first so nothing old is spoken. */
     private fun startWorkoutVoice() {
         voiceJob?.cancel()
@@ -264,6 +267,7 @@ internal class WorkoutsController(
                 workoutVoice.tick(workoutVoiceSnapshot(w, System.currentTimeMillis()))
                 runCatching { guideTick(w, skip = false) }
                 runCatching { zoneTrainingTick(w) }
+                runCatching { LiveExtras.tick(appContext, w, extrasOut) }
                 runCatching {
                     RawDonationRecorder.tick((System.currentTimeMillis() - w.startMs) / 1000.0,
                                              ble, live.value.connected)
@@ -331,7 +335,8 @@ internal class WorkoutsController(
                       pacerLine = pacerLine,
                       pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null,
                       untilBpm = if (o.has("untilBpm") && !o.isNull("untilBpm")) o.optInt("untilBpm") else null,
-                      untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null)
+                      untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null,
+                      isWork = o.optBoolean("isWork"), phaseSeconds = o.optDouble("phaseSeconds", 0.0))
         val changed = o.optBoolean("changed")
         val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
         _activeWorkout.update { cur ->
@@ -534,6 +539,7 @@ internal class WorkoutsController(
         _activeWorkout.value = null
         com.noop.ble.TrainingSensorHub.discardRecording()
         voiceJob?.cancel(); voiceJob = null; workoutVoice.stop(); workoutVoice.clearWarning()
+        LiveExtras.discarded(appContext)
         gpsJob?.cancel(); gpsJob = null
         activeWorkoutStore.clear()
         if (w.gpsEnabled) {
@@ -676,6 +682,7 @@ internal class WorkoutsController(
             if (saved && w.guidance != null) withContext(Dispatchers.Default) {
                 IntervalCore.saveLaps(w.guidance, row, activeDurationMs / 1000.0, distanceM)
             }
+            if (saved) LiveExtras.ended(appContext, com.noop.core.CoreWorkoutKey(row.deviceId, row.startTs, row.sport), endMs / 1000.0, isGuided = w.guidance != null)
             // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
             if (saved && row.routePolyline != null) {
                 withContext(Dispatchers.IO) {

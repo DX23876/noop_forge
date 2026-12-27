@@ -6,9 +6,7 @@
     <string name="e_export_done_text">Zapisano. Otwórz w nim README, by zobaczyć, co zawiera każdy plik.</string>
     <string name="e_export_failed_text">Eksport nie został dokończony (%1$s). Nic nie zmieniono.</string>
     <string name="e_restore_confirm_text">Zastąpić wszystkie obecne dane kopią %1$s? Forge najpierw zapisze kopię twoich obecnych danych, więc możesz to tu cofnąć.</string>
-    <string name="e_safety_failed">Forge nie zdołał najpierw zapisać kopii twoich obecnych danych, więc nic nie przywrócono. (%1$s)</string>
     <string name="e_safety_without_note">Bez kopii przywrócenia nie da się cofnąć.</string>
-    <string name="e_undo_confirm_text">To przywraca to, co Forge miał przed przywróceniem, i zastępuje to, co przyniosło przywracanie. Potem Forge uruchomi się ponownie.</string>
     <string name="e_delete_title">Usuń wszystko z tego telefonu</string>
     <string name="e_delete_goes">Co znika: wszystkie dane z opaski, wszystko, co zapisano (dziennik, jedzenie, waga, wyniki badań, cele, importy), coach z rozmowami i kluczami oraz wszystkie ustawienia.</string>
     <string name="e_delete_stays">Co zostaje: kopie zapasowe w wybranym folderze i to, co Forge zapisał w Health Connect. Usuń to tam, jeśli też ma zniknąć.</string>

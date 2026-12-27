@@ -179,8 +179,9 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
                                 sessions = collector.sessions()
                             } catch (failure: Throwable) {
                                 if (failure is kotlinx.coroutines.CancellationException) throw failure
-                                Toast.makeText(context, context.getString(R.string.ground_truth_export_failed,
-                                    "${failure.javaClass.simpleName}: ${failure.message ?: "unknown error"}"), Toast.LENGTH_LONG).show()
+                                android.util.Log.w("GroundTruth", "export failed", failure)
+                                Toast.makeText(context, com.noop.core.StudioText.t("Couldn't export session") + "\n" +
+                                    com.noop.core.StudioText.t("The export file could not be created or shared."), Toast.LENGTH_LONG).show()
                             } finally {
                                 exportingSessionId = null
                             }

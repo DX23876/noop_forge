@@ -56,6 +56,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.rememberReduceMotion
+import com.noop.ui.solidButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -71,7 +72,7 @@ import org.json.JSONObject
 
 /**
  * [recap] is the core's recap JSON (null while it loads, or without a plan); [onSave] gets the answers as
- * `{effort, feeling, length, sore: [part], liked: {exerciseId: Bool}}`.
+ * `{effort, feeling, length, sore: [part], liked: {exerciseId: Bool}, runWalk}`.
  */
 @Composable
 fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, tint: Color,
@@ -90,6 +91,7 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
     var effort by remember { mutableStateOf<Int?>(null) }
     var feeling by remember { mutableStateOf<Int?>(null) }
     var length by remember { mutableStateOf<Int?>(null) }
+    var runWalk by remember { mutableStateOf<String?>(null) }
     val sore = remember { mutableStateMapOf<String, Boolean>() }
     val liked = remember { mutableStateMapOf<String, Boolean>() }
     var tellingMore by remember { mutableStateOf(false) }
@@ -148,6 +150,13 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                 }
             }
             if (asksEffort) StudioEffortPicker(value = effort, tint = tint, onChange = { effort = it })
+            // A run with walking breaks asks its own question: the next runs are written from the answer.
+            p?.optJSONObject("runWalk")?.let { ask ->
+                com.noop.ui.forge.RunWalkAnswers(ask.optString("text"), ask.optJSONArray("answers").objects(), runWalk, tint, Forge.colors.onAccent) { key ->
+                    runWalk = if (runWalk == key) null else key
+                    sessionHaptic(view, SessionHaptic.Selection)
+                }
+            }
             // How did it feel?
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(StudioText.t("How did it feel?"), style = Forge.type.headline, color = Forge.colors.text)
@@ -229,6 +238,7 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                 effort?.let { answers.put("effort", it) }
                 feeling?.let { answers.put("feeling", it) }
                 length?.let { answers.put("length", it) }
+                runWalk?.let { answers.put("runWalk", it) }
                 answers.put("sore", JSONArray(sore.keys.sorted()))
                 answers.put("liked", JSONObject(liked.toMap()))
                 onSave(answers)
@@ -255,11 +265,12 @@ private fun factsLine(recap: JSONObject?): String? {
 
 @Composable
 private fun CompletionChip(title: String, selected: Boolean, tint: Color, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 44.dp).clip(CircleShape).background(if (selected) tint else Forge.colors.inset)
+    val solid = solidButton(tint)
+    Box(modifier.heightIn(min = 44.dp).clip(CircleShape).background(if (selected) solid.fill else Forge.colors.inset)
             .clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected },
         contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.subhead.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
-             color = if (selected) Forge.colors.onAccent else Forge.colors.text,
+             color = if (selected) solid.ink else Forge.colors.text,
              modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
     }
 }
@@ -271,6 +282,7 @@ private fun CompletionChip(title: String, selected: Boolean, tint: Color, modifi
 @Composable
 fun StudioEffortPicker(value: Int?, tint: Color, onChange: (Int?) -> Unit) {
     val view = LocalView.current
+    val solid = solidButton(tint)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(StudioText.t("How hard was it?"), style = Forge.type.headline, color = Forge.colors.text,
              modifier = Modifier.semantics { heading() })
@@ -287,11 +299,11 @@ fun StudioEffortPicker(value: Int?, tint: Color, onChange: (Int?) -> Unit) {
                                 }
                                 .semantics { contentDescription = label; this.selected = selected },
                             contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(44.dp).background(if (selected) tint else Forge.colors.inset, CircleShape),
+                            Box(Modifier.size(44.dp).background(if (selected) solid.fill else Forge.colors.inset, CircleShape),
                                 contentAlignment = Alignment.Center) {
                                 Text(StudioText.t("%lld", n),
                                      style = Forge.type.bodyNumber.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
-                                     color = if (selected) Forge.colors.onAccent else Forge.colors.text)
+                                     color = if (selected) solid.ink else Forge.colors.text)
                             }
                         }
                     }

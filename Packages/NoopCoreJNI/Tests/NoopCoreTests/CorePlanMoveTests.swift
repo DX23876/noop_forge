@@ -29,6 +29,13 @@ final class CorePlanMoveTests: XCTestCase {
         XCTAssertEqual(options.map { $0["way"] as? String }, ["swap", "push", "join"])
         XCTAssertEqual(options[0]["nothingText"] as? String, "Fits well into the week.")
         XCTAssertEqual((options[1]["warnings"] as? [[String: Any]])?.first?["text"] as? String, "Two hard days follow each other.")
+        _ = await CoreStudio.run("studio.load", [:], reader: reader)
+        let head = try object(await CoreStudio.run("studio.plan.moveDays", ["from": StudioDay.add(start, 1)], reader: reader))
+        XCTAssertNotNil(head["plan"], "without a plan it is the followed one"); XCTAssertEqual(head["canMove"] as? Bool, true); XCTAssertEqual(head["names"] as? String, "a")
+        let days = try XCTUnwrap(head["days"] as? [[String: Any]])
+        XCTAssertEqual(days.map { $0["day"] as? String }, (0..<7).map { StudioDay.add(start, $0) })
+        XCTAssertEqual(days.map { $0["busy"] as? Bool }, [false, true, false, false, true, false, true])
+        XCTAssertEqual(days.map { $0["open"] as? Bool }, [true, false, true, true, true, true, true], "the day itself is no place to go")
         args["way"] = "push"
         let saved = try object(await CoreStudio.run("studio.plan.moveDay", args, reader: reader))
         let stored = try JSONDecoder().decode(StudioPlan.self, from: JSONSerialization.data(withJSONObject: try XCTUnwrap(saved["plan"])))

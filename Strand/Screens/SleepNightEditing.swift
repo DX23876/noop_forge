@@ -349,6 +349,7 @@ extension View {
 
 /// The transient undo strip: a Rest-tinted banner with the suppressed window and a real Undo button.
 struct SleepUndoStrip: View {
+    @FollowsSettings private var followed
     @ObservedObject var editor: SleepNightEditor
     @EnvironmentObject private var repo: Repository
     @Environment(\.dashboardAppModel) private var appModel

@@ -215,7 +215,7 @@ public enum CoreAnalysis {
     /// store's own services. One construction for the daily pass and the Settings repair actions.
     @MainActor
     private static func makeEngine(store: WhoopStore, deviceId: String, profile: Profile, settings: Settings)
-        -> (engine: DailyAnalysis, services: StoreServices) {
+        -> (engine: DailyAnalysis, profile: ProfileSource) {
         let reader = StoreReader(store: store, activeDeviceId: deviceId, registeredWhoopIds: [])
         let host = Host(settings)
         let source = ProfileSource(profile)
@@ -226,7 +226,7 @@ public enum CoreAnalysis {
                                      profile: { [source] in source.analyticsProfile() })
         let engine = DailyAnalysis(services: services, profile: source, deviceId: deviceId, host: host,
                                    messages: { "\($0)" })
-        return (engine, services)
+        return (engine, source)
     }
 
     /// Settings › Calculations › "Refresh today": the engine's current-day activity refresh, which raises the
@@ -237,11 +237,31 @@ public enum CoreAnalysis {
         return await engine.refreshCurrentDayActivity()
     }
 
+    /// What the last pass of this process fitted for the step estimate: the numbers Apple's `ProfileStore` keeps,
+    /// which the app reads back and stores. Nil until a pass ran.
+    @MainActor
+    static var stepCalibration: StepCalibration?
+
+    struct StepCalibration: Encodable, Equatable {
+        var coefficient: Double, sampleDays: Int, confidence: Double, manual: Bool, hasBankedMotion: Bool
+
+        @MainActor
+        fileprivate init(_ source: ProfileSource) {
+            coefficient = source.stepsCalibrationCoefficient
+            sampleDays = source.stepsCalibrationSampleDays
+            confidence = source.stepsCalibrationConfidence
+            manual = source.stepsCalibrationManual
+            hasBankedMotion = source.stepsHasBankedMotion
+        }
+    }
+
     /// Runs the standard daily pass over the last `days` days on `store` and returns today's computed scores.
     @MainActor
     public static func run(store: WhoopStore, deviceId: String, profile: Profile, settings: Settings = .standard,
                            days: Int = 21) async -> Today? {
-        let (engine, _) = makeEngine(store: store, deviceId: deviceId, profile: profile, settings: settings)
+        let (engine, source) = makeEngine(store: store, deviceId: deviceId, profile: profile, settings: settings)
+        // The fit the pass made belongs to the wearer's profile, which the app holds (`profile.stepCalibration`).
+        defer { stepCalibration = StepCalibration(source) }
         // The page "If scores look wrong" shows what the pass is doing, as the iPhone card reads the engine's
         // progress: one read twice a second while a pass is in flight, which costs nothing next to it.
         AnalysisMaintenanceState.passStarted()
@@ -432,7 +452,7 @@ public enum CoreAnalysis {
     }
 
     @MainActor
-    private final class ProfileSource: AnalysisProfileSource {
+    fileprivate final class ProfileSource: AnalysisProfileSource {
         let p: Profile
         var basalFormula = BmrFormulaLog.decode("").current
         var measuredBasalFactor: Double?

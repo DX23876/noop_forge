@@ -21,6 +21,8 @@ struct StudioWeekBoard: View {
     var onMove: (StudioSession, String) -> Void = { _, _ in }
     var exerciseName: (String) -> String = { $0 }
     var today: String? = nil
+    /// Holding a day's date moves the whole day; the sessions beside it are dragged on their own.
+    var onHoldDay: ((String) -> Void)? = nil
 
     @State private var lifted: StudioSession?
     @State private var target: String?
@@ -53,7 +55,7 @@ struct StudioWeekBoard: View {
                         .font(ForgeFont.text(.caption2, .bold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 8).padding(.vertical, 2)
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                         .lineLimit(1)
                         .fixedSize()
                 } else {
@@ -66,7 +68,10 @@ struct StudioWeekBoard: View {
             }
             .padding(.top, sessions.isEmpty ? 0 : 12)
             .frame(width: 52, alignment: .leading)
+            .contentShape(Rectangle())
+            .onLongPressGesture { if !sessions.isEmpty { onHoldDay?(day) } }
             .accessibilityElement(children: .combine)
+            .modifier(MoveDayAction(run: sessions.isEmpty ? nil : onHoldDay.map { hold in { hold(day) } }))
 
             if sessions.isEmpty {
                 // A free day says what it is for and what comes next (round-2 plan B.4.5), not only that it is empty.
@@ -126,4 +131,12 @@ struct StudioWeekBoard: View {
     private var allSessions: [StudioSession] { days.flatMap(\.sessions) }
 }
 
+/// "Move this day" for VoiceOver, which cannot hold a date.
+private struct MoveDayAction: ViewModifier {
+    let run: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let run { content.accessibilityAction(named: Text("Move this day"), run) } else { content }
+    }
+}
 #endif

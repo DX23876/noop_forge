@@ -8,6 +8,7 @@ import WhoopStore
 /// choice with a picture and a "why". The simple mode asks what common apps ask and sets the numbers itself; the
 /// advanced mode opens every dial. The same safety lines hold in both (`DietTargets`).
 struct DietPlannerView: View {
+    @FollowsSettings private var followed
     let model: ForgeFoodModel
     var start: DietPlan?
     @EnvironmentObject private var repo: Repository
@@ -456,7 +457,7 @@ struct DietPlannerView: View {
                 Text(current == .summary ? String(localized: "Start my plan") : String(localized: "Next"))
                     .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onAccent)
                     .padding(.horizontal, 28).frame(minHeight: 50)
-                    .background(ForgeColor.accent, in: .capsule)
+                    .background(ForgeColor.accentFill, in: .capsule)
             }
             .buttonStyle(.plain)
             .disabled(blocked)
@@ -649,7 +650,7 @@ struct DietPlannerView: View {
             Text(title).font(ForgeFont.text(.subheadline, .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(on ? ForgeColor.onAccent : ForgeColor.text)
-                .background(on ? ForgeColor.accent : ForgeColor.fill, in: .capsule)
+                .background(on ? ForgeColor.accentFill : ForgeColor.fill, in: .capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -694,7 +695,7 @@ struct DietChips<Item: Hashable>: View {
                     Text(label(item)).font(ForgeFont.text(.subheadline))
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .foregroundStyle(isOn(item) ? ForgeColor.onAccent : ForgeColor.text)
-                        .background(isOn(item) ? ForgeColor.accent : ForgeColor.fill, in: .capsule)
+                        .background(isOn(item) ? ForgeColor.accentFill : ForgeColor.fill, in: .capsule)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn(item) ? .isSelected : [])

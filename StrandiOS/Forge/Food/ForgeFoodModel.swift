@@ -100,7 +100,10 @@ final class ForgeFoodModel {
 
     /// Any day's macro goals, from the same resolver as `calories(for:)`.
     func macroGoals(for day: String) -> FoodTargets.Macros? { dayGoal(for: day)?.macros }
-    var pinned: [FoodNutrient] { FoodTargets.pinned(from: UserDefaults.standard.string(forKey: FoodTargets.Keys.pinned)) }
+    var pinned: [FoodNutrient] {
+        _ = pinRevision   // Read here, so every page that shows a pin follows `togglePin`.
+        return FoodTargets.pinned(from: UserDefaults.standard.string(forKey: FoodTargets.Keys.pinned))
+    }
     private(set) var catalogFailed = false
     private(set) var loaded = false
     /// The plan's intake for the day when it comes from somewhere other than this log.

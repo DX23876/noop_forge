@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.noop.R
 import com.noop.core.CoreTrainingReports
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,7 +60,7 @@ internal fun StrengthDetailsPage(session: CoreTrainingReports.GenericSession, mu
         }
         TextButton(enabled = !saving, onClick = { drafts = drafts + CoreTrainingReports.EntryDraft() }) { Text(stringResource(R.string.forge_report_add_exercise)) }
         error?.let { ReportNote(detailError(it)) }
-        Button(enabled = !saving, modifier = Modifier.fillMaxWidth(), onClick = {
+        Button(colors = solidButtonColors(), enabled = !saving, modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch {
                 saving = true; error = null
                 val result = withContext(Dispatchers.IO) {

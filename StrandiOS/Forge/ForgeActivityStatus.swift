@@ -13,10 +13,22 @@ import StrandDesign
 /// The Log sheet's "Status" entry: the shared sheet, with the stored status loaded into it.
 struct ActivityStatusQuickSheet: View {
     @State private var status = ActivityStatusStore.load()
+    /// The status just set, while the last step asks what happens to the plan.
+    @State private var asking: ActivityStatus?
+    @WatchedRepository() private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        SharedActivityStatusSheet(status: $status)
+        if let asking {
+            PlanPauseStep(status: asking) { dismiss() }
+        } else {
+            SharedActivityStatusSheet(status: $status) { set in
+                guard await PlanPauseStep.asks(set, repo: repo) else { return false }
+                asking = set
+                return true
+            }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
+        }
     }
 }
 

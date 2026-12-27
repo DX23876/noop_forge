@@ -6,6 +6,7 @@ import Vision
 import UniformTypeIdentifiers
 import StrandDesign
 import StrandTraining
+import StrandCore
 
 // The way into a new plan (ui-brief.md §6, Entry): four picture tiles (plan with the coach, build it yourself, proven
 // systems, import a plan), then the single-kind plans as rows. Proven systems and import open as pages inside the
@@ -117,7 +118,7 @@ struct StudioStartSheet: View {
                                     .font(ForgeFont.section)
                                     .foregroundStyle(ForgeColor.onTrainingAccent)
                                     .frame(width: 52, height: 52)
-                                    .background(Circle().fill(ForgeColor.trainingAccent))
+                                    .background(Circle().fill(ForgeColor.trainingFill))
                                     .accessibilityHidden(true)
                             }
                             .padding(20)
@@ -177,6 +178,11 @@ struct StudioStartSheet: View {
                                     ForgeRowDivider(inset: 72)
                                     row(.run, symbol: "figure.run", tint: StudioKind.tint(.running).color,
                                         title: TrainingFlagshipText.planName(.run), subtitle: TrainingFlagshipText.runPlanPitch)
+                                }
+                                if PageReady.runWalk {
+                                    ForgeRowDivider(inset: 72)
+                                    row(.runWalk, symbol: StudioKind.symbol(.walking), tint: StudioKind.tint(.running).color,
+                                        title: RunWalkText.title.words, subtitle: RunWalkText.pitch.words)
                                 }
                             }
                         }
@@ -330,9 +336,8 @@ struct StudioSystemDetail: View {
                     .font(ForgeFont.text(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.trainingAccent)
-            .modifier(StudioProminentText())
+            .buttonStyle(.noopProminent)
+            .noopTint(ForgeColor.trainingAccent)
             .padding(16)
             .background(.bar)
         }
@@ -457,9 +462,8 @@ struct StudioImportView: View {
                     .font(ForgeFont.text(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.trainingAccent)
-            .modifier(StudioProminentText())
+            .buttonStyle(.noopProminent)
+            .noopTint(ForgeColor.trainingAccent)
             .disabled(!StudioStartLogic.canImport(text, reading: reading))
             .padding(16)
             .background(.bar)

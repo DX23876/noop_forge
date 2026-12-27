@@ -1,4 +1,4 @@
-{"open_at_most": 23, "texts": [
+{"open_at_most": 22, "texts": [
   {"text": "Removes all of Forge's data from {}. Forge starts again with setup.", "file": "DeleteEverythingView.swift", "why": "open"},
   {"text": "What goes", "file": "DeleteEverythingView.swift", "why": "open"},
   {"text": "All strap data", "file": "DeleteEverythingView.swift", "why": "open"},
@@ -20,6 +20,5 @@
   {"text": "Delete everything on {}?", "file": "DeleteEverythingView.swift", "why": "open"},
   {"text": "Delete and close Forge", "file": "DeleteEverythingView.swift", "why": "open"},
   {"text": "Couldn't start the deletion", "file": "DeleteEverythingView.swift", "why": "open"},
-  {"text": "Writing file {} of {}", "file": "ExportEverythingView.swift", "why": "open"},
   {"text": "Strap data, logs, coach and settings. Forge starts again with setup.", "file": "YourDataView.swift", "why": "open"}
 ]}

@@ -60,7 +60,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Search
@@ -96,6 +95,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -170,6 +171,7 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
     ) {
         if (!configured) {
             CoachSetup(vm = vm)
+            CoachReadPreviewCard(vm)
         } else {
             LaunchedEffect(provider) { vm.checkModels() }
             NewModelNotice(vm)
@@ -206,9 +208,8 @@ internal fun CoachSetup(vm: CoachViewModel) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                 Text(com.noop.core.StudioText.t("Connect an AI service"), style = NoopType.headline, color = Palette.textPrimary)
             }
-            if (provider != AiProvider.CHATGPT) Text(
-                stringResource(if (isCustom) R.string.coach_connect_custom
-                               else R.string.coach_connect_key),
+            Text(
+                com.noop.core.StudioText.t("Sign in with ChatGPT, enter a provider API key, or connect a local server."),
                 style = NoopType.subhead, color = Palette.textSecondary,
             )
 
@@ -246,6 +247,12 @@ internal fun CoachSetup(vm: CoachViewModel) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         colors = coachFieldColors(),
                         shape = RoundedCornerShape(14.dp),
+                    )
+                    Text(
+                        com.noop.core.StudioText.t(
+                            "Any OpenAI-compatible server: Ollama, LM Studio, llama.cpp, or your own gateway. Stays on your network; nothing leaves %@.",
+                            com.noop.core.StudioText.t("this device")),
+                        style = NoopType.footnote, color = Palette.textSecondary,
                     )
                 }
 
@@ -290,8 +297,19 @@ internal fun CoachSetup(vm: CoachViewModel) {
                     value = keyInput,
                     onValueChange = { keyInput = it },
                     placeholder = if (isCustom) uiString(R.string.cx_only_if_your_server_requires)
-                                  else stringResource(R.string.coach_paste_key, provider.displayName),
+                                  else com.noop.core.StudioText.t("Paste your %@ API key", provider.displayName),
                 )
+                // Where a key comes from: the provider's own key page, in the browser (iOS `apiKeyHelpRow`).
+                provider.keyPage?.let { page ->
+                    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                    Text(
+                        com.noop.core.StudioText.t("Don't have a key? Get one from %@.", provider.displayName),
+                        style = NoopType.footnote, color = Palette.accent,
+                        modifier = Modifier.clip(RoundedCornerShape(50))
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { uri.openUri(page) }
+                            .padding(vertical = 4.dp),
+                    )
+                }
             }
 
             // Connect (Custom) / Save key (cloud).
@@ -321,13 +339,13 @@ internal fun CoachSetup(vm: CoachViewModel) {
                     style = NoopType.subhead,
                     color = Palette.statusCritical,
                     modifier = Modifier.semantics {
-                        contentDescription = uiString(R.string.l10n_coach_screen_coach_error_error_ad9c8c46, errorMsg)
+                        contentDescription = com.noop.core.StudioText.t("Error: %@", errorMsg)
                     },
                 )
             }
 
             // Privacy note, one line, always visible.
-            PrivacyNote(local = isCustom)
+            PrivacyNote(provider)
         }
     }
 }
@@ -400,9 +418,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     val draftPrefs = remember { context.getSharedPreferences("noop_coach_draft", android.content.Context.MODE_PRIVATE) }
     // A sentence handed over to finish (the planner's "Tell the coach about you") replaces the stored draft.
     var input by remember { mutableStateOf(CoachHandoff.consumeComposer() ?: draftPrefs.getString("draft", "") ?: "") }
-    // K2: confirmation gate for the destructive "Clear conversation" action.
-    var showClearConfirm by remember { mutableStateOf(false) }
-    // The corrected key, typed into the editor the rejection message opens. Separate from `input` so a
+    // The corrected key, typed into the editor a rejected key opens. Separate from `input` so a
     // half-typed question is not lost while fixing the key, and cleared on save so a secret does not
     // sit in composition state after it has been stored.
     var keyFix by remember { mutableStateOf("") }
@@ -511,7 +527,6 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
             onGoals = onOpenGoals,
             onNew = { vm.clearConversation() },
             onSettings = onOpenSettings,
-            onUpdateKey = { showKeyEditor = !showKeyEditor; if (!showKeyEditor) keyFix = "" },
             // Disconnecting takes the stored key or the ChatGPT sign-in with it on Android, so it asks first.
             onDisconnect = { if (vm.hasKey(context) || provider == AiProvider.CHATGPT) askDisconnect = true else vm.disconnect(context) },
             showPortrait = transcript.value > 420,
@@ -543,22 +558,6 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                 TextButton(onClick = { searching = false; searchText = "" }) { Text(chrome.w(CW.done)) }
             }
             LaunchedEffect(searchText) { if (matches.isNotEmpty()) jumpToMatch(0) }
-        }
-
-        if (showClearConfirm) {
-            AlertDialog(
-                onDismissRequest = { showClearConfirm = false },
-                title = { Text(stringResource(R.string.coach_clear_conversation_confirm)) },
-                text = { Text(stringResource(R.string.coach_clear_conversation_message)) },
-                confirmButton = {
-                    TextButton(onClick = { vm.clearConversation(); showClearConfirm = false }) {
-                        Text(stringResource(R.string.coach_clear_action), color = Palette.statusCritical)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showClearConfirm = false }) { Text(stringResource(R.string.l10n_coach_screen_cancel_77dfd213)) }
-                },
-            )
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -663,7 +662,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                         errorMsg,
                         style = NoopType.subhead,
                         color = Palette.textPrimary,
-                        modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_error_error_ad9c8c46, errorMsg) },
+                        modifier = Modifier.semantics { contentDescription = com.noop.core.StudioText.t("Error: %@", errorMsg) },
                     )
                 }
                 when (recovery?.first) {
@@ -678,20 +677,13 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
         }
         if (keyRejected || showKeyEditor) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (keyRejected) {
-                    Text(
-                        uiString(R.string.coach_key_rejected_hint),
-                        style = NoopType.footnote,
-                        color = Palette.textSecondary,
-                    )
-                }
                 CoachKeyField(
                     value = keyFix,
                     onValueChange = { keyFix = it },
-                    placeholder = uiString(R.string.coach_key_rejected_placeholder, provider.displayName),
+                    placeholder = com.noop.core.StudioText.t("Paste your %@ API key", provider.displayName),
                 )
                 CoachPrimaryButton(
-                    label = uiString(R.string.coach_key_rejected_action),
+                    label = uiString(R.string.l10n_coach_screen_save_key_f5216b3a),
                     enabled = keyFix.isNotBlank(),
                     onClick = {
                         vm.saveKey(context, keyFix)
@@ -776,40 +768,6 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                 draftPrefs.edit().remove("draft").apply()
             },
         )
-
-        // K12: rough token estimate shown when the draft is non-empty.
-        if (input.isNotBlank()) {
-            vm.estimatedTokens(input)?.let { tokens ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Speed,
-                        contentDescription = null,
-                        modifier = Modifier.size(10.dp),
-                        tint = Palette.textTertiary,
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        stringResource(R.string.coach_token_estimate, tokens),
-                        style = NoopType.caption,
-                        color = Palette.textTertiary,
-                    )
-                    if (tokens > 8000) {
-                        Text(
-                            stringResource(R.string.coach_token_warning),
-                            style = NoopType.caption,
-                            color = Palette.textTertiary,
-                        )
-                    }
-                }
-            }
-        }
-
-        // Privacy note repeated under the input so it's always on screen.
-        PrivacyNote(local = provider == AiProvider.CUSTOM)
     }
     }
 }
@@ -848,7 +806,6 @@ private fun CoachHeaderRow(
     onGoals: (() -> Unit)? = null,
     onNew: () -> Unit,
     onSettings: () -> Unit,
-    onUpdateKey: () -> Unit,
     onDisconnect: () -> Unit,
     showPortrait: Boolean = true,
     chrome: CoreCoach.Chrome = CoreCoach.Chrome(),
@@ -962,7 +919,6 @@ private fun CoachHeaderRow(
                     DropdownMenuItem(text = { Text(stringResource(R.string.coach_goals_journey)) }, onClick = { menu = false; onGoals() })
                 }
                 DropdownMenuItem(text = { Text(uiString(R.string.coach_settings)) }, onClick = { menu = false; onSettings() })
-                DropdownMenuItem(text = { Text(uiString(R.string.coach_key_rejected_action)) }, onClick = { menu = false; onUpdateKey() })
                 DropdownMenuItem(text = { Text(uiString(R.string.l10n_coach_screen_disconnect_ed28e068)) },
                                  onClick = { menu = false; onDisconnect() })
             }
@@ -1005,7 +961,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
                         type = "text/plain"
                         putExtra(android.content.Intent.EXTRA_TEXT, msg.text)
                     }
-                    context.startActivity(android.content.Intent.createChooser(sendIntent, "Share Coach advice"))
+                    context.startActivity(android.content.Intent.createChooser(sendIntent, null))
                     showMenu = false
                 },
             )
@@ -1397,6 +1353,7 @@ internal fun ModelPicker(
     val shape = RoundedCornerShape(14.dp)
     val triggerInteraction = remember { MutableInteractionSource() }
     val label = selected.ifBlank { stringResource(R.string.coach_choose_model) }
+    val modelLabel = com.noop.core.StudioText.t("Coaching model")
     Box {
         Row(
             modifier = Modifier
@@ -1407,7 +1364,7 @@ internal fun ModelPicker(
                 .liquidPress(triggerInteraction)
                 .clickable(interactionSource = triggerInteraction, indication = null) { expanded = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp)
-                .semantics { contentDescription = uiString(R.string.l10n_coach_screen_model_selected_tap_to_change_043056c1, label) },
+                .semantics(mergeDescendants = true) { contentDescription = listOf(modelLabel, label).joinToString(": "); role = androidx.compose.ui.semantics.Role.Button },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
@@ -1417,6 +1374,7 @@ internal fun ModelPicker(
     if (!expanded) return
 
     var text by remember { mutableStateOf("") }
+    val selectedId = selected
     val matches = models.filter { it.contains(text.trim(), ignoreCase = true) }
     fun choose(id: String) {
         onSelect(id)
@@ -1425,46 +1383,39 @@ internal fun ModelPicker(
     AlertDialog(
         onDismissRequest = { expanded = false },
         containerColor = Palette.surfaceOverlay,
-        title = { Text(stringResource(R.string.coach_setup_model), style = NoopType.headline, color = Palette.textPrimary) },
+        title = { Text(stringResource(R.string.coach_choose_model), style = NoopType.headline, color = Palette.textPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    uiString(R.string.l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb),
-                    style = NoopType.subhead,
-                    color = Palette.textSecondary,
-                )
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = uiString(R.string.forge_hub_search) },
-                    placeholder = { Text(stringResource(R.string.forge_hub_search), style = NoopType.body, color = Palette.textTertiary) },
+                        .semantics { contentDescription = com.noop.core.StudioText.t("Search models") },
+                    placeholder = { Text(com.noop.core.StudioText.t("Search models"), style = NoopType.body, color = Palette.textTertiary) },
                     textStyle = NoopType.mono(13f),
                     singleLine = true,
                     colors = coachFieldColors(),
                     shape = RoundedCornerShape(14.dp),
                 )
+                // A model the provider hasn't listed yet can be typed (iOS `offersTypedEntry`).
+                val typed = text.trim()
+                if (acceptsModel(typed) && typed !in models) TextButton(onClick = { choose(typed) }) {
+                    Text(com.noop.core.StudioText.t("Use \"%@\"", typed), color = Palette.accent)
+                }
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
                     items(matches.size) { index ->
                         val id = matches[index]
                         Text(
                             id, color = if (id == selected) Palette.accent else Palette.textPrimary,
-                            modifier = Modifier.fillMaxWidth().clickable { choose(id) }.padding(vertical = 14.dp),
+                            modifier = Modifier.fillMaxWidth().clickable { choose(id) }.padding(vertical = 14.dp)
+                                .semantics { this.selected = id == selectedId },
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = { choose(text.trim()) },
-                enabled = acceptsModel(text.trim()),
-            ) {
-                Text(uiString(R.string.l10n_coach_screen_use_model_8d558ce2), style = NoopType.headline, color = Palette.accent)
-            }
-        },
-        dismissButton = {
             TextButton(onClick = { expanded = false }) {
                 Text(uiString(R.string.l10n_coach_screen_cancel_77dfd213), style = NoopType.subhead, color = Palette.textSecondary)
             }
@@ -1496,7 +1447,7 @@ internal fun RefreshModelsButton(
                 else it
             }
             .padding(horizontal = 10.dp, vertical = 6.dp)
-            .semantics { contentDescription = uiString(R.string.l10n_coach_screen_fetch_models_from_provider_6654e1a0) },
+            .semantics { contentDescription = com.noop.core.StudioText.t("Refresh models from provider") },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -1532,7 +1483,7 @@ private fun CoachKeyField(
         onValueChange = onValueChange,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = uiString(R.string.l10n_coach_screen_api_key_hidden_f3cde531) },
+            .semantics { contentDescription = com.noop.core.StudioText.t("API key") },
         placeholder = { Text(placeholder, style = NoopType.body, color = Palette.textTertiary) },
         textStyle = NoopType.mono(13f),
         singleLine = true,
@@ -1548,7 +1499,7 @@ private fun CoachKeyField(
 @Composable
 internal fun CoachPrimaryButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
-    val bg = if (enabled) Palette.accent else Palette.accent.copy(alpha = Palette.disabledOpacity)
+    val bg = if (enabled) solidButton().fill else solidButton().fill.copy(alpha = Palette.disabledOpacity)
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
@@ -1566,7 +1517,7 @@ internal fun CoachPrimaryButton(label: String, enabled: Boolean, onClick: () -> 
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = NoopType.headline, color = Color.White)
+        Text(label, style = NoopType.headline, color = solidButton().ink)
     }
 }
 
@@ -1668,14 +1619,8 @@ private fun MicComposerRow(
     val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
     ) { uri -> uri?.let { coachJpeg(context, it) }?.let(onPhoto) }
-    val cameraUri = remember {
-        runCatching {
-            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", coachCameraFile(context))
-        }.getOrNull()
-    }
-    val takePhoto = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.TakePicture(),
-    ) { ok -> if (ok && cameraUri != null) coachJpeg(context, cameraUri)?.let(onPhoto) }
+    val cameraFile = remember { coachCameraFile(context) }
+    val takePhoto = rememberCameraPhoto(cameraFile) { uri -> coachJpeg(context, uri)?.let(onPhoto) }
     var plusMenu by remember { mutableStateOf(false) }
 
     // What leaves the device while recording: a voice message goes to the provider, dictation stays here (iOS
@@ -1709,14 +1654,14 @@ private fun MicComposerRow(
                 Text(elapsed, style = NoopType.footnote, color = Palette.textSecondary)
             }
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(Palette.accent)
+                Modifier.size(40.dp).clip(CircleShape).background(solidButton().fill)
                     .clickable {
                         recordingMessage = false
                         recorder.stop()?.let(onVoiceMessage)
                     }
                     .semantics { contentDescription = chrome.w(CW.sendVoice) },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.ArrowUpward, null, tint = Palette.surfaceBase, modifier = Modifier.size(20.dp)) }
+            ) { Icon(Icons.Filled.ArrowUpward, null, tint = solidButton().ink, modifier = Modifier.size(20.dp)) }
             return@Row
         }
         if (chrome.acceptsPhotos) {
@@ -1736,11 +1681,9 @@ private fun MicComposerRow(
                                          pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
                                              androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                                      })
-                    if (cameraUri != null) {
-                        DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
-                                         leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
-                                         onClick = { plusMenu = false; takePhoto.launch(cameraUri) })
-                    }
+                    DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
+                                     leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                                     onClick = { plusMenu = false; takePhoto() })
                 }
             }
         }
@@ -1856,7 +1799,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
             .size(40.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .clip(CircleShape)
-            .background(Palette.accent)
+            .background(solidButton().fill)
             .let {
                 if (enabled)
                     it
@@ -1873,7 +1816,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
         Icon(
             if (sending) Icons.Filled.Stop else Icons.Filled.ArrowUpward,
             contentDescription = null,
-            tint = Palette.surfaceBase,
+            tint = solidButton().ink,
             modifier = Modifier.size(20.dp),
         )
     }
@@ -1882,7 +1825,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
 // MARK: - Privacy note (one line)
 
 @Composable
-private fun PrivacyNote(local: Boolean = false) {
+private fun PrivacyNote(provider: AiProvider) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1890,8 +1833,11 @@ private fun PrivacyNote(local: Boolean = false) {
     ) {
         Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(13.dp))
         Text(
-            stringResource(if (local) R.string.coach_privacy_local
-                           else R.string.coach_privacy_default),
+            if (provider == AiProvider.CUSTOM) com.noop.core.StudioText.t(
+                "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Data sharing is a separate, off-by-default choice you make after connecting, under Privacy & data.")
+            else com.noop.core.StudioText.t(
+                "This is the only feature that leaves %@, and only once you turn it on. Sending a summary of your metrics to %@ using your own key is a separate, off-by-default choice under Privacy & data, once you're connected.",
+                com.noop.core.StudioText.t("this device"), provider.displayName),
             style = NoopType.footnote,
             color = Palette.textTertiary,
         )

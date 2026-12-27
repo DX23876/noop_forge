@@ -228,8 +228,6 @@ public enum CoreTrainingReports {
         public var loadReadout: String?
         /// True when a comparison rests on so few measured sessions that it understates the week.
         public var loadReadsLow: Bool = false
-        /// "Your running times" (`CoreFitness.runTimes`), nil without an anchor.
-        public var runTimes: CoreFitness.RunTimes?
         /// The fitness test row (`CoreFitness.testRow`).
         public var fitnessTest: CoreFitness.TestRow?
     }
@@ -327,7 +325,7 @@ public enum CoreTrainingReports {
     /// wearer's supplied zone set. Measured zone minutes are never inferred from average heart rate.
     public static func cardio(reader: StoreReader, maxHR: Double, sex: String, days: Int = 120,
                               weekOffset: Int? = 0, sport: String? = nil, zoneSet: HRZoneSet? = nil,
-                              dismissedWorkouts: [String] = [], manualVO2: (day: String, value: Double)? = nil,
+                              dismissedWorkouts: [String] = [],
                               now: Int = Int(Date().timeIntervalSince1970)) async -> Cardio {
         let days = historyDays(days)
         let offset = TimeZone.current.secondsFromGMT()
@@ -371,6 +369,9 @@ public enum CoreTrainingReports {
         let daily = await dailyMetrics(reader: reader, from: selection.monday, to: selection.sunday)
         let selected = sport.flatMap { name in choices.contains { $0.sport == name } ? name : nil } ?? choices.first?.sport
         let progress = selected.map { CardioPreparation.sport($0, all: sessions) }
+        // A sport whose best times stand on the page "Speed and best times" shows them there and not twice.
+        let bestsElsewhere: Bool
+        if let selected { bestsElsewhere = await SpeedBook.hasBests(sport: selected, store: reader.store, timeZone: .current) } else { bestsElsewhere = false }
         let modality = selected.map { CardioModality.of(sport: $0) } ?? .unknown
         let metric: String
         switch modality.readout { case .pace: metric = "pace"; case .speed: metric = "speed"; case .none: metric = "none" }
@@ -380,7 +381,7 @@ public enum CoreTrainingReports {
             paceTrend: progress?.pace.map(Trend.init), efficiencyTrend: progress?.efficiency.map(Trend.init),
             farthest: progress?.bests.farthest.map(SportProgress.Best.init),
             longest: progress?.bests.longest.map(SportProgress.Best.init),
-            paceBests: progress?.bests.fastestPaceByBand.reduce(into: [:]) {
+            paceBests: bestsElsewhere ? [:] : progress?.bests.fastestPaceByBand.reduce(into: [:]) {
                 $0[$1.key.rawValue] = SportProgress.Best($1.value)
             } ?? [:])
         let families = visible.reduce(into: [Int: String]()) { $0[$1.row.startTs] = $1.kind.rawValue }
@@ -412,8 +413,6 @@ public enum CoreTrainingReports {
                 SportShare(sport: $0.sport, modality: $0.modality.rawValue, load: $0.load, share: $0.share)
             }, zones: week.zones.map(Zones.init), progress: sportProgress,
             loadReadout: readout?.kind, loadReadsLow: readsLow,
-            runTimes: await CoreFitness.runTimes(reader: reader, sessions: sessions, manualVO2: manualVO2, today: today,
-                                                 now: now),
             fitnessTest: CoreFitness.testRow(today: today))
     }
 

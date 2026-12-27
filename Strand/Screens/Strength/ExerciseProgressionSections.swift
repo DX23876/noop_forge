@@ -10,6 +10,10 @@ import WhoopStore
 // Analysis migration required: no.
 
 struct ExerciseProgressionSections: View {
+    @FollowsSettings(
+        TrainingPreferences.imperialPlatePairsKey, TrainingPreferences.imperialWeightIncrementKey,
+        TrainingPreferences.imperialWeightStepsKey, TrainingPreferences.platePairsKey,
+        TrainingPreferences.weightIncrementKey, TrainingPreferences.weightStepsKey) private var followed
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
     var weightUnitSetting = TrainingWeightUnitSetting()

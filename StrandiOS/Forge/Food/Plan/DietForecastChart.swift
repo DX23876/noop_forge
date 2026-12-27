@@ -7,6 +7,7 @@ import StrandDesign
 /// Where the plan's weight is heading: a band, not a promise. The middle line runs through it, the goal is a quiet
 /// rule, the weeks after reaching it read as holding.
 struct DietForecastChart: View {
+    @FollowsSettings private var followed
     let forecast: DietForecast.Forecast
     let goalKg: Double?
     /// Weeks shown: a little past the goal when it is in reach, else half a year, at most the whole forecast.

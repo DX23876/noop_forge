@@ -3,6 +3,7 @@ package com.noop.notif
 import android.app.PendingIntent
 import com.noop.ui.appLaunchIntent
 import com.noop.notif.NotificationOpen.opensMessage
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.app.NotificationCompat
@@ -158,6 +159,28 @@ object AppMessageNotifier {
             WristNotifications.post(context, notifId, n)
         }
     }
+
+    /** Posts what [voice] says by itself, outside the message list, at the loudness of [answer]; a tap opens the voice's
+     *  own page (`NotificationRoute.page(of:)`). */
+    @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
+    internal fun deliverVoice(context: Context, voice: String, title: String, body: String, notifId: Int,
+                              answer: ConversationGate.Answer) {
+        runCatching {
+            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            val n = NotificationCompat.Builder(context, messagesChannel(context))
+                .setSmallIcon(R.drawable.ic_stat_heart)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentIntent(PendingIntent.getActivity(context, notifId, appLaunchIntent(context).opensVoice(voice),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .stage(answer)
+                .build()
+            WristNotifications.post(context, notifId, n)
+        }
+    }
 }
 
 /**
@@ -176,6 +199,7 @@ object MissingNightNotifier {
         YearLetterNotifier.check(context)
         CoachMessageNotifier.check(context)
         DailyLetterNotifier.check(context)
+        CoachNoteNotifier.check(context)
         HelpTipNotifier.check(context)
         PatternLetterNotifier.check(context)
         runCatching {
@@ -401,6 +425,44 @@ object DailyLetterNotifier {
         val minute = wakeTomorrow?.takeIf { windDown.enabled }?.let { windDown.nudgeMinuteOfDay(it) }
             ?.takeIf { it in (15 * 60) until (24 * 60) } ?: (19 * 60)
         return java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toEpochSecond() + minute * 60L
+    }
+}
+
+/**
+ * The coach's note after a workout and its evening recap (iOS `runForgeNotesIfDue` and `runForgeNotesInBackground`). The
+ * core decides whether one is due: each kind's own switch, three notes a day, one per session and evening, none at night,
+ * and no recap while the evening letter is on. Its notification then asks the conversation ledger, in the session's own
+ * moment, so the note and the question how it felt never both ring. Blocking (one model call); call off the main thread.
+ */
+object CoachNoteNotifier {
+    private const val NOTIF_ID = 4224
+    private const val VOICE = "coach-note"
+
+    /** [todayOpen]: the page shows the note at once. In the background one is only written where it may be announced. */
+    fun check(context: Context, todayOpen: Boolean = false) {
+        runCatching {
+            if (!todayOpen && !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            val note = kotlinx.coroutines.runBlocking {
+                com.noop.core.CoreTimeline.writeDueNote(context, plannedBedtime(context))
+            } ?: return
+            val session = note.workoutStart?.toString()
+            val answer = ConversationGate.voice(VOICE, note.id, momentKey = session, moment = session?.let { "afterWorkout" })
+            if (answer.speak) AppMessageNotifier.deliverVoice(context, VOICE, note.title, note.body, NOTIF_ID, answer)
+        }
+    }
+
+    /** Whether the note after the session starting at [start] tells about it, so its summary stays silent. */
+    fun speaksAfter(context: Context, start: Long): Boolean = runCatching {
+        val mayNotify = ConversationGate.voice(VOICE, "$VOICE.plan", mode = "plan").speak
+        kotlinx.coroutines.runBlocking { com.noop.core.CoreTimeline.speaksAfter(context, start, mayNotify) }
+    }.getOrDefault(false)
+
+    /** Tonight's bedtime for a full night, which the evening recap waits for (`ForgeCoachNotes.eveningStart`). */
+    private fun plannedBedtime(context: Context): Long {
+        val zone = java.time.ZoneId.systemDefault()
+        val alarms = com.noop.alarm.SmartAlarmStore.from(context)
+        val wake = com.noop.alarm.PlannedNight.wake(com.noop.ui.logicalDayNow(zone), alarms.targetMinutes, alarms.targetOverrides, zone)
+        return com.noop.alarm.PlannedNight.bedtime(wake, com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes).toEpochSecond()
     }
 }
 

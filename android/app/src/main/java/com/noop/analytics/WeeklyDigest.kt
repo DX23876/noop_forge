@@ -163,6 +163,18 @@ enum class BalanceRead {
         }
 }
 
+/** One digest statement as facts, so a screen can word it in the reader's language (Swift `WeeklyFocalPoint`). */
+sealed interface WeeklyFocalPoint {
+    /** A metric that moved clearly. [percent] is null when the change has no usable percentage; [points] is then the move. */
+    data class Mover(val metric: WeeklyMetric, val rising: Boolean, val percent: Int?, val points: Double?,
+                     val thisAverage: Int, val lastAverage: Int, val goodness: Int) : WeeklyFocalPoint
+    data class Balance(val read: BalanceRead) : WeeklyFocalPoint
+    data class TooEarly(val days: Int) : WeeklyFocalPoint
+    data class LastWeekSparse(val days: Int) : WeeklyFocalPoint
+    data class SteadyRest(val spread: Double) : WeeklyFocalPoint
+    data object Steady : WeeklyFocalPoint
+}
+
 /** The complete week-in-review. */
 data class WeeklyDigest(
     /** The Monday that anchors "this week" ("yyyy-MM-dd"). */
@@ -179,6 +191,8 @@ data class WeeklyDigest(
     val balance: BalanceRead,
     /** 1–2 plain-English focal points, most salient first. */
     val focalPoints: List<String>,
+    /** The same statements as facts, from the same selection. */
+    val focalDetails: List<WeeklyFocalPoint> = emptyList(),
 ) {
     fun summary(metric: WeeklyMetric): WeeklyMetricSummary? = metrics.firstOrNull { it.metric == metric }
 
@@ -255,7 +269,7 @@ object WeeklyDigestEngine {
         return WeeklyDigest(
             weekStart = monday, weekEnd = sunday, metrics = summaries,
             daysWithData = daysSeen.size, sleepConsistencySD = restConsistency,
-            balance = balance, focalPoints = focal,
+            balance = balance, focalPoints = focal.map { it.second }, focalDetails = focal.map { it.first },
         )
     }
 
@@ -345,7 +359,7 @@ object WeeklyDigestEngine {
         balance: BalanceRead,
         consistencySD: Double?,
         effortDisplayFactor: Double = 1.0,
-    ): List<String> {
+    ): List<Pair<WeeklyFocalPoint, String>> {
         val movers = summaries
             .filter {
                 it.weekOverWeek.current.n >= MIN_DAYS_FOR_FOCUS &&
@@ -354,14 +368,14 @@ object WeeklyDigestEngine {
             }
             .sortedByDescending { abs(it.normalisedMove) }
 
-        val lines = mutableListOf<String>()
+        val lines = mutableListOf<Pair<WeeklyFocalPoint, String>>()
 
-        movers.firstOrNull()?.let { lines.add(moverSentence(it, effortDisplayFactor)) }
+        movers.firstOrNull()?.let { lines.add(mover(it, effortDisplayFactor)) }
 
         if (balance == BalanceRead.OVERREACHING || balance == BalanceRead.UNDERLOADED) {
-            lines.add(balance.sentence)
+            lines.add(WeeklyFocalPoint.Balance(balance) to balance.sentence)
         } else if (movers.size >= 2) {
-            lines.add(moverSentence(movers[1], effortDisplayFactor))
+            lines.add(mover(movers[1], effortDisplayFactor))
         }
 
         // Nothing cleared the mover bar. Distinguish three very different reasons:
@@ -377,23 +391,34 @@ object WeeklyDigestEngine {
             if (currentDays in 1 until MIN_DAYS_FOR_FOCUS) {
                 val dayWord = if (currentDays == 1) "day" else "days"
                 lines.add(
-                    "Only $currentDays $dayWord into this week so far, too early to " +
+                    WeeklyFocalPoint.TooEarly(currentDays) to "Only $currentDays $dayWord into this week so far, too early to " +
                         "call a week-over-week trend yet.",
                 )
             } else if (currentDays >= MIN_DAYS_FOR_FOCUS && prevDays in 1 until MIN_DAYS_FOR_FOCUS) {
                 val dayWord = if (prevDays == 1) "day" else "days"
                 lines.add(
-                    "Last week only had $prevDays $dayWord of data, so week-over-week " +
+                    WeeklyFocalPoint.LastWeekSparse(prevDays) to "Last week only had $prevDays $dayWord of data, so week-over-week " +
                         "changes are rough, not a trend.",
                 )
             } else if (consistencySD != null && consistencySD <= 6.0) {
-                lines.add("A steady week: Rest held even (±${round1(consistencySD)} pts) and nothing moved much.")
+                lines.add(WeeklyFocalPoint.SteadyRest(round1(consistencySD)) to "A steady week: Rest held even (±${round1(consistencySD)} pts) and nothing moved much.")
             } else {
-                lines.add("A steady week: no metric moved meaningfully from last week.")
+                lines.add(WeeklyFocalPoint.Steady to "A steady week: no metric moved meaningfully from last week.")
             }
         }
 
         return lines.take(2)
+    }
+
+    /** One mover as the facts a screen words and as its English sentence. */
+    private fun mover(s: WeeklyMetricSummary, effortDisplayFactor: Double): Pair<WeeklyFocalPoint, String> {
+        val f = if (s.metric == WeeklyMetric.EFFORT) effortDisplayFactor else 1.0
+        val percent = s.weekOverWeek.pctChange?.let { abs(it) }?.takeIf { it >= 1 }?.roundToInt()
+        val fact = WeeklyFocalPoint.Mover(s.metric, rising = s.wowDelta > 0, percent = percent,
+            points = if (percent == null) round1(abs(s.wowDelta) * f) else null,
+            thisAverage = (s.thisWeek.mean * f).roundToInt(),
+            lastAverage = (s.weekOverWeek.previous.mean * f).roundToInt(), goodness = s.wowGoodness)
+        return fact to moverSentence(s, effortDisplayFactor)
     }
 
     /**

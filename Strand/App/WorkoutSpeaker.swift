@@ -15,6 +15,7 @@ final class WorkoutSpeaker: NSObject {
     private var routeObserver: Task<Void, Never>?
     private var interruptionObserver: Task<Void, Never>?
     private var currentUtterance: AVSpeechUtterance?
+    var isSpeaking: Bool { currentUtterance != nil }
 
     private func preparedSynthesizer() -> AVSpeechSynthesizer {
         if let synthesizer { return synthesizer }
@@ -102,6 +103,7 @@ final class WorkoutSpeaker: NSObject {
     }
     #else
     var headphonesConnected: Bool { false }
+    var isSpeaking: Bool { false }
     func speak(_ text: String, locale: Locale) {}
     func stop() {}
     #endif

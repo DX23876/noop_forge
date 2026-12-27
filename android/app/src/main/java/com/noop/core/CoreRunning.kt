@@ -3,6 +3,9 @@ package com.noop.core
 import android.content.Context
 import com.noop.core.CoreAsk.Needs
 import com.noop.core.CoreAsk.args
+import com.noop.ui.ProfileStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -16,6 +19,19 @@ object CoreRunning {
     /** [weather] as [CoreHeat.read] takes it. */
     suspend fun fitness(context: Context, weather: JSONArray? = null, usedToHeat: Boolean? = null): CoreAnswer =
         CoreAsk.ask(context, "studio.running.fitness", args("weather" to weather, "usedToHeat" to usedToHeat), Needs.Studio)
+
+    /** The one sentence for the page Endurance (`text`). */
+    suspend fun answer(context: Context): CoreAnswer = CoreAsk.ask(context, "studio.running.answer", JSONObject(), Needs.Studio)
+
+    /** The pace zones, and likely times for a wearer whose runs give no outlook; null with nothing to rest on. */
+    suspend fun paces(context: Context): CoreTrainingReports.RunTimes? = withContext(Dispatchers.IO) {
+        val profile = ProfileStore.from(context)
+        val given = args(CoreFitness.KEY to CoreFitness.stored(context))
+        // What the core cannot read itself: a value the wearer entered.
+        val day = profile.vo2maxManualDay
+        if (profile.vo2maxManual > 0 && !day.isNullOrEmpty()) given.put("manualVO2max", profile.vo2maxManual).put("manualVO2maxDay", day)
+        CoreAsk.ask(context, "studio.running.paces", given).json?.let(CoreTrainingReports::runTimes)
+    }
 
     /** [aim] is `quicker` or `hold`; [counted] are the steps of 30 seconds, [oneFoot] when only one foot was counted. */
     suspend fun cadence(context: Context, aim: String? = null, counted: Int? = null, oneFoot: Boolean = false): CoreAnswer =
@@ -49,6 +65,12 @@ object CoreRunning {
         /** Hands over the laps; the page saves them with the workout. */
         suspend fun finish(context: Context, token: String, ts: Double): CoreAnswer = CoreAsk.ask(context, "studio.running.track.finish", args("token" to token, "ts" to ts))
         suspend fun undo(context: Context, token: String): CoreAnswer = CoreAsk.ask(context, "studio.running.track.undo", args("token" to token))
+        /** Another lane: counting begins again with its length, the laps before it stay. */
+        suspend fun lane(context: Context, token: String, lane: Int, ts: Double): CoreAnswer =
+            CoreAsk.ask(context, "studio.running.track.lane", args("token" to token, "lane" to lane, "ts" to ts))
+        /** The workout is stored: its laps go beside it, never over the phases of a guided one. */
+        suspend fun save(context: Context, token: String, workout: CoreWorkoutKey, endTs: Double): CoreAnswer =
+            CoreAsk.ask(context, "studio.running.track.save", workout.into(args("token" to token, "ts" to endTs)))
         suspend fun close(context: Context, token: String): CoreAnswer = CoreAsk.ask(context, "studio.running.track.close", args("token" to token))
     }
 }

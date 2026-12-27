@@ -70,6 +70,8 @@ struct StrandiOSApp: App {
         NoopSignposts.launchBegan()
         // "Delete everything" (package E) erases here, before anything below opens a file or reads a setting.
         FullErase.runPendingIfPresent()
+        // Units, clock and the like: a change reaches every open page, also one that reads them through a helper.
+        AppWideSettings.followEverywhere()
         ThemeFonts.registerBundled()
         // The wearer's imported fonts, then their own themes, before the stored theme is applied below.
         UserThemeStore.registerAll()

@@ -104,7 +104,8 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
             when {
                 alarm == null -> Spacer(Modifier.weight(1f))
                 fire != null -> TonightHalf(StudioText.t("Alarm"), fire.format(clock), alarmDay(fire), Modifier.weight(1f))
-                else -> TonightHalf(StudioText.t("Alarm"), StudioText.t("Off"), StudioText.t("Set an alarm"), Modifier.weight(1f))
+                else -> TonightHalf(StudioText.t("Alarm"), StudioText.t("Off"),
+                                    if (alarm.refused) alarm.line else StudioText.t("Set an alarm"), Modifier.weight(1f))
             }
         }
     }
@@ -303,7 +304,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                          style = Forge.type.caption, color = colors.textSecondary)
                 }
                 if (next.day == today) {
-                    Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(trainingAccent, CircleShape)
+                    Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(Forge.colors.trainingFill, CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                 scope.launch {
                                     withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id), TrainingStepPrefs.roundArgs(context)) }

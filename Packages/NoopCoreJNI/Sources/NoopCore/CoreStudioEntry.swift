@@ -73,12 +73,19 @@ enum CoreStudioEntry {
     /// the next session while nothing is due, "Not feeling it?" choices, and the offers under the card.
     static func activeCard(_ plan: StudioPlan, studio: StudioController, host: CoreStudio.Host) -> [String: Any] {
         let current = studio.currentWeekIndex(of: plan)
-        let today = plan.sessions(on: studio.today)
+        // While a pause holds the plan, the card says since when, what follows and the way out (`PlanPauseWords`).
+        let pause = PlanPauseWords.card(plan, today: studio.today)
+        let today = pause?.trains == false ? [] : plan.sessions(on: studio.today)
         var out: [String: Any] = ["plan": CoreStudio.encode(plan) as Any, "planId": plan.id]
+        if let pause {
+            var note: [String: Any] = ["text": pause.text, "trains": pause.trains]
+            note["button"] = pause.button
+            out["pause"] = note
+        }
         out["current"] = current
         out["photo"] = plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness"
         out["title"] = StudioPlanText.title(plan)
-        out["weekLine"] = current.map { index -> String in
+        out["weekLine"] = pause?.head ?? current.map { index -> String in
             let phase = plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase) }
             let week = String(localized: "Week \(index + 1) of \(plan.totalWeeks)")
             // The first four weeks name no training phase: a newcomer reads the week and what counts in it.
@@ -108,7 +115,7 @@ enum CoreStudioEntry {
             }
             return row
         }
-        if today.isEmpty {
+        if today.isEmpty, pause?.trains != false {
             if let next = plan.nextSession(after: studio.today) {
                 out["nextLine"] = current == nil
                     ? String(localized: "First: \(StudioSessionText.title(next.session)), \(StudioDateText.weekday(next.day)) \(StudioDateText.dayOfMonth(next.day))")
@@ -141,7 +148,8 @@ enum CoreStudioEntry {
             offers.append(["kind": "answer", "offer": CoreStudio.encode(offer) as Any,
                            "before": offer.changes[offer.day] == nil ? NSNull() : before(offer)])
         }
-        out["offers"] = offers
+        // Somebody who is ill or away is offered no other session.
+        out["offers"] = pause?.trains == false ? [] : offers
         out["hasWeekBehind"] = studio.weekBehind != nil
         out["profile"] = CoreStudio.encode(plan.setup.effectiveProfile(studio.profile))
         return out

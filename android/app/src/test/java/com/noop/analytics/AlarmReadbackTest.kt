@@ -140,4 +140,35 @@ class AlarmReadbackTest {
     @Test fun noAlarmWithoutArrivalStampsStillCounts() {
         assertEquals(AlarmReadback.Verdict.REPORTS_NO_ALARM, AlarmReadback.noAlarmVerdict("whoop-a", "whoop-a"))
     }
+
+    // What the wearer is told; the cases are the Swift suite's.
+
+    private fun held(reported: Long?, by: String? = "whoop-a", sentAt: Long = 10, reportedAt: Long = 11,
+                     now: Long = 1_798_037_365) =
+        AlarmReadback.heldInstead(1_798_059_600, reported, "whoop-a", by, sentAt, reportedAt, now)
+
+    /** DX23876/noop_forge#165: 07:00 sent, the strap names 11:00, or nothing at all. */
+    @Test fun theOtherTimeIsNamed() {
+        assertEquals(1_798_074_000L, held(1_798_074_000))
+        assertEquals(AlarmReadback.HOLDS_NONE, held(0))
+    }
+
+    @Test fun nothingIsNamedThatTheStrapDidNotSayAboutThisAlarm() {
+        assertEquals(null, held(null))
+        assertEquals(null, held(1_798_059_601))
+        assertEquals(null, held(1_798_074_000, by = "whoop-b"))
+        assertEquals(null, held(0, by = null))
+        assertEquals(null, held(1_798_074_000, reportedAt = 9))
+        assertEquals(null, held(0, reportedAt = 9))
+        assertEquals(null, held(1_797_987_600))
+        assertEquals(null, held(1_798_074_000, now = 1_798_059_600))
+    }
+
+    @Test fun theWantedTimeStandsOnlyWhileItIsSentAgain() {
+        assertFalse(AlarmReadback.strapRefuses(0, null, 9_999))
+        assertFalse(AlarmReadback.strapRefuses(1, 1L, 5))
+        assertTrue(AlarmReadback.strapRefuses(1, 1L, 30))
+        assertTrue(AlarmReadback.strapRefuses(0, AlarmReadback.HOLDS_NONE, 30))
+        assertTrue(AlarmReadback.strapRefuses(2, null, 0))
+    }
 }

@@ -83,7 +83,9 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
                        setup: JSONObject? = null, onSwapWholePlan: ((JSONObject, String) -> Unit)? = null,
                        onRate: ((String, Boolean) -> Unit)? = null, nutrition: String? = null,
                        // The thresholds a file of this session is written with; null offers no file.
-                       profile: JSONObject? = null, onDismiss: () -> Unit = {}) {
+                       profile: JSONObject? = null,
+                       // Moves this session to another day of its week, with what follows; null where it cannot move.
+                       onMoveDay: (() -> Unit)? = null, onDismiss: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf(session) }
@@ -132,7 +134,8 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
                 if (m != null) {
                     val header: @Composable () -> Unit = {
                         SheetHeader(m, current, nutrition, isEndurance, ::reload,
-                                    onFiles = if (profile != null && isEndurance) ({ filesOpen = true }) else null)
+                                    onFiles = if (profile != null && isEndurance) ({ filesOpen = true }) else null,
+                                    onMoveDay = onMoveDay?.let { move -> { dismiss(); move() } })
                     }
                     when (kind) {
                         "strength" -> StudioStrengthEditor(session = current, onChange = { current = it; reload() },
@@ -171,7 +174,7 @@ private fun GroupCard(content: @Composable () -> Unit) {
 /** The session's photo with its title and figures, then day and length, at the head of the kind's editor. */
 @Composable
 private fun SheetHeader(m: JSONObject, session: JSONObject, nutrition: String?, isEndurance: Boolean, reload: (JSONObject?) -> Unit,
-                        onFiles: (() -> Unit)? = null) {
+                        onFiles: (() -> Unit)? = null, onMoveDay: (() -> Unit)? = null) {
     Column {
         StudioPhotoHeader(photo = m.optString("photo"), title = m.optString("title"), eyebrow = m.str("eyebrow"),
             figures = m.optJSONArray("figures").objects().map { it.optString("value") to it.optString("label") },
@@ -182,6 +185,13 @@ private fun SheetHeader(m: JSONObject, session: JSONObject, nutrition: String?, 
             .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DayAndLength(m, isEndurance, reload)
             Variants(m, reload)
+            if (onMoveDay != null) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onMoveDay),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(StudioText.t("Move to another day"), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                    Icon(studioSymbol("chevron.right"), null, tint = Forge.colors.textSecondary, modifier = Modifier.size(18.dp))
+                }
+            }
             com.noop.ui.forge.RoutesThatFitRow(session)
             m.str("tip")?.let {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

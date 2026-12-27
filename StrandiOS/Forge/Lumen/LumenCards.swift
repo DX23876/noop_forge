@@ -63,12 +63,12 @@ struct LumenRowWidget: View {
     var body: some View {
         switch piece {
         case .heartRow:
-            LumenOpening(open: .tab(.fullDayChart)) {
+            LumenOpening(open: .piece(.heartRow)) {
                 LumenDestinationRow(glyph: .heart, tint: ForgeColor.accent, title: String(localized: "Heart"))
             }
         case .vitalsRow:
             let watch = toWatch
-            LumenOpening(open: .forge(.vitalBands)) {
+            LumenOpening(open: .piece(.vitalsRow)) {
                 LumenDestinationRow(glyph: .lungs, tint: (watch ?? 0) > 0 ? ForgeColor.effort : ForgeColor.accent,
                                     title: String(localized: "Vitals"),
                                     detail: String(localized: "Five signals, each against your own zone"),
@@ -77,7 +77,7 @@ struct LumenRowWidget: View {
             }
             .task(id: vitals.key(repo: repo, now: Date())) { await vitals.resolve(repo: repo) }
         case .stressRow:
-            LumenOpening(open: .tab(.stress)) {
+            LumenOpening(open: .piece(.stressRow)) {
                 LumenDestinationRow(glyph: .spark, tint: ForgeColor.accent, title: String(localized: "Stress"),
                                     detail: String(localized: "Low, medium or high, read from your pulse"),
                                     value: stressNow.map { LumenStress.name($0) },
@@ -90,7 +90,7 @@ struct LumenRowWidget: View {
                 ForgeLastValues.keep(now, ForgeLastValues.dayKey("lumen.row.stress"))
             }
         default:
-            LumenOpening(open: .forge(.rest(rings.rest))) {
+            LumenOpening(open: .piece(.restRow, shown: .init(rings: rings))) {
                 LumenDestinationRow(glyph: .moon, tint: ForgeColor.rest, title: DomainTheme.rest.productName,
                                     detail: String(localized: "Last night, tonight and sleep debt"))
             }
@@ -116,7 +116,7 @@ struct LumenLastNightLine: View {
     @State private var loaded = ForgeLastNightWidget.knownNight() != nil
 
     var body: some View {
-        LumenOpening(open: .forge(.rest(rings.rest))) {
+        LumenOpening(open: .piece(.lastNight, shown: .init(rings: rings))) {
             HStack(spacing: 13) {
                 LumenGlyph(kind: .moon, size: 19, color: ForgeColor.rest)
                 VStack(alignment: .leading, spacing: 3) {
@@ -171,7 +171,7 @@ struct LumenLastNightLine: View {
 /// "Ask the coach": the coach's symbol, a title and one line, opening the conversation.
 struct LumenCoachCard: View {
     var body: some View {
-        LumenOpening(open: .coach) {
+        LumenOpening(open: .piece(.coach)) {
             HStack(spacing: 16) {
                 Image(systemName: LumenPiece.coach.symbol).font(.system(size: 22, weight: .regular))
                     .foregroundStyle(LumenPalette.nightLight)
@@ -251,9 +251,7 @@ struct LumenSessionCard: View {
     }
 
     private var open: LumenOpen {
-        if let w = read?.workout { return .forge(.workout(startTs: w.startTs, sport: w.sport)) }
-        if read?.routine != nil { return .forge(.strength) }
-        return .more(.training)
+        .piece(.session, shown: .init(workout: read?.workout.map { ($0.startTs, $0.sport) }, hasRoutine: read?.routine != nil))
     }
 
     private func load() async {
@@ -283,7 +281,7 @@ struct LumenEnergyCard: View {
     private static let active = LumenPalette.blueLight
 
     var body: some View {
-        LumenOpening(open: .tab(.energy)) {
+        LumenOpening(open: .piece(.energy)) {
             VStack(alignment: .leading, spacing: 11) {
                 LumenSectionLabel(text: String(localized: "What today has cost"))
                 VStack(alignment: .leading, spacing: 3) {
@@ -361,6 +359,7 @@ struct LumenEnergyCard: View {
 /// resting pulse as a dashed rule and the peak marked; under it resting, the lowest asleep and the peak, then one line
 /// on stress. The reads and the figures are the day-heart card's (`DayHeartSummary`), over one clock.
 struct LumenDayCard: View {
+    @FollowsSettings private var followed
     @WatchedRepository(.refresh) private var repo: Repository
     @State private var points: [(time: Date, bpm: Double)] = []
     @State private var sleep: (start: Date, end: Date)?
@@ -381,7 +380,7 @@ struct LumenDayCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            LumenOpening(open: .tab(.fullDayChart)) {
+            LumenOpening(open: .piece(.day)) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
                         LumenSectionLabel(text: String(localized: "The day so far"))

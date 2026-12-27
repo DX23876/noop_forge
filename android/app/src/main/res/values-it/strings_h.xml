@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="forge_h_usual_from_nights">
-        <item quantity="one">di solito %1$s, su %2$d notte</item>
-        <item quantity="many">di solito %1$s, su %2$d di notti</item>
-        <item quantity="other">di solito %1$s, su %2$d notti</item>
-    </plurals>
     <plurals name="forge_h_tomorrow_assumes_nights">
         <item quantity="one">Se stanotte dormi circa %1$s, come nelle tue ultime %2$d notti.</item>
         <item quantity="many">Se stanotte dormi circa %1$s, come nelle tue ultime %2$d di notti.</item>

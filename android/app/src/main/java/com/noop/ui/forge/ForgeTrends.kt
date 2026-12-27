@@ -177,9 +177,11 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     val all = series
     val hasHistory = all != null && all.values.any { it.isNotEmpty() }
     val digest = if (all != null && hasHistory) rememberWeekDigest(all, today, weekOffset) else null
+    var shareWeek by remember { mutableStateOf(false) }
+    if (shareWeek && digest != null) WeekPictureSheet(digest) { shareWeek = false }
     val share: @Composable () -> Unit = {
         if (digest != null) TrendsShareMenu(canShareWeek = !digest.isEmpty,
-                                            onShareWeek = { shareWeekRecap(context, digest, weekOffset) }, onReport = { reportOpen = true })
+                                            onShareWeek = { shareWeek = true }, onReport = { reportOpen = true })
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
@@ -341,19 +343,6 @@ private fun weekTitle(context: android.content.Context, offset: Int): String = w
     0 -> context.getString(R.string.forge_tr_this_week)
     -1 -> context.getString(R.string.forge_tr_last_week)
     else -> context.getString(R.string.forge_tr_weeks_ago, -offset)
-}
-
-/** "Share recap": iOS shares the shown week as an image; Android hands the same recap to the share sheet as text. */
-private fun shareWeekRecap(context: android.content.Context, digest: com.noop.analytics.WeeklyDigest, offset: Int) {
-    val text = buildString {
-        appendLine("Forge · ${weekTitle(context, offset)} (${weekRange(digest.weekStart, digest.weekEnd)})")
-        listOf(R.string.forge_charge to WeeklyMetric.CHARGE, R.string.forge_effort to WeeklyMetric.EFFORT,
-               R.string.forge_rest to WeeklyMetric.REST).forEach { (label, metric) ->
-            digest.summary(metric)?.thisWeek?.takeIf { it.n > 0 }?.let { appendLine("${context.getString(label)}: ${it.mean.roundToInt()}") }
-        }
-    }.trim()
-    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
-    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.forge_tr_share_recap)))
 }
 
 /** The weeks one by one (`TrendsView.weeklyDigestNav`): the stepper, the rings and the week day by day. */
@@ -595,7 +584,7 @@ private fun weekChip(change: ForgeWeekly.Change, format: (Double) -> String): St
     else -> "±${format(change.amount)}"
 }
 
-private fun weekRange(start: String, end: String): String {
+internal fun weekRange(start: String, end: String): String {
     val locale = Locale.getDefault()
     val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
     return "${LocalDate.parse(start).format(f)}–${LocalDate.parse(end).format(f)}"
@@ -603,7 +592,7 @@ private fun weekRange(start: String, end: String): String {
 
 /** One week mean as Today's organic ring, its label above and its week-over-week change as a chip below. */
 @Composable
-private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric: OrganicMetric, diameter: Dp,
+internal fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric: OrganicMetric, diameter: Dp,
                      labelTint: Color, modifier: Modifier = Modifier, format: (Double) -> String = WHOLE_NUMBER) {
     val colors = Forge.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -640,7 +629,7 @@ private fun RangeBar(range: TrendRange, twoYears: Boolean, onPick: (TrendRange) 
         TrendRange.entries.filter { it != TrendRange.TwoYears || twoYears }.forEach { r ->
             val selected = r == range
             Box(Modifier.weight(1f).heightIn(min = 34.dp)
-                    .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(percent = 50))
+                    .background(if (selected) colors.accentFill else Color.Transparent, RoundedCornerShape(percent = 50))
                     .clip(RoundedCornerShape(percent = 50))
                     .clickable(role = Role.Tab) { onPick(r) }
                     .semantics { this.selected = selected },
@@ -798,7 +787,9 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     LaunchedEffect(metric) {
         read = withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            CoreRead.series(metric, "2000-01-01", LocalDate.now().toString())
+            // The tile's own read (`CoreTile.history`), so the page cannot name another day or figure than the tile.
+            com.noop.core.CoreTile.history(metricMeaningKey(metric), from = "2000-01-01")
+                .let { h -> h.days.zip(h.values) { day, value -> CoreRead.Point(day, value) } }
         }
     }
     val all = read.orEmpty()
@@ -815,7 +806,7 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     val curve = rememberDaysCurve(points, window, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY)
     val reader = rememberChartReader(curve)
     val newest = points.lastOrNull()
-    val sentence = rememberUsual(points, metricMeaningKey(metric).orEmpty(), format = said)
+    val sentence = rememberUsual(points, metricMeaningKey(metric), format = said)
     val title = stringResource(titleRes)
     SettingsColumn {
         PageTitle(title, onBack)
@@ -854,14 +845,14 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
                         Text(stringResource(R.string.forge_ask_coach), style = Forge.type.headline, color = tint)
                     }
                 }
-                metricMeaningKey(metric)?.let { MetricMeaning(it) }
+                MetricMeaning(metricMeaningKey(metric))
             }
         }
     }
 }
 
 /** The core's name of a value (`MetricMeaningText`). */
-private fun metricMeaningKey(metric: CoreRead.Metric): String? = when (metric) {
+private fun metricMeaningKey(metric: CoreRead.Metric): String = when (metric) {
     CoreRead.Metric.Charge -> "recovery"
     CoreRead.Metric.Effort -> "strain"
     CoreRead.Metric.Rest -> "sleep_performance"
@@ -1101,7 +1092,7 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
         Spacer(Modifier.height(ForgeMetrics.space3))
         ForgeSegmented(ranges.map { it.label }, ranges.indexOf(range), Modifier.fillMaxWidth()) { range = ranges[it] }
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accent, CircleShape)
+        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accentFill, CircleShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                     com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
                 }, contentAlignment = Alignment.Center) {

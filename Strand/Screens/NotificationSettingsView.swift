@@ -6,6 +6,7 @@ import StrandAnalytics
 /// Notifications — choose which Mac apps tap your wrist, and how.
 /// Real app icons via NSWorkspace; per-app on/off + buzz pattern; quiet hours.
 struct NotificationSettingsView: View {
+    @FollowsSettings(ProjectReportWatcher.enabledDefault, QuietHours.endKey, QuietHours.startKey) private var followed
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var live: LiveState
     @StateObject private var store = NotificationSettingsStore()

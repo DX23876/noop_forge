@@ -140,7 +140,7 @@ struct StudioYourWeekCard: View {
                     .foregroundStyle(chosen ? ForgeColor.onTrainingAccent : ForgeColor.text)
                     .padding(.horizontal, 12)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Capsule().fill(chosen ? ForgeColor.trainingAccent : ForgeColor.fill))
+                    .background(Capsule().fill(chosen ? ForgeColor.trainingFill : ForgeColor.fill))
             }
             .buttonStyle(StudioPressStyle())
             .accessibilityAddTraits(chosen ? [.isSelected] : [])
@@ -201,9 +201,8 @@ struct StudioYourWeekCard: View {
         Button(action: take) {
             Text(primary).font(ForgeFont.text(.callout, .semibold)).frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(ForgeColor.trainingAccent)
-        .modifier(StudioProminentText())
+        .buttonStyle(.noopProminent)
+        .noopTint(ForgeColor.trainingAccent)
         Button(action: keep) {
             Text(secondary).font(ForgeFont.text(.callout)).frame(maxWidth: .infinity, minHeight: 44)
         }

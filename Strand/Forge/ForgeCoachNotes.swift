@@ -43,6 +43,14 @@ enum ForgeCoachNotes {
     static let lastWorkoutNoteKey = "noop.forge.coachNote.lastWorkoutId"
     static let lastEveningDayKey = "noop.forge.coachNote.lastEveningDay"
 
+    /// When the evening report and the coach's evening recap may appear: two hours before tonight's planned
+    /// bedtime, never before 19:00. Without a bedtime that evening, 19:00.
+    static func eveningStart(now: Date, bedtime: Date?, calendar: Calendar = .current) -> Date {
+        let seven = calendar.date(bySettingHour: eveningStartHour, minute: 0, second: 0, of: now) ?? now
+        guard let bedtime else { return seven }
+        return max(seven, bedtime.addingTimeInterval(-2 * 3600))
+    }
+
     static func isEnabled(_ kind: Kind, defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: kind.enabledKey) as? Bool ?? true
     }

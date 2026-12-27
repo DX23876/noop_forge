@@ -342,7 +342,7 @@ internal fun ForgeMeasurePage(link: CoreTrendsPage.Link?, viewModel: com.noop.ui
         else -> null
     }
     when {
-        metric != null -> ForgeMetricDetail(metric, viewModel, onDismiss)
+        metric != null -> ForgeMetricDetail(metric, viewModel, onDismiss = onDismiss)
         link.key == "weight" -> ForgeOverlayPage(onDismiss) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeightPage(onBack = onDismiss) }
         }

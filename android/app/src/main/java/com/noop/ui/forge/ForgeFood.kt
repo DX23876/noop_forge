@@ -846,7 +846,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         habit?.let { h ->
                             FoodHabitCard(h, onAdd = {
                                 scope.launch {
-                                    withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.copy(h.entries.map { it.id }, listOf(day.toString()))) }
+                                    withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.copy(h.entries.map { it.id }, listOf(day.toString()), withoutPhotos = true)) }
                                     ForgeHaptic.SUCCESS.play(view)
                                 }
                             }, onDismiss = { dismissFoodHabit(context, day.toString()); habit = null })
@@ -1216,8 +1216,11 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
     val time = Instant.ofEpochSecond(meal.start).atZone(ZoneId.systemDefault()).toLocalTime()
         .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
     ForgeCard(Modifier.fillMaxWidth()) {
-        foodMotifDrawable(meal.motif)?.takeIf { showPicture }?.let { res ->
-            FoodMotifPicture(res, Modifier.fillMaxWidth().height(132.dp))
+        val photo = meal.photoId
+        val motif = foodMotifDrawable(meal.motif)
+        if (showPicture && (photo != null || motif != null)) {
+            val frame = Modifier.fillMaxWidth().height(132.dp)
+            if (photo != null) FoodPhotoPicture(photo, frame) else if (motif != null) FoodMotifPicture(motif, frame)
             Spacer(Modifier.height(ForgeMetrics.space3))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1729,7 +1732,7 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
                         saving = false
                         onBack()
                     }
-                }, modifier = Modifier.fillMaxWidth().background(Forge.colors.accent, RoundedCornerShape(50))) {
+                }, modifier = Modifier.fillMaxWidth().background(Forge.colors.accentFill, RoundedCornerShape(50))) {
                     Text((if (ahead) StudioText.t("Plan %lld · %@ kcal", cart.size, kcalText(kcal)) else stringResource(R.string.food_add_cart, cart.size, kcalText(kcal))), style = Forge.type.headline, color = Forge.colors.onAccent)
                 }
             }
@@ -1888,16 +1891,27 @@ private fun FoodDescribeDialog(readsPhotos: Boolean, onDismiss: () -> Unit, onAd
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
     var photo by remember { mutableStateOf<String?>(null) }
+    var preview by remember { mutableStateOf<String?>(null) }
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var lines by remember { mutableStateOf<List<CoreFood.CartLine>>(emptyList()) }
     var unmatched by remember { mutableStateOf<List<String>>(emptyList()) }
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { photo = withContext(Dispatchers.IO) { foodPhotoBase64(context, uri) } }
+        if (uri != null) scope.launch {
+            photo = withContext(Dispatchers.IO) { foodPhotoBase64(context, uri) }
+            preview = withContext(Dispatchers.IO) { foodPhotoBase64(context, uri, longestSide = 480, quality = 75) }
+        }
+    }
+    // The photo is kept with the meal (decision 2026-11-08), outside the database and outside backups, as on iOS.
+    fun confirm() {
+        scope.launch {
+            val kept = photo?.let { withContext(Dispatchers.IO) { CoreFood.savePhoto(it, preview) } }
+            onAdd(lines.filter { it.grams > 0 }.map { it.copy(photoId = kept) })
+        }
     }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_describe_title)) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.verticalScrollIfNeeded()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.verticalScroll(rememberScrollState())) {
             OutlinedTextField(text, { text = it }, placeholder = { Text(stringResource(R.string.food_describe_hint)) })
             if (readsPhotos) {
                 TextButton(onClick = { picker.launch(androidx.activity.result.PickVisualMediaRequest(
@@ -1915,27 +1929,48 @@ private fun FoodDescribeDialog(readsPhotos: Boolean, onDismiss: () -> Unit, onAd
             }) { Text(stringResource(if (working) R.string.food_working else R.string.food_find_foods)) }
             Text(stringResource(R.string.food_describe_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
             if (failed) Text(stringResource(R.string.food_coach_failed), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            lines.forEach { line ->
-                Text(stringResource(R.string.food_item_grams_kcal, line.item.name, gramsText(line.grams), kcalText(line.item.scaled(line.grams)["energy_kcal"])),
-                     style = Forge.type.body, color = Forge.colors.text)
+            if (lines.isNotEmpty()) Text(com.noop.core.StudioText.t("Check before adding"), style = Forge.type.headline, color = Forge.colors.text)
+            lines.forEachIndexed { index, line ->
+                FoodDescribedLine(line, onGrams = { grams -> lines = lines.toMutableList().also { it[index] = line.copy(grams = grams) } },
+                                  onRemove = { lines = lines.filterIndexed { i, _ -> i != index } })
             }
-            if (unmatched.isNotEmpty()) Text(stringResource(R.string.food_not_found_list, unmatched.joinToString(", ")),
-                                             style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            if (unmatched.isNotEmpty()) {
+                Text(stringResource(R.string.food_not_found_list, unmatched.joinToString(", ")),
+                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                Text(com.noop.core.StudioText.t("Add these yourself with the search."),
+                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
         }
     }, confirmButton = {
-        TextButton(enabled = lines.isNotEmpty(), onClick = { onAdd(lines) }) { Text(stringResource(R.string.food_add)) }
+        TextButton(enabled = lines.isNotEmpty(), onClick = ::confirm) { Text(stringResource(R.string.food_add)) }
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.food_cancel)) } })
 }
 
-private fun Modifier.verticalScrollIfNeeded(): Modifier = this
+/** One food the coach named, to be checked before it is added: its amount to correct and a way to leave it out. */
+@Composable
+private fun FoodDescribedLine(line: CoreFood.CartLine, onGrams: (Double) -> Unit, onRemove: () -> Unit) {
+    var typed by remember(line.item.id) { mutableStateOf(gramsText(line.grams)) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Column(Modifier.weight(1f)) {
+            Text(line.item.name, style = Forge.type.body, color = Forge.colors.text)
+            Text(stringResource(R.string.forge_ed_kcal, kcalText(line.item.scaled(line.grams)["energy_kcal"])),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+        OutlinedTextField(typed, { typed = it; onGrams(it.replace(',', '.').toDoubleOrNull() ?: 0.0) }, singleLine = true, suffix = { Text("g") },
+                          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.width(104.dp))
+        IconButton(onClick = onRemove) {
+            Icon(Icons.Rounded.Close, com.noop.core.StudioText.t("Remove"), tint = Forge.colors.textSecondary)
+        }
+    }
+}
 
-/** A picked photo as base64 JPEG, longest side 1,280 px, for the coach's provider. */
-internal fun foodPhotoBase64(context: android.content.Context, uri: android.net.Uri): String? = runCatching {
-    val source = context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } ?: return null
-    val scale = min(1.0, 1_280.0 / max(source.width, source.height))
+/** A picked photo as base64 JPEG, upright, longest side 1,280 px, for the coach's provider and as the meal's own photo. */
+internal fun foodPhotoBase64(context: android.content.Context, uri: android.net.Uri, longestSide: Int = 1_280, quality: Int = 70): String? = runCatching {
+    val source = decodeUprightPhoto(context, uri, longestSide) ?: return null
+    val scale = min(1.0, longestSide.toDouble() / max(source.width, source.height))
     val bitmap = android.graphics.Bitmap.createScaledBitmap(source, (source.width * scale).toInt(), (source.height * scale).toInt(), true)
     val out = java.io.ByteArrayOutputStream()
-    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, out)
+    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, out)
     android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
 }.getOrNull()
 
@@ -2002,7 +2037,12 @@ internal fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit, showNoti
         FoodProductDataCards()
         FoodExtrasCards(scroll, showNotifications)
         ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
-        ForgeTitledCard(stringResource(R.string.food_sources), stringResource(R.string.food_sources_credits)) {}
+        ForgeTitledCard(stringResource(R.string.food_sources), null) {
+            Text(com.noop.core.StudioText.t("German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0."),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            Text(com.noop.core.StudioText.t("Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers."),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
     }
 }
 
@@ -2123,11 +2163,13 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
         }
     }
     var mealPictures by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)) }
-    ForgeTitledCard(stringResource(R.string.food_meal_pictures), stringResource(R.string.food_meal_pictures_note)) {
+    ForgeTitledCard(null, null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.food_meal_pictures_show), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.food_meal_pictures), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
             Switch(mealPictures, { mealPictures = it; com.noop.ui.NoopPrefs.of(context).edit().putBoolean(MEAL_PICTURES, it).apply() })
         }
+        Text(com.noop.core.StudioText.t("A picture above each meal: your own photo, or a drawing of its main food."),
+             style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
     ForgeTitledCard(stringResource(R.string.food_health_connect), stringResource(R.string.food_health_connect_note)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

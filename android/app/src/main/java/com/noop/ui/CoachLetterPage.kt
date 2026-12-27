@@ -132,7 +132,7 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
 @Composable
 private fun LetterButtons(onTalk: (() -> Unit)?, onClose: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (onTalk != null) Button(onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
+        if (onTalk != null) Button(colors = solidButtonColors(), onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
         OutlinedButton(onClick = onClose) { Text(stringResource(R.string.letter_close)) }
     }
 }

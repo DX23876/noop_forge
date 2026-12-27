@@ -24,7 +24,8 @@ themselves and no line in a message silences it.
 Limits, said here so the person holding a failure can tell whose it is: the gate sees file paths only, so it
 cannot tell whether the Android file got the SAME change, and it knows only the files the map names (a new
 iOS screen outside every group is listed by `--unmapped`, not blocked). Merge commits are not checked; their
-parents are. Commits committed before the map's `enforced_from` are not checked.
+parents are. One exception: a commit somebody else wrote, merged from their pull request as submitted, cannot get
+a line of ours, so the merge that brings it in may carry it. Commits committed before the map's `enforced_from` are not checked.
 
 Usage:
     check_platform_parity.py --commit-msg FILE    # commit-msg hook: staged files + the message
@@ -48,6 +49,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MAP_PATH = ROOT / "docs/fork/android/screen-map.json"
 IOS_SCREEN_ROOTS = ("StrandiOS/Forge/", "Strand/Screens/")
+
+#: Commits of the fork itself; everybody else's come in through a merged pull request (AGENT_RULES, Commit identity).
+OWN_EMAIL = "176692557+DX23876@users.noreply.github.com"
 
 TRAILER_RE = re.compile(r"^\s*(android|android-follow-up|android-closes)\s*:\s*(\S.*)$", re.IGNORECASE)
 
@@ -161,10 +165,21 @@ def commits_in(rev_range: str) -> list[tuple[str, int, int]]:
     return rows
 
 
+def merge_answering(sha: str, tip: str) -> str:
+    """The message of the merge that brought in an outside author's commit; empty for a commit of our own."""
+    if git("log", "-1", "--format=%ae", sha).strip() == OWN_EMAIL:
+        return ""
+    for merge in git("log", "--merges", "--ancestry-path", "--reverse", "--format=%H", f"{sha}..{tip}").split():
+        if sha not in git("rev-list", f"{sha}~1..{merge}^1").split():
+            return git("log", "-1", "--format=%B", merge)
+    return ""
+
+
 def check_range(rev_range: str, screen_map: dict) -> int:
     since = _enforced_from(screen_map).timestamp()
     bad = 0
     checked = 0
+    tip = rev_range.rpartition("..")[2] or "HEAD"
     for sha, when, parents in commits_in(rev_range):
         if parents > 1 or when < since:
             continue
@@ -172,6 +187,8 @@ def check_range(rev_range: str, screen_map: dict) -> int:
         files = [f for f in git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines() if f]
         message = git("log", "-1", "--format=%B", sha)
         missing = evaluate(files, message, screen_map)
+        if missing:
+            missing = evaluate(files, merge_answering(sha, tip), screen_map)
         if missing:
             bad += 1
             print(failure_text(missing, screen_map, f"commit {sha[:10]}"), file=sys.stderr)

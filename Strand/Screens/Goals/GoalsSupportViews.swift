@@ -234,6 +234,7 @@ struct GoalsIntroSheet: View {
 // MARK: - List per period
 
 struct PeriodGoalsListView: View {
+    @FollowsSettings private var followed
     let period: PeriodGoal.Period
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var store = PeriodGoalStore.shared
@@ -362,6 +363,7 @@ struct GoalWeekHistoryStrip: View {
 // MARK: - Archive
 
 struct GoalsArchiveView: View {
+    @FollowsSettings private var followed
     @ObservedObject private var store = PeriodGoalStore.shared
     @ObservedObject private var longTerm = CoachGoalStore.shared
     @ObservedObject private var actions = GoalActionStore.shared
@@ -441,6 +443,7 @@ struct GoalsArchiveView: View {
 /// "Your goals" for a finished week or month: what was reached, against the period before, and a
 /// one-tap way to adjust the next one. The digest embeds it so there is one review, not two (Q: §12.4).
 struct GoalsReviewBlock: View {
+    @FollowsSettings private var followed
     let period: PeriodGoal.Period
     /// Day key of any day in the reviewed period; nil = the last finished one.
     var anyDay: String?

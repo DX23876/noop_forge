@@ -102,7 +102,7 @@ struct RaceCardView: View {
                 .foregroundStyle(action.prominent ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44)
-                .background(Capsule().fill(action.prominent ? ForgeColor.trainingAccent : ForgeColor.fill))
+                .background(Capsule().fill(action.prominent ? ForgeColor.trainingFill : ForgeColor.fill))
                 .contentShape(Capsule())
         }
         .buttonStyle(StudioPressStyle())

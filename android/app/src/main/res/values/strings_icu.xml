@@ -3,33 +3,26 @@
      the start sheet's mark. English source text; the other languages are added by the translation round. -->
 <resources>
     <string name="icu_title" translatable="false">intervals.icu</string>
-    <string name="icu_intro">Send your values and workouts to your own intervals.icu account, and bring activities and your plan back.</string>
-    <string name="icu_ds_subtitle">Send values and workouts to your own intervals.icu account, and bring activities and your plan back.</string>
     <string name="icu_open">Open intervals.icu</string>
 
     <!-- Connection -->
 
     <!-- Errors, by the core's error key -->
-    <string name="icu_error_not_connected">Not connected to intervals.icu.</string>
     <string name="icu_error_busy">Another send is still running. Try again in a moment.</string>
-    <string name="icu_error_other">That did not work. Try again later.</string>
 
     <!-- Modes and status -->
     <string name="icu_mode_runs">Runs</string>
-    <string name="icu_mode_morning">Every morning automatically</string>
     <string name="icu_last_run">Last run %1$s</string>
     <string name="icu_last_error">Last attempt: %1$s</string>
     <string name="icu_failing_days">This has not worked for three days. Check the connection above.</string>
 
     <!-- Values up (wellness) -->
     <string name="icu_wellness_blurb">One record per day. Only values Forge has and that are switched on go; nothing you typed in intervals.icu is overwritten.</string>
-    <string name="icu_field_sleeping_hr">Heart rate during sleep</string>
 
     <!-- The preview -->
     <string name="icu_preview_title">What will be sent</string>
     <string name="icu_preview_two_days">Yesterday and today</string>
     <string name="icu_preview_nothing_day">Nothing to send for this day.</string>
-    <string name="icu_preview_empty">Nothing to send for these days.</string>
     <string name="icu_already_sent">Already up to date. Nothing new to send.</string>
     <plurals name="icu_sent_days">
         <item quantity="one">Sent: %d day</item>
@@ -42,9 +35,6 @@
     <!-- Activities down -->
 
     <!-- Plan down -->
-    <string name="icu_plan_empty">No planned workouts in the next 14 days.</string>
-    <string name="icu_plan_guided">Forge guides by heart rate</string>
-    <string name="icu_reason_unreadable">No readable steps.</string>
 
     <!-- What was sent -->
     <string name="icu_ledger_empty">Nothing sent yet.</string>
@@ -52,5 +42,4 @@
 
     <!-- The workout page -->
     <string name="icu_workout_sent_on">Sent to intervals.icu on %1$s</string>
-    <string name="icu_refused_from_intervals">Came from intervals.icu.</string>
 </resources>

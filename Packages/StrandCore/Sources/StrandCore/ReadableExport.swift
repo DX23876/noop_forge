@@ -279,6 +279,12 @@ public enum ReadableExport {
                  Weekly suggestions you took or left, with your usual week and the target. Minutes, kilometres or sets, \
                  by kind.
                  """),
+        FileSpec("moments.csv", table: "event",
+                 sql: """
+                 SELECT ts, json_extract(payloadJSON, '$.note') AS note FROM event \
+                 WHERE deviceId = '\(WhoopStore.markedMomentOwner)' AND kind = '\(WhoopStore.markedMomentKind)' ORDER BY ts
+                 """,
+                 about: "The moments you marked with a double tap, Siri or a shortcut. note is what you wrote beside one."),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """

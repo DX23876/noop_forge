@@ -7,7 +7,7 @@ import WhoopStore
 /// Forecast, fitness, routes, the beat and the track on Android (`studio.running.*`) over the shared `RunningBook`.
 ///
 /// Ops, each with `distanceUnit`? ("metric" or "imperial", kept once sent): `outlook` ; `fitness` {weather?, usedToHeat?} with `needs` for the weather
-/// addresses as in `heat.read`; `cadence` {counted?, oneFoot?, aim?}; `beat` {target, running | role, paused, secondsInStep,
+/// addresses as in `heat.read`; `answer`, the sentence on the page Endurance; `paces` {manualVO2max?, manualVO2maxDay?}; `cadence` {counted?, oneFoot?, aim?}; `beat` {target, running | role, paused, secondsInStep,
 /// cadence?, voice?, everySecondStep?}; `follow.open` {line | session | courseId, reversed?}, `follow.fix` {token, fixes},
 /// `follow.tick` {token, now}, `follow.close`; `track.open` {lane, lapM?, start?}, `track.fix`, `track.tap` {ts},
 /// `track.finish` {ts}, `track.undo`, `track.close`.
@@ -25,9 +25,7 @@ enum CoreRunning {
         let token = args["token"] as? String ?? ""
         switch op {
         case "studio.running.outlook":
-            let race = studio.active.flatMap { studio.shownRace($0) }
-            let profile = studio.active?.setup.effectiveProfile(studio.profile) ?? studio.profile
-            return outlook(await RunningBook.outlook(store: store, profile: profile, race: race, stopped: host.limits.stop, now: clock.now, timeZone: clock.timeZone), miles: miles)
+            return outlook(await studio.runOutlook(store: store, stopped: host.limits.stop, now: clock.now, timeZone: clock.timeZone), miles: miles)
         case "studio.running.fitness":
             var weather: [HeatHour] = []
             if let raw = args["weather"] {
@@ -36,17 +34,24 @@ enum CoreRunning {
             }
             typealias T = RunningText.Fitness
             var out: [String: Any] = ["title": CorePhrase.text(T.title), "caveat": CorePhrase.text(T.caveat)]
-            guard host.studioSafety.pulseMedication != true else { out["state"] = "medication"; out["text"] = CorePhrase.text(T.medication); return CoreStudio.object(out) }
-            guard let gate = try? await PastWeather.gate(weather, store: store) else { return CoreStudio.error("store") }
-            let (reading, needs, missing) = await RunningBook.fitness(store: store, profile: studio.profile, weather: gate.weather, usedToHeat: flag("usedToHeat"), now: clock.now, timeZone: clock.timeZone)
-            out["needs"] = CoreStudio.encode(gate.needs(needs)); out["askWeather"] = gate.asks(needs)
-            guard let r = reading else { out["state"] = "nothing"; out["missing"] = missing?.rawValue; out["text"] = CorePhrase.text(T.missing(missing ?? .notSteady)); return CoreStudio.object(out) }
-            out["state"] = r.direction?.rawValue ?? "early"
-            out["text"] = CorePhrase.text(T.direction(r)); out["what"] = CorePhrase.text(T.what(bpm: r.bpm))
+            guard let f = try? await fitness(args, weather: weather, studio: studio, host: host, clock: clock) else { return CoreStudio.error("store") }
+            out["state"] = f.shown.rawValue; out["text"] = CorePhrase.text(f.text); out["missing"] = f.missing?.rawValue
+            out["needs"] = CoreStudio.encode(f.needs); out["askWeather"] = f.asksWeather
+            guard let r = f.reading else { return CoreStudio.object(out) }
+            out["what"] = CorePhrase.text(T.what(bpm: r.bpm))
             out["thin"] = T.thin(r.thin.count).map(CorePhrase.text); out["weatherText"] = T.weather(r.withoutWeather).map(CorePhrase.text)
             out["reading"] = CoreStudio.encode(r)
             out["points"] = r.points.map { ["month": $0.month, "runs": $0.runs, "pace": 1_000 / $0.speed, "slow": 1_000 / $0.low, "fast": 1_000 / $0.high, "paceText": RunningText.pace(1_000 / $0.speed, miles: miles)] as [String: Any] }
             return CoreStudio.object(out)
+        case "studio.running.answer":
+            // The one sentence on the page Endurance.
+            guard let f = try? await fitness(args, weather: [], studio: studio, host: host, clock: clock) else { return CoreStudio.error("store") }
+            let bests = try? await RouteBook.bests(.running, store: store, timeZone: clock.timeZone)
+            return CoreStudio.object(["text": CorePhrase.text(SpeedBook.answer(f, bests: bests) { CorePhrase.text(RouteText.distance($0)) })])
+        case "studio.running.paces":
+            // The pace zones, and likely times for a wearer whose runs give no outlook; "null" with nothing to rest on.
+            CoreFitness.sync(args)
+            return await CoreFitness.runTimes(reader: host.reader, manualVO2: CoreCall.manualVO2(args), clock: clock).map { CoreRead.json($0) } ?? "null"
         case "studio.running.cadence":
             typealias T = RunningText.Beat
             var out: [String: Any] = ["title": CorePhrase.text(T.title), "method": CorePhrase.text(T.method), "promise": CorePhrase.text(T.promise), "count": CorePhrase.text(T.count)]
@@ -111,9 +116,24 @@ enum CoreRunning {
             guard var t = tracks[token] else { return CoreStudio.error("token") }
             t.undo(); tracks[token] = t
             return track(token, [], miles: miles)
+        case "studio.running.track.lane":
+            guard var t = tracks[token], let lane = (args["lane"] as? NSNumber)?.intValue, let ts = double("ts") else { return CoreStudio.error("token") }
+            t.change(to: TrackLane(lane: lane, lapM: t.lane.lapM), at: ts); tracks[token] = t
+            return track(token, [], miles: miles, extra: ["laneText": CorePhrase.text(RunningText.Track.lane(t.lane))])
+        case "studio.running.track.save":
+            // The workout is stored: its laps go beside it, and the counting is over.
+            guard var t = tracks[token], let key = CoreMeasures.key(args) else { return CoreStudio.error("token") }
+            if let ts = double("ts") { _ = t.finish(at: ts) }
+            tracks[token] = nil
+            return CoreStudio.object(["saved": await IntervalLibrary.recordTrackLaps(t.laps, key: key, store: store), "laps": t.laps.count])
         case "studio.running.track.close": tracks[token] = nil; return CoreStudio.object(["closed": true])
         default: return nil
         }
+    }
+
+    private static func fitness(_ args: [String: Any], weather: [HeatHour], studio: StudioController, host: CoreStudio.Host, clock: CoreClock) async throws -> SpeedBook.Fitness {
+        try await SpeedBook.fitness(store: host.reader.store, profile: studio.profile, onMedication: host.studioSafety.pulseMedication == true, weather: weather,
+                                    usedToHeat: args["usedToHeat"] as? Bool, now: clock.now, timeZone: clock.timeZone)
     }
 
     /// Whether the wearer reads distances in miles. The phone's setting lives in Kotlin's preferences and comes as `distanceUnit`.

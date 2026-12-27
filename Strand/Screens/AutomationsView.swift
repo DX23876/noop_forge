@@ -439,40 +439,10 @@ struct AutomationsView: View {
                     // isolation). Renders byte-for-byte the previous inline pill.
                     BondStatePill()
                 }
-                if !model.moments.isEmpty {
-                    rowDivider
-                    momentsView
-                }
+                RecentMarkedMoments()
             }
         }
     }
-
-    private var momentsView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Recent moments").strandOverline()
-                Spacer()
-                Button("Clear") {
-                    model.moments.removeAll()
-                    UserDefaults.standard.removeObject(forKey: "moments")
-                }
-                .buttonStyle(.plain).font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
-            }
-            ForEach(Array(model.moments.suffix(5).reversed().enumerated()), id: \.offset) { _, d in
-                Text(Self.momentFormatter.string(from: d))
-                    .font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)
-            }
-        }
-    }
-    private static let momentFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = AppLanguage.activeLocale
-        // Keep the "EEE d MMM ·" layout but honor the device's 12-/24-hour clock (#337): the "j"
-        // template resolves to a 12-hour pattern (contains "a") only where the user prefers it.
-        let uses24h = !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: AppLanguage.activeLocale) ?? "H").contains("a")
-        f.dateFormat = "EEE d MMM · " + (uses24h ? "HH:mm" : "h:mm a")
-        return f
-    }()
 
     // MARK: - Wear & presence
 

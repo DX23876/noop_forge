@@ -215,7 +215,7 @@ struct StudioGoalDetailSheet: View {
                 .font(ForgeFont.text(.footnote, on ? .semibold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
-                .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))
+                .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.fill))
                 .tapArea(4)
         }
         .buttonStyle(.borderless)

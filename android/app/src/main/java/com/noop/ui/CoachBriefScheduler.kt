@@ -129,14 +129,13 @@ object CoachBriefScheduler {
         val consent = AiKeyStore.readConsent(ctx)
         val customUrl = AiKeyStore.readCustomBaseUrl(ctx)
         val customHeader = AiKeyStore.readCustomAuthHeader(ctx)
-        val includeSignals = consent && NoopPrefs.coachSignals(ctx)
         // #1304/#512 parity with CoachViewModel: thread the ACTIVE strap id so a headless generation
         // reasons off the same strap the user sees in the app, not a hardcoded canonical fallback.
         val aiCoach = AiCoach(
             WhoopRepository.from(ctx),
             activeStrapId = { (ctx as? com.noop.NoopApplication)?.activeDeviceId ?: WhoopRepository.WHOOP_SOURCE },
         )
-        return aiCoach.generateBrief(ctx, provider, model, consent, customUrl, customHeader, includeSignals)
+        return aiCoach.generateBrief(ctx, provider, model, consent, customUrl, customHeader, includeSignals = false)
     }
 
     /** yyyy-MM-dd local-day key for the once-per-day dedup. Locale-fixed so the key is stable. */

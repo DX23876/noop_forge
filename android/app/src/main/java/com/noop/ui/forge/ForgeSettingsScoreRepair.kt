@@ -155,6 +155,15 @@ internal fun ScoreRepairSection(viewModel: AppViewModel) {
  *  so an ordinary sync never flashes it. Reads only while the page is in front. */
 @Composable
 internal fun HistoryProgress() {
+    rememberRescoreProgress()?.let { current -> ForgeCard(Modifier.fillMaxWidth()) { ProgressLines(current) } }
+}
+
+/** Whether an update is scoring the stored days again right now (iOS `ForgeVitalsReadout.isRecalculating`). */
+@Composable
+internal fun rememberRecalculating(): Boolean = rememberRescoreProgress() != null
+
+@Composable
+private fun rememberRescoreProgress(): CoreAnalysisMaintenance.Status.Progress? {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var progress by remember { mutableStateOf<CoreAnalysisMaintenance.Status.Progress?>(null) }
@@ -166,7 +175,7 @@ internal fun HistoryProgress() {
             }
         }
     }
-    progress?.let { current -> ForgeCard(Modifier.fillMaxWidth()) { ProgressLines(current) } }
+    return progress
 }
 
 @Composable

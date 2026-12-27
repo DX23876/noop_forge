@@ -49,9 +49,6 @@ private data class LumenFace(val title: String, val subtitle: String,
  */
 @Composable
 internal fun LumenTile(piece: LumenPiece, viewModel: AppViewModel, nav: LumenNav) {
-    var score by remember { mutableStateOf<CoreScoreDay.Kind?>(null) }
-    var cycleOpen by remember { mutableStateOf(false) }
-    var energyOpen by remember { mutableStateOf(false) }
     val rings = LocalLumenRings.current
     val face = when (piece) {
         LumenPiece.Heart -> heartFace(viewModel)
@@ -71,32 +68,8 @@ internal fun LumenTile(piece: LumenPiece, viewModel: AppViewModel, nav: LumenNav
         LumenPiece.Rhythm -> LumenFace(stringResource(R.string.lumen_rhythm), stringResource(R.string.lumen_rhythm_sub))
         else -> LumenFace("—", lumenGalleryTitle(piece))
     }
-    val stepsLabel = stringResource(R.string.lumen_t_steps)
-    val debtLabel = stringResource(R.string.lumen_debt_label)
     LumenSlotTile(piece.icon, face.tint ?: piece.tint, face.title, face.subtitle, face.accessory, face.beat,
-                  dimmed = face.title == "—", due = face.due) {
-        when (piece) {
-            LumenPiece.Heart -> nav.openDest(MoreDest.Live)
-            LumenPiece.Effort -> score = CoreScoreDay.Kind.Effort
-            LumenPiece.Charge -> score = CoreScoreDay.Kind.Charge
-            LumenPiece.Sleep -> score = CoreScoreDay.Kind.Rest
-            LumenPiece.Steps -> nav.openMeasure("steps", stepsLabel)
-            LumenPiece.Debt -> nav.openMeasure("sleep_debt_min", debtLabel)
-            LumenPiece.Weight -> nav.openDest(MoreDest.Weight)
-            LumenPiece.Calories -> energyOpen = true
-            LumenPiece.Stress -> nav.openDest(MoreDest.Stress)
-            LumenPiece.Bedtime -> nav.openDest(MoreDest.Alarms)
-            LumenPiece.Workout -> nav.openDest(MoreDest.WeekPlan)
-            LumenPiece.Cycle -> cycleOpen = true
-            LumenPiece.Breathe -> nav.openDest(MoreDest.Breathe)
-            LumenPiece.Food -> nav.openDest(MoreDest.Food)
-            LumenPiece.Rhythm -> nav.openDest(MoreDest.RhythmAge)
-            else -> Unit
-        }
-    }
-    score?.let { kind -> LumenScorePage(kind, viewModel, rings.rest) { score = null } }
-    if (cycleOpen) ForgeCycleOverlay(viewModel, onDismiss = { cycleOpen = false })
-    if (energyOpen) LumenEnergyPage { energyOpen = false }
+                  dimmed = face.title == "—", due = face.due) { nav.open(piece) }
 }
 
 /**
@@ -289,10 +262,12 @@ private fun debtFace(): LumenFace {
     val context = LocalContext.current
     val label = stringResource(R.string.lumen_debt_label)
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val debt by produceCachedState<Double?>("lumen.debt.${logicalDayNow()}", null, coreRevision) {
-        withContext(Dispatchers.IO) { CoreRead.open(context); CoreTile.history("sleep_debt_min").values.lastOrNull() }
+    val today = logicalDayKeyNow()
+    val debt by produceCachedState<CoreTile.Reading?>("lumen.debt.$today", null, coreRevision) {
+        withContext(Dispatchers.IO) { CoreRead.open(context); CoreTile.history("sleep_debt_min", today = today).reading }
     }
-    return debt?.let { LumenFace(lumenDuration(it), label) } ?: LumenFace("—", label)
+    // The balance of an earlier night says which night that was.
+    return debt?.value?.let { LumenFace(lumenDuration(it), debt?.line ?: label) } ?: LumenFace("—", label)
 }
 
 /**
@@ -332,7 +307,7 @@ private fun weightFace(): LumenFace {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val today = LocalDate.now()
-            val history = CoreTile.history("weight", from = today.minusDays(120).toString())
+            val history = CoreTile.history("weight")
             val facts = CoreLumen.tileFacts(CoreTile.History.none, "", history, today.minusDays(30).toString(),
                                             today.minusDays(45).toString())
             LumenWeight(history.values.lastOrNull(), facts?.weightChange)

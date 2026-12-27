@@ -29,6 +29,8 @@ struct StudioSessionSheet: View {
     /// The thresholds the other rides aim at and a file of this session is written with (`SessionFileSheet`); nil offers
     /// neither.
     var profile: AthleteProfile? = nil
+    /// Moves this session to another day of its week, with what follows from it; nil where it cannot move.
+    var onMoveDay: (() -> Void)? = nil
     @State private var filesOpen = false
     @Environment(\.dismiss) private var dismiss
 
@@ -123,6 +125,19 @@ struct StudioSessionSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             dayAndLength
             variants
+            if let onMoveDay {
+                Button { onMoveDay(); dismiss() } label: {
+                    HStack {
+                        Text("Move to another day").foregroundStyle(ForgeColor.text)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
             RoutesThatFitRow(session: session)
             if let tip = StudioSessionText.tip(session) {
                 Label {
@@ -228,7 +243,7 @@ struct StudioSessionSheet: View {
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         // The one colour to press on every Studio page; the kind's colour stays with the data.
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(StudioPressStyle())

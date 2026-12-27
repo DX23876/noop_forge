@@ -20,8 +20,12 @@ struct SharedActivityStatusSheet: View {
     @State private var pendingDuration: DurationChoice = .untilChanged
     @State private var customDate = Date()
 
-    init(status: Binding<ActivityStatus>) {
+    /// Asked after the status is stored: true when the sheet's holder goes on with a step of its own and the sheet stays.
+    private let onApplied: ((ActivityStatus) async -> Bool)?
+
+    init(status: Binding<ActivityStatus>, onApplied: ((ActivityStatus) async -> Bool)? = nil) {
         _status = status
+        self.onApplied = onApplied
         _pendingState = State(initialValue: status.wrappedValue.state)
     }
 
@@ -153,7 +157,9 @@ struct SharedActivityStatusSheet: View {
         let duration: ActivityStatus.Duration = pendingDuration == .custom ? .custom(customDate) : pendingDuration.duration
         status = ActivityStatus(state: pendingState, validUntil: duration.validUntil(from: now), setAt: now)
         ActivityStatusStore.save(status)
-        dismiss()
+        guard let onApplied else { dismiss(); return }
+        let applied = status
+        Task { if await !onApplied(applied) { dismiss() } }
     }
 }
 

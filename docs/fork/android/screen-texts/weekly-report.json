@@ -1,18 +1,17 @@
-{"open_at_most": 9, "texts": [
+{"open_at_most": 2, "texts": [
   {"text": "Your Monday-to-Sunday, read in one glance.", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "A weekly digest needs a few days of history. Wear your strap or import your WHOOP export in Data Sources.", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Open Data Sources", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Loading your history…", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Reading your history", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
-  {"text": "No readings this week yet", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Once this week has a day or two of data, your week-in-review appears here.", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
-  {"text": "{} is up {} on last week (average {}, was {}).", "file": "WeeklyDigestView.swift", "why": "open"},
-  {"text": "{} is down {} on last week (average {}, was {}).", "file": "WeeklyDigestView.swift", "why": "open"},
-  {"text": "Day {} of this week, too early to compare it with last week.", "file": "WeeklyDigestView.swift", "why": "open"},
-  {"text": "Last week has data for only {} of 7 days, so the comparison is rough.", "file": "WeeklyDigestView.swift", "why": "open"},
-  {"text": "A steady week: nothing moved much from last week.", "file": "WeeklyDigestView.swift", "why": "open"},
-  {"text": "Your Effort outpaced your Charge this week. Watch for a dip in recovery.", "file": "WeeklyDigestView.swift", "why": "open"},
-  {"text": "Effort and Charge tracked together this week, a load you can keep up.", "file": "WeeklyDigestView.swift", "why": "open"},
   {"text": "Coach · weekly report", "file": "ForgeWeeklyReportView.swift", "why": "open"},
-  {"text": "Open this day", "file": "ForgeWeeklyReportView.swift", "why": "open"}
+  {"text": "Open this day", "file": "ForgeWeeklyReportView.swift", "why": "open"},
+  {"text": "{} of 7 days had data this week", "file": "WeeklyDigestView.swift", "why": "unshown: spoken only on WeeklyDigestView, which no page opens; the shared picture is not read aloud"},
+  {"text": "Sleep steadiness: Rest varied ±{} pts night to night.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "Informational only, not medical advice.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, no comparison.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, up {} week over week", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, down {} week over week", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, unchanged {} week over week", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"}
 ]}

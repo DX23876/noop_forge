@@ -49,6 +49,8 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreStrap.words(op, args)
         }
+        // How far "Export everything" is: asked every moment while it runs, and pure.
+        if op == "export.readable.progress" { return CoreRead.json(CoreReadableExport.currentProgress()) }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         guard sharesReads(op) else { return await perform(op, argsJSON) }
@@ -639,6 +641,8 @@ public enum CoreCall {
         if op == "liveLine.pick" { return CoreLiveLine.pick(args) }
         // The yes or no for the weather of past workouts, asked once for every page that uses it.
         if op.hasPrefix("weather.past.") { return await CorePastWeather.run(op, args, store: store) }
+        // The moments marked with a double tap (`MarkedMoments`): the timeline, the full day and the settings list.
+        if op.hasPrefix("moments.") { return await CoreMoments.run(op, args, reader: reader) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

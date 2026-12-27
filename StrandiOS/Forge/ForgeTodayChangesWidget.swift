@@ -13,7 +13,7 @@ struct ForgeChangesWidget: View {
 
     var body: some View {
         ForgeWidgetCard(title: String(localized: "What changed"), symbol: "arrow.left.arrow.right", tint: ForgeColor.charge,
-                        route: TabRoute.trends, bodyOpens: false) {
+                        open: .card(.changes), bodyOpens: false) {
             if rows.isEmpty {
                 if loaded {
                     ForgeTileEmpty(symbol: nil, text: String(localized: "Not enough days yet. After two weeks this shows what moved."),

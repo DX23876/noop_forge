@@ -1,4 +1,4 @@
-{"open_at_most": 168, "texts": [
+{"open_at_most": 159, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -7,15 +7,10 @@
   {"text": "SILENT GUARDIAN", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Beta feature", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Long press to show or hide your heart rate.", "file": "LiveSessionView.swift", "why": "open"},
-  {"text": "In your band. On track.", "file": "LiveSessionView.swift", "why": "open"},
-  {"text": "Below your band.", "file": "LiveSessionView.swift", "why": "open"},
-  {"text": "Above your band.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "No live reading. Coaching is paused until the strap comes back.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Warming up. Cues stay quiet for the first minute.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Charge {} today, so your band is {}–{} bpm.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "No Charge banked today, so your band takes a careful middle course: {}–{} bpm.", "file": "LiveSessionView.swift", "why": "open"},
-  {"text": "Below band", "file": "LiveSessionView.swift", "why": "open"},
-  {"text": "Above band", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Cues sent", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "None — silence, start to finish", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "No barometer", "file": "LiveElevationUnavailableView.swift", "why": "open"},
@@ -61,7 +56,6 @@
   {"text": "Mark lap", "file": "LiveWorkoutSectionsPage.swift", "why": "open"},
   {"text": "Save short recording", "file": "LiveWorkoutView.swift", "why": "open"},
   {"text": "Less than one minute recorded. Save it if this was intentional, or discard it.", "file": "LiveWorkoutView.swift", "why": "open"},
-  {"text": "Nothing from this session is saved.", "file": "LiveWorkoutView.swift", "why": "open"},
   {"text": "Current zone", "file": "LiveWorkoutZoneBar.swift", "why": "open"},
   {"text": "Time in current zone", "file": "LiveWorkoutZonesPage.swift", "why": "open"},
   {"text": "Only received heart-rate readings count toward time in zone.", "file": "LiveWorkoutZonesPage.swift", "why": "open"},
@@ -110,7 +104,6 @@
   {"text": "Opens the rest page", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Rest is over.", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "of {} · next: {}", "file": "WorkoutLoggerComponents.swift", "why": "open"},
-  {"text": "Hold", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Rebuild", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Harder", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Light week", "file": "WorkoutLoggerComponents.swift", "why": "open"},
@@ -135,7 +128,6 @@
   {"text": "Lighter for a while, as you chose", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "An easier day, as you chose", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "A lighter week for this muscle: fewer sets, same weight", "file": "WorkoutLoggerComponents.swift", "why": "open"},
-  {"text": "Compares measured GPS distance with your goal time. Separate from interval plans; pauses do not count.", "file": "WorkoutPacerView.swift", "why": "open"},
   {"text": "Phase target", "file": "WorkoutPhaseEditorRow.swift", "why": "open"},
   {"text": "Pace target", "file": "WorkoutPhaseEditorRow.swift", "why": "open"},
   {"text": "Training phases", "file": "WorkoutRecordedPhasesView.swift", "why": "open"},
@@ -155,7 +147,6 @@
   {"text": "Search workouts", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Double tap to select", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Indoor", "file": "WorkoutSelectionScreen.swift", "why": "open"},
-  {"text": "Record route", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "GPS adds live distance, pace and a route.", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "The workout keeps its duration and heart rate without a route.", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "Offline, through headphones unless you allow the speaker.", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
@@ -166,5 +157,6 @@
   {"text": "Add work and recovery", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
   {"text": "The phase changed while editing. Reload before applying your changes.", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
   {"text": "Reload upcoming phases", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
-  {"text": "Apply plan", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"}
+  {"text": "Apply plan", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
+  {"text": "Low Power Mode is on. Your position can come late, so a wrong turn may be noticed late.", "file": "LiveWorkoutFollowCard.swift", "why": "words: Android calls it Battery Saver: 'Battery Saver is on. Your position can come late, so a wrong turn may be noticed late.'"}
 ]}

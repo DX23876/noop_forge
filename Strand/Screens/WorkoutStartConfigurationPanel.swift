@@ -84,9 +84,14 @@ struct WorkoutStartConfigurationPanel: View {
                     }
                 }
                 .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+                WorkoutStartExtras(sport: sport, gpsEnabled: gpsEnabled)
             }
 
-            Button(action: onStart) {
+            Button {
+                if !gpsEnabled { LiveWorkoutExtras.shared.pending.follow = nil }
+                LiveWorkoutExtras.shared.arm(sport: sport.name)
+                onStart()
+            } label: {
                 Label(actionVerb, systemImage: "play.fill")
                     .frame(maxWidth: .infinity)
             }
@@ -101,5 +106,12 @@ struct WorkoutStartConfigurationPanel: View {
                                         hasTargetZone: targetZone != nil)
         }
         .sheet(isPresented: $showsPlan) { WorkoutPacerView() }
+        .task(id: sport.name) {
+            // A choice belongs to the sport it was made for.
+            LiveWorkoutExtras.shared.pending = .init()
+            #if os(iOS)
+            if sport.supportsRoute, let repo = AppModel.shared?.repo { await FollowableWays.shared.read(repo, sport: sport.name) }
+            #endif
+        }
     }
 }

@@ -512,8 +512,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     // one reachable without opening the live overlay, while Pause — the reversible one —
                     // was not. One toggle: a paused session has exactly one sensible next action.
                     Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            onClick = { viewModel.toggleWorkoutPause() },
+                        Button(colors = solidButtonColors(), onClick = { viewModel.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         ) {
@@ -527,9 +526,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                             onClick = { confirmingEnd = true },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
-                            ),
+                            colors = destructiveButtonColors(),
                         ) { Text(uiString(R.string.l10n_live_screen_end_workout_3e8d6238), style = NoopType.captionNumber) }
                     }
                 }
@@ -555,9 +552,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     modifier = Modifier.weight(1f),
                     enabled = activeConnection,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase,
-                    ),
+                    colors = solidButtonColors(),
                 ) {
                     Text(
                         stringResource(R.string.forge_tr_start_training), style = NoopType.captionNumber,
@@ -695,10 +690,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                 modifier = Modifier.weight(1f),
                 enabled = !live.scanning,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Palette.accent,
-                    contentColor = Palette.surfaceBase,
-                ),
+                colors = solidButtonColors(),
             ) {
                 Icon(
                     Icons.Filled.Bluetooth,
@@ -1020,10 +1012,7 @@ private fun OfflineConnectCallout(scanning: Boolean, onConnect: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !scanning,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Palette.accent,
-                    contentColor = Palette.surfaceBase,
-                ),
+                colors = solidButtonColors(),
             ) {
                 Icon(
                     Icons.Filled.Bluetooth,
@@ -1066,10 +1055,7 @@ private fun RingReconnectButton(onReconnect: () -> Unit) {
         onClick = onReconnect,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
-        ),
+        colors = solidButtonColors(),
     ) {
         Icon(
             Icons.Filled.Refresh,

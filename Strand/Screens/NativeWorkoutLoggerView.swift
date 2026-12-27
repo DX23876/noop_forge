@@ -36,6 +36,11 @@ enum ActiveWorkoutLayout: String, CaseIterable, Identifiable {
 /// The strength logger. It edits the controller's session model and never owns the session: closing it
 /// minimizes, and only Finish or Discard end the workout.
 struct NativeWorkoutLoggerView: View {
+    @FollowsSettings(
+        "training.plateCalculator.barKg", "training.plateCalculator.barLbKg",
+        TrainingPreferences.imperialPlatePairsKey, TrainingPreferences.imperialWeightIncrementKey,
+        TrainingPreferences.imperialWeightStepsKey, TrainingPreferences.platePairsKey,
+        TrainingPreferences.weightIncrementKey, TrainingPreferences.weightStepsKey) private var followed
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var session: ActiveSessionController
     @ObservedObject private var model: NativeWorkoutSessionModel
@@ -2095,7 +2100,7 @@ struct NativeWorkoutLoggerView: View {
                 }
                 Spacer(minLength: 8)
                 Button("Use it") { model.acceptLoadOffer() }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 Button { model.dismissLoadOffer() } label: {
                     Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -2354,7 +2359,7 @@ private struct ForgeSetCheck: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         ZStack {
-            shape.fill(completed ? StrandPalette.forgeTrainingAccent : isNext ? Color.clear : StrandPalette.surfaceInset)
+            shape.fill(completed ? StrandPalette.forgeTrainingFill : isNext ? Color.clear : StrandPalette.surfaceInset)
             if isNext, !completed { shape.strokeBorder(StrandPalette.forgeTrainingAccent, lineWidth: 2) }
             if completed {
                 Image(systemName: "checkmark")
@@ -2369,6 +2374,7 @@ private struct ForgeSetCheck: View {
 }
 
 private struct TrainingExerciseHistorySheet: View {
+    @FollowsSettings private var followed
     @Environment(\.dismiss) private var dismiss
     let title: String
     let mode: TrainingMeasurementMode

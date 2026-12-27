@@ -1,20 +1,16 @@
 package com.noop.ui.forge
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -29,7 +25,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,51 +58,6 @@ internal fun ForgeTileHeader(title: String, icon: ImageVector?, tint: Color, tra
             Text(it, style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary, maxLines = 1)
         }
         if (chevron) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
-    }
-}
-
-/** A ring drawn as the head rings are, as iOS's `ForgeGlowRing`: a quiet track, the share in the widget's colour with a
- *  soft glow under it, round ends. Anything placed inside sits at its centre. */
-@Composable
-internal fun ForgeGlowRing(fraction: Double, tint: Color, size: Dp, lineWidth: Dp = 5.dp,
-                           center: @Composable BoxScope.() -> Unit = {}) {
-    val dark = Forge.colors.dark
-    val share = fraction.coerceIn(0.0, 1.0).toFloat()
-    Box(Modifier.size(size).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = lineWidth.toPx()
-            val inset = w / 2 + w // room for the glow
-            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
-            val topLeft = Offset(inset, inset)
-            drawArc(tint.copy(alpha = 0.16f), 0f, 360f, false, topLeft, arcSize, style = Stroke(w))
-            if (share > 0f) {
-                // The glow: the same arc wider and faint under the line.
-                drawArc(tint.copy(alpha = ForgeGlow.alpha(dark) * 0.45f), -90f, 360f * share, false, topLeft, arcSize,
-                        style = Stroke(w * 2.6f, cap = StrokeCap.Round))
-                drawArc(Brush.sweepGradient(listOf(tint.copy(alpha = 0.65f), tint)), -90f, 360f * share, false, topLeft,
-                        arcSize, style = Stroke(w, cap = StrokeCap.Round))
-            }
-        }
-        center()
-    }
-}
-
-/** A share as a bar, as iOS's `ForgeGlowBar`: a quiet track, the filled part brightening to its end, which glows. */
-@Composable
-internal fun ForgeGlowBar(fraction: Double, tint: Color, height: Dp = 6.dp) {
-    val dark = Forge.colors.dark
-    val share = fraction.coerceIn(0.0, 1.0).toFloat()
-    Box(Modifier.fillMaxWidth().height(height + 6.dp).clearAndSetSemantics { }, contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.fillMaxWidth().height(height).background(tint.copy(alpha = 0.14f), CircleShape))
-        if (share > 0f) {
-            Box(Modifier.fillMaxWidth(share).height(height)
-                    .drawBehind {
-                        drawRoundRect(tint.copy(alpha = ForgeGlow.alpha(dark) * 0.5f), topLeft = Offset(-2f, -3f),
-                                      size = Size(this.size.width + 4f, this.size.height + 6f),
-                                      cornerRadius = androidx.compose.ui.geometry.CornerRadius(this.size.height))
-                    }
-                    .background(Brush.horizontalGradient(listOf(tint.copy(alpha = 0.55f), tint)), CircleShape))
-        }
     }
 }
 

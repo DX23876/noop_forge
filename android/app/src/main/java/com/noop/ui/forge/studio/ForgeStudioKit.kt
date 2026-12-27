@@ -141,7 +141,7 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "arrow.right" -> Icons.AutoMirrored.Rounded.ArrowForward
     "archivebox" -> Icons.Rounded.Inventory2
     "bag.fill" -> Icons.Rounded.ShoppingBag
-    "bed.double.fill" -> Icons.Rounded.Bed
+    "bed.double", "bed.double.fill" -> Icons.Rounded.Bed
     "car.fill" -> Icons.Rounded.DirectionsCar
     "circle.grid.3x3.fill" -> Icons.Rounded.Grain
     "cloud.rain.fill" -> Icons.Rounded.Umbrella
@@ -167,13 +167,14 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "bolt.heart.fill" -> Icons.Rounded.MonitorHeart
     "book.closed.fill", "books.vertical" -> Icons.AutoMirrored.Rounded.MenuBook
     "calendar" -> Icons.Rounded.CalendarMonth
+    "circle" -> Icons.Rounded.RadioButtonUnchecked
     "calendar.badge.minus" -> Icons.Rounded.EventBusy
     "calendar.badge.plus" -> Icons.Rounded.EventAvailable
     "chair.fill" -> Icons.Rounded.Chair
     "chart.line.uptrend.xyaxis" -> Icons.AutoMirrored.Rounded.ShowChart
     "checkmark" -> Icons.Rounded.Check
-    "checkmark.circle.fill" -> Icons.Rounded.CheckCircle
-    "lightbulb.fill" -> Icons.Rounded.Lightbulb
+    "checkmark.circle", "checkmark.circle.fill" -> Icons.Rounded.CheckCircle
+    "lightbulb", "lightbulb.fill" -> Icons.Rounded.Lightbulb
     "checkmark.seal.fill" -> Icons.Rounded.Verified
     "chevron.down" -> Icons.Rounded.KeyboardArrowDown
     "chevron.up" -> Icons.Rounded.KeyboardArrowUp
@@ -217,9 +218,9 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "key.fill" -> Icons.Rounded.Key
     "leaf", "leaf.fill" -> Icons.Rounded.Spa
     "link.badge.plus" -> Icons.Rounded.AddLink
-    "moon.zzz.fill", "rest" -> Icons.Rounded.Bedtime
+    "moon.zzz", "moon.zzz.fill", "rest" -> Icons.Rounded.Bedtime
     "pause.circle" -> Icons.Rounded.PauseCircle
-    "pause.fill" -> Icons.Rounded.Pause
+    "pause", "pause.fill" -> Icons.Rounded.Pause
     "person.text.rectangle" -> Icons.Rounded.Badge
     "photo.on.rectangle" -> Icons.Rounded.PhotoLibrary
     "play.fill" -> Icons.Rounded.PlayArrow

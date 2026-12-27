@@ -135,8 +135,6 @@ import com.noop.core.CoreShadow
 import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
 import com.noop.ui.CardAppearance
-import com.noop.ui.BackupSyncScreen
-import com.noop.ui.ClassicSettingsCard
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachViewModel
 import com.noop.ui.DataSourcesScreen
@@ -145,9 +143,7 @@ import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
 import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
-import com.noop.ui.PowerSavingScreen
 import com.noop.ui.ScoringGuideScreen
-import com.noop.ui.SettingsScreen
 import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen
@@ -439,9 +435,9 @@ internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, enab
     }
 }
 
-/** A switch with its title and the line that explains it. */
+/** A switch with its title, the line that explains it and, behind an info symbol, the longer explanation (iOS `help`). */
 @Composable
-internal fun ToggleRow(title: String, detail: String?, checked: Boolean, enabled: Boolean = true,
+internal fun ToggleRow(title: String, detail: String?, checked: Boolean, enabled: Boolean = true, info: String? = null,
                        onChange: (Boolean) -> Unit) {
     // The whole row flips the switch, as a SwiftUI Toggle's label does.
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
@@ -453,6 +449,7 @@ internal fun ToggleRow(title: String, detail: String?, checked: Boolean, enabled
             Text(title, style = Forge.type.body, color = Forge.colors.text)
             if (detail != null) Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
+        if (info != null) ExplainerInfoButton(title, info) {}
         Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = settingsSwitchColors())
     }
 }

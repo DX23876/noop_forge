@@ -131,6 +131,26 @@ final class TrackLapsTests: XCTestCase {
         }
     }
 
+    func testAnotherLaneCountsAnewWithItsOwnLength() {
+        var t = TrackLaps(TrackLane(lane: 1))
+        t.begin(at: 0)
+        XCTAssertNotNil(t.tap(at: 100))
+        t.change(to: TrackLane(lane: 1), at: 120)
+        XCTAssertNotNil(t.tap(at: 200), "the same lane is no change")
+        t.change(to: TrackLane(lane: 4), at: 250)
+        t.undo()
+        XCTAssertEqual(t.laps.count, 2, "a lap of the lane before is not taken back into this one")
+        XCTAssertNotNil(t.tap(at: 370))
+        XCTAssertEqual(t.laps.map(\.seconds), [100, 100, 120])
+        XCTAssertEqual(t.laps.map(\.number), [1, 2, 3])
+        XCTAssertEqual(t.laps[2].meters, 422.37, accuracy: 0.02)
+        // Before the start nothing begins by choosing a lane.
+        var early = TrackLaps(TrackLane())
+        early.change(to: TrackLane(lane: 2), at: 5)
+        XCTAssertEqual(early.state, .waiting)
+        XCTAssertNil(early.tap(at: 10))
+    }
+
     func testTapsBeforeAnyPosition() {
         var t = TrackLaps(TrackLane())
         XCTAssertNil(t.tap(at: 10)); XCTAssertEqual(t.state, .counting)

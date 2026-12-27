@@ -14,6 +14,7 @@ object CoreUndoDelete {
     const val WORKOUT = "workout"
     const val JOURNAL_INTAKE = "journalIntake"
     const val GOAL_ANSWER = "goalAnswer"
+    const val MOMENT = "moment"
 
     data class Policy(val confirm: Boolean, val seconds: Double, val failureSeconds: Double)
 
