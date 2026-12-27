@@ -61,6 +61,7 @@ import com.noop.ingest.WhoopCsvExporter
 import com.noop.ui.AppViewModel
 import com.noop.ui.BackupSync
 import com.noop.ui.BackupSyncPrefs
+import com.noop.ui.legibleText
 import com.noop.ui.uiString
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -628,7 +629,7 @@ private fun StatusLine(text: String, critical: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.padding(top = ForgeMetrics.space2)) {
         Icon(if (critical) Icons.Rounded.Dangerous else Icons.Rounded.WarningAmber, contentDescription = null, tint = tint,
              modifier = Modifier.size(16.dp))
-        Text(text, style = Forge.type.caption, color = tint, modifier = Modifier.weight(1f))
+        Text(text, style = Forge.type.caption, color = tint.legibleText(), modifier = Modifier.weight(1f))
     }
 }
 

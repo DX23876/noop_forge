@@ -96,7 +96,7 @@ private fun WhyChip(label: String, tint: Color) {
     Text(
         label,
         style = NoopType.captionNumber,
-        color = tint,
+        color = tint.legibleText(),
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(tint.copy(alpha = 0.14f))
@@ -304,7 +304,7 @@ fun HeadsUpCard(
                         .background(hue.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(headsUpGlyph(result.level), contentDescription = null, tint = hue, modifier = Modifier.size(15.dp))
+                    Icon(headsUpGlyph(result.level), contentDescription = null, tint = hue.legibleOnWash(0.16f), modifier = Modifier.size(15.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(headsUpTitle(result.level), style = NoopType.headline, color = Palette.textPrimary)

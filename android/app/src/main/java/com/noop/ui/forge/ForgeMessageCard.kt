@@ -651,7 +651,7 @@ private fun MessageFace(card: Card, ring: ForgeMessageRings.Ring?, coach: com.no
                 if (card.warning) Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(18.dp),
                                        tint = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 Text(card.title, style = Forge.type.headline.copy(lineHeight = 22.sp), color = colors.text,
-                     maxLines = if (large || card.full) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+                     maxLines = if (large || card.full) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             }
             if (card.body.isNotEmpty()) {
                 Text(card.body, style = Forge.type.body.copy(lineHeight = 21.sp), color = colors.textSecondary,

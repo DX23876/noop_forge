@@ -24,7 +24,7 @@ struct ForgeWatchMediaToggle: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             if enabled && !media.isAvailable {
                 Text("Download the exercise media on the Exercise media page first. Your watch gets the animations after that.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

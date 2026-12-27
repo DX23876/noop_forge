@@ -71,7 +71,7 @@ struct ForgeAgeLessBuilding: View {
             // No pass has stored a count yet although the nights are there: "0 of 30" would deny them.
             if read, gap == nil, repo.days.filter({ ($0.totalSleepMin ?? 0) > 0 }).count >= HealthspanWindow.minimumNights {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Working out your age").font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Calculating your age").font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
                     Text("Your nights are here. The age follows with the next update of your data.")
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                 }

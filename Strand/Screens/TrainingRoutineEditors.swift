@@ -460,7 +460,7 @@ struct TrainingRoutinePreviewView: View {
                 Label("Start workout", systemImage: "play.fill")
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
             }
-            .buttonStyle(.noopProminent).tint(StrandPalette.accent)
+            .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
             .padding(NoopMetrics.screenPadding)
             .background(.ultraThinMaterial)
         }

@@ -1088,7 +1088,7 @@ private struct MarkerDetailView: View {
                 TrendChip(text: LabBookSignals.signedR(c.r), color: tint)
                 Text("r = \(LabBookSignals.signedR(c.r))")
                     .font(StrandFont.number(18))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.legibleText)
             }
             Text(LabBookSignals.insightSentence(markerName: displayName,
                                                  signalName: signal?.title ?? String(localized: "the signal"),

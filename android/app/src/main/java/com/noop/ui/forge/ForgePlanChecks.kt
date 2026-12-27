@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CorePlans
 import com.noop.core.CoreTrainingFlagship
 import com.noop.ui.NoopPrefs
+import com.noop.ui.legibleText
 import kotlinx.coroutines.launch
 
 /**
@@ -138,7 +139,7 @@ private fun CheckCard(icon: ImageVector, tint: Color, title: String, content: @C
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-                Text(title, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold, color = tint)
+                Text(title, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold, color = tint.legibleText())
             }
             content()
         }

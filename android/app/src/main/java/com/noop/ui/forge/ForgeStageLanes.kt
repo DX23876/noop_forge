@@ -41,6 +41,7 @@ import com.noop.analytics.StagePercentages
 import com.noop.core.CoreRead
 import com.noop.data.DailyMetric
 import com.noop.data.HrBucket
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -335,7 +336,7 @@ private fun LaneRow(stage: String, minutes: Int, percent: Int, typical: Double?,
            verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
+            Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color.legibleText(), maxLines = 1)
             Spacer(Modifier.weight(1f))
             if (usual != null) Text(usual, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
             Text(duration, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)

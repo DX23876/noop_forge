@@ -429,6 +429,6 @@ private extension View {
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
             .labelCase()
-            .foregroundStyle(color)
+            .foregroundStyle(color.legibleText)
     }
 }

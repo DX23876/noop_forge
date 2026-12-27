@@ -278,7 +278,7 @@ private struct StrengthMiniBarContent: View {
 
                 if runningRest(now: now) != nil {
                     Button("Skip") { model.skipRest() }
-                        .buttonStyle(.noopProminent).tint(StrandPalette.accent)
+                        .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 }
             }
             .padding(.horizontal, NoopMetrics.space3)

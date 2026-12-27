@@ -340,7 +340,7 @@ struct FiveMGSettingsCard: View {
                     if let report = live.ecgRawDataGate {
                         Label(report.summary, systemImage: ecgGateIcon(report.verdict))
                             .font(StrandFont.caption)
-                            .foregroundStyle(ecgGateTint(report.verdict))
+                            .foregroundStyle(ecgGateTint(report.verdict).legibleText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

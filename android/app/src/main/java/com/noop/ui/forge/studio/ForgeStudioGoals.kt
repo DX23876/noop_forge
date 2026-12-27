@@ -76,6 +76,7 @@ import com.noop.ui.forge.LongTermSetupPage
 import com.noop.ui.forge.RaceDatePicker
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -230,7 +231,7 @@ private fun GoalRows(picked: List<JSONObject>, onMove: (Int, Int) -> Unit, onRem
                 Text(StudioText.t("%lld", rank), Modifier.width(20.dp),
                      style = Forge.type.bodyNumber.copy(fontWeight = FontWeight.Bold),
                      color = if (rank == 1) Forge.colors.text else Forge.colors.textSecondary)
-                Icon(studioSymbol(goal.optString("symbol")), null, tint = tint, modifier = Modifier.width(24.dp).size(20.dp))
+                Icon(studioSymbol(goal.optString("symbol")), null, tint = tint.legibleOnWash(0.24f), modifier = Modifier.width(24.dp).size(20.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                     goal.str("detail")?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }

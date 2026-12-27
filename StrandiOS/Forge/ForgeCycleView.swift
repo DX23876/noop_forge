@@ -211,7 +211,7 @@ struct ForgeCycleView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             .padding(14)
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
             Toggle(isOn: $showFertile) {
@@ -222,7 +222,7 @@ struct ForgeCycleView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             .padding(14)
             if showFertile {
                 Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
@@ -240,7 +240,7 @@ struct ForgeCycleView: View {
                 Text("Irregular cycle").tag(CycleContext.irregular)
             }
             .font(ForgeFont.body)
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             .padding(14)
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
             // Phase 3 (Q55): the cloud coach gets the phase only with this separate consent, off by default.
@@ -252,7 +252,7 @@ struct ForgeCycleView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             .padding(14)
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
             Button(role: .destructive) {
@@ -442,7 +442,7 @@ struct ForgeCycleDial: View {
                     Text(centreNumber).font(ForgeFont.rounded(54, .bold)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     if let phase = snap.phase {
-                        Text(phase.title).font(ForgeFont.rowLabel).foregroundStyle(phase.color)
+                        Text(phase.title).font(ForgeFont.rowLabel).foregroundStyle(phase.color.legibleText)
                     } else {
                         Text(snap.engineConfidence == .learning ? String(localized: "Learning your pattern") : String(localized: "No clear pattern yet"))
                             .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
@@ -565,7 +565,7 @@ struct ForgeCycleTopicCard: View {
                 Text(topic.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             }
             if let push {
-                Text(push.headline).font(ForgeFont.text(.callout, .semibold)).foregroundStyle(push.tone)
+                Text(push.headline).font(ForgeFont.text(.callout, .semibold)).foregroundStyle(push.tone.legibleText)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(push.reason).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -624,7 +624,7 @@ struct ForgeCycleTopicView: View {
                 .padding(.top, 8)
                 VStack(alignment: .leading, spacing: 12) {
                     if let push {
-                        Text(push.headline).font(ForgeFont.text(.title3, .semibold)).foregroundStyle(push.tone)
+                        Text(push.headline).font(ForgeFont.text(.title3, .semibold)).foregroundStyle(push.tone.legibleText)
                         Text(push.reason).foregroundStyle(ForgeColor.secondary)
                     }
                     Text(topic.summary(phase))

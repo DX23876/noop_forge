@@ -1310,7 +1310,7 @@ private fun ChatCard(card: ChatMsg.Card) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).frostedCardSurface(tint = tint, cornerRadius = 18.dp).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Overline(card.title.uppercase(), color = tint)
+        Overline(card.title.uppercase(), color = tint.legibleText())
         Text(card.value, style = NoopType.title2, color = Palette.textPrimary)
         card.caption?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
         card.rows.forEach { (label, value) ->

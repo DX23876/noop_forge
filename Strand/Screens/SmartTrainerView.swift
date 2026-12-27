@@ -100,9 +100,9 @@ struct SmartTrainerView: View {
             HStack(spacing: 12) {
                 if trainer.isActive {
                     if trainer.phase == .paused {
-                        Button("Resume") { hub.resumeTrainer() }.buttonStyle(.bordered)
+                        Button("Resume") { hub.resumeTrainer() }.buttonStyle(.noopBordered)
                     } else {
-                        Button("Pause") { hub.pauseTrainer() }.buttonStyle(.bordered).disabled(trainer.phase != .holding)
+                        Button("Pause") { hub.pauseTrainer() }.buttonStyle(.noopBordered).disabled(trainer.phase != .holding)
                     }
                     Button { hub.stopTrainer() } label: { Text("Stop").frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).tint(StrandPalette.statusCritical)

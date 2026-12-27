@@ -35,7 +35,6 @@
     <string name="tl_copy_name">%1$s (copie)</string>
     <string name="tl_not_saved">Impossible d’enregistrer le thème.</string>
     <string name="tl_no_folder">Le thème n’a pas pu être enregistré, car l’app n’a pas de dossier pour les thèmes sur ce téléphone.</string>
-    <string name="tl_entry_detail">Crée ton propre thème à partir de n’importe lequel, ou importe et exporte des fichiers de thème.</string>
     <string name="tl_new_theme">Nouveau thème</string>
     <string name="tl_edit_theme">Modifier le thème</string>
     <string name="tl_discard_question">Abandonner les modifications ?</string>

@@ -900,7 +900,7 @@ private fun ReadoutTile(
             Overline(label)
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(value, style = NoopType.number(26f), color = accent, maxLines = 1)
+                Text(value, style = NoopType.number(26f), color = accent.legibleText(), maxLines = 1)
                 Spacer(Modifier.width(4.dp))
                 Text(unit, style = NoopType.caption, color = Palette.textTertiary)
             }
@@ -1001,7 +1001,7 @@ private fun HapticHint(watch: Boolean) {
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.statusWarning)
+        Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.statusWarningForeground)
         Text(
             uiString(if (watch) R.string.watch_breathe_haptic_hint else R.string.l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684),
             style = NoopType.footnote, color = Palette.textSecondary,

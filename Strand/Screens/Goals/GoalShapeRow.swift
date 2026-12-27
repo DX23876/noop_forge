@@ -20,7 +20,7 @@ struct GoalShapeRow<Glyph: View>: View {
                     Text(title).font(StrandFont.footnote.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
                 } icon: {
-                    Image(systemName: icon).font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tint)
+                    Image(systemName: icon).font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tint.legibleText)
                 }
                 Spacer(minLength: NoopMetrics.space1)
                 Label(style.wordText, systemImage: style.symbol)

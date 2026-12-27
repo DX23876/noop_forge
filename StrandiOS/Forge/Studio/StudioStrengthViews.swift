@@ -89,7 +89,7 @@ struct StudioStrengthPrefsCard: View {
                         prefs = StudioStrengthPrefsEdit.reset(prefs, to: recommended)
                     }
                     .font(ForgeFont.text(.footnote, .semibold))
-                    .tint(ForgeColor.trainingAccent)
+                    .noopTint(ForgeColor.trainingAccent)
                     .padding(.top, 4)
                 }
             }
@@ -206,7 +206,7 @@ struct StudioWantedExercisesCard: View {
                     if !wanted.contains(e.id) { wanted.append(e.id) }
                 })
             }
-            .tint(ForgeColor.trainingAccent)
+            .noopTint(ForgeColor.trainingAccent)
         }
     }
 }
@@ -263,7 +263,7 @@ struct StudioWhySheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Done")) { dismiss() } }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
         .presentationDetents([.medium])
     }
 
@@ -339,7 +339,7 @@ struct StudioSwapSheet: View {
                 }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     private var options: [TrainingExercise] {

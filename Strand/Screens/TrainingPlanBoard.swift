@@ -436,7 +436,7 @@ struct PlanIntakeCard: View {
                     PlanOrb(symbol: PlanBoardText.symbol(card), tint: tint, size: 44)
                     Text(PlanBoardText.stepOf(index + 1, count).labelCase)
                         .font(StrandFont.caption.weight(.bold))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(tint.legibleText)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text(PlanBoardText.title(card))
@@ -956,7 +956,7 @@ struct PlanEatingChoices: View {
                     Label(PlanBoardText.eatingSuggestion(PlanBoardText.eating(state.suggestedEating)),
                           systemImage: PlanBoardText.symbol(state.suggestedEating))
                         .font(StrandFont.caption.weight(.semibold))
-                        .foregroundStyle(PlanTint.eating(state.suggestedEating))
+                        .foregroundStyle(PlanTint.eating(state.suggestedEating).legibleText)
                 }
                 .buttonStyle(.plain)
             }
@@ -1180,7 +1180,7 @@ struct PlanBoardView: View {
                     // The days are the strip below and the lever above; the head names what the plan is for.
                     Text(PlanBoardText.boardTitle.labelCase)
                         .font(StrandFont.caption.weight(.bold))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(tint.legibleText)
                     // A saved plan without a name (an older or imported one) shows its goal instead of nothing.
                     Text(state.template.map { PlanBoardText.session($0.title) }
                          ?? (state.keepsShape && !draft.program.title.trimmingCharacters(in: .whitespaces).isEmpty
@@ -1406,7 +1406,7 @@ struct PlanBoardView: View {
                         .lineLimit(2).multilineTextAlignment(.leading)
                     Text(PlanBoardText.sets(entry))
                         .font(StrandFont.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(tint)
+                        .foregroundStyle(tint.legibleText)
                     // What the plan asks for and what the wearer did last time, in the wearer's unit.
                     if let target = entry.sets.first(where: { $0.phase == .work })?.targetWeightKg, target > 0 {
                         Text(PlanBoardText.target(TrainingPreferences.formattedWeight(target,

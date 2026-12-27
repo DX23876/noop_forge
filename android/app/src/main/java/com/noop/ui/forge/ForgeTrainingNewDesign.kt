@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreTraining
 import com.noop.data.WorkoutRow
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 
 /*
  * Fork (DX23876), Forge parity 2026-11: the Training tab's cards in the new design, rebuilt from iOS's
@@ -94,7 +96,7 @@ internal fun forgeSportTint(sport: String): Color {
 @Composable
 internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominent: Boolean = false, onClick: () -> Unit) {
     val colors = Forge.colors
-    val ink = if (prominent) colors.accent else colors.text
+    val ink = if (prominent) colors.accent.legibleText() else colors.text
     Row(Modifier.heightIn(min = 36.dp).background(colors.inset, CircleShape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -175,7 +177,7 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
                     Box(Modifier.size(44.dp).clip(CircleShape).background(tint.copy(alpha = 0.12f))
                             .clickable(role = Role.Button) { menu = true },
                         contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.MoreHoriz, contentDescription = texts["not_today"], tint = tint)
+                        Icon(Icons.Rounded.MoreHoriz, contentDescription = texts["not_today"], tint = tint.legibleOnWash(0.12f))
                     }
                     androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
                         if (onAsk != null) {

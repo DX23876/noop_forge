@@ -48,7 +48,7 @@ struct StudioGoalDetailSheet: View {
                 }
                 .onAppear(perform: read)
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     @ViewBuilder private var fields: some View {

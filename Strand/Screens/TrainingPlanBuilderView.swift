@@ -261,7 +261,7 @@ struct TrainingPlanBuilderView: View {
                     Button { save(follow: false) } label: {
                         Text(PlanBoardText.saveOnly).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered).controlSize(.large).disabled(saving)
+                    .buttonStyle(.noopBordered).controlSize(.large).disabled(saving)
                     Text(PlanBoardText.saveNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
             }

@@ -220,7 +220,7 @@ struct SmartAlarmView: View {
             Text(label).strandOverline()
             Text(time)
                 .font(StrandFont.number(28))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.legibleText)
         }
     }
 

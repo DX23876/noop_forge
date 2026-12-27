@@ -53,6 +53,7 @@ import com.noop.ui.forge.ForgeOverlayPage
 import com.noop.ui.forge.rememberDataKey
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -270,7 +271,7 @@ fun StudioDraftRows(revision: Int, onAsk: ((String) -> Unit)?, onChanged: () -> 
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(32.dp).clip(RoundedCornerShape(ForgeMetrics.mRadius)).background(accent.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center) {
-                    Icon(studioSymbol(draft.str("symbol")), null, tint = accent, modifier = Modifier.size(18.dp))
+                    Icon(studioSymbol(draft.str("symbol")), null, tint = accent.legibleOnWash(0.16f), modifier = Modifier.size(18.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(draft.optString("title"), color = Forge.colors.text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold))

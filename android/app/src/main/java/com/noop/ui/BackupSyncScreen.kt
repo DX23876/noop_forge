@@ -187,7 +187,7 @@ fun BackupSyncScreen() {
                         Icon(
                             Icons.Filled.Warning,
                             contentDescription = null,
-                            tint = Palette.statusWarning,
+                            tint = Palette.statusWarningForeground,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
@@ -327,7 +327,7 @@ fun BackupSyncScreen() {
                             Icon(
                                 Icons.Filled.Warning,
                                 contentDescription = null,
-                                tint = Palette.statusWarning,
+                                tint = Palette.statusWarningForeground,
                                 modifier = Modifier.size(16.dp),
                             )
                             Text(

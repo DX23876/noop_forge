@@ -233,8 +233,8 @@ struct DietBurnCard: View {
                 Button(model.plan?.burnSource == .scale ? String(localized: "Back to the strap") : String(localized: "Base the plan on it")) {
                     Task { await model.setBurnSource(model.plan?.burnSource == .scale ? .strap : .scale, repo: repo) }
                 }
-                .buttonStyle(.bordered)
-                .tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered)
+                .noopTint(ForgeColor.accent)
             case .missing(let days, let weighIns):
                 Text("For your real burn Forge needs \(DietExpenditure.minCompleteDays) days on which you logged everything, and \(DietExpenditure.minWeighIns) weigh-ins in four weeks. So far \(days) and \(weighIns).")
                     .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.text)
@@ -248,8 +248,8 @@ struct DietBurnCard: View {
                     Button(String(localized: "Back to the strap")) {
                         Task { await model.setBurnSource(.strap, repo: repo) }
                     }
-                    .buttonStyle(.bordered)
-                    .tint(ForgeColor.accent)
+                    .buttonStyle(.noopBordered)
+                    .noopTint(ForgeColor.accent)
                 }
             case nil:
                 EmptyView()

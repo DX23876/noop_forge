@@ -308,7 +308,7 @@ struct StrengthView: View {
                 Button(entry.manual == nil ? "Add details" : "Edit details") {
                     genericSession = entry
                 }
-                .font(StrandFont.footnote).buttonStyle(.bordered)
+                .font(StrandFont.footnote).buttonStyle(.noopBordered)
             }
         }
     }
@@ -728,7 +728,7 @@ struct StrengthView: View {
                 HStack(spacing: 6) {
                     ForEach(MuscleRecovery.Feeling.allCases, id: \.self) { feeling in
                         Button(Self.feelingLabel(feeling)) { record(feeling, for: group) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.noopBordered)
                             .font(StrandFont.caption)
                     }
                 }

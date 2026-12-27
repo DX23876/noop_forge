@@ -103,7 +103,7 @@ struct TrainingLoadView: View {
                     HStack {
                         Button("Keep separate") {
                             Task { await model.resolve(candidates, merge: false, repo: repo) }
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.noopBordered)
                         if NoopVisualStyle.skin == .forge {
                             // Filled in the Training orange (design round 2026-12-05): drawn like "Keep separate",
                             // the two answers read as one kind of button and neither as the likely one.
@@ -185,7 +185,7 @@ struct TrainingLoadView: View {
         #if os(macOS)
         if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
         Button(TrainingFlagshipText.trainingSettings) { settingsOpen = true }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
         #endif
         explainers.id("method")
     }
@@ -1903,7 +1903,7 @@ struct TrainingLoadView: View {
                     Text("Recalculate")
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
             .disabled(model.recomputingHistory)
             .confirmationDialog("Recalculate cardio history", isPresented: $confirmRecompute, titleVisibility: .visible) {
                 Button("Recalculate") { Task { await model.recomputeHistory(repo: repo) } }

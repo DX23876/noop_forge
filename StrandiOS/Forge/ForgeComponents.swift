@@ -142,8 +142,8 @@ struct ForgeBadge: View {
     var body: some View {
         // Off range takes the theme's warning chrome (`palette.status.warning`) where it has one.
         let color: Color = switch tone {
-        case .good: ForgeColor.chargeInk
-        case .attention: ThemePalette.warning(or: ForgeColor.effortInk)
+        case .good: ForgeColor.chargeInk.legibleOnWash(ForgeOpacity.wash)
+        case .attention: ThemePalette.warning(or: ForgeColor.effortInk).legibleOnWash(ForgeOpacity.wash)
         case .neutral: ForgeColor.secondary
         }
         let fill: Color = switch tone {

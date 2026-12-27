@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreDietPlan
 import com.noop.core.CoreEnergyPlan
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -728,9 +730,9 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.14f))
                 .clickable(role = Role.Button, onClick = ask).padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Forum, null, tint = colors.accent, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Forum, null, tint = colors.accent.legibleOnWash(0.14f), modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.diet_talk_coach), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.accent, modifier = Modifier.padding(start = 8.dp))
+                     color = colors.accent.legibleOnWash(0.14f), modifier = Modifier.padding(start = 8.dp))
             }
         }
         resolved?.let { r ->
@@ -763,7 +765,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
         var ending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         TextButton(onClick = { ending = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.diet_end_plan), color = colors.effort)
+            Text(stringResource(R.string.diet_end_plan), color = colors.effort.legibleText())
         }
         // As iOS's end dialog: the plan's average day can stay as the wearer's own goal, or the goals from before act again.
         if (ending) androidx.compose.material3.AlertDialog(onDismissRequest = { ending = false },
@@ -773,7 +775,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                 Column(horizontalAlignment = Alignment.End) {
                     TextButton(onClick = { ending = false; onEnd(true) }) { Text(stringResource(R.string.diet_end_keep)) }
                     TextButton(onClick = { ending = false; onEnd(false) }) {
-                        Text(stringResource(R.string.diet_end_back), color = colors.effort)
+                        Text(stringResource(R.string.diet_end_back), color = colors.effort.legibleText())
                     }
                     TextButton(onClick = { ending = false }) { Text(stringResource(R.string.forge_cancel)) }
                 }

@@ -58,7 +58,7 @@ struct FoodSetupSheet: View {
             }
             .task(id: modeRaw) { await packs.refresh(fetchManifest: mode != .none) }
         }
-        .tint(ForgeColor.accent)
+        .noopTint(ForgeColor.accent)
     }
 
     private func choice(_ value: FoodProductDataMode, title: String, detail: String) -> some View {

@@ -34,7 +34,7 @@ struct StrapTapHint: View {
                         tipDone = true
                         expanded = false
                     }
-                    .buttonStyle(.bordered).tint(StrandPalette.accent)
+                    .buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
                 }
             }
         }

@@ -113,7 +113,7 @@ struct GoalSessionPreviewNote: View {
                 ForEach(items) { line in
                     HStack(spacing: 6) {
                         Image(systemName: line.reaches ? "star.fill" : "target")
-                            .foregroundStyle(line.reaches ? StrandPalette.statusWarning : StrandPalette.accent)
+                            .foregroundStyle(line.reaches ? StrandPalette.statusWarningForeground : StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text(line.text).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)

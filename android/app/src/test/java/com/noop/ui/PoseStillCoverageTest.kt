@@ -77,9 +77,10 @@ class PoseStillCoverageTest {
      * Files that wait a counted number of frames and stop: a load spread over frames, not an animation. Quieting it
      * in battery saver would leave rows out. [aCountedWaitHasNoOpenLoop] keeps such a file from gaining a loop.
      *
-     * `ForgeLongList.kt` builds the rows of a long card twenty per frame.
+     * `ForgeLongList.kt` builds the rows of a long card twenty per frame, `ForgeTodayPreview.kt` draws the small pictures of
+     * Today one after the other.
      */
-    private val countedWaits = setOf("ForgeLongList.kt")
+    private val countedWaits = setOf("ForgeLongList.kt", "ForgeTodayPreview.kt")
 
     private fun animatingFiles(): List<File> =
         uiDir().walkTopDown()

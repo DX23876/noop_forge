@@ -475,7 +475,7 @@ private fun MetricChartCard(
                 n >= 2 -> LineChart(
                     values = values,
                     modifier = Modifier.height(Metrics.chartHeight),
-                    color = accent,
+                    color = accent.legibleText(),
                     fill = true,
                     selectionEnabled = true,
                     formatValue = fmt,
@@ -512,7 +512,7 @@ private fun SinglePoint(value: Double, accent: Color, fmt: (Double) -> String) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(uiString(R.string.l10n_apple_health_screen_latest_reading))
-            Text(fmt(value), style = NoopType.number(34f), color = accent)
+            Text(fmt(value), style = NoopType.number(34f), color = accent.legibleText())
         }
     }
 }

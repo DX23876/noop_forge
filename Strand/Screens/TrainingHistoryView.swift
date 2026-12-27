@@ -99,7 +99,7 @@ struct TrainingHistoryView: View {
                     .font(StrandFont.subhead)
                 if jumpDay != nil {
                     Button("Today") { jumpDay = nil }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.noopBordered)
                 }
             }
         }

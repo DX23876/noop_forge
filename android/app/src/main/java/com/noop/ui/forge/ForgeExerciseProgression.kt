@@ -43,6 +43,7 @@ import com.noop.core.CoreStrengthRound
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
+import com.noop.ui.legibleText
 import org.json.JSONObject
 import java.time.LocalDate
 
@@ -271,7 +272,7 @@ internal fun WarmupStepsRows(steps: List<CorePlans.WarmupStep>, onSteps: (List<C
     if (steps.size < CorePlans.WarmupStep.MAXIMUM) TextButton(onClick = {
         val last = steps.lastOrNull() ?: CorePlans.WarmupStep(0.4, 8)
         onSteps(steps + CorePlans.WarmupStep(minOf(0.9, last.share + 0.1), maxOf(1, last.reps - 2)))
-    }) { Text(StudioText.t("Add a step"), color = strengthAccent()) }
+    }) { Text(StudioText.t("Add a step"), color = strengthAccent().legibleText()) }
 }
 
 @Composable

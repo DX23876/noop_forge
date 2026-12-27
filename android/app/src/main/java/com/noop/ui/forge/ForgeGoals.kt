@@ -8,6 +8,8 @@ import com.noop.notif.GoalNoticeNotifier
 import android.content.Context
 import com.noop.ui.journalDisplayName
 import androidx.compose.ui.draw.alpha
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import com.noop.ui.loadJournalCatalogItems
 import com.noop.NoopApplication
 import androidx.activity.compose.BackHandler
@@ -425,7 +427,7 @@ internal fun LongTermRow(goal: CoreGoals.LongTerm) {
             Spacer(Modifier.width(ForgeMetrics.space2))
             // A catalog goal reads its state as its page does (Apple's overview row); others keep their health.
             val color = if (goal.statusText != null) toneColor(goal.statusTone) else healthColor(goal.health)
-            Text(goal.statusText ?: healthWord(goal.health), style = Forge.type.footnote, color = color)
+            Text(goal.statusText ?: healthWord(goal.health), style = Forge.type.footnote, color = color.legibleText())
         }
         goal.progress?.let {
             ProgressBar(it.coerceIn(0.0, 1.0), if (goal.statusText != null) toneColor(goal.statusTone) else healthColor(goal.health),
@@ -1423,7 +1425,7 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
                         Text(progressText(g), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
                         if (g.state == "achieved") {
                             Spacer(Modifier.width(4.dp))
-                            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.accent, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.accent.legibleOnWash(0.2f), modifier = Modifier.size(16.dp))
                         }
                     }
                     Box(Modifier.fillMaxWidth().height(4.dp).background(colors.accent.copy(alpha = 0.2f), CircleShape)) {

@@ -86,7 +86,7 @@ struct GoalsWeekHero: View {
                 Text(GoalFormat.progress(s)).monospacedDigit()
                     .foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
                 if s.state == .achieved {
-                    Image(systemName: "checkmark").font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tone)
+                    Image(systemName: "checkmark").font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tone.legibleText)
                         .accessibilityHidden(true)
                 }
             }

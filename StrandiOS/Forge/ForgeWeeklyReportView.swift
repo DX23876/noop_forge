@@ -284,7 +284,7 @@ struct ForgeWeeklyReportView: View {
     private func highlightTile(_ label: String, _ icon: String, _ tint: Color, value: String, unit: String?,
                                detail: String?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(label, systemImage: icon).font(ForgeFont.footnoteStrong).foregroundStyle(tint)
+            Label(label, systemImage: icon).font(ForgeFont.footnoteStrong).foregroundStyle(tint.legibleText)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text.forgeFigure(value, 24).foregroundStyle(ForgeColor.text)
                 if let unit { Text(unit).font(ForgeFont.unit(figure: 24)).foregroundStyle(ForgeColor.secondary) }

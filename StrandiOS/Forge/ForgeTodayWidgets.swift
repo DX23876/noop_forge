@@ -609,7 +609,7 @@ struct ForgeTodayWidgetArea: View {
             Toggle(isOn: $showsTimeline.animation(.snappy)) {
                 Text("Show the timeline").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             }
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             if showsTimeline {
                 layoutChoice("Tiles start") {
                     Picker("Tiles start", selection: $belowTimeline) {

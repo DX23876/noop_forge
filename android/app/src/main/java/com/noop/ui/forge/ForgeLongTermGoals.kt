@@ -73,6 +73,7 @@ import com.noop.R
 import com.noop.core.CoreGoals
 import com.noop.core.CoreLongTermGoals
 import com.noop.core.CoreRead
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -782,7 +783,7 @@ private fun LongTermHero(p: CoreLongTermGoals.Page) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(toneColor(p.tone)))
             Spacer(Modifier.width(6.dp))
-            Text(p.statusText, style = Forge.type.footnote, color = toneColor(p.tone))
+            Text(p.statusText, style = Forge.type.footnote, color = toneColor(p.tone).legibleText())
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
         Text(p.heroValue, style = Forge.type.title1, color = colors.text)
@@ -931,7 +932,7 @@ private fun NoteCard(icon: ImageVector, text: String, tint: Color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(text, style = Forge.type.footnote, color = tint)
+            Text(text, style = Forge.type.footnote, color = tint.legibleText())
         }
     }
 }
@@ -1081,7 +1082,7 @@ private fun InsightLine(item: CoreLongTermGoals.Insight) {
             Text(item.title, style = Forge.type.body, color = colors.text)
             item.caption?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
         }
-        Text(item.value, style = Forge.type.bodyNumber, color = if (item.tone != null) toneColor(item.tone) else colors.text)
+        Text(item.value, style = Forge.type.bodyNumber, color = if (item.tone != null) toneColor(item.tone).legibleText() else colors.text)
     }
 }
 

@@ -182,7 +182,7 @@ fun LabBookScreen(vm: AppViewModel) {
                             .background(Palette.metricCyan.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = Palette.metricCyan, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = Palette.metricCyan.legibleOnWash(0.14f), modifier = Modifier.size(16.dp))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(countLine(markers), style = NoopType.headline, color = Palette.textPrimary)
@@ -227,7 +227,7 @@ fun LabBookScreen(vm: AppViewModel) {
                             .background(Palette.metricAmber.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.FileUpload, contentDescription = null, tint = Palette.metricAmber, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.FileUpload, contentDescription = null, tint = Palette.metricAmber.legibleOnWash(0.14f), modifier = Modifier.size(16.dp))
                     }
                     Text(uiString(R.string.l10n_lab_book_screen_import_readings_7ad0d28f), style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                 }
@@ -373,7 +373,7 @@ private fun LabStatusChip(status: String) {
     Text(
         when (status) { "low" -> StudioText.t("low"); "high" -> StudioText.t("high"); else -> StudioText.t("in range") },
         style = NoopType.footnote,
-        color = color,
+        color = color.legibleText(),
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.14f))
@@ -541,7 +541,7 @@ private fun CorrelationResult(
                     Text(uiString(R.string.l10n_lab_book_screen_markername_signal_title_e9c07909, markerName, signal.title), style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f), maxLines = 2)
                     TrendChip(text = signedR(r), color = tint)
                     Spacer(Modifier.width(8.dp))
-                    Text(uiString(R.string.l10n_lab_book_screen_r_signedr_r_fb21be90, signedR(r)), style = NoopType.number(18f), color = tint)
+                    Text(uiString(R.string.l10n_lab_book_screen_r_signedr_r_fb21be90, signedR(r)), style = NoopType.number(18f), color = tint.legibleText())
                 }
                 Text(insightSentence(markerName, signal.title, r, correlation.clear), style = NoopType.subhead, color = Palette.textSecondary)
                 Text(

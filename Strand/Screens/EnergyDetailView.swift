@@ -452,7 +452,7 @@ struct EnergyDetailView: View {
         let color = EnergyProvenance.confidenceColor(confidence)
         return Text(EnergyProvenance.confidenceLabel(confidence))
             .font(StrandFont.footnote)
-            .foregroundStyle(color)
+            .foregroundStyle(color.legibleOnWash(0.14))
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(color.opacity(0.14), in: Capsule())

@@ -66,7 +66,7 @@ struct StagesVsTypicalCard: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(sharePct)%")
                     .font(StrandFont.captionNumber)
-                    .foregroundStyle(color)
+                    .foregroundStyle(color.legibleText)
                 Spacer()
                 Text(durationText(last)).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
                 if !deltaText.isEmpty {

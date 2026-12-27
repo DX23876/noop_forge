@@ -258,7 +258,7 @@ struct HRVSnapshotView: View {
                     .padding(.vertical, 12)
             }
             .buttonStyle(.noopProminent)
-            .tint(phase == .capturing ? StrandPalette.statusCritical : StrandPalette.accent)
+            .noopTint(phase == .capturing ? StrandPalette.statusCritical : StrandPalette.accent)
             .disabled(!bonded && phase != .capturing)
             .help(bonded
                   ? "Take a 60-second seated HRV reading from the live R-R stream."
@@ -273,7 +273,7 @@ struct HRVSnapshotView: View {
                         .padding(.vertical, 12)
                         .padding(.horizontal, 8)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
                 .appleInspiredTint("hrv")
                 .disabled(saved)
             }
@@ -328,7 +328,7 @@ struct HRVSnapshotView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
                     .font(StrandFont.number(24))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(accent.legibleText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(unit)

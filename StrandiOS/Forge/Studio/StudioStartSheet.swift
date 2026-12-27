@@ -186,7 +186,7 @@ struct StudioStartSheet: View {
             .background(ForgeBackground(tab: .training))
             .navigationBarTitleDisplayMode(.inline)
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     private func row(_ choice: StudioStartChoice, symbol: String, tint: Color, title: String, subtitle: String) -> some View {

@@ -288,7 +288,7 @@ fun SelfHostedPushScreen() {
                             probeSuccess?.offered ?: snapshot.capabilitiesOffered,
                         ),
                         style = NoopType.body,
-                        color = if (streams.isEmpty()) Palette.statusWarning else Palette.textPrimary,
+                        color = if (streams.isEmpty()) Palette.statusWarningForeground else Palette.textPrimary,
                     )
                     capabilitiesCheckedAt?.let { checkedAt ->
                         val checked = DateFormat.getDateTimeInstance(
@@ -305,7 +305,7 @@ fun SelfHostedPushScreen() {
                         if (streams.isEmpty()) stringResource(R.string.push_capabilities_none)
                         else stringResource(R.string.push_capabilities_streams, streams.joinToString(" · ")),
                         style = NoopType.footnote,
-                        color = if (streams.isEmpty()) Palette.statusWarning else Palette.textSecondary,
+                        color = if (streams.isEmpty()) Palette.statusWarningForeground else Palette.textSecondary,
                     )
                 }
                 if (snapshot.hasToken) {

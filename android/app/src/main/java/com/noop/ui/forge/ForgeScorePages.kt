@@ -42,6 +42,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.EffortScale
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -80,7 +81,7 @@ internal fun ScoreHero(value: Double?, tint: Color, metric: OrganicMetric, verdi
         if (format != null) OrganicRing(value, tint, 170.dp, metric, format = format) else OrganicRing(value, tint, 170.dp, metric)
         Spacer(Modifier.height(ForgeMetrics.space3))
         Text(verdict?.replaceFirstChar { it.titlecase(Locale.getDefault()) } ?: name,
-             style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = tint)
+             style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText())
         sentence?.let {
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(it, style = Forge.type.body, color = Forge.colors.text, textAlign = TextAlign.Center)
@@ -528,7 +529,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         val todayTarget = todayEffortTarget(if (carried) null else pct)
         todayTarget?.let { t ->
             Text(stringResource(R.string.forge_ch_target, whole(t.start), whole(t.endInclusive)),
-                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.effort,
+                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.effort.legibleText(),
                  textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         if (drivers.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

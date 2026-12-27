@@ -90,7 +90,7 @@ struct TermsGateView: View {
                         .padding(.vertical, 9)
                 }
                 .buttonStyle(.noopProminent)
-                .tint(StrandPalette.accent)
+                .noopTint(StrandPalette.accent)
                 .disabled(!allChecked)
                 .keyboardShortcut(.defaultAction)
                 .padding(26)

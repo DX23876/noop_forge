@@ -184,7 +184,7 @@ struct StudioYourWeekCard: View {
                 Text(String(localized: "Got it"))
                     .font(ForgeFont.text(.callout, .semibold)).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
         }
     }
 
@@ -207,7 +207,7 @@ struct StudioYourWeekCard: View {
         Button(action: keep) {
             Text(secondary).font(ForgeFont.text(.callout)).frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.noopBordered)
     }
 
     private func nextLine(_ next: StudioSessionRecap.Next) -> String {

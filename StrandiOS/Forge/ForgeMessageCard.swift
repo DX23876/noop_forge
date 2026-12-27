@@ -634,7 +634,7 @@ private struct ForgeMessageFace: View {
                     .accessibilityLabel(Text(verbatim: warningWord))
             }
             Text(verbatim: card.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                .lineLimit(large || card.full ? nil : 2)
+                .lineLimit(large || card.full ? nil : 3)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.trailing, picture != nil ? (fades ? 78 : 90) : hasFace ? 60 : 0)

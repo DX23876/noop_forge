@@ -40,7 +40,7 @@ struct StrengthEnduranceView: View {
         .ignoresSafeArea(edges: .top)
         .background(ForgeColor.canvas.ignoresSafeArea())
         .studioPhotoPage(title: String(localized: "Strength for endurance"), photoGone: photoGone)
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
         .task(id: ask) { await load() }
     }
 

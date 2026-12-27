@@ -60,6 +60,7 @@ import com.noop.ui.forge.ForgeExerciseLibrary
 import com.noop.ui.forge.ForgeSegmented
 import com.noop.ui.forge.PlanSymbolTile
 import com.noop.ui.forge.forgeSwitchColors
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -234,9 +235,9 @@ fun StudioReasonChip(exercise: JSONObject, action: () -> Unit, why: JSONObject? 
             .semantics { contentDescription = label; stateDescription = v.optString("value") }
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(studioSymbol("info.circle"), null, tint = tint, modifier = Modifier.size(12.dp))
-        Text(v.optString("first"), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint)
-        v.str("more")?.let { Text(it, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint) }
+        Icon(studioSymbol("info.circle"), null, tint = tint.legibleOnWash(0.12f), modifier = Modifier.size(12.dp))
+        Text(v.optString("first"), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleOnWash(0.12f))
+        v.str("more")?.let { Text(it, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleOnWash(0.12f)) }
     }
 }
 

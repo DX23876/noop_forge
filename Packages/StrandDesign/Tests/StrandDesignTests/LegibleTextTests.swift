@@ -1,34 +1,113 @@
 import XCTest
+import SwiftUI
 @testable import StrandDesign
 
+/// Words in an accent or state colour read in light appearance: at least 4.5:1 on a card and on a wash of the same
+/// colour, measured as the wash is blended on the theme's own surfaces, for every theme, one the wearer wrote included.
 final class LegibleTextTests: XCTestCase {
-    private func contrast(_ c: (r: Double, g: Double, b: Double)) -> Double {
-        LegibleText.contrast(c, LegibleText.lightSurface)
+    private typealias RGB = LegibleText.RGB
+
+    /// The colours the app tints buttons, chips and state words with, among them each entry of the photo round of
+    /// 2026-12-27.
+    private static let tints = ["#007AFF", "#F05A00", "#30B0C7", "#34C759", "#FF3B30", "#FFCC00", "#FF9500", "#00C7BE",
+                                "#FF8A1F", "#1A9E7A", "#D42A1C", "#AF52DE", "#5856D6", "#E6D5B8", "#FFFFFF"]
+    private static let washes = [0, 0.12, 0.14, 0.16, 0.18, 0.22]
+
+    private func rgb(_ hex: String) -> RGB {
+        let c = Color.sRGBComponents(hex: hex)
+        return (c.r, c.g, c.b)
     }
 
-    func testBrightAccentsReachTheMinimumOnWhite() {
-        // Yellow, orange and mint accents as used for rings and fills.
-        let accents: [(Double, Double, Double)] = [(1.0, 0.8, 0.0), (1.0, 0.58, 0.0), (0.2, 0.78, 0.35), (0.19, 0.69, 0.78)]
-        for a in accents {
-            let d = LegibleText.darkened(r: a.0, g: a.1, b: a.2)
-            XCTAssertGreaterThanOrEqual(contrast(d), LegibleText.minimumContrast, "\(a)")
+    private func surfaces(_ theme: ResolvedTheme) -> [String] {
+        let c = theme.colors
+        return [c.canvas.light, c.surface.light, c.surfaceTop.light, c.surfaceBottom.light, c.inset.light]
+    }
+
+    /// A theme somebody wrote: tinted, darker light surfaces and its own accent.
+    private func written() throws -> Theme {
+        var object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ThemeCatalog.anvil)) as! [String: Any]
+        object["id"] = "sandstone"
+        object["name"] = "Sandstone"
+        var colors = object["colors"] as! [String: Any]
+        for (role, light) in [("canvas", "#E3D3B8"), ("surface", "#EFE3CC"), ("inset", "#D8C6A6")] {
+            var pair = colors[role] as? [String: Any] ?? ["dark": "#101010"]
+            pair["light"] = light
+            colors[role] = pair
+        }
+        colors["accent"] = ["light": "#E0A100", "dark": "#FFC933"]
+        object["colors"] = colors
+        return try JSONDecoder().decode(Theme.self, from: JSONSerialization.data(withJSONObject: object))
+    }
+
+    func testEveryTintReadsOnItsOwnWashOnEverySurfaceOfEveryTheme() throws {
+        for theme in try ThemeCatalog.all + [written()] {
+            let resolved = ResolvedTheme(theme)
+            let ground = LegibleText.darkest(surfaces(resolved))
+            let accent = [resolved.colors.accent?.light].compactMap { $0 }
+            for hex in Self.tints + accent {
+                for wash in Self.washes {
+                    let words = LegibleText.readable(rgb(hex), on: ground, wash: wash)
+                    for surface in surfaces(resolved) {
+                        // A theme whose light surfaces run from dark to pale (Lumen is dark in both) is only held to
+                        // its darkest one.
+                        guard LegibleText.contrast(rgb(surface), (0, 0, 0)) > 7 else { continue }
+                        let behind = LegibleText.blended(rgb(hex), over: rgb(surface), opacity: wash)
+                        XCTAssertGreaterThanOrEqual(LegibleText.contrast(words, behind), LegibleText.minimumContrast,
+                                                    "\(theme.id) \(hex) on \(surface) washed \(wash)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// The bug itself: the plain colour on its own wash, as iOS draws a tinted button.
+    func testThePlainColourDidNotReadThere() {
+        for hex in ["#007AFF", "#F05A00", "#30B0C7", "#FFCC00"] {
+            let behind = LegibleText.blended(rgb(hex), over: (1, 1, 1), opacity: LegibleText.systemWashOpacity)
+            XCTAssertLessThan(LegibleText.contrast(rgb(hex), behind), 3.5, hex)
         }
     }
 
     func testAnAlreadyReadableColourIsLeftAlone() {
-        let dark = LegibleText.darkened(r: 0.1, g: 0.1, b: 0.4)
-        XCTAssertEqual(dark.r, 0.1, accuracy: 1e-9)
-        XCTAssertEqual(dark.g, 0.1, accuracy: 1e-9)
-        XCTAssertEqual(dark.b, 0.4, accuracy: 1e-9)
+        let c = LegibleText.readable((0.1, 0.1, 0.4), on: (1, 1, 1), wash: 0.18)
+        XCTAssertTrue(c == (0.1, 0.1, 0.4))
     }
 
     func testDarkeningKeepsTheHueOrder() {
-        let d = LegibleText.darkened(r: 1.0, g: 0.8, b: 0.0)
-        XCTAssertGreaterThan(d.r, d.g)
-        XCTAssertGreaterThan(d.g, d.b)
+        let c = LegibleText.readable(rgb("#FFCC00"), on: (1, 1, 1), wash: 0.18)
+        XCTAssertGreaterThan(c.r, c.g)
+        XCTAssertGreaterThanOrEqual(c.g, c.b)
     }
 
-    func testWhiteIsDarkenedAllTheWayToReadable() {
-        XCTAssertGreaterThanOrEqual(contrast(LegibleText.darkened(r: 1, g: 1, b: 1)), LegibleText.minimumContrast)
+    @MainActor
+    func testTheGroundFollowsTheThemeDrawnNow() throws {
+        let theme = try written()
+        let expected = LegibleText.darkest(surfaces(ResolvedTheme(theme)))
+        let ground = ThemeStore.drawingPreview(of: theme) { LegibleText.lightGround() }
+        XCTAssertTrue(ground == expected)
+        XCTAssertTrue(ground == rgb("#D8C6A6"))
     }
+
+    #if os(macOS)
+    /// In dark the colour comes back as it was; in light it is the darkened one.
+    @MainActor
+    func testOnlyLightAppearanceChanges() throws {
+        func shown(_ color: Color, _ name: NSAppearance.Name) throws -> RGB {
+            var out: RGB = (0, 0, 0)
+            try XCTUnwrap(NSAppearance(named: name)).performAsCurrentDrawingAppearance {
+                let c = NSColor(color).usingColorSpace(.sRGB)!
+                out = (Double(c.redComponent), Double(c.greenComponent), Double(c.blueComponent))
+            }
+            return out
+        }
+        let orange = Color(light: "#F05A00", dark: "#FF9F36")
+        for words in [orange.legibleText, orange.legibleOnWash()] {
+            let dark = try shown(words, .darkAqua), light = try shown(words, .aqua)
+            XCTAssertEqual(dark.r, rgb("#FF9F36").r, accuracy: 0.005)
+            XCTAssertEqual(dark.g, rgb("#FF9F36").g, accuracy: 0.005)
+            XCTAssertEqual(dark.b, rgb("#FF9F36").b, accuracy: 0.005)
+            XCTAssertGreaterThanOrEqual(LegibleText.contrast(light, (1, 1, 1)), LegibleText.minimumContrast)
+        }
+    }
+    #endif
 }

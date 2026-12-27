@@ -82,6 +82,7 @@ import com.noop.notif.CyclePagePrefs
 import com.noop.notif.FertileReminderWorker
 import com.noop.ui.AppViewModel
 import com.noop.ui.HostedPalette
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -358,7 +359,7 @@ private fun CycleLogRow(onLog: () -> Unit) {
                 Column(Modifier.fillMaxWidth().heightIn(min = 72.dp), horizontalAlignment = Alignment.CenterHorizontally,
                        verticalArrangement = Arrangement.Center) {
                     Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                        Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.14f), modifier = Modifier.size(20.dp))
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1)
@@ -473,7 +474,7 @@ private fun CycleTopicCard(topic: CycleTopic, phase: CyclePhase, snap: CycleSnap
     ForgeCard(Modifier.width(250.dp).heightIn(min = 190.dp).fillMaxHeight().clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(topic.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                Icon(topic.icon, contentDescription = null, tint = tint.legibleOnWash(0.14f), modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(10.dp))
             Text(stringResource(topic.title), style = Forge.type.headline, color = colors.text)
@@ -509,7 +510,7 @@ private fun CycleTopicPage(topic: CycleTopic, phase: CyclePhase, snap: CycleSnap
                  modifier = Modifier.background(tint, CircleShape).padding(horizontal = ForgeMetrics.space3, vertical = 6.dp))
             Spacer(Modifier.height(10.dp))
             Box(Modifier.size(84.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(topic.icon, contentDescription = null, tint = tint, modifier = Modifier.size(40.dp))
+                Icon(topic.icon, contentDescription = null, tint = tint.legibleOnWash(0.14f), modifier = Modifier.size(40.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(stringResource(topic.title), style = Forge.type.title1, color = colors.text)

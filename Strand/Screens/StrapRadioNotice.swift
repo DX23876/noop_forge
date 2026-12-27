@@ -21,7 +21,7 @@ struct StrapRadioNotice: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                StrapRadioButton(radio: radio).tint(StrandPalette.accent)
+                StrapRadioButton(radio: radio).noopTint(StrandPalette.accent)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
@@ -38,7 +38,7 @@ struct StrapRadioButton: View {
     var body: some View {
         if let label = StrapRadioText.words(radio)?.button, let url = Self.settingsURL(radio) {
             Button { PlatformOpen.url(url) } label: { Label(label, systemImage: "gear") }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
         }
     }
 

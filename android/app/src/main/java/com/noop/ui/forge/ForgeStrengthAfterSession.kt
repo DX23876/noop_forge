@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreShadow
 import com.noop.core.CoreStrengthRound
 import com.noop.core.StudioText
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -201,7 +202,7 @@ private fun LoadChoice(muscle: String, label: String, chosen: Boolean, modifier:
             .semantics { contentDescription = described; selected = chosen }.padding(horizontal = 4.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center) {
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
-             color = if (chosen) accent else Forge.colors.text)
+             color = if (chosen) accent.legibleOnWash(0.22f) else Forge.colors.text)
     }
 }
 

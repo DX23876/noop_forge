@@ -39,7 +39,7 @@ struct ForgeEffectRow<Detail: View>: View {
                         .accessibilityHidden(true)
                     Text(value)
                         .font(StrandFont.number(15).monospacedDigit())
-                        .foregroundStyle(tint)
+                        .foregroundStyle(tint.legibleText)
                         .lineLimit(1)
                         .frame(minWidth: 44, alignment: .trailing)
                 }

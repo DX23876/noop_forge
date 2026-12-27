@@ -193,8 +193,8 @@ struct GoalActionEditorView: View {
                                     if weekdays.contains(weekday) { weekdays.remove(weekday) }
                                     else { weekdays.insert(weekday) }
                                 }
-                                .buttonStyle(.bordered)
-                                .tint(weekdays.contains(weekday) ? StrandPalette.accent : StrandPalette.textTertiary)
+                                .buttonStyle(.noopBordered)
+                                .noopTint(weekdays.contains(weekday) ? StrandPalette.accent : StrandPalette.textTertiary)
                             }
                         }
                     }

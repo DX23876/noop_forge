@@ -140,7 +140,7 @@ extension StrengthView {
                 .lineLimit(1)
             Text(Self.shortDay(day))
                 .font(StrandFont.caption)
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.legibleText)
                 .lineLimit(1)
         }
         .padding(.horizontal, 11)
