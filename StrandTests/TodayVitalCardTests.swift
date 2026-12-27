@@ -95,6 +95,24 @@ final class TodayVitalCardTests: XCTestCase {
                           "with motion banked, the phone-step-days countdown is the honest message")
     }
 
+    /// Every step-estimate line is a catalogue key of the app, never the engine's fixed English with a plural glued on.
+    func testStepsEstimateLinesCountDays() {
+        typealias F = StepsCalibrationFormat
+        XCTAssertEqual(F.headline(.needsMoreDays(have: 0, need: 3)), "Connect your phone's step count to estimate steps")
+        XCTAssertEqual(F.headline(.needsMoreDays(have: 1, need: 3)), "Need 2 more days where your phone also counted steps")
+        XCTAssertEqual(F.headline(.needsMoreDays(have: 2, need: 3)), "Need 1 more day where your phone also counted steps")
+        XCTAssertEqual(F.headline(.calibrated(coefficient: 2, sampleDays: 1, confidence: 0.2)), "Estimated from 1 day your phone also counted")
+        XCTAssertEqual(F.headline(.calibrated(coefficient: 2, sampleDays: 6, confidence: 0.6)), "Estimated from 6 days your phone also counted")
+        XCTAssertEqual(F.reason(.calibrated(coefficient: 2, sampleDays: 6, confidence: 0.6)), "6 days your phone also counted")
+        XCTAssertEqual(F.reason(.manual(coefficient: 2, sampleDays: 6)), "Calibrated by hand")
+    }
+
+    /// The stress check-ins name the wearer's own quiet times, not a fixed ten to seven.
+    func testTheStressCheckInsNameTheWearersQuietTimes() {
+        let english = NextStrapAlarm.Style(locale: Locale(identifier: "en_GB"), uses24Hour: true)
+        XCTAssertEqual(BiofeedbackPrefs.quietHoursLine(night: (start: 23 * 60 + 30, end: 6 * 60), style: english), "Never asks between 23:30 and 06:00.")
+    }
+
     /// Once a coefficient exists (auto or manual), the caption is nil — a blank day is just a quiet
     /// one below the motion floor, not a missing input, and there is nothing for the user to go do.
     func testStepsCaptionNilOnceCalibrated() {
