@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.noop.R
+import com.noop.core.ChartFigure
 import com.noop.core.CoreCharts
 import com.noop.core.CoreRead
 import com.noop.core.CoreTraining
