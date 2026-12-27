@@ -231,7 +231,8 @@ private fun MedicationWeek(days: List<JSONObject>, shown: String?, today: String
                 Text(weekdayName(context, weekdayOf(day), TextStyle.SHORT_STANDALONE), style = Forge.type.footnote, maxLines = 1,
                      color = if (day == shown) Forge.colors.text else Forge.colors.textSecondary)
                 doses.take(4).forEach { MedicationMark(it.getString("state"), 16.dp) }
-                if (doses.size > 4) Text("+${doses.size - 4}", style = Forge.type.caption, color = Forge.colors.textSecondary)
+                val more = "+${doses.size - 4}"
+                if (doses.size > 4) Text(more, style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
         }
     }
@@ -286,7 +287,7 @@ internal fun MedicationDoseRow(title: String, line: String, state: String, busy:
         Box(Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp)
                 .clickable(enabled = !busy, role = Role.Button) { onAnswer(if (open) CoreMedications.Answer.skipped else CoreMedications.Answer.open) }
                 .padding(horizontal = ForgeMetrics.space2), contentAlignment = Alignment.Center) {
-            Text(StudioText.t(if (open) "Skip" else "Undo"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
+            Text(if (open) StudioText.t("Skip") else StudioText.t("Undo"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
         }
     }
 }

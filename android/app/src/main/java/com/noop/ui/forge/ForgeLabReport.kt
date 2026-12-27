@@ -345,7 +345,7 @@ private fun ValueRow(row: JSONObject, words: JSONObject, isOn: Boolean, onTick: 
         else {
             Row(Modifier.fillMaxWidth().background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.tileRadius)).heightIn(min = 48.dp).padding(horizontal = ForgeMetrics.space3),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                val said = "${row.optString("title")}, ${words.optString("change")}"
+                val said = listOf(row.optString("title"), words.optString("change")).joinToString(", ")
                 BasicTextField(typed, { value -> if (value.length <= 9 && value.all { it.isDigit() || it == '.' || it == ',' }) typed = value },
                     Modifier.weight(1f).semantics { contentDescription = said }, singleLine = true, textStyle = Forge.type.bodyNumber.copy(color = Forge.colors.text),
                     cursorBrush = SolidColor(Forge.colors.accent), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done))

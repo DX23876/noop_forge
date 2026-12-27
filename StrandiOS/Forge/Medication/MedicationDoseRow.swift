@@ -38,7 +38,7 @@ struct MedicationDoseRow: View {
         }
         .padding(.leading, 16).padding(.trailing, 8)
         .disabled(busy)
-        .sensoryFeedback(.success, trigger: state) { _, new in new == .taken }
+        .onChange(of: state) { _, new in if new == .taken { StrandHaptic.success.play() } }
     }
 }
 

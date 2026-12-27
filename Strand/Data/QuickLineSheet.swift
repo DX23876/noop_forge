@@ -81,7 +81,7 @@ enum QuickLineSheet {
         var ask = String(localized: "What do you want to log?")
         var read = String(localized: "Read")
         var clear = String(localized: "Clear")
-        var log = String(localized: "Log")
+        var log = String(localized: "Log it")
         var leaveOut = String(localized: "Leave out")
         var when = String(localized: "When")
         var other = String(localized: "Choose another food")

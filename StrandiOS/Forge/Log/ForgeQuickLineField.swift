@@ -11,7 +11,7 @@ struct ForgeQuickLineField: View {
     /// The coach is on, so it can be asked about what was not understood.
     let coachOn: Bool
     let onPick: (ForgeLogChoice) -> Void
-    @WatchedRepository() private var repo: Repository
+    @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
     @StateObject private var model = ForgeQuickLineModel()
@@ -98,7 +98,7 @@ struct ForgeQuickLineField: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(StrandPalette.statusPositive).accessibilityHidden(true)
-                Text(verbatim: undo == nil ? model.words.already : "\(model.words.logged): \(entry.card.title), \(entry.card.value)")
+                Text(verbatim: undo == nil ? model.words.already : [model.words.logged, entry.card.title, entry.card.value].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)

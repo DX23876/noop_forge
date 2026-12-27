@@ -374,7 +374,7 @@ private fun ColumnScope.SoberHistory(detail: JSONObject?, onOpen: (JSONObject) -
             if (entries.size > FIRST_ENTRIES) {
                 HubDivider(ForgeMetrics.space4)
                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { full = !full }, contentAlignment = Alignment.Center) {
-                    Text(StudioText.t(if (full) "Show less" else "Show all"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent.legibleText())
+                    Text(if (full) StudioText.t("Show less") else StudioText.t("Show all"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent.legibleText())
                 }
             }
         }
@@ -390,7 +390,8 @@ private fun ColumnScope.SoberHistory(detail: JSONObject?, onOpen: (JSONObject) -
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
                     Text(wire.getString("text"), Modifier.weight(1f), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                    Text(stretch.jsonLong("endTs")?.let { StudioText.t("%@ to %@", from, PrivateFormat.day(context, it)) } ?: StudioText.t("Since %@", from),
+                    val until = stretch.jsonLong("endTs")
+                    Text(until?.let { StudioText.t("%@ to %@", from, PrivateFormat.day(context, it)) } ?: StudioText.t("Since %@", from),
                          style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
             }
