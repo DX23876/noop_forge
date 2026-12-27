@@ -574,6 +574,7 @@ struct TodayView: View {
     @State private var showMomentumMore = false
     /// The resolved feed. Rebuilt only when `momentumKey` changes — see that type for why.
     @State private var momentumFeed: [MomentumMessage] = []
+    @State private var momentumSleepDebtMin: Double?
 
     // S5: the Key Metrics grid caps at the first `metricsCollapsedCap` tiles behind a "Show all metrics"
     // expander, collapsing OVERFLOW only (never dropping or reordering a user-selected tile, #251). @State
@@ -1633,7 +1634,11 @@ struct TodayView: View {
         // day-scoped, so navigating must re-fetch them for the newly selected window.
         .task(id: dashboardLoadKey) { await loadAll() }
         // Momentum is resolved here, not in the body — see `MomentumKey`.
-        .task(id: momentumKey) { rebuildMomentum() }
+        .task(id: momentumKey) {
+            momentumSleepDebtMin = await repo.sleepDebtMin()
+            guard !Task.isCancelled else { return }
+            rebuildMomentum()
+        }
         // #989: hydration writes don't bump refreshSeq, so the card needs its own triggers, a logged /
         // edited / deleted drink (hydrationSeq) and the Settings feature toggle both re-read just the two
         // hydration fields. Cheap (one metricSeries row), never re-runs the heavy loads.
@@ -2486,7 +2491,7 @@ struct TodayView: View {
     }
 
     /// This screen's half of the Momentum inputs. Everything derived identically for both Today
-    /// variants (medians, sleep need, goals, plan, strain run) lives in `MomentumBuilder.inputs(_:)`;
+    /// variants (medians, goals, plan, strain run) lives in `MomentumBuilder.inputs(_:)`;
     /// this only supplies what is genuinely screen-specific.
     private func momentumContext(d: DailyMetric?) -> MomentumBuilder.Context {
         var c = MomentumBuilder.Context()
@@ -2495,7 +2500,7 @@ struct TodayView: View {
         c.lastScoredDay = lastScoredRecoveryDay
         c.allDays = repo.days
         c.hrvBaseline = repo.chargeBaselines(forDay: selectedDayKey)?.hrv
-        c.restTraits = repo.restTraits
+        c.sleepDebtMin = selectedDayOffset == 0 ? momentumSleepDebtMin : nil
         c.dayKey = selectedDayKey
         c.isToday = selectedDayOffset == 0
         c.carriedCaption = lastScoredRecoveryDay.map { carriedCaption($0) }

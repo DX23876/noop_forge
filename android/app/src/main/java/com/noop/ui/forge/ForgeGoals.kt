@@ -1340,14 +1340,14 @@ private fun longDate(day: String): String = parse(day)?.let {
 } ?: day
 
 private fun goalDay(day: String): String = parse(day)?.let {
-    java.time.format.DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()).format(it)
+    java.time.format.DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM"), Locale.getDefault()).format(it)
 } ?: day
 
 @Composable
 private fun range(days: List<String>): String {
     val first = days.firstOrNull()?.let(::parse) ?: return ""
     val last = days.lastOrNull()?.let(::parse) ?: return ""
-    fun f(d: LocalDate) = java.time.format.DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault()).format(d)
+    fun f(d: LocalDate) = java.time.format.DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMMM"), Locale.getDefault()).format(d)
     return stringResource(R.string.forge_goals_range, f(first), f(last))
 }
 

@@ -1,5 +1,6 @@
 import XCTest
 import StrandAnalytics
+import StrandCore
 import StrandTraining
 @testable import NoopCore
 
@@ -14,6 +15,28 @@ final class CoreWhatWorksTests: XCTestCase {
         XCTAssertEqual(wire.rows[0].detail, "Counted so far: 0 with, 0 without. Each side needs at least 8.")
         let json = try XCTUnwrap(String(data: JSONEncoder().encode(wire), encoding: .utf8))
         XCTAssertTrue(json.contains("\"stageText\":\"Too early\""))
+    }
+}
+
+/// The journal's card says a sentence several behaviours share once, with all their names.
+final class CoreJournalWhatWorksCardTests: XCTestCase {
+    private func line(_ id: String, _ verdict: JournalWhatWorks.Verdict, note: String? = nil) -> JournalWhatWorksText.Line {
+        .init(id: id, name: id.capitalized, verdict: verdict.rawValue, text: verdict.rawValue, note: note)
+    }
+
+    func testBehavioursWithoutADifferenceShareOneEntry() {
+        let card = JournalWhatWorksText.card([line("alcohol", .clear, note: "days"), line("caffeine", .noDifference, note: "30 days"),
+                                              line("reading", .noDifference, note: "12 days"), line("travel", .tooFew),
+                                              line("sauna", .noDifference), line("magnesium", .unchanged, note: "same"),
+                                              line("vitamin", .unchanged, note: "same")])
+        XCTAssertEqual(card.map(\.name), ["Alcohol", "Caffeine, Reading, Sauna", "Travel", "Magnesium, Vitamin"])
+        XCTAssertEqual(card.map(\.note), ["days", nil, nil, "same"], "days that differ per behaviour are not shown for all")
+        XCTAssertEqual(Set(card.map(\.id)).count, card.count)
+    }
+
+    func testOneBehaviourKeepsItsDays() {
+        let one = [line("caffeine", .noDifference, note: "30 days")]
+        XCTAssertEqual(JournalWhatWorksText.card(one), one)
     }
 }
 

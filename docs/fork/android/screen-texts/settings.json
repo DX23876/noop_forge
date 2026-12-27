@@ -129,7 +129,7 @@
   {"text": "Import an Apple Health export (Health app → profile → Export All Health Data → export.zip). 7 years of HR, HRV, sleep, SpO₂, steps and more, streamed locally. Large exports take a minute or two.", "file": "DataSourcesView.swift", "why": "open"},
   {"text": "Import your Mi Band history (steps, heart rate, resting HR, sleep stages, SpO₂, stress and sleep score) straight from the Mi Fitness app. On your iPhone: Files → On My iPhone → Mi Fitness, long-press the folder → Compress, then choose the .zip here. Fully offline; no Xiaomi account or Bluetooth needed. Smart Band 8/9/10.", "file": "DataSourcesView.swift", "why": "open"},
   {"text": "Hevy (API sync)", "file": "DataSourcesView.swift", "why": "open"},
-  {"text": "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer.", "file": "DataSourcesView.swift", "why": "open"},
+  {"text": "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. The weight you lift is shown on its own and never counts as Strain. You need Hevy Pro. Your key is in Hevy's settings on the web, under Developer.", "file": "DataSourcesView.swift", "why": "open"},
   {"text": "Remove every synced Hevy session?", "file": "DataSourcesView.swift", "why": "open"},
   {"text": "Remove everything", "file": "DataSourcesView.swift", "why": "open"},
   {"text": "This deletes the sessions, sets and exercises Forge synced from Hevy. Your Hevy account is untouched.", "file": "DataSourcesView.swift", "why": "open"},

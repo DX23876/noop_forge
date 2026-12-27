@@ -271,7 +271,7 @@ struct SettingsThemeEditor: View {
         SettingsListGroup(title: "Sleep stages") {
             SettingsPreviewTiles(title: "Told apart by",
                                  info: Text("Height and pattern show the stages without their colours too."),
-                                 options: [(.plain, Text("Colour")), (.height, Text("Colour and height")), (.pattern, Text("Colour and pattern"))],
+                                 options: [(.plain, Text("Colour")), (.height, Text("With height")), (.pattern, Text("With pattern"))],
                                  selection: $draft.stageMark, columns: 3, height: 40) { mark in
                 ThemeStagesPicture(mark: mark)
             }

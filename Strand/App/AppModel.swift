@@ -824,10 +824,8 @@ final class AppModel: ObservableObject {
                     self.live.connected = true
                     self.live.charging = true
                 }
-                // `--demo-strap well`: the Strap page says connected too, as Strap Health does.
-                if let i = CommandLine.arguments.firstIndex(of: "--demo-strap"), CommandLine.arguments.dropFirst(i + 1).first == "well" {
-                    self.live.connected = true
-                }
+                // `--demo-strap well` or `noPulse`: the Strap page says connected too, as Strap Health does.
+                if let kind = StrapHealthDemo.asked, StrapHealthDemo.link(kind).connected { self.live.connected = true }
             }
             #endif
             // First paint is bounded by recent display data, never the user's complete archive. Full
@@ -2754,18 +2752,18 @@ final class AppModel: ObservableObject {
     /// Post the local notification mirroring the smart-alarm wake buzz. Called from the
     /// `onSmartAlarmFired` hook. No-op on macOS and when wrist alerts are off.
     static func postSmartAlarm() {
-        let body = String(localized: "Good morning. Your smart alarm just woke you.")
-        AlertInbox.post(.smartAlarm, title: String(localized: "Smart alarm"), message: body)
+        let words = AppMessageText.smartAlarm()
+        AlertInbox.post(.smartAlarm, title: words.title, message: words.body)
         #if os(iOS)
         // The phone rings its own alarm at this very moment; a second sound over it says nothing new.
         guard NextStrapAlarm.phoneRings else {
-            postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
+            postWristAlert(identifier: "smart-alarm-wake", title: words.title, body: words.body)
             return
         }
         // Asked now, not remembered: the permission can have been taken away in Settings since the alarm was set.
         Task {
             guard await !PhoneWakeAlarm.isAllowedNow() else { return }
-            postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
+            postWristAlert(identifier: "smart-alarm-wake", title: words.title, body: words.body)
         }
         #endif
     }

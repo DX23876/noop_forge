@@ -39,7 +39,7 @@ struct UpdatesInboxView: View {
             content
             if !updateStore.items.isEmpty || !updateStore.messages.isEmpty {
                 Divider().overlay(StrandPalette.hairline)
-                footer
+                footer.footBar()
             }
         }
         #if os(macOS)
@@ -551,11 +551,13 @@ private struct AppMessageRow: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     // A letter is read on its page, so its row only starts it.
-                    Text(message.shownBody)
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .lineLimit(opensAsLetter ? 3 : nil)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !message.shownBody.isEmpty {
+                        Text(message.shownBody)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .lineLimit(opensAsLetter ? 3 : nil)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: 6) {
                         // Where it came from: the app's own reckoning, or the coach's words.
                         Text(message.kind.fromCoach ? LocalizedStringKey("Coach") : LocalizedStringKey("App"))

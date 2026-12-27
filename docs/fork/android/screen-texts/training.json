@@ -458,5 +458,6 @@
   {"text": "Created by you", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
   {"text": "ExerciseDB", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
   {"text": "Included in the offline starter library.", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
-  {"text": "Provider content is shown only under the provider's applicable rights.", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"}
+  {"text": "Provider content is shown only under the provider's applicable rights.", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
+  {"text": "How was your workout today?", "file": "TrainingFlagshipText.swift", "why": "words: How was your workout today? (the core hands the title over in CoreTrainingGuidance, ForgeYesterdayCheck draws it)"}
 ]}

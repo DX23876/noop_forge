@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -44,6 +46,7 @@ import com.noop.ui.StressBand
  * kept even without a trend, so every tile of a row has the same layout. The surface fills the whole slot, so a row
  * of tiles is as tall as its tallest. Analysis migration required: no.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value: String?, unit: String, caption: String?,
                             noData: String, dense: Boolean, modifier: Modifier = Modifier, delta: String? = null,
@@ -129,9 +132,12 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                     val line = if (value == null) caption ?: noData
                                else if (dense && goalWithUnit != null) com.noop.core.StudioText.t("of %@", goalWithUnit) else caption
                     if (dense && delta != null && value != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Side by side only where both fit whole, else the caption takes the line below (as the
+                        // iPhone's): "usually 73.4" beside "from yesterday" squeezed the date into a narrow strip.
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             DeltaText(delta)
-                            if (line != null) { Spacer(Modifier.width(5.dp)); ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.weight(1f), maxLines = 2) }
+                            if (line != null) ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, maxLines = 2)
                         }
                     } else if (line != null) {
                         // Two lines, as iOS's caption: a German line wraps in a small tile instead of being cut short.

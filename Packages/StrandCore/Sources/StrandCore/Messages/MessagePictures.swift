@@ -20,14 +20,19 @@ public enum MessagePictures {
         /// Only for a goal known to be about training or sleep (`harmless`): a cake never stands beside a goal about
         /// weight, food or drinking.
         let careful: Bool
+        /// The one sport it shows (`PlannedDay.Family`): only beside a message about a session of that sport, so a bicycle
+        /// never stands beside a swim. Nil for a picture that shows none.
+        let sport: String?
 
-        init(_ name: String, _ group: String, _ hour: Hour, seasons: [Season] = [], weather: Weather? = nil, careful: Bool = false) {
+        init(_ name: String, _ group: String, _ hour: Hour, seasons: [Season] = [], weather: Weather? = nil, careful: Bool = false,
+             sport: String? = nil) {
             self.name = name
             self.group = group
             self.hour = hour
             self.seasons = seasons
             self.weather = weather
             self.careful = careful
+            self.sport = sport
         }
 
         /// "female" and "male" for the two versions of a scene with a person in it, nil for a picture for everybody.
@@ -101,7 +106,7 @@ public enum MessagePictures {
 
     /// The picture for the message `id` of `group` on `day`, or nil when none fits: the card is complete without one.
     /// `recent`: the pictures of the last days, which rest while another is left. `subject`: what the message's goal
-    /// measures, nil when it is not known.
+    /// measures or the sport of its session, nil when it is not known.
     public static func pick(group: String, day: String, id: String, context: Context, recent: Set<String> = [],
                             subject: String? = nil) -> String? {
         let season = season(month: context.month, region: context.region)
@@ -110,6 +115,7 @@ public enum MessagePictures {
             if !p.seasons.isEmpty, !(season.map(p.seasons.contains) ?? false) { return false }
             if let weather = p.weather, weather != context.weather { return false }
             if p.careful, !(subject.map(harmless.contains) ?? false) { return false }
+            if let sport = p.sport, sport != subject { return false }
             if let version = p.version, let sex = context.sex, sex == "female" || sex == "male" { return version == sex }
             return true
         }.map(\.name).sorted()
@@ -183,11 +189,11 @@ public enum MessagePictures {
         .init("msg_cardio_path", "cardio", .daytime),
         .init("msg_cardio_pool", "cardio", .any),
         .init("msg_cardio_rower", "cardio", .any),
-        .init("msg_done_run_f", "done", .daytime),
-        .init("msg_done_run_m", "done", .daytime),
-        .init("msg_done_bike_wall", "done", .daytime),
-        .init("msg_done_pool_edge", "done", .any),
-        .init("msg_done_hiker", "done", .daytime),
+        .init("msg_done_run_f", "done", .daytime, sport: "running"),
+        .init("msg_done_run_m", "done", .daytime, sport: "running"),
+        .init("msg_done_bike_wall", "done", .daytime, sport: "cycling"),
+        .init("msg_done_pool_edge", "done", .any, sport: "swimming"),
+        .init("msg_done_hiker", "done", .daytime, sport: "hiking"),
         .init("msg_done_towel_evening", "done", .evening),
         .init("msg_bed_teeth", "bed", .evening),
         .init("msg_bed_stairs", "bed", .evening),

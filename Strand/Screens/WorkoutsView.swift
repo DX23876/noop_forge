@@ -305,7 +305,7 @@ struct WorkoutsView: View {
         // No page picture: the orange disc with its runner and badge beside the title was decoration only, and
         // the calm-chrome direction keeps coloured discs out of page heads (unslop round 2026-12-18).
         .forgeUndoBar(undo)
-        // The new design's Training area: its controls in the theme's training colour, else the one Training green.
+        // The new design's Training area: its controls in the theme's training colour.
         .environment(\.appleInspiredControlColor,
                      NoopVisualStyle.skin == .forge ? Self.trainingControl : nil)
         .noopTint(NoopVisualStyle.skin == .forge ? Self.trainingControl : StrandPalette.accent)
@@ -1332,9 +1332,8 @@ struct WorkoutsView: View {
     // both were previously reachable only from a menu on iOS and nowhere at all in the macOS sidebar. A
     // row here is where someone actually stands when that question occurs to them.
 
-    private static var trainingControl: Color {
-        ThemeArea.training.accent(or: Color(light: "#248A3D", dark: "#30D158"))
-    }
+    /// The same training colour as the Training tab's own button; a green of its own stood beside orange everywhere else.
+    private static var trainingControl: Color { StrandPalette.forgeTrainingAccent }
 
     private var analysisRow: some View {
         // Side by side, or one under the other where the text size leaves half a width too little room.

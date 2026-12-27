@@ -273,6 +273,9 @@ enum AppleDemoSeeder {
     @MainActor
     private static func seedDemoPeriodGoalsIfNeeded() {
         let store = PeriodGoalStore.shared
+        // Before the guard: a demo that already has goals still opened the overview on its introduction, so the goals
+        // page itself was never photographed.
+        UserDefaults.standard.set(true, forKey: GoalPrefs.introSeenKey)
         guard store.goals.isEmpty else { return }
         let today = Repository.localDayKey(Date())
         let created = Date().addingTimeInterval(-70 * 86_400)
@@ -283,14 +286,13 @@ enum AppleDemoSeeder {
             PeriodGoal(metric: .trainingMinutes, period: .month, target: 2_400, createdAt: created),
         ]
         for goal in goals { store.commit(goal, today: today) }
-        UserDefaults.standard.set(true, forKey: GoalPrefs.introSeenKey)
     }
 
     /// Long-term goals from the catalog, one per shape of the walkthrough and sized to the seeded data so
     /// their pages show different states: cycling kilometres on course (about two 15 km rides a week),
     /// a 10 km run still on its way (runs are rare and around 6 km), a 5 km walk already managed (the
-    /// longest walks reach 6 km), average sleep just under 7.5 h (the nights centre on 7.2 h) and an
-    /// undated weight target far below the slowly falling scale. The two older demo goals beside them
+    /// longest walks reach 6 km), and average sleep just under 7.5 h (the nights centre on 7.2 h).
+    /// The older demo goals beside them
     /// get their templates from the tracking store, as a real install's would. Once per install; the
     /// long-term ceiling goes to ten so all of them fit.
     @MainActor
@@ -321,10 +323,9 @@ enum AppleDemoSeeder {
         let sleep = CoachGoal(kind: .sleep, title: "Sleep 7.5 hours", baseline: 7, target: 7.5, createdAt: days(-50),
                               templateId: GoalTemplateID.sleepAverage.rawValue,
                               measure: GoalMeasureSpec(metric: .sleepAverage))
-        let weight = CoachGoal(kind: .weight, title: "Down to 85 kg", baseline: 97, target: 85, createdAt: days(-110),
-                               templateId: GoalTemplateID.weightLose.rawValue,
-                               measure: GoalMeasureSpec(metric: .weight))
-        for goal in [ride, run, walk, sleep, weight] { store.commit(goal) }
+        // No weight goal here: the shared demo goals carry the one that fits the scale (`DemoDataset.goals`). A second
+        // one down to 85 kg stood on the Weight page beside "Down to 69 kg" on Today.
+        for goal in [ride, run, walk, sleep] { store.commit(goal) }
         periods.commit(PeriodGoal(metric: .distance, period: .week, target: 30, sportFilter: ["Cycling"],
                                   parentGoalId: ride.id, createdAt: days(-100), followsParent: true), today: today)
         // The demo's nights goal already exists among the weekly goals; the sleep goal adopts it.

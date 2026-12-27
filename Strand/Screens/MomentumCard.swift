@@ -195,7 +195,7 @@ struct MomentumCard: View {
     /// The progress chip, the message's own action, and the "there is more" affordance.
     @ViewBuilder
     private var footer: some View {
-        let hasFooter = message.progress != nil || message.deltaText != nil || message.action != nil
+        let hasFooter = message.progress != nil || message.compactDelta != nil || message.action != nil
         if hasFooter {
             HStack(spacing: 8) {
                 if let p = message.progress {
@@ -203,7 +203,7 @@ struct MomentumCard: View {
                     // and a chip repeating them made the card say one thing twice.
                     chip(text: p.chipText ?? p.percentText, tint: tint)
                 }
-                if let delta = message.deltaText {
+                if let delta = message.compactDelta {
                     chip(text: delta, tint: tint)
                 }
                 if let action = message.action {

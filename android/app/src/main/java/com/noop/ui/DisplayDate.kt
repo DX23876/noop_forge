@@ -10,4 +10,4 @@ import java.util.Locale
 internal fun displayDatePattern(skeleton: String, locale: Locale = Locale.getDefault()): String =
     runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }.getOrNull()
         // The plain JVM of the unit tests has no Android date patterns.
-        ?: skeleton.replace("EEE", "EEE ").replace("dMMM", "d MMM").replace("MMMy", "MMM y")
+        ?: skeleton.replace(Regex("E+")) { it.value + " " }.replace("dMMM", "d MMM").replace("MMMy", "MMM y")

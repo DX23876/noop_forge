@@ -49,11 +49,11 @@ import org.json.JSONObject
 
 /**
  * The message card with everything that feeds it. [states] is what the state of the day says (`today.stateLine`), [basis]
- * what the scores stand on; [ready] once the page read its day.
+ * what the scores stand on, [nightMeasured] whether last night has a Recovery of its own; [ready] once the page read its day.
  */
 @Composable
 internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boolean, states: JSONArray?, basis: String?,
-                                rings: ForgeMessageRings) {
+                                nightMeasured: Boolean, rings: ForgeMessageRings) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -129,7 +129,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     LaunchedEffect(day, ready) { if (ready) { delay(2_500); waited = true } }
     val readFor = JSONObject().putOpt("page", day.takeIf { ready }).putOpt("advice", guidance?.today).putOpt("momentum", feed.day)
         .put("waited", waited)
-    val found = remember(readFor.toString(), advice, headline, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
+    val found = remember(readFor.toString(), advice, headline, words, basis, nightMeasured, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
                          firstSync, proposal, jetLag, setup, older, news, facts.toString()) { (ForgeDemoStart.demoMessages() ?: JSONObject()).apply {
         if (ForgeDemoStart.demoMessages() != null) return@apply
         put("readFor", readFor)
@@ -139,7 +139,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
         advice?.let { a ->
             put("advice", JSONObject().put("state", a.state).put("reason", a.reason)
                 .put("headline", headline).put("reasonText", a.reasonText)
-                .putOpt("coach", words?.first).put("ateTooLittle", a.ateTooLittle).putOpt("basis", basis))
+                .putOpt("coach", words?.first).put("ateTooLittle", a.ateTooLittle).putOpt("basis", basis)
+                .put("nightMeasured", nightMeasured))
         }
         illness?.let { put("illness", JSONObject().put("title", it.title).put("signals", JSONArray(it.signals)).put("note", it.note)) }
         strap?.let { put("strap", it) }
@@ -149,7 +150,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
                 val topic = TodayNotices.topic(m.kind)
                 if (topic == null || notices?.first?.any { it.key == TodayNotices.key(m) } == true) {
                     put(JSONObject().put("kind", m.kind).put("tone", m.tone).put("headline", m.headline).put("detail", m.detail)
-                        .putOpt("actionLine", m.actionLine).put("asks", m.answers.isNotEmpty() && m.answered == null).putOpt("topic", topic))
+                        .putOpt("actionLine", m.actionLine).put("asks", m.answers.isNotEmpty() && m.answered == null).putOpt("topic", topic)
+                        .putOpt("answerKey", m.answerKey))
                 }
             }
         })

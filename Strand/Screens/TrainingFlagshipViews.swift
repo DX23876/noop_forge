@@ -309,7 +309,7 @@ struct TrainingLadderSetupSheet: View {
     }
 }
 
-/// "How was yesterday?" (Q72): how hard the session felt and whether the muscles are sore, one tap each. The effort
+/// "How was yesterday?", or today for a session of today (Q72): how hard the session felt and whether the muscles are sore, one tap each. The effort
 /// is the session's own rating; the card goes once both are answered (or the soreness alone, when the effort was
 /// rated elsewhere).
 struct YesterdayCheckCard: View {
@@ -320,7 +320,7 @@ struct YesterdayCheckCard: View {
     var body: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(TrainingFlagshipText.yesterdayTitle).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text(TrainingFlagshipText.checkTitle(startTs: ask.startTs)).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text(TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport(ask.sport)))
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                 choices(YesterdayCheck.Effort.allCases, TrainingFlagshipText.effort, selected: effort) { e in

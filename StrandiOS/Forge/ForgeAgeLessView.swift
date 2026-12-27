@@ -420,7 +420,8 @@ struct ForgeAgeLessLevers: View {
                             .foregroundStyle(ForgeColor.text)
                         Text(verbatim: "\(HealthspanSection.value(lever.component, lever.currentValue)) → \(HealthspanSection.value(lever.component, lever.newValue))")
                             .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
-                        HStack(spacing: 8) {
+                        // Under each other where both do not fit: side by side their words broke onto two lines.
+                        FlowRows(spacing: 8) {
                             ForgeAgeLessGoalButton(lever: lever)
                             ForgeAgeLessPlanButton(lever: lever)
                         }

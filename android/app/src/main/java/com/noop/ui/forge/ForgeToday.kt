@@ -533,7 +533,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             if (shown == today) {
                 val c = Forge.colors
                 ForgeTodayMessages(viewModel, today.toString(), ready = scoresRead && state != null, states = state?.messages,
-                                   basis = scores?.basisLine,
+                                   basis = scores?.basisLine, nightMeasured = scores?.ownCharge != null,
                                    rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }))
             }
             // The goals line follows the message card at a card's distance, as on the iPhone; a past day's figures are a group.

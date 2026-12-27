@@ -50,6 +50,11 @@ final class CoreStrapTests: XCTestCase {
         // One fact, one answer: without a strap Strap Health says what the Strap page says.
         XCTAssertFalse(StrapHealthDemo.reading(kind: StrapHealthDemo.kind(nil, connected: false), now: now).facts.connected)
         XCTAssertTrue(StrapHealthDemo.reading(kind: StrapHealthDemo.kind(nil, connected: true), now: now).facts.connected)
+        // Live and the Strap page take the link from the same state.
+        for kind in ["well", "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack"] {
+            XCTAssertEqual(StrapHealthDemo.link(kind).connected, StrapHealthDemo.reading(kind: kind, now: now).facts.connected, kind)
+        }
+        XCTAssertFalse(StrapHealthDemo.link("noPulse").pulse)
         // A night that arrived whole is over before the last contact, whatever the clock says.
         for hour in 0..<24 {
             let moment = now.addingTimeInterval(TimeInterval(hour * 3_600))
@@ -59,6 +64,10 @@ final class CoreStrapTests: XCTestCase {
         XCTAssertEqual(night.parts.map(\.share).reduce(0, +), 1, accuracy: 0.001)
         XCTAssertEqual(Set(night.parts.map(\.state)), Set(night.keys.map(\.state)))
         XCTAssertEqual(thin.tone, .attention)
+        // Word and colour of one line speak of the same thing: "On wrist" stood there in the red of a poor night.
+        let contact = try XCTUnwrap(thin.rows.first { $0.id == "contact" })
+        XCTAssertNotEqual(contact.value, String(localized: "On wrist"))
+        XCTAssertNotEqual(contact.tone, .good)
     }
 
     // MARK: - Bluetooth itself in the way

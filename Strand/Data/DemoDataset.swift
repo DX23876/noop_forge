@@ -280,11 +280,16 @@ public enum DemoDataset {
         public let heightCm: Double
         public let waistCm: Double
         public let weightKg: Double
+        /// The energy plan's weekly rate, the one the weight goal needs. Without it the calorie goal stood above the
+        /// burn while the goal beside it went down to 69 kg (photo round 2026-12-27).
+        public let targetKgPerWeek: Double
     }
 
     public static func person(today: Date = Date()) -> Person {
-        Person(ageYears: 34, sex: "male", heightCm: 182, waistCm: 86,
-               weightKg: build(today: today).weights.last?.weightKg ?? 79.5)
+        let weight = build(today: today).weights.last?.weightKg ?? 79.5
+        let goal = goals(today: today)[0]
+        return Person(ageYears: 34, sex: "male", heightCm: 182, waistCm: 86, weightKg: weight,
+                      targetKgPerWeek: WeightGoalRate.implied(goal: goal, current: weight, now: today) ?? 0)
     }
 
     /// The demo person's weight on its line: 79.5 kg at the start of the history, 75.5 kg when they set their weight goal

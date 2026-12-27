@@ -22,7 +22,10 @@ STRAP_KINDS = ("well", "noPulse", "outOfRange", "apart", "bluetoothOff", "catchi
 # The key both phones keep the chosen theme id under (NoopVisualStyle.ForgeColorProfile.storageKey, ForgeTheme.kt KEY).
 THEME_KEY = "noop.forgeDesign.colorProfile"
 UNITS_KEY = "units.system"
-IOS_LARGEST = "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"
+# The name `xcrun simctl ui <udid> content_size` takes. The size is the simulator's own setting, as its appearance is:
+# a run that asked for it with the `-UIPreferredContentSizeCategoryName` launch argument was photographed at normal size
+# (photo round 2026-12-27).
+IOS_CONTENT_SIZE = {"normal": "large", "largest": "accessibility-extra-extra-extra-large"}
 ANDROID_LARGEST_SCALE = "2.0"
 
 # state -> (iOS launch arguments, Android Intent extras). None: that phone has no way to show the state.
@@ -96,9 +99,11 @@ class Look:
             out += [f"-{THEME_KEY}", self.theme]
         if self.units:
             out += [f"-{UNITS_KEY}", self.units]
-        if self.text == "largest":
-            out += ["-UIPreferredContentSizeCategoryName", IOS_LARGEST]
         return out
+
+    def ios_content_size(self) -> str:
+        """The text size run_ios.sh sets on the simulator before the run (`python3 -m screens.looks --ios-content-size`)."""
+        return IOS_CONTENT_SIZE[self.text]
 
     def ios_page_args(self, args: list[str]) -> list[str]:
         """The page's own launch arguments with the state applied (a fresh start drops the seed)."""
@@ -161,3 +166,18 @@ def add_arguments(ap) -> None:
 def from_args(args) -> Look:
     return Look(getattr(args, "theme", None), getattr(args, "text", "normal"), getattr(args, "units", None),
                 getattr(args, "state", None))
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="What a look asks of the simulator itself.")
+    ap.add_argument("--ios-content-size", action="store_true", required=True,
+                    help="print the text size for `xcrun simctl ui <udid> content_size`")
+    add_arguments(ap)
+    print(from_args(ap.parse_args(argv)).ios_content_size())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

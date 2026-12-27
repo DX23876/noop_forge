@@ -113,6 +113,7 @@ ANDROID_TODAY_RUNTIME_COPY = {
     "7-day trend", "14-day trend", "30-day trend", "1 week", "2 weeks", "1 month",
 }
 ANDROID_HELPER_NON_UI_LITERALS = {
+    "dMMM",  # date parts for `displayDatePattern`, which puts them in the reader's order
     # TodayLayoutPrefs stable backup/persistence wire values.
     "hero", "liveSession", "synthesis", "keyMetrics", "workouts", "heartRate",
     "recoveryVitals", "yourCards", "menstrualCycle", "journal", "addedCards",

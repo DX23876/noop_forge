@@ -177,7 +177,8 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
                                                                else ForgeMetrics.space4), screen)
                     // A theme's fade above the bar (`tabBar.contentFade`, Lumen): the page eases into the canvas
                     // over the fade and the canvas fills the bar's strip; nothing under every other theme.
-                    if (compact) ForgeTabBarFade(TAB_BAR_STRIP, Modifier.align(Alignment.BottomCenter))
+                    if (compact) ForgeTabBarFade(TAB_BAR_STRIP, Modifier.align(Alignment.BottomCenter),
+                                                 fades = tab != ForgeTab.Coach)
                     val place = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                         .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp)
                     if (compact && small) SmallTabBar(tab, place) { small = false }

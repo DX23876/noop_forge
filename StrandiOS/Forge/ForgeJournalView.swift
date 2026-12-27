@@ -83,7 +83,7 @@ struct ForgeJournalView: View {
 
     private func loadWhatWorks() async {
         guard let store = await repo.storeHandle() else { return }
-        let lines = await JournalWhatWorksText.lines(store: store, languageTag: JournalLanguage.tag)
+        let lines = JournalWhatWorksText.card(await JournalWhatWorksText.lines(store: store, languageTag: JournalLanguage.tag))
         guard !Task.isCancelled else { return }
         if lines != whatWorks { whatWorks = lines }
         whatWorksRead = true

@@ -213,6 +213,19 @@ final class MessageStackTests: XCTestCase {
         }
     }
 
+    func testASportOnlyStandsBesideItsOwnSession() {
+        func names(_ subject: String?) -> Set<String> {
+            Set((0..<400).compactMap { MessagePictures.pick(group: "done", day: "d\($0)", id: "x", context: pictures, subject: subject) })
+        }
+        XCTAssertTrue(names("swimming").contains("msg_done_pool_edge"))
+        for other in ["msg_done_bike_wall", "msg_done_run_f", "msg_done_run_m", "msg_done_hiker"] {
+            XCTAssertFalse(names("swimming").contains(other), other)
+            XCTAssertFalse(names(nil).contains(other), "nobody said which sport it was")
+        }
+        XCTAssertTrue(names("cycling").contains("msg_done_bike_wall"))
+        XCTAssertFalse(names("rowing").isEmpty, "a sport without a picture takes one that shows none")
+    }
+
     func testStateSurvivesItsJSON() {
         let r = run([.init(id: "a", kind: "advice.planned")], .init(), clock(27, 8))
         XCTAssertEqual(MessageStack.State.decode(r.state.encoded()), r.state)

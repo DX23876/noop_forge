@@ -263,7 +263,7 @@ struct DataSourcesView: View {
         card(title: String(localized: "Hevy (API sync)"), icon: "dumbbell.fill",
              tint: DomainTheme.effort.color,
              status: hevyStatusPill,
-             subtitle: String(localized: "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer.")) {
+             subtitle: String(localized: "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. The weight you lift is shown on its own and never counts as Strain. You need Hevy Pro. Your key is in Hevy's settings on the web, under Developer.")) {
             if hevy.isConnected {
                 connectedHevyControls
             } else {

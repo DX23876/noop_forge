@@ -37,7 +37,7 @@ extension AICoachEngine {
             let context = FoodCoachReport.Context(facts: model.factsById, male: model.male, options: model.scoreOptions,
                                                   goals: { model.goals(for: $0) }, references: references, dietLine: dietLine,
                                                   pots: pots, supplements: supplements)
-            return FoodCoachReport.text(all: model.allEntries, from: start, to: end, includeEntries: entries,
+            return FoodCoachReport.text(all: await FoodLog.named(model.allEntries), from: start, to: end, includeEntries: entries,
                                         today: today, context: context)
         }
         #endif
@@ -49,6 +49,6 @@ extension AICoachEngine {
         }
         let context = FoodCoachReport.Context(facts: facts, male: male, options: .forDiet(plan?.form),
                                               references: references, dietLine: dietLine, pots: pots, supplements: supplements)
-        return FoodCoachReport.text(all: all, from: start, to: end, includeEntries: entries, today: today, context: context)
+        return FoodCoachReport.text(all: await FoodLog.named(all), from: start, to: end, includeEntries: entries, today: today, context: context)
     }
 }

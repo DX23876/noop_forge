@@ -197,7 +197,12 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                     androidx.compose.material3.OutlinedButton(onClick = { onAction("on") }) { Text(stringResource(R.string.energy_scale_on)) }
                 }
                 else -> {
+                    val direction = s.earlyDirection.takeIf { !s.holding && !s.tooUncertain }
+                    // Everything is logged and only the six weeks are missing: the first look says that itself. A line before
+                    // it told the reader the scale cannot speak yet, right above what it says.
+                    val onlyEarly = direction != null && s.scaleKcal == null && s.completeDays >= 21 && s.weighIns >= 10
                     val line = when {
+                        onlyEarly -> null
                         s.holding -> stringResource(R.string.energy_scale_holding)
                         s.tooUncertain -> stringResource(R.string.energy_scale_uncertain)
                         s.scaleKcal != null && s.strapKcal != null -> StudioText.t(
@@ -211,14 +216,13 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                         else -> stringResource(if (watch) R.string.energy_scale_missing_watch else R.string.energy_scale_missing,
                                                minOf(s.completeDays, 21), minOf(s.weighIns, 10))
                     }
-                    Text(line, style = Forge.type.body, color = colors.textSecondary)
-                    val direction = s.earlyDirection
-                    if (direction != null && !s.holding && !s.tooUncertain) {
+                    if (line != null) Text(line, style = Forge.type.body, color = colors.textSecondary)
+                    if (direction != null) {
                         Text(when (direction) {
                                  "more" -> stringResource(if (watch) R.string.energy_scale_early_more_watch else R.string.energy_scale_early_more, s.earlyPercent)
                                  "less" -> stringResource(if (watch) R.string.energy_scale_early_less_watch else R.string.energy_scale_early_less, s.earlyPercent)
                                  else -> stringResource(if (watch) R.string.energy_scale_early_same_watch else R.string.energy_scale_early_same)
-                             }, style = Forge.type.caption, color = colors.textSecondary)
+                             }, style = if (onlyEarly) Forge.type.body else Forge.type.caption, color = colors.textSecondary)
                     }
                 }
             }
@@ -236,7 +240,7 @@ private fun DayStepper(d: CoreEnergyDetail.Detail, onDay: (String) -> Unit) {
     val label = when (date) {
         today -> stringResource(R.string.forge_en_today)
         today.minusDays(1) -> stringResource(R.string.forge_en_yesterday)
-        else -> date.format(DateTimeFormatter.ofPattern("EEEE, d MMM", Locale.getDefault()))
+        else -> date.format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("EEEEdMMM"), Locale.getDefault()))
     }
     var picking by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -841,4 +845,4 @@ private fun confidenceColor(confidence: String) = when (confidence) {
 }
 
 private fun shortDay(day: String): String =
-    runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())) }.getOrDefault(day)
+    runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM"), Locale.getDefault())) }.getOrDefault(day)
