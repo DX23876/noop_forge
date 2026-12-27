@@ -1,0 +1,55 @@
+MVZ Labor Lindental GbR        Amselweg 14        04999 Kleinrode
+Telefon 0999 555-0140          Ärztliche Leitung: Dr. med. U. Pfennigsdorf
+
+LABORBEFUND - Endbefund                                          Seite 1 von 1
+
+Patientin: Brandhuber, Ilse        geb. 14.06.1971        Geschlecht: W
+Auftrag: 4407118263                Einsender: Praxis Dr. med. K. Oelsner
+Entnahme: 03.02.2026 07:50         Eingang: 03.02.2026 13:12
+Befunddatum: 04.02.2026
+
+Untersuchung                 Ergebnis        Einheit    Referenzbereich     LOINC
+
+Hämatologie
+Hämoglobin                   11,6      -     g/dl       12,0 - 16,0         718-7
+Erythrozyten                 4,31            /pl        3,90 - 5,20         789-8
+Hämatokrit                   35,1            %          35,0 - 45,0         4544-3
+MCV                          81,4            fl         80,0 - 96,0         787-2
+MCH                          26,9      -     pg         27,0 - 33,0         785-6
+MCHC                         33,0            g/dl       32,0 - 36,0         786-4
+Leukozyten                   6,8             /nl        3,9 - 10,2          6690-2
+Thrombozyten                 412       +     /nl        150 - 370           777-3
+
+Klinische Chemie
+Ferritin                     9         -     µg/l       15 - 150            2276-4
+Kreatinin                    0,78            mg/dl      0,50 - 0,90         2160-0
+GPT (ALAT)                   24              U/l        < 35                1742-6
+CRP                          < 0,6           mg/l       < 5,0               1988-5
+Selen i.S.                   71        -     µg/l       74 - 139            5724-0
+Lösl. Transferrinrezeptor    5,9       +     mg/l       1,9 - 4,4           30248-9
+
+Urin (Spontanurin)
+Eiweiß i.U.                  8               mg/dl      < 15                2888-6
+Kreatinin i.U.               94              mg/dl      28 - 217            2161-8
+
++ oberhalb / - unterhalb des Referenzbereichs
+Beurteilung: Mikrozytäre Tendenz bei leerem Eisenspeicher.
+Dieser Befund wurde elektronisch freigegeben und ist ohne Unterschrift gültig.
+=== expected
+dates: collected 2026-02-03, received 2026-02-03, reported 2026-02-04
+haemoglobin 116 g/L ; printed 11,6 g/dl ; ref 12,0 - 16,0 g/dl ; flag L
+custom_erythrocytes 4.31 10¹²/L ; ref 3,90 - 5,20
+custom_haematocrit 35.1 % ; ref 35,0 - 45,0
+custom_mcv 81.4 fL ; ref 80,0 - 96,0
+custom_mch 26.9 pg ; ref 27,0 - 33,0 ; flag L
+custom_mchc 330 g/L ; printed 33,0 g/dl ; ref 32,0 - 36,0 g/dl
+custom_leukocytes 6.8 10⁹/L ; ref 3,9 - 10,2
+custom_platelets 412 10⁹/L ; ref 150 - 370 ; flag H
+ferritin 9 µg/L ; ref 15 - 150 ; flag L
+creatinine 68.97 µmol/L ; printed 0,78 mg/dl ; ref 0,50 - 0,90 mg/dl
+alt 24 U/L ; ref < 35
+crp <0.6 mg/L ; ref < 5,0
+- unknown: Selen i.S. 71 - µg/l 74 - 139 5724-0
+- unknown: Lösl. Transferrinrezeptor 5,9 + mg/l 1,9 - 4,4 30248-9
+- specimen: Eiweiß i.U. 8 mg/dl < 15 2888-6
+- specimen: Kreatinin i.U. 94 mg/dl 28 - 217 2161-8

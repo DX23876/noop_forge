@@ -1,0 +1,49 @@
+青石坪醫事檢驗所
+新林市中和路一段00號   電話 00-5550-0133
+
+檢 驗 報 告
+姓名：諸葛明憲      性別：男      生日：民國61年08月09日
+病歷號：0088231     醫師：古月琴
+採檢日期：民國115年03月10日      報告日期：民國115年03月11日
+
+健保碼    檢驗項目                        結果         單位              參考值
+
+【生化檢驗】
+09005C    飯前血糖 Glucose AC          H  112          mg/dL             70-99
+09006C    醣化血色素 HbA1c             H  6.0          %                 4.0-5.6
+09002C    尿素氮 BUN                      15           mg/dL             7-20
+09015C    肌酸酐 Creatinine               0.98         mg/dL             0.70-1.30
+          腎絲球過濾率 eGFR               88           mL/min/1.73m2     >60
+09013C    尿酸 Uric Acid               H  7.6          mg/dL             3.5-7.2
+09025C    GOT (AST)                       27           U/L               <40
+09026C    GPT (ALT)                       39           U/L               <41
+【血脂肪】
+09001C    總膽固醇 T-Cholesterol       H  205          mg/dL             <200
+09004C    三酸甘油酯 Triglyceride      H  168          mg/dL             <150
+09043C    高密度脂蛋白膽固醇 HDL-C        43           mg/dL             >40
+09044C    低密度脂蛋白膽固醇 LDL-C        128          mg/dL             <130
+【腫瘤標記】
+12007C    甲型胎兒蛋白 AFP                3.4          ng/mL             <9.0
+12021C    癌胚抗原 CEA                    1.9          ng/mL             <5.0
+【尿液檢驗】
+12111C    尿液微白蛋白 Urine Microalbumin 9.5          mg/L              <19.0
+
+H：偏高  L：偏低
+醫檢師：申屠立      檢字第000000號                         第 1 頁／共 1 頁
+=== expected
+dates: collected 2026-03-10, reported 2026-03-11
+fasting_glucose 6.222 mmol/L ; printed 112 mg/dL ; ref 70-99 mg/dL ; flag H
+hba1c 42.08 mmol/mol ; printed 6.0 % ; ref 4.0-5.6 % ; flag H
+- kind: 09002C 尿素氮 BUN 15 mg/dL 7-20
+creatinine 86.65 µmol/L ; printed 0.98 mg/dL ; ref 0.70-1.30 mg/dL
+egfr 88 mL/min/1.73m² ; ref >60
+custom_uric_acid 452 µmol/L ; printed 7.6 mg/dL ; ref 3.5-7.2 mg/dL ; flag H
+ast 27 U/L ; ref <40
+alt 39 U/L ; ref <41
+total_cholesterol 5.301 mmol/L ; printed 205 mg/dL ; ref <200 mg/dL ; flag H
+triglycerides 1.897 mmol/L ; printed 168 mg/dL ; ref <150 mg/dL ; flag H
+hdl 1.112 mmol/L ; printed 43 mg/dL ; ref >40 mg/dL
+ldl 3.31 mmol/L ; printed 128 mg/dL ; ref <130 mg/dL
+- unknown: 12007C 甲型胎兒蛋白 AFP 3.4 ng/mL <9.0
+- unknown: 12021C 癌胚抗原 CEA 1.9 ng/mL <5.0
+- specimen: 12111C 尿液微白蛋白 Urine Microalbumin 9.5 mg/L <19.0

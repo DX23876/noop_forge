@@ -1,0 +1,51 @@
+LABORATORIOS CUMBRE AZUL S.A. DE C.V.
+Av. Jacarandas 410, Col. Las Fuentes, Ciudad Nopalera
+Paciente: XIMENA ARROYO TLAPA          Folio: 118-40233
+Fecha de nacimiento: 09-may-1990       Edad: 35 años     Sexo: Femenino
+Médico: A QUIEN CORRESPONDA
+Toma de muestra: 23-mar-2026 07:12     Fecha de reporte: 24-mar-2026
+
+CLAVE   ESTUDIO                          VALORES DE REFERENCIA            RESULTADO   UNIDADES
+
+BIOMETRÍA HEMÁTICA
+1001    Hemoglobina                      12.0 - 16.0            BAJO      11.4        g/dL
+1002    Leucocitos                       4.5 - 11.0                       6.2         miles/µL
+1003    Plaquetas                        150 - 450                        298         miles/µL
+        Método: Citometría de flujo
+QUÍMICA SANGUÍNEA
+2010    Glucosa en ayuno                 70 - 99                          91          mg/dL
+2011    Urea                             17.0 - 43.0                      25.7        mg/dL
+2012    Creatinina                       0.50 - 0.95                      0.66        mg/dL
+2020    TGO (AST)                        10 - 35                          22          U/L
+2021    TGP (ALT)                        10 - 35                          19          U/L
+        Método: Espectrofotometría
+PERFIL DE HIERRO
+2101    Hierro sérico                    37 - 145               BAJO      29          µg/dL
+2102    Cap. total de fijación de hierro 228 - 428              ALTO      441         µg/dL
+2103    % Saturación de transferrina     15.0 - 50.0            BAJO      6.6         %
+2104    Ferritina                        13.0 - 150.0           BAJO      7.2         ng/mL
+HORMONAS
+3301    TSH                              0.27 - 4.20                      2.35        µUI/mL
+3308    Anticuerpos anti-TPO             < 34                   ALTO      87          UI/mL
+3350    Hormona antimülleriana           0.88 - 10.35                     2.41        ng/mL
+        Método: Electroquimioluminiscencia
+
+Los resultados deben ser interpretados por su médico.
+Responsable sanitario: Q.F.B. Hilario Benavente          Página 1 de 1
+=== expected
+dates: collected 2026-03-23, reported 2026-03-24
+haemoglobin 114 g/L ; printed 11.4 g/dL ; ref 12.0 - 16.0 g/dL ; flag L
+custom_leukocytes 6.2 10⁹/L ; ref 4.5 - 11.0
+custom_platelets 298 10⁹/L ; ref 150 - 450
+fasting_glucose 5.056 mmol/L ; printed 91 mg/dL ; ref 70 - 99 mg/dL
+custom_urea 4.279 mmol/L ; printed 25.7 mg/dL ; ref 17.0 - 43.0 mg/dL
+creatinine 58.36 µmol/L ; printed 0.66 mg/dL ; ref 0.50 - 0.95 mg/dL
+ast 22 U/L ; ref 10 - 35
+alt 19 U/L ; ref 10 - 35
+iron 5.193 µmol/L ; printed 29 µg/dL ; ref 37 - 145 µg/dL ; flag L
+- unknown: 2102 Cap. total de fijación de hierro 228 - 428 ALTO 441 µg/dL
+transferrin_saturation 6.6 % ; ref 15.0 - 50.0 ; flag L
+ferritin 7.2 µg/L ; ref 13.0 - 150.0 ; flag L
+tsh 2.35 mIU/L ; ref 0.27 - 4.20
+- unknown: 3308 Anticuerpos anti-TPO < 34 ALTO 87 UI/mL
+- unknown: 3350 Hormona antimülleriana 0.88 - 10.35 2.41 ng/mL

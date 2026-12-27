@@ -1,0 +1,58 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+## tool get_body_metrics
+Body & energy:
+Body: weight 80.6 (manual, 0d ago)
+Weight trend 81.0 kg; latest weigh-in 80.6 kg, 0d ago.
+Trend change: 7d -0.4, 30d -1.8, since start -5.3 kg.
+Rates: current -0.4 kg/week; overall -0.4 kg/week; planned -0.5 kg/week (goal).
+Weight goal 77.0 kg: reaches it around 2027-03-06 at the current rate.
+Measured burn: 2300 kcal/day (mostlyModelled, 0/30 days measured)
+Basal rate: 1814 kcal/day by revisedHarrisBenedict.
+These are separate estimates, never averaged. Report the spread, not a single figure.
+## tool get_food_log
+FOOD LOG 2026-12-20 to 2026-12-26 (today 2026-12-26). Logged by the user in NOOP; amounts as logged.
+NOTES are 0 to 10 from the nutrition quality score (the Alternate Healthy Eating Index's parts, weighed the owner's way): points earned for vegetables, fruit, whole grains, nuts and pulses and omega 3, points lost for free sugar, saturated fat, salt, red meat, processed meat and alcohol, around a neutral middle, so food the log cannot place costs nothing. A day scores its own food, but fish, nuts and pulses and meat over the 7 days ending on it; week and month add the amounts up first and score once, so they can differ from the day notes. A day counts from a third of the usual intake; PROVISIONAL means today is still being eaten. Describe links between food and other data as observations, never as causes.
+2026-12-20: · kcal 1842 · protein 107 g · carbs 218 g · fat 58 g · fibre 36 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-21: · kcal 2044 · protein 124 g · carbs 228 g · fat 68 g · fibre 37 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-22: · kcal 1857 · protein 111 g · carbs 211 g · fat 61 g · fibre 35 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-23: · kcal 1702 · protein 98 g · carbs 201 g · fat 54 g · fibre 33 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-24: · kcal 1889 · protein 112 g · carbs 216 g · fat 61 g · fibre 36 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-25: · kcal 2037 · protein 118 g · carbs 242 g · fat 64 g · fibre 41 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+NOTE_7_DAYS ending 2026-12-26: 5.0/10 from 6 logged days. Parts: vegetables 0.0/10 (0.0 a day), fruit 0.0/10 (0.0 a day), wholeGrains 0.0/10 (0.0 a day), nutsLegumes 0.0/10 (0.0 a day), fishOmega3 0.0/10 (0.0 a day), freeSugar -0.0/10 (0.0 a day), satFat -0.0/10 (0.0 a day), sodium -0.0/10 (0.0 a day), redMeat -0.0/10 (0.0 a day), processedMeat -0.0/10 (0.0 a day), alcohol -0.0/10 (0.0 a day)
+NOTE_28_DAYS ending 2026-12-26: 5.0/10 from 19 logged days. Parts: vegetables 0.0/10 (0.0 a day), fruit 0.0/10 (0.0 a day), wholeGrains 0.0/10 (0.0 a day), nutsLegumes 0.0/10 (0.0 a day), fishOmega3 0.0/10 (0.0 a day), freeSugar -0.0/10 (0.0 a day), satFat -0.0/10 (0.0 a day), sodium -0.0/10 (0.0 a day), redMeat -0.0/10 (0.0 a day), processedMeat -0.0/10 (0.0 a day), alcohol -0.0/10 (0.0 a day)
+NUTRIENTS_28_DAYS (average per logged day against EFSA/WHO, only nutrients most foods state): no gaps
+STREAK: 0 days logged in a row. BADGES: none yet
+## tool get_metric_history
+LOCAL METRIC HISTORY — Resting Hr (WHOOP / NOOP (2026-09-27 → 2026-12-26; 91 days))
+Coverage: 2026-09-27 → 2026-12-26; 91 recorded days.
+Summary: mean 58.1 bpm across the selected local history.
+Trend: broadly stable.
+Aggregated timeline (not raw readings):
+  • 2026-09: mean 58.8 bpm (n=4)
+  • 2026-10: mean 58.1 bpm (n=31)
+  • 2026-11: mean 58.2 bpm (n=30)
+  • 2026-12: mean 57.8 bpm (n=26)
+## tool get_sleep_detail
+SLEEP DETAIL (newest first) — bed→wake, asleep(h), efficiency(%), deep/REM/light(min), disturbances, RHR, HRV:
+  2026-12-26:, 00:33→07:22, slept 6.3h, eff 85%, deep 84m, REM 93m, light 203m, disturbances 4, RHR 58, HRV 53ms
+  2026-12-25:, 22:48→06:59, slept 7.4h, eff 90%, deep 90m, REM 116m, light 239m, disturbances 6, RHR 56, HRV 46ms
+  2026-12-24:, 21:36→06:34, slept 7.9h, eff 84%, deep 97m, REM 107m, light 268m, disturbances 3, RHR 58, HRV 44ms
+  2026-12-23:, 22:13→07:28, slept 7.8h, eff 92%, deep 81m, REM 109m, light 275m, disturbances 3, RHR 55, HRV 41ms
+  2026-12-22:, 23:20→07:30, slept 6.9h, eff 95%, deep 97m, REM 82m, light 235m, disturbances 5, RHR 57, HRV 44ms
+  2026-12-21:, 23:48→06:45, slept 6.2h, eff 92%, deep 79m, REM 91m, light 200m, disturbances 5, RHR 60, HRV 45ms
+  2026-12-20:, 23:58→06:58, slept 6.3h, eff 91%, deep 78m, REM 68m, light 231m, disturbances 1, RHR 58, HRV 47ms
+  2026-12-19:, 22:54→07:10, slept 7.4h, eff 85%, deep 81m, REM 92m, light 270m, disturbances 3, RHR 56, HRV 40ms
+  2026-12-18:, 23:01→06:46, slept 7.0h, eff 93%, deep 88m, REM 87m, light 242m, disturbances 4, RHR 56, HRV 46ms
+  2026-12-17:, 21:57→07:03, slept 7.9h, eff 94%, deep 99m, REM 97m, light 278m, disturbances 2, RHR 58, HRV 49ms
+
+Last night's sleep midpoint was ~45 min later than the user's usual, learned midsleep.
+
+Sleep debt (rolling 14 nights vs a 8.0h need): -1.3h (deficit — behind on sleep)
+## tool get_my_logs
+HYDRATION LOG (ml per day, today's goal 3750 ml, last 5 days):
+  • 2026-12-26: 2750 ml
+  • 2026-12-25: 2550 ml
+  • 2026-12-24: 2150 ml
+  • 2026-12-23: 2750 ml
+  • 2026-12-22: 2100 ml

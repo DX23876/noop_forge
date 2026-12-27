@@ -1,0 +1,106 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+
+RECENT CHATS (titles and dates only; use search_past_conversations for the content):
+  2026-12-21: How do I pace the long run?
+
+ALWAYS-RELEVANT FACTS ABOUT THE USER (rely on these every time):
+• Runs a half marathon on 2027-04-11 and wants to finish under 1:55 h.
+• Trains at 06:30 before work on weekdays.
+## tool get_biometric_summary
+Right now: Saturday, 2026-12-26, afternoon.
+
+USER BIOMETRIC SUMMARY (the user's own wearable data):
+Profile: age 30, male, 70 kg, 170 cm, HRmax 190 bpm
+SCORE NAMES — in this app the three daily scores are called "Charge" (the charge figures below), "Effort" (effort) and "Rest" (rest). Use exactly these names when you talk to the user.
+
+Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:
+  2026-12-26:, charge 68, effort 6.2, rest 6.1h, deep 1.2h, REM 1.4h, light 3.5h, eff 95%, HRV 59ms, RHR 53bpm
+  2026-12-25:, charge 56, effort 24.6, rest 8.1h, deep 1.4h, REM 1.8h, light 4.9h, eff 92%, HRV 54ms, RHR 53bpm
+  2026-12-24:, charge 39, effort 51.9, rest 7.8h, deep 1.6h, REM 1.7h, light 4.5h, eff 84%, HRV 46ms, RHR 52bpm
+  2026-12-23:, charge 73, effort 26.0, rest 7.2h, deep 1.4h, REM 1.8h, light 4.1h, eff 85%, HRV 56ms, RHR 54bpm
+  2026-12-22:, charge 51, effort 30.5, rest 7.4h, deep 1.6h, REM 1.8h, light 4.0h, eff 88%, HRV 58ms, RHR 51bpm
+  2026-12-21:, charge 76, effort 65.5, rest 7.8h, deep 1.2h, REM 1.7h, light 4.9h, eff 94%, HRV 46ms, RHR 56bpm
+  2026-12-20:, charge 60, effort 29.4, rest 7.3h, deep 1.4h, REM 1.6h, light 4.3h, eff 89%, HRV 49ms, RHR 52bpm
+  2026-12-19:, charge 44, effort 49.5, rest 6.2h, deep 0.9h, REM 1.2h, light 4.0h, eff 83%, HRV 51ms, RHR 50bpm
+  2026-12-18:, charge 47, effort 49.3, rest 8.5h, deep 1.4h, REM 2.1h, light 5.0h, eff 85%, HRV 57ms, RHR 50bpm
+  2026-12-16:, charge 42, effort 54.0, rest 8.5h, deep 1.7h, REM 2.0h, light 4.8h, eff 95%, HRV 59ms, RHR 54bpm
+  2026-12-15:, charge 57, effort 42.9, rest 6.8h, deep 1.5h, REM 1.2h, light 4.2h, eff 88%, HRV 55ms, RHR 50bpm
+  2026-12-14:, charge 67, effort 47.0, rest 6.9h, deep 1.3h, REM 1.5h, light 4.0h, eff 89%, HRV 61ms, RHR 56bpm
+  2026-12-13:, charge 76, effort 27.4, rest 6.3h, deep 1.3h, REM 1.2h, light 3.9h, eff 88%, HRV 50ms, RHR 55bpm
+  2026-12-12:, charge 60, effort 38.3, rest 7.5h, deep 1.3h, REM 1.7h, light 4.4h, eff 87%, HRV 59ms, RHR 50bpm
+
+30-day averages:
+  charge: 61, effort: 39.9, sleep: 7.2h, HRV: 54 ms, RHR: 52 bpm
+  SpO2: 96%, respiration: 14.8/min, skin-temp deviation: 0.0°C, steps: 9029/day, active energy: —kcal/day
+
+Charge confidence today: solid
+## tool get_recent_workouts
+Last trained: 1 day ago (Running).
+WORKOUT HISTORY: 15 sessions, 2026-11-27 → 2026-12-25, searched 30 days.
+Sports: Running 8, Cycling 7
+Local sources: Apple Health 15
+Newest sessions:
+  2026-12-25 Running, 45 min, effort 35.0, avg HR 141, 396 kcal, 8.2 km
+  2026-12-23 Cycling, 88 min, effort 33.8, avg HR 135, 765 kcal, 24.0 km
+  2026-12-21 Running, 44 min, effort 32.4, avg HR 152, 395 kcal, 9.0 km
+  2026-12-19 Cycling, 76 min, effort 38.5, avg HR 136, 810 kcal, 26.3 km
+  2026-12-17 Running, 36 min, effort 38.7, avg HR 143, 299 kcal, 10.2 km
+  2026-12-15 Cycling, 73 min, effort 32.4, avg HR 124, 636 kcal, 24.9 km
+## tool get_sleep_detail
+SLEEP DETAIL (newest first) — bed→wake, asleep(h), efficiency(%), deep/REM/light(min), disturbances, RHR, HRV:
+  2026-12-26:, 23:53→06:22, slept 6.1h, eff 95%, deep 74m, REM 82m, light 212m, disturbances 2, RHR 53, HRV 59ms
+  2026-12-25:, 22:26→07:15, slept 8.1h, eff 92%, deep 86m, REM 106m, light 293m, disturbances 5, RHR 53, HRV 54ms
+  2026-12-24:, 22:14→07:32, slept 7.8h, eff 84%, deep 99m, REM 103m, light 268m, disturbances 4, RHR 52, HRV 46ms
+  2026-12-23:, 22:54→07:21, slept 7.2h, eff 85%, deep 84m, REM 105m, light 244m, disturbances 6, RHR 54, HRV 56ms
+  2026-12-22:, 23:07→07:31, slept 7.4h, eff 88%, deep 96m, REM 107m, light 243m, disturbances 2, RHR 51, HRV 58ms
+  2026-12-21:, 22:41→07:00, slept 7.8h, eff 94%, deep 71m, REM 101m, light 295m, disturbances 2, RHR 56, HRV 46ms
+  2026-12-20:, 22:43→06:59, slept 7.3h, eff 89%, deep 84m, REM 99m, light 256m, disturbances 3, RHR 52, HRV 49ms
+
+Sleep debt (rolling 14 nights vs a 8.0h need): -1.2h (deficit — behind on sleep)
+## tool get_readiness
+READINESS (balanced): Balanced
+Nothing's flagging. Train to feel - your body's holding steady.
+Training load lanes (last 7 days vs the wearer's own usual; units never mixed):
+  Strength: above usual, +33 %, monotony 0.9
+  Cardio: no comparison yet (not enough history)
+
+TODAY'S ADVICE: push (reason: behindGoal, state: ready)
+Effort target today: 67 to 86 on NOOP's 0 to 100 scale.
+Focus: cardio health (none), strength health.
+Enough this week: 0 moderate-equivalent minutes of 150 to 300, 2 of 2 strength days.
+Offers the app shows: 30 min brisk walk.
+Signals:
+  HRV: above your baseline - well recovered
+  Resting HR: in your normal range
+  Respiratory rate: slightly raised vs baseline
+  Training load: above your usual (strength)
+## tool get_charge_drivers
+WHY TODAY'S CHARGE IS WHAT IT IS (signed points, biggest mover first):
+  Heart rate variability: +17 pts — 59 ms vs 54 ms baseline — above baseline, supporting recovery
+  Sleep quality: -2 pts — 79% — below a good night, limiting recovery
+  Respiratory rate: -2 pts — 15.7 br/min vs 14.8 br/min baseline — above baseline, limiting recovery
+  Resting heart rate: -1 pts — 53 bpm vs 53 bpm baseline — slightly above baseline, limiting recovery
+  Skin temperature: +0 pts — +0.1 C vs baseline — near baseline
+
+Charge confidence today: solid
+## tool get_strength_history
+STRENGTH HISTORY: 20 sessions, 2026-10-29 → 2026-12-25, searched 60 days.
+Sources: hevy_api 20
+Exercise trends (e1RM is an estimate; top weight is measured; the trend is the median of every pairwise slope, so one bad session cannot flip it):
+  Back Squat: first e1RM 133.0 kg, latest 143.0 kg, best 143.0 kg; measured top 110.0 kg × 5. Trend: no direction the sessions agree on (20 sessions).
+  Bench Press: first e1RM 101.3 kg, latest 101.8 kg, best 110.5 kg; measured top 85.0 kg × 9. Trend: no direction the sessions agree on (20 sessions).
+  Lat Pulldown: first e1RM 79.2 kg, latest 87.8 kg, best 87.8 kg; measured top 67.5 kg × 8. Trend: no direction the sessions agree on (20 sessions).
+Recent sessions:
+  2026-12-25 Upper and lower, id w1, 4965 kg volume [hevy_api]
+    Bench Press: 85.0 kg × 5; 82.5 kg × 7; 80.0 kg × 7 RPE 8.5
+    Back Squat: 110.0 kg × 9; 107.5 kg × 5; 105.0 kg × 6 RPE 8.5
+    Lat Pulldown: 67.5 kg × 9; 65.0 kg × 5; 62.5 kg × 5 RPE 8.5
+  2026-12-22 Upper and lower, id w4, 5042 kg volume [hevy_api]
+    Bench Press: 85.0 kg × 8; 82.5 kg × 5; 80.0 kg × 5 RPE 8.5
+    Back Squat: 110.0 kg × 5; 107.5 kg × 7; 105.0 kg × 9 RPE 8.5
+    Lat Pulldown: 67.5 kg × 8; 65.0 kg × 5; 62.5 kg × 7 RPE 8.5
+  2026-12-19 Upper and lower, id w7, 5592 kg volume [hevy_api]
+    Bench Press: 85.0 kg × 8; 82.5 kg × 6; 80.0 kg × 9 RPE 8.5
+    Back Squat: 110.0 kg × 8; 107.5 kg × 6; 105.0 kg × 9 RPE 8.5
+    Lat Pulldown: 67.5 kg × 5; 65.0 kg × 6; 62.5 kg × 8 RPE 8.5

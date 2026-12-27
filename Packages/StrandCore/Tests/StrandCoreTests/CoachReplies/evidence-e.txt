@@ -1,0 +1,78 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+
+POSSIBLY-RELEVANT FACTS ABOUT THE USER (from memory):
+• Has 40 minutes for training on weekdays.
+• [hypothesis; 3 observation(s)] Sleeps worse after training past 20:00.
+## tool get_biometric_summary
+Right now: Saturday, 2026-12-26, afternoon.
+
+USER BIOMETRIC SUMMARY (the user's own wearable data):
+Profile: age 30, male, 70 kg, 170 cm, HRmax 190 bpm
+SCORE NAMES — in this app the three daily scores are called "Charge" (the charge figures below), "Effort" (effort) and "Rest" (rest). Use exactly these names when you talk to the user.
+
+Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:
+  2026-12-26:, charge 69, effort 6.2, rest 7.6h, deep 1.6h, REM 1.7h, light 4.3h, eff 88%, HRV 63ms, RHR 50bpm
+  2026-12-25:, charge 57, effort 41.0, rest 7.7h, deep 1.6h, REM 1.6h, light 4.5h, eff 86%, HRV 57ms, RHR 46bpm
+  2026-12-24:, charge 86, effort 47.1, rest 6.9h, deep 1.2h, REM 1.4h, light 4.3h, eff 93%, HRV 56ms, RHR 54bpm
+  2026-12-23:, charge 74, effort 56.0, rest 7.5h, deep 1.1h, REM 1.3h, light 5.0h, eff 88%, HRV 58ms, RHR 46bpm
+  2026-12-22:, charge 58, effort 53.9, rest 7.5h, deep 1.7h, REM 1.8h, light 4.0h, eff 91%, HRV 64ms, RHR 49bpm
+  2026-12-21:, charge 66, effort 37.0, rest 7.5h, deep 1.5h, REM 1.6h, light 4.4h, eff 92%, HRV 69ms, RHR 49bpm
+  2026-12-19:, charge 71, effort 46.2, rest 7.6h, deep 1.6h, REM 1.7h, light 4.3h, eff 84%, HRV 62ms, RHR 48bpm
+  2026-12-18:, charge 53, effort 27.7, rest 7.9h, deep 1.6h, REM 1.9h, light 4.3h, eff 91%, HRV 69ms, RHR 52bpm
+  2026-12-17:, charge 69, effort 48.2, rest 7.5h, deep 1.4h, REM 1.9h, light 4.2h, eff 93%, HRV 53ms, RHR 50bpm
+  2026-12-16:, charge 51, effort 39.4, rest 7.2h, deep 1.5h, REM 1.6h, light 4.0h, eff 90%, HRV 61ms, RHR 52bpm
+  2026-12-15:, charge 62, effort 40.7, rest 7.8h, deep 1.3h, REM 1.6h, light 5.0h, eff 89%, HRV 57ms, RHR 52bpm
+  2026-12-14:, charge 72, effort 32.7, rest 7.4h, deep 1.1h, REM 1.8h, light 4.6h, eff 86%, HRV 63ms, RHR 51bpm
+  2026-12-13:, charge 65, effort 66.4, rest 7.5h, deep 1.5h, REM 1.4h, light 4.7h, eff 87%, HRV 64ms, RHR 47bpm
+  2026-12-12:, charge 52, effort 47.6, rest 7.8h, deep 1.6h, REM 1.6h, light 4.7h, eff 92%, HRV 67ms, RHR 50bpm
+
+30-day averages:
+  charge: 65, effort: 43.4, sleep: 7.4h, HRV: 63 ms, RHR: 50 bpm
+  SpO2: 96%, respiration: 14.9/min, skin-temp deviation: -0.0°C, steps: 8413/day, active energy: —kcal/day
+
+Charge confidence today: solid
+## tool get_recent_workouts
+Last trained: 1 day ago (Rowing).
+WORKOUT HISTORY: 15 sessions, 2026-11-27 → 2026-12-25, searched 30 days.
+Sports: Rowing 8, Running 7
+Local sources: Apple Health 15
+Newest sessions:
+  2026-12-25 Rowing, 42 min, effort 36.9, avg HR 143, 394 kcal, 7.8 km
+  2026-12-23 Running, 50 min, effort 38.6, avg HR 151, 498 kcal, 7.2 km
+  2026-12-21 Rowing, 34 min, effort 36.0, avg HR 141, 306 kcal, 7.5 km
+  2026-12-19 Running, 47 min, effort 28.6, avg HR 144, 420 kcal, 7.9 km
+  2026-12-17 Rowing, 34 min, effort 33.7, avg HR 142, 264 kcal, 6.8 km
+  2026-12-15 Running, 42 min, effort 45.6, avg HR 144, 426 kcal, 6.6 km
+  2026-12-13 Rowing, 28 min, effort 38.5, avg HR 143, 255 kcal, 6.6 km
+  2026-12-11 Running, 47 min, effort 35.3, avg HR 150, 377 kcal, 6.1 km
+## tool get_strength_history
+STRENGTH HISTORY: 13 sessions, 2026-11-19 → 2026-12-25, searched 40 days.
+Sources: hevy_api 13
+Exercise trends (e1RM is an estimate; top weight is measured; the trend is the median of every pairwise slope, so one bad session cannot flip it):
+  Overhead Press: first e1RM 60.2 kg, latest 66.5 kg, best 66.5 kg; measured top 52.5 kg × 6. Trend: no direction the sessions agree on (13 sessions).
+  Romanian Deadlift: first e1RM 114.1 kg, latest 123.5 kg, best 123.5 kg; measured top 97.5 kg × 8. Trend: no direction the sessions agree on (13 sessions).
+Recent sessions:
+  2026-12-25 Upper and lower, id w1, 3375 kg volume [hevy_api]
+    Overhead Press: 52.5 kg × 8; 50.0 kg × 5; 47.5 kg × 7 RPE 8.5
+    Romanian Deadlift: 97.5 kg × 8; 95.0 kg × 8; 92.5 kg × 9 RPE 8.5
+  2026-12-22 Upper and lower, id w4, 2668 kg volume [hevy_api]
+    Overhead Press: 52.5 kg × 7; 50.0 kg × 7; 47.5 kg × 5 RPE 8.5
+    Romanian Deadlift: 97.5 kg × 6; 95.0 kg × 7; 92.5 kg × 5 RPE 8.5
+## tool get_zone_minutes
+HR ZONES (the standard %HRmax bands, HRmax 186 bpm): Z1 50–60% (93–112 bpm), Z2 60–70% (112–130 bpm), Z3 70–80% (130–149 bpm), Z4 80–90% (149–167 bpm), Z5 90–100% (167–186 bpm)
+TIME IN ZONE (minutes, last 7 days — from workout HR):
+  Zone 1: 38 min
+  Zone 2: 71 min
+  Zone 3: 42 min
+  Zone 4: 17 min
+  Zone 5: 5 min
+## tool get_charge_drivers
+WHY TODAY'S CHARGE IS WHAT IT IS (signed points, biggest mover first):
+  Heart rate variability: +2 pts — 63 ms vs 63 ms baseline — slightly above baseline, supporting recovery
+  Resting heart rate: -1 pts — 50 bpm vs 50 bpm baseline — slightly above baseline, limiting recovery
+  Sleep quality: +1 pts — 87% — a strong night, supporting recovery
+  Respiratory rate: +1 pts — 14.4 br/min vs 14.9 br/min baseline — below baseline, supporting recovery
+  Skin temperature: +0 pts — -0.1 C vs baseline — near baseline
+
+Charge confidence today: solid

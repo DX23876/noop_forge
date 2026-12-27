@@ -1,0 +1,91 @@
+Laboratorio Analisi Porta Lucerna
+Piazza del Pozzo 2, 00070 Montaldeo
+Referto n. 77120/26
+Paziente: BENVEGNÙ ERMETE
+Nato il 02/01/1974
+Prelievo del 11/03/2026
+Referto del 13/03/2026
+BIOCHIMICA
+Esame
+Sodio
+Potassio
+Calcio
+Magnesio
+Fosforo
+Gamma GT
+Lipasi
+Risultato
+140
+4,3
+9,6
+2,05
+3,4
+29
+34
+Unità
+mmol/L
+mmol/L
+mg/dL
+mg/dL
+mg/dL
+U/L
+U/L
+Intervallo di riferimento
+136 - 145
+3,5 - 5,1
+8,6 - 10,2
+1,60 - 2,60
+2,5 - 4,5
+8 - 61
+13 - 60
+ORMONI
+Esame
+TSH
+FT4
+FT3
+Testosterone totale
+Testosterone libero
+Cortisolo (ore 8)
+Calcitonina
+Risultato
+0,19 *
+1,31
+3,6
+512
+9,8
+14,7
+2,9
+Unità
+mUI/L
+ng/dL
+pg/mL
+ng/dL
+pg/mL
+ug/dL
+pg/mL
+Intervallo di riferimento
+0,27 - 4,20
+0,93 - 1,70
+2,0 - 4,4
+264 - 916
+6,6 - 18,1
+6,2 - 19,4
+0,0 - 9,5
+* fuori dai valori di riferimento
+Firmato digitalmente: Dott. R. Pavanello
+=== expected
+dates: collected 2026-03-11, reported 2026-03-13
+sodium 140 mmol/L ; ref 136 - 145
+potassium 4.3 mmol/L ; ref 3,5 - 5,1
+custom_calcium 2.395 mmol/L ; printed 9,6 mg/dL ; ref 8,6 - 10,2 mg/dL
+custom_magnesium 0.8434 mmol/L ; printed 2,05 mg/dL ; ref 1,60 - 2,60 mg/dL
+custom_phosphate 1.098 mmol/L ; printed 3,4 mg/dL ; ref 2,5 - 4,5 mg/dL
+ggt 29 U/L ; ref 8 - 61
+custom_lipase 34 U/L ; ref 13 - 60
+tsh 0.19 mIU/L ; ref 0,27 - 4,20 ; flag *
+free_t4 16.86 pmol/L ; printed 1,31 ng/dL ; ref 0,93 - 1,70 ng/dL
+custom_free_t3 5.53 pmol/L ; printed 3,6 pg/mL ; ref 2,0 - 4,4 pg/mL
+custom_testosterone 17.75 nmol/L ; printed 512 ng/dL ; ref 264 - 916 ng/dL
+- kind: Testosterone libero 9,8 pg/mL 6,6 - 18,1
+custom_cortisol 405.6 nmol/L ; printed 14,7 ug/dL ; ref 6,2 - 19,4 ug/dL
+- unknown: Calcitonina 2,9 pg/mL 0,0 - 9,5

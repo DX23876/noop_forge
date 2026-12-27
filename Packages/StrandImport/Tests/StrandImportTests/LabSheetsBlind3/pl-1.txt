@@ -1,0 +1,49 @@
+Laboratorium Analiz Lekarskich "Pod Jesionem"
+ul. Tkacka 19, 00-099 Brzozowa Wola       tel. 00 555 01 20
+SPRAWOZDANIE Z BADAŃ LABORATORYJNYCH nr 2026/0211/309
+
+Pacjent: Gniewosz Podsiadło            Data ur.: 08.12.1988       Płeć: M
+Lekarz zlecający: lek. H. Wojdyga
+Data pobrania: 11.02.2026 08:20        Data wydania: 12.02.2026
+
+Kod   Badanie                    Wynik         Jedn.       Wart. ref. dolna   górna
+
+MORFOLOGIA KRWI
+C55   Leukocyty                  11,84  H      tys/µl      4,00               10,00
+C55   Erytrocyty                 5,12          mln/µl      4,20               5,70
+C55   Hemoglobina                15,6          g/dl        13,5               16,5
+C55   Hematokryt                 46,3          %           40,0               53,0
+C55   MCV                        90,4          fl          80,0               99,0
+C55   Płytki krwi                233           tys/µl      150                400
+C55   Neutrofile                 8,41   H      tys/µl      1,80               7,70
+C55   Neutrofile %               71,0   H      %           45,0               70,0
+C55   Limfocyty                  2,19          tys/µl      1,00               4,50
+C59   OB                         22     H      mm/h        1                  15
+BIOCHEMIA I SEROLOGIA
+I81   CRP                        17,3   H      mg/l        0,0                5,0
+N58   Prokalcytonina             0,08          ng/ml       0,00               0,50
+U75   ASO                        310    H      IU/ml       0                  200
+M37   Kreatynina                 0,94          mg/dl       0,70               1,20
+BADANIE OGÓLNE MOCZU
+A01   Leukocyty w osadzie moczu  2             wpw         0                  5
+
+H - wynik powyżej, L - wynik poniżej wartości referencyjnych
+Badania wykonał i autoryzował: mgr D. Szafraniec, diagnosta laboratoryjny
+Strona 1 z 1
+=== expected
+dates: collected 2026-02-11, reported 2026-02-12
+custom_leukocytes 11.84 10⁹/L ; ref 4,00 - 10,00 ; flag H
+custom_erythrocytes 5.12 10¹²/L ; ref 4,20 - 5,70
+haemoglobin 156 g/L ; printed 15,6 g/dl ; ref 13,5 - 16,5 g/dl
+custom_haematocrit 46.3 % ; ref 40,0 - 53,0
+custom_mcv 90.4 fL ; ref 80,0 - 99,0
+custom_platelets 233 10⁹/L ; ref 150 - 400
+custom_neutrophils 8.41 10⁹/L ; ref 1,80 - 7,70 ; flag H
+custom_neutrophils_pct 71 % ; ref 45,0 - 70,0 ; flag H
+custom_lymphocytes 2.19 10⁹/L ; ref 1,00 - 4,50
+custom_esr 22 mm/h ; ref 1 - 15 ; flag H
+crp 17.3 mg/L ; ref 0,0 - 5,0 ; flag H
+- unknown: N58 Prokalcytonina 0,08 ng/ml 0,00 0,50
+- unknown: U75 ASO 310 H IU/ml 0 200
+creatinine 83.11 µmol/L ; printed 0,94 mg/dl ; ref 0,70 - 1,20 mg/dl
+- specimen: A01 Leukocyty w osadzie moczu 2 wpw 0 5

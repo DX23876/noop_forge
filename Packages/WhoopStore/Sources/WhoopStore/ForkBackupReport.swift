@@ -44,6 +44,8 @@ public struct ForkBackupReport: Sendable, Equatable, Codable {
 
     public var added: [Kind: Int] = [:]
     public var alreadyHere: [Kind: Int] = [:]
+    /// Nights here that nobody had corrected and that took over the times the wearer corrected in the other app.
+    public var replacedNights = 0
     public var notTaken: [NotTaken: Int] = [:]
     /// Tables no build of this import knows, with their row counts.
     public var unknownTables: [String: Int] = [:]
@@ -63,6 +65,8 @@ public struct ForkBackupReport: Sendable, Equatable, Codable {
     public init() {}
 
     public var addedTotal: Int { added.values.reduce(0, +) }
+    /// Whether the store is another one than before.
+    public var changedAnything: Bool { addedTotal > 0 || replacedNights > 0 }
 
     mutating func count(_ kind: Kind, added new: Int, of held: Int) {
         if new > 0 { added[kind, default: 0] += new }

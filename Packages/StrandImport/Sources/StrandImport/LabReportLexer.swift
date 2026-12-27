@@ -101,7 +101,7 @@ struct LabLexer {
             return nil
         }
         func phrase(_ list: [[String]], _ index: Int) -> Int? {
-            let words = LabReport.words(text(index, min(all.count, index + 24)))
+            let words = LabReport.words(text(index, min(all.count, index + 40)))
             guard words.first?.start == 0 else { return nil }
             for phrase in list.sorted(by: { $0.count > $1.count }) where words.count >= phrase.count && zip(words, phrase).allSatisfy({ $0.word == $1 }) {
                 return index + words[phrase.count - 1].end
@@ -146,7 +146,15 @@ struct LabLexer {
                 // "12,0 - 16,0", "3 bis 5".
                 var k = space(end)
                 var joins = false
-                if k < all.count, "-–—−~～".contains(all[k]) { k = space(k + 1); joins = true }
+                if k < all.count, "-–—−~～".contains(all[k]) {
+                    // "3.50--9.50" is a range, "97 --- 103" two results with an empty cell between them.
+                    if k == end, k + 2 < all.count, all[k + 1] == all[k], Self.isDigit(all[k + 2]) { k += 1 }
+                    k = space(k + 1); joins = true
+                } else if k < all.count, all[k] == ";", let open = all[..<i].last(where: { !$0.isWhitespace }), "[(]".contains(open),
+                          let (_, stop) = digits(all, space(k + 1)), space(stop) < all.count, "])[".contains(all[space(stop)]) {
+                    // "[136 ; 145]" on French sheets.
+                    k = space(k + 1); joins = true
+                }
                 else if k > end, let word = LabReport.words(text(k, min(all.count, k + 5))).first, word.start == 0, LabReportWords.between.contains(word.word) { k = space(k + word.end); joins = true }
                 if joins, let (high, stop) = digits(all, k), high >= value, !(stop < all.count && "-–/".contains(all[stop]) && stop + 1 < all.count && Self.isDigit(all[stop + 1])) {
                     add(.range(value, high, text: text(i, stop)), stop); continue

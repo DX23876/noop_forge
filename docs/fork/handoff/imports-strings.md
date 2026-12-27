@@ -13,7 +13,7 @@ Journal answers, Progress photos, Coach messages, Importing….
 | English (key) | German |
 |---|---|
 | Aura backup | Aura-Backup |
-| Coming from Aura? Make a backup there and choose the file here. NOOP adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed. | Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. NOOP ergänzt, was noch fehlt: Messwerte vom Band, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Was schon da ist, bleibt unverändert. |
+| Coming from Aura? Make a backup there and choose the file here. NOOP adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Only nights you corrected there replace nights here that you never corrected. | Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. NOOP ergänzt, was noch fehlt: Messwerte vom Band, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Nur Nächte, die du dort korrigiert hast, ersetzen Nächte hier, die du nie korrigiert hast. |
 | Choose Aura backup… | Aura-Backup auswählen… |
 
 ## Report after an import (`ImportReportText`)
@@ -33,6 +33,7 @@ A count follows each name after a colon ("Nights: 12").
 | Minutes of heart rate | Minuten mit Herzfrequenz |
 | Strap readings | Messwerte vom Band |
 | Nights you corrected | Von dir korrigierte Nächte |
+| Nights here with the times you corrected in Aura | Nächte hier mit den Zeiten, die du in Aura korrigiert hast |
 | Strength workouts | Krafttrainings |
 | Workout ratings | Trainingsbewertungen |
 | Food entries | Essenseinträge |
@@ -49,6 +50,12 @@ A count follows each name after a colon ("Nights: 12").
 | Foods without a serving weight | Lebensmittel ohne Portionsgewicht |
 | Other log entries | Weitere Protokolleinträge |
 | Other records | Weitere Datensätze |
+
+Heading of the same lines before the import (`ImportReportText.forkBackupPreview`, not on a page yet):
+
+| English (key) | German |
+|---|---|
+| What this import does: | Das macht dieser Import: |
 
 ## When the file is another one (`ImportProblemText`)
 

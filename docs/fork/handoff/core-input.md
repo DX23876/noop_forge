@@ -33,8 +33,11 @@ Polish sheet; each has a note in its file. Per language, first run of unseen 2:
 | Lines, of 20 | 16 | 17 | 16 | 18 | 20 | 17 | 19 | 18 | 15 | 15 |
 | Lab lines | 12/16 | 0/26 | 11/15 | 12/16 | 11/17 | 12/26 | not in set | 4/17 | 15/16 | not in set |
 
+**Lab sheets have a later, fairer figure**: 242 of 299 values of a third unseen set, none wrong. See
+[`core-coach-check.md`](core-coach-check.md), part 3; the lab figures here are from before that work.
+
 **What the lab figure means.** A laboratory's layout decides, not the language: one layout nobody had seen (two date
-columns with "14-Nov-25", range before the value) loses the whole sheet at once. Nearly all misses are lines handed back,
+columns with "14-Nov-25", range before the value) lost the whole sheet at once (it is read now). Nearly all misses are lines handed back,
 so the wearer types them. What came out wrong instead of being handed back: in unseen 1 three values (a footnote "(1,2)"
 as a vitamin D value, "4#" as 4, an HDL value as total cholesterol) and some birthdays listed as dates of the sheet; in
 unseen 2 no value, but readings of two sheets on a wrong day. Each has a test now. Expect more of this kind from real
@@ -163,7 +166,8 @@ Decisions: tomorrow and later is not logged and stays in the leftover; "a few" g
   and no measurement), `printedValue` and `printedUnit` as on the paper, `converted`, `referenceText`, `flag`
   (`high`, `low`, `marked` for "*"), `day` (only for a column or line with its own date), `doubts`, `line`.
 - `doubts`, each to be shown as a question: `fasting` (the sheet says glucose only), `name` ("Bilirubin" without "total"),
-  `columns` (paired from torn columns by order), `flag` (flag and range disagree), `range` (several ranges, none taken).
+  `columns` (paired from torn columns by order), `flag` (flag and range disagree), `range` (several ranges, or one that could not
+  be told apart; none is taken).
 - `unassigned`: `reason`, `line`, `markerKey` where one was seen. Reasons: `unknown`, `unit`, `several`, `specimen`,
   `kind`, `value`, `columns`, `twice`. Prose, addresses and headings are not listed.
 - `dates` with a role (`collected`, `reported`, `column`, `unknown`) and `alternatives` when day and month are unclear;
