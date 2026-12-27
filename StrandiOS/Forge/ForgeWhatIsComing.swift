@@ -3,63 +3,18 @@ import StrandCore
 import StrandDesign
 import SwiftUI
 
-/// The first-week line on Today, which opens the list of what is still coming (`WhatIsComing`) while something is.
-/// Once everything is there the line is only a line, as before.
-struct ForgeWhatIsComingLine: View {
-    let text: String
-    var onClose: (() -> Void)? = nil
-
+/// What is still coming in the first weeks (`WhatIsComing`): the page the first-week message on Today opens.
+struct ForgeWhatIsComingPage: View {
     @WatchedRepository(.refresh) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var rows: [WhatIsComing.Row] = []
-    @State private var open = false
+    @State private var scrolledPast = false
 
     var body: some View {
-        Group {
-            if WhatIsComing.isComplete(rows) {
-                ForgeFirstWeekLine(text: text, onClose: onClose)
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForgeFirstWeekLine(text: text, onClose: onClose)
-                    Button { open = true } label: {
-                        HStack(spacing: 4) {
-                            Text(WhatIsComing.title)
-                            Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
-                        }
-                        .font(ForgeFont.overDate)
-                        .foregroundStyle(ForgeColor.accent)
-                        // Under the words of the line above, past its symbol.
-                        .padding(.leading, 28)
-                        .frame(maxWidth: .infinity, minHeight: NoopButtonMetrics.minHitTarget, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-                // The words of the line open it too; its cross keeps its own tap.
-                .contentShape(Rectangle())
-                .onTapGesture { open = true }
-            }
-        }
-        .task(id: repo.refreshSeq) { await load() }
-        .sheet(isPresented: $open) { ForgeWhatIsComingSheet(rows: rows) }
-    }
-
-    private func load() async {
-        rows = WhatIsComing.rows(
-            days: repo.days, sleeps: repo.sleeps, ageLessGap: await HealthspanSnapshot.gap(repo: repo),
-            hasAgeLess: !(await repo.healthspanSeries(key: DailyAnalysis.healthspanAgeKey, days: nil)).isEmpty,
-            hasSex: HealthspanEngine.Sex(profileValue: profile.sex) != nil, now: Date())
-    }
-}
-
-private struct ForgeWhatIsComingSheet: View {
-    let rows: [WhatIsComing.Row]
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
+                ForgeDetailHeader(overline: nil, title: WhatIsComing.title, scrolledPast: $scrolledPast)
+                if !rows.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(rows, id: \.item) { row in
                             if row.item != rows.first?.item { Divider() }
@@ -67,18 +22,24 @@ private struct ForgeWhatIsComingSheet: View {
                         }
                     }
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
-                    Text(WhatIsComing.footer)
-                        .font(ForgeFont.caption)
-                        .foregroundStyle(ForgeColor.secondary)
                 }
-                .padding(16)
+                Text(WhatIsComing.footer)
+                    .font(ForgeFont.caption)
+                    .foregroundStyle(ForgeColor.secondary)
             }
-            .background(StrandPalette.surfaceBase.ignoresSafeArea())
-            .navigationTitle(WhatIsComing.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
+            .padding(.bottom, 32)
         }
-        .presentationDetents([.medium, .large])
+        .background(ForgeBackground(tab: .today))
+        .forgeDetailBar(title: WhatIsComing.title, showsTitle: scrolledPast)
+        .task(id: repo.refreshSeq) { await load() }
+    }
+
+    private func load() async {
+        rows = WhatIsComing.rows(
+            days: repo.days, sleeps: repo.sleeps, ageLessGap: await HealthspanSnapshot.gap(repo: repo),
+            hasAgeLess: !(await repo.healthspanSeries(key: DailyAnalysis.healthspanAgeKey, days: nil)).isEmpty,
+            hasSex: HealthspanEngine.Sex(profileValue: profile.sex) != nil, now: Date())
     }
 
     private func row(_ row: WhatIsComing.Row) -> some View {

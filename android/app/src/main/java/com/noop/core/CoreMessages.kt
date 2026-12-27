@@ -19,6 +19,8 @@ object CoreMessages {
         val letter: Boolean = false,
         /** A tip's place in the app (`HelpTarget`), where tapping it leads. */
         val helpTarget: String? = null,
+        /** The picture it stood with on Today, and the page it leads to when the kind has none (`MessageKinds`). */
+        val picture: String? = null, val page: String? = null,
     )
 
     /** A letter laid out by the core (`CoachLetter`), the same on both phones. */
@@ -112,10 +114,12 @@ object CoreMessages {
         val arr = o.optJSONArray("messages")
         val rows = (0 until (arr?.length() ?: 0)).mapNotNull { i ->
             val r = arr?.optJSONObject(i) ?: return@mapNotNull null
+            fun opt(k: String) = if (r.isNull(k)) null else r.optString(k).ifEmpty { null }
             Row(r.optString("id"), r.optString("kind"), r.optString("title"), r.optString("body"), r.optString("topic"),
                 r.optString("priority"), if (r.isNull("destination")) null else r.optString("destination"),
                 r.optBoolean("read"), r.optLong("updatedAt"), r.optString("group", "new"), r.optBoolean("coach"),
-                r.optBoolean("letter"), if (r.isNull("helpTarget") || !r.has("helpTarget")) null else r.optString("helpTarget"))
+                r.optBoolean("letter"), if (r.isNull("helpTarget") || !r.has("helpTarget")) null else r.optString("helpTarget"),
+                opt("picture"), opt("page"))
         }
         return Listed(o.optString("inbox"), rows, o.optInt("unread"))
     }

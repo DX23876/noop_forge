@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pictures of Today's messages are found by name at run time (ForgeMessagePictures), so resource shrinking
+     cannot see them used. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/msg_*,@drawable/year_letter_hero,@drawable/jet_lag_hero,@drawable/jet_lag_plan_photo,@drawable/fasting_hero" />

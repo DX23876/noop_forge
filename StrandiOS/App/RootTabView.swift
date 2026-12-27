@@ -658,6 +658,11 @@ struct RootTabView: View {
                 }
             }
         }
+        .onChange(of: router.messagePage) { _, page in
+            guard let page else { return }
+            router.messagePage = nil
+            afterClosingCovers { openMessagePage(page) }
+        }
         .onChange(of: router.requestedDestination) { _, dest in
             guard let dest else { return }
             router.requestedDestination = nil
@@ -908,6 +913,32 @@ struct RootTabView: View {
     private func openTab<R: Hashable & Codable>(_ tag: Int, pushing route: R) {
         withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = tag }
         tabPaths[tag] = NavigationPath([route])
+    }
+
+    /// Where a message leads (`MessageKinds.Traits.page`).
+    private func openMessagePage(_ page: String) {
+        switch page {
+        case "devices": router.openDevices()
+        case "sleep": openTab(3)
+        case "charge": pushOnToday(ForgeRoute.charge)
+        case "advice", "training": openTab(2)
+        case "adviceCoach": if coachFeatureEnabled { router.openCoach() } else { openTab(2) }
+        case "health": router.requestedDestination = .healthTab
+        case "status": quickAction = .activityStatus
+        case "momentum": pushOnToday(MoreDestination.momentum)
+        case "whatIsComing": pushOnToday(ForgeRoute.whatIsComing)
+        case "jetLag": pushOnToday(ForgeRoute.jetLag)
+        case "finishSetup": pushOnToday(ForgeRoute.finishSetup)
+        case "goals": router.openGoals()
+        case "weight": router.openTodayDetail(.weight)
+        case "plan": pushOnToday(ForgeRoute.weekPlan)
+        case "backupSync": router.requestedDestination = .backupSync
+        case "whatsNew": openInbox()
+        default:
+            if page.hasPrefix("help:"), let target = HelpTarget(rawValue: String(page.dropFirst("help:".count))) {
+                router.open(help: target)
+            }
+        }
     }
 
     /// The bell's list; Today presents it.

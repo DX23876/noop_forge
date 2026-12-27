@@ -130,6 +130,9 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     var messagesRevision by androidx.compose.runtime.mutableIntStateOf(0)
         private set
 
+    /** The messages the bell counts: not one that stands on Today's card or left it for the list by itself. */
+    private var messagesUnread by androidx.compose.runtime.mutableIntStateOf(0)
+
     @Volatile private var messagesRead = false
     @Volatile private var readQueued = false
 
@@ -181,7 +184,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     val unreadCount: Int
         // Until the messages are read, the count they had last: the bell asks as the app opens.
         get() = items.count { !it.read } +
-            if (messagesRevision == 0) prefs.getInt(KEY_MESSAGES_UNREAD, 0) else messages.count { !it.read }
+            if (messagesRevision == 0) prefs.getInt(KEY_MESSAGES_UNREAD, 0) else messagesUnread
 
     // MARK: Mutations
 
@@ -242,6 +245,14 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         persist()
     }
 
+    /** "Undo" on Today's card: the item waits again. */
+    fun markUnread(id: String) {
+        val i = items.indexOfFirst { it.id == id }
+        if (i < 0 || !items[i].read) return
+        items[i] = items[i].copy(read = false)
+        persist()
+    }
+
     /** Mark every item read, the messages with them. */
     fun markAllRead() {
         change { if (messages.any { !it.read }) updateMessages(com.noop.core.CoreMessages.readAll(messageInbox())) }
@@ -280,9 +291,10 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
 
     /** Replaces the messages on the page in one step: this runs beside the main thread, and a screen drawn between
      *  the clearing and the filling would take the bell away for a moment. */
-    internal fun show(rows: List<com.noop.core.CoreMessages.Row>) = Snapshot.withMutableSnapshot {
+    internal fun show(rows: List<com.noop.core.CoreMessages.Row>, unread: Int = rows.count { !it.read }) = Snapshot.withMutableSnapshot {
         messages.clear()
         messages.addAll(rows)
+        messagesUnread = unread
         messagesRevision++
     }
 
@@ -290,9 +302,9 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     @Synchronized
     fun refreshMessages() {
         val listed = com.noop.core.CoreMessages.list(messageInbox()) ?: return
-        show(listed.rows)
+        show(listed.rows, listed.unread)
         messagesRead = true
-        prefs.edit().putInt(KEY_MESSAGES_UNREAD, listed.rows.count { !it.read }).apply()
+        prefs.edit().putInt(KEY_MESSAGES_UNREAD, listed.unread).apply()
     }
 
     /** Removes the letter one answer to a suggestion or experiment settles, and only that one
@@ -331,6 +343,15 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
 
     /** Puts a daily letter's new list in place (`coach.dailyLetter` posted it). */
     fun storeInbox(inbox: String) = updateMessages(inbox)
+
+    /** Hands the list to [work], a core call that answers the new one, and stores it when it changed. Nobody else
+     *  writes the list in between. */
+    @Synchronized
+    fun exchangeInbox(work: (String?) -> String?) {
+        val old = messageInbox()
+        val new = work(old) ?: return
+        if (new != (old ?: "")) updateMessages(new)
+    }
 
     /** The raw list the core reads, for a core call that posts into it. */
     fun inboxJson(): String? = messageInbox()

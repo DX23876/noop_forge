@@ -10,15 +10,15 @@ import org.junit.Test
  */
 class CoreTodayStateTest {
     @Test fun aLineIsReadAsIs() {
-        assertEquals("Welcome back.", CoreTodayState.parse("""{"line":"Welcome back."}"""))
+        assertEquals("Welcome back.", CoreTodayState.parse("""{"line":"Welcome back."}""")?.line)
         assertEquals("Resting while you're ill. Forge keeps today light.\nRecovery · Last night · 16 Dec",
-                     CoreTodayState.parse("""{"line":"Resting while you're ill. Forge keeps today light.\nRecovery · Last night · 16 Dec"}"""))
+                     CoreTodayState.parse("""{"line":"Resting while you're ill. Forge keeps today light.\nRecovery · Last night · 16 Dec"}""")?.line)
     }
 
     @Test fun anOrdinaryDayOrABrokenAnswerHasNoLine() {
-        assertNull(CoreTodayState.parse("{}"))
-        assertNull(CoreTodayState.parse("""{"line":null}"""))
-        assertNull(CoreTodayState.parse("""{"error":"noStore"}"""))
-        assertNull(CoreTodayState.parse("not json"))
+        assertNull(CoreTodayState.parse("{}")?.line)
+        assertNull(CoreTodayState.parse("""{"line":null}""")?.line)
+        assertNull(CoreTodayState.parse("""{"error":"noStore"}""")?.line)
+        assertNull(CoreTodayState.parse("not json")?.line)
     }
 }

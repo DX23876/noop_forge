@@ -1270,7 +1270,8 @@ struct ForgeMomentumWidget: View {
     var body: some View {
         let open = MomentumDoneToday.open(store.messages, raw: doneRaw, day: Repository.logicalDayKey(Date()))
         let hidden = MomentumResolver.snoozedKinds(tileHiddenRaw)
-        let rows = open.filter { !hidden.contains($0.kind.rawValue) }
+        // What the message card says stands there only (`TodayMessages.onTile`).
+        let rows = open.filter { !hidden.contains($0.kind.rawValue) && TodayMessages.onTile(momentum: $0.kind.rawValue) }
         VStack(alignment: .leading, spacing: 12) {
             NavigationLink(value: MoreDestination.momentum) {
                 ForgeTileHeader(symbol: "sparkles", title: String(localized: "Momentum"), tint: Self.identity)

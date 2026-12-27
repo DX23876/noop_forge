@@ -24,6 +24,8 @@ object CoreMomentum {
         val answers: List<Answer> = emptyList(),
         val answerKey: String? = null,
         val answered: Int? = null,
+        /** Whether it stands on the Momentum tile while that is on Today's board (`TodayMessages.onTile`). */
+        val onTile: Boolean = true,
     )
 
     data class Answer(val value: Int, val title: String)
@@ -134,7 +136,8 @@ object CoreMomentum {
                     m.str("deltaText"), m.str("actionTitle"), m.str("destination"), m.str("compactDelta"),
                     m.optJSONArray("answers")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }
                         .map { Answer(it.getInt("value"), it.getString("title")) } } ?: emptyList(),
-                    m.str("answerKey"), if (m.has("answered") && !m.isNull("answered")) m.getInt("answered") else null)
+                    m.str("answerKey"), if (m.has("answered") && !m.isNull("answered")) m.getInt("answered") else null,
+                    m.optBoolean("onTile", true))
         }
     }.getOrNull()
 

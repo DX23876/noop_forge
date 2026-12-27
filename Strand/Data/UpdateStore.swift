@@ -250,6 +250,11 @@ final class UpdateStore: ObservableObject {
         return inbox.messages.first { $0.id == id }
     }
 
+    /// The list as Today's message card left it (`TodayMessages`).
+    func keep(_ inbox: AppMessageInbox) {
+        if inbox != messageInbox { messageInbox = inbox }
+    }
+
     func markMessageRead(_ id: String) {
         var inbox = messageInbox
         inbox.markRead(id, now: Self.nowSeconds)
@@ -388,6 +393,12 @@ final class UpdateStore: ObservableObject {
     func markRead(_ id: UUID) {
         guard let i = items.firstIndex(where: { $0.id == id }), !items[i].read else { return }
         items[i].read = true
+    }
+
+    /// "Undo" on Today's card.
+    func markUnread(_ id: UUID) {
+        guard let i = items.firstIndex(where: { $0.id == id }) else { return }
+        items[i].read = false
     }
 
     /// Mark every item read.

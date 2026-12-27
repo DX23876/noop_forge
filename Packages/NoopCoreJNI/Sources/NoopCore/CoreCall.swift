@@ -539,6 +539,8 @@ public enum CoreCall {
         if op.hasPrefix("alerts."), let answer = CoreAlerts.run(op, args) { return answer }
         // The one message list (`AppMessages.swift`): words, adding and the list's marks, all pure.
         if op.hasPrefix("messages."), let answer = CoreMessages.run(op, args) { return answer }
+        // Today's one message card, over the same list (`TodayMessages`).
+        if op.hasPrefix("messages.today"), let answer = CoreTodayMessages.run(op, args, json: argsJSON) { return answer }
         // The Sleep page's note while last night is not in yet, pure as well.
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
         // Today's one Effort target from the advice and Charge (`TodaySnapshot.effortTarget`), pure.

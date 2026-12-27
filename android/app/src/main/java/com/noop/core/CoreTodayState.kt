@@ -13,19 +13,23 @@ import org.json.JSONObject
  * recalibration epochs and the score's name) and reads the answer. Blocking; call off the main thread.
  */
 object CoreTodayState {
+    /** What the state of the day says on the message card (`TodayStateLineText.Message`), handed on as it came. */
+    data class Reading(val line: String?, val messages: org.json.JSONArray?)
+
     /**
-     * The line, or null on an ordinary day or without a core.
-     * [nowSec] is the strap clock's tick (`StrapClock`), so the line reads the strap at the moment the warning card
+     * The line, and what speaks on the message card; null without a core.
+     * [nowSec] is the strap clock's tick (`StrapClock`), so the line reads the strap at the moment the strap's warning
      * did; 0 reads it now. [restName] names Rest in the stamp of a carried Rest ("Rest · Last night · 16 Dec").
      */
-    fun line(context: Context, linkFactsJson: String, fetching: Boolean, chargeName: String,
-             restName: String = "Rest", nowSec: Long = 0L): String? {
+    fun read(context: Context, linkFactsJson: String, fetching: Boolean, chargeName: String,
+             restName: String = "Rest", nowSec: Long = 0L, coachOn: Boolean = false): Reading? {
         if (!SwiftCore.available) return null
         val prefs = NoopPrefs.of(context)
         val args = runCatching { JSONObject(linkFactsJson) }.getOrDefault(JSONObject())
             .put("fetching", fetching)
             .put("chargeName", chargeName)
             .put("restName", restName)
+            .put("coachOn", coachOn)
         if (nowSec > 0) args.put("nowSec", nowSec.toDouble())
         args
             .put("hrvEpoch", prefs.getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble())
@@ -33,8 +37,10 @@ object CoreTodayState {
         return SwiftCore.call("today.stateLine", args.toString())?.let(::parse)
     }
 
-    internal fun parse(json: String): String? = runCatching {
+    internal fun parse(json: String): Reading? = runCatching {
         val o = JSONObject(json)
-        if (o.has("line") && !o.isNull("line")) o.getString("line").takeIf { it.isNotEmpty() } else null
+        if (o.has("error")) null
+        else Reading(if (o.has("line") && !o.isNull("line")) o.getString("line").takeIf { it.isNotEmpty() } else null,
+                     o.optJSONArray("messages"))
     }.getOrNull()
 }

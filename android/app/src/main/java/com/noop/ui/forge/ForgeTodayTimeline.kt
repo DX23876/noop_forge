@@ -1,7 +1,6 @@
 package com.noop.ui.forge
 
 import android.content.Context
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Icon
@@ -96,8 +94,6 @@ internal object TodayTimeline {
 
         data class Ecg(override val endTs: Long, val reading: com.noop.core.CoreEcg.Reading) : Entry
 
-        data class Notice(override val endTs: Long, val notice: TodayNotices.Notice) : Entry
-
         /** One of the coach's own notes (iOS `.coach` entries), at the moment it was written. */
         data class Coach(override val endTs: Long, val note: com.noop.core.CoreCoach.Note) : Entry
 
@@ -126,7 +122,6 @@ internal object TodayTimeline {
     fun entries(workouts: List<WorkoutRow>, nights: List<CoreRead.Night>, naps: List<CoreRead.Nap>, now: Long,
                 zone: ZoneId, meals: List<com.noop.core.CoreFood.Meal> = emptyList(),
                 ecgs: List<com.noop.core.CoreEcg.Reading> = emptyList(),
-                notices: List<TodayNotices.Notice> = emptyList(),
                 weighIns: List<Pair<Long, Double>> = emptyList(), weightChange30: Double? = null,
                 dayEnd: Entry.DayEnd? = null, coachNotes: List<com.noop.core.CoreCoach.Note> = emptyList(),
                 fasts: List<com.noop.core.CoreFasting.Line> = emptyList()): List<Entry> {
@@ -145,7 +140,6 @@ internal object TodayTimeline {
         shown.filter { it !in inBundles }.forEach { out += Entry.Workout(it) }
         meals.filter { inRange(it.start) }.forEach { out += Entry.Meal(it.start, it) }
         ecgs.filter { inRange(it.startTs) }.forEach { out += Entry.Ecg(it.startTs, it) }
-        notices.filter { inRange(it.at) }.forEach { out += Entry.Notice(it.at, it) }
         weighIns.filter { inRange(it.first) }.forEach { (at, kg) -> out += Entry.Weight(at, kg, weightChange30) }
         dayEnd?.takeIf { inRange(it.endTs) }?.let { out += it }
         coachNotes.filter { inRange(it.date) }.forEach { out += Entry.Coach(it.date, it) }
@@ -189,12 +183,11 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     var meals by remember { mutableStateOf<List<com.noop.core.CoreFood.Meal>>(emptyList()) }
     var ecgs by remember { mutableStateOf<List<com.noop.core.CoreEcg.Reading>>(emptyList()) }
     var fasts by remember { mutableStateOf<List<com.noop.core.CoreFasting.Line>>(emptyList()) }
-    var notices by remember { mutableStateOf<List<TodayNotices.Notice>>(emptyList()) }
     var weighIns by remember { mutableStateOf<List<Pair<Long, Double>>>(emptyList()) }
     var weightChange by remember { mutableStateOf<Double?>(null) }
     var tomorrowPlan by remember { mutableStateOf<com.noop.core.CoreCoach.PlanRow?>(null) }
     var todayRow by remember { mutableStateOf<CoreRead.Day?>(null) }
-    var catchUp by remember { mutableStateOf(false) }
+    val momentumKinds by TodayHints.momentumKinds.collectAsState()
     var coachNotes by remember { mutableStateOf<List<com.noop.core.CoreCoach.Note>>(emptyList()) }
     var why by remember { mutableStateOf<com.noop.core.CoreCoach.Note?>(null) }
     // The evening report from the evening on (iOS `ForgeToday.eveningStart`): 19:00, or two hours before the planned
@@ -203,14 +196,10 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     val needMin = remember { com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes }
     val bedtime = wake.minusMinutes(needMin.toLong()).toEpochSecond()
     var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    val live = rememberMomentumLive(viewModel)
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val todayKey = com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString()
-    val weighTitle = stringResource(R.string.forge_hint_weigh_title)
-    val weighDetail = stringResource(R.string.forge_hint_weigh_detail)
     // A meal logged from the plus over Today, which moves no other counter.
     val foodKey = rememberDataKey("food")
-    LaunchedEffect(coreRevision, foodKey, live) {
+    LaunchedEffect(coreRevision, foodKey) {
         val end = System.currentTimeMillis() / 1000
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
@@ -229,20 +218,13 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
             tomorrowPlan = runCatching { com.noop.core.CoreCoach.plan(com.noop.ui.UnitPrefs.effortScale(context).raw) }.getOrNull()
                 ?.agreed?.firstOrNull { it.day == tomorrowKey }
             todayRow = CoreRead.day(com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString())
-            catchUp = "sleepCatchUp" in TodayHints.lastMomentumKinds
-            // The coach's notes while the coach is on, as iOS's rail reads them; the hint's own note is left out below.
+            // The coach's notes while the coach is on, as iOS's rail reads them; the one that explains the advice is left out below.
             coachNotes = if (com.noop.ui.BottomBarStyleStore.coachEnabled) runCatching { com.noop.core.CoreCoach.notes() }.getOrDefault(emptyList())
                          else emptyList()
             com.noop.core.CoreBody.snapshot(context, days = 30)?.let { body ->
                 weighIns = body.weighIns.mapNotNull { r -> r.takenAt?.let { it to r.value } }
                 weightChange = body.weightChangeKg
             }
-            // The hint under the rings says its notice; the rail leaves that one out rather than say it twice.
-            val (all, weighIn) = TodayHints.load(context, live, todayKey)
-            val dismissed = TodayHints.dismissed(com.noop.ui.NoopPrefs.of(context).getString(TodayHints.DISMISSED_KEY, "") ?: "", todayKey)
-            val hintId = TodayHints.candidates(all, weighIn, weighTitle, weighDetail, dismissed, TodayHints.lastProposal, "",
-                                               TodayHints.lastCoachNote).firstOrNull()?.id
-            notices = all.filter { it.key != hintId }
         }
     }
     val zone = ZoneId.systemDefault()
@@ -256,11 +238,11 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
         TodayTimeline.Entry.DayEnd(eveningStart, sessions, tomorrowPlan?.let { p ->
             val sport = com.noop.ui.WorkoutEditing.shownSport(p.sport.ifEmpty { p.summary })
             p.durationMin?.let { context.getString(R.string.forge_de_tomorrow_min, sport, it) } ?: context.getString(R.string.forge_de_tomorrow, sport)
-        }, if (catchUp) bedtime else null)
+        }, if ("sleepCatchUp" in momentumKinds) bedtime else null)
     } else null
     val hintNoteId = TodayHints.lastCoachHintId
-    val all = remember(workouts, nights, naps, now, meals, ecgs, notices, weighIns, weightChange, dayEnd, coachNotes, hintNoteId, fasts) {
-        TodayTimeline.entries(workouts, nights, naps, now, zone, meals, ecgs, notices, weighIns, weightChange, dayEnd,
+    val all = remember(workouts, nights, naps, now, meals, ecgs, weighIns, weightChange, dayEnd, coachNotes, hintNoteId, fasts) {
+        TodayTimeline.entries(workouts, nights, naps, now, zone, meals, ecgs, weighIns, weightChange, dayEnd,
                               coachNotes.filter { it.id != hintNoteId }, fasts)
     }
     // "Yesterday" by the logical day, as iOS's rail (`logicalDayKey`): an evening workout seen after midnight
@@ -347,13 +329,6 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
                     CoachNoteCard(e.note, onWhy = { why = e.note })
                 }
                 is TodayTimeline.Entry.DayEnd -> RailRow(time(context, e.endTs), Forge.colors.rest, last) { DayEndEntry(e, todayRow) }
-                is TodayTimeline.Entry.Notice -> RailRow(time(context, e.endTs), Forge.colors.textTertiary, last) {
-                    ForgeCard(Modifier.fillMaxWidth()) {
-                        Text(e.notice.headline, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                        if (e.notice.detail.isNotEmpty()) Text(e.notice.detail, style = Forge.type.caption, color = Forge.colors.textSecondary,
-                                                               modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
             }
         }
     }

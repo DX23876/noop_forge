@@ -1,9 +1,7 @@
 package com.noop.ui.forge
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,14 +14,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.ArrowCircleDown
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BedtimeOff
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
@@ -47,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,12 +54,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.noop.R
 import com.noop.core.CoreHelp
 import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
@@ -77,6 +69,10 @@ import kotlinx.coroutines.withContext
  */
 object ForgeHelpRequest {
     var target by mutableStateOf<String?>(null)
+
+    /** The page a message of Today's card names (`MessageKinds.Traits.page`), from the card and from the list: the same
+     *  keys, and "help:" before one of the help's own (iOS `NavRouter.messagePage`). */
+    fun open(page: String) { target = page.removePrefix("help:") }
 }
 
 /**
@@ -228,60 +224,3 @@ private fun helpIcon(symbol: String): ImageVector = when (symbol) {
     else -> Icons.Rounded.BugReport
 }
 
-/** The first-week line under Today's header (iOS `ForgeFirstWeekLine`): a quiet row, no card of its own. */
-@Composable
-internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
-        verticalAlignment = Alignment.Top) {
-        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
-        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
-        if (onClose != null) {
-            // A 48 dp touch area around the same small cross (Forge round 2026-12-17, item 7).
-            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.l10n_components_close_bbfa773e), tint = Forge.colors.textTertiary,
-                 modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
-                     .minimumInteractiveComponentSize().size(16.dp))
-        }
-    }
-}
-
-/**
- * The strap's first history download on Today, as iOS's `ForgeFirstSyncLine` (package E, 2026-12-17): "Loading strap
- * history: 40 %" while the first week runs and the strap hands over its history, so a new wearer sees that something is
- * happening. The line and its percent are the core's (`CoreHelp.firstSyncLine`, `FirstWeekLine.historyPercent`).
- */
-@Composable
-internal fun ForgeFirstSyncLine(text: String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
-        Icon(Icons.Rounded.ArrowCircleDown, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
-        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
-    }
-}
-
-/**
- * The tour step while the tour runs, as iOS's `ForgeTourCard`, under the first-week line. [revision] moves on when a
- * step was done here. Tips go to the inbox since 2026-12-12 (`HelpTipNotifier`).
- */
-@Composable
-internal fun ForgeTourCard(coachOn: Boolean, revision: Int, onChanged: () -> Unit) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val step by produceState<com.noop.core.CoreHelpTour.Step?>(null, revision, coachOn) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.current(coachOn) }
-    }
-    val colors = Forge.colors
-    val current = step ?: return
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(current.progress, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-                     modifier = Modifier.weight(1f))
-                Text(current.skip, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
-                     modifier = Modifier.clickable(role = Role.Button) {
-                         scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.skip() }; onChanged() }
-                     }.minimumInteractiveComponentSize())
-            }
-            Text(current.topic.title, style = Forge.type.headline, color = colors.text)
-            Text(current.topic.body, style = Forge.type.caption, color = colors.textSecondary)
-        }
-    }
-}
