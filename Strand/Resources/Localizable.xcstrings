@@ -1054213,6 +1054213,2674 @@
           }
         }
       }
+    },
+    "Forgecore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgecore"
+          }
+        }
+      }
+    },
+    "What you have left for today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel hast du heute noch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que te queda para hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu'il te reste pour aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ti resta per oggi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyle ci jeszcze zostało na dziś"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que te resta para hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько у тебя осталось на сегодня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天还剩多少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天還剩多少"
+          }
+        }
+      }
+    },
+    "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Schätzung aus deinem Schlaf, Charge, Puls und Stress. Sie misst nicht, wie du dich fühlst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación a partir de tu sueño, Charge, pulso y estrés. No mide cómo te sientes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation d'après ton sommeil, Charge, ton pouls et ton stress. Elle ne mesure pas comment tu te sens."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una stima basata su sonno, Charge, battito e stress. Non misura come ti senti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacunek na podstawie snu, Charge, tętna i stresu. Nie mierzy tego, jak się czujesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma estimativa a partir do teu sono, Charge, pulsação e stress. Não mede como te sentes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка по твоему сну, Charge, пульсу и стрессу. Она не измеряет, как ты себя чувствуешь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你的睡眠、Charge、心率和压力得出的估算。它并不衡量你的感受。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你的睡眠、Charge、心率和壓力得出的估算。它並不衡量你的感受。"
+          }
+        }
+      }
+    },
+    "%lld of 100" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von 100"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de 100"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sur 100"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld su 100"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ze 100"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de 100"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld из 100"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 100"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 100"
+          }
+        }
+      }
+    },
+    "%lld after waking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld nach dem Aufwachen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld después de despertar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld après le réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dopo il risveglio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld po przebudzeniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld depois de acordar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld после пробуждения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "醒来后 %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "醒來後 %lld"
+          }
+        }
+      }
+    },
+    "About %lld at bedtime if the rest of the day stays calm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %lld zur Schlafenszeit, wenn der Rest des Tages ruhig bleibt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos %lld a la hora de dormir si el resto del día sigue tranquilo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld au coucher si le reste de la journée reste calme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa %lld all'ora di andare a letto se il resto della giornata resta tranquillo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %lld na porę snu, jeśli reszta dnia upłynie spokojnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %lld à hora de deitar se o resto do dia se mantiver calmo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Около %lld перед сном, если остаток дня пройдёт спокойно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果今天剩下的时间保持平静，睡前约为 %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果今天剩下的時間保持平靜，睡前約為 %lld"
+          }
+        }
+      }
+    },
+    "Time awake" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit wach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo despierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps éveillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo da sveglio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas na jawie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo acordado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время бодрствования"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒時間"
+          }
+        }
+      }
+    },
+    "Training and moving" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training und Bewegung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento y movimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement et mouvement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento e movimento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening i ruch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino e movimento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировки и движение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练与活动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訓練與活動"
+          }
+        }
+      }
+    },
+    "Quiet time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhige Zeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de calma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moment calme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo di calma"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas spokoju"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo de calma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спокойное время"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安静时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安靜時間"
+          }
+        }
+      }
+    },
+    "No pulse for about %.1f hours today. Only the time itself is counted for them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute fehlt der Puls für etwa %.1f Stunden. Dafür zählt nur die Zeit selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy faltan unas %.1f horas de pulso. Para ellas solo cuenta el tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de pouls pendant environ %.1f heures aujourd'hui. Pour elles, seul le temps compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi mancano circa %.1f ore di battito. Per quelle conta solo il tempo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś brakuje pulsu przez około %.1f godz. Dla nich liczy się tylko sam czas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje faltam cerca de %.1f horas de pulsação. Para elas conta apenas o tempo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня около %.1f ч нет пульса. Для них считается только само время."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天约有 %.1f 小时没有脉搏数据。这些时间只计入时长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天約有 %.1f 小時沒有脈搏資料。這些時間只計入時長。"
+          }
+        }
+      }
+    },
+    "Charge says your body recovered well. This value also counts your sleep, and there was little of it in the last nights." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge sagt, dass sich dein Körper gut erholt hat. Dieser Wert zählt auch deinen Schlaf, und der war in den letzten Nächten kurz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge dice que tu cuerpo se ha recuperado bien. Este valor también cuenta tu sueño, y en las últimas noches ha sido poco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge indique que ton corps a bien récupéré. Cette valeur compte aussi ton sommeil, et il a été court ces dernières nuits."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge dice che il tuo corpo si è ripreso bene. Questo valore conta anche il tuo sonno, che nelle ultime notti è stato poco."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge pokazuje, że twoje ciało dobrze się zregenerowało. Ta wartość uwzględnia też twój sen, a w ostatnich nocach było go mało."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Charge diz que o teu corpo recuperou bem. Este valor também conta o teu sono, e nas últimas noites foi pouco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge говорит, что твоё тело хорошо восстановилось. Это значение учитывает и твой сон, а в последние ночи его было мало."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge 显示你的身体恢复得不错。这个数值也计入你的睡眠，而最近几晚睡得很少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge 顯示你的身體恢復得不錯。這個數值也計入你的睡眠，而最近幾晚睡得很少。"
+          }
+        }
+      }
+    },
+    "Charge is low, but you have slept. This value counts both, so it starts higher than Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge ist niedrig, aber du hast geschlafen. Dieser Wert zählt beides und startet deshalb höher als Charge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge es bajo, pero has dormido. Este valor cuenta ambas cosas, así que parte más alto que Charge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge est bas, mais tu as dormi. Cette valeur compte les deux, donc elle part plus haut que Charge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge è basso, ma hai dormito. Questo valore conta entrambi, quindi parte più alto di Charge."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge jest niski, choć udało ci się pospać. Ta wartość uwzględnia jedno i drugie, więc startuje wyżej niż Charge."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Charge está baixo, mas dormiste. Este valor conta ambos, por isso começa mais alto do que o Charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge низкий, но сон был. Это значение учитывает и то, и другое, поэтому начинается выше, чем Charge."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge 偏低，但你睡过觉。这个数值两者都计入，所以起点比 Charge 高。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge 偏低，但你有睡覺。這個數值兩者都計入，所以起點比 Charge 高。"
+          }
+        }
+      }
+    },
+    "Training uses some of it. That is what it is there for." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training nutzt etwas davon. Dafür ist die Energie da."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenamiento gasta parte de ella. Para eso está."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'entraînement en utilise une partie. C'est à cela qu'elle sert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'allenamento ne usa una parte. È a questo che serve."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening zużywa jej część. Po to ona jest."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treino gasta parte dela. É para isso que existe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировка тратит часть этой энергии. Для этого она и нужна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练会用掉一部分。能量本来就是用来消耗的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訓練會用掉一部分。能量本來就是用來消耗的。"
+          }
+        }
+      }
+    },
+    "Stress is not counted yet. It needs some more days with your strap to know your calm pulse." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress zählt noch nicht mit. Es braucht noch einige Tage mit deinem Strap, um deinen ruhigen Puls zu kennen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El estrés aún no cuenta. Necesita algunos días más con tu pulsera para conocer tu pulso en calma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stress n'est pas encore pris en compte. Il faut encore quelques jours avec ton bracelet pour connaître ton pouls au calme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stress non viene ancora conteggiato. Servono ancora alcuni giorni con la tua fascia per conoscere il tuo battito tranquillo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stres nie jest jeszcze liczony. Potrzeba jeszcze kilku dni z twoim paskiem, by poznać twój spokojny puls."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O stresse ainda não conta. Precisa de mais alguns dias com a tua pulseira para conhecer a tua pulsação em repouso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стресс пока не учитывается. Нужно ещё несколько дней с твоим браслетом, чтобы узнать твой спокойный пульс."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压力暂时不计入。还需要戴着你的手环几天，才能了解你平静时的脉搏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "壓力暫時不計入。還需要戴著你的手環幾天，才能了解你平靜時的脈搏。"
+          }
+        }
+      }
+    },
+    "Your pulse reached %lld, more than the maximum in your profile. This page counts with the measured value." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Puls hat %lld erreicht, mehr als das Maximum in deinem Profil. Diese Seite rechnet mit dem gemessenen Wert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulso llegó a %lld, más que el máximo de tu perfil. Esta página usa el valor medido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton pouls a atteint %lld, plus que le maximum de ton profil. Cette page utilise la valeur mesurée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo battito ha raggiunto %lld, più del massimo del tuo profilo. Questa pagina usa il valore misurato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój puls osiągnął %lld, więcej niż maksimum w twoim profilu. Ta strona korzysta ze zmierzonej wartości."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulsação chegou a %lld, mais do que o máximo do teu perfil. Esta página usa o valor medido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой пульс достиг %lld, больше максимума в твоём профиле. Эта страница использует измеренное значение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的脉搏达到了 %lld，超过了资料中的最大值。本页使用实测值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的脈搏達到了 %lld，超過了個人資料中的最大值。本頁使用實測值。"
+          }
+        }
+      }
+    },
+    "After training" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dem Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después del entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après l'entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo l'allenamento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois do treino"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訓練後"
+          }
+        }
+      }
+    },
+    "It starts with a night. Wear your strap while you sleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es beginnt mit einer Nacht. Trage deinen Strap im Schlaf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza con una noche. Lleva tu pulsera mientras duermes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout commence par une nuit. Porte ton bracelet pendant que tu dors."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si parte da una notte. Indossa la fascia mentre dormi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaczyna się od jednej nocy. Noś pasek podczas snu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começa com uma noite. Usa a pulseira enquanto dormes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё начинается с одной ночи. Носи браслет во сне."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从一晚开始。睡觉时请戴上你的手环。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從一晚開始。睡覺時請戴上你的手環。"
+          }
+        }
+      }
+    },
+    "Last night has no Charge yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die letzte Nacht gibt es noch kein Charge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última noche aún no tiene Charge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit dernière n'a pas encore de Charge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scorsa notte non ha ancora un Charge."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za ostatnią noc nie ma jeszcze Charge."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite passada ainda não tem Charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За прошлую ночь Charge ещё нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨晚还没有 Charge。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨晚還沒有 Charge。"
+          }
+        }
+      }
+    },
+    "Your strap measured too little since you woke up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap hat seit dem Aufwachen zu wenig gemessen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera ha medido muy poco desde que despertaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet a trop peu mesuré depuis ton réveil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia ha misurato troppo poco dal risveglio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek zmierzył zbyt mało od przebudzenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira mediu muito pouco desde que acordaste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С момента пробуждения твой браслет измерил слишком мало."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你起床后，手环测到的数据太少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你起床後，手環測到的資料太少。"
+          }
+        }
+      }
+    },
+    "Your last night was probably not recorded." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzte Nacht wurde wahrscheinlich nicht aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probablemente tu última noche no se registró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta dernière nuit n'a probablement pas été enregistrée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua ultima notte probabilmente non è stata registrata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja ostatnia noc prawdopodobnie nie została zapisana."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua última noite provavelmente não foi registada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя прошлая ночь, вероятно, не записана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你昨晚的睡眠可能没有被记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你昨晚的睡眠可能沒有被記錄。"
+          }
+        }
+      }
+    },
+    "What if?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was wäre, wenn?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Y si?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et si ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E se?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gdyby?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E se?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "А что, если?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果呢？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果呢？"
+          }
+        }
+      }
+    },
+    "The sliders need an AgeLess age first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Regler braucht es zuerst ein AgeLess-Alter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los controles deslizantes necesitan primero una edad AgeLess."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les curseurs ont d'abord besoin d'un âge AgeLess."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I cursori hanno prima bisogno di un'età AgeLess."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suwaki potrzebują najpierw wieku AgeLess."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os controlos deslizantes precisam primeiro de uma idade AgeLess."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для ползунков сначала нужен возраст AgeLess."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑块需要先有 AgeLess 年龄。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑桿需要先有 AgeLess 年齡。"
+          }
+        }
+      }
+    },
+    "AgeLess averages about half a year, so the page would show the full change only about %lld weeks after that." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess mittelt etwa ein halbes Jahr. Die Seite würde die ganze Änderung also erst etwa %lld Wochen danach zeigen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess promedia unos seis meses, así que la página mostraría el cambio completo solo unas %lld semanas después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess fait une moyenne sur environ six mois, donc la page ne montrerait le changement complet qu'environ %lld semaines plus tard."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess fa la media su circa sei mesi, quindi la pagina mostrerebbe il cambiamento completo solo circa %lld settimane dopo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess uśrednia około pół roku, więc strona pokazałaby pełną zmianę dopiero po około %lld tyg."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O AgeLess faz a média de cerca de seis meses, por isso a página só mostraria a mudança completa cerca de %lld semanas depois."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess усредняет примерно за полгода, поэтому страница показала бы полное изменение только примерно через %lld нед."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess 取约半年的平均值，所以页面大约要在 %lld 周之后才会显示完整的变化。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess 取約半年的平均值，所以頁面大約要在 %lld 週之後才會顯示完整的變化。"
+          }
+        }
+      }
+    },
+    "This is a calculation from studies of large groups. It cannot say what would happen to you, and it counts at your age today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist eine Rechnung aus Studien mit großen Gruppen. Sie kann nicht sagen, was bei dir passieren würde, und gilt für dein heutiges Alter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es un cálculo basado en estudios con grandes grupos. No puede decir qué te pasaría a ti, y vale para tu edad de hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est un calcul tiré d'études sur de grands groupes. Il ne peut pas dire ce qui t'arriverait, et il vaut pour ton âge d'aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È un calcolo basato su studi su grandi gruppi. Non può dire cosa succederebbe a te, e vale per la tua età di oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To obliczenie oparte na badaniach dużych grup. Nie może powiedzieć, co stałoby się z tobą, i dotyczy twojego dzisiejszego wieku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É um cálculo baseado em estudos com grandes grupos. Não pode dizer o que te aconteceria a ti, e vale para a tua idade de hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это расчёт на основе исследований больших групп. Он не может сказать, что произойдёт с тобой, и действует для твоего сегодняшнего возраста."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是基于大样本研究的推算。它无法说明你个人会发生什么，并且适用于你今天的年龄。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是根據大型族群研究的推算。它無法說明你個人會發生什麼，並且適用於你今天的年齡。"
+          }
+        }
+      }
+    },
+    "Today your AgeLess age is %.1f." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist dein AgeLess-Alter %.1f."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy tu edad AgeLess es %.1f."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui, ton âge AgeLess est de %.1f."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi la tua età AgeLess è %.1f."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś twój wiek AgeLess wynosi %.1f."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje a tua idade AgeLess é %.1f."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня твой возраст AgeLess: %.1f."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天你的 AgeLess 年龄是 %.1f。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天你的 AgeLess 年齡是 %.1f。"
+          }
+        }
+      }
+    },
+    "With these values your AgeLess age would be %.1f, about the same as today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Werten wäre dein AgeLess-Alter %.1f, etwa wie heute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con estos valores tu edad AgeLess sería %.1f, más o menos como hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec ces valeurs, ton âge AgeLess serait de %.1f, à peu près comme aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con questi valori la tua età AgeLess sarebbe %.1f, più o meno come oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tych wartościach twój wiek AgeLess wynosiłby %.1f, mniej więcej tyle co dziś."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com estes valores, a tua idade AgeLess seria %.1f, mais ou menos como hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этими значениями твой возраст AgeLess был бы %.1f, примерно как сегодня."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这些数值，你的 AgeLess 年龄将是 %.1f，与今天差不多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依這些數值，你的 AgeLess 年齡將是 %.1f，與今天差不多。"
+          }
+        }
+      }
+    },
+    "With these values your AgeLess age would be %.1f, %.1f years younger than today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Werten wäre dein AgeLess-Alter %.1f, %.1f Jahre jünger als heute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con estos valores tu edad AgeLess sería %.1f, %.1f años menos que hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec ces valeurs, ton âge AgeLess serait de %.1f, soit %.1f ans de moins qu'aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con questi valori la tua età AgeLess sarebbe %.1f, %.1f anni in meno rispetto a oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tych wartościach twój wiek AgeLess wynosiłby %.1f, czyli o %.1f roku mniej niż dziś."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com estes valores, a tua idade AgeLess seria %.1f, menos %.1f anos do que hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этими значениями твой возраст AgeLess был бы %.1f, на %.1f года моложе, чем сегодня."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这些数值，你的 AgeLess 年龄将是 %.1f，比今天年轻 %.1f 岁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依這些數值，你的 AgeLess 年齡將是 %.1f，比今天年輕 %.1f 歲。"
+          }
+        }
+      }
+    },
+    "With these values your AgeLess age would be %.1f, %.1f years older than today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Werten wäre dein AgeLess-Alter %.1f, %.1f Jahre älter als heute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con estos valores tu edad AgeLess sería %.1f, %.1f años más que hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec ces valeurs, ton âge AgeLess serait de %.1f, soit %.1f ans de plus qu'aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con questi valori la tua età AgeLess sarebbe %.1f, %.1f anni in più rispetto a oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tych wartościach twój wiek AgeLess wynosiłby %.1f, czyli o %.1f roku więcej niż dziś."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com estes valores, a tua idade AgeLess seria %.1f, mais %.1f anos do que hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этими значениями твой возраст AgeLess был бы %.1f, на %.1f года старше, чем сегодня."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这些数值，你的 AgeLess 年龄将是 %.1f，比今天大 %.1f 岁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依這些數值，你的 AgeLess 年齡將是 %.1f，比今天大 %.1f 歲。"
+          }
+        }
+      }
+    },
+    "Your AgeLess age is already %.1f." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein AgeLess-Alter ist schon %.1f."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu edad AgeLess ya es %.1f."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton âge AgeLess est déjà de %.1f."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua età AgeLess è già %.1f."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój wiek AgeLess to już %.1f."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua idade AgeLess já é %.1f."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой возраст AgeLess уже %.1f."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 AgeLess 年龄已经是 %.1f。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 AgeLess 年齡已經是 %.1f。"
+          }
+        }
+      }
+    },
+    "An AgeLess age of %.1f would take at least one week of these steps, and then keeping them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein AgeLess-Alter von %.1f würde mindestens eine Woche mit diesen Schritten brauchen, und danach müsstest du dabei bleiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una edad AgeLess de %.1f requeriría al menos una semana con estos pasos, y después mantenerlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un âge AgeLess de %.1f demanderait au moins une semaine de ces mesures, puis de les maintenir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un'età AgeLess di %.1f richiederebbe almeno una settimana con questi passi, e poi mantenerli."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiek AgeLess %.1f wymagałby co najmniej tygodnia z tymi krokami, a potem ich utrzymania."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma idade AgeLess de %.1f exigiria pelo menos uma semana com estes passos, e depois mantê-los."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы достичь возраста AgeLess %.1f, нужна как минимум одна неделя этих шагов, а потом их нужно сохранять."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要达到 %.1f 的 AgeLess 年龄，这些步骤至少需要坚持一周，之后还要继续保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要達到 %.1f 的 AgeLess 年齡，這些步驟至少需要堅持一週，之後還要繼續保持。"
+          }
+        }
+      }
+    },
+    "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein AgeLess-Alter von %.1f würde mindestens %lld Wochen mit diesen Schritten brauchen, und danach müsstest du dabei bleiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una edad AgeLess de %.1f requeriría al menos %lld semanas con estos pasos, y después mantenerlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un âge AgeLess de %.1f demanderait au moins %lld semaines de ces mesures, puis de les maintenir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un'età AgeLess di %.1f richiederebbe almeno %lld settimane con questi passi, e poi mantenerli."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiek AgeLess %.1f wymagałby co najmniej %lld tyg. z tymi krokami, a potem ich utrzymania."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma idade AgeLess de %.1f exigiria pelo menos %lld semanas com estes passos, e depois mantê-los."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld нед. этих шагов, а потом их нужно сохранять."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要达到 %.1f 的 AgeLess 年龄，这些步骤至少需要坚持 %lld 周，之后还要继续保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要達到 %.1f 的 AgeLess 年齡，這些步驟至少需要堅持 %lld 週，之後還要繼續保持。"
+          }
+        }
+      }
+    },
+    "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f ist weiter, als ein Jahr mit diesen Schritten führen würde. Am nächsten käme %.1f, nach etwa %lld Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras unas %lld semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f va plus loin que ce qu'un an de ces mesures permettrait. Le plus proche serait %.1f, après environ %lld semaines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f è oltre quello a cui porterebbe un anno di questi passi. Il più vicino sarebbe %.1f, dopo circa %lld settimane."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około %lld tyg."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f vai além do que um ano com estes passos alcançaria. O mais próximo seria %.1f, após cerca de %lld semanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld нед."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f 超出了这些步骤坚持一年能达到的程度。最接近的是 %.1f，大约需要 %lld 周。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f 超出了這些步驟堅持一年能達到的程度。最接近的是 %.1f，大約需要 %lld 週。"
+          }
+        }
+      }
+    },
+    "These measures would not make your AgeLess age any younger." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werte würden dein AgeLess-Alter nicht jünger machen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas medidas no harían tu edad AgeLess más joven."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces mesures ne rendraient pas ton âge AgeLess plus jeune."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste misure non renderebbero la tua età AgeLess più giovane."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te środki nie zmniejszyłyby twojego wieku AgeLess."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas medidas não tornariam a tua idade AgeLess mais jovem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти меры не сделали бы твой возраст AgeLess моложе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些措施不会让你的 AgeLess 年龄变得更年轻。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些措施不會讓你的 AgeLess 年齡變得更年輕。"
+          }
+        }
+      }
+    },
+    "Each week, %lld minutes more sleep a night than the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche %lld Minuten mehr Schlaf pro Nacht als in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, %lld minutos más de sueño por noche que la semana anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine, %lld minutes de sommeil de plus par nuit que la semaine précédente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana, %lld minuti di sonno in più a notte rispetto alla settimana precedente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tydzień o %lld minut więcej snu na noc niż w poprzednim tygodniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, mais %lld minutos de sono por noite do que na semana anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую неделю на %lld мин больше сна за ночь, чем на прошлой неделе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周每晚比前一周多睡 %lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週每晚比前一週多睡 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "Each week, go to bed and get up a little closer to the same times (%.1f points more regular)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche etwas gleichmäßiger ins Bett gehen und aufstehen (%.1f Punkte regelmäßiger)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, acuéstate y levántate a horas un poco más parecidas (%.1f puntos más regular)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine, couche-toi et lève-toi à des heures un peu plus proches (%.1f points de régularité en plus)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana, vai a letto e alzati a orari un po' più vicini (%.1f punti più regolare)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tydzień kładź się i wstawaj o nieco bardziej zbliżonych porach (o %.1f pkt bardziej regularnie)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, deita-te e levanta-te a horas um pouco mais próximas (%.1f pontos mais regular)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую неделю ложись и вставай в чуть более близкое время (на %.1f балла регулярнее)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周让上床和起床的时间更接近一点（规律性提高 %.1f 分）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週讓上床和起床的時間更接近一點（規律性提高 %.1f 分）"
+          }
+        }
+      }
+    },
+    "Each week, about %lld steps a day more than the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche etwa %lld Schritte am Tag mehr als in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, unos %lld pasos más al día que la semana anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine, environ %lld pas de plus par jour que la semaine précédente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana, circa %lld passi in più al giorno rispetto alla settimana precedente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tydzień około %lld kroków dziennie więcej niż w poprzednim tygodniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, cerca de mais %lld passos por dia do que na semana anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую неделю примерно на %lld шагов в день больше, чем на прошлой неделе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周每天比前一周多走约 %lld 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週每天比前一週多走約 %lld 步"
+          }
+        }
+      }
+    },
+    "Each week, %lld minutes more of moderate activity than the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche %lld Minuten mehr moderate Bewegung als in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, %lld minutos más de actividad moderada que la semana anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine, %lld minutes d'activité modérée de plus que la semaine précédente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana, %lld minuti di attività moderata in più rispetto alla settimana precedente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tydzień o %lld minut więcej umiarkowanej aktywności niż w poprzednim tygodniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, mais %lld minutos de atividade moderada do que na semana anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую неделю на %lld мин больше умеренной активности, чем на прошлой неделе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周比前一周多 %lld 分钟中等强度活动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週比前一週多 %lld 分鐘中等強度活動"
+          }
+        }
+      }
+    },
+    "Each week, %lld minutes more of vigorous activity than the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche %lld Minuten mehr intensive Bewegung als in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, %lld minutos más de actividad intensa que la semana anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine, %lld minutes d'activité intense de plus que la semaine précédente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana, %lld minuti di attività intensa in più rispetto alla settimana precedente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tydzień o %lld minut więcej intensywnej aktywności niż w poprzednim tygodniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, mais %lld minutos de atividade intensa do que na semana anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую неделю на %lld мин больше интенсивной активности, чем на прошлой неделе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周比前一周多 %lld 分钟高强度活动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週比前一週多 %lld 分鐘高強度活動"
+          }
+        }
+      }
+    },
+    "Each week, %lld minutes more of strength training than the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche %lld Minuten mehr Krafttraining als in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, %lld minutos más de entrenamiento de fuerza que la semana anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine, %lld minutes de musculation de plus que la semaine précédente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana, %lld minuti di allenamento di forza in più rispetto alla settimana precedente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tydzień o %lld minut więcej treningu siłowego niż w poprzednim tygodniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana, mais %lld minutos de treino de força do que na semana anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую неделю на %lld мин больше силовых тренировок, чем на прошлой неделе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周比前一周多 %lld 分钟力量训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週比前一週多 %lld 分鐘肌力訓練"
+          }
+        }
+      }
+    },
+    "Regular endurance training: VO₂max about %.1f higher each month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelmäßiges Ausdauertraining: VO₂max jeden Monat etwa %.1f höher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento de resistencia regular: VO₂max unos %.1f más alto cada mes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement d'endurance régulier : VO₂max environ %.1f plus élevé chaque mois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento di resistenza regolare: VO₂max più alto di circa %.1f ogni mese"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regularny trening wytrzymałościowy: VO₂max wyższe o około %.1f co miesiąc"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino de resistência regular: VO₂max cerca de %.1f mais alto cada mês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регулярные тренировки на выносливость: VO₂max выше примерно на %.1f каждый месяц"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规律的耐力训练：VO₂max 每月约提高 %.1f"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規律的耐力訓練：VO₂max 每月約提高 %.1f"
+          }
+        }
+      }
+    },
+    "Regular endurance training: sleeping heart rate about %.1f beats lower each month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelmäßiges Ausdauertraining: Puls im Schlaf jeden Monat etwa %.1f Schläge niedriger"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento de resistencia regular: pulso durante el sueño unos %.1f latidos más bajo cada mes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement d'endurance régulier : pouls pendant le sommeil inférieur d'environ %.1f battements chaque mois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento di resistenza regolare: battito durante il sonno più basso di circa %.1f battiti ogni mese"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regularny trening wytrzymałościowy: puls podczas snu niższy o około %.1f uderzenia co miesiąc"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino de resistência regular: pulsação durante o sono cerca de %.1f batimentos mais baixa cada mês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регулярные тренировки на выносливость: пульс во сне ниже примерно на %.1f удара каждый месяц"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规律的耐力训练：睡眠时脉搏每月约降低 %.1f 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規律的耐力訓練：睡眠時脈搏每月約降低 %.1f 次"
+          }
+        }
+      }
+    },
+    "Lean mass %.1f points higher each month: lose fat slowly and keep strength training" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magermasse jeden Monat %.1f Punkte höher: langsam Fett abbauen und beim Krafttraining bleiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa magra %.1f puntos más alta cada mes: pierde grasa despacio y mantén el entrenamiento de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masse maigre plus élevée de %.1f points chaque mois : perds de la graisse lentement et continue la musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massa magra più alta di %.1f punti ogni mese: perdi grasso lentamente e continua con l'allenamento di forza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beztłuszczowa masa ciała wyższa o %.1f pkt co miesiąc: powoli trać tłuszcz i nie rezygnuj z treningu siłowego"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massa magra %.1f pontos mais alta cada mês: perde gordura devagar e mantém o treino de força"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сухая масса выше на %.1f пункта каждый месяц: теряй жир медленно и продолжай силовые тренировки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月瘦体重提高 %.1f 个点：缓慢减脂，并坚持力量训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月去脂體重提高 %.1f 個點：緩慢減脂，並持續肌力訓練"
+          }
+        }
+      }
+    },
+    "About %.1f lb less body fat each week, with strength training so the muscle stays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche etwa %.1f lb weniger Körperfett, mit Krafttraining, damit die Muskeln bleiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas %.1f lb menos de grasa corporal cada semana, con entrenamiento de fuerza para conservar el músculo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %.1f lb de graisse corporelle en moins chaque semaine, avec de la musculation pour garder le muscle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa %.1f lb di grasso corporeo in meno ogni settimana, con allenamento di forza per mantenere il muscolo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %.1f lb mniej tkanki tłuszczowej co tydzień, z treningiem siłowym, by mięśnie zostały"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %.1f lb a menos de gordura corporal por semana, com treino de força para manter o músculo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно на %.1f lb меньше жира в неделю, с силовыми тренировками, чтобы сохранить мышцы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周约减少 %.1f lb 体脂，配合力量训练以保住肌肉"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週約減少 %.1f lb 體脂肪，搭配肌力訓練以保住肌肉"
+          }
+        }
+      }
+    },
+    "About %.1f kg less body fat each week, with strength training so the muscle stays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche etwa %.1f kg weniger Körperfett, mit Krafttraining, damit die Muskeln bleiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos %.1f kg menos de grasa corporal cada semana, con entrenamiento de fuerza para conservar el músculo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %.1f kg de graisse corporelle en moins chaque semaine, avec de la musculation pour garder le muscle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa %.1f kg di grasso corporeo in meno ogni settimana, con allenamento di forza per mantenere il muscolo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %.1f kg mniej tkanki tłuszczowej co tydzień, z treningiem siłowym, by mięśnie zostały"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %.1f kg a menos de gordura corporal por semana, com treino de força para manter o músculo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно на %.1f kg меньше жира в неделю, с силовыми тренировками, чтобы сохранить мышцы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周约减少 %.1f kg 体脂，配合力量训练以保住肌肉"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週約減少 %.1f kg 體脂肪，搭配肌力訓練以保住肌肉"
+          }
+        }
+      }
+    },
+    "A study reached this pace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tempo wurde in einer Studie erreicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un estudio alcanzó este ritmo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une étude a atteint ce rythme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno studio ha raggiunto questo ritmo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badanie osiągnęło takie tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um estudo atingiu este ritmo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исследование достигло такого темпа"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有研究达到过这个速度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有研究達到過這個速度"
+          }
+        }
+      }
+    },
+    "This pace is an estimate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tempo ist geschätzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ritmo es una estimación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce rythme est une estimation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo ritmo è una stima"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To tempo jest szacunkowe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ritmo é uma estimativa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот темп ориентировочный"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个速度是估算值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個速度是估算值"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
