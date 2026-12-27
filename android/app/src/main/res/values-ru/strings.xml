@@ -1442,7 +1442,6 @@
         <item quantity="many">%1$d лет</item>
         <item quantity="other">%1$d года</item>
     </plurals>
-    <string name="fsp2_detail_searching">Поиск вашего WHOOP… убедитесь, что он заряжен, надет на запястье и официальное приложение WHOOP к нему не подключено.</string>
     <string name="fsp2_keep_title">Поддержание связи</string>
     <string name="fsp2_hrs_phone_title">Через этот телефон</string>
     <string name="fsp2_hrs_phone_blurb">Работает как обычный Bluetooth-датчик пульса. Подходит для любого браслета. Передаёт, пока вы не выключите.</string>

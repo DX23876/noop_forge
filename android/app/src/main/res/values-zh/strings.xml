@@ -1376,7 +1376,6 @@
     <plurals name="fsp1_profile_years">
         <item quantity="other">%1$d 岁</item>
     </plurals>
-    <string name="fsp2_detail_searching">正在搜索你的 WHOOP…请确认它已充电、戴在手腕上，且官方 WHOOP 应用没有连接它。</string>
     <string name="fsp2_keep_title">保持连接</string>
     <string name="fsp2_hrs_phone_title">通过这部手机</string>
     <string name="fsp2_hrs_phone_blurb">作为标准蓝牙心率传感器工作。适用于所有手环。会一直共享，直到你关闭。</string>

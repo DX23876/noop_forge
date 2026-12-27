@@ -449,7 +449,7 @@
     <string name="data_sources_starting">Démarrage…</string>
     <string name="data_sources_status_bonded_streaming">Associé, diffusion en cours.</string>
     <string name="data_sources_status_disconnected">Non connecté. Ouvrez En direct pour associer.</string>
-    <string name="data_sources_status_live_hr">FC en direct (association incomplète)</string>
+    <string name="data_sources_status_live_hr">Connecté, pas entièrement associé</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d pesée</item>
         <item quantity="many">%1$d pesées</item>
@@ -5036,10 +5036,11 @@
     <string name="fsp2_confidence_low">Faible</string>
     <string name="fsp2_confidence_medium">Moyen</string>
     <string name="fsp2_detail_finishing">Connecté. Finalisation de la poignée de main d\'appairage sécurisée…</string>
-    <string name="fsp2_detail_live_only">La fréquence cardiaque en direct est transmise, mais votre montre n’est pas complètement connectée. La connexion cryptée transmet l’activité, la température de la peau, la saturation en oxygène et le rythme respiratoire — sans elle, le sommeil est estimé uniquement à partir de la fréquence cardiaque. Les notifications, les alarmes et le syncrétisme des données nécessitent cette connexion.</string>
+    <string name="fsp2_detail_live_only">Ton pouls arrive. Le mouvement, la température de la peau, l\'oxygène dans le sang et la fréquence respiratoire n\'arrivent que lorsque le bracelet est entièrement associé, donc le sommeil est jugé à partir du pouls seul. Les vibrations, les alarmes et la synchronisation en ont aussi besoin.</string>
     <string name="fsp2_detail_none">Aucun bracelet connecté. Placez votre WHOOP à proximité et touchez Nouveau scan pour l\'associer.</string>
     <string name="fsp2_detail_paired">Votre bracelet est associé et envoie des données. Ouvrez En direct pour une fréquence cardiaque en temps réel.</string>
     <string name="fsp2_detail_previous">Précédemment associé mais non connecté actuellement. Relancez un scan pour vous reconnecter.</string>
+    <string name="fsp2_detail_searching">Assure-toi qu\'il est chargé et près de ton téléphone, et que l\'app officielle WHOOP n\'y est pas connectée.</string>
     <string name="fsp2_devices_detail">Associer, trouver ou redémarrer le bracelet, autres appareils</string>
     <string name="fsp2_diag_detail">Journal du bracelet, relevés de connexion et exports</string>
     <string name="fsp2_diag_title">Diagnostic de connexion</string>
@@ -5060,7 +5061,7 @@
     <string name="fsp2_status_connected">Connecté</string>
     <string name="fsp2_status_disconnected">Déconnecté</string>
     <string name="fsp2_status_idle">Appairé · inactif</string>
-    <string name="fsp2_status_live_only">FC en direct (association incomplète)</string>
+    <string name="fsp2_status_live_only">Connecté, pas entièrement associé</string>
     <string name="fsp2_status_streaming">Associé · diffusion en cours</string>
     <string name="fsp2_step_auto">Auto · confiance %1$s</string>
     <string name="fsp2_step_correction">Correction des pas</string>
@@ -5829,7 +5830,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Expirez…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Apaisez-moi · 3 min</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Apaisez-moi</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connectez votre bracelet. Apaisez-moi est un rythme ressenti au poignet, cela nécessite donc une connexion associée.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connecte ton bracelet. « Apaise-moi » est un rythme que l’on sent au poignet, il faut donc un bracelet connecté.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Connectez votre bracelet pour un guidage haptique. Vous sentirez une impulsion à l\'inspiration, deux à l\'expiration, pour pouvoir respirer les yeux fermés.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Estimation uniquement — pas un avis médical. Arrêtez si vous vous sentez mal.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Terminé</string>
@@ -6949,11 +6950,11 @@
     <string name="onboarding_ring_title">Ta bague Oura</string>
     <string name="onboarding_sex">Sexe</string>
     <string name="onboarding_state_bonded_streaming">Associé · diffusion en cours</string>
-    <string name="onboarding_state_live_hr_unpaired">FC en direct (association incomplète)</string>
+    <string name="onboarding_state_live_hr_unpaired">Connecté, pas entièrement associé</string>
     <string name="onboarding_state_ready_scan">Prêt à scanner</string>
     <string name="onboarding_state_searching">Recherche en cours</string>
-    <string name="onboarding_strap_bonded_battery">Votre bracelet est associé · %1$d%% de batterie.</string>
-    <string name="onboarding_strap_bonded_ready">Votre bracelet est associé et prêt à transmettre.</string>
+    <string name="onboarding_strap_bonded_battery">Ton bracelet est connecté · %1$d %% de batterie.</string>
+    <string name="onboarding_strap_bonded_ready">Ton bracelet est connecté et prêt.</string>
     <string name="onboarding_system">Système</string>
     <string name="onboarding_three_promises">Trois choses pour commencer.</string>
     <string name="onboarding_units">Unités</string>
@@ -7179,7 +7180,7 @@
     <string name="strap_sync_open_devices">Ouvrir Appareils</string>
     <string name="strap_sync_pairing_refused">Il refuse l\'appairage, donc Sleep, les pas et Recovery restent sur le bracelet. Fermez l\'app WHOOP, supprimez le bracelet des réglages Bluetooth du téléphone, tapotez-le jusqu\'à ce qu\'il clignote en bleu, puis connectez-le dans Appareils.</string>
     <string name="strap_sync_reconnect">Reconnecter le bracelet</string>
-    <string name="strap_sync_retry_hint">La reconnexion relance la négociation de connexion.</string>
+    <string name="strap_sync_retry_hint">Se reconnecter retente l’association.</string>
     <string name="strap_sync_title_no_history">Votre bracelet n\'envoie que le pouls en direct</string>
     <string name="strap_sync_title_out_of_range">Votre bracelet est hors de portée</string>
     <string name="strap_sync_urgent">Le bracelet garde ses données un moment, mais pas indéfiniment : reconnectez-le bientôt.</string>

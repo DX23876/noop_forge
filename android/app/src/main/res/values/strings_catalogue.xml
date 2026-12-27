@@ -446,7 +446,7 @@
     <string name="data_sources_starting">Starting…</string>
     <string name="data_sources_status_bonded_streaming">Bonded, streaming.</string>
     <string name="data_sources_status_disconnected">Not connected. Open Live to pair.</string>
-    <string name="data_sources_status_live_hr">Live HR (not fully paired)</string>
+    <string name="data_sources_status_live_hr">Connected, not fully paired</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d weigh-in</item>
         <item quantity="other">%1$d weigh-ins</item>
@@ -5007,10 +5007,11 @@
     <string name="fsp2_confidence_low">Low</string>
     <string name="fsp2_confidence_medium">Medium</string>
     <string name="fsp2_detail_finishing">Connected. Finishing the secure pairing handshake…</string>
-    <string name="fsp2_detail_live_only">Live heart rate is streaming, but your strap is not fully paired. The encrypted pairing is what carries motion, skin temperature, SpO₂ and respiratory rate — without it, sleep is staged from heart rate alone. Buzz, alarms and history sync need it too.</string>
+    <string name="fsp2_detail_live_only">Your pulse arrives. Motion, skin temperature, blood oxygen and breathing rate only come once the strap is fully paired, so sleep is judged from your pulse alone. Buzzing, alarms and sync need it too.</string>
     <string name="fsp2_detail_none">No strap connected. Put your WHOOP nearby and tap Re-scan to pair.</string>
     <string name="fsp2_detail_paired">Your strap is paired and sending data. Open Live for a real-time heart rate.</string>
     <string name="fsp2_detail_previous">Previously paired but not currently connected. Re-scan to reconnect.</string>
+    <string name="fsp2_detail_searching">Make sure it is charged and near your phone and that the official WHOOP app is not connected to it.</string>
     <string name="fsp2_devices_detail">Pair, find or restart the strap, other devices</string>
     <string name="fsp2_diag_detail">Strap log, connection readouts and exports</string>
     <string name="fsp2_diag_title">Connection diagnostics</string>
@@ -5031,7 +5032,7 @@
     <string name="fsp2_status_connected">Connected</string>
     <string name="fsp2_status_disconnected">Disconnected</string>
     <string name="fsp2_status_idle">Bonded · idle</string>
-    <string name="fsp2_status_live_only">Live HR (not fully paired)</string>
+    <string name="fsp2_status_live_only">Connected, not fully paired</string>
     <string name="fsp2_status_streaming">Bonded · streaming</string>
     <string name="fsp2_step_auto">Auto · %1$s confidence</string>
     <string name="fsp2_step_correction">Step correction</string>
@@ -5788,7 +5789,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Breathe out…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Calm me · 3 min</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Calm me</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a bonded connection.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Connect your strap for haptic guidance. You\'ll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Estimate only — not medical advice. Stop if you feel unwell.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Done</string>
@@ -6907,11 +6908,11 @@
     <string name="onboarding_ring_title">Your Oura ring</string>
     <string name="onboarding_sex">Sex</string>
     <string name="onboarding_state_bonded_streaming">Bonded · streaming</string>
-    <string name="onboarding_state_live_hr_unpaired">Live HR (not fully paired)</string>
+    <string name="onboarding_state_live_hr_unpaired">Connected, not fully paired</string>
     <string name="onboarding_state_ready_scan">Ready to scan</string>
     <string name="onboarding_state_searching">Searching</string>
-    <string name="onboarding_strap_bonded_battery">Your strap is bonded · %1$d%% battery.</string>
-    <string name="onboarding_strap_bonded_ready">Your strap is bonded and ready to stream.</string>
+    <string name="onboarding_strap_bonded_battery">Your strap is connected · %1$d%% battery.</string>
+    <string name="onboarding_strap_bonded_ready">Your strap is connected and ready.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_three_promises">Three things up front.</string>
     <string name="onboarding_units">Units</string>
@@ -7137,7 +7138,7 @@
     <string name="strap_sync_open_devices">Open Devices</string>
     <string name="strap_sync_pairing_refused">It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone\'s Bluetooth settings, tap it until it flashes blue, then connect it in Devices.</string>
     <string name="strap_sync_reconnect">Reconnect strap</string>
-    <string name="strap_sync_retry_hint">Reconnecting tries the handshake again.</string>
+    <string name="strap_sync_retry_hint">Reconnecting tries the pairing again.</string>
     <string name="strap_sync_title_no_history">Your strap only sends live heart rate</string>
     <string name="strap_sync_title_out_of_range">Your strap is out of reach</string>
     <string name="strap_sync_urgent">The strap keeps its data for a while, but not forever: reconnect soon.</string>

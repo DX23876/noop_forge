@@ -8964,5 +8964,22 @@
   "sleep.time.asleep": "Endormi",
   "journal.stack.set": "Ensemble",
   "Contributors": "Facteurs",
-  "Heart": "Cœur"
+  "Heart": "Cœur",
+  "Connected, not fully paired": "Connecté, pas entièrement associé",
+  "Your pulse arrives. Motion, skin temperature, blood oxygen and breathing rate only come once the strap is fully paired, so sleep is judged from your pulse alone. Buzzing, alarms and sync need it too.": "Ton pouls arrive. Le mouvement, la température de la peau, l'oxygène dans le sang et la fréquence respiratoire n'arrivent que lorsque le bracelet est entièrement associé, donc le sommeil est jugé à partir du pouls seul. Les vibrations, les alarmes et la synchronisation en ont aussi besoin.",
+  "Make sure it is charged and near your phone and that the official WHOOP app is not connected to it.": "Assure-toi qu'il est chargé et près de ton téléphone, et que l'app officielle WHOOP n'y est pas connectée.",
+  "Finishing the pairing. Sync now works once the strap is fully paired.": "Fin de l'association. La synchronisation fonctionne dès que le bracelet est entièrement associé.",
+  "Reconnecting tries the pairing again.": "Se reconnecter retente l’association.",
+  "Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap.": "Connecte ton bracelet. « Apaise-moi » est un rythme que l’on sent au poignet, il faut donc un bracelet connecté.",
+  "Fire a single haptic pulse on the strap (needs a connected strap)": "Envoie une seule impulsion haptique au bracelet (nécessite un bracelet connecté)",
+  "Your strap is connected · %lld%% battery.": "Ton bracelet est connecté · %lld %% de batterie.",
+  "Your strap is connected and ready.": "Ton bracelet est connecté et prêt.",
+  "Enter a lab value in your profile, or let your watch write one to Health Connect.": "Saisis une valeur de laboratoire dans ton profil ou laisse ta montre en écrire une dans Health Connect.",
+  "Enter a lab value in your profile, or let your watch write one to Health Connect. Your long walks put it at %@ or more.": "Saisis une valeur de laboratoire dans ton profil ou laisse ta montre en écrire une dans Health Connect. Tes longues marches le placent à %@ ou plus.",
+  "Median over 6 months from Health Connect · newest %@": "Médiane sur 6 mois depuis Health Connect · le plus récent %@",
+  "From Health Connect, %@": "Depuis Health Connect, %@",
+  "% of max": "% du max",
+  "%@–%@ %% of max": "%@–%@ %% du max",
+  "Last step %@ ago": "Dernière étape il y a %@",
+  "Band Sleep State": "État de sommeil selon le bracelet"
 }

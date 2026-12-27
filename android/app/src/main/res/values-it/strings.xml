@@ -1411,7 +1411,6 @@
         <item quantity="many">%1$d anni</item>
         <item quantity="other">%1$d anni</item>
     </plurals>
-    <string name="fsp2_detail_searching">Ricerca del tuo WHOOP… assicurati che sia carica, al polso e che l\'app WHOOP ufficiale non sia connessa.</string>
     <string name="fsp2_keep_title">Restare connessi</string>
     <string name="fsp2_hrs_phone_title">Tramite questo telefono</string>
     <string name="fsp2_hrs_phone_blurb">Funziona come un normale sensore di battito Bluetooth. Va con ogni fascia. Continua a condividere finché non lo disattivi.</string>

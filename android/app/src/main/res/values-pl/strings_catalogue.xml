@@ -452,7 +452,7 @@
     <string name="data_sources_starting">Startowy…</string>
     <string name="data_sources_status_bonded_streaming">Związani, przesyłanie strumieniowe.</string>
     <string name="data_sources_status_disconnected">Nie podłączony. Otwórz opcję Live, aby sparować.</string>
-    <string name="data_sources_status_live_hr">Tętno na żywo (nie w pełni sparowane)</string>
+    <string name="data_sources_status_live_hr">Połączono, nie w pełni sparowano</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d pomiar</item>
         <item quantity="few">%1$d pomiary</item>
@@ -3047,7 +3047,7 @@
     <string name="forge_library_clear_filters">Wyczyść filtry</string>
     <string name="forge_library_complete_set">Oznacz serię jako ukończoną</string>
     <string name="forge_library_content_source">Źródło treści</string>
-    <string name="forge_library_count">Ćwiczenia %1$d</string>
+    <string name="forge_library_count">%1$d ćwiczeń</string>
     <string name="forge_library_create_own">Utwórz własne ćwiczenie</string>
     <string name="forge_library_created_by_you">Utworzone przez Ciebie</string>
     <string name="forge_library_custom_local">Własne ćwiczenia pozostają na tym urządzeniu i mogą być używane w rutynach oraz treningach dowolnych.</string>
@@ -4775,7 +4775,7 @@
     <string name="forge_training_add_set">Dodaj serię</string>
     <string name="forge_training_delete_routine">Usuń rutynę</string>
     <string name="forge_training_discard">Odrzuć trening</string>
-    <string name="forge_training_exercises_count">Ćwiczenia %1$d</string>
+    <string name="forge_training_exercises_count">%1$d ćwiczeń</string>
     <string name="forge_training_finish">Skończyć</string>
     <string name="forge_training_kg">kg</string>
     <string name="forge_training_new_routine">Nowa rutyna</string>
@@ -5065,10 +5065,11 @@
     <string name="fsp2_confidence_low">Niski</string>
     <string name="fsp2_confidence_medium">Średni</string>
     <string name="fsp2_detail_finishing">Połączony. Kończę uzgadnianie bezpiecznego parowania…</string>
-    <string name="fsp2_detail_live_only">Live puls jest strumieniowany, ale pasek nie jest całkowicie sparowany. Szyfrowane połączenie jest tym, co przenosi ruch, temperaturę skóry, SpO₂ i częstotliwość oddychania — bez niego sen jest symulowany na podstawie pulsu. Sygnały, alerty i historia synchronizacji również wymagają tego.</string>
+    <string name="fsp2_detail_live_only">Twoje tętno dociera. Ruch, temperatura skóry, tlen we krwi i częstość oddechu docierają dopiero, gdy pasek jest w pełni sparowany, więc sen jest oceniany tylko na podstawie tętna. Wibracje, alarmy i synchronizacja też tego potrzebują.</string>
     <string name="fsp2_detail_none">Brak podłączonego paska. Umieść urządzenie WHOOP w pobliżu i dotknij opcji Skanuj ponownie, aby sparować.</string>
     <string name="fsp2_detail_paired">Twój pasek jest sparowany i wysyła dane. Otwórz Live, aby sprawdzić tętno w czasie rzeczywistym.</string>
     <string name="fsp2_detail_previous">Poprzednio sparowane, ale obecnie nie połączone. Przeskanuj ponownie, aby ponownie połączyć.</string>
+    <string name="fsp2_detail_searching">Upewnij się, że jest naładowany i blisko twojego telefonu oraz że oficjalna aplikacja WHOOP nie jest z nim połączona.</string>
     <string name="fsp2_devices_detail">Paruj, znajdź lub uruchom ponownie opaskę, inne urządzenia</string>
     <string name="fsp2_diag_detail">Dziennik opaski, odczyty połączenia i eksporty</string>
     <string name="fsp2_diag_title">Diagnostyka połączenia</string>
@@ -5089,7 +5090,7 @@
     <string name="fsp2_status_connected">Połączono</string>
     <string name="fsp2_status_disconnected">Rozłączono</string>
     <string name="fsp2_status_idle">Sparowano · bezczynny</string>
-    <string name="fsp2_status_live_only">Tętno na żywo (nie w pełni sparowane)</string>
+    <string name="fsp2_status_live_only">Połączono, nie w pełni sparowano</string>
     <string name="fsp2_status_streaming">Powiązane · przesyłanie strumieniowe</string>
     <string name="fsp2_step_auto">Auto · %1$s pewność</string>
     <string name="fsp2_step_correction">Korekta kroków</string>
@@ -5870,7 +5871,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Wydychać…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Uspokój mnie · 3 min</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Uspokój mnie</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Podłącz pasek. Uspokaj mnie to wyczuwalny rytm na nadgarstku, więc wymaga trwałego połączenia.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Połącz swój pasek. „Uspokój mnie” to rytm wyczuwalny na nadgarstku, więc potrzebny jest połączony pasek.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Podłącz pasek, aby uzyskać wskazówki dotykowe. Poczujesz jeden puls na wdechu i dwa na wydechu, dzięki czemu będziesz mógł oddychać z zamkniętymi oczami.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Tylko szacunek — to nie porada medyczna. Przerwij, jeśli źle się czujesz.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Gotowe</string>
@@ -6991,11 +6992,11 @@
     <string name="onboarding_ring_title">Twój pierścień Oura</string>
     <string name="onboarding_sex">Seks</string>
     <string name="onboarding_state_bonded_streaming">Powiązane · przesyłanie strumieniowe</string>
-    <string name="onboarding_state_live_hr_unpaired">Tętno na żywo (nie w pełni sparowane)</string>
+    <string name="onboarding_state_live_hr_unpaired">Połączono, nie w pełni sparowano</string>
     <string name="onboarding_state_ready_scan">Gotowy do skanowania</string>
     <string name="onboarding_state_searching">Badawczy</string>
-    <string name="onboarding_strap_bonded_battery">Twój pasek jest podłączony · Bateria %1$d%%.</string>
-    <string name="onboarding_strap_bonded_ready">Twój pasek jest połączony i gotowy do transmisji strumieniowej.</string>
+    <string name="onboarding_strap_bonded_battery">Twój pasek jest połączony · bateria %1$d %%.</string>
+    <string name="onboarding_strap_bonded_ready">Twój pasek jest połączony i gotowy.</string>
     <string name="onboarding_system">Systemowy</string>
     <string name="onboarding_three_promises">Trzy rzeczy na start.</string>
     <string name="onboarding_units">Jednostki</string>
@@ -7221,7 +7222,7 @@
     <string name="strap_sync_open_devices">Otwórz Urządzenia</string>
     <string name="strap_sync_pairing_refused">Opaska odmawia parowania, więc Sleep, kroki i Recovery zostają na niej. Zamknij aplikację WHOOP, usuń opaskę w ustawieniach Bluetooth telefonu, stukaj w nią, aż zamiga na niebiesko, a potem połącz ją w Urządzeniach.</string>
     <string name="strap_sync_reconnect">Połącz opaskę ponownie</string>
-    <string name="strap_sync_retry_hint">Ponowne połączenie jeszcze raz próbuje nawiązać połączenie.</string>
+    <string name="strap_sync_retry_hint">Ponowne połączenie ponawia próbę parowania.</string>
     <string name="strap_sync_title_no_history">Twoja opaska wysyła tylko tętno na żywo</string>
     <string name="strap_sync_title_out_of_range">Twoja opaska jest poza zasięgiem</string>
     <string name="strap_sync_urgent">Opaska przechowuje dane przez jakiś czas, ale nie na zawsze: wkrótce połącz ją ponownie.</string>

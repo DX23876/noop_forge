@@ -1446,7 +1446,6 @@
         <item quantity="many">%1$d lat</item>
         <item quantity="other">%1$d lat</item>
     </plurals>
-    <string name="fsp2_detail_searching">Szukam Twojego WHOOP… upewnij się, że jest naładowany, na nadgarstku i że oficjalna aplikacja WHOOP nie jest z nim połączona.</string>
     <string name="fsp2_keep_title">Utrzymanie połączenia</string>
     <string name="fsp2_hrs_phone_title">Przez ten telefon</string>
     <string name="fsp2_hrs_phone_blurb">Działa jak zwykły czujnik tętna Bluetooth. Działa z każdym paskiem. Udostępnia, dopóki tego nie wyłączysz.</string>

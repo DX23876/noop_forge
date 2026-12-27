@@ -1490,7 +1490,6 @@
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
     </plurals>
-    <string name="fsp2_detail_searching">Searching for your WHOOP… make sure it\'s charged, on your wrist, and the official WHOOP app isn\'t connected to it.</string>
     <string name="fsp2_keep_title">Staying connected</string>
     <string name="fsp2_hrs_phone_title">Via this phone</string>
     <string name="fsp2_hrs_phone_blurb">Acts as a standard Bluetooth heart-rate sensor. Works with every strap. Keeps sharing until you turn it off.</string>

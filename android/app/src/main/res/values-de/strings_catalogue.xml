@@ -446,7 +446,7 @@
     <string name="data_sources_starting">Wird gestartet…</string>
     <string name="data_sources_status_bonded_streaming">Verbunden, streamt.</string>
     <string name="data_sources_status_disconnected">Nicht verbunden. Öffne Live zum Koppeln.</string>
-    <string name="data_sources_status_live_hr">Live-HF (nicht vollständig gekoppelt)</string>
+    <string name="data_sources_status_live_hr">Verbunden, nicht vollständig gekoppelt</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d Messung</item>
         <item quantity="other">%1$d Messungen</item>
@@ -5007,10 +5007,11 @@
     <string name="fsp2_confidence_low">Niedrig</string>
     <string name="fsp2_confidence_medium">Mittel</string>
     <string name="fsp2_detail_finishing">Verbunden. Sicherer Kopplungs-Handshake wird abgeschlossen…</string>
-    <string name="fsp2_detail_live_only">Live-Herzschlag wird übertragen, aber dein Stützband ist nicht vollständig verbunden. Die verschlüsselte Verbindung überträgt Bewegung, Hauttemperatur, SpO₂ und Atemfrequenz – ohne sie wird der Schlaf aus dem Herzschlag allein erstellt. Vibration, Alarme und die Synchronisation der Geschichte benötigen sie ebenfalls.</string>
+    <string name="fsp2_detail_live_only">Dein Puls kommt an. Bewegung, Hauttemperatur, Blutsauerstoff und Atemfrequenz kommen erst, wenn der Strap vollständig gekoppelt ist, deshalb wird der Schlaf nur aus dem Puls bestimmt. Auch Vibrieren, Wecker und Synchronisieren brauchen das.</string>
     <string name="fsp2_detail_none">Kein Strap verbunden. Leg dein WHOOP in die Nähe und tippe auf „Erneut suchen“, um ihn zu koppeln.</string>
     <string name="fsp2_detail_paired">Dein Strap ist gekoppelt und sendet Daten. Öffne Live für eine Echtzeit-Herzfrequenz.</string>
     <string name="fsp2_detail_previous">Zuvor gekoppelt, aber gerade nicht verbunden. Scanne neu, um wieder zu verbinden.</string>
+    <string name="fsp2_detail_searching">Achte darauf, dass er geladen und in der Nähe deines Handys ist und dass die offizielle WHOOP-App nicht mit ihm verbunden ist.</string>
     <string name="fsp2_devices_detail">Strap koppeln, finden oder neu starten, andere Geräte</string>
     <string name="fsp2_diag_detail">Strap-Log, Verbindungswerte und Exporte</string>
     <string name="fsp2_diag_title">Verbindungsdiagnose</string>
@@ -5031,7 +5032,7 @@
     <string name="fsp2_status_connected">Verbunden</string>
     <string name="fsp2_status_disconnected">Getrennt</string>
     <string name="fsp2_status_idle">Gekoppelt · inaktiv</string>
-    <string name="fsp2_status_live_only">Live-HF (nicht vollständig gekoppelt)</string>
+    <string name="fsp2_status_live_only">Verbunden, nicht vollständig gekoppelt</string>
     <string name="fsp2_status_streaming">Verbunden · streamt</string>
     <string name="fsp2_step_auto">Automatisch · %1$s Konfidenz</string>
     <string name="fsp2_step_correction">Schrittkorrektur</string>
@@ -5788,7 +5789,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Ausatmen…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Beruhige mich · 3 Min.</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Beruhige mich</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Verbinde deinen Strap. „Beruhige mich“ ist ein spürbarer Rhythmus am Handgelenk und braucht daher eine gekoppelte Verbindung.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Verbinde deinen Strap. „Beruhige mich“ ist ein spürbarer Rhythmus am Handgelenk und braucht deshalb einen verbundenen Strap.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Verbinde deinen Strap für haptische Führung. Du spürst einen Impuls beim Einatmen, zwei beim Ausatmen, sodass du mit geschlossenen Augen atmen kannst.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Nur Schätzung — keine medizinische Beratung. Bei Unwohlsein stoppen.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Fertig</string>
@@ -5992,7 +5993,7 @@
     <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Nur Rohwerte — Import erforderlich</string>
     <string name="l10n_health_screen_raw_spo_ccfe80c1">Roh SpO₂</string>
     <string name="l10n_health_screen_recovery_ea924f72">Erholung</string>
-    <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Jetzt Fitness Age aktualisieren</string>
+    <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Jetzt Fitnessalter aktualisieren</string>
     <string name="l10n_health_screen_respiratory_1cd8c175">Atmung</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Atemfrequenz</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
@@ -6907,11 +6908,11 @@
     <string name="onboarding_ring_title">Dein Oura-Ring</string>
     <string name="onboarding_sex">Geschlecht</string>
     <string name="onboarding_state_bonded_streaming">Verbunden · streamt</string>
-    <string name="onboarding_state_live_hr_unpaired">Live-HF (nicht vollständig gekoppelt)</string>
+    <string name="onboarding_state_live_hr_unpaired">Verbunden, nicht vollständig gekoppelt</string>
     <string name="onboarding_state_ready_scan">Bereit zum Suchen</string>
     <string name="onboarding_state_searching">Suche</string>
-    <string name="onboarding_strap_bonded_battery">Dein Strap ist gekoppelt · %1$d %% Akku.</string>
-    <string name="onboarding_strap_bonded_ready">Dein Strap ist verbunden und sendet.</string>
+    <string name="onboarding_strap_bonded_battery">Dein Strap ist verbunden · %1$d %% Akku.</string>
+    <string name="onboarding_strap_bonded_ready">Dein Strap ist verbunden und bereit.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_three_promises">Drei Dinge vorweg.</string>
     <string name="onboarding_units">Einheiten</string>
@@ -7137,7 +7138,7 @@
     <string name="strap_sync_open_devices">Geräte öffnen</string>
     <string name="strap_sync_pairing_refused">Er lässt sich nicht koppeln, deshalb bleiben Schlaf, Schritte und Erholung auf dem Strap. Schließe die WHOOP-App, entferne den Strap in den Bluetooth-Einstellungen deines Telefons, tippe auf ihn, bis er blau blinkt, und verbinde ihn dann unter Geräte.</string>
     <string name="strap_sync_reconnect">Strap neu verbinden</string>
-    <string name="strap_sync_retry_hint">Neu verbinden versucht den Handschlag noch einmal.</string>
+    <string name="strap_sync_retry_hint">Beim neuen Verbinden wird die Kopplung noch einmal versucht.</string>
     <string name="strap_sync_title_no_history">Dein Strap sendet nur Live-Puls</string>
     <string name="strap_sync_title_out_of_range">Dein Strap ist außer Reichweite</string>
     <string name="strap_sync_urgent">Der Strap hebt seine Daten eine Weile auf, aber nicht für immer: verbinde ihn bald neu.</string>

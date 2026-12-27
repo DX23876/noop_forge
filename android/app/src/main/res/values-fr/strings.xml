@@ -1442,7 +1442,6 @@
         <item quantity="many">%1$d ans</item>
         <item quantity="other">%1$d ans</item>
     </plurals>
-    <string name="fsp2_detail_searching">Recherche de votre WHOOP… vérifiez qu\'il est chargé, à votre poignet et que l\'application WHOOP officielle ne lui est pas connectée.</string>
     <string name="fsp2_keep_title">Rester connecté</string>
     <string name="fsp2_hrs_phone_title">Via ce téléphone</string>
     <string name="fsp2_hrs_phone_blurb">Agit comme un capteur cardiaque Bluetooth standard. Fonctionne avec tous les bracelets. Continue de partager jusqu\'à ce que vous le désactiviez.</string>

@@ -1443,7 +1443,6 @@
         <item quantity="many">%1$d años</item>
         <item quantity="other">%1$d años</item>
     </plurals>
-    <string name="fsp2_detail_searching">Buscando tu WHOOP… comprueba que está cargada, en tu muñeca y que la app oficial de WHOOP no está conectada a ella.</string>
     <string name="fsp2_keep_title">Mantener la conexión</string>
     <string name="fsp2_hrs_phone_title">Mediante este teléfono</string>
     <string name="fsp2_hrs_phone_blurb">Funciona como un sensor de pulso Bluetooth estándar. Sirve con cualquier pulsera. Sigue compartiendo hasta que lo desactives.</string>

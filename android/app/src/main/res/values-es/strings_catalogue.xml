@@ -449,7 +449,7 @@
     <string name="data_sources_starting">Iniciando…</string>
     <string name="data_sources_status_bonded_streaming">Emparejada, transmitiendo.</string>
     <string name="data_sources_status_disconnected">No conectado. Abre En vivo para emparejar.</string>
-    <string name="data_sources_status_live_hr">FC en vivo (no emparejada del todo)</string>
+    <string name="data_sources_status_live_hr">Conectada, no del todo emparejada</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d pesaje</item>
         <item quantity="many">%1$d pesajes</item>
@@ -5036,10 +5036,11 @@
     <string name="fsp2_confidence_low">Bajo</string>
     <string name="fsp2_confidence_medium">Medio</string>
     <string name="fsp2_detail_finishing">Conectada. Finalizando el emparejamiento seguro…</string>
-    <string name="fsp2_detail_live_only">La frecuencia cardíaca en vivo se está transmitiendo, pero su correa no está completamente emparejada. La conexión cifrada es la que transmite movimiento, temperatura de la piel, SpO₂ y ritmo respiratorio — sin ella, la fase de sueño se calcula a partir de la frecuencia cardíaca sola. El seguimiento de movimientos, las alarmas y la sincronización de la historia también lo requieren.</string>
+    <string name="fsp2_detail_live_only">Tu pulso llega. El movimiento, la temperatura de la piel, el oxígeno en sangre y la frecuencia respiratoria solo llegan cuando la pulsera está del todo emparejada, así que el sueño se juzga solo por tu pulso. Vibrar, las alarmas y la sincronización también lo necesitan.</string>
     <string name="fsp2_detail_none">Sin pulsera conectada. Acerca tu WHOOP y toca Reescanear para emparejar.</string>
     <string name="fsp2_detail_paired">Tu pulsera está emparejada y enviando datos. Abre En vivo para ver la frecuencia cardíaca en tiempo real.</string>
     <string name="fsp2_detail_previous">Emparejada antes pero no conectada ahora. Vuelve a escanear para reconectar.</string>
+    <string name="fsp2_detail_searching">Asegúrate de que esté cargada y cerca de tu teléfono, y de que la app oficial de WHOOP no esté conectada a ella.</string>
     <string name="fsp2_devices_detail">Vincular, buscar o reiniciar la banda, otros dispositivos</string>
     <string name="fsp2_diag_detail">Registro de la correa, lecturas de conexión y exportaciones</string>
     <string name="fsp2_diag_title">Diagnóstico de conexión</string>
@@ -5060,7 +5061,7 @@
     <string name="fsp2_status_connected">Conectado</string>
     <string name="fsp2_status_disconnected">Desconectado</string>
     <string name="fsp2_status_idle">Vinculada · en reposo</string>
-    <string name="fsp2_status_live_only">FC en vivo (no emparejada del todo)</string>
+    <string name="fsp2_status_live_only">Conectada, no del todo emparejada</string>
     <string name="fsp2_status_streaming">Emparejada · transmitiendo</string>
     <string name="fsp2_step_auto">Auto · %1$s de confianza</string>
     <string name="fsp2_step_correction">Corrección de pasos</string>
@@ -5829,7 +5830,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Exhala…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Cálmame · 3 min</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Cálmame</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Conecta tu pulsera. Cálmame es un ritmo que se siente en la muñeca, así que necesita una conexión vinculada.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Conecta tu pulsera. «Cálmame» es un ritmo que se siente en la muñeca, así que necesita una pulsera conectada.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Conecta tu pulsera para recibir guía háptica. Sentirás un pulso al inhalar y dos al exhalar, para que puedas respirar con los ojos cerrados.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Solo una estimación — no es consejo médico. Para si te encuentras mal.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Listo</string>
@@ -6949,11 +6950,11 @@
     <string name="onboarding_ring_title">Tu anillo Oura</string>
     <string name="onboarding_sex">Sexo</string>
     <string name="onboarding_state_bonded_streaming">Emparejada · transmitiendo</string>
-    <string name="onboarding_state_live_hr_unpaired">FC en vivo (no emparejada del todo)</string>
+    <string name="onboarding_state_live_hr_unpaired">Conectada, no del todo emparejada</string>
     <string name="onboarding_state_ready_scan">Listo para escanear</string>
     <string name="onboarding_state_searching">Buscando</string>
-    <string name="onboarding_strap_bonded_battery">Tu pulsera está vinculada · %1$d%% de batería.</string>
-    <string name="onboarding_strap_bonded_ready">Tu pulsera está vinculada y lista para transmitir.</string>
+    <string name="onboarding_strap_bonded_battery">Tu pulsera está conectada · %1$d %% de batería.</string>
+    <string name="onboarding_strap_bonded_ready">Tu pulsera está conectada y lista.</string>
     <string name="onboarding_system">Sistema</string>
     <string name="onboarding_three_promises">Tres cosas antes de empezar.</string>
     <string name="onboarding_units">Unidades</string>
@@ -7179,7 +7180,7 @@
     <string name="strap_sync_open_devices">Abrir Dispositivos</string>
     <string name="strap_sync_pairing_refused">No se deja emparejar, así que Sleep, los pasos y Recovery se quedan en la pulsera. Cierra la app de WHOOP, quita la pulsera de los ajustes de Bluetooth del teléfono, tócala hasta que parpadee en azul y conéctala en Dispositivos.</string>
     <string name="strap_sync_reconnect">Reconectar pulsera</string>
-    <string name="strap_sync_retry_hint">Al reconectar se vuelve a intentar el protocolo de conexión.</string>
+    <string name="strap_sync_retry_hint">Al volver a conectar se intenta de nuevo el emparejamiento.</string>
     <string name="strap_sync_title_no_history">Tu pulsera solo envía el pulso en directo</string>
     <string name="strap_sync_title_out_of_range">Tu pulsera está fuera de alcance</string>
     <string name="strap_sync_urgent">La pulsera guarda sus datos un tiempo, pero no para siempre: reconéctala pronto.</string>

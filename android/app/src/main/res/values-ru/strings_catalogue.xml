@@ -452,7 +452,7 @@
     <string name="data_sources_starting">Запуск…</string>
     <string name="data_sources_status_bonded_streaming">Привязано, идёт передача данных.</string>
     <string name="data_sources_status_disconnected">Не подключено. Откройте Live, чтобы сопрячь.</string>
-    <string name="data_sources_status_live_hr">Пульс в реальном времени (сопряжение не завершено)</string>
+    <string name="data_sources_status_live_hr">Подключён, не полностью сопряжён</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d взвешивание</item>
         <item quantity="few">%1$d взвешивания</item>
@@ -3047,7 +3047,7 @@
     <string name="forge_library_clear_filters">Очистить фильтры</string>
     <string name="forge_library_complete_set">Отметить подход как выполненный</string>
     <string name="forge_library_content_source">Источник контента</string>
-    <string name="forge_library_count">%1$d упражнения</string>
+    <string name="forge_library_count">%1$d упражнений</string>
     <string name="forge_library_create_own">Создать своё упражнение</string>
     <string name="forge_library_created_by_you">Создано вами</string>
     <string name="forge_library_custom_local">Пользовательские упражнения остаются на этом устройстве и могут использоваться в программах тренировок и тренировках вольным стилем.</string>
@@ -4775,7 +4775,7 @@
     <string name="forge_training_add_set">Добавить подход</string>
     <string name="forge_training_delete_routine">Удалить программу</string>
     <string name="forge_training_discard">Удалить тренировку</string>
-    <string name="forge_training_exercises_count">%1$d упражнения</string>
+    <string name="forge_training_exercises_count">%1$d упражнений</string>
     <string name="forge_training_finish">Завершить</string>
     <string name="forge_training_kg">кг</string>
     <string name="forge_training_new_routine">Новая программа</string>
@@ -5065,10 +5065,11 @@
     <string name="fsp2_confidence_low">Низкий</string>
     <string name="fsp2_confidence_medium">Средний</string>
     <string name="fsp2_detail_finishing">Подключено. Завершение защищённого рукопожатия сопряжения…</string>
-    <string name="fsp2_detail_live_only">Движение от Live частоты сердца прогрузит, но ремень не полностью подключен. Защищенная связь передает движение, температуру кожи, SpO₂ и частоту дыхания — без нее сон формируется только по частоте сердца. Для сигнала, оповещений и синхронизации истории также требуется.</string>
+    <string name="fsp2_detail_live_only">Твой пульс поступает. Движение, температура кожи, кислород в крови и частота дыхания поступают только после полного сопряжения браслета, поэтому сон оценивается только по пульсу. Вибрация, будильники и синхронизация тоже требуют этого.</string>
     <string name="fsp2_detail_none">Браслет не подключён. Поднесите WHOOP поближе и нажмите «Повторить поиск», чтобы сопрячь.</string>
     <string name="fsp2_detail_paired">Ваш браслет сопряжён и передаёт данные. Откройте Live, чтобы увидеть пульс в реальном времени.</string>
     <string name="fsp2_detail_previous">Ранее сопряжено, но сейчас не подключено. Просканируйте заново, чтобы переподключиться.</string>
+    <string name="fsp2_detail_searching">Убедись, что он заряжен и находится рядом с твоим телефоном и что официальное приложение WHOOP не подключено к нему.</string>
     <string name="fsp2_devices_detail">Подключить, найти или перезапустить браслет, другие устройства</string>
     <string name="fsp2_diag_detail">Журнал браслета, показатели подключения и экспорт</string>
     <string name="fsp2_diag_title">Диагностика подключения</string>
@@ -5089,7 +5090,7 @@
     <string name="fsp2_status_connected">Подключено</string>
     <string name="fsp2_status_disconnected">Отключено</string>
     <string name="fsp2_status_idle">Сопряжён · ожидание</string>
-    <string name="fsp2_status_live_only">Пульс в реальном времени (сопряжение не завершено)</string>
+    <string name="fsp2_status_live_only">Подключён, не полностью сопряжён</string>
     <string name="fsp2_status_streaming">Привязано · передача данных</string>
     <string name="fsp2_step_auto">Авто · уверенность %1$s</string>
     <string name="fsp2_step_correction">Коррекция шагов</string>
@@ -5870,7 +5871,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Выдох…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Успокоить меня · 3 мин</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Успокоить меня</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Подключите браслет. Функция «Успокоить меня» — это тактильный ритм на запястье, поэтому нужно привязанное соединение.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Подключи свой браслет. «Успокой меня» — это ритм, который чувствуется на запястье, поэтому нужен подключённый браслет.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Подключите браслет для тактильной подсказки. Вы почувствуете один импульс на вдохе и два на выдохе, поэтому дышать можно с закрытыми глазами.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Только оценка — не медицинский совет. Остановитесь, если плохо.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Готово</string>
@@ -6991,11 +6992,11 @@
     <string name="onboarding_ring_title">Твоё кольцо Oura</string>
     <string name="onboarding_sex">Пол</string>
     <string name="onboarding_state_bonded_streaming">Привязано · передача данных</string>
-    <string name="onboarding_state_live_hr_unpaired">Пульс в реальном времени (сопряжение не завершено)</string>
+    <string name="onboarding_state_live_hr_unpaired">Подключён, не полностью сопряжён</string>
     <string name="onboarding_state_ready_scan">Готов к сканированию</string>
     <string name="onboarding_state_searching">Идёт поиск</string>
-    <string name="onboarding_strap_bonded_battery">Ваш браслет сопряжён · заряд %1$d%%.</string>
-    <string name="onboarding_strap_bonded_ready">Ваш браслет сопряжён и готов передавать данные.</string>
+    <string name="onboarding_strap_bonded_battery">Твой браслет подключён · заряд %1$d %%.</string>
+    <string name="onboarding_strap_bonded_ready">Твой браслет подключён и готов.</string>
     <string name="onboarding_system">Системная</string>
     <string name="onboarding_three_promises">Три вещи для начала.</string>
     <string name="onboarding_units">Единицы</string>
@@ -7221,7 +7222,7 @@
     <string name="strap_sync_open_devices">Открыть «Устройства»</string>
     <string name="strap_sync_pairing_refused">Браслет отказывается сопрягаться, поэтому Sleep, шаги и Recovery остаются на нём. Закройте приложение WHOOP, удалите браслет в настройках Bluetooth телефона, постучите по нему, пока он не замигает синим, затем подключите его в разделе «Устройства».</string>
     <string name="strap_sync_reconnect">Переподключить браслет</string>
-    <string name="strap_sync_retry_hint">Повторное подключение снова попробует установить связь.</string>
+    <string name="strap_sync_retry_hint">При повторном подключении сопряжение пробуется снова.</string>
     <string name="strap_sync_title_no_history">Браслет передаёт только пульс в реальном времени</string>
     <string name="strap_sync_title_out_of_range">Браслет вне зоны досягаемости</string>
     <string name="strap_sync_urgent">Браслет хранит данные какое-то время, но не вечно: подключите его снова в ближайшее время.</string>

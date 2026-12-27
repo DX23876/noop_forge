@@ -9056,5 +9056,22 @@
   "time.end": "结束",
   "sleep.time.asleep": "入睡",
   "journal.stack.set": "组合",
-  "Contributors": "影响因素"
+  "Contributors": "影响因素",
+  "Connected, not fully paired": "已连接，尚未完全配对",
+  "Your pulse arrives. Motion, skin temperature, blood oxygen and breathing rate only come once the strap is fully paired, so sleep is judged from your pulse alone. Buzzing, alarms and sync need it too.": "你的脉搏数据正常到达。动作、皮肤温度、血氧和呼吸频率要等手环完全配对后才会传来，所以睡眠只能根据脉搏来判断。震动、闹钟和同步也需要完全配对。",
+  "Make sure it is charged and near your phone and that the official WHOOP app is not connected to it.": "请确保手环已充电、在手机附近，并且官方 WHOOP 应用没有连接它。",
+  "Finishing the pairing. Sync now works once the strap is fully paired.": "正在完成配对。手环完全配对后即可同步。",
+  "Reconnecting tries the pairing again.": "重新连接会再次尝试配对。",
+  "Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap.": "请连接你的手环。“让我平静”是在手腕上感受到的节奏，所以需要已连接的手环。",
+  "Fire a single haptic pulse on the strap (needs a connected strap)": "让手环震动一次（需要已连接的手环）",
+  "Your strap is connected · %lld%% battery.": "你的手环已连接 · 电量 %lld %%。",
+  "Your strap is connected and ready.": "你的手环已连接，准备就绪。",
+  "Enter a lab value in your profile, or let your watch write one to Health Connect.": "在你的资料中输入化验值，或让手表把它写入 Health Connect。",
+  "Enter a lab value in your profile, or let your watch write one to Health Connect. Your long walks put it at %@ or more.": "在你的资料中输入化验值，或让手表把它写入 Health Connect。你的长时间步行表明至少为 %@。",
+  "Median over 6 months from Health Connect · newest %@": "Health Connect 近 6 个月中位数 · 最新 %@",
+  "From Health Connect, %@": "来自 Health Connect，%@",
+  "% of max": "最大值百分比",
+  "%@–%@ %% of max": "最大值的 %1$@–%2$@ %%",
+  "Last step %@ ago": "最后一步在 %@ 前",
+  "Band Sleep State": "手环睡眠状态"
 }

@@ -1431,7 +1431,6 @@
         <item quantity="one">%1$d Jahr</item>
         <item quantity="other">%1$d Jahre</item>
     </plurals>
-    <string name="fsp2_detail_searching">Suche nach deinem WHOOP … stelle sicher, dass der Strap geladen ist, am Handgelenk sitzt und die offizielle WHOOP-App nicht mit ihm verbunden ist.</string>
     <string name="fsp2_keep_title">Verbunden bleiben</string>
     <string name="fsp2_hrs_phone_title">Über dieses Telefon</string>
     <string name="fsp2_hrs_phone_blurb">Arbeitet wie ein normaler Bluetooth-Pulssensor. Funktioniert mit jedem Strap. Teilt, bis du es ausschaltest.</string>
