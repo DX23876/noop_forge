@@ -998,7 +998,7 @@ struct JournalOwnEntrySheet: View {
                         Button { Task { await suggest() } } label: {
                             if asking { ProgressView() } else { Label("Fill in", systemImage: "sparkles") }
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.noopBordered)
                         .disabled(sentence.trimmingCharacters(in: .whitespaces).isEmpty || asking)
                         if let note { Text(verbatim: note).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary) }
                     }
@@ -1096,7 +1096,7 @@ struct JournalTidyUpSheet: View {
                 Button { Task { await ask() } } label: {
                     if asking { ProgressView() } else { Label("Let the coach propose", systemImage: "sparkles") }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
                 .disabled(asking)
                 Text("Only the question texts are sent, never your answers.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
@@ -1274,8 +1274,8 @@ struct JournalEntryPicker: View {
                     HStack {
                         Text(verbatim: entry.name).font(StrandFont.subhead)
                         Spacer()
-                        Button(entry.steps.first?.word ?? "low") { pick(entry.id, "low"); dismiss() }.buttonStyle(.bordered)
-                        Button(entry.steps.last?.word ?? "high") { pick(entry.id, "high"); dismiss() }.buttonStyle(.bordered)
+                        Button(entry.steps.first?.word ?? "low") { pick(entry.id, "low"); dismiss() }.buttonStyle(.noopBordered)
+                        Button(entry.steps.last?.word ?? "high") { pick(entry.id, "high"); dismiss() }.buttonStyle(.noopBordered)
                     }
                 } else {
                     Button { pick(entry.id, nil); dismiss() } label: {
@@ -1398,7 +1398,7 @@ struct JournalStackEditor: View {
                     }
                 }
             }
-            Button { picking = true } label: { Label("Add entry", systemImage: "plus") }.buttonStyle(.bordered)
+            Button { picking = true } label: { Label("Add entry", systemImage: "plus") }.buttonStyle(.noopBordered)
             Button {
                 Task {
                     stack.updatedTs = Int(Date().timeIntervalSince1970)

@@ -278,7 +278,7 @@ struct ConfidenceTierChip: View {
             Text(tag)
                 .font(StrandFont.overline)
                 .tracking(0.4)
-                .foregroundStyle(hue)
+                .foregroundStyle(hue.legibleOnWash(0.12))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)

@@ -538,7 +538,7 @@ private struct TrainingExerciseDetailView: View {
                     Label(actionTitle, systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity).padding(.vertical, 11)
                 }
-                .buttonStyle(.noopProminent).tint(StrandPalette.accent)
+                .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 .padding(NoopMetrics.screenPadding)
                 .background(.ultraThinMaterial)
             }

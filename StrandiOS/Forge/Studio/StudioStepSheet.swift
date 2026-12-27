@@ -42,7 +42,7 @@ struct StudioStepSheet: View {
                 }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     // MARK: Length

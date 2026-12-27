@@ -1408,7 +1408,7 @@ private struct AnalysisMaintenanceSettingsCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 7) {
                     if busy && engine.analysisProgress == nil { ProgressView().controlSize(.small) }
-                    Text(statusText).font(StrandFont.subhead).foregroundStyle(statusTone)
+                    Text(statusText).font(StrandFont.subhead).foregroundStyle(statusTone.legibleText)
                 }
                 if let progress = engine.analysisProgress {
                     analysisProgressView(progress)
@@ -1449,7 +1449,7 @@ private struct AnalysisMaintenanceSettingsCard: View {
                     if busy && engine.analysisProgress == nil { ProgressView().controlSize(.small) }
                     Text(statusText)
                         .font(StrandFont.caption)
-                        .foregroundStyle(statusTone)
+                        .foregroundStyle(statusTone.legibleText)
                 }
 
                 // A running pass shows what it is actually doing. The indeterminate spinner above is kept

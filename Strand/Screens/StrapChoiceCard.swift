@@ -25,7 +25,7 @@ struct StrapChoiceCard: View {
                     Button(strap.name.isEmpty ? String(localized: "Unnamed strap") : strap.name) {
                         onPick(strap)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 }
                 Button("Not now", action: onDismiss)
                     .buttonStyle(.plain)

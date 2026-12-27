@@ -214,7 +214,7 @@ struct ForgeStageLanes: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(stage.label).font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.text)
-                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color)
+                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color.legibleText)
                 Spacer(minLength: 8)
                 Text(ForgeNightNeed.durationWords(Int(minutes.rounded())))
                     .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)

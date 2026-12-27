@@ -158,11 +158,11 @@ struct OlderStrapRecordsCard: View {
                             Button { deleting = status } label: { Text(verbatim: delete) }
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     .disabled(older.working != nil)
                 } else if status.phase == .keeping, older.working == nil {
                     Button("Try again") { Task { await older.keep(status.pairingId, app: app) } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.noopBordered)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -215,7 +215,7 @@ private struct OlderStrapRecordsDeleteSheet: View {
                 .accessibilityLabel("Confirmation word")
             HStack(spacing: NoopMetrics.space2) {
                 Button(role: .cancel) { dismiss() } label: { Text(verbatim: words.cancel) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 Spacer()
                 Button {
                     dismiss()

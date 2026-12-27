@@ -81,7 +81,7 @@ struct ActivitySuggestionCard: View {
                     Button(action: onMore) {
                         Text("\(more) more")
                             .font(StrandFont.caption.weight(.semibold))
-                            .foregroundStyle(tint)
+                            .foregroundStyle(tint.legibleText)
                     }
                     .buttonStyle(.plain)
                 }
@@ -111,7 +111,7 @@ struct ActivitySuggestionCard: View {
                 Text(String(localized: "\(suggestion.durationMinutes) min"))
                     .font(StrandFont.headline)
                     .monospacedDigit()
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.legibleText)
             }
             Spacer(minLength: 0)
             Button {
@@ -209,7 +209,7 @@ struct ActivitySuggestionCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) { actions }
         }
         .font(StrandFont.subhead.weight(.semibold))
-        .tint(tint)
+        .noopTint(tint)
         .disabled(busy)
     }
 
@@ -235,7 +235,7 @@ struct ActivitySuggestionCard: View {
         } label: {
             Text("Other kind…").frame(minHeight: Self.labelHeight)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.bordered) // theme-ok: tinted with the text colour
         .tint(StrandPalette.textPrimary)
         Menu {
             Button("Not training") { answer(.everyday) }
@@ -243,7 +243,7 @@ struct ActivitySuggestionCard: View {
         } label: {
             Text("Dismiss").frame(minHeight: Self.labelHeight)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.bordered) // theme-ok: tinted with the text colour
         .tint(StrandPalette.textPrimary)
         .accessibilityHint("Choose why this activity was not a workout.")
     }
@@ -365,7 +365,7 @@ struct ActivitySuggestionRow: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Not training"))
                 Button("Answer", action: onAnswer)
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     .font(StrandFont.subhead)
             case .answered:
                 Button("Undo") { Task { await center.undo(suggestion) } }

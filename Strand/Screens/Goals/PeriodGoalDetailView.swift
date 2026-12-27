@@ -135,7 +135,7 @@ struct PeriodGoalDetailView: View {
                 Text("Until you decide, both count.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 HStack {
-                    Button("Keep separate") { decide(group, merge: false) }.buttonStyle(.bordered)
+                    Button("Keep separate") { decide(group, merge: false) }.buttonStyle(.noopBordered)
                     Button("Same session") { decide(group, merge: true) }.buttonStyle(.borderedProminent)
                 }
                 .controlSize(.small)
@@ -881,15 +881,15 @@ struct PeriodGoalDetailView: View {
                         Image(systemName: "trash")
                     }
                     .accessibilityLabel(Text("Delete"))
-                    .tint(StrandPalette.statusCritical)
+                    .noopTint(StrandPalette.statusCritical)
                 }
                 .font(StrandFont.footnote.weight(.semibold))
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
                 #if os(iOS)
                 .buttonBorderShape(.capsule)
                 #endif
                 .controlSize(.small)
-                .tint(StrandPalette.accent)
+                .noopTint(StrandPalette.accent)
             }
         }
     }

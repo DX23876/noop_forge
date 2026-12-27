@@ -71,7 +71,7 @@ struct TrainingSensorsView: View {
             ForEach(hub.found.filter { $0.device != .heartRate }) { f in
                 HStack(spacing: 12) {
                     SensorRow(symbol: SensorWords.symbol(f.device), name: f.name, kind: SensorWords.name(f.device), state: nil, opens: false)
-                    Button("Add") { hub.add(f) }.buttonStyle(.bordered).accessibilityLabel(Text("Add \(f.name)"))
+                    Button("Add") { hub.add(f) }.buttonStyle(.noopBordered).accessibilityLabel(Text("Add \(f.name)"))
                 }
             }
             Button { hub.searching ? hub.stopSearch() : hub.search() } label: {

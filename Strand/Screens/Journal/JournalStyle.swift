@@ -87,7 +87,7 @@ struct JournalAnswerSwitch: View {
         return Button { pick(choice) } label: {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: on ? .bold : .medium))
-                .foregroundStyle(on ? (choice == .yes ? tint : StrandPalette.textPrimary) : StrandPalette.textSecondary)
+                .foregroundStyle(on ? (choice == .yes ? tint.legibleOnWash(0.22) : StrandPalette.textPrimary) : StrandPalette.textSecondary)
                 .frame(width: 44, height: 36)
                 .background {
                     if on {
@@ -96,7 +96,7 @@ struct JournalAnswerSwitch: View {
                 }
                 .overlay {
                     if on && suggested {
-                        shape.strokeBorder(tint.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                        shape.strokeBorder(tint.legibleOnWash(0.22).opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
                     }
                 }
                 .contentShape(Rectangle())

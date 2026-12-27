@@ -24,7 +24,7 @@ struct ForgeWatchSettingsView: View {
                     } label: {
                         Label { Text("Start page") } icon: { Image(systemName: "applewatch").foregroundStyle(ForgeColor.accent) }
                     }
-                    .tint(ForgeColor.accent)
+                    .noopTint(ForgeColor.accent)
                     .padding(.horizontal, 16).padding(.vertical, 8)
                 }
                 section("Workouts on the watch",
@@ -128,7 +128,7 @@ struct ForgeWatchSettingsView: View {
                 Image(systemName: symbol).foregroundStyle(tint)
             }
         }
-        .tint(ForgeColor.accent)
+        .noopTint(ForgeColor.accent)
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
 

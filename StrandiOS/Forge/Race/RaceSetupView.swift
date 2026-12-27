@@ -45,7 +45,7 @@ struct RaceSetupView: View {
                 }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
         .task {
             guard draft == nil else { return }
             draft = await studio.openRace(goal, setup: setup, followed: followed, step: step, repo: repo)

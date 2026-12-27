@@ -38,7 +38,7 @@ struct DailyGoalChip: View {
         } icon: {
             Image(systemName: symbol)
                 .font(StrandFont.caption.weight(.semibold))
-                .foregroundStyle(done && !isTick ? StrandPalette.statusWarning : tint)
+                .foregroundStyle(done && !isTick ? StrandPalette.statusWarningForeground : tint)
         }
         .labelStyle(DailyGoalChipLabelStyle())
         .padding(.horizontal, NoopMetrics.space2)

@@ -95,7 +95,7 @@ struct StrengthOffersCard: View {
                     keepButton(keep, fills: true)
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
         }
     }
 
@@ -103,7 +103,7 @@ struct StrengthOffersCard: View {
         Button(action: take) {
             Text("Take it").font(ForgeFont.calloutStrong).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
         .accessibilityLabel(Text(title))
         .accessibilityHint(Text("Take it"))
     }
@@ -117,7 +117,7 @@ struct StrengthOffersCard: View {
                 .fixedSize(horizontal: !fills, vertical: false)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
         }
-        .tint(ForgeColor.secondary)
+        .noopTint(ForgeColor.secondary)
     }
 
     private func words(_ title: String, _ line: String) -> some View {

@@ -345,8 +345,8 @@ struct YesterdayCheckCard: View {
         HStack(spacing: NoopMetrics.space2) {
             ForEach(all, id: \.self) { value in
                 Button(label(value)) { pick(value) }
-                    .buttonStyle(.bordered)
-                    .tint(selected == value ? StrandPalette.accent : StrandPalette.textSecondary)
+                    .buttonStyle(.noopBordered)
+                    .noopTint(selected == value ? StrandPalette.accent : StrandPalette.textSecondary)
             }
         }
     }

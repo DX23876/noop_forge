@@ -753,7 +753,7 @@ struct ForgeChip: View {
                 if let systemImage { Image(systemName: systemImage).font(.system(.subheadline, weight: .semibold)) }
                 Text(title).font(.system(.subheadline, weight: .medium)).lineLimit(1)
             }
-            .foregroundStyle(filled ? ForgeColor.onAccent : prominent ? tint : ForgeColor.text)
+            .foregroundStyle(filled ? ForgeColor.onAccent : prominent ? tint.legibleText : ForgeColor.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
             .background(Capsule().fill(filled ? tint : ForgeColor.fill))

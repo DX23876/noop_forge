@@ -186,7 +186,7 @@ struct HydrationView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(StrandPalette.metricCyan)
+            .foregroundStyle(StrandPalette.metricCyan.legibleOnWash(0.13))
             .frame(maxWidth: .infinity, minHeight: 60)
             .background(StrandPalette.metricCyan.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }

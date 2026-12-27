@@ -707,7 +707,7 @@ struct TestCentreView: View {
                         Label("Copy report.txt", systemImage: "doc.on.clipboard")
                             .font(StrandFont.subhead)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     .accessibilityLabel("Copy the redacted report to the clipboard")
                 }
 

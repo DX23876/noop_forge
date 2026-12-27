@@ -80,7 +80,7 @@ struct GoalListRow: View {
                     if isDone {
                         Image(systemName: isTick ? "checkmark.circle.fill" : "star.fill")
                             .font(.system(size: isTick ? 14 : 11, weight: .bold))
-                            .foregroundStyle(isTick ? StrandTone.positive.color : StrandPalette.statusWarning)
+                            .foregroundStyle(isTick ? StrandTone.positive.color : StrandPalette.statusWarningForeground)
                             .padding(isTick ? 0 : 2)
                             .background(Circle().fill(StrandPalette.surfaceRaised))
                             .offset(x: 4, y: 4)
@@ -94,7 +94,7 @@ struct GoalListRow: View {
                     .lineLimit(largeText ? 3 : 2)
                 if largeText && !value.isEmpty { valueText }
                 if let subtitle {
-                    Text(subtitle).font(StrandFont.caption).foregroundStyle(subtitleTint)
+                    Text(subtitle).font(StrandFont.caption).foregroundStyle(subtitleTint.legibleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let dots {
@@ -202,7 +202,7 @@ struct GoalNotifyOffer: View {
                     Button { GoalEventNotifier.answer(false); answered = true } label: {
                         Text("No thanks").font(StrandFont.footnote)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 }
                 .controlSize(.small)
             }
@@ -297,7 +297,7 @@ struct DailyGoalStarter: View {
                         UserDefaults.standard.set(true, forKey: Self.doneKey)
                         onDone()
                     } label: { Text("Later").font(StrandFont.footnote) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 }
                 .controlSize(.small)
             }
@@ -392,8 +392,8 @@ struct DailyGoalSheet: View {
                             Label("Turn this goal off", systemImage: "xmark.circle")
                                 .font(StrandFont.footnote.weight(.semibold))
                         }
-                        .buttonStyle(.bordered)
-                        .tint(StrandPalette.statusCritical)
+                        .buttonStyle(.noopBordered)
+                        .noopTint(StrandPalette.statusCritical)
                     }
                 }
                 .padding(20)

@@ -172,7 +172,7 @@ struct StudioBuilderView: View {
                 if let plan = studio.candidates.first(where: { $0.strategy == kind })?.plan { studio.simulate(plan) }
             }
         }
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     @ViewBuilder private var content: some View {

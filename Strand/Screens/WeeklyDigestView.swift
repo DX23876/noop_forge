@@ -423,7 +423,7 @@ struct WeeklyDigestContent: View {
             Text(deltaText(s))
                 .font(StrandFont.captionNumber)
         }
-        .foregroundStyle(tone)
+        .foregroundStyle(tone.legibleOnWash(0.12))
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
         .background(tone.opacity(0.12), in: Capsule())

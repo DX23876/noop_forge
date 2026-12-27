@@ -79,7 +79,7 @@ struct WorkoutCircuitCard: View {
             Button { model.logCircuitRound(group) } label: {
                 Text("Round done").font(StrandFont.headline).frame(maxWidth: .infinity, minHeight: 60)
             }
-            .buttonStyle(.noopProminent).tint(StrandPalette.accent)
+            .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
             HStack {
                 if run.roundsDone > 0 { undoButton }
                 Spacer()

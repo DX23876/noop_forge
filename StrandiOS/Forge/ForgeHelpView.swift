@@ -29,7 +29,7 @@ struct ForgeHelpView: View {
                         Label("Start the tour", systemImage: "hand.tap.fill")
                             .font(ForgeFont.rowLabel)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     Spacer()
                     Toggle(isOn: $tipsOn) { Text("Tips").font(ForgeFont.body) }
                         .fixedSize()

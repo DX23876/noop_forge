@@ -43,7 +43,7 @@ struct FoodNoteCard: View {
                             Text(note?.provisional == true ? String(localized: "Today so far") : String(localized: "This day"))
                                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             Text(note.map { FoodText.noteWord($0.score) } ?? "–")
-                                .font(ForgeFont.cardTitle).foregroundStyle(FoodQualityRing.tint(note?.score))
+                                .font(ForgeFont.cardTitle).foregroundStyle(FoodQualityRing.tint(note?.score).legibleText)
                         }
                         HStack(spacing: 16) {
                             small(String(localized: "Last 7 days"), week)
@@ -91,7 +91,7 @@ struct FoodNoteCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             Text(note.map { FoodText.note($0.score) } ?? "–")
-                .font(ForgeFont.rounded(20, .semibold)).foregroundStyle(FoodQualityRing.tint(note?.score)).monospacedDigit()
+                .font(ForgeFont.rounded(20, .semibold)).foregroundStyle(FoodQualityRing.tint(note?.score).legibleText).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

@@ -107,7 +107,7 @@ struct PlanTodayCard: View {
                             // showing a bare "Today" that reads as if it's already set.
                             Text(subtitle(for: p, emphasis: emphasis))
                                 .font(StrandFont.footnote)
-                                .foregroundStyle(emphasis == .none ? StrandPalette.textTertiary : accent(for: emphasis))
+                                .foregroundStyle(emphasis == .none ? StrandPalette.textTertiary : accent(for: emphasis).legibleText)
                         }
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right")

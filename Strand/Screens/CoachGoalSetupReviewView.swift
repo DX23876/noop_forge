@@ -540,7 +540,7 @@ private struct CoachRoutineDraftEditor: View {
                             ForEach(1...7, id: \.self) { day in
                                 Button(shortWeekday(day)) {
                                     if weekdays.contains(day) { weekdays.remove(day) } else { weekdays.insert(day) }
-                                }.buttonStyle(.bordered).tint(weekdays.contains(day) ? StrandPalette.accent : .secondary)
+                                }.buttonStyle(.noopBordered).noopTint(weekdays.contains(day) ? StrandPalette.accent : .secondary)
                             }
                         }
                     }

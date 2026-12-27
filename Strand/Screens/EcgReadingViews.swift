@@ -140,7 +140,7 @@ private struct EcgReadingIntro: View {
             Button(action: onDismiss) {
                 Text("Done").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
         }
     }
 }
@@ -453,7 +453,7 @@ private struct EcgSavedResult: View {
                 Button(action: onNewReading) {
                     Text("New reading").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
                 .controlSize(.large)
             } else {
                 ProgressView().frame(maxWidth: .infinity)
@@ -477,7 +477,7 @@ struct EcgResultHeader: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label(EcgCategoryText.title(reading.category), systemImage: "waveform.path.ecg")
                     .font(StrandFont.headline)
-                    .foregroundStyle(EcgCategoryText.tint(reading.category))
+                    .foregroundStyle(EcgCategoryText.tint(reading.category).legibleText)
                 Text(Date(timeIntervalSince1970: TimeInterval(reading.startTs)),
                      format: .dateTime.weekday(.wide).day().month(.wide).hour().minute())
                     .font(StrandFont.caption)
@@ -622,7 +622,7 @@ struct EcgReadingRowView: View {
                     }
             } else {
                 Image(systemName: "waveform.path.ecg")
-                    .foregroundStyle(EcgCategoryText.tint(reading.category))
+                    .foregroundStyle(EcgCategoryText.tint(reading.category).legibleText)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(EcgCategoryText.title(reading.category))
@@ -689,7 +689,7 @@ struct EcgReadingDetailView: View {
                     Button { choosing = true } label: {
                         Text("Compare with another reading").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     .controlSize(.large)
                 }
                 facts

@@ -963,7 +963,7 @@ struct CoachSettingsView: View {
                         Button("Stop indexing") {
                             semanticMemory.cancelManualIndexing()
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.noopBordered)
                     } else {
                         Button("Continue indexing") {
                             #if os(iOS)
@@ -978,15 +978,15 @@ struct CoachSettingsView: View {
                     Button("Rebuild index") {
                         Task { await semanticMemory.rebuild() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     Button("Delete index", role: .destructive) {
                         Task { await semanticMemory.deleteIndex() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                     Button("Run model check") {
                         Task { await semanticMemory.runModelSelfTest() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 }
                 .disabled(!semanticMemory.isEnabled)
                 if let summary = semanticMemory.selfTestSummary {

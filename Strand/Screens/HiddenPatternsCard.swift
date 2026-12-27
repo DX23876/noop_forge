@@ -58,7 +58,7 @@ private struct HiddenPatternRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(row.stateLabel.labelCase)
-                .font(StrandFont.overline).foregroundStyle(stateColor)
+                .font(StrandFont.overline).foregroundStyle(stateColor.legibleText)
             Text(row.sentence).font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(row.detail).settingsCaption()

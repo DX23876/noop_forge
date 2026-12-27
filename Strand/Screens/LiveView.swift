@@ -1315,7 +1315,7 @@ private struct LiveHeartReadout: View {
                         Text("ZONE \(liveZone)")
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
-                            .foregroundStyle(tint)
+                            .foregroundStyle(tint.legibleText)
                             .padding(.top, NoopMetrics.space1)
                     }
                 }
@@ -1443,7 +1443,7 @@ private struct LivePhysiology: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             Text(value)
                 .font(StrandFont.captionNumber)
-                .foregroundStyle(offline ? StrandPalette.textTertiary : tint)
+                .foregroundStyle(offline ? StrandPalette.textTertiary : tint.legibleText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -1623,7 +1623,7 @@ private struct ActiveWorkoutLive: View {
             Text(title.labelCase).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(17))
-                .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
+                .foregroundStyle(tint.legibleText).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1681,7 +1681,7 @@ private struct SignalTrustTile: View {
             }
             Text(tile.value)
                 .font(StrandFont.headline)
-                .foregroundStyle(tile.tint)
+                .foregroundStyle(tile.tint.legibleText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             Text(tile.detail)

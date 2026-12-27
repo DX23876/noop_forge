@@ -95,7 +95,7 @@ struct StudioDraftReview: View {
                 } label: {
                     Label(String(localized: "Ask the coach to apply them"), systemImage: "sparkles")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
             }
         }
     }
@@ -122,7 +122,7 @@ struct StudioDraftReview: View {
             } label: {
                 Text(String(localized: "Discard")).frame(maxWidth: .infinity).padding(.vertical, 12)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.noopBordered)
             Button {
                 Task { working = true; await studio.activate(checked.plan, repo: repo); dismiss() }
             } label: {

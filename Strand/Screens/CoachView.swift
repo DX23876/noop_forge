@@ -1093,8 +1093,8 @@ struct CoachView: View {
                             Label("Show me", systemImage: "arrow.right.circle.fill")
                                 .font(StrandFont.footnote.weight(.semibold))
                         }
-                        .buttonStyle(.bordered)
-                        .tint(StrandPalette.accent)
+                        .buttonStyle(.noopBordered)
+                        .noopTint(StrandPalette.accent)
                         .accessibilityHint(Text(topic.title))
                     }
                     #endif

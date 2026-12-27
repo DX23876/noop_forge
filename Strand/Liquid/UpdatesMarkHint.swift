@@ -45,7 +45,7 @@ struct UpdatesMarkHint: View {
                 .accessibilityAddTraits(dontShowAgain ? .isSelected : [])
                 HStack(spacing: NoopMetrics.space3) {
                     Button("Close", action: close)
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.noopBordered)
                     Button("Open updates", action: openInbox)
                         .buttonStyle(.noopProminent)
                 }

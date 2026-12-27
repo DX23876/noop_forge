@@ -844,7 +844,7 @@ struct ForgeScaleCard: View {
                     }
                     HStack {
                         Button("Adjust") { act(.accept) }.buttonStyle(.borderedProminent).tint(ForgeColor.accent)
-                        Button("Not now") { act(.decline) }.buttonStyle(.bordered)
+                        Button("Not now") { act(.decline) }.buttonStyle(.noopBordered)
                     }
                 case "active":
                     let since = snapshot.sinceDay.flatMap(WeightSeries.date(forDay:))?
@@ -855,11 +855,11 @@ struct ForgeScaleCard: View {
                         Text("Paused for a few weeks: something just changed your water balance.")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
-                    Button("Switch off") { act(.off) }.buttonStyle(.bordered)
+                    Button("Switch off") { act(.off) }.buttonStyle(.noopBordered)
                 case "off":
                     Text(watch ? "Off. Days show what your Apple Watch measured." : "Off. Days show what the strap measured.")
                         .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
-                    Button("Switch on again") { act(.on) }.buttonStyle(.bordered)
+                    Button("Switch on again") { act(.on) }.buttonStyle(.noopBordered)
                 default:
                     Group {
                         if snapshot.holding {

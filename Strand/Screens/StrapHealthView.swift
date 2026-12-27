@@ -117,10 +117,10 @@ struct StrapHealthContent: View {
         case .devices:
             NoopButton(LocalizedStringKey(step.label), systemImage: "sensor.tag.radiowaves.forward", kind: .primary) { router.openDevices() }
         case .bluetooth:
-            if let radio = page.radio.flatMap(StrapRadioState.init(rawValue:)) { StrapRadioButton(radio: radio).tint(StrandPalette.accent) }
+            if let radio = page.radio.flatMap(StrapRadioState.init(rawValue:)) { StrapRadioButton(radio: radio).noopTint(StrandPalette.accent) }
         case .firmwareHelp:
             Link(destination: StrapHistoryAccess.helpURL) { Label(step.label, systemImage: "arrow.up.right.square") }
-                .buttonStyle(.bordered).tint(StrandPalette.accent)
+                .buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
         }
     }
 }
@@ -185,7 +185,7 @@ private struct StrapHealthRow: View {
                     Spacer(minLength: NoopMetrics.space3)
                     // The colour only marks what needs a look; the word says it, so it is never colour alone.
                     Text(verbatim: row.value)
-                        .foregroundStyle(row.tone == .attention || row.tone == .problem ? row.tone.colour : StrandPalette.textPrimary)
+                        .foregroundStyle(row.tone == .attention || row.tone == .problem ? row.tone.colour.legibleText : StrandPalette.textPrimary)
                         .multilineTextAlignment(.trailing)
                 }
                 .font(StrandFont.body.weight(.semibold))

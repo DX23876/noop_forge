@@ -56,6 +56,7 @@ struct WorkoutsView: View {
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.
     @EnvironmentObject var router: NavRouter
+    @Environment(\.colorScheme) private var colorScheme
     /// PERF (chart-invalidation): `AppModel` publishes `bpm` at ~1 Hz (AppModel.swift:202) via
     /// `@Published`, and `@EnvironmentObject` subscribes to the WHOLE object's `objectWillChange` —
     /// regardless of which properties `body` actually reads. Holding `model: AppModel` here re-ran this
@@ -306,7 +307,7 @@ struct WorkoutsView: View {
         // The new design's Training area: its controls in the theme's training colour, else the one Training green.
         .environment(\.appleInspiredControlColor,
                      NoopVisualStyle.skin == .forge ? Self.trainingControl : nil)
-        .tint(NoopVisualStyle.skin == .forge ? Self.trainingControl : StrandPalette.accent)
+        .noopTint(NoopVisualStyle.skin == .forge ? Self.trainingControl : StrandPalette.accent)
         // Keyed on the energy revision too: a correction of stored session energy (recipes AI-13 to AI-15)
         // or a re-priced day changes the rows and the heatmap without a strap refresh, and the list kept
         // showing the old figure until the next one. Likewise heart rate filled into Apple Health rows.
@@ -1073,7 +1074,7 @@ struct WorkoutsView: View {
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(20))
-                .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
+                .foregroundStyle(tint.legibleText).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1209,9 +1210,10 @@ struct WorkoutsView: View {
     private func heatColor(_ level: Int) -> Color {
         switch level {
         case 0: return StrandPalette.surfaceInset
-        case 1: return StrandPalette.metricAmber.opacity(0.28)
-        case 2: return StrandPalette.metricAmber.opacity(0.52)
-        case 3: return StrandPalette.metricAmber.opacity(0.78)
+        // The faintest step is stronger in light, where it came close to the grey of a day without data.
+        case 1: return StrandPalette.metricAmber.opacity(colorScheme == .light ? 0.4 : 0.28)
+        case 2: return StrandPalette.metricAmber.opacity(colorScheme == .light ? 0.6 : 0.52)
+        case 3: return StrandPalette.metricAmber.opacity(colorScheme == .light ? 0.8 : 0.78)
         default: return StrandPalette.metricAmber
         }
     }
@@ -1468,7 +1470,7 @@ struct WorkoutsView: View {
             Text(label).strandOverline()
             Text(value)
                 .font(StrandFont.number(15))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.legibleText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

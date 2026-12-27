@@ -92,7 +92,7 @@ struct FoodMealEditor: View {
             .sheet(isPresented: $picking) { FoodPickSheet(model: model, add: add).environmentObject(repo) }
             .strandHaptic(.commit, trigger: lines.count)
         }
-        .tint(ForgeColor.accent)
+        .noopTint(ForgeColor.accent)
     }
 
     private var isNew: Bool { if case .new = target { true } else { false } }

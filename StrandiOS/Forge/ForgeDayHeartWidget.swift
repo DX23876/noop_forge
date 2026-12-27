@@ -210,7 +210,7 @@ struct ForgeDayHeartWidget: View {
             Text("Stress").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             if let level = summary.stressNow {
                 Text("now \(Self.stressWord(level))").font(ForgeFont.text(.subheadline))
-                    .foregroundStyle(StressRamp.color(level))
+                    .foregroundStyle(StressRamp.color(level).legibleText)
             }
             if summary.highStressMinutes > 0 {
                 Text("high for about \(ForgeNightNeed.durationWords(summary.highStressMinutes))")

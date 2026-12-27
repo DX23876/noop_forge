@@ -243,7 +243,7 @@ struct JournalDayCard: View {
                 if let chosen {
                     Text(verbatim: chosen.word)
                         .font(StrandFont.footnote.weight(.semibold))
-                        .foregroundStyle(JournalTint.step(row.id, chosen.value))
+                        .foregroundStyle(JournalTint.step(row.id, chosen.value).legibleText)
                         .transition(.opacity)
                 }
             }

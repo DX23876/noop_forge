@@ -139,7 +139,7 @@ struct BodyView: View {
                 .frame(maxWidth: .infinity, minHeight: 34)
         }
         .buttonStyle(.noopProminent)
-        .tint(StrandPalette.accent)
+        .noopTint(StrandPalette.accent)
     }
 
     private var classicHeader: some View {

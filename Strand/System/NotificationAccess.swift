@@ -44,11 +44,11 @@ struct NotificationsOffRow: View {
                     Text("Notifications for NOOP Forge are off in your system settings, so these alerts cannot appear.")
                         .settingsCaption()
                 } icon: {
-                    Image(systemName: "bell.slash.fill").foregroundStyle(StrandPalette.statusWarning)
+                    Image(systemName: "bell.slash.fill").foregroundStyle(StrandPalette.statusWarningForeground)
                 }
                 Spacer(minLength: NoopMetrics.space2)
                 Button("Open Settings") { NotificationAccess.openSettings() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
             }
         }
     }

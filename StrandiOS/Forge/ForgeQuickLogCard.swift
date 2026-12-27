@@ -26,7 +26,7 @@ struct ForgeQuickLogCard: View {
                 FlowRows(spacing: 8) { ForEach(medications) { chip($0) } }
             }
             if failed {
-                Text("Not saved. Try again.").font(ForgeFont.caption).foregroundStyle(StrandPalette.statusWarning)
+                Text("Not saved. Try again.").font(ForgeFont.caption).foregroundStyle(StrandPalette.statusWarningForeground)
             } else if let last {
                 undoLine(last.item, scale: last.scale)
             }

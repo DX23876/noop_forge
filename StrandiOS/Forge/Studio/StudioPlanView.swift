@@ -251,7 +251,7 @@ struct StudioPlanView: View {
                 Button(String(localized: "Not yet")) {
                     save(StudioBalanceLevel.postponed(plan, today: studio.today))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.noopBordered)
             }
             .font(ForgeFont.text(.footnote, .semibold))
         }

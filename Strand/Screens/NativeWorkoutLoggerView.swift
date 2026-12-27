@@ -143,7 +143,7 @@ struct NativeWorkoutLoggerView: View {
                         Button { showingExercises = true } label: {
                             Label("Add exercise", systemImage: "plus.circle.fill")
                                 .frame(maxWidth: .infinity).padding(.vertical, 10)
-                        }.buttonStyle(.bordered).tint(StrandPalette.accent)
+                        }.buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
                         noteCard
                     }
                     if forgeSkin, !guides {

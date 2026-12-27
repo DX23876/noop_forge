@@ -1252,7 +1252,7 @@ struct SleepView: View {
                 .frame(width: 56, alignment: .leading)
             Text("\(percent)%")
                 .font(StrandFont.captionNumber)
-                .foregroundStyle(color)
+                .foregroundStyle(color.legibleText)
                 .frame(width: 38, alignment: .leading)
             // The NOOP signature: a segmented PipBar that counts up to the share-of-night fraction,
             // tinted in the stage colour over the canonical inset track. Flat, crisp, no glow.

@@ -237,7 +237,7 @@ private struct FusedMetricRowView: View {
                 Spacer(minLength: 8)
                 Text(FusionFormat.value(point.value, metricKey: point.metric, temperature: temperatureUnit))
                     .font(StrandFont.number(20))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(accent.legibleText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

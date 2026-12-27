@@ -18,7 +18,7 @@ struct LiveWorkoutSectionsPage: View {
                     }
                     Button("Mark lap", systemImage: "flag.fill", action: model.markWorkoutLapNow)
                         .font(StrandFont.headline).frame(maxWidth: .infinity, minHeight: 44)
-                        .buttonStyle(.bordered).tint(StrandPalette.accent).disabled(workout.isPaused)
+                        .buttonStyle(.noopBordered).noopTint(StrandPalette.accent).disabled(workout.isPaused)
                 }
             }
             .screenPadding().padding(.vertical, NoopMetrics.space4)

@@ -529,7 +529,7 @@ struct WorkoutDetailView: View {
             Text(title.labelCase).strandOverline()
             Text(value)
                 .font(StrandFont.number(15))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.legibleText)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

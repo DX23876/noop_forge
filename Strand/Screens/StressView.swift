@@ -344,7 +344,7 @@ struct StressView: View {
                              diameter: 112, lineWidth: 10, caption: String(localized: "of 3"))
                         .frame(width: 112, height: 112)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint)
+                        Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint.legibleText)
                         if let asOf = model.staleDateText {
                             Text("Last reading \(asOf)").font(StrandFont.footnote.weight(.semibold))
                                 .foregroundStyle(StrandPalette.statusWarningForeground)
@@ -466,7 +466,7 @@ struct StressView: View {
                     if let unit { Text(unit).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary) }
                 }
                 if let chip {
-                    Text(chip.0).font(StrandFont.caption.weight(.semibold)).foregroundStyle(chip.1)
+                    Text(chip.0).font(StrandFont.caption.weight(.semibold)).foregroundStyle(chip.1.legibleOnWash(0.14))
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Capsule().fill(chip.1.opacity(0.14)))
                         .lineLimit(1)
@@ -567,7 +567,7 @@ struct StressView: View {
                         if let peak = drawnPeak, let lvl = peak.level {
                             Text("peak \(stressLevelText(lvl)) · \(hourLabel(peak.hour))")
                                 .font(StrandFont.captionNumber)
-                                .foregroundStyle(StressRamp.color(lvl))
+                                .foregroundStyle(StressRamp.color(lvl).legibleText)
                         }
                     }
 
@@ -710,7 +710,7 @@ struct StressView: View {
                         Text(model.band.title)
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
-                            .foregroundStyle(StressRamp.color(model.score))
+                            .foregroundStyle(StressRamp.color(model.score).legibleText)
                         // One plain-English line beside the gauge.
                         Text(model.explanation)
                             .font(StrandFont.subhead)

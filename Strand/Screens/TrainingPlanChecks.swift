@@ -113,7 +113,7 @@ struct PlanChecksView: View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Label(title, systemImage: symbol)
-                    .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(tint)
+                    .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(tint.legibleText)
                 content()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,7 @@ struct PlanChecksView: View {
                 Button(PlanBoardText.lighterTake) { run { await PlanChecks.answerLighter(lighter, take: true, repo: repo) } }
                     .buttonStyle(.borderedProminent).tint(StrandPalette.metricCyan)
                 Button(PlanBoardText.notNow) { run { await PlanChecks.answerLighter(lighter, take: false, repo: repo) } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
             }
         }
     }
@@ -162,7 +162,7 @@ struct PlanChecksView: View {
                 Button(PlanBoardText.testTake) { run { await PlanChecks.answerTest(test, take: chosen, repo: repo) } }
                     .buttonStyle(.borderedProminent).tint(StrandPalette.metricAmber).disabled(chosen.isEmpty)
                 Button(PlanBoardText.testKeep) { run { await PlanChecks.answerTest(test, take: [], repo: repo) } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
             }
         }
     }
@@ -173,7 +173,7 @@ struct PlanChecksView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: NoopMetrics.space2) {
                 Button(PlanBoardText.stillHurtsYes) { run { PlanChecks.answer(part, stillHurts: true) } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.noopBordered)
                 Button(PlanBoardText.stillHurtsNo) { run { PlanChecks.answer(part, stillHurts: false) } }
                     .buttonStyle(.borderedProminent).tint(StrandPalette.statusPositive)
             }

@@ -38,7 +38,7 @@ struct DietPlanView: View {
                             Label("Talk it through with your coach", systemImage: "bubble.left.and.text.bubble.right.fill")
                                 .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.bordered).tint(ForgeColor.accent)
+                        .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
                     }
                     if !plan.hideNumbers, r.goal != .maintain, r.goal != .recomp, let forecast = model.forecast() {
                         FoodSectionHeader(title: String(localized: "Where it is heading"))
@@ -152,7 +152,7 @@ struct DietPlanView: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
                         DietEffortDots(effort: Int(r.effortScore.rounded()))
-                        Text(DietText.effort(r.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(r.effortScore))
+                        Text(DietText.effort(r.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(r.effortScore).legibleText)
                     }
                 }
                 if let fast = r.fastingDayKcal {
@@ -278,7 +278,7 @@ struct DietBurnModelNote: View {
                     .fixedSize(horizontal: false, vertical: true)
                 // An acknowledgement in the page's sand: the inherited Nutrition tint drew it red, which read as a
                 // warning (design critique 2026-11-28).
-                Button("Got it") { model.dismissBurnModelNote() }.buttonStyle(.bordered).tint(ForgeColor.nutritionInk)
+                Button("Got it") { model.dismissBurnModelNote() }.buttonStyle(.noopBordered).noopTint(ForgeColor.nutritionInk)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .forgeCard(padding: 14)
@@ -303,10 +303,10 @@ struct DietWeekCard: View {
                     Text(message(week)).font(ForgeFont.text(.body))
                     HStack {
                         if model.planWeekApplied {
-                            Button("Undo") { model.declinePlanChange() }.buttonStyle(.bordered)
+                            Button("Undo") { model.declinePlanChange() }.buttonStyle(.noopBordered)
                         } else {
                             Button("Change it") { model.acceptPlanChange() }.buttonStyle(.borderedProminent).tint(ForgeColor.accent)
-                            Button("Keep my goal") { model.declinePlanChange() }.buttonStyle(.bordered)
+                            Button("Keep my goal") { model.declinePlanChange() }.buttonStyle(.noopBordered)
                         }
                     }
                 }

@@ -77,7 +77,7 @@ struct StudioHomePage: View {
         .ignoresSafeArea(edges: .top)
         .background(ForgeColor.canvas.ignoresSafeArea())
         .studioPhotoPage(title: title, photoGone: photoGone)
-        .tint(ForgeColor.trainingAccent)
+        .noopTint(ForgeColor.trainingAccent)
     }
 
     @ViewBuilder private var offer: some View {

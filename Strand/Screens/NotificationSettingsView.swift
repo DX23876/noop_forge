@@ -219,7 +219,7 @@ struct NotificationSettingsView: View {
                 .font(.system(size: 11))
                 .frame(width: 24, height: 24)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.noopBordered)
         .appleInspiredTint("notifications")
         .disabled(!live.bonded)
         .help(live.bonded ? "Test \(app.name) buzz" : "Connect your strap to test")

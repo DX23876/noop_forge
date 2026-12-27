@@ -577,7 +577,7 @@ struct AppleHealthView: View {
                         Label("Enable Apple Health", systemImage: "heart.fill")
                     }
                     .buttonStyle(.noopProminent)
-                    .tint(StrandPalette.metricCyan)
+                    .noopTint(StrandPalette.metricCyan)
                     if health.auth == .denied {
                         Text("If you don't see the prompt, enable NOOP Forge under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
@@ -609,8 +609,8 @@ struct AppleHealthView: View {
                     } label: {
                         Label("Sync now", systemImage: "arrow.triangle.2.circlepath")
                     }
-                    .buttonStyle(.bordered)
-                    .tint(StrandPalette.metricCyan)
+                    .buttonStyle(.noopBordered)
+                    .noopTint(StrandPalette.metricCyan)
                     .disabled(health.syncing)
 
                     if health.fullHistoryImporting {
@@ -624,8 +624,8 @@ struct AppleHealthView: View {
                                 importStopped = true
                                 health.cancelFullHistoryImport()
                             }
-                            .buttonStyle(.bordered)
-                            .tint(StrandPalette.metricCyan)
+                            .buttonStyle(.noopBordered)
+                            .noopTint(StrandPalette.metricCyan)
                         }
                     } else {
                         // How far back to read, beside the button that starts it. The label no longer
@@ -653,8 +653,8 @@ struct AppleHealthView: View {
                         } label: {
                             Label("Import Apple Health history", systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90")
                         }
-                        .buttonStyle(.bordered)
-                        .tint(StrandPalette.metricCyan)
+                        .buttonStyle(.noopBordered)
+                        .noopTint(StrandPalette.metricCyan)
                         .disabled(health.syncing)
                         if let importOutcome {
                             Text(importOutcome)
@@ -676,8 +676,8 @@ struct AppleHealthView: View {
                             Button("Stop rebuild") {
                                 health.cancelHrvSdnnRepair()
                             }
-                            .buttonStyle(.bordered)
-                            .tint(StrandPalette.metricCyan)
+                            .buttonStyle(.noopBordered)
+                            .noopTint(StrandPalette.metricCyan)
                         }
                     } else {
                         VStack(alignment: .leading, spacing: 6) {
@@ -695,8 +695,8 @@ struct AppleHealthView: View {
                                 Label("Rebuild HRV history in Apple Health",
                                       systemImage: "waveform.path.ecg")
                             }
-                            .buttonStyle(.bordered)
-                            .tint(StrandPalette.metricCyan)
+                            .buttonStyle(.noopBordered)
+                            .noopTint(StrandPalette.metricCyan)
                             .disabled(health.syncing || health.fullHistoryImporting || !writeVitals)
                         }
                     }
@@ -713,8 +713,8 @@ struct AppleHealthView: View {
                     } label: {
                         Label("Refresh permissions", systemImage: "checkmark.shield")
                     }
-                    .buttonStyle(.bordered)
-                    .tint(StrandPalette.metricCyan)
+                    .buttonStyle(.noopBordered)
+                    .noopTint(StrandPalette.metricCyan)
                     .disabled(health.syncing)
                     if !forge {
                     Text("Import all Apple Health history once to make older values available to the Coach. Later syncs only refresh recent changes. Missing a metric like weight? Tap Refresh permissions to grant data types added in a later update. To fully disconnect, use Settings › Health › Data Access & Devices › NOOP Forge.")
@@ -729,8 +729,8 @@ struct AppleHealthView: View {
                     Button(role: .destructive) { confirmDisconnect = true } label: {
                         Label("Disconnect Apple Health", systemImage: "xmark.circle")
                     }
-                    .buttonStyle(.bordered)
-                    .tint(StrandPalette.statusCritical)
+                    .buttonStyle(.noopBordered)
+                    .noopTint(StrandPalette.statusCritical)
                     .alert("Disconnect Apple Health?", isPresented: $confirmDisconnect) {
                         Button("Disconnect", role: .destructive) { health.disconnect() }
                         Button("Cancel", role: .cancel) {}
@@ -782,8 +782,8 @@ struct AppleHealthView: View {
                                     Task { await health.finishHeartRateGraphExperiment(result: .neitherVisible) }
                                 }
                             }
-                            .buttonStyle(.bordered)
-                            .tint(StrandPalette.metricCyan)
+                            .buttonStyle(.noopBordered)
+                            .noopTint(StrandPalette.metricCyan)
                             .disabled(health.syncing)
                         } else {
                             HStack {
@@ -799,8 +799,8 @@ struct AppleHealthView: View {
                             } label: {
                                 Label("Start experiment", systemImage: "abacus")
                             }
-                            .buttonStyle(.bordered)
-                            .tint(StrandPalette.metricCyan)
+                            .buttonStyle(.noopBordered)
+                            .noopTint(StrandPalette.metricCyan)
                             .disabled(health.syncing || !writeHeartRate)
                         }
                     }
@@ -1097,7 +1097,7 @@ struct AppleHealthView: View {
     private func singlePoint(_ value: Double, fmt: (Double) -> String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Latest reading").strandOverline()
-            Text(fmt(value)).font(StrandFont.number(34)).foregroundStyle(accent)
+            Text(fmt(value)).font(StrandFont.number(34)).foregroundStyle(accent.legibleText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }

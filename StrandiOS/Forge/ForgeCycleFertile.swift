@@ -293,7 +293,7 @@ struct ForgeFertileReminderToggles: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(ForgeColor.accent)
+            .noopTint(ForgeColor.accent)
             if denied {
                 Text("Notifications are off for NOOP Forge. Turn them on in the iPhone Settings app.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.effort)
@@ -308,7 +308,7 @@ struct ForgeFertileReminderToggles: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .tint(ForgeColor.accent)
+                .noopTint(ForgeColor.accent)
             }
         }
     }

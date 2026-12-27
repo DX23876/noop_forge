@@ -260,7 +260,7 @@ struct ForgeStateChip: View {
             if let symbol { Image(systemName: symbol).font(.system(.caption2, weight: .bold)) }
             Text(verbatim: text).font(ForgeFont.text(.caption, .semibold)).multilineTextAlignment(.leading)
         }
-        .foregroundStyle(tint)
+        .foregroundStyle(tint.legibleOnWash(ForgeOpacity.wash))
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
     }

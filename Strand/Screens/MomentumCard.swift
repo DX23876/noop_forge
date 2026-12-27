@@ -223,7 +223,7 @@ struct MomentumCard: View {
     private func chip(text: String, tint: Color) -> some View {
         Text(text)
             .font(StrandFont.footnote.weight(.semibold))
-            .foregroundStyle(tint)
+            .foregroundStyle(tint.legibleOnWash(0.14))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(tint.opacity(0.14),
