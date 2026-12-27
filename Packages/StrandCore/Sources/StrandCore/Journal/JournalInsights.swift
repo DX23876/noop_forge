@@ -128,12 +128,15 @@ public enum JournalInsights {
         return out
     }
 
-    /// The one hint the page shows: a task that goes away once it is done comes first, the standing remarks take turns
-    /// by the day, so none of them hides the others for good and the page never holds a list of notes.
+    /// The one hint the page shows. A task that goes away once it is done has two days of three; the third, and every
+    /// day while no task waits, belongs to the standing remarks, which take turns. So a task the wearer leaves alone
+    /// hides nothing for good, and the page never holds a list of notes.
     public static func hintOfTheDay(_ hints: [Hint], day: String) -> Hint? {
-        if let task = hints.first(where: \.goesAwayWhenDone) { return task }
-        guard !hints.isEmpty else { return nil }
-        return hints[max(0, daysBetween("2000-01-01", day)) % hints.count]
+        let turn = max(0, daysBetween("2000-01-01", day))
+        let tasks = hints.filter(\.goesAwayWhenDone), remarks = hints.filter { !$0.goesAwayWhenDone }
+        if remarks.isEmpty { return tasks.isEmpty ? nil : tasks[turn % tasks.count] }
+        if tasks.isEmpty { return remarks[turn % remarks.count] }
+        return turn % 3 == 0 ? remarks[turn / 3 % remarks.count] : tasks[turn % tasks.count]
     }
 
     /// The asked entries ordered by how little they show, for "too many questions": first those unchanged for
