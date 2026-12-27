@@ -7,6 +7,15 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**State on 2026-12-27, 11:45 (local, nothing pushed).** After the first photo round every finding was repaired and merged; the second
+iPhone build, the Mac build with StrandTests, 66 dark and 20 light iPhone pages were gone through. Android now takes its words from
+`Strand/Resources/Localizable.xcstrings` (`Tools/gen_android_strings.py`, `docs/fork/android/string-links.json`); new gates compare the texts
+of both phones per page (`Tools/check_screen_texts.py`), the top of pushed pages, the strap words and view identities.
+Still being written: the rest of the Android words, Android gaps, the main buttons of the light look, three reports from users (moments that
+no page showed, start and stop a workout with the strap, an empty SpO2 tile) with a test for every tile. Not done: Android on a screen,
+large text and German on the iPhone after the repairs, `Tools/local-tests.sh`, the testers' build.
+Second round: core merged on `feature/big-round-b`, page foundation written, iPhone type check clean.
+
 All packages of the first round are merged (c0554b22a, 2026-12-27) with their texts in every language. **The first big iPhone build
 succeeded** (demo scheme, simulator, local Xcode, not the pinned one) and every page was photographed; about 200 findings are being repaired.
 Not done yet: the Mac and watch builds, StrandTests, the Android photo round, `Tools/local-tests.sh`, anything on a real phone or
