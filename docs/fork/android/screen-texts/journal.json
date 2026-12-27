@@ -1,4 +1,4 @@
-{"open_at_most": 18, "texts": [
+{"open_at_most": 17, "texts": [
   {"text": "Patterns in your own data: association, not cause.", "file": "InsightsView.swift", "why": "open"},
   {"text": "Reading your journal and outcomes…", "file": "InsightsView.swift", "why": "open"},
   {"text": "Reading your journal", "file": "InsightsView.swift", "why": "open"},
@@ -15,6 +15,5 @@
   {"text": "a very strong", "file": "InsightsView.swift", "why": "open"},
   {"text": "negative", "file": "InsightsView.swift", "why": "open"},
   {"text": "{} {} relationship (r = {}, n = {}).", "file": "InsightsView.swift", "why": "open"},
-  {"text": "With time", "file": "JournalSheets.swift", "why": "open"},
-  {"text": "Opens yesterday's journal the first time you look at Forge in the morning.", "file": "JournalReminderRow.swift", "why": "open"}
+  {"text": "With time", "file": "JournalSheets.swift", "why": "open"}
 ]}

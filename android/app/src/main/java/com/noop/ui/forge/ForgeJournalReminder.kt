@@ -48,7 +48,7 @@ internal fun JournalReminderRows() {
             morning = value
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.journal_reminder), stringResource(R.string.journal_reminder_note), on,
+        ToggleRow(StudioText.t("Daily reminder"), stringResource(R.string.journal_reminder_note), on,
                   icon = Icons.Rounded.Book, hue = MenuHue.brown, onChange = toggle)
         if (on) {
             WristChannelShortcut(JournalReminderWorker.CHANNEL)

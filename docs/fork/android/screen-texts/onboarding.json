@@ -1,4 +1,4 @@
-{"open_at_most": 35, "texts": [
+{"open_at_most": 34, "texts": [
   {"text": "I understand", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "I'm wearing it", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Backup restored", "file": "OnboardingWizard.swift", "why": "open"},
