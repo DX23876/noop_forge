@@ -182,6 +182,8 @@ struct StudioCompletionAnswers: Equatable {
     var sore: Set<BodyCare.Part> = []
     /// "Tell me more" for strength: exercise id → liked (true) or not (false) (round-2 plan B.2.4).
     var liked: [String: Bool] = [:]
+    /// How a run with walking breaks went; nil when nobody said.
+    var runWalk: LadderProgress.Outcome? = nil
 }
 
 /// Offers the wearer answered, so a taken or declined offer does not come back. The ids carry their day, so the list
@@ -252,7 +254,8 @@ enum StudioStepText {
         case StudioCue.swimExit: return String(localized: "Leaving the water")
         case StudioCue.offTheBike: return String(localized: "Straight off the bike")
         case StudioCue.raceEffort: return String(localized: "Race effort")
-        default: return nil
+        // A run with walking breaks: "Run easily", "Walk now".
+        default: return RunWalkText.cue(key)?.words
         }
     }
 
@@ -543,6 +546,8 @@ struct StudioGuidedFinish: Equatable {
     var liked: [String: Bool] = [:]
     /// The sensors were recorded for this session, so what they measured is saved with it.
     var sensors = false
+    /// How a run with walking breaks went; nil when nobody said, then the time played decides.
+    var runWalk: LadderProgress.Outcome? = nil
 }
 
 /// Live pacing in words: what the power meter or foot pod says, what to do about it, and ahead or behind.
@@ -1386,6 +1391,8 @@ enum StudioStartChoice {
     /// Text of a plan to import, read on the device from a photo, a PDF or pasted.
     case importText(String)
     case strength, walk, run
+    /// Running with walking breaks, which has a page of its own.
+    case runWalk
 }
 
 /// A goal's name, symbol and colour, shared by the goal stack, the grid and the audit.

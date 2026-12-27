@@ -85,10 +85,17 @@ extension StudioController {
     private func followsPlan(guidance: TrainingGuidanceReader.Snapshot, repo: any StudioRepository) async -> Bool {
         if active != nil || guidance.offers.contains(where: { if case .planned = $0 { return true } else { return false } }) { return true }
         guard let store = await repo.studioStore() else { return false }
-        let programs = (try? await store.trainingPrograms()) ?? []
-        if programs.contains(where: { $0.isActive && !StudioPlanSync.isCarrier($0) && $0.schedule.values.contains { !$0.isEmpty } }) { return true }
-        let rows = (try? await store.plannedDays(from: today, to: StudioDay.add(today, 6))) ?? []
-        return rows.contains { $0.status.isOpen && ($0.source == .runPlan || $0.source == .walkPlan) }
+        return await StudioPlanSync.followed(store: store, today: today)
+    }
+
+    /// The one line under "Start training", nil on a day that needs none: a plan speaks for it, it is done, or the safety
+    /// note above says what comes first.
+    static func dayLine(_ day: StudioDaySession.Day) -> String? {
+        switch day {
+        case .stop, .paused(.doctor), .planned, .done: return nil
+        case .session(let c, _): return "\(DaySessionText.what(c).words). \(DaySessionText.howLong(c).words)"
+        case .paused, .waiting, .rest: return DaySessionText.day(day)?.words
+        }
     }
 
     private func dayStrength(_ choice: StudioDaySession.Choice, place: PlanIntent.Place?, limits: PlanLimits, equipmentProfiles: String?,

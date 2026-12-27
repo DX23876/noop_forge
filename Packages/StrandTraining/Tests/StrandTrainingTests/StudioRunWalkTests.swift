@@ -169,6 +169,15 @@ final class StudioRunWalkTests: XCTestCase {
                       ])))
     }
 
+    /// A run told afterwards: what nobody measured is believed, what was measured counts, and pain always comes first.
+    func testWhatWasNotMeasuredIsBelieved() {
+        let s = plan().week(1)[0]
+        XCTAssertEqual(StudioRunWalk.outcome(session: s, seconds: nil, distanceM: nil, answer: .managed), .managed)
+        XCTAssertEqual(StudioRunWalk.outcome(session: s, seconds: nil, distanceM: nil, answer: .again), .again)
+        XCTAssertEqual(StudioRunWalk.outcome(session: s, seconds: nil, distanceM: nil, answer: .painful), .painful)
+        XCTAssertEqual(StudioRunWalk.outcome(session: s, seconds: 600, distanceM: 1_200, answer: .managed), .again, "ten minutes are not the run")
+    }
+
     func testALongRunTakesWalkingBreaksAndKeepsItsLength() {
         let s = long(.seconds(80 * 60))
         for choice in WalkBreaks.Choice.allCases {

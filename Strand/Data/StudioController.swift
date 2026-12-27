@@ -305,6 +305,11 @@ final class StudioController: ObservableObject {
         await recordAnswers(StudioCompletionAnswers(effort: nil, feeling: finish.feeling, length: finish.length,
                                                     sore: finish.sore, liked: finish.liked),
                             session: session, plan: plan, week: week, repo: repo)
+        // A run with walking breaks also says how it went, and the coming weeks are written from that.
+        if plan.runWalk != nil, StudioCompletionLogic.asksRunWalk(session), let week = week ?? plan.weekIndex(of: today) {
+            _ = try? await answerRunWalk(week: week, sessionId: session.id, seconds: finish.seconds, distanceM: nil,
+                                         answer: finish.runWalk, repo: repo)
+        }
     }
 
     /// The completion screen's answers for a session of the plan, and its planned row marked done in its own week.

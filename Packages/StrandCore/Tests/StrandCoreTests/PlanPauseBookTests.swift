@@ -45,6 +45,20 @@ final class PlanPauseBookTests: XCTestCase {
         let plan = try await s.activeStudioPlan()?.plan; XCTAssertNil(plan?.pauses); XCTAssertEqual(plan?.weekStart(2), day(14))
     }
 
+    func testWhatIsFollowedAndWhatIsDone() async throws {
+        let empty = try await WhoopStore.inMemory()
+        let none = await StudioPlanSync.followed(store: empty, today: monday); XCTAssertFalse(none)
+        let s = try await store()
+        let followed = await StudioPlanSync.followed(store: s, today: monday); XCTAssertTrue(followed)
+        let active = try await s.activeStudioPlan()?.plan, plan = try XCTUnwrap(active)
+        let before = try await StudioPlanSync.doneSessions(store: s, plan: plan, around: day(1)); XCTAssertEqual(before, [])
+        let all = try await s.plannedDays(from: monday, to: day(6), source: .studio)
+        var row = try XCTUnwrap(all.first); row.status = .done
+        try await s.upsertPlannedDays([row])
+        let done = try await StudioPlanSync.doneSessions(store: s, plan: plan, around: day(1)); XCTAssertEqual(done, ["a"])
+        let nextWeek = try await StudioPlanSync.doneSessions(store: s, plan: plan, around: day(8)); XCTAssertEqual(nextWeek, [])
+    }
+
     func testFeverOrChestComplaints() async throws {
         let s = try await store()
         let state = try await PlanPauseBook.set(PlanPause(id: "x", reason: .ill, from: day(7), back: day(10), seeDoctor: true), store: s, today: day(7), now: 20)
