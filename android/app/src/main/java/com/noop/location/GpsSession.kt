@@ -36,7 +36,14 @@ object GpsSession {
         val paused: Boolean = false,
         val pausedAtMs: Long? = null,
         val pausedDurationMs: Long = 0L,
+        /** The next point begins a new piece of the way: what lies between it and the last one is not known and counts no metres (as on the iPhone). */
+        val isBroken: Boolean = false,
+        /** Read back after the phone had ended the app, and not continued yet: no position is asked for. */
+        val isInterrupted: Boolean = false,
     )
+
+    /** Where the running route is kept on disk; null outside the app's own workouts. */
+    @Volatile private var trail: WorkoutTrail? = null
 
     private val _state = MutableStateFlow(State())
     /** The live route, observed by the UI (via AppViewModel) and the service's collect-gate. */
@@ -67,24 +74,45 @@ object GpsSession {
      *  barometer's own heights until [stopWithPoints] moves them all by it, so a late sea level never makes a step. */
     @Volatile private var seaLevelM: Double? = null
 
-    fun noteSeaLevel(offsetM: Double) { if (_state.value.active && seaLevelM == null && offsetM.isFinite()) seaLevelM = offsetM }
+    fun noteSeaLevel(offsetM: Double) {
+        if (_state.value.active && seaLevelM == null && offsetM.isFinite()) { seaLevelM = offsetM; trail?.seaLevel(offsetM) }
+    }
 
-    /** Begin a route for [sportName]'s workout started at [startMs]. A re-arm just resets the track. */
-    fun start(startMs: Long, sportName: String) {
+    /** Begin a route for [sportName]'s workout started at [startMs]. A re-arm just resets the track. [trail] keeps it on disk; the caller began it. */
+    fun start(startMs: Long, sportName: String, trail: WorkoutTrail? = null) {
+        this.trail = trail
         motion = null
         seaLevelM = null
         _state.value = State(active = true, startMs = startMs, sportName = sportName)
     }
+
+    /** Takes up a route that was read back. It stands paused since [pausedAtMs], and nothing is recorded until [resume]. */
+    fun restore(kept: WorkoutTrail.Kept, pausedAtMs: Long, pausedDurationMs: Long, trail: WorkoutTrail) {
+        this.trail = trail
+        motion = null
+        seaLevelM = kept.seaLevelM
+        val track = kept.points.map { LatLng(it.lat, it.lon) }
+        val meters = RouteMath.totalMeters(track) - kept.breaks.sumOf { RouteMath.haversineMeters(track[it - 1], track[it]) }
+        val seconds = (pausedAtMs - kept.startMs - pausedDurationMs) / 1000.0
+        _state.value = State(active = true, startMs = kept.startMs, sportName = kept.sport, track = track, points = kept.points, distanceM = meters,
+                             paceSecPerKm = RouteMath.paceSecPerKm(meters, seconds), paused = true, pausedAtMs = pausedAtMs, pausedDurationMs = pausedDurationMs,
+                             isInterrupted = true)
+    }
+
+    /** Writes what the disk does not hold yet, at a lap. */
+    fun keep() { trail?.flush() }
 
     /** Fold one accepted fix into the route, recomputing distance + pace. No-op when not active. */
     fun append(point: RoutePoint) {
         val s = _state.value
         if (!s.active || s.paused) return
         val track = s.track + LatLng(point.lat, point.lon)
-        val dist = RouteMath.totalMeters(track)
+        val last = s.track.lastOrNull()
+        val dist = s.distanceM + if (last == null || s.isBroken) 0.0 else RouteMath.haversineMeters(last, track.last())
         val secs = (System.currentTimeMillis() - s.startMs - s.pausedDurationMs) / 1000.0
         _state.value = s.copy(track = track, points = s.points + point, distanceM = dist,
-            paceSecPerKm = RouteMath.paceSecPerKm(dist, secs))
+            paceSecPerKm = RouteMath.paceSecPerKm(dist, secs), isBroken = false)
+        trail?.point(point)
         // Workouts & GPS test mode: one GPS-fix-progress line per accepted fix, only when the service wired a
         // sink (the WORKOUTS gate was on). The LocationTracker pre-filters UPSTREAM, so the raw pre-filter
         // count is not available at this seam (every fix here is already accepted). Pass rawFixes = null so
@@ -107,12 +135,17 @@ object GpsSession {
         _state.value = State()
         val shift = seaLevelM ?: 0.0
         seaLevelM = null
+        // The trail stays until the finished recording is kept elsewhere; its owner clears it.
+        trail?.flush(); trail = null
         return s.track to s.points.map { p -> p.copy(altitudeM = p.altitudeM?.plus(shift)) }
     }
 
     fun pause() {
         val s = _state.value
-        if (s.active && !s.paused) _state.value = s.copy(paused = true, pausedAtMs = System.currentTimeMillis())
+        if (s.active && !s.paused) {
+            _state.value = s.copy(paused = true, pausedAtMs = System.currentTimeMillis())
+            trail?.flush()
+        }
     }
 
     fun resume() {
@@ -120,7 +153,8 @@ object GpsSession {
         if (s.active && s.paused) {
             val added = s.pausedAtMs?.let { System.currentTimeMillis() - it } ?: 0L
             _state.value = s.copy(paused = false, pausedAtMs = null,
-                pausedDurationMs = s.pausedDurationMs + added)
+                pausedDurationMs = s.pausedDurationMs + added, isBroken = true, isInterrupted = false)
+            trail?.broken()
         }
     }
 }

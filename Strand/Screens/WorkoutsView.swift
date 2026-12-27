@@ -362,28 +362,13 @@ struct WorkoutsView: View {
             await loadRecoveryTrend(rows: trendRows)
         }
         .sheet(item: $sheet) { target in
-            ManualWorkoutSheet(editing: target.editing, hrSource: repo) { row, replacing in
+            // A copy pre-fills the form but replaces nothing — see `WorkoutSheetTarget.isCopy`.
+            ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: target.isCopy ? nil : saveEdit, onSave: { row, _ in
                 Task {
-                    // A copy pre-fills the form but replaces nothing — see `WorkoutSheetTarget.isCopy`.
-                    let saved = await repo.saveEditedWorkout(row, replacing: target.isCopy ? nil : replacing)
-                    // An existing edit must reach the list without waiting for the full scoring pass (#1488).
-                    if !target.isCopy && replacing != nil { await reload() }
-                    // #598: rescore the just-added workout from the strap's HR for its window NOW, so its
-                    // average / peak HR, strain and calories appear immediately (from your own strap data)
-                    // instead of waiting up to 15 minutes for the next analyze tick. No-ops when the strap
-                    // had no HR for that window, and never overrides a value you typed yourself.
-                    // `editedWorkouts`: a workout mutation is the ONE change the per-day fingerprint cannot
-                    // see. `upsertWorkouts` / `deleteWorkouts` deliberately do not mark their days changed,
-                    // because the analysis pass itself deletes and re-inserts DETECTED workouts in the window
-                    // it just scored — marking there would have every pass invalidate its own output. So the
-                    // days this edit touches have to be re-derived by naming it, not by the fingerprint noticing.
-                    await intelligence.analyzeRecent(editedWorkouts: [saved] + (replacing.map { [$0] } ?? []))
-                    await reload()
-                    // Post-log note (#439): if this sport now has a solid/building recovery-cost
-                    // entry, surface its personal-pattern sentence as a transient caption.
-                    await showPostLogNote(forSport: WorkoutSource.displaySport(row.sport))
+                    await repo.saveManualWorkout(row, replacing: nil)
+                    await rescore([row])
                 }
-            }
+            })
         }
         .sheet(item: $detail) { target in
             // These shared screens aren't hosted in a per-screen NavigationStack, so the read-only
@@ -521,6 +506,30 @@ struct WorkoutsView: View {
     }
 
     // MARK: - Post-log activity-cost note (#439)
+
+    private func saveEdit(_ row: WorkoutRow, replacing old: WorkoutRow) async throws {
+        let saved = try await repo.saveEditedWorkout(row, replacing: old)
+        Task {
+            // An existing edit must reach the list without waiting for the full scoring pass (#1488).
+            await reload()
+            await rescore([saved, old])
+        }
+    }
+
+    /// #598: rescore the just-added workout from the strap's HR for its window NOW, so its average / peak HR, strain and calories appear
+    /// immediately (from your own strap data) instead of waiting up to 15 minutes for the next analyze tick. No-ops when the strap had no HR
+    /// for that window, and never overrides a value you typed yourself.
+    /// `editedWorkouts`: a workout mutation is the ONE change the per-day fingerprint cannot see. `upsertWorkouts` / `deleteWorkouts`
+    /// deliberately do not mark their days changed, because the analysis pass itself deletes and re-inserts DETECTED workouts in the window it
+    /// just scored — marking there would have every pass invalidate its own output. So the days this edit touches have to be re-derived by
+    /// naming it, not by the fingerprint noticing.
+    private func rescore(_ touched: [WorkoutRow]) async {
+        await intelligence.analyzeRecent(editedWorkouts: touched)
+        await reload()
+        // Post-log note (#439): if this sport now has a solid/building recovery-cost entry, surface its personal-pattern sentence as a
+        // transient caption.
+        if let row = touched.first { await showPostLogNote(forSport: WorkoutSource.displaySport(row.sport)) }
+    }
 
     /// After a manual save / relabel, look up whether `sport` has a solid/building ActivityCost entry
     /// (n ≥ minSessions) and, if so, show its plain-English sentence as a transient caption that

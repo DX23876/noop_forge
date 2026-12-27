@@ -31,6 +31,7 @@ class PendingWorkoutStore(private val dir: File) {
     }.getOrDefault(false)
 
     fun holds(p: PendingWorkout): Boolean = file(p).exists()
+    fun holds(startTs: Long): Boolean = File(dir, "$startTs.json").exists()
     fun remove(p: PendingWorkout) { file(p).delete() }
 
     /** Oldest first. One that cannot be read stays where it is and is left out. */

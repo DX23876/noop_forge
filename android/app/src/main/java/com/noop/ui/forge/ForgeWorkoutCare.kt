@@ -296,6 +296,31 @@ internal fun UnsavedWorkoutsCard(vm: AppViewModel) {
     }
 }
 
+/**
+ * A workout with a way that was still running when the phone ended the app. It stands paused at its last known moment; whether it goes on
+ * is the wearer's word. Put aside, it waits as a paused workout.
+ */
+@Composable
+internal fun InterruptedWorkoutSheet(vm: AppViewModel, onContinued: () -> Unit) {
+    val asks by vm.asksAboutInterrupted.collectAsState()
+    val w = vm.activeWorkout.collectAsState().value
+    val until = w?.interruptedAtMs
+    if (!asks || w == null || until == null) return
+    val context = LocalContext.current
+    WorkoutSheet(StudioText.t("Your workout was interrupted"), onDismiss = vm::interruptedWorkoutAsked) {
+        val at = rememberHourMinute()
+        Text(StudioText.t("Forge was closed while it was running. Everything up to %@ is still here.", at(until / 1000)), style = Forge.type.body, color = Forge.colors.text)
+        Fact(WorkoutEditing.shownSport(w.sport.name), at(w.startMs / 1000))
+        Fact(StudioText.t("Active time"), workoutClock(max(0L, until - w.startMs - w.pausedDurationMs) / 1000.0))
+        if (w.distanceM > 0) Fact(StudioText.t("Distance"), UnitFormatter.distanceFromMeters(w.distanceM, UnitPrefs.distanceSystem(context)))
+        Note(StudioText.t("If you go on, the time and the way since then do not count."))
+        ForgeCardButtons(StudioText.t("Resume workout"), StudioText.t("Save workout"), tint = Forge.colors.trainingAccent, onSecond = { vm.endWorkout() }) {
+            vm.toggleWorkoutPause()
+            onContinued()
+        }
+    }
+}
+
 /** A sheet that is only read or answered in place: its title and the way out. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

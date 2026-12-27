@@ -54,15 +54,12 @@ extension Repository {
     }
 
     /// The edit form's save. New times go through the core, so that the full workout is never written over; everything else is saved as ever.
-    /// Returns the row in force. Nothing is written when the original could not be read or kept: the workout then stands as it was.
+    /// Returns the row in force. Throws when the original could not be read or kept: nothing is written then and the workout stands as it was.
     @discardableResult
-    func saveEditedWorkout(_ row: WorkoutRow, replacing old: WorkoutRow?) async -> WorkoutRow {
+    func saveEditedWorkout(_ row: WorkoutRow, replacing old: WorkoutRow?) async throws -> WorkoutRow {
         guard let old, let store = await storeHandle() else { await saveManualWorkout(row, replacing: old); return row }
-        let edit: SessionSpan.Edit?
-        do {
-            edit = try await SessionSpan.edit(row, of: old, profile: ProfileStore.persistedAnalyticsProfile, reader: storeReader(store), dismissed: dismissedDetectedWorkoutSpans,
+        let edit = try await SessionSpan.edit(row, of: old, profile: ProfileStore.persistedAnalyticsProfile, reader: storeReader(store), dismissed: dismissedDetectedWorkoutSpans,
                                               now: Int(Date().timeIntervalSince1970))
-        } catch { return old }
         guard let edit else { await saveManualWorkout(row, replacing: old); return row }
         moveFiles(edit.change)
         if let save = edit.save { await saveManualWorkout(save, replacing: edit.overIsImport ? nil : edit.over) }

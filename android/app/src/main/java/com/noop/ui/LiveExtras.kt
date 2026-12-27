@@ -218,6 +218,7 @@ object LiveExtras {
         for (i in 0 until events.length()) when (events.optString(i)) {
             "lap" -> {
                 lapAt = fixes.last().ts
+                GpsSession.keep()
                 if (!isOld) { _shown.value.track?.laps?.lastOrNull()?.let { out.voice.guidance(it.text) }; out.tap(); out.buzz(1) }
             }
             "noLoop" -> if (!isOld) { json.str("text")?.let { out.voice.guidance(it) }; out.tap() }
@@ -291,6 +292,7 @@ object LiveExtras {
             val m = Mark(at, what, lane)
             p.marks += m
             keep(context, p)
+            GpsSession.keep()
             // The marks before it were applied with the positions; this one goes at once.
             if (markCursor == p.marks.size - 1) { apply(context, token, m); markCursor += 1 }
         }

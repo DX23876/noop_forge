@@ -357,15 +357,25 @@ struct ForgeWorkoutEditor: View {
     }
 
     private var form: some View {
-        ManualWorkoutSheet(editing: target.editing, hrSource: repo) { row, replacing in
+        ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: target.isCopy ? nil : edit, onSave: { row, _ in
             Task {
-                let saved = await repo.saveEditedWorkout(row, replacing: target.isCopy ? nil : replacing)
-                await repo.refresh()
-                if !target.isCopy, replacing != nil { changed(saved) }
-                await intelligence.analyzeRecent(editedWorkouts: [saved] + (replacing.map { [$0] } ?? []))
-                await repo.refresh()
+                await repo.saveManualWorkout(row, replacing: nil)
+                await saw(row, replacing: nil)
             }
-        }
+        })
+    }
+
+    private func edit(_ row: WorkoutRow, replacing old: WorkoutRow) async throws {
+        let saved = try await repo.saveEditedWorkout(row, replacing: old)
+        Task { await saw(saved, replacing: old) }
+    }
+
+    /// Every list reads again and the touched days are scored, behind the closed form.
+    private func saw(_ saved: WorkoutRow, replacing old: WorkoutRow?) async {
+        await repo.refresh()
+        if old != nil { changed(saved) }
+        await intelligence.analyzeRecent(editedWorkouts: [saved] + (old.map { [$0] } ?? []))
+        await repo.refresh()
     }
 }
 

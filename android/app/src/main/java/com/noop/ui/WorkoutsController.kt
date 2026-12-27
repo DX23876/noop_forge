@@ -104,11 +104,17 @@ internal class WorkoutsController(
         return _activeWorkout.value != null
     }
 
-    /** Durable store for an in-flight NON-GPS workout (#529). The GPS path is already process-durable via
-     *  [GpsSession] + the foreground service; a non-GPS session lives only in [_activeWorkout], so it is
-     *  journaled through the core (start, pause, every ten seconds of samples, leaving the app) and
-     *  rehydrated on launch so an interrupted session can still be ended and saved. */
+    /** The running workout on disk (#529): start, pulse and pauses in the core's journal (at the start, a pause, every ten seconds of
+     *  samples, leaving the app), the way and the plan's state in [trail]. Both are read back on launch, so a session the phone
+     *  interrupted can still be continued, or ended and saved. */
     private val activeWorkoutStore = ActiveWorkoutStore.from(appContext)
+    private val trail = com.noop.location.WorkoutTrail.shared(appContext)
+    private fun clearRunning() { activeWorkoutStore.clear(); trail.clear() }
+
+    private val _asksAboutInterrupted = MutableStateFlow(false)
+    /** A workout with a way was found interrupted: whether it goes on is the wearer's word. */
+    val asksAboutInterrupted: StateFlow<Boolean> = _asksAboutInterrupted.asStateFlow()
+    fun interruptedWorkoutAsked() { _asksAboutInterrupted.value = false }
 
     /** Mirrors the process-level [GpsSession] route into [_activeWorkout] for live display. The route
      *  itself is collected by [WhoopConnectionService], not here, so it survives the screen turning off
@@ -197,6 +203,9 @@ internal class WorkoutsController(
         _activeWorkout.value = ActiveWorkout(startMs = startMs, sport = sport, gpsEnabled = gpsEnabled,
                                              targetZone = targetZone?.takeIf { it in 1..5 })
         runCatching { activeWorkoutStore.saveTargetZone(targetZone) }
+        // On disk from the first moment (and with every captured sample), so that the end of the app costs no session (#529).
+        trail.begin(startMs, sport.name, hasRoute = gpsEnabled)
+        persistWorkout(_activeWorkout.value)
         com.noop.ble.TrainingSensorHub.beginRecording(startMs / 1000)
         // Raw-motion donation, if the wearer ticked THIS sport. The core answers null otherwise. The recorder looks for
         // its plan every second, so the start does not wait for the answer.
@@ -223,14 +232,9 @@ internal class WorkoutsController(
             // Hand the route to the process-level session and make sure the foreground service is up to
             // collect it — even if the user hasn't opted into background connection, the route must keep
             // tracking with the screen off (#215). Then mirror the shared route back into the UI state.
-            GpsSession.start(startMs, sport.name)
+            GpsSession.start(startMs, sport.name, trail)
             WhoopConnectionService.start(appContext)
             observeGpsSession()
-        } else {
-            // A non-GPS session has no process-level GpsSession backing it, so make it durable: snapshot
-            // it now (and on every captured sample) so an OS kill mid-session can be rehydrated + ended
-            // on relaunch (#529). GPS sessions are already covered by GpsSession's process durability.
-            persistNonGpsWorkout(_activeWorkout.value)
         }
         onStarted()
     }
@@ -344,6 +348,8 @@ internal class WorkoutsController(
             else cur.copy(guidance = guidance, guideCoach = o.optString("coach"), guide = view,
                           targetZone = if (changed && start == null) (zone ?: WorkoutVoicePrefs.targetZone(appContext)) else cur.targetZone)
         }
+        // The plan moved on: its new state goes to disk, a second without a change does not.
+        if (guidance != null && (changed || skip || extend || start != null)) trail.guidance(guidance)
         if (changed) {
             o.optString("announcement").takeIf { it.isNotEmpty() && !o.isNull("announcement") }?.let { workoutVoice.guidance(it) }
             if (start == null) buzzStrapPhase(complete = o.optBoolean("complete"))
@@ -418,11 +424,11 @@ internal class WorkoutsController(
         zoneHapticUntilMs = 0L
     }
 
-    /** Snapshot the in-flight NON-GPS workout to durable storage (#529): [now] writes at once (start, pause),
-     *  otherwise the journal writes at most every ten seconds and when the app leaves the foreground. No-op for
-     *  a GPS session (the process-level [GpsSession] already makes that durable) or when nothing is running. */
-    private fun persistNonGpsWorkout(w: ActiveWorkout?, now: Boolean = true) {
-        if (w == null || w.gpsEnabled) return
+    /** Snapshot the in-flight workout to durable storage (#529): [now] writes at once (start, pause),
+     *  otherwise the journal writes at most every ten seconds and when the app leaves the foreground. */
+    private fun persistWorkout(w: ActiveWorkout?, now: Boolean = true) {
+        // Not before the readings already on disk are back: the shorter list would replace them.
+        if (w == null || joining) return
         runCatching {
             val snapshot = ActiveWorkoutStore.Snapshot(
                     startMs = w.startMs,
@@ -454,8 +460,8 @@ internal class WorkoutsController(
     /**
      * If a GPS workout is still tracking in the background (process kept alive by the foreground
      * service) but this ViewModel was recreated, rebuild the active-workout card from [GpsSession] so
-     * reopening the app doesn't hide an in-flight ride. HR samples that elapsed while the UI was gone
-     * aren't recoverable here (they stream live), but the route — the thing #215 was about — is intact.
+     * reopening the app doesn't hide an in-flight ride. The pulse up to then and the plan's state come back from
+     * disk; HR samples that elapsed while the UI was gone aren't recoverable here (they stream live).
      */
     fun rehydrateActiveGpsWorkout() {
         val s = GpsSession.state.value
@@ -466,33 +472,51 @@ internal class WorkoutsController(
             track = s.track, distanceM = s.distanceM, paceSecPerKm = s.paceSecPerKm,
             pausedAtMs = s.pausedAtMs, pausedDurationMs = s.pausedDurationMs,
             targetZone = runCatching { activeWorkoutStore.targetZone() }.getOrNull(),
+            interruptedAtMs = s.pausedAtMs.takeIf { s.isInterrupted },
         )
+        _asksAboutInterrupted.value = s.isInterrupted
         observeGpsSession()
-        startWorkoutVoice()
+        joining = true
+        scope.launch {
+            val kept = withContext(Dispatchers.IO) { InterruptedWorkout(runCatching { activeWorkoutStore.load() }.getOrNull(), trail.load()) }
+            joining = false
+            _activeWorkout.update { w ->
+                if (w == null || w.startMs != kept.startMs) return@update w
+                val samples = InterruptedWorkout.joined(kept.samples, w.samples)
+                w.copy(samples = samples, avgHr = if (samples.isEmpty()) 0 else samples.sumOf { it.bpm } / samples.size,
+                       peakHr = maxOf(w.peakHr, kept.peakHr), guidance = w.guidance ?: kept.trail?.guidance)
+            }
+            persistWorkout(_activeWorkout.value)
+            startWorkoutVoice()
+        }
         com.noop.ble.TrainingSensorHub.need(com.noop.ble.TrainingSensorHub.Need.WORKOUT)
     }
 
+    /** While the readings of a running workout are read back from disk. */
+    @Volatile private var joining = false
+
     /**
-     * If a NON-GPS manual workout was in flight when the OS killed the process, rebuild its active-workout
-     * card from the durable snapshot so reopening the app doesn't lose it — the session can still be ended
-     * and saved (#529). The non-GPS analogue of [rehydrateActiveGpsWorkout], lighter: there's no route /
-     * foreground service to reattach, just the persisted HR window + running stats. A GPS session takes
-     * the GPS rehydrate path instead and is never persisted here, so the two never collide. No-op if a
-     * workout is already live (a live session wins over a stale snapshot) or nothing is stored.
+     * If a workout was in flight when the OS killed the process, rebuild its active-workout card from disk so reopening
+     * the app doesn't lose it — the session can still be ended and saved (#529). One with a way stands paused at its last
+     * known moment and the wearer is asked ([asksAboutInterrupted]); no position is read before that. No-op if a workout is
+     * already live (a live session wins over a stale snapshot) or nothing is stored.
      */
-    fun rehydrateActiveNonGpsWorkout() {
+    fun rehydrateInterruptedWorkout() {
         if (_activeWorkout.value != null) { retryUnsavedWorkouts(); return }
         // Read off the main thread: this runs while the app opens, and the core answers only once the work queued
         // before it is done. Waiting for it here froze the opening app until Android called it not responding.
-        val reading = scope.async(Dispatchers.IO) { runCatching { activeWorkoutStore.load() }.getOrNull() }
+        val reading = scope.async(Dispatchers.IO) {
+            val found = InterruptedWorkout(runCatching { activeWorkoutStore.load() }.getOrNull(), trail.load())
+            // Ended already, and the app went before it could clear these: the finished recording is the one that counts.
+            if (found.startMs?.let { pendingWorkouts.holds(it / 1000) } == true) { clearRunning(); null } else found
+        }
         interrupted = reading
-        scope.launch { reading.join(); restoreInterrupted() }
         // A recording that ended without reaching the database, by the app's end or a failed write, is saved now.
-        retryUnsavedWorkouts()
+        scope.launch { reading.join(); restoreInterrupted(); retryUnsavedWorkouts() }
     }
 
     /** The interrupted workout being read back, until [restoreInterrupted] took it. Main thread only. */
-    private var interrupted: Deferred<ActiveWorkoutStore.Snapshot?>? = null
+    private var interrupted: Deferred<InterruptedWorkout?>? = null
 
     /**
      * Shows the interrupted workout once, after its read is done (both callers wait for that first, without holding the
@@ -501,16 +525,30 @@ internal class WorkoutsController(
     private fun restoreInterrupted() {
         val reading = interrupted ?: return
         interrupted = null
-        val snap = kotlinx.coroutines.runBlocking { reading.await() } ?: return
+        val found = kotlinx.coroutines.runBlocking { reading.await() } ?: return
+        val startMs = found.startMs ?: return
         if (_activeWorkout.value != null) return
-        val sport = WorkoutSport.all.firstOrNull { it.name == snap.sportName } ?: WorkoutSport.default
-        _activeWorkout.value = ActiveWorkout(
-            startMs = snap.startMs, sport = sport, gpsEnabled = false,
-            samples = snap.samples, avgHr = snap.avgHr, peakHr = snap.peakHr, liveStrain = snap.liveStrain,
-            pausedAtMs = snap.pausedAtMs, pausedDurationMs = snap.pausedDurationMs,
+        val sport = WorkoutSport.all.firstOrNull { it.name == found.sport } ?: WorkoutSport.default
+        val way = found.trail?.takeIf { found.hasRoute }
+        val pausedAtMs = if (way != null) found.lastKnownMs else found.pausedAtMs
+        if (way != null && pausedAtMs != null) GpsSession.restore(way, pausedAtMs, found.pausedDurationMs, trail)
+        val route = GpsSession.state.value.takeIf { way != null }
+        val restored = ActiveWorkout(
+            startMs = startMs, sport = sport, gpsEnabled = way != null,
+            samples = found.samples, avgHr = found.avgHr, peakHr = found.peakHr, liveStrain = found.liveStrain,
+            track = route?.track.orEmpty(), distanceM = route?.distanceM ?: 0.0, paceSecPerKm = route?.paceSecPerKm,
+            pausedAtMs = pausedAtMs, pausedDurationMs = found.pausedDurationMs,
             targetZone = runCatching { activeWorkoutStore.targetZone() }.getOrNull(),
+            guidance = found.trail?.guidance, interruptedAtMs = pausedAtMs.takeIf { way != null },
         )
-        com.noop.ble.TrainingSensorHub.restoreRecording(snap.startMs / 1000, paused = snap.pausedAtMs != null)
+        _activeWorkout.value = restored
+        com.noop.ble.TrainingSensorHub.restoreRecording(startMs / 1000, paused = pausedAtMs != null)
+        if (way != null) {
+            // The pause goes to disk too: the end of the app before an answer changes nothing.
+            persistWorkout(restored)
+            observeGpsSession()
+            _asksAboutInterrupted.value = true
+        }
         startWorkoutVoice()
     }
 
@@ -527,23 +565,26 @@ internal class WorkoutsController(
             w.copy(pausedAtMs = now, autoPaused = automatically)
         } else {
             if (w.gpsEnabled) GpsSession.resume()
+            // After a restart nothing collects the way yet.
+            if (w.interruptedAtMs != null) { interruptedWorkoutAsked(); WhoopConnectionService.start(appContext) }
             workoutVoice.resumed()
-            w.copy(pausedAtMs = null, pausedDurationMs = w.pausedDurationMs + (now - (w.pausedAtMs ?: now)), autoPaused = false)
+            w.copy(pausedAtMs = null, pausedDurationMs = w.pausedDurationMs + (now - (w.pausedAtMs ?: now)), autoPaused = false, interruptedAtMs = null)
         }
         _activeWorkout.value = updated
         com.noop.ble.TrainingSensorHub.pauseRecording(pause)
-        persistNonGpsWorkout(updated)
+        persistWorkout(updated)
     }
 
     /** Abort the active workout and discard all in-flight data. */
     fun discardWorkout() {
         val w = _activeWorkout.value ?: return
         _activeWorkout.value = null
+        interruptedWorkoutAsked()
         com.noop.ble.TrainingSensorHub.discardRecording()
         voiceJob?.cancel(); voiceJob = null; workoutVoice.stop(); workoutVoice.clearWarning()
         LiveExtras.over(appContext, w.startMs / 1000)
         gpsJob?.cancel(); gpsJob = null
-        activeWorkoutStore.clear()
+        clearRunning()
         if (w.gpsEnabled) {
             GpsSession.stop()
             if (!NoopPrefs.backgroundConnection(appContext)) WhoopConnectionService.stop(appContext)
@@ -561,6 +602,11 @@ internal class WorkoutsController(
                                        if (live.value.whoop5Detected) "whoop5" else "whoop4", null)
         }
         val w = _activeWorkout.value ?: return
+        interruptedWorkoutAsked()
+        // What is saved of an interrupted workout ends where its records do, not when the app was opened again.
+        val endMs = w.interruptedAtMs ?: System.currentTimeMillis()
+        val pausedMs = w.pausedDurationMs + (w.pausedAtMs?.let { endMs - it } ?: 0L)
+        val activeDurationMs = (endMs - w.startMs - pausedMs).coerceAtLeast(0L)
         // The target zone ends with the workout, as iOS's `endZoneTraining`.
         cancelZoneHaptics(stopCurrent = true)
         // Off the main thread, as the spoken recap below: both ask the core, and the save does not depend on them.
@@ -572,18 +618,17 @@ internal class WorkoutsController(
         workoutVoice.clearWarning()
         run {
             // The spoken recap, as iOS's `WorkoutVoiceCoach.ended`: active time, the route and the average heart rate.
-            val activeMs = System.currentTimeMillis() - w.startMs - w.pausedDurationMs
-            val dist = if (w.gpsEnabled) RouteMath.totalMeters(w.track) else null
+            val dist = if (w.gpsEnabled) w.distanceM else null
             scope.launch(Dispatchers.Default) {
-                workoutVoice.ended((activeMs / 1000).toInt(), dist, w.sport.name, w.avgHr.takeIf { it > 0 })
+                workoutVoice.ended((activeDurationMs / 1000).toInt(), dist, w.sport.name, w.avgHr.takeIf { it > 0 })
             }
         }
         gpsJob?.cancel(); gpsJob = null
         // The process-level session is authoritative for the route: it kept accumulating even if this
         // ViewModel was cleared mid-ride (screen off), so [w.track] may be stale. Stop it and take its
         // final track. A non-GPS workout has nothing in the session, so fall back to the local track. (#215)
+        val distanceM = if (w.gpsEnabled) GpsSession.state.value.distanceM else w.distanceM
         val (track, routePoints) = if (w.gpsEnabled) GpsSession.stopWithPoints() else w.track to emptyList()
-        val distanceM = if (w.gpsEnabled) RouteMath.totalMeters(track) else w.distanceM
         // If we promoted the foreground service ONLY to keep GPS tracking alive (the user hasn't opted
         // into the background connection), drop it now the route is finished — otherwise a lingering
         // "Connected" notification would outlive the workout. With background-connection on, leave it
@@ -593,7 +638,6 @@ internal class WorkoutsController(
         }
         com.noop.ble.TrainingSensorHub.endRecording()
         val samples = w.samples
-        val endMs = System.currentTimeMillis()
         // A session under a minute is a start/stop nobody meant to keep. Twin of Swift
         // `AppModel.endWorkout`, and the same floor the manual doors enforce, so a workout is treated
         // identically whether it was tracked or typed in. Discarded at SAVE rather than pruned later:
@@ -601,7 +645,7 @@ internal class WorkoutsController(
         // the iPhone: how long it was is known, and the wearer did it.
         val elapsedSeconds = (endMs - w.startMs) / 1000L
         if (elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
-            activeWorkoutStore.clear()
+            clearRunning()
             LiveExtras.over(appContext, w.startMs / 1000)
             com.noop.ble.TrainingSensorHub.discardRecording()
             emitWorkoutsTrace {
@@ -614,8 +658,6 @@ internal class WorkoutsController(
             _lastWorkout.value = null
             return
         }
-        val pausedMs = w.pausedDurationMs + (w.pausedAtMs?.let { endMs - it } ?: 0L)
-        val activeDurationMs = (endMs - w.startMs - pausedMs).coerceAtLeast(0L)
         val avg = if (samples.isNotEmpty()) samples.sumOf { it.bpm } / samples.size else null
         // `w.peakHr` can exceed every sample: a repeated second's higher reading is folded into it, not recorded.
         val peak = if (samples.isNotEmpty()) maxOf(samples.maxOf { it.bpm }, w.peakHr) else null
@@ -643,8 +685,8 @@ internal class WorkoutsController(
         )
         // On disk before the running one is let go, and gone again only once the database holds it: a save that fails or a
         // phone that kills the app in between loses nothing (iOS `PendingWorkoutCompletionStore`). When it cannot be
-        // written, the journal of a workout without a route stays instead.
-        if (pendingWorkouts.save(finished)) activeWorkoutStore.clear()
+        // written, the records of the running one stay instead.
+        if (pendingWorkouts.save(finished)) clearRunning()
         LiveExtras.over(appContext, finished.row.startTs)
         // Scored and saved off the main thread; leaving the app in that moment must not lose the session.
         scope.launch { withContext(NonCancellable) { saveFinished(finished, justEnded = true) } }
@@ -750,7 +792,7 @@ internal class WorkoutsController(
         }
         // Everything the recording holds is stored now.
         withContext(Dispatchers.IO) { pendingWorkouts.remove(finished) }
-        if (justEnded && _activeWorkout.value == null) activeWorkoutStore.clear()
+        if (justEnded && _activeWorkout.value == null) clearRunning()
         // The summary, as the iPhone opens it after every recording: once the row, its route and its heart rate
         // are stored, since the page reads all three back. Not over a workout started in the meantime.
         if (justEnded && _activeWorkout.value == null) _finishedWorkout.value = row.startTs
@@ -812,9 +854,9 @@ internal class WorkoutsController(
         )
         _activeWorkout.value = updated
         scoreLiveStrain(updated)
-        // Hand the durable non-GPS session its latest state (#529): the journal appends the new samples every
+        // Hand the journal the latest state (#529): it appends the new samples every
         // ten seconds and when the app leaves, instead of rewriting the whole snapshot each second.
-        persistNonGpsWorkout(updated, now = false)
+        persistWorkout(updated, now = false)
     }
 
     // MARK: - Workouts screen (load + manual edit · relabel · dismiss · delete) (#107)
@@ -933,7 +975,14 @@ internal class WorkoutsController(
      */
     private suspend fun saveEditedSpan(edited: WorkoutRow, old: WorkoutRow): Boolean = withContext(NonCancellable) {
         val answer = com.noop.core.CoreSpan.edit(appContext, edited, old)
-        if (answer.refusal != null) { loadWorkouts(); return@withContext true }
+        if (answer.refusal != null) {
+            loadWorkouts()
+            withContext(Dispatchers.Main) {
+                android.widget.Toast.makeText(appContext, answer.refusalText ?: com.noop.core.StudioText.t("That could not be saved. Nothing was changed."),
+                                              android.widget.Toast.LENGTH_LONG).show()
+            }
+            return@withContext true
+        }
         val edit = answer.json?.takeIf { it.optBoolean("edited") }?.optJSONObject("edit") ?: return@withContext false
         val change = edit.getJSONObject("change")
         val touched = takeSpan(change)
