@@ -1931,6 +1931,7 @@ private struct OnboardingPreview: View {
 
 /// Up to three packages, ranked by the order they are tapped. Today gets the tiles they propose (`OnboardingPackage.tiles`).
 private struct PrioritiesStep: View {
+    @FollowsSettings(TodayStart.key) private var followed
     @Binding var picked: [OnboardingPackage]
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
