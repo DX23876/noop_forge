@@ -78,7 +78,8 @@ struct RemovedEntry {
 
     /// Ten digits, so the keys of a kind sort by time.
     private static func momentKey(_ ts: Int) -> String {
-        let digits = String(min(max(ts, 0), 9_999_999_999))
+        // Int64: on the Apple Watch an Int has 32 bits, and the ten digits do not fit.
+        let digits = String(min(max(Int64(ts), 0), 9_999_999_999))
         return "at:" + String(repeating: "0", count: 10 - digits.count) + digits + "|"
     }
 
