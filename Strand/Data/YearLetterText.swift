@@ -269,7 +269,7 @@ struct YearLetterPage: Equatable, Encodable {
     }
 
     /// The month's single letter under the axis ("J").
-    private static func monthLetter(_ month: Int) -> String {
+    static func monthLetter(_ month: Int) -> String {
         let f = DateFormatter()
         f.locale = AppLanguage.activeLocale
         let names = f.veryShortStandaloneMonthSymbols ?? []

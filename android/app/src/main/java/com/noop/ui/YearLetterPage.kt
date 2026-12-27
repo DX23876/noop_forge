@@ -99,6 +99,7 @@ internal fun YearLetterBody(page: CoreMessages.YearPage, from: String, date: Str
         }
         if (page.goals.isNotEmpty()) YearCard { page.goals.forEach { YearFactRow(it) } }
         Text(page.basis, style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.padding(horizontal = 4.dp))
+        com.noop.ui.forge.YearSportLetterLink(page.year.toIntOrNull())
     }
 }
 

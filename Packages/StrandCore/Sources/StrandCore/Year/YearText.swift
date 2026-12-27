@@ -4,9 +4,11 @@ import Foundation
 /// The words of the year in sport, English as the key (`CatalogPhrase`). Numbers with a unit are not in them: a page writes
 /// those in the wearer's units.
 public enum YearText {
-    public static func title(_ y: YearInSport) -> CatalogPhrase {
-        let year = CatalogPhrase.Argument.text(String(y.year))
-        return y.isRunning ? CatalogPhrase("year.title.running", "Your sport in %@ so far", [year]) : CatalogPhrase("year.title", "Your sport in %@", [year])
+    public static func title(_ y: YearInSport) -> CatalogPhrase { title(year: y.year, isRunning: y.isRunning) }
+
+    public static func title(year number: Int, isRunning: Bool) -> CatalogPhrase {
+        let year = CatalogPhrase.Argument.text(String(number))
+        return isRunning ? CatalogPhrase("year.title.running", "Your sport in %@ so far", [year]) : CatalogPhrase("year.title", "Your sport in %@", [year])
     }
 
     public static func title(_ kind: YearInSport.Kind) -> CatalogPhrase {

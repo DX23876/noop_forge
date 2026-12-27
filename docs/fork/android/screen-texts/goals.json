@@ -1,4 +1,4 @@
-{"open_at_most": 278, "texts": [
+{"open_at_most": 274, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -171,7 +171,6 @@
   {"text": "Set these goals", "file": "MyGoalsComponents.swift", "why": "open"},
   {"text": "Badge ahead: {}", "file": "MyGoalsComponents.swift", "why": "open"},
   {"text": "See all badges", "file": "MyGoalsComponents.swift", "why": "open"},
-  {"text": "Badges are switched off in the goal settings.", "file": "MyGoalsComponents.swift", "why": "open"},
   {"text": "Maybe recorded twice", "file": "PeriodGoalDetailView.swift", "why": "open"},
   {"text": "Until you decide, both count.", "file": "PeriodGoalDetailView.swift", "why": "open"},
   {"text": "Keep separate", "file": "PeriodGoalDetailView.swift", "why": "open"},
@@ -246,9 +245,6 @@
   {"text": "Plan says {} {} today — {} {} {}. At this pace: {}, about {} days late.", "file": "JourneyView.swift", "why": "open"},
   {"text": "Plan says {} {} today — {} {} {}. At this pace: {}, about {} days early.", "file": "JourneyView.swift", "why": "open"},
   {"text": "Progress toward your goal", "file": "JourneyView.swift", "why": "open"},
-  {"text": "How is this worked out?", "file": "JourneyView.swift", "why": "open"},
-  {"text": "Hide how this is worked out", "file": "JourneyView.swift", "why": "open"},
-  {"text": "Show how this is worked out", "file": "JourneyView.swift", "why": "open"},
   {"text": "What you did for this goal", "file": "JourneyView.swift", "why": "open"},
   {"text": "Log it", "file": "JourneyView.swift", "why": "open"},
   {"text": "Log something for this goal", "file": "JourneyView.swift", "why": "open"},
