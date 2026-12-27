@@ -9018,5 +9018,14 @@
   "Mark read": "Отметить прочитанным",
   "%lld s missing": "не хватает %lld с",
   "%lld s startup": "%lld с запуска",
-  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Только односторонний экспорт. Forge не может восстанавливать данные с этого адреса и не предоставляет приёмник."
+  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Только односторонний экспорт. Forge не может восстанавливать данные с этого адреса и не предоставляет приёмник.",
+  "Marked moment": "Отмеченный момент",
+  "Marked moments": "Отмеченные моменты",
+  "Deleted: marked moment": "Удалено: отмеченный момент",
+  "Delete all marked moments?": "Удалить все отмеченные моменты?",
+  "Their notes go with them. They also leave the timeline and the full day.": "Их заметки удаляются вместе с ними. Они также исчезают из временной шкалы и из полного дня.",
+  "Strap alarm not set": "Будильник браслета не установлен",
+  "Your strap last reported an alarm for %@, not for %@.": "Твой браслет в последний раз сообщил о будильнике на %@, а не на %@.",
+  "Your strap last reported no alarm, so it will not buzz at %@.": "Твой браслет не сообщал о будильнике, поэтому не завибрирует в %@.",
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Пока это не решено, поставь будильник на телефоне. Forge отправляет время снова при каждом подключении браслета. Если это повторяется, перезапусти браслет на странице «Устройства» или полностью заряди его."
 }

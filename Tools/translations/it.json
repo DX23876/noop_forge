@@ -9126,5 +9126,14 @@
   "Mark read": "Segna come letto",
   "%lld s missing": "mancano %lld s",
   "%lld s startup": "%lld s di avvio",
-  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Solo esportazione a senso unico. Forge non può ripristinare dati da questo endpoint e non fornisce un ricevitore."
+  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Solo esportazione a senso unico. Forge non può ripristinare dati da questo endpoint e non fornisce un ricevitore.",
+  "Marked moment": "Momento segnato",
+  "Marked moments": "Momenti segnati",
+  "Deleted: marked moment": "Eliminato: momento segnato",
+  "Delete all marked moments?": "Eliminare tutti i momenti segnati?",
+  "Their notes go with them. They also leave the timeline and the full day.": "Anche le loro note vengono eliminate. Spariscono anche dalla timeline e dal giorno completo.",
+  "Strap alarm not set": "Sveglia della fascia non impostata",
+  "Your strap last reported an alarm for %@, not for %@.": "La tua fascia ha segnalato per ultima una sveglia per %@, non per %@.",
+  "Your strap last reported no alarm, so it will not buzz at %@.": "La tua fascia non ha segnalato alcuna sveglia, quindi non vibrerà alle %@.",
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Imposta una sveglia sul telefono finché non si risolve. Forge invia di nuovo l’ora a ogni connessione della fascia. Se continua, riavvia la fascia nella pagina Dispositivi o caricala completamente."
 }

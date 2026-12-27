@@ -796,7 +796,6 @@
     <string name="today_steps_headline_connect_phone">Connect your phone’s step count to estimate steps</string>
     <string name="today_steps_headline_more_days">Need %1$d more days where your phone also counted steps</string>
     <string name="today_source_counts">%1$s days · %2$s workouts</string>
-    <string name="today_sleep_source_last_night">%1$s · last night</string>
     <string name="today_charge_driver_guidance">Each line shows how many points that signal moved Recovery versus your on-device baseline. Approximate, not medical advice.</string>
     <string name="today_confidence_solid">SOLID</string>
     <string name="today_confidence_building">BUILDING</string>

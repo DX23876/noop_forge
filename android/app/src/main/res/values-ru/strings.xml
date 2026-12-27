@@ -712,7 +712,6 @@
     <string name="today_steps_headline_connect_phone">Подключите счётчик шагов телефона, чтобы оценивать шаги</string>
     <string name="today_steps_headline_more_days">Нужно ещё %1$d дней, когда ваш телефон тоже считал шаги</string>
     <string name="today_source_counts">%1$s дней · %2$s тренировок</string>
-    <string name="today_sleep_source_last_night">%1$s · прошлая ночь</string>
     <string name="today_charge_driver_guidance">Каждая строка показывает, на сколько пунктов этот сигнал сдвинул Recovery относительно вашей нормы на устройстве. Приблизительно, не медицинская рекомендация.</string>
     <string name="today_confidence_solid">Стабильный</string>
     <string name="today_confidence_building">Накопление данных</string>

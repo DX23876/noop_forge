@@ -10194,5 +10194,14 @@
   "Mark read": "Oznacz jako przeczytane",
   "%lld s missing": "brakuje %lld s",
   "%lld s startup": "%lld s rozruchu",
-  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Tylko eksport jednokierunkowy. Forge nie może przywracać danych z tego punktu końcowego i nie udostępnia odbiornika."
+  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Tylko eksport jednokierunkowy. Forge nie może przywracać danych z tego punktu końcowego i nie udostępnia odbiornika.",
+  "Marked moment": "Zaznaczony moment",
+  "Marked moments": "Zaznaczone momenty",
+  "Deleted: marked moment": "Usunięto: zaznaczony moment",
+  "Delete all marked moments?": "Usunąć wszystkie zaznaczone momenty?",
+  "Their notes go with them. They also leave the timeline and the full day.": "Ich notatki znikają razem z nimi. Znikają też z osi czasu i z widoku całego dnia.",
+  "Strap alarm not set": "Alarm paska nie jest ustawiony",
+  "Your strap last reported an alarm for %@, not for %@.": "Twój pasek ostatnio zgłosił alarm na %@, a nie na %@.",
+  "Your strap last reported no alarm, so it will not buzz at %@.": "Twój pasek nie zgłosił alarmu, więc nie zawibruje o %@.",
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Do czasu rozwiązania problemu ustaw budzik w telefonie. Forge wysyła godzinę ponownie przy każdym połączeniu paska. Jeśli to się powtarza, uruchom pasek ponownie na stronie Urządzenia lub w pełni go naładuj."
 }

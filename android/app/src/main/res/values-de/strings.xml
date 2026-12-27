@@ -693,7 +693,6 @@
     <string name="today_steps_headline_connect_phone">Verbinde die Schrittzählung deines Smartphones, um Schritte zu schätzen</string>
     <string name="today_steps_headline_more_days">Noch %1$d Tage mit Smartphone-Schritten nötig</string>
     <string name="today_source_counts">%1$s Tage · %2$s Trainings</string>
-    <string name="today_sleep_source_last_night">%1$s · letzte Nacht</string>
     <string name="today_charge_driver_guidance">Jede Zeile zeigt, um wie viele Punkte dieses Signal deine Recovery gegenüber deinem geräteinternen Basiswert verändert hat. Näherungswert, keine medizinische Beratung.</string>
     <string name="today_confidence_solid">STABIL</string>
     <string name="today_confidence_building">IM AUFBAU</string>

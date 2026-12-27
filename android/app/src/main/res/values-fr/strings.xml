@@ -684,7 +684,6 @@
     <string name="today_steps_headline_connect_phone">Connectez le comptage de pas du téléphone pour estimer les pas</string>
     <string name="today_steps_headline_more_days">Encore %1$d jours également comptés par le téléphone</string>
     <string name="today_source_counts">%1$s jours · %2$s entraînements</string>
-    <string name="today_sleep_source_last_night">%1$s · nuit dernière</string>
     <string name="today_charge_driver_guidance">Chaque ligne indique de combien de points ce signal a modifié l’énergie par rapport à votre référence calculée sur l’appareil. Valeur approximative, pas un avis médical.</string>
     <string name="today_confidence_solid">SOLIDE</string>
     <string name="today_confidence_building">EN COURS</string>
