@@ -135,6 +135,19 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                 Task { @MainActor in await self.pushLatest(from: model, force: true) }
             }
             .store(in: &cancellables)
+        // The body unit, which water on the wrist follows, and the distance unit: written wherever they are asked for, so
+        // the settings themselves are watched.
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .throttle(for: .seconds(1), scheduler: RunLoop.main, latest: true)
+            .map { _ in Self.sentUnits }
+            .prepend(Self.sentUnits)
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self, weak model] _ in
+                guard let self, let model else { return }
+                Task { @MainActor in await self.pushLatest(from: model, force: true) }
+            }
+            .store(in: &cancellables)
         NotificationCenter.default.publisher(for: WatchMediaPrefs.changedNotification)
             .receive(on: RunLoop.main)
             .sink { [weak self, weak model] _ in
@@ -145,6 +158,11 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                 }
             }
             .store(in: &cancellables)
+    }
+
+    /// The units a bundle carries (`profile(model:anchor:)`), as they are stored now.
+    nonisolated private static var sentUnits: [String] {
+        [UnitPrefs.bodySystem.rawValue, UserDefaults.standard.string(forKey: UnitPrefs.distanceSystemKey) ?? ""]
     }
 
     // MARK: - Live heart rate (WatchLiveHeartRateLink)

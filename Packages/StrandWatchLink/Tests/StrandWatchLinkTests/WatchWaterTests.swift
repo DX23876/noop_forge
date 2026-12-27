@@ -22,4 +22,10 @@ final class WatchWaterTests: XCTestCase {
         XCTAssertEqual(WaterUnits.metric.total(1_000).number, 1)
         XCTAssertEqual(WaterUnits.metric.total(1_000).localized.count, 3)
     }
+
+    /// L5: a complication draws the unit too, so a changed one is worth its transfer and its reload.
+    func testAChangedUnitIsNewsForTheComplications() {
+        XCTAssertTrue(bundle("lb").headlineDiffers(from: bundle("kg")))
+        XCTAssertFalse(bundle("lb").headlineDiffers(from: bundle("lb")))
+    }
 }

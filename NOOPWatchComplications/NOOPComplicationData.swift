@@ -91,7 +91,7 @@ struct ComplicationData {
     var waterGoalMl: Double? { bundle?.hydration?.goalMl.flatMap { $0 > 0 ? $0 : nil } }
     var hasWater: Bool { bundle?.hydration != nil }
     /// The day's water as the smallest face holds it: litres to one decimal, or whole fluid ounces.
-    func waterTotal(at date: Date) -> WristWater.Figure { bundle.waterUnits.total(waterMl(at: date)) }
+    func waterTotal(at date: Date) -> WristWater.Figure { bundle.waterUnits.total(waterMl(at: date), of: waterGoalMl) }
 
     // MARK: Next session
 

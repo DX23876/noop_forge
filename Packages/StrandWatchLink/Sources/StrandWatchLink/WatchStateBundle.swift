@@ -362,6 +362,7 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
         return scoreSnapshot != other.scoreSnapshot || hydration?.totalMl != other.hydration?.totalMl
             || nextSession != other.nextSession || day != other.day || goals != other.goals
             || fitness != other.fitness || stressTrace?.lastValue != other.stressTrace?.lastValue
-            || sleepNight != other.sleepNight
+            || sleepNight != other.sleepNight || hydration?.goalMl != other.hydration?.goalMl
+            || profile?.weightUnit != other.profile?.weightUnit
     }
 }

@@ -222,7 +222,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clearAndSetSemantics {},
                         ) {
-                            val shown = remember(totalMl) { CoreWater.total(totalMl, units) }
+                            val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
                             CountUpText(
                                 value = shown.number,
                                 format = { shown.counting(it) },

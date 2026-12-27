@@ -1932,7 +1932,7 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
     val goal = goalMl.toDouble().takeIf { it > 0 }
     androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides (total == null)) {
         ForgeTodayTile(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), stringResource(R.string.forge_w_hydration),
-                       total?.let { amount(it).value }, amount(0.0).unit,
+                       total?.let { com.noop.core.CoreWater.total(it, units, goal).value }, amount(0.0).unit,
                        // Over two columns the week's drinks per day, over the days that have any.
                        if (detailed && drunk.isNotEmpty())
                            com.noop.core.StudioText.t("%@ a day", amount(drunk.average()).text) else null, "", dense,

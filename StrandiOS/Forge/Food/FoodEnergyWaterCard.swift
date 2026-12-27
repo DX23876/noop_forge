@@ -36,7 +36,7 @@ struct FoodEnergyWaterCard: View {
             NavigationLink(value: TabRoute.hydration) {
                 ForgeRow(systemImage: "drop.fill", tint: StrandPalette.metricCyan,
                          title: String(localized: "Hydration"), subtitle: waterGoalLine,
-                         value: totalML.map { WaterText.number(units.total($0)) },
+                         value: totalML.map { WaterText.number(units.total($0, of: goal)) },
                          unit: WaterText.unit(units.total(0).measure))
             }
             .buttonStyle(.plain)
@@ -46,12 +46,13 @@ struct FoodEnergyWaterCard: View {
         .task(id: [AnyHashable(repo.derivedReload), AnyHashable(repo.reloadKey(.series))]) { await load() }
     }
 
+    private var goal: Double { Double(repo.hydrationGoalML(profileSex: profile.sex)) }
+
     /// "of 4.2 L · 38 %" or "of 142 fl oz · 38 %", from the same goal the Drinking page uses.
     private var waterGoalLine: String? {
-        guard let totalML else { return nil }
-        let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
-        guard goal > 0 else { return nil }
-        let share = (totalML / goal).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
+        guard let totalML, goal > 0 else { return nil }
+        // Cut off, as on the Drinking page: 100 % only when it is there.
+        let share = (Double(WaterUnits.percent(totalML, of: goal)) / 100).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
         return String(localized: "of \(WaterText.total(goal, units: units))") + " · " + share
     }
 

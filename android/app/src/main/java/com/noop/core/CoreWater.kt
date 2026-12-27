@@ -15,7 +15,9 @@ object CoreWater {
      * An amount as it is written: [value] and [unit] apart for a tile, together in [text], in full words in [spoken].
      * [number] and [decimals] are for a figure that counts up.
      */
-    data class Figure(val value: String, val unit: String, val text: String, val spoken: String, val number: Double, val decimals: Int) {
+    data class Figure(val value: String, val unit: String, val text: String, val spoken: String, val number: Double, val decimals: Int,
+                      /** The share of the goal it was asked with, cut off: 100 only once it is reached. */
+                      val percent: Int? = null) {
         /** A number on its way to this one, written with the same decimals. */
         fun counting(at: Double): String = String.format(java.util.Locale.getDefault(), "%.${decimals}f", at)
     }
@@ -24,16 +26,18 @@ object CoreWater {
         if (!SwiftCore.available) null
         else SwiftCore.call(op, args.put("units", units.raw).toString())?.let { runCatching { JSONObject(it) }.getOrNull() }?.takeIf { !it.has("error") }
 
-    private fun figure(op: String, ml: Double, units: UnitSystem): Figure =
-        call(op, units, JSONObject().put("ml", ml))?.let {
-            Figure(it.optString("value"), it.optString("unit"), it.optString("text"), it.optString("spoken"), it.optDouble("number"), it.optInt("decimals"))
+    private fun figure(op: String, ml: Double, units: UnitSystem, goalMl: Double? = null): Figure =
+        call(op, units, JSONObject().put("ml", ml).putOpt("goalMl", goalMl))?.let {
+            Figure(it.optString("value"), it.optString("unit"), it.optString("text"), it.optString("spoken"), it.optDouble("number"), it.optInt("decimals"),
+                   if (it.has("percent")) it.optInt("percent") else null)
         } ?: ml.roundToInt().let { Figure("$it", "ml", "$it ml", "$it ml", it.toDouble(), 0) }
 
     /** One drink: "250 ml", "8 fl oz". */
     fun drink(ml: Double, units: UnitSystem): Figure = figure("water.drink", ml, units)
 
-    /** A day's water, its goal or an average: "1.3 L", "44 fl oz". */
-    fun total(ml: Double, units: UnitSystem): Figure = figure("water.total", ml, units)
+    /** A day's water, its goal or an average: "1.3 L", "44 fl oz". With [goalMl], the goal it stands beside, it reads as
+     *  the goal only once that is reached. */
+    fun total(ml: Double, units: UnitSystem, goalMl: Double? = null): Figure = figure("water.total", ml, units, goalMl)
 
     /** The day against its goal: "1.2 / 3.2 L", "41 / 108 fl oz". */
     fun card(ml: Double, goalMl: Int, units: UnitSystem): String =

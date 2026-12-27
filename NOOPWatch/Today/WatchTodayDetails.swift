@@ -344,7 +344,7 @@ struct TodayWaterDetail: View {
 
     var body: some View {
         let ctx = TodayContext(link: link)
-        let total = ctx.waterUnits.drink(ctx.hydrationMl)
+        let total = ctx.waterUnits.drink(ctx.hydrationMl, of: ctx.hydrationGoalMl)
         TodayPage(String(localized: "Water")) {
             WatchMetricHero(label: String(localized: "Today"), value: total.localized,
                             unit: WatchLogText.waterUnit(total.measure), color: ForgeWatchPalette.hydration, placeholder: "–")

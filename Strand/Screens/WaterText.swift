@@ -50,7 +50,7 @@ enum WaterText {
 
     /// The day against its goal ("1.2 / 3.2 L", "41 / 108 fl oz").
     static func total(_ ml: Double, of goal: Double, units: WaterUnits = WaterText.units) -> String {
-        number(units.total(ml)) + " / " + text(units.total(goal))
+        number(units.total(ml, of: goal)) + " / " + text(units.total(goal))
     }
 
     // MARK: Quick amounts
