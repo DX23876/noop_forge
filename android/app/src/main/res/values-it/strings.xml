@@ -695,7 +695,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Una schermata Stress che tiene il passo, letture WHOOP 5 nelle unità inviate dalla fascia e un anello che smette di ripetersi</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Un registro della palestra al polso, un Coach che puoi disattivare e una scorciatoia Sincronizza fascia</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Controlla il nome attuale (sola lettura)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">La rinomina non è ancora supportata su una WHOOP 5.0 o MG. Forge può chiedere alla fascia il suo nome attuale, che è il passaggio che decide se la rinomina sia possibile.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Sperimentale su una WHOOP 5.0 o MG: questo comando non è mai stato confermato su questa generazione di fasce. È reversibile, quindi rinominala di nuovo se si comporta in modo anomalo e usa Controlla il nome attuale per verificare se ha funzionato.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d ora</item>
@@ -1130,7 +1129,6 @@
     <string name="notif_reports_channel_name">Report giornalieri</string>
     <string name="notif_reports_channel_desc">Un riepilogo al mattino e uno dopo ogni allenamento, quando i tuoi dati sono arrivati.</string>
     <string name="notif_morning_suffix">Recovery dalla tua fascia, calcolato dopo la sincronizzazione di stamattina.</string>
-    <string name="notif_workout_suffix">Riepilogato dopo la sincronizzazione della fascia.</string>
     <string name="notif_listener_label">Avvisi al polso di Forge</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">L\'ultima notte rispetto al tuo fabbisogno di sonno, con le fasi e l\'ultima settimana.</string>

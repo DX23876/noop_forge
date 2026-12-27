@@ -110,7 +110,6 @@
   {"name": "raw_diag_share", "why": "open"},
   {"name": "raw_diag_export_log", "why": "open"},
   {"name": "l10n_settings_screen_check_current_name_read_only_acb2f01a", "why": "open"},
-  {"name": "l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c", "why": "open"},
   {"name": "l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341", "why": "open"},
   {"name": "data_sources_band_broadcast_description", "why": "open"},
   {"name": "raw_diag_ecg_probe_running", "why": "open"},

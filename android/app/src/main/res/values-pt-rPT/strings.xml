@@ -719,7 +719,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Um ecrã de stress que acompanha, leituras do WHOOP 5 nas unidades que a pulseira envia, e um anel que deixa de se repetir</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Um caderno de ginásio no pulso, um Coach que podes desligar, e um atalho para sincronizar a pulseira</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Consultar o nome atual (apenas leitura)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Mudar o nome ainda não é suportado numa WHOOP 5.0 ou MG. O Forge pode perguntar à pulseira o nome atual, que é o passo que decide se mudar o nome é possível.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Experimental numa WHOOP 5.0 ou MG: este comando nunca foi confirmado nesta geração. É reversível, por isso muda o nome outra vez se correr mal, e usa Consultar o nome atual para ver se resultou.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d hora</item>
@@ -1154,7 +1153,6 @@
     <string name="notif_reports_channel_name">Relatórios diários</string>
     <string name="notif_reports_channel_desc">Um resumo de manhã e outro depois de cada treino, quando os teus dados chegam.</string>
     <string name="notif_morning_suffix">Recovery da sua alça, calculada depois de sincronizar esta manhã.</string>
-    <string name="notif_workout_suffix">Resumido depois de a alça sincronizar.</string>
     <string name="notif_listener_label">Forge alertas de pulso</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">A última noite face à tua necessidade de sono, com as fases e a última semana.</string>

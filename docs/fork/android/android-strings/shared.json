@@ -393,7 +393,6 @@
   {"name": "notif_reports_channel_name", "why": "open"},
   {"name": "notif_reports_channel_desc", "why": "open"},
   {"name": "notif_morning_suffix", "why": "open"},
-  {"name": "notif_workout_suffix", "why": "open"},
   {"name": "notif_listener_label", "why": "open"},
   {"name": "fw_desc_sleep", "why": "open"},
   {"name": "fw_desc_hrv", "why": "open"},

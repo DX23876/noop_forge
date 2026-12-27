@@ -702,7 +702,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Экран стресса, который успевает, показания WHOOP 5 в тех единицах, которые шлёт браслет, и кольцо, которое перестаёт повторяться</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Дневник тренировок на запястье, Coach, который можно выключить, и быстрая команда для синхронизации</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Запросить текущее имя (только чтение)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Переименование пока не поддерживается на WHOOP 5.0 и MG. Forge может запросить у браслета его текущее имя, и это решит, возможно ли переименование вообще.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Экспериментально на WHOOP 5.0 и MG: эта команда никогда не подтверждалась на данном поколении. Она обратима, поэтому переименуйте ещё раз, если что-то пойдёт не так, и проверьте результат через Запросить текущее имя.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d час</item>
@@ -1155,7 +1154,6 @@
     <string name="notif_reports_channel_name">Ежедневные отчёты</string>
     <string name="notif_reports_channel_desc">Утренняя сводка и итог после тренировки, когда данные уже получены.</string>
     <string name="notif_morning_suffix">Recovery по данным браслета, рассчитано после утренней синхронизации.</string>
-    <string name="notif_workout_suffix">Сводка после синхронизации браслета.</string>
     <string name="notif_listener_label">Оповещения на запястье: Forge</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">Прошлая ночь относительно вашей нормы сна, с фазами и данными за неделю.</string>

@@ -201,7 +201,7 @@ class ScheduledReportPolicyTest {
         )
         assertEquals("Workout logged: Walking", title)
         assertFalse(body.contains("Effort"))
-        assertEquals("30 min · avg 110 bpm. Summarised after your strap synced.", body)
+        assertEquals("30 min · avg 110 bpm", body)
     }
 
     // MARK: - durationLabel

@@ -705,7 +705,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Ekran stresu, który nadąża, odczyty WHOOP 5 w jednostkach wysyłanych przez opaskę i pierścień, który przestaje się powtarzać</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Dziennik treningowy na nadgarstku, Coach, którego możesz wyłączyć, i skrót do synchronizacji opaski</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Sprawdź bieżącą nazwę (tylko odczyt)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Zmiana nazwy nie jest jeszcze obsługiwana w WHOOP 5.0 ani MG. Forge może zapytać opaskę o jej bieżącą nazwę, co rozstrzygnie, czy zmiana nazwy jest w ogóle możliwa.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Eksperymentalne na WHOOP 5.0 lub MG: to polecenie nigdy nie zostało potwierdzone na tej generacji. Jest odwracalne, więc zmień nazwę ponownie, jeśli coś pójdzie nie tak, i sprawdź wynik przez Sprawdź bieżącą nazwę.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d godzina</item>
@@ -1158,7 +1157,6 @@
     <string name="notif_reports_channel_name">Codzienne raporty</string>
     <string name="notif_reports_channel_desc">Poranne podsumowanie i podsumowanie po treningu, gdy dane już dotrą.</string>
     <string name="notif_morning_suffix">Recovery z twojego paska, policzona po porannej synchronizacji.</string>
-    <string name="notif_workout_suffix">Podsumowane po synchronizacji paska.</string>
     <string name="notif_listener_label">Alerty na nadgarstku Forge</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">Ostatnia noc na tle Twojej potrzeby snu, z fazami i ostatnim tygodniem.</string>
