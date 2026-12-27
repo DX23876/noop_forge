@@ -3,7 +3,11 @@
 import { THREE, decode, studio, Figure } from './viewer.js';
 import { OrbitControls } from './orbit.js';
 
-const tell = (kind, detail) => window.webkit?.messageHandlers?.forge3d?.postMessage({ kind, detail: String(detail ?? '') });
+const tell = (kind, detail) => {
+  const text = String(detail ?? '');
+  window.webkit?.messageHandlers?.forge3d?.postMessage({ kind, detail: text });
+  window.forge3dAndroid?.post(kind, text);
+};
 const started = performance.now();
 
 const unzip = async name => {
