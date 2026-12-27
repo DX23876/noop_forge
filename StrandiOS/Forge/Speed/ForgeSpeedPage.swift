@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandAnalytics
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// Speed and best times: getting fitter, what you could run, best times, stretches (`SpeedBook`, `RunOutlook`, `RouteBook`).
