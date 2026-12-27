@@ -22,6 +22,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.noop.R
 import com.noop.analytics.HydrationGoal
 import com.noop.analytics.HydrationStore
+import com.noop.core.CoreTile
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import com.noop.ui.BottomBarStyleStore
@@ -29,6 +30,7 @@ import com.noop.ui.DashboardCard
 import com.noop.ui.DashboardCardPrefs
 import com.noop.ui.HostedCardPrefs
 import com.noop.ui.HostedPalette
+import com.noop.ui.KeyMetric
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import kotlinx.coroutines.Dispatchers
