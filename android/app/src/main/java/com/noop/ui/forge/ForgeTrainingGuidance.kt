@@ -113,7 +113,7 @@ internal fun ForgeAdviceCard(guidance: CoreTrainingGuidance.Snapshot, showOffers
             // The core's words when it gave them (the same sentences iOS shows), the old resources otherwise.
             Text(a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.subhead, color = colors.text)
             Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.body, color = colors.text)
-            if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.footnote, color = colors.textSecondary)
+            if (a.state == "done" && a.reason != "safety") Text(stringResource(R.string.forge_tg_done), style = Forge.type.footnote, color = colors.textSecondary)
             if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.footnote, color = colors.textSecondary)
           }
             if (showAdvice && showOffers) guidance.offers.filter { showPlanned || it.kind != "planned" }.forEach { o ->
@@ -402,10 +402,10 @@ private fun SettingSwitch(title: String, caption: String, checked: Boolean, onCh
 
 /** The guidance snapshot, read once per change of the core's data for the whole app (`TrainingGuidanceHolder`). */
 @Composable
-internal fun rememberTrainingGuidance(extraKey: Int = 0): CoreTrainingGuidance.Snapshot? {
+internal fun rememberTrainingGuidance(extraKey: Int = 0, day: String = ""): CoreTrainingGuidance.Snapshot? {
     val context = LocalContext.current
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    LaunchedEffect(revision, extraKey) {
+    LaunchedEffect(revision, extraKey, day) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             com.noop.core.CoreRead.open(context)
             val profile = com.noop.ui.ProfileStore.from(context)

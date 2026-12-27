@@ -24,6 +24,8 @@ enum CoreTodayMessages {
         }
         struct Strap: Decodable { var kind: String, cause: String, sinceSec: Double?, urgent: Bool? }
 
+        /// The days the page, the advice and Momentum were read for.
+        var readFor: TodayMessages.ReadFor?
         var advice: Advice?
         var illness: Illness?
         var strap: Strap?
@@ -52,7 +54,11 @@ enum CoreTodayMessages {
         var whatsNew: [Note]?
     }
 
-    static func items(_ f: Found, day: String) -> [TodayMessages.Item] {
+    static func items(_ f: Found, now: Date) -> [TodayMessages.Item] {
+        let day = LogicalDay.key(now)
+        /// Each part under the day it was read for.
+        func of(_ read: String?) -> String { f.readFor == nil ? day : TodayMessages.day(read: read, now: now) }
+        let pageDay = of(f.readFor?.page), adviceDay = of(f.readFor?.advice), feedDay = of(f.readFor?.momentum)
         var out: [TodayMessages.Item] = []
         if let i = f.illness { out.append(TodayMessages.illness(title: i.title, signals: i.signals, note: i.note, day: day)) }
         if let s = f.strap, let kind = StrapSyncWarning.Kind(rawValue: s.kind), let cause = StrapSyncWarning.Cause(rawValue: s.cause) {
@@ -60,16 +66,16 @@ enum CoreTodayMessages {
                                                                    urgent: s.urgent ?? false), day: day,
                                                   host: f.host.flatMap(StrapRadioText.Host.init(rawValue:)) ?? .current))
         }
-        out += (f.states ?? []).map { TodayMessages.state($0, day: day) }
+        out += (f.states ?? []).map { TodayMessages.state($0, day: pageDay) }
         if let a = f.advice {
             TodayMessages.advice(state: a.state, reason: a.reason, headline: a.headline, reasonText: a.reasonText, coach: a.coach,
-                                 day: day, saysItAll: a.reason == AdviceReason.steady.rawValue && a.state == AdviceState.ready.rawValue,
+                                 day: adviceDay, saysItAll: a.reason == AdviceReason.steady.rawValue && a.state == AdviceState.ready.rawValue,
                                  notes: (a.ateTooLittle == true ? [TrainingGuidanceText.ateTooLittle] : [])
                                      + [a.basis].compactMap { $0 }).map { out.append($0) }
         }
         out += (f.momentum ?? []).filter { TodayMessages.onCard(momentum: $0.kind, tileOnBoard: f.momentumOnBoard ?? false) }
             .compactMap { TodayMessages.momentum(kind: $0.kind, tone: $0.tone, headline: $0.headline, detail: $0.detail,
-                                                 actionLine: $0.actionLine, asks: $0.asks ?? false, topic: $0.topic, day: day) }
+                                                 actionLine: $0.actionLine, asks: $0.asks ?? false, topic: $0.topic, day: feedDay) }
         f.proposal.map { out.append(TodayMessages.proposal(id: $0.id, sport: $0.sport)) }
         if f.weighIn == true { out.append(TodayMessages.weighIn(day: day)) }
         TodayMessages.moved().map { out.append($0) }
@@ -101,9 +107,10 @@ enum CoreTodayMessages {
                 hour: parts.hour ?? 12, month: parts.month ?? 1, region: args["region"] as? String, sex: args["sex"] as? String,
                 weather: (args["weather"] as? String).flatMap(MessagePictures.Weather.init(rawValue:)),
                 available: Set(args["pictures"] as? [String] ?? []))
-            let r = TodayMessages.settle(items(found, day: LogicalDay.key(now)), inbox: inbox, state: state, now: now,
+            let r = TodayMessages.settle(items(found, now: now), inbox: inbox, state: state, now: now,
                                          bedtimeMinute: (args["bedtimeMinute"] as? NSNumber)?.intValue, pictures: context,
                                          holding: args["holding"] as? String, quiet: args["quiet"] as? Bool ?? false,
+                                         reading: args["reading"] as? Bool ?? false, readFor: found.readFor,
                                          facts: found.facts ?? .init())
             return CoreRead.json(Settled(inbox: r.inbox.encoded(), state: r.state.encoded(), cards: r.cards, words: .init()))
         case "messages.todayRead", "messages.todayUnread":

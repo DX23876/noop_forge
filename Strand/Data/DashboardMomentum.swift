@@ -133,7 +133,7 @@ enum DashboardMomentum {
                                              lastKind: lastKind,
                                              lastAt: lastAt,
                                              retrospective: retrospective)
-        MomentumStore.shared.publish(messages, recentDays: allDays)
+        MomentumStore.shared.publish(messages, recentDays: allDays, day: context.dayKey)
     }
 }
 

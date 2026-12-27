@@ -24,6 +24,7 @@ final class ForgeMessageCentre: ObservableObject {
 
     private var state = MessageStack.State.decode(UserDefaults.standard.string(forKey: MessageStack.stateKey))
     private var items: [TodayMessages.Item] = []
+    private var readFor = TodayMessages.ReadFor()
     /// What the strap and the body say, asked again each time the cards are laid.
     private var facts: () -> AppMessageFacts = { .init() }
     private var bedtimeMinute: Int?
@@ -31,8 +32,9 @@ final class ForgeMessageCentre: ObservableObject {
     private var waiting: Task<Void, Never>?
     private var undoTimer: Task<Void, Never>?
 
-    /// How long the card has to be left alone before a new one may come.
+    /// How long the card has to be left alone before a new one may come, and while a screen reader reads it a warning.
     private static let quiet: TimeInterval = 2
+    private static let reading: TimeInterval = 8
 
     var nudged: Bool { state.nudged == true }
 
@@ -47,12 +49,13 @@ final class ForgeMessageCentre: ObservableObject {
     func hold(_ what: Hold, _ on: Bool) {
         guard on != holds.contains(what) else { return }
         if on { holds.insert(what) } else { holds.remove(what) }
-        if what != .reader { touched = max(touched, Date()) }
+        if what != .reader || on { touched = max(touched, Date()) }
         if !held, !cards.isEmpty { settle() }
     }
 
-    func take(_ items: [TodayMessages.Item], facts: @escaping () -> AppMessageFacts, bedtimeMinute: Int?) {
+    func take(_ items: [TodayMessages.Item], readFor: TodayMessages.ReadFor, facts: @escaping () -> AppMessageFacts, bedtimeMinute: Int?) {
         self.items = items
+        self.readFor = readFor
         self.facts = facts
         self.bedtimeMinute = bedtimeMinute
         settle()
@@ -69,9 +72,11 @@ final class ForgeMessageCentre: ObservableObject {
             show(holding: nil)
             return
         }
-        // Letting go, or the end of "Undo", asks again: nothing is waited for in between.
-        guard !held, undoing == nil else { return }
-        let rest = Self.quiet - Date().timeIntervalSince(touched)
+        // Letting go, or the end of "Undo", asks again: nothing is waited for in between. Under a screen reader the card
+        // stays too, but a warning does not wait until it is put away.
+        guard holds.isSubset(of: [.reader]), undoing == nil else { return }
+        let reading = held
+        let rest = (reading ? Self.reading : Self.quiet) - Date().timeIntervalSince(touched)
         guard rest <= 0 else {
             waiting = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(rest + 0.05))
@@ -79,10 +84,20 @@ final class ForgeMessageCentre: ObservableObject {
             }
             return
         }
-        show(holding: cards.first?.id, quiet: true)
+        let front = cards.first?.id
+        show(holding: front, quiet: true, reading: reading)
+        if UIAccessibility.isVoiceOverRunning, let card = cards.first, card.warning, card.id != front {
+            UIAccessibility.post(notification: .announcement, argument: spoken(card))
+        }
     }
 
-    private func show(holding: String?, quiet: Bool = false) {
+    /// What a screen reader says of a card.
+    func spoken(_ card: TodayMessages.Card) -> String {
+        [card.position, card.warning ? words.warning : "", card.title, card.body, card.time]
+            .filter { !$0.isEmpty }.joined(separator: ". ")
+    }
+
+    private func show(holding: String?, quiet: Bool = false, reading: Bool = false) {
         let now = Date()
         let parts = Calendar.current.dateComponents([.hour, .month], from: now)
         let context = MessagePictures.Context(hour: parts.hour ?? 12, month: parts.month ?? 1,
@@ -93,7 +108,7 @@ final class ForgeMessageCentre: ObservableObject {
         UpdateStore.shared.ask(facts)
         let r = TodayMessages.settle(items, inbox: UpdateStore.shared.messageInbox, state: state, now: now,
                                      bedtimeMinute: bedtimeMinute, pictures: context, holding: holding, quiet: quiet,
-                                     facts: facts)
+                                     reading: reading, readFor: readFor, facts: facts)
         if r.state != state {
             state = r.state
             keepState()
@@ -201,13 +216,17 @@ struct ForgeTodayMessages: View {
     let bedtimeMinute: Int?
     /// The page has read its day; before that nothing is said.
     let ready: Bool
+    /// The days the page, the advice and Momentum were read for: what belongs to an earlier one is not said today.
+    let readFor: TodayMessages.ReadFor
     let rings: ForgeMessageRings
     let open: (TodayMessages.Card) -> Void
     let act: (TodayMessages.Card) -> Void
+    /// A new day began while the page stood there: it is to be read again.
+    let newDay: () -> Void
 
     @StateObject private var centre = ForgeMessageCentre()
     @UnobservedAppModel private var model: AppModel
-    @WatchedRepository(.refresh) private var repo: Repository
+    @WatchedRepository(.refresh, .guidance) private var repo: Repository
     @WatchedStrap(.history) private var live: LiveState
     @ObservedObject private var updates = UpdateStore.shared
     @ObservedObject private var clock = ForgeStrapClock.shared
@@ -221,29 +240,59 @@ struct ForgeTodayMessages: View {
     @State private var alert: IllnessSignalEngine.Message?
     @State private var jetLag: TodayMessages.Item?
     @State private var trip: JetLag.Trip?
+    @State private var day = Repository.logicalDayKey(Date())
+    /// The day whose advice was waited for long enough: it can stay away for good.
+    @State private var waitedFor = ""
+
+    private var read: TodayMessages.ReadFor {
+        var r = readFor
+        r.waited = waitedFor == day
+        return r
+    }
+
+    private func followDay() {
+        let now = Repository.logicalDayKey(Date())
+        if now != day { day = now }
+    }
 
     var body: some View {
         ForgeMessageStackView(centre: centre, rings: rings, open: opened, act: act)
             .onChange(of: items, initial: true) { _, now in hand(now) }
             .onChange(of: ready) { _, _ in hand(items) }
+            .onChange(of: read) { _, _ in hand(items) }
+            .onChange(of: day) { _, _ in newDay() }
+            .task(id: "\(day)|\(ready)") {
+                guard ready, waitedFor != day else { return }
+                try? await Task.sleep(for: .seconds(2.5))
+                if !Task.isCancelled { waitedFor = day }
+            }
+            .task(id: day) {
+                if let guidance = repo.trainingGuidance, guidance.today < day { await repo.refreshTrainingGuidance() }
+            }
             .onChange(of: updates.messageInbox) { _, _ in if ready { centre.settle() } }
             .onReceive(model.$healthAlert) { alert = $0?.message }
-            .onChange(of: IllnessKey(alert: alert, days: repo.refreshSeq, dismissed: illnessDismissed), initial: true) { _, _ in readIllness() }
-            .task(id: repo.refreshSeq) { await readJetLag() }
+            .onChange(of: IllnessKey(alert: alert, days: repo.refreshSeq, dismissed: illnessDismissed, day: day), initial: true) { _, _ in readIllness() }
+            .task(id: "\(repo.refreshSeq)|\(day)") { await readJetLag() }
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in Task { await readJetLag() } }
-            .onChange(of: scenePhase) { _, phase in if phase == .active, ready { centre.reopened() } }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                followDay()
+                if ready { centre.reopened() }
+            }
             .task {
                 await ForgeMessagePictures.find()
                 if ready { centre.reopened() }
                 // A message's time runs out, or begins, while the page stands open.
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(60))
-                    if !Task.isCancelled, ready { centre.settle() }
+                    guard !Task.isCancelled else { return }
+                    followDay()
+                    if ready { centre.settle() }
                 }
             }
     }
 
-    private struct IllnessKey: Equatable { let alert: IllnessSignalEngine.Message?, days: Int, dismissed: String }
+    private struct IllnessKey: Equatable { let alert: IllnessSignalEngine.Message?, days: Int, dismissed: String, day: String }
 
     private func opened(_ card: TodayMessages.Card) {
         // The trip's plan was looked at: the conversation ledger counts it as answered.
@@ -257,7 +306,7 @@ struct ForgeTodayMessages: View {
     }
 
     private func hand(_ items: [TodayMessages.Item]) {
-        if ready { centre.take(items, facts: { [model] in model.messageFacts }, bedtimeMinute: bedtimeMinute) }
+        if ready { centre.take(items, readFor: read, facts: { [model] in model.messageFacts }, bedtimeMinute: bedtimeMinute) }
     }
 
     private var items: [TodayMessages.Item] {
@@ -411,14 +460,9 @@ private struct ForgeMessageStackView: View {
             // Nothing moves behind an open menu, which says nothing when it closes.
             .contextMenu { Group { menu(card) }.onAppear { centre.touch(ahead: 15) } }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: spoken(card)))
+            .accessibilityLabel(Text(verbatim: centre.spoken(card)))
             .accessibilityAddTraits(card.opens ? .isButton : [])
             .accessibilityActions { menu(card) }
-    }
-
-    private func spoken(_ card: TodayMessages.Card) -> String {
-        [card.position, card.warning ? centre.words.warning : "", card.title, card.body, card.time]
-            .filter { !$0.isEmpty }.joined(separator: ". ")
     }
 
     /// The same list for a long press and for VoiceOver.

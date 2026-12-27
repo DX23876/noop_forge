@@ -65,7 +65,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     var resumed by remember { mutableIntStateOf(0) }
 
     // The advice, with the coach's own words for it.
-    val advice = rememberTrainingGuidance()?.advice
+    val guidance = rememberTrainingGuidance(day = day)
+    val advice = guidance?.advice
     val adviceKey = advice?.key.orEmpty()
     val words by produceState<Pair<String, String>?>(null, adviceKey, revision) {
         value = withContext(Dispatchers.IO) { CoreCoach.adviceWords(adviceKey) }
@@ -101,14 +102,18 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
             CoreHelp.firstSyncLine(live.historyOldestUnix, live.historyNewestUnix, live.historyFrontierUnix)
         }
     }
-    val firstWeek by produceState<Pair<String, Boolean>?>(null, revision) { value = withContext(Dispatchers.IO) { CoreHelp.firstWeek() } }
+    // With the day it was read for: a new one keeps the old line until its own is in.
+    val firstWeekRead by produceState<Pair<String, Pair<String, Boolean>?>?>(null, revision, day) {
+        value = day to withContext(Dispatchers.IO) { CoreHelp.firstWeek() }
+    }
+    val firstWeek = firstWeekRead?.takeIf { it.first == day }?.second
     val tourRevision by ForgeTour.revision.collectAsState()
     val tour by produceState<String?>(null, tourRevision, coachOn) {
         value = withContext(Dispatchers.IO) { CoreHelpTour.current(coachOn)?.topic?.id }
     }
     val older by OlderStrapRecordsHolder.state.collectAsState()
     val setup = rememberFinishSetup()?.progress?.ifEmpty { null }
-    val jetLag = rememberJetLagLines(revision)
+    val jetLag = rememberJetLagLines(revision, day)
     val news = UpdateStore.from(app).items.filter { !it.read && (it.kind == UpdateKind.WHATS_NEW || it.kind == UpdateKind.NEW_VERSION) }
 
     // Read again only when the board can have changed: with the page, and when the arrangement was put back.
@@ -117,9 +122,17 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val headline = advice?.let { a -> a.headline.ifEmpty { stanceTitle(a.stance) } }
     val facts = CoreTodayMessages.facts(live, illness = NoopPrefs.illnessWasRaised(context),
                                         pulse = rememberLive(viewModel) { it.heartRate != null })
-    val found = remember(advice, headline, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
+    // Wait until each part has answered once, or the first one to answer would stand in front of a newer one. The advice can
+    // stay away for good, so it is not waited for longer than a moment. A new day begins again: until its page and its
+    // advice are read, the core says nothing of what stands here from the day before.
+    var waited by remember(day) { mutableStateOf(false) }
+    LaunchedEffect(day, ready) { if (ready) { delay(2_500); waited = true } }
+    val readFor = JSONObject().putOpt("page", day.takeIf { ready }).putOpt("advice", guidance?.today).putOpt("momentum", feed.day)
+        .put("waited", waited)
+    val found = remember(readFor.toString(), advice, headline, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
                          firstSync, proposal, jetLag, setup, older, news, facts.toString()) { (ForgeDemoStart.demoMessages() ?: JSONObject()).apply {
         if (ForgeDemoStart.demoMessages() != null) return@apply
+        put("readFor", readFor)
         put("facts", facts)
         put("host", if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) "androidLocation" else "android")
         put("tourCoach", coachOn)
@@ -155,10 +168,6 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
         put("whatsNew", JSONArray().apply { news.forEach { put(JSONObject().put("id", it.id).put("title", it.title).put("body", it.message)) } })
     }.toString() }
 
-    // Wait until each part has answered once, or the first one to answer would stand in front of a newer one. The advice can
-    // stay away for good, so it is not waited for longer than a moment.
-    var waited by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(2_500); waited = true }
     val all = ready && (waited || (advice != null && feed.loaded && notices != null))
 
     val wake = rememberTomorrowWake(viewModel)
@@ -242,15 +251,15 @@ private fun rememberStrapReading(viewModel: AppViewModel): JSONObject? {
 
 /** The two lines of a trip's plan on a day of it: which day it is, and what is good today. */
 @Composable
-private fun rememberJetLagLines(revision: Long): Pair<String, String>? {
+private fun rememberJetLagLines(revision: Long, day: String): Pair<String, String>? {
     val context: Context = LocalContext.current
     val clock = rememberJetLagClock()
-    val card by produceState<CoreJetLag.Card?>(null, revision) {
-        value = withContext(Dispatchers.IO) {
+    val card by produceState<Pair<String, CoreJetLag.Card?>?>(null, revision, day) {
+        value = day to withContext(Dispatchers.IO) {
             runCatching { CoreRead.open(context); CoreJetLag.observe(context, background = false); CoreJetLag.card(context) }.getOrNull()
         }
     }
-    val c = card ?: return null
+    val c = card?.takeIf { it.first == day }?.second ?: return null
     return stringResource(R.string.w2_jetlag_card_day, c.day.index, c.plan.days.size, jetLagShift(c.plan.shiftMinutes)) to
         stringResource(R.string.w2_jetlag_card_today, clock(c.day.lightStartMinute), clock(c.day.lightEndMinute),
                        clock(c.day.dimStartMinute), clock(c.day.dimEndMinute), clock(c.day.bedMinute))

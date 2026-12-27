@@ -205,36 +205,53 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
         if (cards.isEmpty() || fresh) return show(null)
         // Letting go, or the end of "Undo", asks again: nothing is waited for in between.
         if (held || menuOpen || undoing != null) return
-        val rest = QUIET - (System.currentTimeMillis() - touched)
+        // A card TalkBack may be reading stays where it is: what is new comes behind it until it is put away, and only a
+        // warning comes before it, after a longer pause.
+        val reading = context.screenReaderOn()
+        val rest = (if (reading) READING else QUIET) - (System.currentTimeMillis() - touched)
         if (rest > 0) {
             waiting = scope.launch { delay(rest + 50); settle() }
             return
         }
-        // A card TalkBack may be reading stays where it is: what is new comes behind it until it is put away.
-        show(cards.firstOrNull()?.id, quiet = !context.screenReaderOn())
+        show(cards.firstOrNull()?.id, quiet = true, reading = reading)
     }
 
-    private fun show(holding: String?, quiet: Boolean = false) {
+    private fun show(holding: String?, quiet: Boolean = false, reading: Boolean = false) {
         val now = found ?: return
         val mine = ++turn
         scope.launch {
-            val r = withContext(line) { runCatching { settled(now, holding, quiet) }.getOrNull() } ?: return@launch
+            val r = withContext(line) { runCatching { settled(now, holding, quiet, reading) }.getOrNull() } ?: return@launch
             // Something was read or found meanwhile: that asks again itself.
             if (mine != turn) return@launch
             if ((held || menuOpen) && cards.isNotEmpty()) return@launch
             words = r.words
+            val front = cards.firstOrNull()?.id
             if (cards != r.cards) cards = r.cards
+            val first = r.cards.firstOrNull() ?: return@launch
+            if (first.id == front || !context.screenReaderOn()) return@launch
+            touch()
+            if (reading && first.warning) announce(first.spoken(r.words.warning))
         }
     }
 
-    private fun settled(found: JSONObject, holding: String?, quiet: Boolean): CoreTodayMessages.Settled? {
+    /** A warning that came forward by itself, said aloud (a live region of the stack). */
+    var said by mutableStateOf("")
+        private set
+
+    private fun announce(text: String) {
+        said = text
+        // Long enough to be said, then gone: it stands on the card.
+        scope.launch { delay(READING); if (said == text) said = "" }
+    }
+
+    private fun settled(found: JSONObject, holding: String?, quiet: Boolean, reading: Boolean): CoreTodayMessages.Settled? {
         // First on its own, so the notification of what no longer holds goes with it.
         found.optJSONObject("facts")?.let { com.noop.notif.AppMessageNotifier.ask(context, it) }
         var out: CoreTodayMessages.Settled? = null
         UpdateStore.from(context).exchangeInbox { inbox ->
             val state = prefs.getString(CoreTodayMessages.STATE_KEY, null)
             val r = CoreTodayMessages.settle(found, inbox, state, holding, bedtimeMinute, java.util.Locale.getDefault().country,
-                                             ProfileStore.from(context).enteredSex, ForgeMessagePictures.find(context).keys, quiet)
+                                             ProfileStore.from(context).enteredSex, ForgeMessagePictures.find(context).keys, quiet, reading)
             out = r
             if (r != null && r.state != state) prefs.edit().putString(CoreTodayMessages.STATE_KEY, r.state).apply()
             r?.inbox
@@ -315,6 +332,8 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     companion object {
         /** How long the card has to be left alone before a new one may come. */
         private const val QUIET = 2_000L
+        /** The same while TalkBack may be reading it. */
+        private const val READING = 8_000L
 
         @android.annotation.SuppressLint("StaticFieldLeak") // the application's context
         private var instance: ForgeMessageCentre? = null
@@ -324,6 +343,10 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
             instance ?: ForgeMessageCentre(context.applicationContext).also { instance = it }
     }
 }
+
+/** What a screen reader says of a card. */
+private fun Card.spoken(warningWord: String): String =
+    listOf(position, if (warning) warningWord else "", title, body, time).filter { it.isNotEmpty() }.joinToString(". ")
 
 internal fun Context.screenReaderOn(): Boolean =
     (getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
@@ -493,6 +516,11 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
     Box(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = PEEK * behind).height(IntrinsicSize.Min)
             .onSizeChanged { if (it.width > 0) width = it.width.toFloat() }
             .onGloballyPositioned { left = it.positionInWindow().x }) {
+        // Stands there all the time, so a change of its words is said.
+        Box(Modifier.size(1.dp).clearAndSetSemantics {
+            liveRegion = LiveRegionMode.Assertive
+            if (centre.said.isNotEmpty()) contentDescription = centre.said
+        })
         cards.take(4).withIndex().reversed().forEach { (index, card) ->
             androidx.compose.runtime.key(card.id) {
                 val depth = { maxOf(0f, index - progress()) }
@@ -525,8 +553,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
                         }
                             .combinedClickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onLongClick = { menu = true }) { if (card.opens) opened(card) }
                             .clearAndSetSemantics {
-                                contentDescription = listOf(card.position, if (card.warning) words.warning else "", card.title, card.body, card.time)
-                                    .filter { it.isNotEmpty() }.joinToString(". ")
+                                contentDescription = card.spoken(words.warning)
                                 if (card.opens) {
                                     role = Role.Button
                                     onClick(words.open) { opened(card); true }

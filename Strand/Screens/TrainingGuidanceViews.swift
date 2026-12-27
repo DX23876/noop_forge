@@ -48,7 +48,7 @@ struct TrainingAdviceCard: View {
                 Text(TrainingGuidanceText.reason(advice))
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if advice.state == .done {
+                if advice.state == .done, advice.reason != .safety {
                     Text(TrainingGuidanceText.doneLine).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
                 if advice.ateTooLittle {

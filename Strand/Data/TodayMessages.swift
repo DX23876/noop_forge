@@ -59,7 +59,26 @@ enum TodayMessages {
         var topic: String?
         /// What stands at the foot in place of the time ("Step 2 of 4").
         var foot: String?
+        /// The logical day it is about, for what is read once for a day: it is not said on a later one.
+        var day: String?
     }
+
+    /// The days the parts of Today were read for. In the morning they still hold yesterday, and under today's name that
+    /// would be said, posted and counted as said.
+    struct ReadFor: Codable, Equatable, Sendable {
+        var page: String?
+        var advice: String?
+        var momentum: String?
+        /// The advice was waited for long enough: it can stay away for good.
+        var waited: Bool?
+
+        /// The first look of a day waits for its page and, for a moment, for its advice.
+        func waits(day: String) -> Bool { (page ?? "") < day || (waited != true && (advice ?? "") < day) }
+    }
+
+    /// The day something is said for that was read for `read`, never a later one than today. The training guidance goes
+    /// by the calendar, so after midnight it is a day ahead.
+    static func day(read: String?, now: Date = Date()) -> String { min(read ?? "", LogicalDay.key(now)) }
 
     /// One card, ready to draw.
     struct Card: Codable, Equatable, Identifiable, Sendable {
@@ -118,18 +137,19 @@ enum TodayMessages {
     /// coach's own for this advice.
     static func advice(state: String, reason: String, headline: String, reasonText: String, coach: String?, day: String,
                        saysItAll: Bool, notes: [String] = []) -> Item? {
+        // "Rest today and have it checked" is a message of its own and decided first: it speaks before the night is in, after
+        // a session of the day and whatever became of the advice before.
+        let safety = reason == AdviceReason.safety.rawValue
         // While the night is not in, the night itself is the message (`state.nightPending`).
-        guard state != AdviceState.waitingForNight.rawValue else { return nil }
-        let done = state == AdviceState.done.rawValue
-        // "Rest today and have it checked" is a message of its own: whatever became of the day's advice before, it speaks.
-        let safety = !done && reason == AdviceReason.safety.rawValue
+        guard safety || state != AdviceState.waitingForNight.rawValue else { return nil }
+        let done = !safety && state == AdviceState.done.rawValue
         let kind = done ? "advice.done" : "advice." + reason
         let why = coach.map(plain) ?? (done ? TrainingGuidanceText.doneLine : saysItAll ? "" : reasonText)
         let title = done ? String(localized: "Done for today") : headline
         return Item(id: MessageStack.daily(done ? "advice-done" : safety ? "advice-safety" : "advice", day: day), kind: kind, title: title,
                     // The coach's note of the morning stands nowhere else on Today, so it stays when the day is done.
                     body: done ? coach.map(plain) ?? "" : ([why] + notes).filter { !$0.isEmpty }.joined(separator: " "),
-                    page: coach == nil ? "advice" : "adviceCoach")
+                    page: coach == nil ? "advice" : "adviceCoach", day: day)
     }
 
     /// `basis` is what the advice stands on (`TrainingGuidanceText.basisLine`).
@@ -150,7 +170,7 @@ enum TodayMessages {
                     kind: reached ? "stepGoalReached" : kind, title: headline,
                     body: [detail, actionLine ?? ""].filter { !$0.isEmpty }.joined(separator: " "),
                     severity: tone == "critical" ? 2 : tone == "caution" ? 1 : 0,
-                    action: asks ? .answer : nil, topic: topic)
+                    action: asks ? .answer : nil, topic: topic, day: day)
     }
 
     /// Whether a Momentum row speaks on the card. With the Momentum tile on the board the tile is their place (owner
@@ -167,7 +187,7 @@ enum TodayMessages {
     /// What the state of the day says (`TodayStateLineText.read`).
     static func state(_ m: TodayStateLineText.Message, day: String) -> Item {
         Item(id: MessageStack.daily(m.kind, day: day), kind: m.kind, title: m.title, body: m.body,
-             action: m.kind == "state.nightPending" ? .confirmWake : nil)
+             action: m.kind == "state.nightPending" ? .confirmWake : nil, day: day)
     }
 
     /// The illness hint. More signals than before are "worse", so one put away speaks again.
@@ -208,7 +228,9 @@ enum TodayMessages {
     /// What Forge is doing in the first week (`FirstWeekLine`), a new line each day; the look back at its end is one
     /// message for all of its days.
     static func firstWeek(_ text: String, recap: Bool, day: String) -> Item {
-        said(text, id: recap ? "firstWeekRecap" : MessageStack.daily("firstWeek", day: day), kind: "hint.firstWeek")
+        var item = said(text, id: recap ? "firstWeekRecap" : MessageStack.daily("firstWeek", day: day), kind: "hint.firstWeek")
+        item.day = day
+        return item
     }
 
     /// The strap's first history download; its percent moves while it stands there.
@@ -231,7 +253,7 @@ enum TodayMessages {
     /// The trip's plan, on a day of it.
     static func jetLag(line: String, today: String, day: String) -> Item {
         Item(id: MessageStack.daily("jetLag", day: day), kind: "hint.jetLag", title: String(localized: "Time zone change"),
-             body: line + " " + today)
+             body: line + " " + today, day: day)
     }
 
     static func finishSetup(progress: String) -> Item {
@@ -252,14 +274,18 @@ enum TodayMessages {
 
     /// The cards to show now, with the inbox and the state as they are to be kept. `facts` are asked first: a warning whose
     /// cause is gone leaves the card and stays in the inbox as something that was. `quiet`: nobody touched the card for a
-    /// moment, so a new message may come to the front (`MessageStack.resolve`).
-    static func settle(_ items: [Item], inbox old: AppMessageInbox, state: MessageStack.State, now: Date = Date(),
+    /// moment, so a new message may come to the front, and only a warning with `reading` (`MessageStack.resolve`). Before the
+    /// parts of today are read (`readFor`) there is no card, and nothing is posted or counted as said.
+    static func settle(_ found: [Item], inbox old: AppMessageInbox, state: MessageStack.State, now: Date = Date(),
                        bedtimeMinute: Int? = nil, pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false,
-                       facts: AppMessageFacts = .init(), calendar: Calendar = .current) -> Result {
+                       reading: Bool = false, readFor: ReadFor? = nil, facts: AppMessageFacts = .init(),
+                       calendar: Calendar = .current) -> Result {
         let ts = Int(now.timeIntervalSince1970)
+        let day = LogicalDay.key(now)
+        if readFor?.waits(day: day) == true { return Result(cards: [], inbox: old, state: state) }
+        let items = found.filter { ($0.day ?? day) >= day }
         var inbox = old
         inbox.ask(facts, now: ts)
-        let day = LogicalDay.key(now)
         var byID: [String: (item: Item, message: AppMessage?)] = [:]
         var candidates: [MessageStack.Candidate] = []
         let listed = inbox.messages.filter { $0.expiresAt > ts }
@@ -291,7 +317,7 @@ enum TodayMessages {
         }
         let clock = MessageStack.Clock(now: ts, calendar: calendar, bedtimeMinute: bedtimeMinute ?? 23 * 60)
         let resolved = MessageStack.resolve(candidates, state: state, clock: clock, day: day, pictures: pictures,
-                                            holding: holding, quiet: quiet)
+                                            holding: holding, quiet: quiet, reading: reading)
 
         for id in resolved.toInbox {
             guard let entry = byID[id] else { continue }

@@ -1,5 +1,6 @@
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import XCTest
 @testable import NoopCore
 
@@ -243,6 +244,166 @@ final class TodayMessagesTests: XCTestCase {
         let o = try await call("messages.todayFacts", ["now": now, "inbox": inbox([.batteryLow], at: at(8)).encoded(), "facts": ["battery": 80]])
         XCTAssertEqual(o["ended"] as? [String], ["battery-low"])
         XCTAssertEqual(AppMessageInbox.decode(o["inbox"] as? String).messages.map(\.over), [true])
+    }
+
+    // MARK: The second review of 2026-12-27
+
+    /// L1: whatever became of the day's advice, "rest and have it checked" speaks.
+    func testSafetySpeaksInEveryStateOfTheAdvice() throws {
+        // Trained first and felt it then; the night still on its way; no score for the night; a scored morning.
+        for (name, input) in [("done", MorningAdviceInput(charge: 80, night: .scored, trainedToday: true, safetyStop: true)),
+                              ("waiting", MorningAdviceInput(charge: nil, night: .pending, safetyStop: true)),
+                              ("no score", MorningAdviceInput(charge: nil, night: .missing, safetyStop: true)),
+                              ("ready", MorningAdviceInput(charge: 80, night: .scored, safetyStop: true))] {
+            let item = try XCTUnwrap(TodayMessages.advice(MorningAdvice.resolve(input), coach: nil, basis: nil, day: "2026-12-26"), name)
+            XCTAssertEqual(item.kind, "advice.safety", name)
+            XCTAssertEqual(item.id, "advice-safety:2026-12-26", name)
+            XCTAssertEqual(item.title, String(localized: "Rest today and have it checked"), name)
+            XCTAssertTrue(item.body.hasPrefix(String(localized: "A rest day is planned for today. The note below says what happens next.")), name)
+            // And nothing beside it says train or move, all day long.
+            let walk = try XCTUnwrap(TodayMessages.momentum(kind: "stepGoal", tone: "neutral", headline: "2,000 steps to go", detail: "",
+                                                            actionLine: nil, asks: false, topic: nil, day: "2026-12-26"))
+            for hour in [7, 16, 23] { XCTAssertEqual(settle([walk, item], now: at(hour)).cards.map(\.kind), ["advice.safety"], name) }
+        }
+    }
+
+    /// L1: neither the advice nor "Done for today", read before, keeps it back, and a session after it does not end it.
+    func testSafetySpeaksAfterTheDayWasRead() throws {
+        func safety(_ state: String) throws -> TodayMessages.Item {
+            try XCTUnwrap(TodayMessages.advice(state: state, reason: "safety", headline: "Rest today and have it checked", reasonText: "Why.",
+                                               coach: nil, day: "2026-12-26", saysItAll: false), state)
+        }
+        let done = try XCTUnwrap(TodayMessages.advice(state: "done", reason: "lowCharge", headline: "", reasonText: "", coach: nil,
+                                                      day: "2026-12-26", saysItAll: false))
+        var r = settle([advice], now: at(7))
+        TodayMessages.read(r.cards[0], inbox: &r.inbox, state: &r.state, now: at(7, 5))
+        r = settle([done], r.inbox, r.state, now: at(12))
+        TodayMessages.read(try XCTUnwrap(r.cards.first), inbox: &r.inbox, state: &r.state, now: at(12, 5))
+        r = settle([try safety("done")], r.inbox, r.state, now: at(13))
+        XCTAssertEqual(r.cards.map(\.kind), ["advice.safety"])
+        XCTAssertTrue(try XCTUnwrap(r.cards.first).warning)
+        // It was there in the morning, a walk is recorded at noon: the same card stands on.
+        let morning = settle([try safety("ready")], now: at(8))
+        let noon = settle([try safety("done")], morning.inbox, morning.state, now: at(12))
+        XCTAssertEqual(noon.cards.map(\.id), morning.cards.map(\.id))
+        XCTAssertEqual(noon.inbox.messages.map(\.over), [nil])
+        // Answered: gone from the card, and in the list as something that was.
+        let answered = settle([], noon.inbox, noon.state, now: at(14))
+        XCTAssertTrue(answered.cards.isEmpty)
+        XCTAssertEqual(answered.inbox.messages.map(\.over), [true])
+    }
+
+    /// L2: not knowing whether it charges is not "it does not charge".
+    func testAnEndedBatteryWarningStaysEndedWhileChargingIsUnknown() {
+        for (kind, level, facts) in [(AppMessageKind.batteryCritical, 13, AppMessageFacts(battery: 13, connected: true)),
+                                     (.batteryLow, 20, AppMessageFacts(battery: 20, connected: true)),
+                                     (.batteryRuntime, 20, AppMessageFacts(battery: 20, hoursLeft: 12, connected: true)),
+                                     (.batteryFull, 96, AppMessageFacts(battery: 96, connected: true))] {
+            var i = inbox([kind], at: at(20))
+            // On the charger, or for a full strap off it for a while.
+            i.ask(kind == .batteryFull ? .init(battery: 90, connected: true) : .init(battery: 11, charging: true, connected: true), now: ts(at(20, 5)))
+            XCTAssertEqual(i.messages.map(\.over), [true], kind.rawValue)
+            i.ask(facts, now: ts(at(20, 30)))
+            XCTAssertEqual(i.messages.map(\.over), [true], "\(kind.rawValue) at \(level) %, charging unknown")
+        }
+        // Off the charger again and still low: that is known, so it speaks again.
+        var i = inbox([.batteryCritical], at: at(20))
+        i.ask(.init(battery: 11, charging: true, connected: true), now: ts(at(20, 5)))
+        i.ask(.init(battery: 13, charging: false, connected: true), now: ts(at(20, 30)))
+        XCTAssertEqual(i.messages.map(\.over), [nil])
+    }
+
+    /// L4: "won't last the night" looks at the strap as soon as something is known about it.
+    func testTheNightWarningEndsWhenTheStrapWasChargedOutOfReach() {
+        func after(_ facts: AppMessageFacts) -> Bool? {
+            var i = AppMessageInbox()
+            i.upsert(kind: .batteryBedtime, id: "battery-bedtime", title: "", body: "", numbers: ["left": 6, "needed": 12], now: ts(at(21)))
+            i.ask(facts, now: ts(at(22)))
+            return i.messages[0].over
+        }
+        XCTAssertEqual(after(.init(battery: 80, charging: false, connected: true)), true, "the level alone is enough")
+        XCTAssertEqual(after(.init(battery: 80, hoursLeft: 90, connected: true)), true)
+        XCTAssertNil(after(.init()), "nothing known changes nothing")
+        XCTAssertNil(after(.init(battery: 18, charging: false, connected: true)))
+        XCTAssertNil(after(.init(battery: 30, charging: false, hoursLeft: 13, connected: true)), "to 0 %, not to where the strap goes dark")
+    }
+
+    /// L3: what was read for yesterday is not said today, and today's own message keeps its time.
+    func testYesterdaysAdviceIsNeverSaidUnderTodaysName() async throws {
+        let tomorrow = at(7).addingTimeInterval(86_400)
+        func look(_ page: String, _ advice: String, waited: Bool, at now: Date, state: String = "done", inbox: String = "",
+                  kept: String = "") async throws -> [String: Any] {
+            let args: [String: Any] = ["now": now.timeIntervalSince1970, "inbox": inbox, "state": kept, "pictures": [String](),
+                                       "found": ["readFor": ["page": page, "advice": advice, "momentum": advice, "waited": waited],
+                                                 "advice": ["state": state, "reason": "lowCharge", "headline": "Take it easy today", "reasonText": "Why."],
+                                                 "momentum": [["kind": "streak", "tone": "positive", "headline": "A week in a row", "detail": ""]],
+                                                 "finishSetup": "2 of 5 done"]]
+            let out = await CoreCall.run("messages.today", String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self))
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
+        }
+        func kinds(_ o: [String: Any]) -> [String] { (o["cards"] as? [[String: Any]] ?? []).compactMap { $0["kind"] as? String } }
+        func list(_ o: [String: Any]) -> [AppMessage] { AppMessageInbox.decode(o["inbox"] as? String).messages }
+        func entries(_ o: [String: Any]) -> [String] { MessageStack.State.decode(o["state"] as? String).entries.keys.sorted() }
+        let old = "2026-12-26", new = "2026-12-27"
+        // The page itself is yesterday's, and the page is today's but its advice is still being read: no word yet.
+        for o in [try await look(old, old, waited: true, at: tomorrow), try await look(new, old, waited: false, at: tomorrow)] {
+            XCTAssertEqual(kinds(o), [])
+            XCTAssertEqual(list(o), [])
+            XCTAssertEqual(entries(o), [])
+        }
+        // The advice does not come: everything else speaks, yesterday's does not.
+        let without = try await look(new, old, waited: true, at: tomorrow)
+        XCTAssertEqual(kinds(without), ["hint.finishSetup"])
+        XCTAssertFalse(entries(without).contains { $0.hasPrefix("advice") || $0.hasPrefix("momentum") })
+        XCTAssertFalse(list(without).contains { $0.kind == .dailyAdvice })
+        // Trained in the afternoon: "Done for today" has its whole time.
+        let o = try await look(new, new, waited: false, at: at(17).addingTimeInterval(86_400),
+                               inbox: without["inbox"] as? String ?? "", kept: without["state"] as? String ?? "")
+        XCTAssertTrue(kinds(o).contains("advice.done"))
+        XCTAssertTrue(kinds(o).contains("streak"))
+        // After midnight the training day is a new one and the evening is not over: it is still said.
+        let night = try await look(old, new, waited: false, at: at(1).addingTimeInterval(86_400))
+        XCTAssertTrue(entries(night).contains("advice-done:" + old))
+    }
+
+    /// L8: while a screen reader reads the card nothing new takes its place but a warning.
+    func testAWarningComesForwardUnderAScreenReader() async throws {
+        let quiet: (Bool, [[String: Any]]) async throws -> [String] = { reading, strap in
+            let now = self.at(9)
+            var inbox = self.inbox([.personalBest], at: self.at(8))
+            inbox.upsert(kind: .dayStreak, id: "new", title: "New", body: "", now: self.ts(self.at(8, 30)))
+            var found: [String: Any] = [:]
+            strap.first.map { found["strap"] = $0 }
+            let args: [String: Any] = ["now": now.timeIntervalSince1970, "inbox": inbox.encoded(), "state": "", "pictures": [String](),
+                                       "found": found, "holding": "personal-best", "quiet": true, "reading": reading]
+            let out = await CoreCall.run("messages.today", String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self))
+            let o = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
+            return (o["cards"] as? [[String: Any]] ?? []).compactMap { $0["kind"] as? String }
+        }
+        let strap: [String: Any] = ["kind": "noHistory", "cause": "unknown", "urgent": true]
+        let read = try await quiet(true, [])
+        XCTAssertEqual(read, ["personal-best", "day-streak"], "what is read stays where it is")
+        let warned = try await quiet(true, [strap])
+        XCTAssertEqual(warned, ["hint.strapSync", "personal-best", "day-streak"])
+        let seen = try await quiet(false, [strap])
+        XCTAssertEqual(seen, ["hint.strapSync", "day-streak", "personal-best"])
+    }
+
+    /// L9: beside its goal a day's water reads as reached only when it is.
+    func testWaterJustBelowTheGoalDoesNotReadAsReached() async throws {
+        func ask(_ op: String, _ ml: Double, _ goal: Int, _ units: String) async throws -> [String: Any] {
+            let out = await CoreCall.run(op, #"{"ml":\#(ml),"goalMl":\#(goal),"units":"\#(units)"}"#)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
+        }
+        func number(_ ml: Double, _ goal: Int, _ units: String) async throws -> Double? { try await ask("water.total", ml, goal, units)["number"] as? Double }
+        let below = try await number(3_150, 3_200, "metric"), met = try await number(3_200, 3_200, "metric")
+        XCTAssertEqual(below, 3.1)
+        XCTAssertEqual(met, 3.2)
+        let line = try await ask("water.card", 3_150, 3_200, "metric")["text"] as? String
+        XCTAssertEqual(line, WaterText.number(WaterUnits.metric.total(3_100)) + " / " + WaterText.total(3_200, units: .metric))
+        let ounces = try await number(3_190, 3_200, "imperial"), all = try await number(3_200, 3_200, "imperial")
+        XCTAssertEqual(ounces, 107)
+        XCTAssertEqual(all, 108)
     }
 
     func testAHeadlineIsTheFirstSentence() {

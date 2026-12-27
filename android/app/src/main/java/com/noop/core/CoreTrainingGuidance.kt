@@ -208,10 +208,11 @@ object TrainingGuidanceHolder {
      *  days reads again when this moves, even when the snapshot itself is unchanged. */
     val loads: kotlinx.coroutines.flow.StateFlow<Int> = count
 
-    /** Reads the snapshot unless one for `revision` and `generation` is already loaded. Call off the main thread. */
+    /** Reads the snapshot unless today's for `revision` and `generation` is already loaded. Call off the main thread. */
     suspend fun ensure(context: Context, revision: Long, generation: Int, maxHR: Double?, sex: String,
                        dismissed: List<String>) {
-        val key = "$revision|$generation"
+        // A new day has its own advice, without a new piece of data.
+        val key = "$revision|$generation|${java.time.LocalDate.now()}"
         if (loadedKey == key) return
         lock.lock()
         try {

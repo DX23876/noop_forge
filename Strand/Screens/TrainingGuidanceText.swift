@@ -28,7 +28,8 @@ enum TrainingGuidanceText {
     /// Where the reason names the lane, the headline does too, so "Easy" on a cardio-heavy week reads "Strength rather
     /// than cardio today". Shared with the Android core, so both apps say the same in every language.
     static func headline(_ advice: MorningAdviceReading) -> String {
-        if advice.state == .waitingForNight { return String(localized: "Last night isn't in yet") }
+        // An open warning sign does not wait for the night.
+        if advice.state == .waitingForNight, advice.reason != .safety { return String(localized: "Last night isn't in yet") }
         switch advice.reason {
         case .safety: return String(localized: "Rest today and have it checked")
         case .illness, .strainedRecovery: return String(localized: "Recover today")
@@ -54,9 +55,8 @@ enum TrainingGuidanceText {
     /// Why, in everyday words: what the body or the week shows, and what today's choice does about it. Written the
     /// way a coach would say it (owner 2026-11-28), no method names, no figures.
     static func reason(_ advice: MorningAdviceReading) -> String {
-        switch advice.state {
-        case .waitingForNight: return String(localized: "Your advice follows as soon as your night and your Charge are in.")
-        case .done, .ready: break
+        if advice.state == .waitingForNight, advice.reason != .safety {
+            return String(localized: "Your advice follows as soon as your night and your Charge are in.")
         }
         switch advice.reason {
         case .safety:
