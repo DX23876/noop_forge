@@ -245,7 +245,8 @@ private fun SuggestionCard(r: CoreActivity.Result, item: CoreActivity.Item, more
                     }
                 }
                 androidx.compose.foundation.layout.Box {
-                    Pill(stringResource(R.string.forge_hint_dismiss), null, tint) { menu = true }
+                    Pill(stringResource(R.string.forge_hint_dismiss), null, tint,
+                         hint = com.noop.core.StudioText.t("Choose why this activity was not a workout.")) { menu = true }
                     androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(r.label("notTraining")) },
@@ -265,12 +266,12 @@ private fun SuggestionCard(r: CoreActivity.Result, item: CoreActivity.Item, more
 }
 
 @Composable
-private fun Pill(label: String, icon: ImageVector?, tint: Color, prominent: Boolean = false, onClick: () -> Unit) {
+private fun Pill(label: String, icon: ImageVector?, tint: Color, prominent: Boolean = false, hint: String? = null, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(
         Modifier.clip(RoundedCornerShape(50))
             .background(if (prominent) tint else tint.copy(alpha = 0.14f))
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = hint, role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp).padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {

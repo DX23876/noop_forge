@@ -338,6 +338,15 @@ val buildCoreLocalization by tasks.registering {
 // The licence texts of the third-party code, verbatim, from the folder the Apple apps ship them from; the
 // Acknowledgements page opens them (`<resource>.txt`, named by the core's credit list).
 android.sourceSets.getByName("main").assets.srcDir(rootProject.file("../Strand/Resources/ThirdParty"))
+// The turnable exercise figure: the page, the figure and the movements the iPhone uses, in a folder of their own.
+// Renamed on the way, because the asset packager unpacks a `.gz` and drops the ending.
+val exercise3DAssets = layout.buildDirectory.dir("generated/exercise3d")
+val copyExercise3D = tasks.register<Sync>("copyExercise3D") {
+    from(rootProject.file("../Exercise3D")) { into("Exercise3D"); rename("(.+)\\.gz$", "$1.gzip") }
+    into(exercise3DAssets)
+}
+android.sourceSets.getByName("main").assets.srcDir(exercise3DAssets)
+tasks.named("preBuild") { dependsOn(copyExercise3D) }
 if (forkSwiftCore) {
     android.sourceSets.getByName("main").jniLibs.srcDir(forkSwiftCoreLibs)
     android.sourceSets.getByName("main").assets.srcDir(forkCoreLocalization)

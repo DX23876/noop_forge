@@ -269,6 +269,7 @@ private fun CardColumn(content: @Composable androidx.compose.foundation.layout.C
 private fun DeleteDialog(words: CoreOlderStrapData.Confirm, onDismiss: () -> Unit, onDelete: () -> Unit) {
     var typed by remember { mutableStateOf("") }
     val matches = com.noop.ui.confirmWordMatches(typed, words.word)
+    val confirmationWord = com.noop.core.StudioText.t("Confirmation word")
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Palette.surfaceOverlay,
@@ -283,7 +284,7 @@ private fun DeleteDialog(words: CoreOlderStrapData.Confirm, onDismiss: () -> Uni
                     singleLine = true,
                     placeholder = { Text(words.word, style = NoopType.body, color = Palette.textSecondary) },
                     colors = com.noop.ui.devicesFieldColors(),
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = words.word },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = confirmationWord },
                 )
             }
         },

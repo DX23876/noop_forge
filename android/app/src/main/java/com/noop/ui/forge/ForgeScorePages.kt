@@ -32,12 +32,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.EffortScale
 import com.noop.ui.UnitFormatter
@@ -182,15 +184,33 @@ internal fun ScoreExplainer(title: String, text: String, picture: ExplainedScore
     }
 }
 
+/** A driver as it is read aloud: its points, its value and the usual, and which way it moved the score (iOS
+ *  `driverAccessibilityLabel`). */
+@Composable
+private fun driverSpoken(label: String, points: Int, value: String, usual: String?): String {
+    val moved = when {
+        points == 0 -> StudioText.t("no change")
+        points == 1 -> StudioText.t("up 1 point")
+        points > 1 -> StudioText.t("up %lld points", points)
+        points == -1 -> StudioText.t("down 1 point")
+        else -> StudioText.t("down %lld points", -points)
+    }
+    val verdict = when { points > 0 -> StudioText.t("helps"); points < 0 -> StudioText.t("holds back"); else -> StudioText.t("neutral") }
+    return if (usual == null) StudioText.t("%@: %@. %@. %@.", label, moved, value, verdict)
+    else StudioText.t("%@: %@. %@, %@. %@.", label, moved, value, usual, verdict)
+}
+
 /** One "Why N?" row, as iOS's `ForgeWhyRow`: the factor, its value, its direction, the 0 to 100 track with the usual. */
 @Composable
 internal fun WhyRow(label: String, value: String, delta: Int, usual: String?, track: Pair<Double, Double?>?,
-                   band: ClosedFloatingPointRange<Double>? = null) {
+                   band: ClosedFloatingPointRange<Double>? = null, spoken: String? = null) {
     // iOS `ForgeWhyRow`: the factor, its value and which way it moved the score in words, then a track with the usual
     // range as a band, the usual value as a mark and last night as a ringed dot.
     val colors = Forge.colors
     val dot = when { delta > 0 -> colors.charge; delta < 0 -> colors.effort; else -> colors.textSecondary }
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { },
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).then(
+               if (spoken == null) Modifier.semantics(mergeDescendants = true) { }
+               else Modifier.clearAndSetSemantics { contentDescription = spoken }),
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, modifier = Modifier.weight(1f))
@@ -317,7 +337,7 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         val trend = remember(days, scale) { days.map { it.first to shown(it.second) } }
         // The ring is today's; without an Effort yet nothing is said about yesterday's.
         if (days.lastOrNull()?.first == today.toString()) ScoreUsual(trend, "strain") { String.format(Locale.getDefault(), if (max <= 21) "%.1f" else "%.0f", it) }
-        ForgeScoreTrend(com.noop.core.StudioText.t("Your days"), trend, max, colors.effort, bars = true,
+        ForgeScoreTrend(StudioText.t("Your days"), trend, max, colors.effort, bars = true,
                         bands = remember(days, scale) { days.mapNotNull { d -> effortTargetStored(d.third)?.let { d.first to shown(it.start)..shown(it.endInclusive) } }.toMap() },
                         caption = stringResource(R.string.forge_sp_band), loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("strain") { ScoreExplainer(stringResource(R.string.forge_sp_effort_how), stringResource(R.string.forge_sp_effort_how_text), ExplainedScore.Effort, onCard = true) }
@@ -359,7 +379,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
         ScorePageHead(stringResource(R.string.forge_rest), carriedCaption ?: stringResource(R.string.forge_last_night), onBack)
         val sentence = night?.let { n ->
             val zone = ZoneId.systemDefault()
-            com.noop.core.StudioText.t("%@ asleep, %@ to %@", durationWords(SleepSummary.of(n).asleepMin),
+            StudioText.t("%@ asleep, %@ to %@", durationWords(SleepSummary.of(n).asleepMin),
                            java.time.Instant.ofEpochSecond(n.startTs).atZone(zone).format(clock),
                            java.time.Instant.ofEpochSecond(n.endTs).atZone(zone).format(clock))
         }
@@ -396,7 +416,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
             }
         }
         ScoreUsual(days, "sleep_performance") { it.roundToInt().toString() }
-        ForgeScoreTrend(com.noop.core.StudioText.t("Your nights"), days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
+        ForgeScoreTrend(StudioText.t("Your nights"), days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("sleep_performance") { ScoreExplainer(stringResource(R.string.forge_sp_rest_how), stringResource(R.string.forge_sp_rest_how_text), ExplainedScore.Rest, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
@@ -451,7 +471,8 @@ internal fun ChargeDriverRows(drivers: List<com.noop.analytics.ChargeDriver>,
             else -> driverValue(d)
         }
         WhyRow(driverLabel(d.label), value, d.deltaPoints.coerceIn(-1, 1), usual,
-               range?.let { it.position to null }, range?.let { it.bandLow..it.bandHigh })
+               range?.let { it.position to null }, range?.let { it.bandLow..it.bandHigh },
+               spoken = driverSpoken(driverLabel(d.label), d.deltaPoints, value, usual))
     }
 }
 
@@ -462,7 +483,9 @@ internal fun scorePercentText(value: Double): String =
 /** The night the Charge ring shows with what moved its score: today's once scored, else the last scored one. */
 internal class ChargeNight(val row: com.noop.data.DailyMetric?, val baselines: com.noop.analytics.ChargeBaselines.Resolved?,
                            val drivers: List<com.noop.analytics.ChargeDriver>,
-                           val ranges: Map<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>)
+                           val ranges: Map<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>,
+                           /** The nights gathered while Charge learns its baseline; null once it scores. */
+                           val learnedNights: Int? = null)
 
 /** One read of the drivers for the Charge page and Today's timeline, so the two name the same figures. */
 @Composable
@@ -473,8 +496,18 @@ internal fun rememberChargeNight(viewModel: AppViewModel): ChargeNight {
     val recent by viewModel.recentDays.collectAsState()
     val traits by viewModel.restTraits.collectAsState()
     val todayKey = LocalDate.now().toString()
+    // The core says whether Charge is learning its baseline, as Today's ring asks it: after a recalibration no
+    // earlier night stands in then (iOS `ChargeDisplay.resolve`).
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val learnedNights by produceCachedState<Int?>("score.charge.learned.$todayKey", null, revision) {
+        withContext(Dispatchers.IO) {
+            CoreRead.open(context)
+            com.noop.core.CoreTodaySnapshot.read(context)?.takeIf { it.chargeState == "calibrating" }?.calibratingNights
+        }
+    }
     // The row the ring reads: today's once scored, else the last scored night carried over.
-    val row = today?.takeIf { it.recovery != null } ?: recent.lastOrNull { it.recovery != null && it.day <= todayKey }
+    val row = today?.takeIf { it.recovery != null }
+        ?: recent.lastOrNull { it.recovery != null && it.day <= todayKey }.takeIf { learnedNights == null }
     val baselines = remember(inputs, row) { row?.let { inputs?.resolve(it.day) } }
     val drivers = remember(baselines, row, traits) { com.noop.ui.recoveryChargeDrivers(baselines, row, traits) }
     // Each driver's usual range from the nights before the shown one, read and placed by the shared core.
@@ -498,7 +531,9 @@ internal fun rememberChargeNight(viewModel: AppViewModel): ChargeNight {
             }.toMap()
         }
     }
-    return remember(row, baselines, drivers, ranges) { ChargeNight(row, baselines, drivers, ranges) }
+    return remember(row, baselines, drivers, ranges, learnedNights) {
+        ChargeNight(row, baselines, drivers, ranges, learnedNights.takeIf { row == null })
+    }
 }
 
 /**
@@ -563,7 +598,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                 }), ForgeBadgeTone.Neutral)
             }
             ChargeDriversCard(drivers, ranges)
-        }
+        } else night.learnedNights?.let { ChargeLearning(it) }
         // While the coach is on, the one question iOS offers here.
         if (com.noop.ui.BottomBarStyleStore.coachEnabled) {
             val select = LocalForgeTabSelect.current
@@ -575,9 +610,22 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                      }.padding(horizontal = 14.dp, vertical = 10.dp))
         }
         ScoreUsual(days, "recovery") { it.roundToInt().toString() }
-        ForgeScoreTrend(com.noop.core.StudioText.t("Your days"), days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
+        ForgeScoreTrend(StudioText.t("Your days"), days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("recovery") { ScoreExplainer(stringResource(R.string.forge_ch_how), stringResource(R.string.forge_ch_how_text), ExplainedScore.Charge, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
+    }
+}
+
+/** Before the first Charge: how many of the nights it needs are there, and how many are to come. */
+@Composable
+internal fun ChargeLearning(nights: Int, onCard: Boolean = false) {
+    val seed = com.noop.analytics.Baselines.minNightsSeed
+    val left = (seed - nights).coerceAtLeast(0)
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(StudioText.t("Getting to know you, %lld of %lld nights", nights, seed),
+             style = Forge.type.subhead, color = if (onCard) Forge.colors.textSecondary else Forge.sceneInk.secondary)
+        Text(if (left == 1) StudioText.t("1 night to go") else StudioText.t("%lld nights to go", left),
+             style = Forge.type.title2, color = if (onCard) Forge.colors.text else Forge.sceneInk.text)
     }
 }
 

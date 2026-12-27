@@ -362,43 +362,10 @@ struct EnergyHeroCard: View {
         }
     }
 
-    /// With no figure on the page there is no estimate to explain, only the strap that has not synced. Nil once
-    /// there is a figure, or when no sync is awaited.
-    var figurelessNote: LocalizedStringKey? {
-        guard summary.totalBurnedSoFar == nil else { return nil }
-        let waiting: LocalizedStringKey = "Your strap hasn't synced today yet — this is an estimate until it does."
-        return qualityNote == waiting ? "Your strap hasn't synced today yet." : nil
-    }
-
-    /// Same wording, same rules as the Today card — including the one that stops NOOP blaming a
-    /// strap that simply has not synced (`EnergyCard.unmeasuredNote`).
-    var qualityNote: LocalizedStringKey? {
-        // A past day is "this day", not "today": the card also shows any day picked from the history.
-        let past = summary.day != Repository.localDayKey(Date())
-        switch summary.source {
-        case .profileOnly:
-            return EnergyCard.unmeasuredNote(
-                base: past ? "No wearable data for this day — this is your estimated basal rate, not a measurement."
-                           : "No wearable data for today yet — this is your estimated basal rate, not a measurement.",
-                strapPaired: strapSync.paired, lastStrapSync: strapSync.lastSync, day: summary.day)
-        case .stepsEstimate:
-            return EnergyCard.unmeasuredNote(
-                base: past ? "Estimated from steps: no device recorded energy on this day."
-                           : "Estimated from steps: no device recorded energy today.",
-                strapPaired: strapSync.paired, lastStrapSync: strapSync.lastSync, day: summary.day)
-        case .loggedActivity:
-            return EnergyCard.unmeasuredNote(
-                base: past ? "Estimated from your logged sessions and steps: no device recorded energy on this day."
-                           : "Estimated from your logged sessions and steps: no device recorded energy today.",
-                strapPaired: strapSync.paired, lastStrapSync: strapSync.lastSync, day: summary.day)
-        case .appleSplit, .strapWornTime, .mixed:
-            switch summary.confidence {
-            case .solid:       return nil
-            case .building:    return "Partly estimated — your device didn't cover the whole day."
-            case .calibrating: return past ? "Mostly estimated — very little of this day was recorded."
-                                           : "Mostly estimated — very little of today was recorded."
-            }
-        }
+    /// What the figure rests on, the sentence both phones show (`EnergyQualityNote`).
+    var qualityNote: String? {
+        let sync = strapSync
+        return EnergyQualityNote.text(summary, strapPaired: sync.paired, lastStrapSync: sync.lastSync)
     }
 
     private var strapSync: (paired: Bool, lastSync: Date?) {

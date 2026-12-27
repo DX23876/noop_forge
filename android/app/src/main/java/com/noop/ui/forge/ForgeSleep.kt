@@ -78,6 +78,7 @@ import com.noop.ui.NapDetectionCard
 import com.noop.core.CoreRead
 import androidx.compose.runtime.produceState
 import com.noop.core.CoreGoals
+import com.noop.core.StudioText
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
@@ -326,11 +327,9 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         // The new design carries the note inside its head when there is a night to show (iOS `ForgeSleepHead`).
         val headCarriesNote = night != null && LocalForgeOpenMore.current != null
         if (model != null && !headCarriesNote) SleepFreshnessCard(viewModel, nights.lastOrNull()?.endTs)
-        if (model != null && night == null) {
-            ForgeCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.forge_no_nights), style = Forge.type.body, color = Forge.colors.textSecondary)
-            }
-        }
+        if (model != null && night == null) ForgeTabHero(stringResource(R.string.forge_last_night), StudioText.t("No night recorded yet"))
+        // Held until the page has read its nights, so the empty state never flashes.
+        if (model == null) ForgePageLoading(cards = 2)
         if (night != null) {
             val rest = wakeDay?.toString()?.let { day ->
                 model?.today?.takeIf { it.restDay == day }?.rest
@@ -386,7 +385,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need, ::needOf,
                            changes = changes, notificationsCard = notificationsCard,
-                           latest = i == nights.lastIndex,
+                           latest = i == nights.lastIndex, read = model != null,
                            onAlarms = { alarms = true },
                            onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
@@ -788,7 +787,8 @@ internal fun SleepDebtLedger(onOpen: () -> Unit) {
     val rest = Forge.colors.rest
     val line = Forge.colors.border
     // The whole card opens the debt page, a chevron at its top corner as on iOS.
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClickLabel = com.noop.core.StudioText.t("Opens your sleep debt over time"),
+                                                role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
         androidx.compose.foundation.layout.Row(Modifier.padding(bottom = ForgeMetrics.space3),
                                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             // The balance alone: the footer counts the nights, and a fixed "Last 14 nights" was wrong with fewer.
@@ -891,7 +891,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double, needOf: (String) -> Double,
                            changes: SleepChangeHost, notificationsCard: @Composable () -> Unit,
-                           latest: Boolean = false,
+                           latest: Boolean = false, read: Boolean = true,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
@@ -949,6 +949,10 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
             }
         }
     }
+    // A night the strap missed entirely is exactly when someone needs this, and there is no night card below to hang
+    // it on (iOS `addSleepRow`).
+    if (night == null && read) LargeRow(Icons.Rounded.Add, Forge.colors.rest, stringResource(R.string.forge_sl_add_row), "",
+                                        onClick = { scope.launch { adding = seedForAdd(false) } })
     changes.undo?.let { held ->
         SleepUndoStrip(held, onUndo = {
             changes.undo = null

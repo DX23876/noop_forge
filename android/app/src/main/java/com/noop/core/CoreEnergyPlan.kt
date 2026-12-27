@@ -18,7 +18,22 @@ object CoreEnergyPlan {
     private const val ACTIVITY = "energy.activityLevel"
     private const val TARGET = "energy.targetKgPerWeek"
 
-    data class Formula(val formula: String, val basalKcal: Double?, val available: Boolean)
+    /** iOS `EnergyOnboarding`: whether the page has explained itself once. */
+    private const val INTRODUCED = "energy.onboarding.seen"
+
+    /** [note] is what the formula is worth for this wearer, [switchStep] the size of the step a switch would make. */
+    data class Formula(val formula: String, val basalKcal: Double?, val available: Boolean, val note: String? = null,
+                       val recommended: Boolean = false, val switchStep: String? = null)
+    data class Level(val level: String, val factor: String, val detail: String)
+    /** The page's sentences, written by the core as the iPhone shows them (`EnergyPlanWords`). */
+    data class Words(
+        val composition: List<Pair<String, Int>>, val balanceRange: String?, val verdict: String?, val maintenance: String?,
+        val balance: String?, val footnote: String?, val target: String?, val nutritionSource: String?, val macroMismatch: String?,
+        /** Whether today's calories were typed in on this page, so they can be taken back here. */
+        val typedToday: Boolean,
+        val formulaHistory: String, val restsOn: String, val perKilogram: String, val aim: String, val corridorEnd: String,
+        val levels: List<Level>, /** Title and text behind each info button. */ val topics: Map<String, Pair<String, String>>,
+    )
     data class Plan(
         val available: Boolean, val measuredMeanKcal: Double?, val allDaysMeanKcal: Double?, val measuredDays: Int,
         val totalDays: Int, val burnQuality: String?, val balanceIntakeDays: Int?, val balanceKcal: Double?, val balanceLowKcal: Double?, val balanceHighKcal: Double?,
@@ -32,6 +47,10 @@ object CoreEnergyPlan {
         val everydayMeanKcal: Double? = null,
         /** The measured resting rate, when entered: value, day and whether it is over a year old. */
         val measuredBasalKcal: Double? = null, val measuredBasalDay: String? = null, val measuredBasalOld: Boolean = false,
+        val proteinG: Double? = null, val carbsG: Double? = null, val fatG: Double? = null,
+        val hasBody: Boolean = false, val words: Words? = null,
+        /** The weekly rate an active weight goal needs, offered with its sentence while it differs from the plan's own. */
+        val goalKgPerWeek: Double? = null, val goalSentence: String? = null,
     )
 
     fun formulaLog(context: Context): String = NoopPrefs.of(context).getString(FORMULA_LOG, "") ?: ""
@@ -44,6 +63,8 @@ object CoreEnergyPlan {
     fun setActivity(context: Context, level: String) = NoopPrefs.of(context).edit().putString(ACTIVITY, level).apply()
     fun setTargetKgPerWeek(context: Context, rate: Double) =
         NoopPrefs.of(context).edit().putFloat(TARGET, rate.toFloat()).apply()
+    fun introduced(context: Context): Boolean = NoopPrefs.of(context).getBoolean(INTRODUCED, false)
+    fun setIntroduced(context: Context) = NoopPrefs.of(context).edit().putBoolean(INTRODUCED, true).apply()
 
     fun plan(context: Context, dismissedWorkouts: List<String>): Plan? {
         if (!SwiftCore.available) return null
@@ -52,13 +73,24 @@ object CoreEnergyPlan {
         val args = JSONObject().withGoalProfile(profile).withGoalHostSettings(context).put("sex", profile.sex)
             .put("lastSync", goalLastSync(context)).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
             .put("activity", activity(context)).put("targetKgPerWeek", targetKgPerWeek(context))
+            .put("bodyUnit", com.noop.ui.UnitPrefs.system(context).raw)
         return parse(SwiftCore.call("energy.plan", args.toString()) ?: return null)
     }
 
     /** Today's intake in kcal; zero records a day of eating nothing. */
-    fun recordIntake(kcal: Double): Boolean {
+    fun recordIntake(kcal: Double): Boolean = written("energy.recordIntake", JSONObject().put("kcal", kcal))
+
+    /** A day entered by hand with the macros that are known; zero calories is a day of eating nothing. */
+    fun recordDay(day: String, kcal: Double, proteinG: Double?, carbsG: Double?, fatG: Double?): Boolean =
+        written("energy.recordDay", JSONObject().put("day", day).put("kcal", kcal).put("proteinG", proteinG)
+            .put("carbsG", carbsG).put("fatG", fatG))
+
+    /** Takes back what was typed in for today; imported and logged food stays. */
+    fun deleteIntake(): Boolean = written("energy.deleteIntake", JSONObject())
+
+    private fun written(op: String, args: JSONObject): Boolean {
         if (!SwiftCore.available) return false
-        val json = SwiftCore.call("energy.recordIntake", JSONObject().put("kcal", kcal).toString()) ?: return false
+        val json = SwiftCore.call(op, args.toString()) ?: return false
         val ok = runCatching { JSONObject(json).optBoolean("ok") }.getOrDefault(false)
         if (ok) CoreShadow.noteDataChanged()
         return ok
@@ -162,7 +194,8 @@ object CoreEnergyPlan {
             formulaTdeeKcal = dbl("formulaTdeeKcal"),
             formulas = if (formulas == null) emptyList() else (0 until formulas.length()).map {
                 formulas.getJSONObject(it).let { f ->
-                    Formula(f.getString("formula"), if (f.isNull("basalKcal")) null else f.optDouble("basalKcal"), f.optBoolean("available"))
+                    Formula(f.getString("formula"), if (f.isNull("basalKcal")) null else f.optDouble("basalKcal"), f.optBoolean("available"),
+                            f.text("note"), f.optBoolean("recommended"), f.text("switchStep"))
                 }
             },
             corridorKcal = if (corridor == null) emptyList() else (0 until corridor.length()).map { corridor.getDouble(it) },
@@ -171,6 +204,29 @@ object CoreEnergyPlan {
             everydayMeanKcal = dbl("everydayMeanKcal"),
             measuredBasalKcal = dbl("measuredBasalKcal"), measuredBasalDay = str("measuredBasalDay"),
             measuredBasalOld = o.optBoolean("measuredBasalOld"),
+            proteinG = dbl("todayProteinG"), carbsG = dbl("todayCarbsG"), fatG = dbl("todayFatG"),
+            hasBody = o.optBoolean("hasBody"), words = o.optJSONObject("words")?.let(::words),
+            goalKgPerWeek = dbl("goalKgPerWeek"), goalSentence = str("goalSentence"),
+        )
+    }
+
+    private fun JSONObject.text(k: String): String? = if (has(k) && !isNull(k)) getString(k) else null
+
+    private fun words(w: JSONObject): Words {
+        fun <T> list(k: String, read: (JSONObject) -> T): List<T> =
+            w.optJSONArray(k)?.let { a -> (0 until a.length()).map { read(a.getJSONObject(it)) } }.orEmpty()
+        val topics = w.optJSONObject("topics") ?: JSONObject()
+        return Words(
+            composition = list("composition") { it.optString("name") to it.optInt("days") }, balanceRange = w.text("balanceRange"),
+            verdict = w.text("verdict"), maintenance = w.text("maintenance"), balance = w.text("balance"),
+            footnote = w.text("footnote"), target = w.text("target"), nutritionSource = w.text("nutritionSource"),
+            macroMismatch = w.text("macroMismatch"), typedToday = w.optBoolean("typedToday"),
+            formulaHistory = w.optString("formulaHistory"), restsOn = w.optString("restsOn"), perKilogram = w.optString("perKilogram"),
+            aim = w.optString("aim"), corridorEnd = w.optString("corridorEnd"),
+            levels = list("levels") { Level(it.optString("level"), it.optString("factor"), it.optString("detail")) },
+            topics = topics.keys().asSequence().associateWith { k ->
+                topics.getJSONObject(k).let { it.optString("title") to it.optString("text") }
+            },
         )
     }
 }

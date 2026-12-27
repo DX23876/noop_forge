@@ -39,7 +39,7 @@ enum HydrationStore {
     /// `noop.hydrationEntries.<yyyy-MM-dd>`. Local-only, on-device, never synced - the same privacy posture
     /// as the day total. The day total in `metricSeries` stays the canonical figure the rest of the app
     /// reads (Today card, ring, 7-day history); the entry list is the editable detail behind it, kept in
-    /// sync so deleting/editing an entry re-derives and re-banks the total.
+    /// sync: deleting/editing an entry moves the total by the difference.
     static let entriesKeyPrefix = "noop.hydrationEntries."
 
     /// AppStorage key for the user's custom container size (ml) (#798). Default `localCupML` until set.
@@ -66,55 +66,6 @@ enum HydrationStore {
     static let importedKey = HydrationRead.importedKey
 
     static func entriesKey(forDay dayKey: String) -> String { entriesKeyPrefix + dayKey }
-}
-
-// MARK: - Per-entry model (#798) - individual logged drinks for edit/delete
-
-/// One logged drink: a stable id, the amount (ml) and the wall-clock time it was logged. Local-only;
-/// persisted as a JSON array per local day. `Codable`/`Equatable` so the list round-trips through
-/// UserDefaults and is unit-testable.
-struct HydrationEntry: Identifiable, Equatable, Codable {
-    let id: UUID
-    var amountMl: Int
-    var loggedAt: Date
-
-    init(id: UUID = UUID(), amountMl: Int, loggedAt: Date = Date()) {
-        self.id = id
-        self.amountMl = amountMl
-        self.loggedAt = loggedAt
-    }
-}
-
-/// Pure list operations over the per-day entries (#798). Kept free of persistence/UI so the add / delete /
-/// edit / total math is unit-testable in isolation. The day total is ALWAYS the sum of the (clamped to ≥ 0)
-/// entry amounts, so deleting or editing an entry can only ever produce a non-negative, self-consistent total.
-enum HydrationEntries {
-    /// Append a new entry. A non-positive amount is rejected (returns the list unchanged) so a stray 0/negative
-    /// can never enter the list, matching `logHydration`'s no-op-on-non-positive contract.
-    /// `id` is the entry's own id when it has one (a drink from the watch carries its write id); an id
-    /// already in the list adds nothing, so one drink never shows as two rows.
-    static func adding(_ entries: [HydrationEntry], amountMl: Int, at date: Date = Date(),
-                       id: UUID = UUID()) -> [HydrationEntry] {
-        guard amountMl > 0, !entries.contains(where: { $0.id == id }) else { return entries }
-        return entries + [HydrationEntry(id: id, amountMl: amountMl, loggedAt: date)]
-    }
-
-    /// Remove the entry with `id` (a no-op if absent).
-    static func removing(_ entries: [HydrationEntry], id: UUID) -> [HydrationEntry] {
-        entries.filter { $0.id != id }
-    }
-
-    /// Set an existing entry's amount. A non-positive amount removes the entry (an edit to 0 is a delete),
-    /// keeping the list free of zero rows. Unknown ids are ignored.
-    static func updating(_ entries: [HydrationEntry], id: UUID, amountMl: Int) -> [HydrationEntry] {
-        guard amountMl > 0 else { return removing(entries, id: id) }
-        return entries.map { $0.id == id ? HydrationEntry(id: $0.id, amountMl: amountMl, loggedAt: $0.loggedAt) : $0 }
-    }
-
-    /// The day total (ml) = sum of the entry amounts, each clamped ≥ 0. Always non-negative.
-    static func total(_ entries: [HydrationEntry]) -> Double {
-        entries.reduce(0) { $0 + Double(max(0, $1.amountMl)) }
-    }
 }
 
 // MARK: - Logging + read seam (Repository extension)
@@ -249,9 +200,7 @@ extension Repository {
         }
         // Already counted. Its row is written right after the first delivery's add, so it is there unless the
         // wearer deleted the drink since (or the phone died in the moment between the two). Not added again
-        // here: a row brought back without its water would return a deleted drink on the next edit's re-bank.
-        // Writing the row first would close that moment but open a worse one, an edit's re-bank counting the
-        // row while the add is still in flight, so the narrow kill window is the accepted trade.
+        // here: a row brought back would show a drink the wearer had deleted. Without it the water still counts.
         guard added else { return true }
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
         let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt,
@@ -271,15 +220,13 @@ extension Repository {
         Self.hydrationEntries(day: day ?? Repository.logicalDayKey(Date()))
     }
 
-    /// Delete one logged entry by id, then re-derive the day total from the surviving entries and re-bank it
-    /// into `metricSeries` so the ring, Today card and 7-day history all reflect the deletion. Returns the
-    /// new day total (ml).
+    /// Delete one logged entry by id and take its water off the day, so the ring, Today card and 7-day history all
+    /// reflect the deletion. Returns the new day total (ml).
     @discardableResult
     func deleteHydrationEntry(id: UUID, day: String? = nil) async -> Double {
         let dayKey = day ?? Repository.logicalDayKey(Date())
-        let next = HydrationEntries.removing(Self.hydrationEntries(day: dayKey), id: id)
-        Self.writeHydrationEntries(next, day: dayKey)
-        return await rebankHydrationTotal(entries: next, day: dayKey)
+        let old = Self.hydrationEntries(day: dayKey)
+        return await changeHydration(from: old, to: HydrationEntries.removing(old, id: id), day: dayKey)
     }
 
     /// Take away everything logged by hand on `day`. Water another app logged stays, since it is not Forge's.
@@ -287,42 +234,41 @@ extension Repository {
     func clearHydration(day: String? = nil) async -> Double {
         let dayKey = day ?? Repository.logicalDayKey(Date())
         Self.writeHydrationEntries([], day: dayKey)
-        return await rebankHydrationTotal(entries: [], day: dayKey)
+        if let store = await storeHandle() {
+            _ = try? await store.upsertMetricSeries([MetricPoint(day: dayKey, key: HydrationStore.key, value: 0)],
+                                                    deviceId: HydrationStore.sourceId)
+        }
+        noteHydrationChanged()
+        return await hydrationImportedTotal(day: dayKey)
     }
 
-    /// Set an existing entry's amount (a non-positive amount deletes it), then re-derive + re-bank the day
-    /// total. Returns the new day total (ml). Backs the "edit a logged drink / set a custom size" flow.
+    /// Set an existing entry's amount (a non-positive amount deletes it) and move the day by the difference.
+    /// Returns the new day total (ml). Backs the "edit a logged drink / set a custom size" flow.
     @discardableResult
     func updateHydrationEntry(id: UUID, amountMl: Int, day: String? = nil) async -> Double {
         let dayKey = day ?? Repository.logicalDayKey(Date())
-        let next = HydrationEntries.updating(Self.hydrationEntries(day: dayKey), id: id, amountMl: amountMl)
-        Self.writeHydrationEntries(next, day: dayKey)
-        return await rebankHydrationTotal(entries: next, day: dayKey)
+        let old = Self.hydrationEntries(day: dayKey)
+        return await changeHydration(from: old, to: HydrationEntries.updating(old, id: id, amountMl: amountMl), day: dayKey)
     }
 
-    /// Re-derive the day total from `entries` and upsert it into `metricSeries` (the canonical total). The
-    /// per-entry list is the source of truth for an edited/deleted day; this keeps the rest of the app in sync.
-    @discardableResult
-    private func rebankHydrationTotal(entries: [HydrationEntry], day dayKey: String) async -> Double {
-        let total = HydrationEntries.total(entries)
+    /// Stores the corrected list and moves the day's hand-logged water by the difference (`HydrationEntries.change`).
+    /// It used to be set to the list's sum, which took away water that has no entry: a day logged on another device
+    /// lost it all with the first corrected drink.
+    private func changeHydration(from old: [HydrationEntry], to new: [HydrationEntry], day dayKey: String) async -> Double {
+        Self.writeHydrationEntries(new, day: dayKey)
         if let store = await storeHandle() {
-            _ = try? await store.upsertMetricSeries(
-                [MetricPoint(day: dayKey, key: HydrationStore.key, value: total)],
-                deviceId: HydrationStore.sourceId)
+            try? await store.adjustMetricSeries(by: HydrationEntries.change(from: old, to: new), day: dayKey,
+                                                key: HydrationStore.key, deviceId: HydrationStore.sourceId)
         }
         // #989: edits/deletes funnel through here; tell the Today card directly (see logHydration).
         noteHydrationChanged()
-        // The entry list only ever describes hand-logged drinks, so re-deriving from it must not be
-        // allowed to erase the imported row — write the manual figure, return the combined one (#949).
-        return total + (await hydrationImportedTotal(day: dayKey))
+        return await hydrationTotal(day: dayKey)
     }
 
     // MARK: - Entry persistence (UserDefaults JSON, one array per local day)
 
     fileprivate static func hydrationEntries(day dayKey: String) -> [HydrationEntry] {
-        guard let data = UserDefaults.standard.data(forKey: HydrationStore.entriesKey(forDay: dayKey)),
-              let decoded = try? JSONDecoder().decode([HydrationEntry].self, from: data) else { return [] }
-        return decoded.sorted { $0.loggedAt < $1.loggedAt }
+        UserDefaults.standard.data(forKey: HydrationStore.entriesKey(forDay: dayKey)).map(HydrationEntries.decoded) ?? []
     }
 
     #if DEBUG

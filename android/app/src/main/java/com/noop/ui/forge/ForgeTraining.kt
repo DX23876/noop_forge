@@ -311,7 +311,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         Modifier.fillMaxSize()
             // Swiping turns one page (#128), as on iOS; the picker stays the way without a gesture. Not while arranging,
             // where a card is dragged.
-            .pageSwipe(tab, TRAINING_PAGES, enabled = ForgeDesign.preview && s != null && !(tab == 0 && arrange.arranging), pageShift) { tab = it }
+            .pageSwipe(tab, TRAINING_PAGES, enabled = ForgeDesign.preview && s != null && !(tab == 0 && arrange.arranging), pageShift,
+                       handsOn = TabBarHabits.swipes) { tab = it }
             .verticalScroll(pageScrolls[tab]).padding(padding)
             .padding(horizontal = ForgeMetrics.gutter).widthIn(max = ForgeMetrics.maxContentWidth),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),

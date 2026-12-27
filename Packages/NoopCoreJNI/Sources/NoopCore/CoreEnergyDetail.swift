@@ -28,6 +28,13 @@ enum CoreEnergyDetail {
         var intake: [String: Double] = [:]
         /// A usual day's burn (`EnergyUsualDay`), nil before five finished days.
         var usualTotal: Double?
+        /// What the shown day's figure rests on, in one sentence (`EnergyQualityNote`); nil on a solidly measured day.
+        var note: String?
+        /// "How this was calculated" for the shown day (`EnergyCalculationRows`), and the long-horizon estimate from
+        /// food and weigh-ins beside it, with how certain that one is.
+        var calculation: [EnergyCalculationRows.Item] = []
+        var adaptive: [EnergyCalculationRows.Item] = []
+        var adaptiveConfidence: String?
         /// The burn as the Today tile states it (`tile`), from these summaries: the page's days and the tile's are one.
         var tile: CoreTileReading?
     }
@@ -80,12 +87,13 @@ enum CoreEnergyDetail {
     /// The whole history as the iPhone's page reads it (`Repository.exploreSeries`).
     static let longestHistoryDays = 4_000
 
-    struct Point: Encodable { var start: Double, duration: Double, kcalPerMinute: Double }
+    /// `run` counts the stretches of measured time: a line is drawn within one and never across the gap to the next.
+    struct Point: Encodable { var start: Double, duration: Double, kcalPerMinute: Double, run: Int }
     struct Band: Encodable { var start: Double, end: Double, sport: String }
 
     @MainActor
     static func read(reader: StoreReader, settings: CoreGoals.Settings, day requested: String?, comparison: String,
-                     now: Date = Date()) async -> Output {
+                     strapPaired: Bool = false, now: Date = Date()) async -> Output {
         // The LOGICAL day (04:00 roll), as Today and iOS's Energy page: at 01:00 the page opens on the evening before,
         // not on an hour-old calendar day (review 2026-12-17).
         let today = LogicalDay.key(now)
@@ -95,9 +103,11 @@ enum CoreEnergyDetail {
             return Output(today: today, day: day, summaries: [], points: [], bands: [], comparison: mode, comparisonPoints: [])
         }
         // The adaptive estimate is the summaries' prior, as `energySummaries` reads it on Apple.
-        let prior = await NutritionReads.adaptiveEstimate(reader: reader, asOf: now)?.estimatedDailyKcal
-        let summaries = await CoreEnergyPlan.summaries(reader: reader, settings: settings, profile: profile,
-                                                       days: historyDays, now: now, adaptivePrior: prior).map(summary)
+        let adaptive = await NutritionReads.adaptiveEstimate(reader: reader, asOf: now)
+        let days = await CoreEnergyPlan.summaries(reader: reader, settings: settings, profile: profile, days: historyDays,
+                                                  now: now, adaptivePrior: adaptive?.estimatedDailyKcal)
+        let summaries = days.map(summary)
+        let shown = days.last { $0.day == day }
         let rate = await dayRate(reader: reader, settings: settings, day: day)
         let selected = summaries.last { $0.day == day }
         var training: Double?, movement: Double?
@@ -122,14 +132,27 @@ enum CoreEnergyDetail {
             }
         }
         func points(_ p: [EnergyBurnRate.Point]) -> [Point] {
-            p.map { Point(start: $0.startSeconds, duration: $0.durationSeconds, kcalPerMinute: $0.kcalPerMinute) }
+            EnergyBurnRate.runs(p).enumerated().flatMap { run, points in
+                points.map { Point(start: $0.startSeconds, duration: $0.durationSeconds, kcalPerMinute: $0.kcalPerMinute, run: run) }
+            }
         }
         let oldest = summaries.map(\.day).min() ?? today
         let intake = await NutritionReads.nutritionByDay(store: reader.store, from: oldest, to: today).compactMapValues(\.calories)
+        var calculation: [EnergyCalculationRows.Item] = []
+        if let shown {
+            let model = ((try? await reader.store.whoopDailyEnergy(deviceId: reader.activeDeviceId, from: day, to: day)) ?? [])
+                .first { $0.modelVersion == WhoopDailyEnergyEstimate.modelVersion }
+            calculation = EnergyCalculationRows.provenance(shown, model: model, heightCm: profile.heightCm,
+                                                           bodyUnits: UnitPrefs.bodySystem)
+        }
         return Output(today: today, day: day, summaries: summaries, selected: selected, points: points(rate.points),
                       bands: rate.bands, trainingKcal: training, movementKcal: movement, comparison: mode,
                       comparisonPoints: points(compare), comparisonCaption: caption, comparisonUnavailable: unavailable,
                       intake: intake, usualTotal: EnergyUsualDay.total(summaries.map { (day: $0.day, total: $0.total) }, today: today),
+                      note: shown.flatMap { EnergyQualityNote.text($0, strapPaired: strapPaired, lastStrapSync: settings.lastSync, now: now) },
+                      calculation: calculation,
+                      adaptive: adaptive.map { EnergyCalculationRows.adaptive($0, scaleApplies: shown?.scaleCorrectionFactor != nil) } ?? [],
+                      adaptiveConfidence: adaptive.map { EnergyCalculationRows.adaptiveConfidence($0.confidence) },
                       tile: tile(summaries, today: today))
     }
 
@@ -160,46 +183,10 @@ enum CoreEnergyDetail {
     private static func plainSummary(_ s: DailyEnergySummary) -> Summary {
         Summary(day: s.day, total: s.totalBurnedSoFar, active: s.activeBurnedSoFar, basal: s.basalBurnedSoFar,
                 bmr24h: s.estimatedBMR24h, everyday: s.everydayBurnedSoFar, projectedLow: s.projectedRangeKcal?.lowerBound,
-                projectedHigh: s.projectedRangeKcal?.upperBound, projected: s.projectedTotalBurn, source: s.source.rawValue, sourceLabel: sourceLabel(s.source),
-                confidence: "\(s.confidence)", confidenceLabel: confidenceLabel(s.confidence), compactLine: compactLine(s),
+                projectedHigh: s.projectedRangeKcal?.upperBound, projected: s.projectedTotalBurn, source: s.source.rawValue, sourceLabel: EnergyProvenance.sourceLabel(s.source),
+                confidence: "\(s.confidence)", confidenceLabel: EnergyProvenance.confidenceLabel(s.confidence),
+                compactLine: EnergyProvenance.compactLine(s),
                 digestion: s.digestionBurnedSoFar, digestionFromLog: s.digestionFromLog)
-    }
-
-    /// `EnergyProvenance.sourceLabel`.
-    static func sourceLabel(_ source: EnergySource) -> String {
-        switch source {
-        case .appleSplit:     return String(localized: "Apple Health (active + basal)")
-        case .strapWornTime:  return String(localized: "Strap, worn-time estimate")
-        case .mixed:          return String(localized: "Several sources")
-        case .stepsEstimate:  return String(localized: "Steps estimate")
-        case .loggedActivity: return String(localized: "Logged sessions + steps")
-        case .profileOnly:    return String(localized: "Profile only")
-        }
-    }
-
-    /// `EnergyProvenance.confidenceLabel`.
-    static func confidenceLabel(_ confidence: ScoreConfidence) -> String {
-        switch confidence {
-        case .solid:       return String(localized: "High")
-        case .building:    return String(localized: "Partial")
-        case .calibrating: return String(localized: "Low")
-        }
-    }
-
-    /// `EnergyProvenance.compactLine`: "WHOOP · 87 % captured · ±8 %", nil without a coverage figure.
-    static func compactLine(_ s: DailyEnergySummary) -> String? {
-        guard let energy = s.coverage.energy else { return nil }
-        let source: String
-        switch s.source {
-        case .strapWornTime: source = "WHOOP"
-        case .appleSplit:    source = "Apple Health"
-        case .mixed, .stepsEstimate, .loggedActivity, .profileOnly: return nil
-        }
-        var line = "\(source) · \(Int((energy * 100).rounded())) % \(String(localized: "captured"))"
-        if let uncertainty = s.uncertaintyFraction {
-            line += " · ±\(Int((uncertainty * 100).rounded())) %"
-        }
-        return line
     }
 
     static func previousDay(_ day: String) -> String? {

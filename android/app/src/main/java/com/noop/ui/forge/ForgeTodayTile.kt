@@ -207,6 +207,9 @@ internal fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: 
 
 /** The shared catalog key a Today measure goes by (`MeasureTileReading`). */
 internal fun KeyMetric.catalogKey(): String = when (this) {
+    KeyMetric.CHARGE -> "recovery"
+    KeyMetric.EFFORT -> "strain"
+    KeyMetric.REST -> "sleep_performance"
     KeyMetric.RESTING_HR -> "rhr"
     KeyMetric.BLOOD_OXYGEN -> "spo2"
     KeyMetric.RESPIRATORY -> "resp_rate"

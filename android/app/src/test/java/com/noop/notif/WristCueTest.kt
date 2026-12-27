@@ -38,6 +38,9 @@ class WristCueTest {
         BiofeedbackPrefs.setAutoNudge(context, true)
         assertFalse(id in NoopWristChannels.hidden(context))
         assertFalse(NotifPrefs.channelEnabled(context, context.packageName, id))
+        // Its own switch, on until turned off, whatever the wrist's quiet hours say.
+        assertTrue(BiofeedbackPrefs.stressConfig(context).quietHoursEnabled)
+        BiofeedbackPrefs.setQuietHours(context, false)
         for (master in listOf(false, true)) {
             NotifPrefs.setBool(context, NotifPrefs.MASTER, master)
             NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
@@ -46,6 +49,7 @@ class WristCueTest {
             assertTrue(config.autoNudge)
             assertFalse(config.quietHoursEnabled)
         }
+        BiofeedbackPrefs.setQuietHours(context, true)
         BiofeedbackPrefs.setCheckInEnabled(context, false)
         assertFalse(BiofeedbackPrefs.autoNudge(context))
         assertTrue(id in NoopWristChannels.hidden(context))

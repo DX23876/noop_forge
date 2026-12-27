@@ -649,7 +649,7 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
         contentAlignment = Alignment.TopCenter) {
     Row(Modifier
             .background(colors.surface.copy(alpha = 0.98f), CircleShape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
+            .clickable(onClickLabel = com.noop.core.StudioText.t("Back to the rings"), role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
             .padding(horizontal = 18.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         scores.forEachIndexed { i, v ->
@@ -854,15 +854,17 @@ internal fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: and
 }
 
 /**
- * The heart rate card, as the iOS Today shows it: live with the last two minutes as a trace while the strap
- * streams (today only), otherwise the day's banked five-minute trace from the core with its latest value. The live
- * rate is collected here, so the once-a-second updates redraw this card and not the whole screen. Hidden when the
- * day has neither.
+ * The heart rate card, as the iOS Today shows it (`ForgeLiveHeartWideWidget` over `LiquidLiveHR`): live with the last two
+ * minutes as a trace while the strap streams (today only), otherwise the day's banked five-minute trace from the core.
+ * Today the large figure is the live heart rate only (#2422): the last average of a strap off the wrist would read as one.
+ * Without either, today's card says what is missing; an earlier day without a trace has no card. The live rate is
+ * collected here, so the once-a-second updates redraw this card and not the whole screen.
  */
 @Composable
 internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) {
     val colors = Forge.colors
     val context = LocalContext.current
+    val connected = rememberLive(viewModel) { it.connected }
     val bpm by viewModel.bpm.collectAsState()
     val liveTrace = remember { mutableStateListOf<Int>() }
     LaunchedEffect(viewModel) {
@@ -870,8 +872,9 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
             if (value == null) liveTrace.clear() else { liveTrace.add(value); if (liveTrace.size > 120) liveTrace.removeAt(0) }
         }
     }
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     var day by remember(date) { mutableStateOf<List<CoreRead.HeartPoint>>(emptyList()) }
-    LaunchedEffect(date) {
+    LaunchedEffect(date, revision) {
         val zone = java.time.ZoneId.systemDefault()
         val from = date.atStartOfDay(zone).toEpochSecond()
         day = withContext(Dispatchers.IO) {
@@ -879,17 +882,16 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
             CoreRead.heartRate(from, from + 86_400 - 1)
         }
     }
-    val streaming = live && bpm != null
-    val latest = day.lastOrNull()
-    if (!streaming && latest == null) return
-    val clockFormat = rememberClockFormatter()
-    val at = latest?.let {
-        java.time.Instant.ofEpochSecond(it.ts).atZone(java.time.ZoneId.systemDefault()).format(clockFormat)
-    }
-    val value = if (streaming) bpm!! else latest!!.bpm.roundToInt()
-    val spoken = if (streaming) stringResource(R.string.forge_live_hr_spoken, value)
-                 else stringResource(R.string.forge_hr_spoken_at, value, at ?: "")
+    if (!live && day.isEmpty()) return
+    val streaming = live && bpm != null && liveTrace.size >= 2
+    val value = if (live) bpm else day.lastOrNull()?.bpm?.roundToInt()
     val points: List<Float> = if (streaming) liveTrace.map { it.toFloat() } else day.map { it.bpm.toFloat() }
+    val line = when {
+        streaming -> StudioText.t("Live · beat by beat")
+        points.size >= 2 -> if (live) StudioText.t("5-minute average · since midnight") else StudioText.t("5-minute average · selected day")
+        connected && live -> StudioText.t("Waiting for the strap")
+        else -> StudioText.t("Strap not connected")
+    }
     // The whole day opens over the tabs, live or not: the card's trace is only the last two minutes while live.
     var open by remember { mutableStateOf(false) }
     if (open) {
@@ -897,28 +899,45 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeDayHeartRatePage(date, onBack = { open = false }) }
         }
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable { open = true }.semantics(mergeDescendants = true) { contentDescription = spoken }, wash = colors.heart) {
+    val opens = StudioText.t("Opens the full-day heart rate timeline")
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClickLabel = opens) { open = true }.semantics(mergeDescendants = true) { }, wash = colors.heart) {
         ForgeTileHeader(stringResource(R.string.forge_heart_rate), Icons.Rounded.Favorite, colors.heart)
         Spacer(Modifier.height(ForgeMetrics.space2))
         Column {
-            ForgeLeadFigure(value.toString(), stringResource(R.string.forge_unit_bpm))
-            Text(if (streaming) stringResource(R.string.forge_live) else stringResource(R.string.forge_hr_at, at ?: ""),
-                 style = Forge.type.caption, color = colors.textSecondary)
+            if (value != null) ForgeLeadFigure(value.toString(), stringResource(R.string.forge_unit_bpm))
+            Text(line, style = Forge.type.caption, color = colors.textSecondary)
             Spacer(Modifier.height(ForgeMetrics.space3))
-            Canvas(Modifier.fillMaxWidth().height(72.dp)) {
-                if (points.size < 2) return@Canvas
-                val lo = points.min() - 3f; val hi = points.max() + 3f
-                // Live: two minutes fill the width from the right. A day: its own span fills it.
-                val slots = if (streaming) 120 else points.size
-                val step = size.width / (slots - 1)
-                val start = size.width - step * (points.size - 1)
-                val path = Path()
-                points.forEachIndexed { i, v ->
-                    val x = start + i * step
-                    val y = size.height - (v - lo) / (hi - lo) * size.height
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                drawPath(path, colors.heart, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+            if (points.size >= 2) HeartTrace(points, streaming)
+            else Text(if (connected) StudioText.t("Waiting for a live heartbeat…") else StudioText.t("Connect your strap to see live heart rate"),
+                      style = Forge.type.caption, color = colors.textTertiary)
+        }
+    }
+}
+
+/** The heart card's curve with its lowest, average and highest value under it. */
+@Composable
+private fun HeartTrace(points: List<Float>, streaming: Boolean) {
+    val colors = Forge.colors
+    Canvas(Modifier.fillMaxWidth().height(72.dp)) {
+        val lo = points.min() - 3f; val hi = points.max() + 3f
+        // Live: two minutes fill the width from the right. A day: its own span fills it.
+        val slots = if (streaming) 120 else points.size
+        val step = size.width / (slots - 1)
+        val start = size.width - step * (points.size - 1)
+        val path = Path()
+        points.forEachIndexed { i, v ->
+            val x = start + i * step
+            val y = size.height - (v - lo) / (hi - lo) * size.height
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(path, colors.heart, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+    }
+    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf(StudioText.t("Min") to points.min(), StudioText.t("Avg") to points.average().toFloat(),
+               StudioText.t("Max") to points.max()).forEach { (name, bpmOf) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(name, style = Forge.type.caption, color = colors.textSecondary)
+                Text(bpmOf.roundToInt().toString(), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             }
         }
     }

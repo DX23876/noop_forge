@@ -56,6 +56,44 @@ enum IllnessHintText {
         }
     }
 
+    /// The words of the signals that fired, by the engine's signal key, each with the figure it moved by.
+    static func labels(_ deltas: IllnessSignalReading.Deltas, fahrenheit: Bool) -> [String: String] {
+        var labels: [String: String] = [:]
+        if let delta = deltas.restingHRUp { labels["restingHR"] = String(localized: "RHR +\(delta)") }
+        if let percent = deltas.hrvDownPercent { labels["hrv"] = String(localized: "HRV −\(percent)%") }
+        if let r = deltas.skinTempUp {
+            // #111/#622: the value is STORED in °C but SHOWN in the reader's unit, through the one formatter the
+            // Today and Health tiles use, with the decimals of the app's language.
+            let temperature = UnitFormatter.skinTempSignalPhrase(r, fahrenheit: fahrenheit, locale: AppLanguage.activeLocale)
+            labels["skinTemp"] = String(localized: "Skin temperature \(temperature)")
+        }
+        if deltas.respirationUp { labels["respiration"] = String(localized: "Respiration up") }
+        return labels
+    }
+
+    /// What a raised or already-unwell reading says in a banner, a Momentum row and a notification. The engine's own
+    /// `Result.copy` is English and stays off every screen.
+    static func alert(message: IllnessSignalEngine.Message?, signals: [String]) -> String {
+        switch message {
+        case .raised:
+            // Commas only: the Android core has no ListFormatter.
+            let list = signals.joined(separator: ", ")
+            return String(localized: "Your body looks strained. Signals up: \(list). No alcohol or travel was logged, so consider taking it easy. On-device estimate, not a diagnosis.")
+        case .alreadyUnwellAgree:
+            return String(localized: "You logged feeling unwell, and your signals agree. Take it easy today. On-device estimate, not a diagnosis.")
+        case .alreadyUnwell:
+            return String(localized: "You logged feeling unwell. Take it easy today. On-device estimate, not a diagnosis.")
+        default:
+            // Both apps ask only for the levels above; a calmer one still reads as what it is.
+            return String(localized: "Nothing notable. Your signals look like their normal range.")
+        }
+    }
+
+    /// The note beside a reading the cycle explains, on the card and in the notification.
+    static var probablyCycle: String {
+        String(localized: "Probably your cycle. Your own rise in the second half of the cycle goes with part of these signals.")
+    }
+
     static var notDiagnosis: String { String(localized: "On-device estimate, not a diagnosis.") }
     static var doesntFit: String { String(localized: "Doesn't fit") }
 }

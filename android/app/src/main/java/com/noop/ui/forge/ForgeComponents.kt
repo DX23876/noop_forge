@@ -1,9 +1,9 @@
 package com.noop.ui.forge
 
 import com.noop.R
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.RemoveCircle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -493,17 +493,29 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
              .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
-/** iOS `ForgeDirection`: which way a figure moves its score, an arrow with "raises", "lowers" or "neutral". */
+/** A small line over a large one at the head of a page, as iOS's `ForgeTabHero`. */
+@Composable
+internal fun ForgeTabHero(overline: String, headline: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(overline, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary)
+        Text(headline, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
+    }
+}
+
+/**
+ * iOS `ForgeDirection`: what a factor did to a score, said as what it means and not as a direction. A resting heart
+ * rate that fell and an HRV that rose both "help", so an arrow up or down would contradict one of them.
+ */
 @Composable
 internal fun ForgeDirection(delta: Int) {
     val colors = Forge.colors
     val (icon, word, tint) = when {
-        delta > 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.ArrowUpward, R.string.forge_dir_raises, colors.charge)
-        delta < 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.ArrowDownward, R.string.forge_dir_lowers, colors.effort)
-        else -> Triple(androidx.compose.material.icons.Icons.Rounded.Remove, R.string.forge_dir_neutral, colors.textSecondary)
+        delta > 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.CheckCircle, com.noop.core.StudioText.t("helps"), colors.charge)
+        delta < 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.RemoveCircle, com.noop.core.StudioText.t("holds back"), colors.effort)
+        else -> Triple(androidx.compose.material.icons.Icons.Rounded.RadioButtonUnchecked, com.noop.core.StudioText.t("neutral"), colors.textSecondary)
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        androidx.compose.material3.Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(12.dp))
-        Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), maxLines = 1)
+        androidx.compose.material3.Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+        Text(word, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), maxLines = 1)
     }
 }

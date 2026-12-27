@@ -283,32 +283,9 @@ struct EnergyBurnRateCard: View {
         date.formatted(date: .omitted, time: .shortened)
     }
 
-    /// Contiguous runs of measured time. A stretch the strap did not cover becomes a BREAK in the
-    /// line rather than a straight segment across it — a line drawn over unmeasured hours is a claim
-    /// about those hours, and the flat one it would draw reads as "you were still", which is the one
-    /// thing nobody knows.
-    private var todaySegments: [[EnergyBurnRate.Point]] { Self.segments(points) }
-    private var comparisonSegments: [[EnergyBurnRate.Point]] { Self.segments(comparisonPoints) }
-
-    static func segments(_ points: [EnergyBurnRate.Point]) -> [[EnergyBurnRate.Point]] {
-        var runs: [[EnergyBurnRate.Point]] = []
-        var current: [EnergyBurnRate.Point] = []
-        for point in points {
-            if let last = current.last {
-                // Half a slice of slack: consecutive buckets are never exactly adjacent once a short
-                // final bucket or a rounded duration is involved, and splitting on that would shatter
-                // an ordinary day into hundreds of one-point runs.
-                let expected = last.startSeconds + last.durationSeconds
-                if point.startSeconds > expected + last.durationSeconds / 2 {
-                    runs.append(current)
-                    current = []
-                }
-            }
-            current.append(point)
-        }
-        if !current.isEmpty { runs.append(current) }
-        return runs
-    }
+    /// The line breaks where nothing was measured (`EnergyBurnRate.runs`).
+    private var todaySegments: [[EnergyBurnRate.Point]] { EnergyBurnRate.runs(points) }
+    private var comparisonSegments: [[EnergyBurnRate.Point]] { EnergyBurnRate.runs(comparisonPoints) }
 
     /// At most three labels, longest sessions first. Every band is still drawn; only the captions
     /// are rationed, because six overlapping labels across a phone's width is worse than none.

@@ -341,7 +341,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         }
 
         // Why it's in this state and what to try (strap busy, not found…).
-        live.statusNote?.let { note ->
+        // A refused pairing is said by its own banner below, not twice.
+        live.statusNote?.takeIf { !activeIsWhoop || it != live.pairingHint }?.let { note ->
             item {
             Text(
                 note,
@@ -356,21 +357,16 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // re-pair steps in-app instead of looping a dead reconnect — parity with the macOS v1.73 banner.
         live.reconnectGuide?.let { guide ->
             item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Palette.surfaceRaised, RoundedCornerShape(12.dp))
-                    .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                Text(
-                    uiString(R.string.l10n_live_screen_can_t_connect_your_strap_s_cf78be83),
-                    style = NoopType.subhead,
-                    color = Palette.textPrimary,
-                )
-                Text(guide, style = NoopType.footnote, color = Palette.textSecondary)
+                StrapWarningBanner(uiString(R.string.l10n_live_screen_can_t_connect_your_strap_s_cf78be83), guide,
+                    StudioText.t("Reconnect help: %@", guide))
             }
+        }
+        // A 5.0/MG that sends its pulse but refuses to pair: what works, and how to free it for the rest (#78, iOS
+        // `pairingHintBanner`).
+        if (activeIsWhoop) live.pairingHint?.let { hint ->
+            item {
+                StrapWarningBanner(StudioText.t("Live HR works. Free the strap to unlock buzz, alarms & sync"), hint,
+                    StudioText.t("Pairing help: %@", hint))
             }
         }
 
@@ -507,6 +503,11 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                             StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_distance_42320809), value = liveDistance(w.distanceM, unitSystem))
                             StatTile(modifier = Modifier.weight(1f), label = uiString(R.string.l10n_live_screen_pace_7a9a6226), value = w.paceSecPerKm?.let { livePace(it, unitSystem) } ?: "—")
                         }
+                    }
+                    // Back into the full workout page after it was closed, as on iOS.
+                    if (forge) OutlinedButton(onClick = { showLiveWorkout = true }, modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
+                        Text(StudioText.t("Open live view"), style = NoopType.captionNumber)
                     }
                     // The card used to offer End and nothing else, so the only IRREVERSIBLE control was the
                     // one reachable without opening the live overlay, while Pause — the reversible one —
@@ -667,7 +668,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     onReconnect = { viewModel.reconnectOuraRing() })
             }
             if (linked) item {
-                com.noop.ui.forge.ForgeLiveDetails(live, signal, activeDeviceName ?: "WHOOP", activeIsWhoop, ouraBatteryPct,
+                com.noop.ui.forge.ForgeLiveDetails(live, viewModel.ble.lastFrameType, signal, activeDeviceName ?: "WHOOP", activeIsWhoop, ouraBatteryPct,
                     rollingRMSSD(live.rrRecent), profile.hrMax, zone5Bpm, canSync = live.bonded && live.historyReady,
                     onSync = { viewModel.syncNow() }, onBuzz = if (activeIsWhoop) ({ viewModel.buzzStrapOnce() }) else null,
                     onRefresh = { viewModel.getBattery() }, onManageDevices = manageDevices)
@@ -823,6 +824,24 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             ConnectionHelp(modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+/** A strap that needs the wearer: the fault as a headline, the steps under it, both read aloud as one help text. */
+@Composable
+private fun StrapWarningBanner(title: String, steps: String, spoken: String) {
+    val whole = listOf(title, spoken).joinToString(". ")
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Palette.surfaceRaised, RoundedCornerShape(12.dp))
+            .border(1.dp, Palette.statusWarning.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+            .padding(12.dp)
+            .clearAndSetSemantics { contentDescription = whole },
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(title, style = NoopType.subhead, color = Palette.textPrimary)
+        Text(steps, style = NoopType.footnote, color = Palette.textSecondary)
     }
 }
 

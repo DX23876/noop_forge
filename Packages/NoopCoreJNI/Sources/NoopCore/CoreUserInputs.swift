@@ -47,6 +47,8 @@ enum CoreUserInputs {
                 let rows = try JSONDecoder().decode(WaterRows.self, from: data).rows
                 guard rows.allSatisfy({ validWaterKey($0.key) && $0.value.isFinite }) else { throw InputError.missingArgument }
                 _ = try await store.upsertMetricSeries(rows, deviceId: "hydration")
+            case "input.drinks":
+                return CoreRead.json(try await drinks(args, day: string("day"), store: store))
             case "input.waterDelete":
                 _ = try await store.deleteMetricSeriesPoint(deviceId: "hydration", day: string("day"), key: waterKey(args))
             case "lanes.owned": return CoreRead.json(["owned": try await store.ownsAndroidInputLanes()])
@@ -69,6 +71,44 @@ enum CoreUserInputs {
             }
             return #"{"ok":true}"#
         } catch { return #"{"error":"inputUnavailable"}"# }
+    }
+
+    private struct Drinks: Encodable {
+        struct Drink: Encodable { let id: String, ml: Int, at: Int }
+        /// The list as the app keeps it for the day, beside its other settings.
+        let entries: String
+        let drinks: [Drink]
+    }
+
+    /// The day's single drinks (`HydrationEntries`) and one change to them: `add`, `update`, `remove` or `clear`. The
+    /// store takes the change first, so a failed write leaves the app's list as it was; without an action it is read.
+    private static func drinks(_ args: [String: Any], day: String, store: WhoopStore) async throws -> Drinks {
+        let old = HydrationEntries.decoded(Data((args["entries"] as? String ?? "").utf8))
+        let ml = (args["ml"] as? NSNumber)?.intValue ?? 0
+        let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
+        var new = old
+        switch args["action"] as? String {
+        case nil: break
+        case "add":
+            let at = (args["at"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } ?? Date()
+            new = HydrationEntries.adding(old, amountMl: ml, at: at, id: id ?? UUID())
+        case "update":
+            guard let id else { throw InputError.missingArgument }
+            new = HydrationEntries.updating(old, id: id, amountMl: ml)
+        case "remove":
+            guard let id else { throw InputError.missingArgument }
+            new = HydrationEntries.removing(old, id: id)
+        case "clear":
+            new = []
+            _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: "hydration", value: 0)], deviceId: "hydration")
+        default: throw InputError.missingArgument
+        }
+        if new != old, args["action"] as? String != "clear" {
+            try await store.adjustMetricSeries(by: HydrationEntries.change(from: old, to: new), day: day, key: "hydration",
+                                               deviceId: "hydration")
+        }
+        return Drinks(entries: new.isEmpty ? "" : String(decoding: try JSONEncoder().encode(new), as: UTF8.self),
+                      drinks: new.map { .init(id: $0.id.uuidString, ml: $0.amountMl, at: Int($0.loggedAt.timeIntervalSince1970)) })
     }
 
     private enum InputError: Error { case missingArgument, outsideWindow }

@@ -136,7 +136,7 @@ struct EnergyOnboardingFlow: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(activityName(level)).font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.textPrimary)
-                                Text(activityDetail(level)).font(StrandFont.caption)
+                                Text(verbatim: EnergyPlanWords.activityDetail(level)).font(StrandFont.caption)
                                     .foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -153,21 +153,10 @@ struct EnergyOnboardingFlow: View {
         }
     }
 
-    /// What each step means in a day, so the ladder is a description rather than five adjectives.
-    private func activityDetail(_ level: ActivityLevel) -> String {
-        switch level {
-        case .sedentary: return String(localized: "Seated most of the day, little walking")
-        case .light:     return String(localized: "Some walking, one or two sessions a week")
-        case .moderate:  return String(localized: "On your feet a fair amount, three to five sessions")
-        case .high:      return String(localized: "Physical work or training most days")
-        case .veryHigh:  return String(localized: "Hard training twice a day, or heavy manual work")
-        }
-    }
-
     private var goalStep: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             stepBody(title: String(localized: "What are you aiming for?"),
-                     body: String(localized: "A target rate of change, not a calorie number. The calories follow from it.\n\nThe conversion uses 7 700 kcal per kilogram — the Wishnofsky convention from 1958. It is an approximation and it runs optimistic over months, because a body that has been in a deficit for a while burns a little less than it used to. Once you have logged enough intake and weigh-ins, Forge replaces it with your own observed figure."))
+                     body: EnergyPlanWords.aimText() + "\n\n" + EnergyPlanWords.perKilogram(model.energyDensityKcalPerKg))
             Text(rateText).font(StrandFont.number(24))
                 .foregroundStyle(StrandPalette.textPrimary)
             Slider(value: $model.targetKgPerWeek, in: -1...0.5, step: 0.05)
@@ -190,15 +179,9 @@ struct EnergyOnboardingFlow: View {
             row(String(localized: "Formula predicts"), corridor.formulaKcal)
             row(String(localized: "Your wearable recorded"), corridor.measuredKcal)
             row(String(localized: "Intake and weight imply"), corridor.balanceKcal)
-            if let spread = corridor.spreadKcal {
-                Text("They span \(Int(spread.rounded())) kcal a day. Plan against the middle, and let the routes that are still missing fill in — the balance figure in particular needs a couple of weeks before it says anything.")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("Only one route can answer so far. The others fill in as your strap records days and you log what you eat — and the comparison is what this screen is for.")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(verbatim: EnergyPlanWords.corridorEnd(corridor))
+                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Nothing here is a measurement of your metabolism. Each number names where it came from, so you can tell which one to doubt when they disagree.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -312,7 +312,7 @@ private fun rememberCalmDay(viewModel: AppViewModel): Boolean {
     val vitals = com.noop.ui.rememberLatestVitals(viewModel)
     val today = com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString()
     return !notice && vitals.any { it.key in BANDED_KEYS && it.value != null && it.readingDay == today } &&
-        vitalPersonalCount(vitals)?.let { (inside, of) -> inside == of } == true
+        vitalsInRange(vitals)?.let { (inside, of) -> inside == of } == true
 }
 
 // The rail.
@@ -770,7 +770,7 @@ private fun EffortTargetBar(effort: Double, target: ClosedFloatingPointRange<Dou
                           Size((w * (target.endInclusive - target.start) / 100).toFloat(), size.height), round)
             drawCircle(colors.effort, 6.dp.toPx(), Offset((w * (effort / 100)).toFloat().coerceIn(6.dp.toPx(), w - 6.dp.toPx()), size.height / 2))
         }
-        Text(stringResource(R.string.forge_de_target, format(effort), format(target.start), format(target.endInclusive)),
+        Text(StudioText.t("Effort %@, target %@ to %@", format(effort), format(target.start), format(target.endInclusive)),
              style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
     }
 }

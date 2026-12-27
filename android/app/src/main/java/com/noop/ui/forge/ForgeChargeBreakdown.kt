@@ -29,7 +29,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -39,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,12 +51,12 @@ import com.noop.analytics.ChargeDriverUnit
 import com.noop.analytics.ChargeDriverVerdict
 import com.noop.analytics.RecoveryDrivers
 import com.noop.analytics.ScoreConfidence
+import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.chargeConfidenceTier
 import com.noop.ui.legibleOnWash
-import com.noop.ui.recoveryChargeDrivers
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -71,16 +71,10 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChargeBreakdownSheet(viewModel: AppViewModel, onHowCalculated: (() -> Unit)?, onDismiss: () -> Unit) {
-    val inputs by viewModel.chargeBaselineInputs.collectAsState()
-    val today by viewModel.today.collectAsState()
-    val days by viewModel.recentDays.collectAsState()
-    // The row the ring reads: today's once scored, else the last scored night carried over (#543).
-    val row = today?.takeIf { it.recovery != null } ?: days.lastOrNull { it.recovery != null && it.day <= (today?.day ?: "9999-12-31") }
-    // AI-35: the row's own baselines, the nights before it.
-    val baselines = remember(inputs, row) { row?.let { inputs?.resolve(it.day) } }
-    val traits by viewModel.restTraits.collectAsState()
-    val drivers = remember(baselines, row, traits) { recoveryChargeDrivers(baselines, row, traits) }
-    val tier = remember(baselines, row) { chargeConfidenceTier(baselines, row) }
+    // The row the ring reads and its drivers, as the Charge page has them.
+    val night = rememberChargeNight(viewModel)
+    val (row, drivers) = night.row to night.drivers
+    val tier = remember(night.baselines, row) { chargeConfidenceTier(night.baselines, row) }
     val skin = row?.skinTempDevC
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
@@ -95,7 +89,9 @@ internal fun ChargeBreakdownSheet(viewModel: AppViewModel, onHowCalculated: (() 
             }
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
                 if (drivers.isEmpty()) {
-                    Text(stringResource(R.string.forge_cb_none), style = Forge.type.headline, color = Forge.colors.text)
+                    // While Charge learns its baseline the nights say why there is nothing to shape yet.
+                    night.learnedNights?.let { ChargeLearning(it, onCard = true) }
+                        ?: Text(stringResource(R.string.forge_cb_none), style = Forge.type.headline, color = Forge.colors.text)
                 } else Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     HorizontalDivider(color = Forge.colors.divider)
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,7 +144,13 @@ private fun ConfidenceTierChip(tier: ScoreConfidence) {
         ScoreConfidence.BUILDING -> R.string.forge_cb_est to ForgeTokens.StrandPalette.statusWarning.resolve()
         ScoreConfidence.CALIBRATING -> R.string.forge_cb_cal to Forge.colors.textTertiary
     }
-    Row(Modifier.background(color.copy(alpha = 0.14f), RoundedCornerShape(50)).border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(50))
+    val spoken = when (tier) {
+        ScoreConfidence.SOLID -> StudioText.t("Confidence: reliable")
+        ScoreConfidence.BUILDING -> StudioText.t("Confidence: estimate")
+        ScoreConfidence.CALIBRATING -> StudioText.t("Confidence: calibrating")
+    }
+    Row(Modifier.clearAndSetSemantics { contentDescription = spoken }
+            .background(color.copy(alpha = 0.14f), RoundedCornerShape(50)).border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(7.dp).background(color, CircleShape))

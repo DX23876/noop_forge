@@ -3646,19 +3646,7 @@ final class AppModel: ObservableObject {
         // distance, the trusted-baseline gate and, in the second half of a known cycle, the wearer's own rise taken
         // off (Q70). Only the words of the fired signals are this phone's.
         guard let prepared = IllnessSignalReading.prepare(days) else { return }
-        var labels: [String: String] = [:]
-        if let delta = prepared.deltas.restingHRUp { labels["restingHR"] = String(localized: "RHR +\(delta)") }
-        if let percent = prepared.deltas.hrvDownPercent { labels["hrv"] = String(localized: "HRV −\(percent)%") }
-        if let r = prepared.deltas.skinTempUp {
-            // #111/#622: the value is STORED in °C but SHOWN in the reader's unit, through the one formatter the
-            // Today and Health tiles use, with the decimals of the app's language.
-            let temperature = UnitFormatter.skinTempSignalPhrase(
-                r,
-                fahrenheit: displayTemperatureUnit == .fahrenheit,
-                locale: AppLanguage.activeLocale)
-            labels["skinTemp"] = String(localized: "Skin temperature \(temperature)")
-        }
-        if prepared.deltas.respirationUp { labels["respiration"] = String(localized: "Respiration up") }
+        let labels = IllnessHintText.labels(prepared.deltas, fahrenheit: displayTemperatureUnit == .fahrenheit)
         let context = IllnessSignalEngine.Context(
             alcohol: alcohol, stress: stress, hardOrLateWorkout: hardOrLateWorkout, travelPhaseJump: travel,
             alreadyUnwell: alreadyUnwell, baselineTrusted: prepared.baselineTrusted)
@@ -3684,9 +3672,10 @@ final class AppModel: ObservableObject {
         }
         // Every evaluation is reported, raised or clear: the notifier keeps the clear-to-raised edge in
         // persisted state, so a cold start (healthAlert starts nil) can no longer fake a transition.
-        // Notifications retain their established copy contract; Home renders the semantic result.
+        // The notification says what the banner says, in the wearer's language.
+        let words = IllnessHintText.alert(message: result.message, signals: result.firedSignals)
         IllnessNotifier.report(raised: healthAlert != nil,
-                               message: output.cycleAdjusted ? result.copy + " " + HeadsUpCard.probablyCycle : result.copy)
+                               message: output.cycleAdjusted ? words + " " + IllnessHintText.probablyCycle : words)
         UpdateStore.shared.ask(AppMessageFacts(illness: healthAlert != nil))
         applyBodySignals(days, illnessRaised: healthAlert != nil, cycle: cycle)
     }

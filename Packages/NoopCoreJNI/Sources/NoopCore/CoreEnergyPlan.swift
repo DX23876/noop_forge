@@ -50,12 +50,44 @@ enum CoreEnergyPlan {
         var corridorSpreadKcal: Double?
         /// Each day's measured burn in the window, today until now (the Food page's "Burned so far").
         var burnedByDay: [String: Double] = [:]
+        /// Whether the plan knows a height: the introduction says where it goes when it does not.
+        var hasBody = false
+        /// The page's sentences (`EnergyPlanWords`), the ones the iPhone shows.
+        var words: Words?
+        /// The weekly rate an active weight goal needs (`WeightGoalRate`), offered while it differs from the plan's own.
+        var goalKgPerWeek: Double?
+        var goalSentence: String?
     }
-    struct Formula: Encodable { var formula: String; var basalKcal: Double?; var available: Bool; var switchDeltaKcal: Double? }
+    struct Formula: Encodable {
+        var formula: String; var basalKcal: Double?; var available: Bool; var switchDeltaKcal: Double?
+        /// What the formula is worth for this wearer, and whether that is a recommendation.
+        var note: String?
+        var recommended = false
+        /// The size of the step a switch would make, in words.
+        var switchStep: String?
+    }
+    struct Level: Encodable { var level: String, factor: String, detail: String }
+    struct Topic: Encodable { var title: String, text: String }
+    struct Words: Encodable {
+        /// Which days the recorded average comes from, the most frequent source first.
+        var composition: [EnergyPlanWords.SourceDays]
+        var balanceRange: String?
+        var verdict: String?, maintenance: String?, balance: String?, footnote: String?
+        /// The plan's own target as a signed figure; nil while the wearer holds.
+        var target: String?
+        var nutritionSource: String?, macroMismatch: String?
+        /// Whether today's calories were typed in on this page, so they can be taken back here.
+        var typedToday: Bool
+        var formulaHistory: String, restsOn: String
+        var perKilogram: String, aim: String, corridorEnd: String
+        var levels: [Level]
+        /// What stands behind each info button, by `EnergyPlanWords.Topic`.
+        var topics: [String: Topic]
+    }
 
     @MainActor
     static func plan(reader: StoreReader, settings: CoreGoals.Settings, activity: ActivityLevel, targetKgPerWeek: Double,
-                     now: Date = Date()) async -> Output {
+                     formulaSwitched: Bool = false, now: Date = Date()) async -> Output {
         let today = StoreReader.localDayKey(now)
         guard let profile = settings.energyProfile else {
             return Output(today: today, available: false, measuredDays: 0, totalDays: 0, intakeDays: 0,
@@ -85,7 +117,8 @@ enum CoreEnergyPlan {
         let current = profile.basalFormula
         let weight = metrics.value("weight", on: today) ?? profile.weightKg
         let height = metrics.value("height", on: today) ?? profile.heightCm
-        let bodyFat = metrics.asOf("body_fat", day: today)?.value
+        let reading = metrics.asOf("body_fat", day: today)
+        let bodyFat = reading?.value
         func basal(_ f: BasalFormula) -> Double? {
             BasalRate.kcalPerDay(f, weightKg: weight, heightCm: height, age: profile.age, sex: profile.sex, bodyFatPercent: bodyFat,
                                  measuredFactor: profile.measuredBasalFactor)
@@ -96,6 +129,28 @@ enum CoreEnergyPlan {
         // What a kilogram is worth for this body (`EnergyDensityResolver`, Q24, Q25), the one figure the plan, its
         // forecast and the scale read; it replaces the one once worked out from eaten, burned and weighed.
         let density = EnergyDensityResolver.kcalPerKg(profile: profile, metrics: metrics, today: today)
+        let targetDaily = targetKgPerWeek == 0 ? nil : EnergyPlanning.dailyEnergyDelta(targetKgPerWeek: targetKgPerWeek)
+        let words = Words(
+            composition: EnergyPlanWords.composition(burn), balanceRange: balance.map(EnergyPlanWords.balanceRange),
+            verdict: todayBalance.map { EnergyPlanWords.verdictTitle($0.verdict) },
+            maintenance: todayBalance.flatMap(EnergyPlanWords.maintenance),
+            balance: todayBalance.flatMap { $0.verdict == .tooEarly ? nil : EnergyPlanWords.signed($0.balanceKcal) },
+            footnote: todayBalance.map(EnergyPlanWords.footnote), target: targetDaily.map(EnergyPlanWords.signed),
+            nutritionSource: todayNutrition.flatMap(EnergyPlanWords.nutritionSource),
+            macroMismatch: todayNutrition.flatMap(EnergyPlanWords.macroMismatch),
+            typedToday: todayNutrition?.caloriesSource == .manual,
+            formulaHistory: EnergyPlanWords.historyNote(everSwitched: formulaSwitched), restsOn: EnergyPlanWords.restsOn(reading),
+            perKilogram: EnergyPlanWords.perKilogram(density), aim: EnergyPlanWords.aimText(),
+            corridorEnd: EnergyPlanWords.corridorEnd(corridor),
+            levels: ActivityLevel.allCases.map {
+                Level(level: $0.rawValue, factor: "×\($0.factor.formatted())", detail: EnergyPlanWords.activityDetail($0))
+            },
+            topics: Dictionary(uniqueKeysWithValues: EnergyPlanWords.Topic.allCases.map { topic in
+                let content = EnergyPlanWords.topic(topic)
+                return (topic.rawValue, Topic(title: content.title, text: content.text))
+            }))
+        let implied = await impliedGoalRate(reader: reader, settings: settings, now: now)
+            .flatMap { WeightGoalRate.differs($0, from: targetKgPerWeek) ? $0 : nil }
         return Output(
             today: today, available: true,
             measuredMeanKcal: burn.measuredMeanKcal, allDaysMeanKcal: burn.allDaysMeanKcal,
@@ -112,18 +167,34 @@ enum CoreEnergyPlan {
             todayProjectedBurnKcal: todaySummary?.projectedTotalBurn,
             todayBalanceKcal: todayBalance?.balanceKcal, todayVerdict: todayBalance.map { "\($0.verdict)" },
             activity: activity.rawValue, targetKgPerWeek: targetKgPerWeek,
-            targetDailyKcal: targetKgPerWeek == 0 ? nil : EnergyPlanning.dailyEnergyDelta(targetKgPerWeek: targetKgPerWeek),
+            targetDailyKcal: targetDaily,
             dailyDeltaKcal: EnergyPlanning.dailyEnergyDelta(targetKgPerWeek: targetKgPerWeek, kcalPerKg: density),
             observedKcalPerKg: density, currentFormula: current.rawValue, formulaTdeeKcal: formulaTdee,
             formulas: BasalFormula.allCases.map { f in
-                Formula(formula: f.rawValue, basalKcal: basal(f), available: !f.needsBodyFat || bodyFat != nil,
-                        switchDeltaKcal: BasalRate.switchDelta(from: current, to: f, weightKg: weight, heightCm: height,
-                                                               age: profile.age, sex: profile.sex, bodyFatPercent: bodyFat,
-                                                               measuredFactor: profile.measuredBasalFactor))
+                let delta = BasalRate.switchDelta(from: current, to: f, weightKg: weight, heightCm: height,
+                                                  age: profile.age, sex: profile.sex, bodyFatPercent: bodyFat,
+                                                  measuredFactor: profile.measuredBasalFactor)
+                let offer = EnergyPlanWords.offer(f, current: current, bodyFat: reading)
+                return Formula(formula: f.rawValue, basalKcal: basal(f), available: !f.needsBodyFat || bodyFat != nil,
+                               switchDeltaKcal: delta, note: offer?.text, recommended: offer?.recommended ?? false,
+                               switchStep: delta.map(EnergyPlanWords.switchStep))
             },
             corridorKcal: corridor.present, corridorSpreadKcal: corridor.spreadKcal,
             burnedByDay: Dictionary(summaries.compactMap { s in s.totalBurnedSoFar.map { (s.day, $0) } },
-                                    uniquingKeysWith: { _, last in last }))
+                                    uniquingKeysWith: { _, last in last }),
+            hasBody: height > 0, words: words, goalKgPerWeek: implied, goalSentence: implied.map(WeightGoalRate.sentence))
+    }
+
+    /// The rate the active weight goal needs, from the goal's own measurement (iOS `WeightGoalRateHint`). The goals'
+    /// inputs are read only when there is such a goal.
+    @MainActor
+    private static func impliedGoalRate(reader: StoreReader, settings: CoreGoals.Settings, now: Date) async -> Double? {
+        guard let goal = try? await CoreGoalState.read(store: reader.store, { $0.goals.activeGoal(for: .weight) }),
+              let source = try? await CoreGoals.source(reader: reader, settings: settings, now: now) else { return nil }
+        let current = try? await CoreGoalState.read(store: reader.store) { context -> Double? in
+            CoreGoals.evaluate(source: source, context: context, now: now).snapshot(for: goal.id)?.measurement?.value
+        }
+        return WeightGoalRate.implied(goal: goal, current: current ?? nil, now: now)
     }
 
     /// iOS `EnergyPlanModel.readScale`: the scale read again (`ScaleCorrectionUpdate.run`) over its eight weeks, against
@@ -168,6 +239,17 @@ enum CoreEnergyPlan {
             now: now, shape: shape, adaptivePrior: adaptivePrior, scaleCorrection: settings.scaleCorrection) {
             await CoreGoalEnergy.repairToday(reader: reader, settings: settings, dailyRows: daily, profile: profile, now: now)
         }
+    }
+
+    /// One day entered by hand on the plan page (iOS `IntakeEntrySheet`): the calories with the macros that are known, or
+    /// a day of eating nothing.
+    static func recordDay(store: WhoopStore, day: String, kcal: Double, proteinG: Double?, carbsG: Double?,
+                          fatG: Double?) async -> Bool {
+        guard WeightSeries.date(forDay: day) != nil, day <= StoreReader.localDayKey(Date()) else { return false }
+        let nothing = kcal == 0
+        return await NutritionReads.recordManualNutrition(store: store, .init(
+            day: day, calories: kcal, proteinG: nothing ? nil : proteinG, carbsG: nothing ? nil : carbsG,
+            fatG: nothing ? nil : fatG, isConfirmedNoIntake: nothing))
     }
 
     /// Records today's intake (a typed zero means "ate nothing"), keeping any macros already entered.

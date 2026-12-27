@@ -141,7 +141,7 @@ struct SharedActivityStatusSheet: View {
             .padding(.horizontal, 8)
 
             if pendingDuration == .custom {
-                DatePicker("", selection: $customDate, displayedComponents: .date)
+                DatePicker("", selection: $customDate, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
                     .datePickerStyle(.compact)
                     .labelsHidden()
                     .padding(.horizontal, 8)

@@ -157,14 +157,15 @@ private fun CoachDataLevelCards(vm: CoachViewModel, s: CoreCoach.CoachSettings) 
                     }
                 }
             }
-            Text(
-                if (!consent) StudioText.t("Off: the coach answers generally and sends none of your metrics.")
+            val access = if (!consent) StudioText.t("Off: the coach answers generally and sends none of your metrics.")
                 else when (s.accessMode) {
                     "essentials" -> StudioText.t("Core health, workouts, planning and memory.")
                     "personal" -> StudioText.t("Adds stress, ordinary logs and personal patterns.")
                     ACCESS_DEEP_INSIGHTS -> StudioText.t("Adds compact long-term trends; sensitive journal data stays off.")
                     else -> StudioText.t("Custom access choices. Sensitive journal data needs its own extra switch.")
-                },
+                }
+            Text(
+                access,
                 style = NoopType.footnote, color = Palette.textSecondary,
             )
         }

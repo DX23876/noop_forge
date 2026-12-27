@@ -19,6 +19,7 @@ import com.noop.ui.forge.MomentumRequest
 import com.noop.ui.forge.MomentumSwipeHintState
 import com.noop.ui.forge.ProjectSharingState
 import com.noop.ui.forge.SleepArrival
+import com.noop.ui.forge.TabBarHabits
 import com.noop.ui.forge.ThemeRegistry
 import com.noop.ui.forge.TodayHeaderPref
 import com.noop.ui.forge.UserFontStore
@@ -52,8 +53,8 @@ object SharedUiState {
             ProfileAvatarStore, Palette, PowerSaveMonitor, QuietMotionMonitor, CoachTodayPrefs, BackgroundImageStore,
             ForgeCorePrefs, ForgeTabCache, WeekStartPrefs, CoachBreathPrefs, MomentumRequest, ForgeDesign, ForgeAccent,
             SleepArrival, ForgeIconColors, ProjectSharingState, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
-            CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, FreeTab, ArrangementReset,
-            ForgeExtras, ForgeOffers, PrivateLock, RegionShelf,
+            CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, FreeTab, TabBarHabits,
+            ArrangementReset, ForgeExtras, ForgeOffers, PrivateLock, RegionShelf,
             MomentumDoneToday.state(app), MomentumSwipeHintState.state(app),
         )
         UpdateStore.prepare(app)

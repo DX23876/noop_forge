@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.noop.core.CoreEnergyPlan
+import com.noop.core.StudioText
 import com.noop.ui.legibleOnWash
 import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.launch
@@ -64,6 +65,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -122,7 +124,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
     }
     if (quality) {
         androidx.activity.compose.BackHandler { quality = false }
-        detail?.selected?.let { QualityPage(it) { quality = false } }
+        detail?.let { QualityPage(it) { quality = false } }
         return
     }
     SettingsColumn {
@@ -198,12 +200,12 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                     val line = when {
                         s.holding -> stringResource(R.string.energy_scale_holding)
                         s.tooUncertain -> stringResource(R.string.energy_scale_uncertain)
-                        s.scaleKcal != null && s.strapKcal != null -> com.noop.core.StudioText.t(
+                        s.scaleKcal != null && s.strapKcal != null -> StudioText.t(
                             if (watch) "Your weigh-ins say %@ kcal a day, your Apple Watch %@." else "Your weigh-ins say %@ kcal a day, the strap %@.",
                             kcalText(s.scaleKcal), kcalText(s.strapKcal))
-                        s.scaleKcal != null -> com.noop.core.StudioText.t(
+                        s.scaleKcal != null -> StudioText.t(
                             "Your weigh-ins say %@ kcal a day. The strap has no figure for these days yet.", kcalText(s.scaleKcal))
-                        s.completeDays >= 21 && s.weighIns >= 10 -> com.noop.core.StudioText.t(
+                        s.completeDays >= 21 && s.weighIns >= 10 -> StudioText.t(
                             "Enough logged days and weigh-ins are there. Your scale can speak once they cover six weeks.")
                         // Counters stop at their target, as on iOS: "28 of 21" read as a mistake.
                         else -> stringResource(if (watch) R.string.energy_scale_missing_watch else R.string.energy_scale_missing,
@@ -315,7 +317,7 @@ private fun Hero(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail, eaten:
                          style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
-            qualityNote(s, isToday)?.let {
+            d.note?.let {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Rounded.Info, null, tint = colors.textSecondary, modifier = Modifier.size(14.dp).padding(top = 1.dp))
                     Text(it, style = Forge.type.caption, color = colors.textSecondary)
@@ -334,19 +336,6 @@ private fun usualLine(total: Double?, usual: Double?): String? {
         kotlin.math.abs(gap) < 50 -> stringResource(R.string.forge_en_usual)
         gap < 0 -> stringResource(R.string.forge_en_short, kcalText(-gap))
         else -> stringResource(R.string.forge_en_past, kcalText(gap))
-    }
-}
-
-/** What the figure rests on, as iOS's `EnergyHeroCard.qualityNote`; none for a fully measured day. */
-@Composable
-private fun qualityNote(s: CoreEnergyDetail.Summary, isToday: Boolean): String? = when (s.source) {
-    "profileOnly" -> stringResource(if (isToday) R.string.forge_en_q_profile_today else R.string.forge_en_q_profile_day)
-    "stepsEstimate" -> stringResource(if (isToday) R.string.forge_en_q_steps_today else R.string.forge_en_q_steps_day)
-    "loggedActivity" -> stringResource(if (isToday) R.string.forge_en_q_logged_today else R.string.forge_en_q_logged_day)
-    else -> when (s.confidence) {
-        "building" -> stringResource(R.string.forge_en_q_partly)
-        "calibrating" -> stringResource(if (isToday) R.string.forge_en_q_mostly_today else R.string.forge_en_q_mostly_day)
-        else -> null
     }
 }
 
@@ -595,7 +584,7 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
             val day = first.plusDays(i.toLong()).toString()
             val b = byDay[day]
             ChartReading(b?.let { "${kcalText(it.parts.sumOf { p -> p.first })} kcal" }.orEmpty(), shortDay(day),
-                         if (b == null) com.noop.core.StudioText.t("No data") else null)
+                         if (b == null) StudioText.t("No data") else null)
         }, bars.first().parts.first().second, bars, rest = java.time.temporal.ChronoUnit.DAYS.between(first, LocalDate.parse(lit)).toInt().takeIf { it in 0..29 },
             end = axisDp, y = { i -> byDay[first.plusDays(i.toLong()).toString()]?.let { b ->
                 ((hi - b.parts.sumOf { it.first }) / (hi - lo)).toFloat() * size.height
@@ -662,21 +651,47 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
         }
         if (usual != null) Text(stringResource(R.string.forge_en_usual_day, kcalText(usual)), style = Forge.type.caption,
                                 color = colors.textSecondary)
-        Text(stringResource(R.string.forge_en_tap_day), style = Forge.type.caption, color = colors.textTertiary)
+        Text(StudioText.t("Tap a day to open it. Hold to read."), style = Forge.type.caption, color = colors.textTertiary)
     }
 }
 
-/** Where the day's figure comes from: its source, how much of the day was captured and how sure it is. */
+/** iOS `EnergyCalculationView`: the day's figure taken apart row by row, and the long-horizon estimate beside it. */
 @Composable
-private fun QualityPage(s: CoreEnergyDetail.Summary, onBack: () -> Unit) {
-    val colors = Forge.colors
+private fun QualityPage(d: CoreEnergyDetail.Detail, onBack: () -> Unit) {
+    val s = d.selected
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_en_quality), onBack)
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
-            Text(s.sourceLabel, style = Forge.type.headline, color = colors.text)
-            s.compactLine?.let { Text(it, style = Forge.type.body, color = colors.textSecondary) }
-            Text(s.confidenceLabel, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = confidenceColor(s.confidence))
+        if (s != null && d.calculation.isNotEmpty()) {
+            EnergySection(StudioText.t("How this was calculated"))
+            ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
+                Text(s.confidenceLabel, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = confidenceColor(s.confidence))
+                CalculationRows(d.calculation)
+            }
         }
+        if (d.adaptive.isNotEmpty()) {
+            EnergySection(StudioText.t("Adaptive expenditure"))
+            ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
+                d.adaptiveConfidence?.let {
+                    Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
+                }
+                CalculationRows(d.adaptive)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalculationRows(items: List<CoreEnergyDetail.Item>) {
+    items.forEach { item ->
+        item.label?.let { label ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(label, style = Forge.type.subhead, color = Forge.colors.textSecondary, modifier = Modifier.weight(1f))
+                Text(item.value.orEmpty(), style = Forge.type.subhead, color = Forge.colors.text, textAlign = TextAlign.End,
+                     modifier = Modifier.weight(1f))
+            }
+        }
+        item.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.padding(bottom = 4.dp)) }
     }
 }
 
@@ -696,6 +711,16 @@ private fun RateCard(d: CoreEnergyDetail.Detail, isToday: Boolean, comparison: S
     ForgeTitledCard(title = stringResource(if (isToday) R.string.forge_ed_rate_today else R.string.forge_ed_rate), blurb = null) {
         Text("kcal/min", style = Forge.type.caption, color = Forge.colors.textTertiary)
         RateChart(d.points, d.bands, d.comparisonPoints)
+        // Which line is which, and the reference only while there is one.
+        val reference = when (comparison) {
+            "previousDay" -> if (isToday) R.string.forge_ed_yesterday else R.string.forge_ed_day_before
+            "thirtyDay" -> R.string.forge_ed_30d
+            else -> R.string.forge_ed_7d
+        }
+        Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LineKey(ForgeTokens.StrandPalette.forgeEnergyActive.resolve(), StudioText.t(if (isToday) "Today" else "This day"))
+            if (d.comparisonPoints.isNotEmpty()) LineKey(Forge.colors.textTertiary, stringResource(reference))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             listOf("previousDay" to (if (isToday) R.string.forge_ed_yesterday else R.string.forge_ed_day_before),
                    "sevenDay" to R.string.forge_ed_7d, "thirtyDay" to R.string.forge_ed_30d).forEach { (mode, label) ->
@@ -708,23 +733,37 @@ private fun RateCard(d: CoreEnergyDetail.Detail, isToday: Boolean, comparison: S
     }
 }
 
-/** The day's rate as a filled line over 24 hours, sessions as shaded bands, the comparison as a thin line. */
+@Composable
+private fun LineKey(color: Color, name: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(width = 14.dp, height = 3.dp).clip(CircleShape).background(color))
+        Text(name, style = Forge.type.caption, color = Forge.colors.textSecondary)
+    }
+}
+
+/**
+ * The day's rate as a filled line over 24 hours, sessions as shaded bands under their sport's icon, the comparison as a
+ * thin line. Both lines break where nothing was measured (`EnergyBurnRate.runs`).
+ */
 @Composable
 private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEnergyDetail.Band>,
                       comparison: List<CoreEnergyDetail.Point>) {
-    val energy = ForgeTokens.Color.systemOrange.resolve()
+    val energy = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
     val reference = Forge.colors.textTertiary
-    val bandColor = energy.copy(alpha = 0.14f)
+    val training = ForgeTokens.StrandPalette.forgeEnergyTraining.resolve()
+    val bandColor = training.copy(alpha = 0.16f)
+    val badge = Forge.colors.inset
+    val icons = bands.map { androidx.compose.ui.graphics.vector.rememberVectorPainter(com.noop.ui.sportIcon(it.sport)) }
     // The sessions shaded over the line are named with it: the chart is one element.
     val clock = rememberClockFormatter()
     fun time(seconds: Double): String = java.time.LocalTime.ofSecondOfDay(seconds.toLong().coerceIn(0, 86_399)).format(clock)
-    val title = (listOf(stringResource(R.string.forge_ed_rate) + ", kcal/min") +
+    val title = (listOf(StudioText.t("Burn rate through the day, in kilocalories per minute")) +
         bands.map { "${com.noop.ui.WorkoutEditing.shownSport(it.sport)}, ${time(it.start)} – ${time(it.end)}" }).joinToString(". ")
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val axisStyle = Forge.type.caption.copy(color = Forge.colors.textTertiary)
     val grid = Forge.colors.divider
     val surface = Forge.colors.surface
-    val top = ((points + comparison).maxOfOrNull { it.kcalPerMinute }?.coerceAtLeast(1.0) ?: 1.0) * 1.1
+    val top = ((points + comparison).maxOfOrNull { it.kcalPerMinute }?.coerceAtLeast(1.0) ?: 1.0) * if (bands.isEmpty()) 1.1 else 1.3
     val figures = java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
     val marks = ForgeChart.ticks(0.0, top).map { it to measurer.measure(figures.format(it), axisStyle, maxLines = 1) }
     val hours = listOf(0, 6, 12, 18).map { it to measurer.measure(time(it * 3_600.0), axisStyle, maxLines = 1) }
@@ -766,9 +805,30 @@ private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEner
             used = at + text.size.width
         }
         bands.forEach { b -> drawRect(bandColor, Offset(x(b.start), 0f), Size(x(b.end) - x(b.start), bottom)) }
-        fun at(p: List<CoreEnergyDetail.Point>) = p.map { Offset(x(it.start + it.duration / 2), y(it.kcalPerMinute)) }
-        if (comparison.size >= 2) drawPath(monotonePath(at(comparison)), reference, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
-        forgeTrendLine(at(points), energy, surface, floor = bottom)
+        fun runs(p: List<CoreEnergyDetail.Point>) = p.groupBy { it.run }.values
+            .map { run -> run.map { Offset(x(it.start + it.duration / 2), y(it.kcalPerMinute)) } }
+        runs(comparison).filter { it.size >= 2 }.forEach {
+            drawPath(monotonePath(it), reference, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+        }
+        val lines = runs(points)
+        // A stretch of a single reading is a dot, so it is not lost between two gaps.
+        lines.filter { it.size == 1 }.forEach { drawCircle(energy, 1.5.dp.toPx(), it.first()) }
+        lines.filter { it.size >= 2 }.forEach { forgeTrendLine(it, energy, surface, floor = bottom, end = it === lines.last()) }
+        // Each session under its sport's icon, one step lower where it would touch the one before.
+        val mark = 22.dp.toPx()
+        var lastHigh = Float.NEGATIVE_INFINITY
+        bands.withIndex().sortedBy { it.value.start }.forEach { (i, b) ->
+            val centre = ((x(b.start) + x(b.end)) / 2).coerceIn(left + mark / 2, size.width - mark / 2)
+            val lowered = centre - lastHigh < mark
+            if (!lowered) lastHigh = centre
+            val middle = Offset(centre, mark / 2 + if (lowered) mark else 0f)
+            drawCircle(badge, mark / 2, middle)
+            drawCircle(training.copy(alpha = 0.55f), mark / 2, middle, style = Stroke(1.dp.toPx()))
+            val glyph = 13.dp.toPx()
+            translate(middle.x - glyph / 2, middle.y - glyph / 2) {
+                with(icons[i]) { draw(Size(glyph, glyph), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(training)) }
+            }
+        }
     }
 }
 

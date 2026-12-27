@@ -1,4 +1,4 @@
-{"open_at_most": 235, "texts": [
+{"open_at_most": 234, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -40,7 +40,6 @@
   {"text": "only this week", "file": "GoalRows.swift", "why": "open"},
   {"text": "only this month", "file": "GoalRows.swift", "why": "open"},
   {"text": "{} of {} reached", "file": "GoalsBoard.swift", "why": "open"},
-  {"text": "Your weight goal needs about {} a week to reach its date.", "file": "GoalsContextCard.swift", "why": "open"},
   {"text": "Use it for the plan", "file": "GoalsContextCard.swift", "why": "open"},
   {"text": "How goals work", "file": "GoalsOverviewView.swift", "why": "open"},
   {"text": "Long-term goals", "file": "GoalsOverviewView.swift", "why": "open"},

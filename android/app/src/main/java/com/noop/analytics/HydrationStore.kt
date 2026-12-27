@@ -1,7 +1,12 @@
 package com.noop.analytics
 
+import android.content.Context
 import com.noop.data.MetricSeriesRow
 import com.noop.data.WhoopRepository
+import com.noop.ui.NoopPrefs
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
 
@@ -11,9 +16,9 @@ import java.time.ZoneId
  * Kotlin twin of the Swift hydration store calls. The day total is banked in the generic metric-series
  * store under the [KEY] series, keyed by the device's LOCAL calendar day — the SAME `metricSeries`
  * table + `WhoopRepository.upsertMetricSeries` path every other generic daily series uses (no schema
- * change). Because that table holds one row per (deviceId, day, key), a tap reads the day's running
- * total and re-upserts total + amount, so the stored value IS "the sum of today's hydration logged for
- * this local day". Everything stays on-device; nothing is synced.
+ * change). That table holds one row per (deviceId, day, key); the core adds a tap to it in one statement and
+ * keeps the day's single drinks beside it (`HydrationEntries`), so one can be corrected or taken back.
+ * Everything stays on-device; nothing is synced.
  *
  * `ts` (a wall-clock unix second) selects which local day a log lands on; the goal itself comes from the
  * pure [HydrationGoal] engine, never from here.
@@ -21,8 +26,7 @@ import java.time.ZoneId
 object HydrationStore {
 
     /**
-     * #989 (Kotlin twin of Repository.hydrationSeq): bumped on every mutation ([log] / [set]; [remove]
-     * routes through [set]). Hydration writes never touch the flows Today already collects (`days` only
+     * #989 (Kotlin twin of Repository.hydrationSeq): bumped on every mutation ([change], [setImported]). Hydration writes never touch the flows Today already collects (`days` only
      * changes on a data refresh), so the dashboard card sat stale until an unrelated sync. Today keys its
      * hydration re-read on this too.
      */
@@ -60,82 +64,81 @@ object HydrationStore {
     fun dayKey(ts: Long = System.currentTimeMillis() / 1000L): String =
         com.noop.ui.logicalDay(Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault())).toString()
 
-    /**
-     * Log [amountMl] of fluid for the local day containing [ts] (defaults to now). Reads the day's
-     * current total and upserts total + amount under [SOURCE_ID]/[KEY], so repeated taps accumulate.
-     * A non-positive amount is a no-op. Returns the new day total (ml). Idempotency is by design absent —
-     * each tap is an additive log, matching the WHOOP-style quick-add buttons.
-     */
-    suspend fun log(repo: WhoopRepository, amountMl: Int, ts: Long = System.currentTimeMillis() / 1000L): Double {
-        if (amountMl <= 0) return total(repo, ts)
-        val day = dayKey(ts)
-        // The MANUAL row, never the combined figure (#949): a quick-add stores `current + amount`, so
-        // reading the combined total would copy every imported millilitre into the hand-logged row, and
-        // the next import would then add the imported water on top of that copy. One tap after an import
-        // would silently double the day, compounding on every tap after it.
-        val current = manualTotal(repo, ts)
-        val next = current + amountMl
-        repo.upsertMetricSeries(listOf(MetricSeriesRow(SOURCE_ID, day, KEY, next)))
-        mutationSeq.value += 1   // #989: tell Today's card directly (see mutationSeq)
-        return next + importedTotal(repo, ts)
-    }
+    /** One logged drink: its id, its amount in millilitres and when it was logged (unix seconds). */
+    data class Drink(val id: String, val ml: Int, val at: Long)
+
+    /** iOS `HydrationStore.entriesKeyPrefix`: the single drinks of a day, one JSON list per day. */
+    private const val ENTRIES_PREFIX = "noop.hydrationEntries."
+
+    /** iOS `HydrationStore.customSizeKey`: the wearer's own amount in millilitres; a cup until one is set. */
+    private const val CUSTOM_SIZE = "noop.hydrationCustomSizeML"
+
+    /** The widget's shortcut and the page may log at once; the list is read, changed and written as one step. */
+    private val lists = Mutex()
+
+    fun customSizeMl(context: Context, cupMl: Int): Int =
+        NoopPrefs.of(context).getInt(CUSTOM_SIZE, 0).takeIf { it > 0 } ?: cupMl
+
+    fun setCustomSizeMl(context: Context, ml: Int) = NoopPrefs.of(context).edit().putInt(CUSTOM_SIZE, ml).apply()
+
+    /** The single drinks of the local day containing [ts], oldest first. Empty for a day that only has its total. */
+    suspend fun drinks(context: Context, repo: WhoopRepository, ts: Long = now()): List<Drink> =
+        change(context, repo, dayKey(ts), null)
 
     /**
-     * Pure clamp behind [set]: a day total can never be negative. Factored out so the correction math
-     * (#798) is unit-testable without a Room/repo stand-in. Returns [totalMl] floored at 0.0.
+     * Log [amountMl] of fluid for the local day containing [ts] (defaults to now): the core adds it to the day's
+     * hand-logged water and to its list of drinks. A non-positive amount is a no-op. Returns the new day total (ml).
+     * Each tap is an additive log, matching the WHOOP-style quick-add buttons.
      */
+    suspend fun log(context: Context, repo: WhoopRepository, amountMl: Int, ts: Long = now()): Double {
+        if (amountMl > 0) change(context, repo, dayKey(ts), "add") { put("ml", amountMl).put("at", ts) }
+        return total(repo, ts)
+    }
+
+    /** Correct one of today's drinks; the day's water moves by the difference. */
+    suspend fun update(context: Context, repo: WhoopRepository, id: String, ml: Int) {
+        change(context, repo, dayKey(), "update") { put("id", id).put("ml", ml) }
+    }
+
+    /** Take one of today's drinks back. */
+    suspend fun delete(context: Context, repo: WhoopRepository, id: String) {
+        change(context, repo, dayKey(), "remove") { put("id", id) }
+    }
+
+    /** Take back everything logged by hand today. Imported water stays: it belongs to the app that logged it (#949). */
+    suspend fun clear(context: Context, repo: WhoopRepository) { change(context, repo, dayKey(), "clear") }
+
+    private fun now(): Long = System.currentTimeMillis() / 1000L
+
+    private suspend fun change(context: Context, repo: WhoopRepository, day: String, action: String?,
+                               args: JSONObject.() -> Unit = {}): List<Drink> = lists.withLock {
+        val prefs = NoopPrefs.of(context)
+        val key = ENTRIES_PREFIX + day
+        val stored = prefs.getString(key, "") ?: ""
+        val out = repo.drinks(JSONObject().put("day", day).put("entries", stored).put("action", action).apply(args))
+            ?: if (action == null) return@withLock emptyList() else throw java.io.IOException("Shared core unavailable")
+        if (action != null) {
+            val list = out.optString("entries")
+            prefs.edit().apply { if (list.isEmpty()) remove(key) else putString(key, list) }.apply()
+            mutationSeq.value += 1   // #989: tell Today's card directly (see mutationSeq)
+        }
+        val rows = out.getJSONArray("drinks")
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { Drink(it.getString("id"), it.getInt("ml"), it.getLong("at")) } }
+    }
+
+    /** A day total can never be negative. Used by the import, whose days are replaced as a whole. */
     fun clampedTotal(totalMl: Double): Double = totalMl.coerceAtLeast(0.0)
-
-    /**
-     * Pure result of removing [amountMl] from a [currentTotalMl] (#798): a non-positive amount is a no-op
-     * (the current total, still clamped at 0), otherwise the difference floored at 0 so an over-subtraction
-     * lands on an empty day rather than a negative total. The testable core of [remove].
-     */
-    fun afterRemoving(currentTotalMl: Double, amountMl: Int): Double =
-        if (amountMl <= 0) clampedTotal(currentTotalMl) else clampedTotal(currentTotalMl - amountMl)
-
-    /**
-     * Set the day total directly to [totalMl] for the local day containing [ts], clamped at 0 (a negative
-     * target lands on 0, never a negative total). The correction seam behind the detail screen's
-     * delete/undo affordances (#798): because the schema banks ONE additive total per (source, day, key)
-     * row, an entry isn't separately addressable - removing or editing a log is expressed as adjusting the
-     * day total. Returns the new stored total (ml). Mirrors the iOS `setHydration`.
-     */
-    suspend fun set(repo: WhoopRepository, totalMl: Double, ts: Long = System.currentTimeMillis() / 1000L): Double {
-        val day = dayKey(ts)
-        val next = clampedTotal(totalMl)
-        // Sets the HAND-LOGGED row only (#949). Imported water is not the user's to correct from here —
-        // it belongs to the app that logged it, and an import would overwrite the edit on the next run.
-        repo.upsertMetricSeries(listOf(MetricSeriesRow(SOURCE_ID, day, KEY, next)))
-        mutationSeq.value += 1   // #989: edits/deletes route through here too
-        return next + importedTotal(repo, ts)
-    }
-
-    /**
-     * Remove [amountMl] from the local day's running total (the undo / delete-a-log path for the detail
-     * screen, #798). Subtracts the amount and clamps at 0 so the total never goes negative; a non-positive
-     * amount is a no-op. Returns the new day total (ml). Built on [set] + [afterRemoving] so the correction
-     * math is shared + tested. Mirrors the iOS `removeHydration`.
-     */
-    suspend fun remove(repo: WhoopRepository, amountMl: Int, ts: Long = System.currentTimeMillis() / 1000L): Double {
-        if (amountMl <= 0) return total(repo, ts)
-        // Subtract from the MANUAL row (#949). Against the combined figure this would be badly wrong:
-        // with 200 ml logged by hand and 500 ml imported, removing 100 would compute 700-100=600 and
-        // store THAT as the hand-logged total — inflating the day to 1100 instead of reducing it to 600.
-        return set(repo, afterRemoving(manualTotal(repo, ts), amountMl), ts)
-    }
 
     /**
      * The total fluid (ml) for the local day containing [ts] as the user should SEE it: hand-logged plus
      * whatever was imported from the health store (#949). 0.0 when neither exists.
      *
-     * Everything that DISPLAYS a day figure wants this. Everything that WRITES a hand-logged amount must
-     * use [manualTotal] — see [log] and [remove].
+     * Everything that DISPLAYS a day figure wants this; what is written goes through [change].
      */
     suspend fun total(repo: WhoopRepository, ts: Long = System.currentTimeMillis() / 1000L): Double =
         manualTotal(repo, ts) + importedTotal(repo, ts)
 
-    /** Only what the user logged by hand — the row [log] accumulates into and [set] overwrites. */
+    /** Only what the user logged by hand. */
     suspend fun manualTotal(repo: WhoopRepository, ts: Long = System.currentTimeMillis() / 1000L): Double =
         dayValue(repo, KEY, dayKey(ts))
 

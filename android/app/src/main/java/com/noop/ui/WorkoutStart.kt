@@ -199,8 +199,12 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
             ) {
                 if (selected.isDistanceSport) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(uiString(R.string.l10n_workout_start_track_gps_route_133861c5), style = NoopType.body, color = Palette.textPrimary)
-                    Spacer(Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        Text(uiString(R.string.l10n_workout_start_track_gps_route_133861c5), style = NoopType.body, color = Palette.textPrimary)
+                        val effect = if (gpsOn) com.noop.core.StudioText.t("GPS adds live distance, pace and a route.")
+                                     else com.noop.core.StudioText.t("The workout keeps its duration and heart rate without a route.")
+                        Text(effect, style = NoopType.footnote, color = Palette.textSecondary)
+                    }
                     Switch(checked = gpsOn, onCheckedChange = { gpsOn = it })
                 }
                 // Intervals for endurance sports and HIIT, picked for this one workout (owner 2026-12-12), as iOS.

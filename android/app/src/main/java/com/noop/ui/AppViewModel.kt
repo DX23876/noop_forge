@@ -1847,10 +1847,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  source with userEdited=true so the recompute guard keeps it and it's never folded into main sleep —
      *  then re-score the affected day immediately so the day's aggregates pick up the new session, matching
      *  Swift SleepView's analyzeRecent() after addManualNap. Swallows persist failures; the Sleep screen
-     *  recomputes from the persisted rows on its next reload. */
-    suspend fun addManualNap(startTs: Long, endTs: Long) {
-        runCatching { repository.addManualNap(deviceId, startTs, endTs) }
+     *  recomputes from the persisted rows on its next reload.
+     *  @return whether the store took it, so the page never closes over a night that was not kept. */
+    suspend fun addManualNap(startTs: Long, endTs: Long): Boolean {
+        val kept = runCatching { repository.addManualNap(deviceId, startTs, endTs) }.isSuccess
         launchRescoreAfterEdit(listOf(wakeDay(endTs)))
+        return kept
     }
 
     // --- On-device short-nap detection (PR #569 reimpl under NoopApp). Candidates are detected on the
@@ -2806,7 +2808,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * The early-warning banner's text from the core's one illness reading (`CoreIllness.read`), or null when the
      * watch is off, the history is short or the day is not today's, or the level is neither raised nor already
-     * unwell. A level the cycle lowered says so ("probably your cycle"), as the card and the iPhone do.
+     * unwell. A level the cycle lowered says so ("probably your cycle"), as the iPhone does.
      */
     private suspend fun illnessAlertMessage(days: List<DailyMetric>): String? {
         if (!_illnessWatchEnabled.value || _today.value == null || days.size < 14 ||
@@ -2954,7 +2956,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val cycle = if (_cycleTrackingEnabled.value) {
             runCatching { com.noop.core.CoreCycle.phase(appContext) }.getOrNull() ?: com.noop.core.CycleTypes.unavailable
         } else null
-        val illness = runCatching { com.noop.core.CoreIllness.read(appContext, com.noop.core.CoreIllness.journalContext(days)) }.getOrNull()
+        val illness = runCatching { com.noop.core.CoreIllness.read(appContext) }.getOrNull()
         // The usual wake time from the core's sleep window, as on the iPhone; 07:00 until nights say otherwise.
         val wake = runCatching { com.noop.core.CoreRhythm.sleepWindow(appContext) }.getOrNull()
             ?.takeIf { it.source == "measured" }?.let { it.wake / 60.0 } ?: 7.0

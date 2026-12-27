@@ -88,6 +88,7 @@ object ForgeDesign {
         ForgeIconColors.load(context)
         ForgeAccent.load(context)
         FreeTab.load(context)
+        TabBarHabits.load(context)
         TodayWidgets.seedDemoIfRequested(context, intent)
         com.noop.ingest.DebugHealthConnectSeed.seedIfRequested(context, intent)
     }

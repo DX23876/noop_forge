@@ -787,7 +787,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">A stress screen that keeps up, WHOOP 5 readings in the units the strap sends, and a ring that stops repeating itself</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">A gym log book on your wrist, a Coach you can switch off, and a Sync Strap shortcut</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Check current name (read-only)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Renaming is not supported on a WHOOP 5.0 or MG yet. Forge can ask the strap for its current name, which is the step that decides whether renaming is possible at all.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Experimental on a WHOOP 5.0 or MG: this command has never been confirmed on this strap generation. It is reversible, so rename again if it misbehaves, and use Check current name to see whether it took.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d hour</item>
@@ -1216,7 +1215,6 @@
     <string name="notif_reports_channel_name">Daily reports</string>
     <string name="notif_reports_channel_desc">A morning recap and post-workout summary, once your data is in.</string>
     <string name="notif_morning_suffix">Recovery from your strap, scored after it synced this morning.</string>
-    <string name="notif_workout_suffix">Summarised after your strap synced.</string>
     <string name="notif_listener_label">Forge wrist alerts</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">Last night against your sleep need, with its stages and the past week.</string>

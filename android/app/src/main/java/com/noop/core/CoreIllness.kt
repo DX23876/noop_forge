@@ -22,6 +22,8 @@ object CoreIllness {
         val cycleAdjusted: Boolean,
         /** A body signal for the messages page (plan B2), worked out by the core's `BodySignalRule`. */
         val body: BodySignal? = null,
+        /** What the banner and the notification say, in the wearer's language; null while nothing is raised. */
+        val alert: String? = null,
     )
 
     /** A body signal as the message it becomes: kind, episode id, figures and the day to record as the family's last. */
@@ -29,39 +31,25 @@ object CoreIllness {
 
     /**
      * The early-warning text the banner and the notification show, from the core's one illness reading: the
-     * reading's own copy when its level is raised or already unwell, with "probably your cycle" when the wearer's own
-     * second-half rise lowered it (Q70); null otherwise. The app and the background service both read it here, so
+     * words of a raised or already-unwell level in the wearer's language (`IllnessHintText.alert`), with "probably your
+     * cycle" when the wearer's own second-half rise lowered it (Q70); null otherwise. The app and the background service both read it here, so
      * no rule of its own is left on this phone (Q76). Blocking: call it off the main thread.
      */
     fun alertMessage(context: Context, days: List<com.noop.data.DailyMetric>): String? {
         if (days.size < 14) return null
-        val reading = runCatching { read(context, journalContext(days)) }.getOrNull() ?: return null
+        val reading = runCatching { read(context) }.getOrNull() ?: return null
         // The body signals ride on the same reading, so they follow the watch's switch and the same history gate.
         reading.body?.let { com.noop.notif.BodySignalNotifier.raise(context, it) }
-        val level = reading.result.level
-        if (level != IllnessSignalEngine.Level.RAISED && level != IllnessSignalEngine.Level.ALREADY_UNWELL) return null
-        return if (reading.cycleAdjusted)
-            "${reading.result.copy} ${context.getString(com.noop.R.string.illness_probably_cycle)}" else reading.result.copy
+        return reading.alert
     }
 
-    /**
-     * What this phone adds to the reading: a hard or late day (two or more sessions on the latest day). What the journal
-     * names (unwell, alcohol, stress, travel) the core reads itself.
-     */
-    fun journalContext(days: List<com.noop.data.DailyMetric>): IllnessSignalEngine.Context =
-        IllnessSignalEngine.Context(hardOrLateWorkout = (days.lastOrNull()?.exerciseCount ?: 0) >= 2,
-                                    alreadyUnwell = false)
-
-    fun read(context: Context, journal: IllnessSignalEngine.Context): Output? {
+    /** The reading. What the journal names (unwell, alcohol, stress, travel, a hard workout) the core reads itself. */
+    fun read(context: Context): Output? {
         if (!SwiftCore.available) return null
         CoreRead.open(context)
         val profile = ProfileStore.from(context)
         val args = JSONObject()
-            .put("alcohol", journal.alcohol).put("stress", journal.stress).put("sauna", journal.sauna)
-            .put("hardOrLateWorkout", journal.hardOrLateWorkout).put("travel", journal.travelPhaseJump)
-            .put("alreadyUnwell", journal.alreadyUnwell)
-            .put("labels", JSONObject().put("restingHR", "RHR up").put("skinTemp", "skin temp up")
-                .put("hrv", "HRV down").put("respiration", "respiration up"))
+            .put("fahrenheit", com.noop.ui.UnitPrefs.temperature(context) == com.noop.ui.TemperatureUnit.FAHRENHEIT)
             .put("sex", profile.sex).put("bodyFormulaSex", profile.bodyFormulaSex)
             .put("cycleTracking", NoopPrefs.cycleTracking(context))
             .put("context", NoopPrefs.of(context).getString(CoreCycle.KEY_CONTEXT, "") ?: "")
@@ -89,6 +77,7 @@ object CoreIllness {
                                n?.keys()?.asSequence()?.associateWith { n.getDouble(it) as Number }.orEmpty(),
                                b.getString("day"))
                 },
+                alert = if (o.isNull("alert")) null else o.optString("alert").takeIf { it.isNotEmpty() },
             )
         }.getOrNull()
     }

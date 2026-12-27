@@ -1,7 +1,6 @@
-{"open_at_most": 5, "texts": [
+{"open_at_most": 4, "texts": [
   {"text": "Change on the trend", "file": "WeightDetailView.swift", "why": "open"},
   {"text": "Stretch", "file": "WeightDetailView.swift", "why": "open"},
-  {"text": "Weight history", "file": "WeightDetailView.swift", "why": "open"},
   {"text": "Delete weigh-in", "file": "WeightDetailView.swift", "why": "open"},
   {"text": "Notifications are off for NOOP Forge. Turn them on in the system settings.", "file": "WeightTrackerSheets.swift", "why": "open"}
 ]}

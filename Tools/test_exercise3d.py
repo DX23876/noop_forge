@@ -61,7 +61,8 @@ class Exercise3DTests(unittest.TestCase):
     def test_page_reads_only_from_the_app(self):
         policy = (FOLDER / "index.html").read_text()
         self.assertIn("default-src 'none'", policy)
-        self.assertIn("connect-src forge3d:;", policy)
+        # 'self' is Android's own asset address, which the app answers itself.
+        self.assertIn("connect-src forge3d: 'self';", policy)
         for name in ("app.js", "viewer.js", "orbit.js", "RoomEnvironment.js"):
             text = (FOLDER / name).read_text()
             for source in re.findall(r"""(?:from\s*|import\s*\(?\s*|fetch\()['"]([^'"]+)""", text):
