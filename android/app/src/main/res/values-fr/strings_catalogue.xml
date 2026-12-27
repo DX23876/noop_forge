@@ -3412,7 +3412,7 @@
     <string name="forge_momentum_all">Tout</string>
     <string name="forge_momentum_empty">Rien à signaler pour l’instant.</string>
     <string name="forge_momentum_hide">Masquer ce message pour aujourd’hui.</string>
-    <string name="forge_momentum_loading">Découvrir ce qui compte.</string>
+    <string name="forge_momentum_loading">Recherche de l\'essentiel pour aujourd\'hui</string>
     <string name="forge_momentum_quiet">Momentum reste silencieux lorsque rien n’est à faire. Portez la montre et enregistrez votre journée, et elle s’adaptera.</string>
     <string name="forge_momentum_subtitle">Ce qui compte le plus pour vous en ce moment.</string>
     <string name="forge_momentum_swipe_hint">Balayez vers la gauche pour le masquer aujourd’hui.</string>
@@ -5195,7 +5195,6 @@
     <string name="fsp6_coach_conn_detail">Fournisseur, clé API et quel modèle répond.</string>
     <string name="fsp6_coach_forget_confirm">Oublier la clé</string>
     <string name="fsp6_coach_forget_key">Oublier la clé enregistrée</string>
-    <string name="fsp6_coach_forget_message">Vous devrez la coller à nouveau pour vous reconnecter. C\'est différent de Déconnecter, qui conserve la clé.</string>
     <string name="fsp6_coach_forget_title">Oublier votre clé %1$s enregistrée ?</string>
     <string name="fsp6_coach_privacy">Confidentialité et données</string>
     <string name="fsp6_coach_privacy_detail">Ce qui est partagé, et les instructions du coach.</string>
@@ -5899,7 +5898,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s jours chevauchants · corrélation %2$s %3$s</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">Supprimer %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s blocs récupérés</string>
     <string name="l10n_components_close_bbfa773e">Fermer</string>
     <string name="l10n_components_copy_af74f7c5">Copier</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Calibration, %1$s sur %2$s nuits</string>
@@ -5924,7 +5922,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Supprimer</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Supprimer les données importées</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Cela supprime définitivement tout ce qui a été importé depuis Apple Santé : fréquence cardiaque, VFC, sommeil, pas, entraînements et plus encore. Les données en direct de votre bracelet restent intactes. Cette action est irréversible.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Bracelet WHOOP (BLE en direct)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Bracelet WHOOP</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Fichier d\'entraînement (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Ajouter un appareil</string>
     <string name="l10n_devices_screen_battery_4a9be042">Batterie</string>
@@ -7197,9 +7195,9 @@
     <string name="stress_timeline_caption_day">La ligne représente l\'indice 0–3 de chaque heure éveillée, noté par rapport à vos propres heures calmes d\'aujourd\'hui. La barre ci-dessous répartit votre journée en temps de stress calme, modéré et élevé.</string>
     <string name="stress_timeline_caption_personal">La ligne représente la proxy 0-3 par heure de réveil, évaluée par rapport à votre référence personnelle de la journée (comment vos jours sont généralement organisés). La barre ci-dessous divise votre journée en périodes calmes, modérées et intenses.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d page de retard à la connexion</item>
-        <item quantity="many">%1$d pages de retard à la connexion</item>
-        <item quantity="other">%1$d pages de retard à la connexion</item>
+        <item quantity="one">%1$d page encore sur le bracelet</item>
+        <item quantity="many">%1$d pages encore sur le bracelet</item>
+        <item quantity="other">%1$d pages encore sur le bracelet</item>
     </plurals>
     <string name="tc_label_calibration">Calibration</string>
     <string name="tc_label_charge">Dernier détail de la Recovery</string>

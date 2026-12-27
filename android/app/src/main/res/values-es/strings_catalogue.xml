@@ -3412,7 +3412,7 @@
     <string name="forge_momentum_all">Todo</string>
     <string name="forge_momentum_empty">Nada para marcar ahora mismo.</string>
     <string name="forge_momentum_hide">Ocultar este mensaje para hoy</string>
-    <string name="forge_momentum_loading">Identificar lo esencial.</string>
+    <string name="forge_momentum_loading">Buscando lo más importante de hoy</string>
     <string name="forge_momentum_quiet">El momento permanece silencioso cuando no hay nada importante que abordar. Use la correa y registre su día, y lo llenará.</string>
     <string name="forge_momentum_subtitle">Lo más importante para ti ahora.</string>
     <string name="forge_momentum_swipe_hint">Desliza a la izquierda para ocultarlo hoy.</string>
@@ -5195,7 +5195,6 @@
     <string name="fsp6_coach_conn_detail">Proveedor, clave de API y qué modelo responde.</string>
     <string name="fsp6_coach_forget_confirm">Olvidar clave</string>
     <string name="fsp6_coach_forget_key">Olvidar clave guardada</string>
-    <string name="fsp6_coach_forget_message">Tendrás que pegarla de nuevo para reconectar. Esto es diferente de Desconectar, que conserva la clave.</string>
     <string name="fsp6_coach_forget_title">¿Olvidar tu clave de %1$s guardada?</string>
     <string name="fsp6_coach_privacy">Privacidad y datos</string>
     <string name="fsp6_coach_privacy_detail">Qué se comparte, y las instrucciones del coach.</string>
@@ -5899,7 +5898,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s días solapados · correlación %2$s %3$s</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">Eliminar %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s bloques descargados</string>
     <string name="l10n_components_close_bbfa773e">Cerrar</string>
     <string name="l10n_components_copy_af74f7c5">Copiar</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Calibrando, %1$s de %2$s noches</string>
@@ -5924,7 +5922,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Eliminar</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Eliminar datos importados</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Esto elimina permanentemente todo lo importado desde Apple Health: frecuencia cardíaca, VFC, sueño, pasos, entrenamientos y más. Los datos en vivo de tu pulsera quedan intactos. No se puede deshacer.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Pulsera WHOOP (BLE en vivo)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Pulsera WHOOP</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Archivo de entrenamiento (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Añadir un dispositivo</string>
     <string name="l10n_devices_screen_battery_4a9be042">Batería</string>
@@ -6899,7 +6897,7 @@
     <string name="onboarding_device_oura_body">Forge toma el control del anillo y lo lee directamente por Bluetooth, sin la app de Oura. Probado hasta ahora con pocos anillos.</string>
     <string name="onboarding_device_oura_title">Anillo Oura (beta)</string>
     <string name="onboarding_device_strap_body">Se conecta por Bluetooth. La correa mide cada puntuación.</string>
-    <string name="onboarding_device_strap_title">Correa WHOOP</string>
+    <string name="onboarding_device_strap_title">Pulsera WHOOP</string>
     <string name="onboarding_device_title">¿Qué llevas?</string>
     <string name="onboarding_done_picture">A partir de ahora NOOP Forge aprende qué es normal para ti. Tu primera semana crea la base.</string>
     <string name="onboarding_expectation_independent_body">Forge es un proyecto personal y abierto: no es la app de WHOOP ni está afiliado a WHOOP. Lee una correa o un reloj tuyo, en tu propio dispositivo. Tómalo como un trabajo en curso capaz, no como un producto terminado.</string>
@@ -7197,9 +7195,9 @@
     <string name="stress_timeline_caption_day">La línea es cada hora de despertar 0-3 proxy, marcado en contra de sus propias horas de calma hoy. La barra de abajo divide su día en tiempo de calma, moderado y de alta tensión.</string>
     <string name="stress_timeline_caption_personal">La línea representa el proxy 0-3 de cada hora de vigilia, puntuado según tu línea base personal del día (cómo suelen transcurrir tus días). La barra debajo divide tu día en momentos de calma, moderados y altos niveles de estrés.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d página de retraso al conectar</item>
-        <item quantity="many">%1$d páginas de retraso al conectar</item>
-        <item quantity="other">%1$d páginas de retraso al conectar</item>
+        <item quantity="one">%1$d página aún en la pulsera</item>
+        <item quantity="many">%1$d páginas aún en la pulsera</item>
+        <item quantity="other">%1$d páginas aún en la pulsera</item>
     </plurals>
     <string name="tc_label_calibration">Calibración</string>
     <string name="tc_label_charge">Último desglose de Recovery</string>

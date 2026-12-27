@@ -1488,7 +1488,7 @@ private fun signalTiles(
     ),
     SignalTile(
         StudioText.t("History sync"),
-        if (live.backfilling) "${live.syncChunksThisSession} chunks" else lastSyncLabel(live),
+        if (live.backfilling) StudioText.t("%lld parts loaded", live.syncChunksThisSession) else lastSyncLabel(live),
         when {
             syncProblem != null -> syncProblem
             live.backfilling -> uiString(R.string.live_history_syncing)

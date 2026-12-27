@@ -159,7 +159,6 @@
     <string name="l10n_insights_screen_experiment_behaviour_selection_bcb29b58">Versuchsverhalten: %1$s</string>
     <string name="l10n_insights_screen_experiment_progress_snapshot_dayselapsed_of_snapshot_ff62b228">Experimentalfortschritt %1$s von %2$s Tagen</string>
     <string name="l10n_insights_screen_mark_done_0911cce7">Als erledigt markieren</string>
-    <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">Recovery gewichtet deine Herzfrequenzvariabilität gegenüber deinem persönlichen Normalwert (~55 %%), den Ruhepuls (~20 %%), die Schlafqualität (~15 %%), die Atmung (~5 %%) und die Abweichung der Hauttemperatur (~5 %%). Strain ist eine Belastung für Herz und Kreislauf von 0 bis %1$s aus der Zeit in den einzelnen Herzfrequenzbereichen. Sleep wird aus Bewegung und Herzfrequenz in Phasen eingeteilt. Die vollständige Neuberechnung aus den rohen Strömen des Straps auf dem Gerät kommt später, die Werte unten stammen aus den gespeicherten Tageswerten.</string>
     <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684">Noch keine bewerteten Tage. Verbinde deinen Strap, damit er die rohen Ströme abgibt. Strain und Sleep werden bewertet, sobald die Daten eines Tages da sind. Recovery braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (bis dahin steht dort „Kalibrierung“), und wird über deine ersten Wochen immer genauer. Ein WHOOP 5 oder MG speichert selbst wenig Verlauf, diese Zahl an Nächten kann also langsam steigen oder bei 0 von 4 stehen bleiben, bis du ihn ein paar Nächte getragen hast. Das ist seine Grenze beim Abgleich, kein Fehler. Mit einem Import deines WHOOP-Exports sparst du dir das Warten.</string>
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Pause, um Arbeit, Ruhe oder Runden zu wechseln.</string>
     <string name="l10n_journal_log_group_995a11e5">Gruppe …</string>
@@ -1322,7 +1321,6 @@
     <string name="coach_privacy_default">Von Haus aus privat: gesendet werden nur deine Frage und eine kurze Zusammenfassung deiner Werte, und das erst, wenn du einen Schlüssel eingetragen hast.</string>
     <string name="coach_paste_key">Füge deinen Schlüssel für %1$s ein</string>
     <string name="live_sync_history">Verlauf vom Strap wird geholt …</string>
-    <string name="live_sync_history_chunks">Verlauf vom Strap wird geholt … %1$d Pakete geladen</string>
     <string name="live_zone5_on">Der Strap vibriert, sobald du in Zone 5 kommst (ab %1$d bpm). Einstellbar unter Handgelenk-Hinweise → Gesundheit.</string>
     <string name="live_zone5_off">Schalte das Zonen-Coaching unter Automatisierungen ein, dann vibriert es am Handgelenk, sobald du Zone 5 erreichst (ab %1$d bpm).</string>
     <string name="compare_normalized_within">Jede Linie auf ihren eigenen kleinsten und größten Wert in %1$s gebracht</string>

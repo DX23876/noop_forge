@@ -3391,7 +3391,7 @@
     <string name="forge_momentum_all">All</string>
     <string name="forge_momentum_empty">Nothing to flag right now</string>
     <string name="forge_momentum_hide">Hide this message for today</string>
-    <string name="forge_momentum_loading">Working out what matters</string>
+    <string name="forge_momentum_loading">Finding what matters today</string>
     <string name="forge_momentum_quiet">Momentum stays quiet when there\'s nothing worth acting on. Wear the strap and log your day, and it fills in.</string>
     <string name="forge_momentum_subtitle">What matters most for you right now</string>
     <string name="forge_momentum_swipe_hint">Swipe left to hide this for today.</string>
@@ -5166,7 +5166,6 @@
     <string name="fsp6_coach_conn_detail">Provider, API key and which model answers.</string>
     <string name="fsp6_coach_forget_confirm">Forget key</string>
     <string name="fsp6_coach_forget_key">Forget saved key</string>
-    <string name="fsp6_coach_forget_message">You\'ll need to paste it again to reconnect. This is different from Disconnect, which keeps the key.</string>
     <string name="fsp6_coach_forget_title">Forget your saved %1$s key?</string>
     <string name="fsp6_coach_privacy">Privacy &amp; data</string>
     <string name="fsp6_coach_privacy_detail">What\'s shared, and the coach\'s instructions.</string>
@@ -5858,7 +5857,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s overlapping days · %2$s %3$s correlation</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">Remove %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s chunks pulled</string>
     <string name="l10n_components_close_bbfa773e">Close</string>
     <string name="l10n_components_copy_af74f7c5">Copy</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Calibrating, %1$s of %2$s nights</string>
@@ -5883,7 +5881,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Remove</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Remove imported data</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">This permanently deletes everything imported from Apple Health: heart rate, HRV, sleep, steps, workouts and more. Your live strap data is untouched. This can\'t be undone.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP Strap (Live BLE)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP strap</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Workout file (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Add a device</string>
     <string name="l10n_devices_screen_battery_4a9be042">Battery</string>
@@ -7155,8 +7153,8 @@
     <string name="stress_timeline_caption_day">The line is each waking hour\'s 0-3 proxy, scored against your own calm hours today. The bar below splits your day into calm, moderate and high stress time.</string>
     <string name="stress_timeline_caption_personal">The line is each waking hour\'s 0-3 proxy, scored against your personal daytime baseline (how your own days usually run). The bar below splits your day into calm, moderate and high stress time.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d page behind at connect</item>
-        <item quantity="other">%1$d pages behind at connect</item>
+        <item quantity="one">%1$d page still on the strap</item>
+        <item quantity="other">%1$d pages still on the strap</item>
     </plurals>
     <string name="tc_label_calibration">Calibration</string>
     <string name="tc_label_charge">Last Recovery breakdown</string>

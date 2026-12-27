@@ -1,4 +1,4 @@
-{"open_at_most": 319, "texts": [
+{"open_at_most": 318, "texts": [
   {"text": "Understood on this device", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Understood by your provider", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Ask coach", "file": "CoachEntry.swift", "why": "open"},
@@ -132,7 +132,6 @@
   {"text": "Disconnect provider", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Stops using this provider. Your saved key is kept.", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Forget every provider's key", "file": "CoachSettingsView+Access.swift", "why": "open"},
-  {"text": "Signs Forge out of your ChatGPT account. Your conversations stay.", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Deletes your {} key from the Keychain. You'll need to paste it again to reconnect.", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Deletes every stored provider key from the Keychain.", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Forget all keys", "file": "CoachSettingsView+Access.swift", "why": "open"},

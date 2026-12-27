@@ -1,4 +1,5 @@
-{"open_at_most": 19, "texts": [
+{"open_at_most": 18, "texts": [
+  {"text": "Calculating your scores…", "file": "IntelligenceView.swift", "why": "gap: the Android Intelligence page shows no line while the scores are being calculated"},
   {"text": "SCORES", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A baseline-normalized recovery score: your resting heart rate, sleep quality and night-to-night consistency, weighted against your own baseline, with heart-rate variability (rMSSD) leading wherever the strap gives us a clean reading.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A cardiovascular load: each minute of heart rate weighs more the closer it sits to your maximum heart rate, summed over the day and placed on a 0-100 curve fitted on 3,760 workouts. The day counts heart rate above half your heart-rate reserve and never reads less than its strongest workout.", "file": "HowNoopWorksView.swift", "why": "open"},
@@ -11,11 +12,9 @@
   {"text": "METHOD", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "Each score follows a published method, computed on your device. We name the method family so you can read up on it, and we never claim to reproduce another company's number exactly.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "Forge scores your charge, effort and rest itself: on-device, no cloud.", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "Crunching your raw streams…", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Building from your strap", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Recompute", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Tomorrow's Charge estimate {} plus or minus {}", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "Charge weighs your HRV against your personal baseline (~55%), resting heart rate (~20%), rest quality (~15%), respiration (~5%) and skin-temperature deviation (~5%). Effort is a 0-{} cardiovascular load in which each minute of heart rate counts for more the closer it sits to your maximum. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams.", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "{}: {} of Charge", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "What each WHOOP can read", "file": "NoopLimitationsView.swift", "why": "open"}
 ]}
