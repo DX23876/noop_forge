@@ -540,6 +540,21 @@ public enum WorkoutDetector {
         // lull so a sustained effort isn't shattered by coasting / junctions / sensor
         // gaps. Runs over a genuine rest (HR falls to resting) are NOT bridged.
         runs = bridgeRuns(runs, hrSeg: hrSeg, hrFloor: hrFloor, hrBreaks: hrBreaks)
+        // Only split long, diluted candidates. A short interval or an already
+        // qualifying run keeps its original warm-up, cool-down and statistics.
+        var recoveredStarts = Set<Int>()
+        if IntervalReplay.enabled, let maximum = effMaxHR, maximum > restHR {
+            runs = runs.flatMap { run -> [(Int, Int)] in
+                guard run.1 - run.0 >= 20 * 60 else { return [run] }
+                let span = hrSeg.filter { $0.ts >= run.0 && $0.ts <= run.1 }
+                let zones = boutIntensity(span, restingHR: restHR, maxHR: maximum).0
+                let share = (2...5).reduce(0.0) { $0 + (zones[$1] ?? 0) } / 100
+                guard share < minIntensityZ2Plus else { return [run] }
+                let windows = trainingWindows(span, active: activeTs, rest: restHR, maximum: maximum)
+                recoveredStarts.formUnion(windows.map { $0.0 })
+                return windows.isEmpty ? [run] : windows
+            }
+        }
         f.bridged = runs.count
         // Measured on the BRIDGED runs, before any qualification gate: this is the shape of what the
         // detector was offered, which is the thing a `kept=0` day has to be judged against.
@@ -582,7 +597,9 @@ public enum WorkoutDetector {
             // Nor back over a break (#84): the warm-up search must not reach into untrusted HR.
             let floor = max(idx > 0 ? runs[idx - 1].1 + 1 : Int.min,
                             HRBeatSupport.lastBreakEnd(before: start, in: hrBreaks).map { $0 + 1 } ?? Int.min)
-            let effStart = max(Self.backdatedStart(start, motionTs, smooth), floor)
+            // Do not add the entire rejected flank back as a warm-up.
+            let warmupFloor = recoveredStarts.contains(start) ? start - 5 * 60 : Int.min
+            let effStart = max(Self.backdatedStart(start, motionTs, smooth), floor, warmupFloor)
             let window = hrSeg.filter { $0.ts >= effStart && $0.ts <= end }
             if window.isEmpty { f.droppedNoHR += 1; continue }
             let bpms = window.map { $0.bpm }

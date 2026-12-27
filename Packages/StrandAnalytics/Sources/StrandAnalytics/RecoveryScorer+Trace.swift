@@ -97,7 +97,7 @@ extension RecoveryScorer {
         // Resting-HR z, computed up front so the saturation guard can read the HRV<->RHR coupling
         // before the HRV term is built. nil when there is no RHR baseline. Numerically identical to
         // the z recovery() builds for the RHR term (same expression, same inputs).
-        let rhrZForGuard: Double? = rhrB.map { zScore($0.baseline, mean: rhr, spread: $0.spread) }
+        let rhrZForGuard: Double? = rhrB.map { zScore($0.baseline, mean: rhr, spread: DriverBaseline.cardiac($0).spread) }
 
         // HRV term: higher is better. (Always present once usable; the cold-start guard above returned.)
         // This is the RAW z, exactly as recovery() scores it: the parasympathetic-saturation easing is
@@ -105,7 +105,7 @@ extension RecoveryScorer {
         // L9: every WEIGHT / SCALE / centre constant goes through r2() too (not just the z-scores), so a
         // future non-round weight (e.g. 0.333) renders identically on Swift and Kotlin and the parity
         // fixture cannot silently desync. The values render the same as before today.
-        let hrvZRaw = zScore(hrv, mean: hrvBaseline.baseline, spread: hrvBaseline.spread)
+        let hrvZRaw = zScore(hrv, mean: hrvBaseline.baseline, spread: DriverBaseline.cardiac(hrvBaseline).spread)
         let sat = parasympatheticSaturation(hrvZ: hrvZRaw, rhrZ: rhrZForGuard)
         terms.append(("hrv", hrvZRaw, wHRV))
         lines.append("charge term hrv z=\(r2(hrvZRaw)) w=\(r2(wHRV)) (higher HRV is better)")

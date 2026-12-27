@@ -868,3 +868,29 @@ public enum SleepStageTotals {
         return (sec + secondsPerDay) % secondsPerDay
     }
 }
+
+import WhoopProtocol
+
+extension SleepStageTotals {
+    /// Display-only comparison. Use the actual sleeping seconds of the selected main
+    /// night, excluding wake seams and missing samples. Never feed recovery baselines.
+    public static func medianAsleepHR(_ samples: [HRSample], asleep: [Range<Int>]) -> Double? {
+        let spans = asleep.filter { !$0.isEmpty }.sorted { $0.lowerBound < $1.lowerBound }
+        let duration = spans.reduce(0) { $0 + $1.count }
+        guard duration >= 1800, duration <= 86400,
+              !zip(spans, spans.dropFirst()).contains(where: { $0.0.overlaps($0.1) }) else { return nil }
+        var i = 0, values = [Int]()
+        var previous: Int?
+        for s in samples where s.bpm > 0 {
+            if let previous, s.ts < previous { return nil }
+            if previous == s.ts { continue }
+            previous = s.ts
+            while i < spans.count && s.ts >= spans[i].upperBound { i += 1 }
+            if i == spans.count { break }
+            if spans[i].contains(s.ts) { values.append(s.bpm) }
+        }
+        guard values.count * 5 >= duration * 4 else { return nil }
+        values.sort()
+        return (Double(values[(values.count-1)/2]) + Double(values[values.count/2])) / 2
+    }
+}

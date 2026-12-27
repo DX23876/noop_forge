@@ -269,7 +269,15 @@ public enum RecoveryScorer {
             self.mean = mean; self.spread = spread
         }
         public init(_ state: BaselineState) {
-            self.mean = state.baseline; self.spread = state.spread
+            self.init(mean: state.baseline, spread: state.spread)
+        }
+        static func cardiac(_ state: BaselineState) -> DriverBaseline {
+            guard IntervalReplay.enabled else { return DriverBaseline(state) }
+            // Personal deviations are less reliable during the provisional
+            // period. Ramp their weight with the square root of sample size.
+            let reliability = state.status == .provisional
+                ? sqrt(min(1, Double(max(1, state.nValid)) / Double(Baselines.minNightsTrust))) : 1
+            return DriverBaseline(mean: state.baseline, spread: state.spread / reliability)
         }
     }
 
@@ -407,14 +415,14 @@ public enum RecoveryScorer {
         recovery(hrv: hrv,
                  rhr: rhr,
                  resp: resp,
-                 hrvBaseline: DriverBaseline(hrvBaseline),
+                 hrvBaseline: DriverBaseline.cardiac(hrvBaseline),
                  // #1988: an UNUSABLE resting-HR baseline is treated as absent. foldHistory returns
                  // the config's synthetic midpoint (about 75 bpm) for an empty or all-implausible
                  // history, which is nobody's resting HR, so scoring against it moved Charge on a
                  // baseline the user never had. Gated here, in the one place every BaselineState
                  // caller passes through, rather than at each call site: the headline and the driver
                  // breakdown then agree by construction. Mirrors hrvBaselineUsable below.
-                 rhrBaseline: rhrBaseline.flatMap { $0.usable ? $0 : nil }.map(DriverBaseline.init),
+                 rhrBaseline: rhrBaseline.flatMap { $0.usable ? $0 : nil }.map(DriverBaseline.cardiac),
                  respBaseline: respBaseline.flatMap { $0.usable ? $0 : nil }.map(DriverBaseline.init),
                  sleepPerf: sleepPerf,
                  skinTempDev: skinTempDev,

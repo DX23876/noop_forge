@@ -594,12 +594,14 @@ public enum AnalyticsEngine {
         // observed density, so an empty/sparse `steps` (e.g. a WHOOP 4.0, which never emits StepSample at
         // all) is a no-op regardless of `useMotionAwareWake`.
         // The refinement turns still wake into light sleep, and phone use is still wake: read it in again after.
-        let refinedSessions = useMotionAwareWake
+        let motionRefined = useMotionAwareWake
             ? detectedSessions.map {
                 SleepStager.applyPhoneUse(to: WakeMotionRefinement.refine($0, grav: gravity, steps: steps),
                                           phoneUse: phoneUse)
             }
             : detectedSessions
+        let up = IntervalReplay.enabled && method == .v3 ? SleepStager.observedSpans(bandSleepState, state: 3, minimum: 300) : []
+        let refinedSessions = up.isEmpty ? motionRefined : motionRefined.map { SleepStager.refineLightSleep($0, up: up) }
         // #804 Fix A: fold in the caller's device-provided hypnogram (see `providedSleep`). Empty = the
         // byte-identical motion-only path. Otherwise enrich each provided session's nightly restingHR/avgHRV
         // from THIS day's hr/rr over its window (the stored ring row carries neither), using the SAME helpers

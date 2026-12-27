@@ -1,4 +1,5 @@
 import Foundation
+import WhoopProtocol
 
 // ActivityCandidates.swift — the two tracks that find "something happened" (plan building blocks 5 and 6).
 //
@@ -27,7 +28,7 @@ import Foundation
 public enum ActivityCandidates {
 
     /// Bumped whenever a threshold or rule below changes, so stored suggestions and answers can be told apart.
-    public static let ruleVersion = "activity-v3"
+    public static let ruleVersion = IntervalReplay.enabled ? "activity-v3-replay-2" : "activity-v3"
 
     /// Length a HEART-RATE span must reach. Walks are held to `minimumWalkMinutes` of walking instead.
     public static let minimumMinutes = 15
@@ -457,5 +458,110 @@ public enum ActivityCandidates {
             cadence: steps.isEmpty ? nil : steps[steps.count / 2],
             locomotionShare: classed > 0 ? Double(moving) / Double(classed) : nil,
             kinds: kinds)
+    }
+}
+
+extension ActivityCandidates {
+    public static func vigorousPair(_ a: Candidate, _ b: Candidate) -> Bool {
+        a.track == .heartRate && b.track == .walk && a.end - a.start >= 300 && b.end > b.start
+            && (0...120).contains(b.start - a.end) && (a.avgBpm ?? 0) >= 130
+            && (b.avgBpm ?? 0) >= 130 && b.load >= 90
+    }
+
+    /// Only strap-derived walk suggestions have both a cadence and a walking label.
+    public static func needsMotionReview(_ row: Candidate) -> Bool {
+        row.track == .walk && row.kinds == [.walk] && row.cadence != nil
+            && row.end - row.start >= minimumWalkMinutes * 60
+    }
+
+    /// Merge only when the raw detector covers the combined span. Check remaining
+    /// unanswered walks against time-ordered gravity samples when available.
+    /// This only creates a question. The wearer supplies the sport.
+    public static func reviewed(_ rows: [Candidate], bouts: [Range<Int>], answered: [Range<Int>],
+                                hr: [HRSample] = [], maxHR: Int = 0, gravity: [GravitySample] = []) -> [Candidate] {
+        var result = [Candidate]()
+        for b in rows.sorted(by: { $0.start < $1.start }) {
+            guard let a = result.last, vigorousPair(a,b),
+                  !answered.contains(where: { $0.overlaps(a.start..<b.end) }),
+                  bouts.contains(where: { 4 * (min($0.upperBound,b.end) - max($0.lowerBound,a.start)) >= 3 * (b.end-a.start) })
+            else { result.append(b); continue }
+            let x = a.end-a.start, y = b.end-b.start
+            let mean = ((a.avgBpm ?? 0)*x + (b.avgBpm ?? 0)*y)/(x+y)
+            let intervals = intervalPattern(hr, in: a.start..<b.end, maxHR: maxHR)
+            result.removeLast()
+            result.append(Candidate(track: .heartRate, start: a.start, end: b.end, avgBpm: mean,
+                                    peakBpm: [a.peakBpm,b.peakBpm].compactMap { $0 }.max(),
+                                    load: a.load+b.load, cadence: nil, locomotionShare: nil,
+                                    kinds: intervals ? [.hiit, .strength, .walk] : [.other, .strength, .walk]))
+        }
+        guard !gravity.isEmpty else { return result }
+        return result.filter { row in
+            guard needsMotionReview(row),
+                  !answered.contains(where: { $0.overlaps(row.start..<row.end) }) else { return true }
+            return !persistentRotation(gravity, in: row.start..<row.end)
+        }
+    }
+
+    /// Experimental reliability check. Require both widely dispersed orientations
+    /// and frequent turns over 45 degrees. Sparse minutes count against rejection.
+    private static func persistentRotation(_ gravity: [GravitySample], in span: Range<Int>) -> Bool {
+        let minutes = (span.count + 59) / 60
+        var rotating = 0
+        let bins = Dictionary(grouping: gravity.lazy.filter { span.contains($0.ts) }) {
+            ($0.ts - span.lowerBound) / 60
+        }
+        for samples in bins.values {
+            var sum = SIMD3<Double>.zero
+            var previous = SIMD3<Double>.zero
+            var last: Int?
+            var count = 0, pairs = 0, turns = 0
+            for sample in samples {
+                let axis = SIMD3(sample.x, sample.y, sample.z)
+                let length = (axis * axis).sum().squareRoot()
+                guard (0.5...1.5).contains(length), sample.unit == "g" else { continue }
+                let direction = axis / length
+                if let last {
+                    guard sample.ts > last else { return false }
+                    if sample.ts - last == 1 {
+                        pairs += 1
+                        if (direction * previous).sum() < sqrt(0.5) { turns += 1 }
+                    }
+                }
+                sum += direction
+                count += 1
+                previous = direction
+                last = sample.ts
+            }
+            guard pairs >= 45, turns * 10 >= pairs else { continue }
+            if (sum * sum).sum().squareRoot() < 0.8 * Double(count) { rotating += 1 }
+        }
+        return rotating * 4 >= minutes * 3
+    }
+
+    /// A review hint for already corroborated bouts. Require three sustained efforts
+    /// separated by drops of at least 20 bpm. Missing data cannot count as recovery.
+    public static func intervalPattern(_ samples: [HRSample], in span: Range<Int>, maxHR: Int) -> Bool {
+        guard maxHR > 0, span.count >= 240, span.count <= 86400 else { return false }
+        var seconds = [Int](repeating: 0, count: span.count)
+        for s in samples where span.contains(s.ts) && s.bpm > 0 { seconds[s.ts - span.lowerBound] = s.bpm }
+        var efforts = 0, run = 0
+        var peak: Double?
+        for start in stride(from: 0, through: seconds.count - 30, by: 30) {
+            let bin = seconds[start..<(start + 30)].filter { $0 > 0 }
+            guard bin.count >= 27 else { peak = nil; run = 0; efforts = 0; continue }
+            let bpm = Double(bin.reduce(0,+)) / Double(bin.count)
+            if let high = peak {
+                if high - bpm >= 20 { peak = nil; run = 0 }
+                else { peak = max(high, bpm) }
+            } else if bpm >= 0.85 * Double(maxHR) {
+                run += 1
+                if run == 2 {
+                    efforts += 1
+                    if efforts >= 3 { return true }
+                    peak = bpm
+                }
+            } else { run = 0 }
+        }
+        return false
     }
 }

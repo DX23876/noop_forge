@@ -2608,9 +2608,6 @@ public final class DailyAnalysis {
                     }
                     skippedDayLines.append("sleep day=\(day) scored WITHOUT phoneUse (read keeps failing)")
                 }
-                let phoneUse = PhoneUse.spans((phoneRead ?? []).map { PhoneUseEvent(ts: $0.ts, unlocked: $0.unlocked) },
-                                              windowEnd: to)
-
                 // Calendar-day window for the ADDITIVE daily totals (steps + calories). The night window
                 // above is anchored to the current time-of-day and ends at dayStart+12h, so for a PAST
                 // day whose late hours sit after that bound those hours are never read and the totals
@@ -2731,6 +2728,11 @@ public final class DailyAnalysis {
                     bandSleepState = await Self.bandSleepStateSamples(computedId: computedId,
                                                                      from: from, to: to, store: store)
                 }
+
+                let phoneEvents = (phoneRead ?? []).map { PhoneUseEvent(ts: $0.ts, unlocked: $0.unlocked) }
+                let phoneUse = IntervalReplay.enabled
+                    ? guardedPhoneUse(phoneEvents, end: to, band: bandSleepState)
+                    : PhoneUse.spans(phoneEvents, windowEnd: to)
 
                 // #690: read the experimental-V2 toggle ONCE here (off the detached executor, matching the
                 // Repository self-heal call site) and capture the Bool, so the Settings toggle now drives the

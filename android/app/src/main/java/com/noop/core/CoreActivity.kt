@@ -76,6 +76,7 @@ object CoreActivity {
         "run" -> "Running"
         "cycle" -> "Cycling"
         "strength" -> "Strength Training"
+        "hiit" -> "HIIT"
         else -> "Workout"
     }
 

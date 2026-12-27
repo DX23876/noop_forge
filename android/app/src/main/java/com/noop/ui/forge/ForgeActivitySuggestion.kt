@@ -89,7 +89,7 @@ private fun icon(kind: String): ImageVector = when (kind) {
     "walk" -> Icons.AutoMirrored.Rounded.DirectionsWalk
     "run" -> Icons.AutoMirrored.Rounded.DirectionsRun
     "cycle" -> Icons.Rounded.DirectionsBike
-    "strength" -> Icons.Rounded.FitnessCenter
+    "hiit", "strength" -> Icons.Rounded.FitnessCenter
     else -> Icons.Rounded.MonitorHeart
 }
 

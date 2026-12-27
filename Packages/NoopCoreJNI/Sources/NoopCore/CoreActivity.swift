@@ -45,7 +45,7 @@ enum CoreActivity {
         "spanDay": "%@ from %@ to %@. About %lld minutes.", "avg": "avg %lld bpm", "min": "min",
         "whenToday": "Today, %@ to %@", "whenYesterday": "Yesterday, %@ to %@", "whenDay": "%@, %@ to %@",
         "kind.walk": "Walk", "kind.run": "sport.running", "kind.cycle": "Cycling", "kind.strength": "Strength",
-        "kind.other": "Other", "adjust": "Adjust",
+        "kind.hiit": "HIIT", "kind.other": "Other", "adjust": "Adjust",
         "times.rough": "No steps from the strap here, so the times are rough",
         "likeOn": "Like on %@: %@?",
     ]
