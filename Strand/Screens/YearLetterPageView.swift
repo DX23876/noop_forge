@@ -25,6 +25,9 @@ struct YearLetterPageView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
+            #if os(iOS)
+            YearSportLetterLink(year: Int(page.year))
+            #endif
         }
     }
 

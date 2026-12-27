@@ -49,6 +49,22 @@ public enum Quests {
         /// Accepted ones always, with their progress; offers only when `rest` is nil.
         public let quests: [Quest]
         public let rest: Rest?
+        /// The wearer took or left one this week already.
+        public let answered: Bool
+        /// The days on which a week still offers something (`offerDays`).
+        public let isEarly: Bool
+        /// How many of the usual weeks had training, of `weeksNeeded`.
+        public let weeksSeen: Int
+    }
+
+    /// What My goals shows of a board. One card at most, so nobody has to choose between three suggestions.
+    public enum Card: Equatable, Sendable {
+        case offer(Quest)
+        /// With the reason to go easy now, when there is one: what was taken is no order.
+        case taken([Quest], rest: Rest?)
+        case rest(Rest)
+        /// Weeks with training so far, and how many it takes.
+        case learning(have: Int, need: Int)
     }
 
     /// What the training advice says today, from the one guidance read of the app (`TrainingGuidanceReader.Snapshot`).
@@ -151,7 +167,26 @@ public enum Quests {
         else if today >= WallClock.shift(start, by: offerDays) { rest = .lateInWeek }
         else { rest = nil }
         if rest == nil { quests += offers }
-        return Board(weekStart: start, weekEnd: end, quests: quests, rest: rest)
+        return Board(weekStart: start, weekEnd: end, quests: quests, rest: rest, answered: !mine.isEmpty,
+                     isEarly: today < WallClock.shift(start, by: offerDays),
+                     weeksSeen: (1...usualWeeks).filter { amount(.trainingMinutes, nil, in: week($0)) > 0 }.count)
+    }
+
+    /// The one card, or none. A taken suggestion stays to the end of its week. Everything else speaks on the first days of a
+    /// week only, one suggestion at a time and none after an answer, and it says nothing to somebody without any training.
+    public static func card(_ b: Board) -> Card? {
+        let taken = b.quests.filter { $0.state != .offered }
+        if !taken.isEmpty {
+            let holds = b.rest.flatMap { [.advice, .comeback, .noProgression].contains($0) ? $0 : nil }
+            return .taken(taken, rest: taken.allSatisfy { $0.state == .done } ? nil : holds)
+        }
+        guard b.isEarly, !b.answered, b.weeksSeen > 0 else { return nil }
+        if let offer = b.quests.first { return .offer(offer) }
+        switch b.rest {
+        case nil, .lateInWeek: return nil
+        case .learning: return .learning(have: min(b.weeksSeen, weeksNeeded), need: weeksNeeded)
+        case let rest?: return .rest(rest)
+        }
     }
 
     public enum Refusal: String, Error, Codable, Sendable {

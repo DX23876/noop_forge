@@ -17,14 +17,19 @@ enum CoreMedals {
     }
     struct AheadWire: Encodable { var ahead: Medals.Ahead; var title: String; var line: String }
     struct GroupWire: Encodable { var group: String; var title: String; var medals: [MedalWire]; var ahead: [AheadWire] }
-    struct State: Encodable { var groups: [GroupWire]; var newIds: [String] }
+    /// `shelf` is what the page draws, words and units written (`MedalShelf`, the same on the iPhone).
+    struct State: Encodable { var groups: [GroupWire]; var newIds: [String]; var shelf: MedalShelf }
     struct QuestWire: Encodable { var quest: Quests.Quest; var subjectText: String?; var title: String }
     struct BoardWire: Encodable {
         var weekStart: String, weekEnd: String, quests: [QuestWire], rest: String?, restText: String?, scopeText: String
+        /// The one card on My goals, or none.
+        var card: WeekSuggestion?
     }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
         let clock = CoreClock(args)
+        // The unit of distances lives in Kotlin's preferences; the shared words read it here.
+        _ = CoreRunning.miles(args)
         let dismissed = args["dismissedWorkouts"] as? [String] ?? []
         do {
             switch op {
@@ -33,7 +38,7 @@ enum CoreMedals {
                 let goals = try await reachedGoals(store: store, timeZone: clock.timeZone)
                 let read = try await Medals.sync(reader: reader, goals: goals, dismissedDetectedSpans: dismissed, now: clock.now,
                                                  timeZone: clock.timeZone, quiet: guidance.safety.noCelebrations)
-                return CoreRead.json(state(read.medals, ahead: read.ahead))
+                return CoreRead.json(state(read.medals, ahead: read.ahead, sex: args["sex"] as? String))
             case "medals.seen":
                 guard let ids = args["ids"] as? [String] else { return #"{"error":"args"}"# }
                 try await store.markMedalsSeen(ids, at: clock.now)
@@ -83,7 +88,7 @@ enum CoreMedals {
         }
     }
 
-    static func state(_ medals: [Medals.Medal], ahead: [Medals.Ahead]) -> State {
+    static func state(_ medals: [Medals.Medal], ahead: [Medals.Ahead], sex: String?) -> State {
         State(groups: Medals.Group.allCases.map { group in
             GroupWire(group: group.rawValue, title: CorePhrase.text(MedalText.group(group)),
                       medals: medals.filter { $0.group == group }.map { m in
@@ -94,12 +99,12 @@ enum CoreMedals {
                           AheadWire(ahead: $0, title: CorePhrase.text(MedalText.title($0.kind, count: $0.need)),
                                     line: CorePhrase.text(MedalText.line($0.kind)))
                       })
-        }, newIds: medals.filter(\.isNew).map(\.id))
+        }, newIds: medals.filter(\.isNew).map(\.id), shelf: MedalShelf(medals, ahead: ahead, sex: sex))
     }
 
     static func wire(_ b: Quests.Board) -> BoardWire {
         BoardWire(weekStart: b.weekStart, weekEnd: b.weekEnd, quests: b.quests.map {
             QuestWire(quest: $0, subjectText: $0.subject.map(WorkoutSource.localizedDisplaySport), title: CorePhrase.text(MedalText.title($0.kind)))
-        }, rest: b.rest?.rawValue, restText: b.rest.map { CorePhrase.text(MedalText.rest($0)) }, scopeText: CorePhrase.text(MedalText.scope))
+        }, rest: b.rest?.rawValue, restText: b.rest.map { CorePhrase.text(MedalText.rest($0)) }, scopeText: CorePhrase.text(MedalText.scope), card: WeekSuggestion(b))
     }
 }

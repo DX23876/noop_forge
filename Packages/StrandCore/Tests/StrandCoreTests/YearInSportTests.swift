@@ -288,4 +288,32 @@ final class YearInSportTests: XCTestCase {
         XCTAssertEqual(Set(ids.values).count, ids.count)
         XCTAssertEqual(YearText.empty(2025).english, "Not enough training in 2025 yet. This page begins with 10 sessions.")
     }
+
+    func testThePageOpensWithTheYearThatHasSomethingToShow() {
+        func facts(_ counts: [Int: Int]) -> TrainingFacts {
+            TrainingFacts(sessions: counts.flatMap { year, count in
+                (0..<count).map { i in
+                    TrainingFacts.Session(id: "\(year)-\(i)", day: WallClock.shift("\(year)-01-01", by: i), startTs: i, sport: "Running", kind: .endurance, minutes: 30)
+                }
+            })
+        }
+        func entry(_ counts: [Int: Int], _ today: String) -> YearInSport.Entry? { YearInSport.entry(facts(counts), today: today) }
+        XCTAssertNil(entry([2025: 9, 2026: 9], "2026-06-01"), "no way in before there is a page")
+        XCTAssertEqual(entry([2025: 40, 2026: 12], "2026-01-20"), .init(year: 2025, sessions: 40, isRunning: false, isSeason: true), "January looks back")
+        XCTAssertEqual(entry([2026: 12], "2026-01-20"), .init(year: 2026, sessions: 12, isRunning: true, isSeason: true))
+        XCTAssertEqual(entry([2025: 40, 2026: 4], "2026-02-20"), .init(year: 2025, sessions: 40, isRunning: false, isSeason: false))
+        XCTAssertEqual(entry([2025: 40, 2026: 30], "2026-12-05"), .init(year: 2026, sessions: 30, isRunning: true, isSeason: true))
+        XCTAssertEqual(YearInSport.opening(years: [], today: "2026-05-05"), 2026)
+        XCTAssertEqual(YearInSport.opening(years: [2022], today: "2026-05-05"), 2022)
+    }
+
+    func testAYearWithTooLittleSaysHowMuchThereIs() async throws {
+        let (store, reader) = try await open()
+        try await store.upsertWorkouts(days(from: "2025-03-01", every: 4, count: 4).map { row($0) }, deviceId: "strap")
+        let year = try await page(reader, 2025, now: "2025-08-01")
+        XCTAssertTrue(year.chapters.isEmpty)
+        XCTAssertEqual(year.sessions, 4)
+        let entry = try await YearInSport.entry(reader: reader, dismissedDetectedSpans: [], now: ts("2025-08-01"), timeZone: zone)
+        XCTAssertNil(entry)
+    }
 }

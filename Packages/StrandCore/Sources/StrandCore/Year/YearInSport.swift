@@ -112,6 +112,8 @@ public struct YearInSport: Codable, Equatable, Sendable {
     public var years: [Int]
     /// Pairs in this year that may be one session and wait for the wearer's answer in Training. Each counts twice until then.
     public var undecided: Int
+    /// Sessions of the year, whether they are enough for a page (`Rules.sessions`) or not.
+    public var sessions = 0
     public var isForSharing = false
 
     // MARK: How much is enough
@@ -151,6 +153,44 @@ extension YearInSport {
         let undecided: [String]
         /// The first day with training on record.
         let first: String?
+        /// The year the page opens with (`YearInSport.opening`).
+        public var openingYear: Int { YearInSport.opening(years: YearInSport.years(self), today: today) }
+    }
+
+    /// What the way to the page says before the page is read.
+    public struct Entry: Codable, Equatable, Sendable {
+        /// The year the page opens with.
+        public var year: Int
+        public var sessions: Int
+        public var isRunning: Bool
+        /// December and January, when people look back: the way in is a picture then, and a row for the rest of the year.
+        public var isSeason: Bool
+    }
+
+    /// In January the year that just ended, else the running year, and while that has too little the newest one with a page.
+    /// Without any, the running year, which then says what is missing.
+    static func opening(years: [Int], today: String) -> Int {
+        let running = Int(today.prefix(4)) ?? 0
+        if today.dropFirst(5).prefix(2) == "01", years.contains(running - 1) { return running - 1 }
+        return years.contains(running) ? running : years.first ?? running
+    }
+
+    /// The way to the page, or nil while neither this year nor the last one has enough sessions. Reads these two years and
+    /// nothing else, because it stands on a tab.
+    public static func entry(reader: StoreReader, dismissedDetectedSpans: [String], now: Int, timeZone: TimeZone) async throws -> Entry? {
+        let today = WallClock.reading(now, timeZone: timeZone).day, running = Int(today.prefix(4)) ?? 0
+        guard let from = WallClock.moment(day: "\(key(running - 1))-01-01", minute: 0, timeZone: timeZone) else { return nil }
+        let facts = try await TrainingFacts.read(reader: reader, from: from, now: now, timeZone: timeZone, dismissedDetectedSpans: dismissedDetectedSpans)
+        return entry(facts, today: today)
+    }
+
+    static func entry(_ facts: TrainingFacts, today: String) -> Entry? {
+        let counts = Dictionary(grouping: facts.sessions.filter { $0.minutes > 0 && $0.day <= today }) { Int($0.day.prefix(4)) ?? 0 }.mapValues(\.count)
+        let years = counts.filter { $0.value >= Rules.sessions }.keys.sorted(by: >)
+        guard !years.isEmpty else { return nil }
+        let year = opening(years: years, today: today)
+        return Entry(year: year, sessions: counts[year] ?? 0, isRunning: year == Int(today.prefix(4)),
+                     isSeason: ["12", "01"].contains(today.dropFirst(5).prefix(2)))
     }
 
     struct Cardio: Sendable { let day: String; let distanceM: Double?; let climbM: Double? }
@@ -207,6 +247,7 @@ extension YearInSport {
         var out = YearInSport(year: year, through: span.through, isRunning: running, chapters: [], years: years(s),
                               undecided: s.undecided.filter(span.holds).count)
         let now = training(s, span)
+        out.sessions = now.sessions
         guard now.sessions >= Rules.sessions, span.from <= s.today else { return out }
         let before = comparable ? training(s, old) : nil
         let oldYear = before.flatMap { $0.sessions >= Rules.sessions ? $0 : nil }
