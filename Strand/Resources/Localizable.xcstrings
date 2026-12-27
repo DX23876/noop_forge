@@ -192982,7 +192982,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Körpergewicht ändert sich mit dem, was du isst, und Forge verfügt über keine Nährwertdaten. Gezählt werden hier die Abwägungen. Trainingseinheiten werden stattdessen unter „Geplant vs. tatsächlich“ angezeigt."
+            "value" : "Das Körpergewicht ändert sich mit dem, was du isst, und Forge verfügt über keine Nährwertdaten. Gezählt wird hier, wie oft du dich wiegst. Trainingseinheiten werden stattdessen unter „Geplant vs. tatsächlich“ angezeigt."
           }
         },
         "en" : {
