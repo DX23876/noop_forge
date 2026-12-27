@@ -199,7 +199,6 @@ private fun GoalShapeRow(icon: ImageVector, tint: Color, fill: Color, title: Str
 }
 
 /** From here on a row's parts stand under each other instead of side by side. */
-private const val LARGE_TEXT = 1.5f
 
 /** A goal's own shape with the words at its ends (iOS `ForgeGoalPicture`). The row says the same in words. */
 @Composable

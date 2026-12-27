@@ -127,7 +127,7 @@ extension StudioController {
             days: free.compactMap { day in
                 StudioDay.weekday(day).map { .init(weekday: $0.rawValue, title: StrengthRoundText.dayText(day), suggested: suggested.contains($0)) }
             },
-            places: hasPlan ? [] : [PlanIntent.Place.gym, .home].map { .init(id: $0.rawValue, title: Self.place($0)) })
+            places: hasPlan ? [] : [PlanIntent.Place.gym, .home].map { .init(id: $0.rawValue, title: StudioFirstText.place($0)) })
     }
 
     // MARK: The week

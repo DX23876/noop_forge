@@ -6,6 +6,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -368,7 +369,7 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
 private fun DayColumn(entry: JSONObject, isToday: Boolean, empty: Boolean, onHold: (() -> Unit)? = null) {
     val accent = Forge.colors.trainingAccent
     val hold = if (onHold == null) Modifier else Modifier
-        .pointerInput(entry.optString("day")) { androidx.compose.foundation.gestures.detectTapGestures(onLongPress = { onHold() }) }
+        .pointerInput(entry.optString("day")) { detectTapGestures(onLongPress = { onHold() }) }
         .semantics { onLongClick(StudioText.t("Move this day")) { onHold(); true } }
     Column(Modifier.width(52.dp).then(hold).padding(top = if (empty) 0.dp else 12.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp)) {

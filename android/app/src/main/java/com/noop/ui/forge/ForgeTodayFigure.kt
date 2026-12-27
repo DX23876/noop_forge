@@ -248,12 +248,12 @@ internal fun TodayFigureView(modifier: Modifier, reduce: Boolean) {
     val taps = TodayFigure.taps
     val seen = remember { Animatable(0f) }
     // What plays now; a clip's first picture hides the still, its end brings it back.
-    var run by remember { mutableStateOf<FigureRun?>(null) }
+    var run by remember { mutableStateOf<FigureWay?>(null) }
 
     LaunchedEffect(place, taps, shown.person) {
         val moves = TodayFigure.moves(context, reduce)
         fun plays(names: List<String>, needs: List<String>, from: Boolean) =
-            clips?.takeIf { moves && it.has(needs) }?.let { FigureRun(it, it.clips(names), arrives = from) }
+            clips?.takeIf { moves && it.has(needs) }?.let { FigureWay(it, it.clips(names), arrives = from) }
         when (place) {
             TodayFigure.Place.Coming -> {
                 run = plays(shown.enter, shown.enter.take(2), from = true)
@@ -293,7 +293,7 @@ internal fun TodayFigureView(modifier: Modifier, reduce: Boolean) {
 
 /** The clips of one way, one after another, moved over the page as far as each says (`way`). */
 @Composable
-private fun FigurePlayer(run: FigureRun, onFirst: () -> Unit, onEnd: () -> Unit) {
+private fun FigurePlayer(run: FigureWay, onFirst: () -> Unit, onEnd: () -> Unit) {
     val density = LocalDensity.current.density
     var turn by remember { mutableIntStateOf(-1) }
     val moved = remember { mutableFloatStateOf(run.start) }

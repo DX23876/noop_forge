@@ -88,18 +88,18 @@ internal class FigureClips private constructor(val pixelsPerPoint: Float, val fr
 }
 
 /** Clips to be played one after another. One that [arrives] ends where the figure stands. */
-internal class FigureRun(val book: FigureClips, val clips: List<FigureClip>, arrives: Boolean) {
+internal class FigureWay(val book: FigureClips, val clips: List<FigureClip>, arrives: Boolean) {
     /** Where the first one begins, in points from the place the figure stands at. */
     val start: Float = if (arrives) -clips.sumOf { it.total.toDouble() }.toFloat() else 0f
 }
 
 /**
- * Plays a [FigureRun]: the hardware decoder writes into a texture, a small shader puts colour and alpha together, and the next clip is
+ * Plays a [FigureWay]: the hardware decoder writes into a texture, a small shader puts colour and alpha together, and the next clip is
  * prepared while one runs, so there is no gap between two. Everything but the callbacks happens on a thread of its own; [onClip] says
  * on the main thread that a clip's first picture stands there, [onEnd] that the last one is over or could not be played.
  */
 @SuppressLint("ViewConstructor")
-internal class FigureClipView(context: Context, private val run: FigureRun, private val onClip: (Int) -> Unit, private val onEnd: () -> Unit) :
+internal class FigureClipView(context: Context, private val run: FigureWay, private val onClip: (Int) -> Unit, private val onEnd: () -> Unit) :
     TextureView(context), TextureView.SurfaceTextureListener {
 
     private val thread = HandlerThread("figure").apply { start() }
@@ -220,7 +220,7 @@ internal class FigureClipView(context: Context, private val run: FigureRun, priv
         val lasts = (running.clip.frames * 1000 / run.book.framesPerSecond).toLong()
         if (running.index + 1 < run.clips.size) {
             next = Running(running.index + 1)
-            gl.postDelayed({ if (!over) next?.takeIf { it.index == running.index + 1 }?.start() }, maxOf(0, lasts - EARLY_MS))
+            gl.postDelayed({ if (!over) next?.takeIf { it.index == running.index + 1 }?.start() }, maxOf(0L, lasts - EARLY_MS))
             gl.postDelayed({ if (now === running) end() }, lasts + PATIENCE_MS)
         } else gl.postDelayed({ end() }, lasts)
     }

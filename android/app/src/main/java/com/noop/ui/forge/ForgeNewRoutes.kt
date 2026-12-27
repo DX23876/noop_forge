@@ -170,7 +170,7 @@ private fun LoopAnswer(answer: JSONObject, units: UnitSystem, onOpen: (ShownWay)
         // The makers of the map data are named beside what was made of it, with the way to their terms.
         answer.str("creditText")?.let { credit ->
             Text(credit, Modifier.heightIn(min = 48.dp).clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(answer.optString("creditUrl")))) } }.wrapContentHeight(),
-                 style = Forge.type.footnote.copy(textDecoration = TextDecoration.Underline), color = Forge.sceneInk.textSecondary)
+                 style = Forge.type.footnote.copy(textDecoration = TextDecoration.Underline), color = Forge.sceneInk.secondary)
         }
     }
     val notes = listOfNotNull(answer.str("unfinishedText")) + answer.optJSONArray("brokenTexts").strings() + listOfNotNull(answer.str("oldText")) +

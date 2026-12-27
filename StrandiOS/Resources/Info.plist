@@ -117,19 +117,21 @@
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Forge reads only when you are busy, so the Training Studio places sessions in your free time. Titles and details of your appointments are never read, and nothing leaves your device.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Forge takes progress photos for your own body log. They stay in the app on this device — never written to your photo library, never included in a backup, and their camera metadata, including location, is removed when they are saved.</string>
+	<string>Forge uses the camera when you take a progress photo, photograph food or a barcode, or scan a lab report. Progress photos and scans stay on this device. A photo of food goes to your coach provider only when you send it there yourself.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Forge asks Face ID to open pages you have locked, such as the sober counter. The app only learns whether it was you.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Forge reads your own Apple Health data on-device to compute recovery, strain, and sleep. Nothing leaves your device.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Forge writes the metrics it computes from your strap back into Apple Health, on-device and only when you allow it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Forge records your route during an outdoor workout to show distance, pace, and a map, and keeps recording while the screen is off. The route stays on your device. Nothing leaves it.</string>
+	<string>Forge records your route during an outdoor workout, also while the screen is off, and finds loops near you. Your route and your position stay on your device.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Forge uses the microphone so you can ask the coach by voice. Dictation is written down on your iPhone. A voice message goes to your coach provider only while you allow that in the Coach settings.</string>
+	<string>Forge uses the microphone so you can ask the coach by voice or say a set you just finished. What you say is written down on your iPhone. A voice message goes to your coach provider only while you allow that in the Coach settings.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Forge reads your iPhone's step count and barometer during a workout to show steps and the height you climbed. It stays on your device. Nothing leaves it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Forge transcribes your question on-device so you can ask the coach out loud instead of typing. Audio never leaves your iPhone.</string>
+	<string>Forge writes down what you say on your iPhone: a question for the coach or a set you just finished. Audio never leaves your iPhone for this.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>OURA_CLIENT_ID</key>

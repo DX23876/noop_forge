@@ -25,8 +25,8 @@ class FigureClipsTest {
         val way = clips.clips(listOf("walkL", "halt", "speak"))
         // A gesture the figure does not have is left out; the way itself is there.
         assertEquals(listOf("walkL", "halt"), way.map { it.name })
-        assertEquals(34f, FigureRun(clips, way, arrives = true).start, 0.001f)
-        assertEquals(0f, FigureRun(clips, way, arrives = false).start, 0f)
+        assertEquals(34f, FigureWay(clips, way, arrives = true).start, 0.001f)
+        assertEquals(0f, FigureWay(clips, way, arrives = false).start, 0f)
         assertTrue(clips.has(listOf("walkL", "halt")))
         assertFalse(clips.has(listOf("start", "walkR")))
         assertFalse(clips.has(emptyList()))

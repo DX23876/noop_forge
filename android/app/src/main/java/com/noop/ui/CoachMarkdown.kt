@@ -165,7 +165,7 @@ private fun FigureText(text: AnnotatedString, style: TextStyle, color: Color, mo
                 for (line in drawn.getLineForOffset(mark.start)..drawn.getLineForOffset(mark.end - 1)) {
                     val first = drawn.getBoundingBox(maxOf(mark.start, drawn.getLineStart(line)))
                     val last = drawn.getBoundingBox(minOf(mark.end, drawn.getLineEnd(line)) - 1)
-                    val y = drawn.getLineBaseline(line) + 3.dp.toPx()
+                    val y = drawn.getLineTop(line) + drawn.firstBaseline - drawn.getLineTop(0) + 3.dp.toPx()
                     drawLine(dots, Offset(minOf(first.left, last.left), y), Offset(maxOf(first.right, last.right), y), dot, StrokeCap.Round, dashes)
                 }
             }

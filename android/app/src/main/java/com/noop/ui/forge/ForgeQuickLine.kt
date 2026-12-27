@@ -92,8 +92,6 @@ private sealed interface QuickLineOutcome {
     data object Failed : QuickLineOutcome
 }
 
-private fun JSONObject.number(key: String): Double? = if (isNull(key) || !has(key)) null else optDouble(key).takeIf { !it.isNaN() }
-
 /**
  * "Type anything" on top of the plus (round B), as on the iPhone (`ForgeQuickLineField`): one line, one card for each thing read from
  * it, each with its own yes. Nothing is stored by typing. The reading, the questions and every word are the core's

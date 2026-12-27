@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreMedications
+import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.notif.MedicationReminder
 import kotlinx.coroutines.launch
