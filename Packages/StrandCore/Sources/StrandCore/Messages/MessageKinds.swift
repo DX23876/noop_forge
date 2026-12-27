@@ -91,7 +91,7 @@ public enum MessageKinds {
         t["battery-bedtime"] = Traits(.strap, .always, matter: "battery", page: "devices", warning: 1, severity: 2)
         t["strapBattery"] = Traits(.strap, .always, matter: "battery", page: "devices", warning: 1)
         t["battery-full"] = Traits(.strap, .hours(2), matter: "battery", page: "devices")
-        t["hint.strapSync"] = Traits(.strap, .always, matter: "strapSync", page: "devices", warning: 1)
+        t["hint.strapSync"] = Traits(.strap, .always, matter: "strapSync", page: "strapHelp", warning: 1)
         // The strap's own word that it is locked, and the thin sync that comes of it (rank 2: it carries the way out).
         t["strap-locked"] = Traits(.strap, .always, matter: "strapLocked", page: "devices", warning: 1)
         t["hint.strapLocked"] = Traits(.strap, .always, matter: "strapLocked", page: "devices", warning: 1, rank: 2)

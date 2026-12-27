@@ -961,6 +961,7 @@ struct RootTabView: View {
     private func openMessagePage(_ page: String) {
         switch page {
         case "devices": router.openDevices()
+        case "strapHelp": pushOnToday(ForgeRoute.strapHelp)
         case "sleep": openTab(3)
         case "charge": pushOnToday(ForgeRoute.charge)
         case "advice", "training": openTab(2)
