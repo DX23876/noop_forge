@@ -35,6 +35,9 @@ enum DemoPerson {
         profile.heightCm = person.heightCm
         profile.waistCm = person.waistCm
         profile.weightKg = person.weightKg
+        if defaults.object(forKey: EnergyPlanStore.targetRateKey) == nil {
+            defaults.set(person.targetKgPerWeek, forKey: EnergyPlanStore.targetRateKey)
+        }
         return true
     }
 }

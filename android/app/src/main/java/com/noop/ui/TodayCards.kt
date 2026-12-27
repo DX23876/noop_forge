@@ -683,7 +683,7 @@ internal fun dashboardCardValue(
 @Composable
 private fun heroVitalsLastNightLine(): String {
     val d = LocalDate.now().minusDays(1)
-    return uiString(R.string.today_last_night_date, d.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())))
+    return uiString(R.string.today_last_night_date, d.format(DateTimeFormatter.ofPattern(displayDatePattern("dMMM"), Locale.getDefault())))
 }
 
 @Composable
@@ -756,7 +756,7 @@ private fun intStringGrouped(v: Double): String {
 }
 
 private val workoutDateFmt: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()).withZone(ZoneId.systemDefault())
+    DateTimeFormatter.ofPattern(displayDatePattern("dMMM"), Locale.getDefault()).withZone(ZoneId.systemDefault())
 
 private val workoutTimeFmt: DateTimeFormatter =
     // Respect the device's 12-/24-hour locale (#337): "7:10 AM" where 12-hour is preferred, "19:10"

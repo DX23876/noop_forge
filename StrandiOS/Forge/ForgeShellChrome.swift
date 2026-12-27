@@ -11,6 +11,9 @@ struct ForgeTabBarFade: View {
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
     /// Whether the new design is on; the shipped design keeps its own bar and no fade.
     var forge: Bool
+    /// A page holds a bar of its own right above the tab bar (`footBar()`): only the tab bar's strip is filled, so the
+    /// fade does not lie over that bar's buttons.
+    var underFootBar = false
     @Environment(\.colorScheme) private var colorScheme
     /// How much of the page the canvas covers behind the light bar, and over how many points below its top edge it
     /// comes in: a trace of colour still moves under the glass, words do not.
@@ -29,12 +32,7 @@ struct ForgeTabBarFade: View {
                 let bar = proxy.safeAreaInsets.bottom
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    LinearGradient(stops: [.init(color: ForgeColor.canvas.opacity(0), location: 0),
-                                           .init(color: ForgeColor.canvas.opacity(0.55), location: 0.45),
-                                           .init(color: ForgeColor.canvas.opacity(0.9), location: 0.8),
-                                           .init(color: ForgeColor.canvas, location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .frame(height: fade)
+                    if !underFootBar { ForgeFootFade() }
                     ForgeColor.canvas.frame(height: bar)
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height + bar, alignment: .bottom)
@@ -58,6 +56,38 @@ struct ForgeTabBarFade: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
+    }
+}
+
+/// The fade itself, as high as the theme asks for and nothing under a theme without one. A page whose own button floats
+/// above the tab bar puts it behind that button.
+struct ForgeFootFade: View {
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
+
+    var body: some View {
+        let fade = CGFloat(NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.resolvedTabBar.contentFade)
+        if fade > 0 {
+            LinearGradient(stops: [.init(color: ForgeColor.canvas.opacity(0), location: 0),
+                                   .init(color: ForgeColor.canvas.opacity(0.55), location: 0.45),
+                                   .init(color: ForgeColor.canvas.opacity(0.9), location: 0.8),
+                                   .init(color: ForgeColor.canvas, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: fade)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A tab's stack with the fade above its bar, and with the place its pages tell of a bar of their own (`footBar()`).
+struct ForgeTabBarFadeHost: ViewModifier {
+    var forge: Bool
+    @StateObject private var bars = FootBars()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.footBars, bars)
+            .overlay { ForgeTabBarFade(forge: forge, underFootBar: !bars.isEmpty) }
     }
 }
 

@@ -102,9 +102,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -294,8 +299,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .fadesTowardFooter()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 44.dp, bottom = 18.dp),
+                    .padding(top = 44.dp, bottom = 18.dp + FOOTER_FADE),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 when (page) {
@@ -813,6 +819,18 @@ private fun BluetoothStep() {
         }
     }
 }
+
+/** How far a page fades out above the fixed footer (iOS `StepShell`). */
+private val FOOTER_FADE = 32.dp
+
+/** The page dissolves toward the footer: a hard edge cut cards in half and nothing said that it goes on. */
+private fun Modifier.fadesTowardFooter(): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val fade = FOOTER_FADE.toPx()
+        drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
+                 topLeft = Offset(0f, size.height - fade), size = Size(size.width, fade), blendMode = BlendMode.DstIn)
+    }
 
 @Composable
 private fun ConnectStep(viewModel: AppViewModel) {
@@ -1430,8 +1448,11 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
 private fun NotificationsStep(device: OnboardingDevice = OnboardingDevice.Strap) {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_stay_in_the_loop_f54254af),
-        subtitle = uiString(if (device == OnboardingDevice.Strap) R.string.onboarding_notifications_subtitle
-                            else R.string.onboarding_notifications_subtitle_nostrap),
+        // Nearly every alert starts switched off, so the page says where they are turned on (iOS `NotificationsStep`).
+        subtitle = com.noop.core.StudioText.t(
+            if (device == OnboardingDevice.Strap) "Your strap can tap your wrist. It stays quiet until you turn on what you want in Settings, under %@."
+            else "Forge can remind you of what you choose. You turn it on later in Settings, under %@.",
+            uiString(R.string.forge_settings_group_notifications_alerts)),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -1746,7 +1767,7 @@ private data class OnboardingSexOption(val tag: String, val labelRes: Int)
 private val ONBOARDING_SEX_OPTIONS = listOf(
     OnboardingSexOption("male", R.string.onboarding_male),
     OnboardingSexOption("female", R.string.onboarding_female),
-    OnboardingSexOption("nonbinary", R.string.onboarding_other),
+    OnboardingSexOption("nonbinary", R.string.fsp1_sex_nonbinary),
 )
 
 // MARK: - What matters to you (onboarding round 7)

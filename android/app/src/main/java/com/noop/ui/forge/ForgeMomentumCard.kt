@@ -104,7 +104,7 @@ internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean
                     LinearProgressIndicator(progress = progress.toFloat(), color = tint,
                         trackColor = colors.inset, modifier = Modifier.fillMaxWidth())
                 }
-                val labels = listOfNotNull(message.progressLabel, message.progressChip, message.deltaText).distinct()
+                val labels = listOfNotNull(message.progressLabel, message.progressChip, message.compactDelta).distinct()
                 labels.forEach { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
                 // A destination shows only where this host has its real page, as on Apple.
                 val destination = message.destination

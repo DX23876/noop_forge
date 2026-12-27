@@ -102,7 +102,7 @@ internal object CoreStrapBattery {
             if (readAt == null) return text
             val at = java.time.Instant.ofEpochSecond(readAt).atZone(java.time.ZoneId.systemDefault())
             val time = at.format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
-            val day = at.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))
+            val day = at.format(java.time.format.DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM")))
             return text.replace(TIME, time).replace(DAY, day)
         }
         fun org.json.JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)

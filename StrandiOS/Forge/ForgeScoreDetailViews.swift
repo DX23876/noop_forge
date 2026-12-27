@@ -626,10 +626,19 @@ struct ForgeWhyRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // The factor and what it did to the score on one line; the figure and the usual range under it.
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                labelText.fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                ForgeDirection(delta: delta)
+            // One long word that does not fit beside it ("Herzfrequenzvariabilität") takes the line to itself: broken
+            // in the middle of the word it cannot be read.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    labelText.lineLimit(1)
+                    Spacer(minLength: 8)
+                    ForgeDirection(delta: delta)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    labelText.fixedSize(horizontal: false, vertical: true)
+                    ForgeDirection(delta: delta)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 valueText

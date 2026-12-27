@@ -123,7 +123,7 @@ struct MomentumView: View {
                         }
                     }
                     Spacer(minLength: NoopMetrics.space1)
-                    if let delta = m.deltaText {
+                    if let delta = m.compactDelta {
                         Text(delta)
                             .font(StrandFont.number(15).monospacedDigit())
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -273,7 +273,7 @@ struct MomentumView: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    if let delta = m.deltaText {
+                    if let delta = m.compactDelta {
                         Text(delta)
                             .font(StrandFont.footnote.weight(.semibold))
                             .foregroundStyle(tint(m))

@@ -855,6 +855,13 @@ struct ForgeScaleCard: View {
         }
     }
 
+    /// The first look on its own, once the days and weigh-ins are complete and only their six weeks are missing.
+    private var early: String? {
+        guard let direction = snapshot.earlyDirection, !snapshot.holding, !snapshot.tooUncertain,
+              snapshot.scaleKcal == nil, snapshot.completeDays >= 21, snapshot.weighIns >= 10 else { return nil }
+        return Self.earlyLook(direction: direction, percent: snapshot.earlyPercent ?? 0, watch: watch)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForgeSectionTitle(title: "Your scale")
@@ -885,6 +892,12 @@ struct ForgeScaleCard: View {
                         .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                     Button("Switch on again") { act(.on) }.buttonStyle(.noopBordered)
                 default:
+                    if let early {
+                        // Everything is logged and only the six weeks are missing: the first look says that itself. A line
+                        // before it told the reader the scale cannot speak yet, right above what it says.
+                        Text(early).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
                     Group {
                         if snapshot.holding {
                             Text("Paused for a few weeks: something just changed your water balance.")
@@ -911,6 +924,7 @@ struct ForgeScaleCard: View {
                         Text(Self.earlyLook(direction: direction, percent: snapshot.earlyPercent ?? 0, watch: watch))
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
                     }
                 }
             }

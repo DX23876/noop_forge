@@ -63,8 +63,7 @@ private struct StrapHealthReader: View {
         var reading = await StrapHealth.read(reader: repo.storeReader(store), facts: demo ? StrapHealthDemo.facts(now) : model.ble.strapLinkFacts,
                                              battery: demo ? StrapHealthDemo.battery(now) : battery, window: window, now: now)
         if demo {
-            let kind = args.firstIndex(of: "--demo-strap").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-            reading = StrapHealthDemo.reading(kind: StrapHealthDemo.kind(kind, connected: model.live.connected), now: now)
+            reading = StrapHealthDemo.reading(kind: StrapHealthDemo.kind(StrapHealthDemo.asked, connected: model.live.connected), now: now)
         }
         guard !Task.isCancelled else { return }
         page = StrapHealthText.page(reading, now: now)

@@ -413,12 +413,13 @@ object UnitFormatter {
         if (scale == EffortScale.WHOOP) value * EFFORT_SCALE_FACTOR else value
 
     /**
-     * Format a stored 0–100 Effort value for display on the selected scale, to one decimal — the single
-     * helper every Effort read-out (Today tile, Intelligence, Live, Trends, Workouts) routes through so
-     * the toggle reaches all of them at once. The stored value is unchanged; only the display converts.
+     * Format a stored 0–100 Effort value for display on the selected scale: the single helper every Effort
+     * read-out (Today tile, Intelligence, Live, Trends, Workouts) routes through so the toggle reaches all of
+     * them at once. A whole number on the 0–100 axis, one decimal on 0–21, where the tenth carries information
+     * (iOS `UnitFormatter.effortDisplay`). The stored value is unchanged; only the display converts.
      */
     fun effortDisplay(value: Double, scale: EffortScale): String =
-        oneDecimal(effortValue(value, scale))
+        effortValue(value, scale).let { if (scale == EffortScale.WHOOP) oneDecimal(it) else it.roundToInt().toString() }
 
     /** The "out of" denominator label for the selected Effort scale — "100" or "21". */
     fun effortScaleMax(scale: EffortScale): String =

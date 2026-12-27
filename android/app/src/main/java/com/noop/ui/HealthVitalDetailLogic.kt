@@ -279,7 +279,7 @@ internal fun vitalReadingDateLabel(
     yesterdayWord: String = localizedOr(R.string.today_day_yesterday, "Yesterday"),
 ): String {
     val date = runCatching { LocalDate.parse(day) }.getOrNull() ?: return day
-    val dated = date.format(DateTimeFormatter.ofPattern("EEE d MMM", locale))
+    val dated = date.format(DateTimeFormatter.ofPattern(displayDatePattern("EEEdMMM", locale), locale))
     return when (date) {
         today -> "$todayWord · ${date.format(DateTimeFormatter.ofPattern("EEE", locale))}"
         today.minusDays(1) -> "$yesterdayWord · ${date.format(DateTimeFormatter.ofPattern("EEE", locale))}"
@@ -363,10 +363,10 @@ private fun stepsBucketLabel(
 ): String {
     val parsed = strictLocalDay(day) ?: return day
     return when (granularity) {
-        StepsDetailGranularity.DAILY -> parsed.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+        StepsDetailGranularity.DAILY -> parsed.format(DateTimeFormatter.ofPattern(displayDatePattern("dMMM"), Locale.getDefault()))
         StepsDetailGranularity.WEEKLY ->
-            resolveString(com.noop.R.string.steps_week_of, arrayOf(parsed.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))))
-        StepsDetailGranularity.MONTHLY -> parsed.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()))
+            resolveString(com.noop.R.string.steps_week_of, arrayOf(parsed.format(DateTimeFormatter.ofPattern(displayDatePattern("dMMM"), Locale.getDefault()))))
+        StepsDetailGranularity.MONTHLY -> parsed.format(DateTimeFormatter.ofPattern(displayDatePattern("MMMyyyy"), Locale.getDefault()))
     }
 }
 

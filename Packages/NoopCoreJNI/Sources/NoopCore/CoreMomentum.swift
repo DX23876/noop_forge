@@ -69,7 +69,7 @@ public enum CoreMomentum {
         c.displayDay = display
         c.allDays = days
         c.hrvBaseline = baselines.hrv
-        c.restTraits = await reader.restTraits(from: from, to: to)
+        c.sleepDebtMin = await SleepDebtRead.debtMin(reader: reader, now: now)
         c.dayKey = todayKey
         c.isToday = true
         let lastScored = CarriedRecovery.lastScored(days: days, selectedDayKey: todayKey, isToday: true,

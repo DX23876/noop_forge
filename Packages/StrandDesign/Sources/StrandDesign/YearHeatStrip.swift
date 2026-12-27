@@ -332,7 +332,7 @@ private enum DateFormatterCache {
         let f = DateFormatter(); f.dateFormat = "MMM"; return f
     }()
     static let day: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("EEEdMMM"); return f
     }()
 }
 

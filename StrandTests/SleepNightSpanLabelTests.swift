@@ -45,11 +45,11 @@ final class SleepNightSpanLabelTests: XCTestCase {
 
     /// The date a row should lead with: its wake day minus one, rendered the way `Night.dateFmt`
     /// renders it on whatever machine is running this.
-    private func expectedNightDate(wake: Int, format: String = "EEE d MMM") -> String {
+    private func expectedNightDate(wake: Int, span: Bool = false) -> String {
         let wakeDay = Date(timeIntervalSince1970: TimeInterval(wake))
         let nightDay = calendar.date(byAdding: .day, value: -1, to: wakeDay)!
         let f = DateFormatter()
-        f.dateFormat = format
+        if span { f.dateFormat = "EEE d" } else { f.setLocalizedDateFormatFromTemplate("EEEdMMM") }
         return f.string(from: nightDay)
     }
 
@@ -102,8 +102,7 @@ final class SleepNightSpanLabelTests: XCTestCase {
             // A span leads with "EEE d", dropping the month its wake side carries; a single date
             // spells the month. Compare against whichever this row is, exactly: `hasPrefix` would
             // let "Sun 1" pass against "Sun 13 Sep".
-            let expected = expectedNightDate(wake: wake,
-                                             format: label.contains("→") ? "EEE d" : "EEE d MMM")
+            let expected = expectedNightDate(wake: wake, span: label.contains("→"))
             XCTAssertEqual(leadingDate(label), expected,
                            "row leading \(leadingDate(label)) should name \(expected): \(label)")
         }

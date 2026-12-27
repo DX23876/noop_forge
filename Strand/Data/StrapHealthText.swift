@@ -176,12 +176,14 @@ enum StrapHealthText {
         let share = reading.night?.pulseShare
         let detail = share.map { String(localized: "It found your pulse in \(Int(($0 * 100).rounded()))% of the time it recorded last night.") }
         let tone = share.map { $0 >= 0.8 ? StrapHealthPage.Tone.good : $0 >= MissingNightRule.recordedShare ? .attention : .problem } ?? .neutral
-        if let worn = reading.battery.onWrist {
-            // Taking it off is no fault, so the colour stays with the night.
-            return .init(id: "contact", title: title, value: worn ? String(localized: "On wrist") : String(localized: "Off wrist"),
-                         detail: detail, tone: tone)
+        guard share != nil else {
+            // No night to judge the contact by: only where the strap is, in no colour, since taking it off is no fault.
+            return reading.battery.onWrist.map {
+                StrapHealthPage.Row(id: "contact", title: title, value: $0 ? String(localized: "On wrist") : String(localized: "Off wrist"),
+                      detail: nil, tone: .neutral)
+            }
         }
-        guard share != nil else { return nil }
+        // With a night, word, colour and sentence all speak of that night: "On wrist" in red said two things at once.
         let value: String
         switch tone {
         case .good: value = String(localized: "Good")
@@ -256,6 +258,21 @@ enum StrapHealthText {
 /// A strap for the demo data, which has a history but no strap: only then does the page have something to show. `kind`
 /// picks the state a screenshot needs (`--demo-strap well`, `noPulse`, `outOfRange`, `apart`, `bluetoothOff`, `catchingUp`, `justBack`); without one the page says what the Strap page beside it says.
 enum StrapHealthDemo {
+    /// The state this start asked for (`--demo-strap noPulse`), nil without one.
+    static var asked: String? {
+        let args = CommandLine.arguments
+        return args.firstIndex(of: "--demo-strap").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
+    }
+
+    /// What a state means for the link and the live pulse, so Live and the Strap page tell the same story as Strap Health.
+    static func link(_ kind: String) -> (connected: Bool, pulse: Bool) {
+        switch kind {
+        case "outOfRange", "apart", "bluetoothOff": return (false, false)
+        case "noPulse": return (true, false)
+        default: return (true, true)
+        }
+    }
+
     /// The state without a named one: the demo has no strap, so both strap pages say it is not connected.
     static func kind(_ asked: String?, connected: Bool) -> String { asked ?? (connected ? "well" : "apart") }
 

@@ -437,11 +437,13 @@ enum UnitFormatter {
         scale == .whoop ? value * effortScaleFactor : value
     }
 
-    /// Format a stored 0–100 Effort value for display on the selected scale, to one decimal — the single
-    /// helper every Effort read-out (Today tile, Intelligence, Live, Trends, Workouts) routes through so
-    /// the toggle reaches all of them at once. The stored value is unchanged; only the display converts.
+    /// Format a stored 0–100 Effort value for display on the selected scale: the single helper every Effort read-out
+    /// (Today tile, Intelligence, Live, Trends, Workouts) routes through so the toggle reaches all of them at once. A
+    /// whole number on the 0–100 axis, one decimal on 0–21, where the tenth carries information. Trends said "67.7"
+    /// where the weekly report and Today's ring said "68" for the same week. The stored value is unchanged.
     static func effortDisplay(_ value: Double, scale: EffortScale) -> String {
-        oneDecimal(effortValue(value, scale: scale))
+        let shown = effortValue(value, scale: scale)
+        return scale == .whoop ? oneDecimal(shown) : "\(Int(shown.rounded()))"
     }
 
     /// An Effort figure WITH the axis it is on, e.g. "63/100" or "13.2/21" — for prose and one-line
@@ -453,9 +455,7 @@ enum UnitFormatter {
     /// so it matches Charge and Rest, one decimal on the compressed 0–21 axis where the tenth carries
     /// real information.
     static func effortWithScale(_ value: Double, scale: EffortScale) -> String {
-        let shown = effortValue(value, scale: scale)
-        let number = scale == .whoop ? String(format: "%.1f", locale: AppLanguage.activeLocale, shown)
-                                     : "\(Int(shown.rounded()))"
+        let number = effortDisplay(value, scale: scale)
         return "\(number)/\(effortScaleMax(scale))"
     }
 

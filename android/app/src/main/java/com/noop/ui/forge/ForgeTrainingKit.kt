@@ -233,7 +233,7 @@ fun signedPercent(value: Double): String {
 
 /** "20 Jul" in the wearer's locale (`StatusHistoryStrip.shortDate`). */
 fun shortDate(day: String): String = runCatching {
-    LocalDate.parse(day).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+    LocalDate.parse(day).format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM"), Locale.getDefault()))
 }.getOrDefault(day)
 
 fun mediumDate(day: String): String = runCatching {

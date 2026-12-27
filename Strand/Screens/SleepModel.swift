@@ -213,7 +213,7 @@ struct Night: Sendable {
     /// than the `static let` it replaces and it responds when the setting changes.
     private static var timeFmt: DateFormatter { AppClock.hourMinuteFormatter() }
     private static let dateFmt: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("EEEdMMM"); return f
     }()
     /// Onset side of a cross-midnight span — no month (the wake side carries it): "Fri 13".
     private static let spanFmt: DateFormatter = {

@@ -12,6 +12,10 @@ public enum SleepDebtRead {
         /// Per-day `(day, credited sleep minutes)`, oldest first.
         public let series: [(day: String, totalSleepMin: Double?)]
         public let needHours: Double
+
+        public init(series: [(day: String, totalSleepMin: Double?)], needHours: Double) {
+            self.series = series; self.needHours = needHours
+        }
     }
 
     public static func inputs(reader: StoreReader, now: Date = Date(),
@@ -42,6 +46,18 @@ public enum SleepDebtRead {
         return Inputs(series: days.map { (day: $0.day, totalSleepMin: SleepDebt.creditedSleepMin(
                                               mainSleepMin: $0.totalSleepMin, napSleepMin: naps[$0.day] ?? 0)) },
                       needHours: needHours)
+    }
+
+    /// Today's debt in minutes, the figure the Sleep tab's ledger shows; nil without a night. Every other place that names
+    /// how much sleep is owed reads it here: Momentum once added up the week's short nights itself and said 5 h 50 min
+    /// beside the ledger's 1 h 1 min.
+    public static func debtMin(reader: StoreReader, now: Date = Date()) async -> Double? {
+        debtMin(await inputs(reader: reader, now: now))
+    }
+
+    public static func debtMin(_ i: Inputs) -> Double? {
+        let ledger = SleepDebt.ledger(series: i.series, needHours: i.needHours)
+        return ledger.nights.isEmpty ? nil : ledger.magnitudeMin
     }
 
     /// Whether sleep debt is growing (`SleepDebtRule`), from the same estimate the ledger shows.

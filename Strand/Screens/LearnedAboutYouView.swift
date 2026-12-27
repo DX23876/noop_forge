@@ -80,6 +80,7 @@ struct LearnedAboutYouView: View {
                 undoBar(pending)
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.bottom, NoopMetrics.space2)
+                    .footBar()
             }
         }
         .animation(.easeInOut(duration: 0.2), value: pending)

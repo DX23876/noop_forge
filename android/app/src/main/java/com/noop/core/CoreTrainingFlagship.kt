@@ -28,7 +28,7 @@ object CoreTrainingFlagship {
                      val afterBirth: String, val knownCondition: String, val knownConditionCaption: String,
                      val pulseCaption: String, val notAnswered: String, val yes: String, val no: String,
                      val tierBeginner: String, val tierLeisure: String, val walkPlanName: String, val runPlanName: String,
-                     val yesterdayTitle: String = "", val sorenessQuestion: String = "", val modeTitle: String = "",
+                     val sorenessQuestion: String = "", val modeTitle: String = "",
                      val modeCaption: String = "", val offerDetailed: String = "", val showDetailed: String = "",
                      val keepSimple: String = "", val efforts: List<Triple<String, String, Double>> = emptyList(),
                      val soreness: List<Pair<String, String>> = emptyList(), val modes: List<Pair<String, String>> = emptyList(),
@@ -73,7 +73,7 @@ object CoreTrainingFlagship {
                      s("days"), s("startAt"), s("startPlan"), s("cancel"), s("save"), s("healthAndSafety"), s("pregnancy"),
                      s("notPregnant"), s("pregnant"), s("afterBirth"), s("knownCondition"), s("knownConditionCaption"),
                      s("pulseCaption"), s("notAnswered"), s("yes"), s("no"), s("tierBeginner"), s("tierLeisure"),
-                     s("walkPlanName"), s("runPlanName"), s("yesterdayTitle"), s("sorenessQuestion"), s("modeTitle"),
+                     s("walkPlanName"), s("runPlanName"), s("sorenessQuestion"), s("modeTitle"),
                      s("modeCaption"), s("offerDetailed"), s("showDetailed"), s("keepSimple"),
                      listOf("easy", "moderate", "hard").mapNotNull { k ->
                          o.optJSONObject("efforts")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { label ->

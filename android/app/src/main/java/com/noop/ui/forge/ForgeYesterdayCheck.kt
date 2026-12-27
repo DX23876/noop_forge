@@ -69,7 +69,7 @@ internal fun ForgeYesterdayCheckContent(ask: CoreTrainingGuidance.Rating, effort
     }
     var effort by remember(ask.sessionId) { mutableStateOf<String?>(null) }
     val t = texts ?: return
-    Text(t.yesterdayTitle, style = Forge.type.subhead, color = colors.text)
+    Text(ask.title, style = Forge.type.subhead, color = colors.text)
     effortText?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         t.efforts.forEach { (key, label, rpe) ->
@@ -148,12 +148,9 @@ private fun ForgeYesterdayCheckSheet(ask: CoreTrainingGuidance.Rating, effortTex
 internal fun ForgeYesterdayCheckInboxSection() {
     val guidance by TrainingGuidanceHolder.snapshot.collectAsState()
     val g = guidance ?: return
-    if (!g.askYesterday || g.askRating == null) return
+    val title = g.askRating?.title
+    if (!g.askYesterday || title.isNullOrEmpty()) return
     val colors = Forge.colors
-    val texts by produceState<CoreTrainingFlagship.Texts?>(null) {
-        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
-    }
-    val title = texts?.yesterdayTitle ?: return
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { YesterdayCheckCenter.open() }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Icon(Icons.Rounded.DirectionsRun, contentDescription = null, tint = colors.accent, modifier = Modifier.size(ForgeMetrics.space5))

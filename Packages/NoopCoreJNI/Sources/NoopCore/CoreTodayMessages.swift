@@ -16,11 +16,13 @@ enum CoreTodayMessages {
             var ateTooLittle: Bool?
             /// The nights it stands on (`basisLine` of `today.snapshot`).
             var basis: String?
+            /// The page holds last night's own Recovery (`TodayScores.ownCharge`).
+            var nightMeasured: Bool?
         }
         struct Illness: Decodable { var title: String, signals: [String], note: String }
         struct Momentum: Decodable {
             var kind: String, tone: String, headline: String, detail: String, actionLine: String?
-            var asks: Bool?, topic: String?
+            var asks: Bool?, topic: String?, answerKey: String?
         }
         struct Strap: Decodable { var kind: String, cause: String, sinceSec: Double?, urgent: Bool? }
 
@@ -70,12 +72,14 @@ enum CoreTodayMessages {
         if let a = f.advice {
             TodayMessages.advice(state: a.state, reason: a.reason, headline: a.headline, reasonText: a.reasonText, coach: a.coach,
                                  day: adviceDay, saysItAll: a.reason == AdviceReason.steady.rawValue && a.state == AdviceState.ready.rawValue,
+                                 nightMeasured: a.nightMeasured ?? false,
                                  notes: (a.ateTooLittle == true ? [TrainingGuidanceText.ateTooLittle] : [])
                                      + [a.basis].compactMap { $0 }).map { out.append($0) }
         }
         out += (f.momentum ?? []).filter { TodayMessages.onCard(momentum: $0.kind, tileOnBoard: f.momentumOnBoard ?? false) }
             .compactMap { TodayMessages.momentum(kind: $0.kind, tone: $0.tone, headline: $0.headline, detail: $0.detail,
-                                                 actionLine: $0.actionLine, asks: $0.asks ?? false, topic: $0.topic, day: feedDay) }
+                                                 actionLine: $0.actionLine, asks: $0.asks ?? false, topic: $0.topic,
+                                                 answerKey: $0.answerKey, day: feedDay) }
         f.proposal.map { out.append(TodayMessages.proposal(id: $0.id, sport: $0.sport)) }
         if f.weighIn == true { out.append(TodayMessages.weighIn(day: day)) }
         TodayMessages.moved().map { out.append($0) }

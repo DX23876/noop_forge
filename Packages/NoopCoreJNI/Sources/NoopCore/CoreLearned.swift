@@ -34,7 +34,7 @@ enum CoreLearned {
             return CoreRead.json(words)
         case "learned.whatWorks":
             let lang = (args["lang"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? JournalLanguage.tag
-            return CoreRead.json(["lines": await JournalWhatWorksText.lines(store: store, languageTag: lang)])
+            return CoreRead.json(["lines": JournalWhatWorksText.card(await JournalWhatWorksText.lines(store: store, languageTag: lang))])
         case "learned.mark":
             guard let id = args["id"] as? String, !id.isEmpty else { return #"{"ok":false}"# }
             let raw = args["mark"] as? String ?? ""

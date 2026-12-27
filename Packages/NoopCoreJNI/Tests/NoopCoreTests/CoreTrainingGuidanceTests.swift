@@ -59,6 +59,15 @@ final class CoreTrainingGuidanceTests: XCTestCase {
         XCTAssertNil(TrainingGuidanceReader.movable(options: o, advice: steady, today: "2026-11-28"))
     }
 
+    /// The question about a session names that session's day: this morning's swim was not yesterday.
+    func testTheRatingQuestionNamesTheDayOfItsSession() {
+        let now = Date()
+        let today = TrainingFlagshipText.checkTitle(startTs: Int(now.timeIntervalSince1970), now: now)
+        let yesterday = TrainingFlagshipText.checkTitle(startTs: Int(now.timeIntervalSince1970) - 86_400, now: now)
+        XCTAssertEqual(yesterday, String(localized: "How was yesterday?"))
+        XCTAssertNotEqual(today, yesterday)
+    }
+
     func testTheActiveMinutesSeriesFillsTheWeek() async throws {
         let store = try await WhoopStore.inMemory()
         let today = StoreReader.localDayKey(Date())

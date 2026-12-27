@@ -74,7 +74,7 @@ struct LiquidTrainingLoadSection: View {
                         Text("All").font(StrandFont.caption)
                         Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                     }
-                    .foregroundStyle(NoopVisualStyle.skin == .forge ? Color(light: "#248A3D", dark: "#30D158") : StrandPalette.accent)
+                    .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent)
                 }
                 .buttonStyle(.plain)
             }

@@ -72,7 +72,7 @@ enum CoreTrainingSafety {
         var startWalkPlan, startRunPlan, endPlan, today, days, startAt, startPlan, cancel, save: String
         var healthAndSafety, pregnancy, notPregnant, pregnant, afterBirth, knownCondition, knownConditionCaption: String
         var pulseCaption, notAnswered, yes, no, tierBeginner, tierLeisure, walkPlanName, runPlanName: String
-        var yesterdayTitle, sorenessQuestion, modeTitle, modeCaption, offerDetailed, showDetailed, keepSimple: String
+        var sorenessQuestion, modeTitle, modeCaption, offerDetailed, showDetailed, keepSimple: String
         var efforts: [String: String], soreness: [String: String], modes: [String: String]
         /// The session rating each effort answer stands for (`YesterdayCheck.Effort.rpe`).
         var effortRpe: [String: Double]
@@ -107,7 +107,7 @@ enum CoreTrainingSafety {
                      pulseCaption: T.pulseCaption, notAnswered: T.notAnswered, yes: T.yes, no: T.no,
                      tierBeginner: T.tierName(.beginner), tierLeisure: T.tierName(.leisure),
                      walkPlanName: T.planName(.walk), runPlanName: T.planName(.run),
-                     yesterdayTitle: T.yesterdayTitle, sorenessQuestion: T.sorenessQuestion, modeTitle: T.modeTitle,
+                     sorenessQuestion: T.sorenessQuestion, modeTitle: T.modeTitle,
                      modeCaption: T.modeCaption, offerDetailed: T.offerDetailed, showDetailed: T.showDetailed,
                      keepSimple: T.keepSimple,
                      efforts: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, T.effort($0)) }),

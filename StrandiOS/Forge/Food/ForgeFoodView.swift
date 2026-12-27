@@ -136,7 +136,10 @@ struct ForgeFoodView: View {
         .forgeUndoBar(model.undo)
         // The button's height and its gap become the page's bottom inset, so the last rows (the favourites on a short
         // day) scroll clear of it and end a gap above it instead of under it (unslop round 2026-12-18).
-        .safeAreaInset(edge: .bottom, spacing: NoopMetrics.space3) { if section == .day { addButton } }
+        .safeAreaInset(edge: .bottom, spacing: NoopMetrics.space3) {
+            // The rows still ease into the canvas, but behind the button, not over it.
+            if section == .day { addButton.background(alignment: .bottom) { ForgeFootFade() }.footBar() }
+        }
         // Leaving the tab ends on the day again; a pushed subpage comes back to the view it was opened from.
         .onDisappear { if subpage == nil { section = .day } }
         .forgeDetailBar(title: String(localized: "Nutrition"), showsTitle: scrolledPast)

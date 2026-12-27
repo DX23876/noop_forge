@@ -296,9 +296,18 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
         return updatedAt >= now - 7 * 86_400 ? .week : .older
     }
 
-    /// What the page shows: the strap's words written again from the figures, the stored words otherwise.
-    var shownTitle: String { AppMessageText.words(kind, numbers: numbers)?.title ?? title }
-    var shownBody: String { AppMessageText.words(kind, numbers: numbers)?.body ?? body }
+    /// What the page shows: the words written again in the language in force now, from the figures or, for a tip, from
+    /// its topic. The stored words stand only where nothing they were made of was kept (a goal's name, the coach's own
+    /// sentences).
+    var shownTitle: String { wordsNow?.title ?? title }
+    var shownBody: String { wordsNow?.body ?? body }
+    private var wordsNow: AppMessageText.Words? {
+        if let topic = HelpTips.topic(ofMessage: self) {
+            let tip = HelpTips.message(for: topic, kind: kind)
+            return .init(title: tip.title, body: tip.body)
+        }
+        return AppMessageText.words(kind, numbers: numbers)
+    }
 }
 
 /// A journal question under an evening letter: one of the wearer's own journal entries, picked by the coach for the
@@ -624,13 +633,26 @@ enum AppMessageText {
         case .dayStreak: return dayStreak(days: int("days"))
         case .personalBest:
             return personalBest(seconds: int("seconds"), previousSeconds: int("previousSeconds"), meters: numbers["meters"] ?? 1000)
+        case .smartAlarm: return smartAlarm()
+        case .backupFailing: return backupFailing()
         case .goalMilestone: return nil
         case .weekRecap: return weekRecap(numbers)
         case .yearLetter: return YearLetterText.words(numbers)
-        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
+        case .illness, .inactivity, .goalAchieved, .goalReview, .backupDeviceOnly, .coachQuestion,
              .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult, .morningLetter,
              .eveningLetter, .dailyAdvice, .todayNote: return nil
         }
+    }
+
+    /// The strap's alarm went off.
+    static func smartAlarm() -> Words {
+        Words(title: String(localized: "Smart alarm"), body: String(localized: "Good morning. Your smart alarm just woke you."))
+    }
+
+    /// Backups into the folder failed twice in a row (`BackupChecks.noteRun`).
+    static func backupFailing() -> Words {
+        Words(title: String(localized: "Backups are failing"),
+              body: String(localized: "Forge could not save a working backup to your folder. Open Backup to see what is wrong."))
     }
 
     /// The strap holds its stored history back (`StrapHistoryAccess`). Names the one free way out the wearer has.

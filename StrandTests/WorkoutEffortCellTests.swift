@@ -9,7 +9,7 @@ final class WorkoutEffortCellTests: XCTestCase {
 
     func testEffortLabelOnHundredScale() {
         // Stored 0-100 axis renders unchanged on the default Effort scale.
-        XCTAssertEqual(WorkoutsView.effortCellLabel(strain: 60, scale: .hundred), "60.0")
+        XCTAssertEqual(WorkoutsView.effortCellLabel(strain: 60, scale: .hundred), "60")
     }
 
     func testEffortLabelOnWhoopScale() {
@@ -25,6 +25,6 @@ final class WorkoutEffortCellTests: XCTestCase {
 
     func testZeroStrainRendersZeroNotDash() {
         // A real captured 0 is data, not "missing", so it must show as a number, not the empty dash.
-        XCTAssertEqual(WorkoutsView.effortCellLabel(strain: 0, scale: .hundred), "0.0")
+        XCTAssertEqual(WorkoutsView.effortCellLabel(strain: 0, scale: .hundred), "0")
     }
 }

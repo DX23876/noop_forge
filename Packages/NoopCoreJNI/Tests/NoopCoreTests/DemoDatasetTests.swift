@@ -115,13 +115,17 @@ final class DemoDatasetTests: XCTestCase {
 
     /// The demo person's weight is the demo's own last weigh-in, not a figure beside it: a profile that
     /// disagreed with the scale is the fault this dataset exists to expose, not one to ship inside it.
-    func testThePersonsWeightIsTheLastWeighIn() {
+    func testThePersonsWeightIsTheLastWeighIn() throws {
         let plan = DemoDataset.build(today: day)
         let person = DemoDataset.person(today: day)
         XCTAssertEqual(person.weightKg, plan.weights.last?.weightKg)
         XCTAssertEqual(person.sex, "male")
         XCTAssertGreaterThan(person.heightCm, 100)
         XCTAssertGreaterThan(person.ageYears, 13)
+        // The calorie goal follows the weight goal: a rate that loses, the one the goal asks for by its date.
+        XCTAssertEqual(person.targetKgPerWeek,
+                       try XCTUnwrap(WeightGoalRate.implied(goal: DemoDataset.goals(today: day)[0], current: person.weightKg, now: day)))
+        XCTAssertLessThan(person.targetKgPerWeek, 0)
     }
 
     /// And the whole person is the same person every time, so both phones write one body.

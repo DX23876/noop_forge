@@ -433,10 +433,10 @@ struct CoachPlanView: View {
 
     private func dayLabel(_ day: String) -> String {
         guard let date = StoreReader.localDay(fromKey: day) else { return day }
-        if Calendar.current.isDateInToday(date) { return "Today" }
-        if Calendar.current.isDateInTomorrow(date) { return "Tomorrow" }
-        if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
-        let out = DateFormatter(); out.dateFormat = "EEE d MMM"
+        if Calendar.current.isDateInToday(date) { return String(localized: "Today") }
+        if Calendar.current.isDateInTomorrow(date) { return String(localized: "Tomorrow") }
+        if Calendar.current.isDateInYesterday(date) { return String(localized: "Yesterday") }
+        let out = DateFormatter(); out.locale = AppLanguage.activeLocale; out.setLocalizedDateFormatFromTemplate("EEEdMMM")
         return out.string(from: date)
     }
 }

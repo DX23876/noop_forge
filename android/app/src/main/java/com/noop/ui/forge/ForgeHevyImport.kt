@@ -68,7 +68,7 @@ internal fun ForgeHevyCard(onRoutines: () -> Unit) {
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.forge_hevy_title), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(stringResource(R.string.forge_hevy_detail), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        Text(StudioText.t("Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. The weight you lift is shown on its own and never counts as Strain. You need Hevy Pro. Your key is in Hevy's settings on the web, under Developer."), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         TextButton(enabled = !busy, onClick = {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://hevy.com/settings?developer")))
         }) { Text(stringResource(R.string.forge_hevy_get_key)) }

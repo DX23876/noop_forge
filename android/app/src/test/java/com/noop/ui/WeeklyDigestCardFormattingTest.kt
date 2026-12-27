@@ -52,7 +52,7 @@ class WeeklyDigestCardFormattingTest {
 
     @Test fun effortMeanOnTheNativeScaleShowsValueOutOf100() {
         val s = summary(WeeklyMetric.EFFORT, thisMean = 21.6, thisN = 5, prevMean = 20.0, prevN = 5)
-        assertEquals("21.6 / 100", meanText(s, EffortScale.HUNDRED))
+        assertEquals("22 / 100", meanText(s, EffortScale.HUNDRED))
     }
 
     @Test fun effortMeanOnTheWhoopScaleConvertsAndShowsOutOf21() {
@@ -64,7 +64,7 @@ class WeeklyDigestCardFormattingTest {
     @Test fun effortCeilingMapsToTheScaleCeiling() {
         val s = summary(WeeklyMetric.EFFORT, thisMean = 100.0, thisN = 7, prevMean = 90.0, prevN = 7)
         assertEquals("21.0 / 21", meanText(s, EffortScale.WHOOP))
-        assertEquals("100.0 / 100", meanText(s, EffortScale.HUNDRED))
+        assertEquals("100 / 100", meanText(s, EffortScale.HUNDRED))
     }
 
     @Test fun nonEffortMeansAreUntouchedByTheToggle() {

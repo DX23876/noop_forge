@@ -505,6 +505,8 @@ final class FoodDemoSeedTests: XCTestCase {
         let byIds = try await store.foodLogEntries(ids: [try XCTUnwrap(all.first?.id)])
         XCTAssertEqual(byIds.count, 1)
         XCTAssertTrue(all.contains { $0.name == "Oat flakes" }, "the demo shows the BLS's English names")
+        let traces = all.filter { ($0.totals[FoodNutrient.alcoholG.rawValue] ?? 0) > 0 }.map(\.name)
+        XCTAssertEqual(traces, [], "a trace of alcohol puts a drink beside breakfast in the demo journal")
     }
 }
 

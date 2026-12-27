@@ -23,7 +23,19 @@ class LookTest(unittest.TestCase):
     def test_ios_arguments_go_into_the_argument_domain(self):
         args = looks.Look("lumen", "largest", "imperial").ios_run_args()
         self.assertEqual(args[:4], ["-noop.forgeDesign.colorProfile", "lumen", "-units.system", "imperial"])
-        self.assertIn("-UIPreferredContentSizeCategoryName", args)
+        self.assertNotIn("-UIPreferredContentSizeCategoryName", args, "it had no effect: the simulator's own setting counts")
+
+    def test_the_largest_text_is_set_on_the_simulator(self):
+        self.assertEqual(looks.Look(text="largest").ios_content_size(), "accessibility-extra-extra-extra-large")
+        self.assertEqual(looks.Look().ios_content_size(), "large")
+        script = (Path(__file__).resolve().parent / "screens/run_ios.sh").read_text(encoding="utf-8")
+        self.assertIn('content_size "$CONTENT_SIZE"', script)
+        self.assertIn("trap ", script)
+
+    def test_a_capture_opens_the_page_not_its_introduction(self):
+        for key in ("-food.setup.done", "-goals.introSeen", "-energy.onboarding.seen"):
+            at = ios_plan.CAPTURE_ARGS.index(key)
+            self.assertEqual(ios_plan.CAPTURE_ARGS[at + 1], "YES")
 
     def test_android_writes_the_same_keys(self):
         look = looks.Look("anvil", "largest", "imperial")

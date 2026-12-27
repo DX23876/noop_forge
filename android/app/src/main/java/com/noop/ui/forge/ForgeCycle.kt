@@ -650,7 +650,7 @@ private fun CycleCalendar(snap: CycleSnapshot) {
     val days = (0 until 35).map { first.plusDays(it.toLong()) }
     val next = snap.nextWindow?.let { w -> (w.first..w.last).map { today.plusDays(it.toLong()).toString() }.toSet() }.orEmpty()
     val locale = Locale.getDefault()
-    val short = DateTimeFormatter.ofPattern("d MMM", locale)
+    val short = DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM", locale), locale)
     Row(verticalAlignment = Alignment.Bottom) {
         Text(stringResource(R.string.forge_cy_calendar), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
         val span = listOf(days.first(), days.last()).joinToString(" – ") { it.format(short) }

@@ -119,7 +119,8 @@ enum CoreTimeline {
 
         let days = ForgeTimeline.dayLogKeys(now: now)
         if let from = days.last, let to = days.first {
-            let entries = (try? await reader.store.foodLogEntries(from: from, to: StoreReader.localDayKey(now))) ?? []
+            // In the app language, as Nutrition names them (`FoodLog.day`), whichever language they were logged in.
+            let entries = await FoodLog.named((try? await reader.store.foodLogEntries(from: from, to: StoreReader.localDayKey(now))) ?? [])
             input.meals = ForgeTimeline.meals(entries, title: { $0.rawValue })
             var drinks: [String: (ml: Double, last: Date?)] = [:]
             for key in ["hydration", "hydrationImported"] {

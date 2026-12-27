@@ -747,7 +747,7 @@ private fun RoomRow(lane: TrainingLane, room: CoreTrainingLoad.Room?, settles: S
             }
             settles?.let {
                 val date = runCatching {
-                    LocalDate.parse(it).format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale.getDefault()))
+                    LocalDate.parse(it).format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("EEEEdMMM"), Locale.getDefault()))
                 }.getOrDefault(it)
                 Text(stringResource(R.string.forge_tl_settles, date), style = Forge.type.caption,
                      color = Forge.colors.textSecondary)

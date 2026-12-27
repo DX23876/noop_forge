@@ -284,8 +284,8 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                                  label = {
                                      StudioText.t(when (it) {
                                          ThemeStageMark.PLAIN -> "Colour"
-                                         ThemeStageMark.HEIGHT -> "Colour and height"
-                                         ThemeStageMark.PATTERN -> "Colour and pattern"
+                                         ThemeStageMark.HEIGHT -> "With height"
+                                         ThemeStageMark.PATTERN -> "With pattern"
                                      })
                                  },
                                  onSelect = { focus.clearFocus(); draft = draft.copy(stageMark = it) }) { mark -> StagesPicture(mark) }

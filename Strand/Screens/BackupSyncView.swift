@@ -193,7 +193,7 @@ struct BackupSyncView: View {
                 }
                 #endif
                 Label {
-                    Text("These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well — only point it at a service you trust.")
+                    Text("These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust.")
                         .settingsCaption()
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -459,7 +459,7 @@ struct BackupSyncView: View {
                         .foregroundStyle(StrandPalette.statusWarningForeground)
                         .font(.system(size: 12))
                         .accessibilityHidden(true)
-                    Text("These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well — only point it at a service you trust.")
+                    Text("These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarningForeground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
