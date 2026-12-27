@@ -97,7 +97,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.WristAlerts, R.string.nav_health,
         listOf("haptic coaching", "heart-rate ceiling", "zone 5")),
     SettingsSearchEntry(ForgeSettingsPage.Coach, R.string.l10n_settings_screen_ai_coach_130c3eab,
-        listOf("Svea", "chat", "API key", "provider", "model", "memory")),
+        listOf("Svea", "chat", "API key", "forget saved key", "sign out", "provider", "model", "memory")),
     SettingsSearchEntry(ForgeSettingsPage.LanguageUnits, R.string.settings_language,
         listOf("language", "clock", "12-hour", "24-hour", "week start", "Monday", "Sunday")),
     SettingsSearchEntry(ForgeSettingsPage.LanguageUnits, R.string.l10n_settings_screen_units_12748281,

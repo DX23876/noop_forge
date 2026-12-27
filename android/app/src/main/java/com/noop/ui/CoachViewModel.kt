@@ -467,6 +467,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     /** Clear the stored key and reset the transcript back to the setup screen. */
     fun clearKey(ctx: Context) {
         AiKeyStore.clear(ctx)
+        // The key of an earlier provider beside a ChatGPT sign-in: the sign-in, its models and its chat stay.
+        if (_provider.value == AiProvider.CHATGPT) { _keyVersion.value += 1; return }
         updateModels(ModelAction.RESET)
         _messages.value = emptyList()
         // The day belongs to the transcript, so it goes with it. Harmless if left (a stale day only ever

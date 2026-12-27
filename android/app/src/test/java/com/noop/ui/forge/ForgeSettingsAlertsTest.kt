@@ -51,6 +51,7 @@ class ForgeSettingsAlertsTest {
     fun searchLeadsToTheOneHomeOfAControl() {
         fun pages(word: String) = SETTINGS_SEARCH_ENTRIES.filter { word in it.keywords }.map { it.page }
         assertEquals(listOf(ForgeSettingsPage.LanguageUnits), pages("weight unit"))
+        assertEquals(listOf(ForgeSettingsPage.Coach), pages("forget saved key"))
         assertEquals(listOf(ForgeSettingsPage.TodayTrends), pages("floating button"))
         assertEquals(listOf(ForgeSettingsPage.Notifications), pages("journal reminder"))
         assertEquals(listOf(ForgeSettingsPage.Appearance), pages("card transparency"))
