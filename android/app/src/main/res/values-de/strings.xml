@@ -543,25 +543,16 @@
     <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Ein einfaches Ziel, das sich deiner Anstrengung anpasst. Allgemeine Wellness-Orientierung, kein medizinischer Rat.</string>
-    <string name="l10n_hydration_screen_bottle_3b8ac6c7">Flasche</string>
     <string name="l10n_hydration_screen_cancel_77dfd213">Abbrechen</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Heutige Einträge löschen</string>
-    <string name="l10n_hydration_screen_cup_04b95071">Tasse</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">Eigene Menge</string>
-    <string name="l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e">Gib eine beliebige Menge von 1 bis %1$s ml ein.</string>
     <string name="l10n_hydration_screen_hydration_bdfb040f">Flüssigkeit</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">%1$s Prozent des heutigen Ziels</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde">%1$s %% des heutigen Ziels</string>
     <string name="l10n_hydration_screen_log_8bf95ea3">Protokoll</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">Heute erfasst</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">Aus Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Milliliter (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Noch keine Getränke erfasst. Tippe auf Schluck, Tasse oder Flasche, um zu starten.</string>
-    <string name="l10n_hydration_screen_no_history_yet_933f417e">Noch kein Verlauf.</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">Schluck</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Schluck %1$s ml · Tasse %2$s ml · Flasche %3$s ml</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
-    <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Letzten Eintrag rückgängig (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">„Dosis“ heißt hier Timing (später am Tag = stärker), nicht Milligramm.</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">Alles hier ist ein Muster in deinen eigenen festgehaltenen Tagen: ein Zusammenhang mit einer Stärke und einer Sicherheit, nie eine Ursache und nie eine Diagnose. Muster aus der Bevölkerung stehen als „typisch“ da und werden von deinen eigenen Daten abgelöst, sobald du genug davon hast. Näherungen, nicht die Werte von WHOOP, und kein Medizinprodukt.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">Einblicke</string>
@@ -5878,7 +5869,6 @@
     <string name="forge_w_under_rings">Unter den Ringen</string>
     <string name="forge_w_after_timeline">Nach dem Tagesverlauf</string>
     <string name="forge_w_hydration">Flüssigkeit</string>
-    <string name="forge_w_of_litres">von %1$s L</string>
     <string name="forge_w_coach_note">Coach-Notiz</string>
     <string name="forge_w_no_note">Noch keine Notiz.</string>
     <string name="forge_w_years">Jahre</string>
@@ -7596,7 +7586,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp6_sub_strap">Verbindung, Aufzeichnung, Akku, Doppeltipp, Schritte</string>
     <string name="fsp6_sub_battery">Energiesparen und Dauer-HRV</string>
     <string name="fsp6_sub_actions">Doppeltippen und Nickerchenerkennung</string>
-    <string name="fsp6_sub_today">Optionale Karten auf Heute</string>
+    <string name="fsp6_sub_today">Werte, Karten und Tabs</string>
     <string name="fsp6_sub_coach">Anbieter, Modell und Gedächtnis</string>
     <string name="fsp6_sub_language">Sprache, Uhrzeit, Wochenbeginn und Einheiten</string>
     <string name="fsp6_sub_appearance">Design, Hintergrund, Diagramme und Bewegung</string>
@@ -8368,7 +8358,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_log_water_today">Wasser heute</string>
     <string name="forge_log_plus_cup">+ Tasse</string>
     <string name="forge_log_plus_bottle">+ Flasche</string>
-    <string name="forge_log_water_litres">%1$s L</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">Letzte Nacht geschlafen</string>
     <string name="forge_sh_asleep_days">Geschlafen, %1$s</string>

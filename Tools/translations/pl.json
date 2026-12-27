@@ -7686,7 +7686,6 @@
   "All strap data": "Wszystkie dane z opaski",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Wszystkie dane z opaski, wpisy, coach i ustawienia zostaną usunięte. Tego nie da się cofnąć. Forge się zamknie, a po ponownym otwarciu zacznie od konfiguracji.",
   "All you had, %lld": "Na maksa, %lld",
-  "Amount (ml)": "Ilość (ml)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Szacunek na podstawie dzisiejszego wysiłku i twoich ostatnich ocenionych nocy (%lld), nie pomiar.",
   "Answered: %@": "Odpowiedź: %@",
   "Answers to your reports": "Odpowiedzi na twoje zgłoszenia",
@@ -7800,8 +7799,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "Wczytywanie historii z opaski: %lld %%. Trzymaj opaskę blisko telefonu, aż skończy.",
   "Log Water": "Zapisz wodę",
   "Log it with +": "Dodaj to przyciskiem +",
-  "Log water you drank, in millilitres.": "Zapisz wypitą wodę w mililitrach.",
-  "Logged %lld ml of water. Today: %lld ml.": "Zapisano %lld ml wody. Dziś: %lld ml.",
   "Logged in your Lab Book: %@ %@%@, %@": "Zapisano w Księdze laboratoryjnej: %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Zapisano w dzienniku: %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Zapisano w dzienniku: %@, nie, %@",
@@ -9902,5 +9899,6 @@
   "Log %@ of water": "Zapisz %@ wody",
   "Undo last (%@)": "Cofnij ostatni (%@)",
   "Amount (%@)": "Ilość (%@)",
-  "Enter any amount from 1 to %@.": "Wpisz ilość od 1 do %@."
+  "Enter any amount from 1 to %@.": "Wpisz ilość od 1 do %@.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "Karta pod pierścieniami mówi, co pasuje ci dziś i dlaczego, na tle twojego tygodnia i celu. Odsuń ją na bok, gdy ją przeczytasz. Gdy trener zaproponuje trening, możesz go tam przyjąć. Dotknij karty, aby go zmienić lub wybrać inny."
 }

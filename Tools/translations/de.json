@@ -6480,7 +6480,6 @@
   "All strap data": "Alle Strap-Daten",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Alle Strap-Daten, Einträge, der Coach und deine Einstellungen werden gelöscht. Das lässt sich nicht rückgängig machen. Forge schließt sich. Wenn du es wieder öffnest, beginnt es mit der Einrichtung.",
   "All you had, %lld": "Alles gegeben, %lld",
-  "Amount (ml)": "Menge (ml)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Eine Schätzung aus dem heutigen Strain und deinen letzten %lld bewerteten Nächten, keine Messung.",
   "Answered: %@": "Beantwortet: %@",
   "Answers to your reports": "Antworten auf deine Meldungen",
@@ -6594,8 +6593,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "Strap-Verlauf wird geladen: %lld %%. Lass den Strap in der Nähe dieses Handys, bis es fertig ist.",
   "Log Water": "Wasser eintragen",
   "Log it with +": "Mit + eintragen",
-  "Log water you drank, in millilitres.": "Trag getrunkenes Wasser in Millilitern ein.",
-  "Logged %lld ml of water. Today: %lld ml.": "%lld ml Wasser eingetragen. Heute: %lld ml.",
   "Logged in your Lab Book: %@ %@%@, %@": "Im Laborbuch eingetragen: %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Im Tagebuch eingetragen: %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Im Tagebuch eingetragen: %@, nein, %@",
@@ -8714,5 +8711,6 @@
   "Log %@ of water": "%@ Wasser eintragen",
   "Undo last (%@)": "Letztes rückgängig (%@)",
   "Amount (%@)": "Menge (%@)",
-  "Enter any amount from 1 to %@.": "Gib eine Menge von 1 bis %@ ein."
+  "Enter any amount from 1 to %@.": "Gib eine Menge von 1 bis %@ ein.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "Die Karte unter den Ringen sagt, was heute passt und warum, gemessen an deiner Woche und deinem Ziel. Wisch sie zur Seite, wenn du sie gelesen hast. Schlägt dein Coach ein Training vor, kannst du es dort annehmen. Tippe die Karte an, um es zu ändern oder ein anderes zu wählen."
 }

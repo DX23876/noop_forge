@@ -6480,7 +6480,6 @@
   "All strap data": "Toutes les données du bracelet",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Toutes les données du bracelet, les journaux, le coach et tes réglages sont supprimés. Cette action est irréversible. Forge se ferme et, à la prochaine ouverture, il démarre par la configuration.",
   "All you had, %lld": "Tout ce que tu avais, %lld",
-  "Amount (ml)": "Quantité (ml)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Une estimation à partir de l'Effort du jour et de tes %lld dernières nuits évaluées, pas une mesure.",
   "Answered: %@": "Réponse : %@",
   "Answers to your reports": "Réponses à tes signalements",
@@ -6594,8 +6593,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "Chargement de l'historique du bracelet : %lld %%. Garde le bracelet près de ce téléphone jusqu'à la fin.",
   "Log Water": "Saisir de l'eau",
   "Log it with +": "Saisis-le avec +",
-  "Log water you drank, in millilitres.": "Saisis l'eau que tu as bue, en millilitres.",
-  "Logged %lld ml of water. Today: %lld ml.": "%lld ml d'eau enregistrés. Aujourd'hui : %lld ml.",
   "Logged in your Lab Book: %@ %@%@, %@": "Enregistré dans ton Carnet du Labo : %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Enregistré dans ton journal : %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Enregistré dans ton journal : %@, non, %@",
@@ -8736,5 +8733,6 @@
   "Log %@ of water": "Enregistrer %@ d'eau",
   "Undo last (%@)": "Annuler le dernier (%@)",
   "Amount (%@)": "Quantité (%@)",
-  "Enter any amount from 1 to %@.": "Saisis une quantité de 1 à %@."
+  "Enter any amount from 1 to %@.": "Saisis une quantité de 1 à %@.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "La carte sous les anneaux dit ce qui te convient aujourd'hui et pourquoi, par rapport à ta semaine et à ton objectif. Fais-la glisser sur le côté quand tu l'as lue. Si ton coach propose une séance, tu peux l'accepter là. Touche la carte pour la changer ou en choisir une autre."
 }

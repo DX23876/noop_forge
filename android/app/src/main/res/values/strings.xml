@@ -645,25 +645,16 @@
     <string name="l10n_hr_glance_widget_min_lo_max_hi_ef900e49">Min %1$d • Max %2$d</string>
     <string name="l10n_hr_glance_widget_updated_time_1b5feedb">Updated %1$s</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">A simple goal that adjusts to your effort. General wellness guidance, not medical advice.</string>
-    <string name="l10n_hydration_screen_bottle_3b8ac6c7">Bottle</string>
     <string name="l10n_hydration_screen_cancel_77dfd213">Cancel</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Clear today</string>
-    <string name="l10n_hydration_screen_cup_04b95071">Cup</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">Custom amount</string>
-    <string name="l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e">Enter any amount from 1 to %1$s ml.</string>
     <string name="l10n_hydration_screen_hydration_bdfb040f">Hydration</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">%1$s percent of today\'s goal</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde">%1$s%% of today\'s goal</string>
     <string name="l10n_hydration_screen_log_8bf95ea3">Log</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">Logged today</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">From Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Millilitres (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">No drinks logged yet. Tap Sip, Cup or Bottle to start.</string>
-    <string name="l10n_hydration_screen_no_history_yet_933f417e">No history yet.</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">Sip</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Sip %1$s ml · Cup %2$s ml · Bottle %3$s ml</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
-    <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Undo last (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">“Dose” here is timing (later in the day = stronger), not milligrams.</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">Everything here is a pattern in your own logged days: an association with an effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">Insights</string>
@@ -5965,7 +5956,6 @@
     <string name="forge_w_under_rings">Under the rings</string>
     <string name="forge_w_after_timeline">After the timeline</string>
     <string name="forge_w_hydration">Hydration</string>
-    <string name="forge_w_of_litres">of %1$s L</string>
     <string name="forge_w_coach_note">Coach note</string>
     <string name="forge_w_no_note">No note yet.</string>
     <string name="forge_w_years">years</string>
@@ -7661,7 +7651,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp6_sub_strap">Connection, recording, battery, double-tap, steps</string>
     <string name="fsp6_sub_battery">Power saving and continuous HRV</string>
     <string name="fsp6_sub_actions">Double-tap and nap detection</string>
-    <string name="fsp6_sub_today">Optional cards on Today</string>
+    <string name="fsp6_sub_today">Scores, cards and tabs</string>
     <string name="fsp6_sub_coach">Provider, model and memory</string>
     <string name="fsp6_sub_language">Language, clock, week start and units</string>
     <string name="fsp6_sub_appearance">Theme, background, charts and motion</string>
@@ -8427,7 +8417,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_log_water_today">Water today</string>
     <string name="forge_log_plus_cup">+ Cup</string>
     <string name="forge_log_plus_bottle">+ Bottle</string>
-    <string name="forge_log_water_litres">%1$s L</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">Asleep last night</string>
     <string name="forge_sh_asleep_days">Asleep, %1$s</string>

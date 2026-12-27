@@ -23,10 +23,8 @@
     <string name="w2_scores_from">Puntuaciones de %s</string>
     <!-- The launcher shortcuts (iOS LogWaterIntent, RateWorkoutIntent). -->
     <string name="w2_shortcut_water">Registrar agua</string>
-    <string name="w2_shortcut_water_long">Registrar 250 ml de agua</string>
     <string name="w2_shortcut_rate">Valorar entrenamiento</string>
     <string name="w2_shortcut_rate_long">Valora tu último entrenamiento</string>
-    <string name="w2_shortcut_water_done">Registrados %1$d ml de agua. Hoy: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">Ningún entrenamiento terminó en el último día y medio.</string>
     <string name="w2_shortcut_not_saved">No se guardó. Abre Forge e inténtalo de nuevo.</string>
     <!-- The Lab note under a value a Lab switch changes (iOS ForgeLabNote). %s is the switch's name. -->

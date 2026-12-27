@@ -63316,70 +63316,6 @@
         }
       }
     },
-    "The card under the rings says what suits today and why, measured against your week and your goal. When it suggests a session you can accept it, change it or pick another." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Karte unter den Ringen sagt, was heute passt und warum, gemessen an deiner Woche und deinem Ziel. Schlägt sie ein Training vor, kannst du es annehmen, ändern oder ein anderes wählen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The card under the rings says what suits today and why, measured against your week and your goal. When it suggests a session you can accept it, change it or pick another."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tarjeta bajo los anillos dice qué encaja hoy y por qué, según tu semana y tu objetivo. Si propone una sesión, puedes aceptarla, cambiarla o elegir otra."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carte sous les anneaux dit ce qui convient aujourd'hui et pourquoi, au regard de ta semaine et de ton objectif. Si elle propose une séance, tu peux l'accepter, la modifier ou en choisir une autre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La scheda sotto gli anelli dice cosa è adatto oggi e perché, rispetto alla tua settimana e al tuo obiettivo. Se propone una sessione, puoi accettarla, cambiarla o sceglierne un'altra."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karta pod pierścieniami mówi, co pasuje dziś i dlaczego, w odniesieniu do twojego tygodnia i celu. Gdy proponuje trening, możesz go przyjąć, zmienić albo wybrać inny."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O cartão por baixo dos anéis diz o que se adequa hoje e porquê, face à tua semana e ao teu objetivo. Quando sugere uma sessão, podes aceitá-la, alterá-la ou escolher outra."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Карточка под кольцами говорит, что подходит сегодня и почему, с учётом вашей недели и цели. Если она предлагает тренировку, её можно принять, изменить или выбрать другую."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圆环下方的卡片会结合你这一周和你的目标，说明今天适合做什么以及原因。它建议训练时，你可以接受、修改或换一个。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圓環下方的卡片會結合你這一週和你的目標，說明今天適合做什麼以及原因。它建議訓練時，你可以接受、修改或換一個。"
-          }
-        }
-      }
-    },
     "Momentum gathers what stands out about you right now, such as a better night or a goal coming closer. Swipe a row on the tile to put it away for today; the Momentum page keeps everything." : {
       "localizations" : {
         "de" : {
@@ -171321,64 +171257,6 @@
         }
       }
     },
-    "Amount in millilitres" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menge in Millilitern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cantidad en mililitros"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantité en millilitres"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantità in millilitri"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ilość w mililitrach"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantidade em mililitros"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Количество в миллилитрах"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用量（毫升）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用量（毫升）"
-          }
-        }
-      }
-    },
     "AMRAP" : {
       "localizations" : {
         "de" : {
@@ -231234,64 +231112,6 @@
         }
       }
     },
-    "Custom %lld ml" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene %lld ml"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizado %lld ml"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnalisé %lld ml"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizzato %lld ml"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niestandardowy %lld ml"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ml personalizado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другое, %lld мл"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自定义 %lld 毫升"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自訂 %lld 毫升"
-          }
-        }
-      }
-    },
     "Custom accent colour" : {
       "localizations" : {
         "de" : {
@@ -239894,70 +239714,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除 %@ 的照片（%@）？"
-          }
-        }
-      }
-    },
-    "Delete the %lld millilitre drink logged at %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das um %2$@ erfasste Getränk mit %1$lld Millilitern löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Delete the %1$lld millilitre drink logged at %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar la bebida de %lld mililitros registrada a las %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer la boisson de %1$lld millilitres enregistrée à %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elimina la bevanda da %1$lld millilitri registrata alle %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usuń mililitrowy napój %1$lld zarejestrowany w %2$@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar a bebida em mililitros %1$lld registada em %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить запись о напитке %1$lld мл в %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除记录于 %2$@ 的 %1$lld 毫升饮品"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刪除記錄於 %2$@ 的 %1$lld 毫升飲品"
           }
         }
       }
@@ -332790,64 +332546,6 @@
         }
       }
     },
-    "Log custom %lld millilitres" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene %lld Milliliter erfassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar %lld mililitros personalizados"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer %lld millilitres personnalisés"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra personalizzati %lld millilitri"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rejestruj niestandardowe mililitry %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registar %lld mililitros personalizados"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записать вручную %lld мл"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录自定义 %lld 毫升"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記錄自訂 %lld 毫升"
-          }
-        }
-      }
-    },
     "Log every set locally and keep its source." : {
       "localizations" : {
         "de" : {
@@ -366938,70 +366636,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已記錄"
-          }
-        }
-      }
-    },
-    "Logged %lld millilitres at %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld Milliliter um %2$@ erfasst"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Logged %1$lld millilitres at %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrados %lld mililitros a las %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld millilitres enregistrés à %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrati %1$lld millilitri alle %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zarejestrowano mililitry %1$lld w %2$@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registado %1$lld mililitros em %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записано %1$lld мл в %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已于 %2$@ 记录 %1$lld 毫升"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已於 %2$@ 記錄 %1$lld 毫升"
           }
         }
       }
@@ -420893,64 +420527,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目標 %@ 大卡"
-          }
-        }
-      }
-    },
-    "of %@ L" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "von %@ L"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de %@ L"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de %@ L"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "di %@ L"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z %@ L"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de %@ L"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "из %@ л"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "/ %@ 升"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "/ %@ 公升"
           }
         }
       }
@@ -500856,70 +500432,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一口"
-          }
-        }
-      }
-    },
-    "Sip %lld ml · Cup %lld ml · Bottle %lld ml" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schluck %1$lld ml · Tasse %2$lld ml · Flasche %3$lld ml"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Sip %1$lld ml · Cup %2$lld ml · Bottle %3$lld ml"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorbo %lld ml · Taza %lld ml · Botella %lld ml"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gorgée %1$lld ml · Tasse %2$lld ml · Bouteille %3$lld ml"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorso %1$lld ml · Tazza %2$lld ml · Bottiglia %3$lld ml"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Łyk %1$lld ml · Kubek %2$lld ml · Butelka %3$lld ml"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beber %1$lld ml · Copo %2$lld ml · Frasco %3$lld ml"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Глоток %1$lld мл · Чашка %2$lld мл · Бутылка %3$lld мл"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一口 %1$lld 毫升 · 一杯 %2$lld 毫升 · 一瓶 %3$lld 毫升"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一口 %1$lld 毫升 · 一杯 %2$lld 毫升 · 一瓶 %3$lld 毫升"
           }
         }
       }
@@ -863249,70 +862761,6 @@
         }
       }
     },
-    "Amount (ml)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amount (ml)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menge (ml)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cantidad (ml)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantité (ml)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantidade (ml)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ilość (ml)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantità (ml)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Количество (мл)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "份量（毫升）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "份量（毫升）"
-          }
-        }
-      }
-    },
     "An estimate from today's effort and your last %lld scored nights, not a measurement." : {
       "localizations" : {
         "en" : {
@@ -871725,134 +871173,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用 + 記錄"
-          }
-        }
-      }
-    },
-    "Log water you drank, in millilitres." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log water you drank, in millilitres."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trag getrunkenes Wasser in Millilitern ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra el agua que bebiste, en mililitros."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisis l'eau que tu as bue, en millilitres."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regista a água que bebeste, em mililitros."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisz wypitą wodę w mililitrach."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra l'acqua che hai bevuto, in millilitri."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запиши выпитую воду в миллилитрах."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录你喝的水，单位为毫升。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記錄你喝的水，單位為毫升。"
-          }
-        }
-      }
-    },
-    "Logged %lld ml of water. Today: %lld ml." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logged %lld ml of water. Today: %lld ml."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ml Wasser eingetragen. Heute: %lld ml."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrados %lld ml de agua. Hoy: %lld ml."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ml d'eau enregistrés. Aujourd'hui : %lld ml."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registados %lld ml de água. Hoje: %lld ml."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisano %lld ml wody. Dziś: %lld ml."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrati %lld ml di acqua. Oggi: %lld ml."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записано %lld мл воды. Сегодня: %lld мл."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已记录饮水 %lld 毫升。今天共 %lld 毫升。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已記錄飲水 %lld 毫升。今天共 %lld 毫升。"
           }
         }
       }
@@ -1013573,6 +1012893,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輸入 1 到 %@ 之間的任意數量。"
+          }
+        }
+      }
+    },
+    "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte unter den Ringen sagt, was heute passt und warum, gemessen an deiner Woche und deinem Ziel. Wisch sie zur Seite, wenn du sie gelesen hast. Schlägt dein Coach ein Training vor, kannst du es dort annehmen. Tippe die Karte an, um es zu ändern oder ein anderes zu wählen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarjeta bajo los anillos dice qué te conviene hoy y por qué, medido frente a tu semana y tu objetivo. Desliza para apartarla cuando la hayas leído. Si tu coach te propone un entrenamiento, puedes aceptarlo ahí. Toca la tarjeta para cambiarlo o elegir otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carte sous les anneaux dit ce qui te convient aujourd'hui et pourquoi, par rapport à ta semaine et à ton objectif. Fais-la glisser sur le côté quand tu l'as lue. Si ton coach propose une séance, tu peux l'accepter là. Touche la carte pour la changer ou en choisir une autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scheda sotto gli anelli dice cosa ti conviene oggi e perché, in base alla tua settimana e al tuo obiettivo. Scorrila di lato quando l'hai letta. Se il tuo coach propone un allenamento, puoi accettarlo lì. Tocca la scheda per cambiarlo o sceglierne un altro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta pod pierścieniami mówi, co pasuje ci dziś i dlaczego, na tle twojego tygodnia i celu. Odsuń ją na bok, gdy ją przeczytasz. Gdy trener zaproponuje trening, możesz go tam przyjąć. Dotknij karty, aby go zmienić lub wybrać inny."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O cartão por baixo dos anéis diz o que te convém hoje e porquê, face à tua semana e ao teu objetivo. Desliza-o para o lado depois de o leres. Quando o teu coach sugere um treino, podes aceitá-lo ali. Toca no cartão para o mudar ou escolher outro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточка под кольцами подсказывает, что подходит сегодня и почему, с учётом твоей недели и цели. Смахни её в сторону, когда прочитаешь. Если тренер предложит тренировку, её можно принять прямо там. Нажми на карточку, чтобы изменить её или выбрать другую."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圆环下方的卡片会告诉你今天适合做什么以及原因，依据是你这一周的情况和你的目标。读完后把它向旁边滑开即可。当教练建议一次训练时，你可以在这里直接接受；点按卡片可以修改，或选择别的训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圓環下方的卡片會告訴你今天適合做什麼以及原因，依據是你這一週的情況和你的目標。讀完後把它向旁邊滑開即可。當教練建議一次訓練時，你可以在這裡直接接受；點一下卡片可以修改，或選擇別的訓練。"
           }
         }
       }

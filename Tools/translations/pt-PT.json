@@ -6478,7 +6478,6 @@
   "All strap data": "Todos os dados da pulseira",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Todos os dados da pulseira, registos, o coach e as tuas definições são apagados. Isto não pode ser anulado. O Forge fecha e, ao abri-lo de novo, começa pela configuração.",
   "All you had, %lld": "Tudo o que tinhas, %lld",
-  "Amount (ml)": "Quantidade (ml)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Uma estimativa a partir do esforço de hoje e das tuas últimas %lld noites pontuadas, não uma medição.",
   "Answered: %@": "Respondido: %@",
   "Answers to your reports": "Respostas às tuas mensagens de problema",
@@ -6592,8 +6591,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "A carregar o histórico da pulseira: %lld %%. Mantém a pulseira perto do telemóvel até terminar.",
   "Log Water": "Registar água",
   "Log it with +": "Regista com +",
-  "Log water you drank, in millilitres.": "Regista a água que bebeste, em mililitros.",
-  "Logged %lld ml of water. Today: %lld ml.": "Registados %lld ml de água. Hoje: %lld ml.",
   "Logged in your Lab Book: %@ %@%@, %@": "Registado no teu Livro de análises: %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Registado no teu diário: %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Registado no teu diário: %@, não, %@",
@@ -8734,5 +8731,6 @@
   "Log %@ of water": "Registar %@ de água",
   "Undo last (%@)": "Desfazer o último (%@)",
   "Amount (%@)": "Quantidade (%@)",
-  "Enter any amount from 1 to %@.": "Introduz uma quantidade de 1 a %@."
+  "Enter any amount from 1 to %@.": "Introduz uma quantidade de 1 a %@.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "O cartão por baixo dos anéis diz o que te convém hoje e porquê, face à tua semana e ao teu objetivo. Desliza-o para o lado depois de o leres. Quando o teu coach sugere um treino, podes aceitá-lo ali. Toca no cartão para o mudar ou escolher outro."
 }

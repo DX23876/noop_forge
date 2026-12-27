@@ -6580,7 +6580,6 @@
   "All strap data": "全部手环数据",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "全部手环数据、日志、教练和你的设置都会被删除。此操作无法撤销。Forge 会关闭，再次打开时将从设置开始。",
   "All you had, %lld": "全力以赴，%lld",
-  "Amount (ml)": "份量（毫升）",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "根据今天的 Effort 和你最近 %lld 个已评分夜晚得出的估算，并非实测。",
   "Answered: %@": "已回答：%@",
   "Answers to your reports": "对你反馈的回复",
@@ -6694,8 +6693,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "正在载入手环历史：%lld %%。完成之前请让手环靠近这部手机。",
   "Log Water": "记录饮水",
   "Log it with +": "用 + 记录",
-  "Log water you drank, in millilitres.": "记录你喝的水，单位为毫升。",
-  "Logged %lld ml of water. Today: %lld ml.": "已记录饮水 %lld 毫升。今天共 %lld 毫升。",
   "Logged in your Lab Book: %@ %@%@, %@": "已记入你的化验记录：%@ %@%@，%@",
   "Logged in your journal: %@ %@, %@": "已记入你的日志：%@ %@，%@",
   "Logged in your journal: %@, no, %@": "已记入你的日志：%@，否，%@",
@@ -8828,5 +8825,6 @@
   "Log %@ of water": "记录 %@ 的水",
   "Undo last (%@)": "撤销上一条（%@）",
   "Amount (%@)": "用量（%@）",
-  "Enter any amount from 1 to %@.": "输入 1 到 %@ 之间的任意数量。"
+  "Enter any amount from 1 to %@.": "输入 1 到 %@ 之间的任意数量。",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "圆环下方的卡片会告诉你今天适合做什么以及原因，依据是你这一周的情况和你的目标。读完后把它向旁边滑开即可。当教练建议一次训练时，你可以在这里直接接受；点按卡片可以修改，或选择别的训练。"
 }

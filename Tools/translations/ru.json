@@ -6456,7 +6456,6 @@
   "All strap data": "Все данные браслета",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Все данные браслета, записи, коуч и твои настройки будут удалены. Отменить это нельзя. Forge закроется, а при следующем запуске начнёт с настройки.",
   "All you had, %lld": "Всё что было, %lld",
-  "Amount (ml)": "Количество (мл)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Оценка по сегодняшней нагрузке и твоим последним оценённым ночам (%lld), а не измерение.",
   "Answered: %@": "Ответ: %@",
   "Answers to your reports": "Ответы на твои обращения",
@@ -6570,8 +6569,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "Загружается история с браслета: %lld %%. Держи браслет рядом с телефоном, пока не закончится.",
   "Log Water": "Записать воду",
   "Log it with +": "Добавь это кнопкой +",
-  "Log water you drank, in millilitres.": "Запиши выпитую воду в миллилитрах.",
-  "Logged %lld ml of water. Today: %lld ml.": "Записано %lld мл воды. Сегодня: %lld мл.",
   "Logged in your Lab Book: %@ %@%@, %@": "Записано в лабораторную книгу: %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Записано в дневник: %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Записано в дневник: %@, нет, %@",
@@ -8713,5 +8710,6 @@
   "Log %@ of water": "Записать %@ воды",
   "Undo last (%@)": "Отменить последний (%@)",
   "Amount (%@)": "Количество (%@)",
-  "Enter any amount from 1 to %@.": "Введи количество от 1 до %@."
+  "Enter any amount from 1 to %@.": "Введи количество от 1 до %@.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "Карточка под кольцами подсказывает, что подходит сегодня и почему, с учётом твоей недели и цели. Смахни её в сторону, когда прочитаешь. Если тренер предложит тренировку, её можно принять прямо там. Нажми на карточку, чтобы изменить её или выбрать другую."
 }

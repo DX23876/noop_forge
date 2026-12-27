@@ -578,25 +578,16 @@
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">Средний пульс</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Недостаточно чистых ударов — сидите неподвижно и попробуйте снова. %1$s из %2$s beats survived filtering (need %3$s).</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Простая цель, которая подстраивается под ваше усилие. Общие рекомендации по самочувствию, а не медицинский совет.</string>
-    <string name="l10n_hydration_screen_bottle_3b8ac6c7">Бутылка</string>
     <string name="l10n_hydration_screen_cancel_77dfd213">Отмена</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Очистить сегодня</string>
-    <string name="l10n_hydration_screen_cup_04b95071">Чашка</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">Своё количество</string>
-    <string name="l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e">Введите любое количество от 1 до %1$s мл.</string>
     <string name="l10n_hydration_screen_hydration_bdfb040f">Гидратация</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">%1$s процентов дневной цели</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde">%1$s%% дневной цели</string>
     <string name="l10n_hydration_screen_log_8bf95ea3">Журнал</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">Записано сегодня</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">Из Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Миллилитры (мл)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Напитки пока не отмечены. Нажмите «Глоток», «Чашка» или «Бутылка», чтобы начать.</string>
-    <string name="l10n_hydration_screen_no_history_yet_933f417e">Истории пока нет.</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">Глоток</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Глоток %1$s мл · Чашка %2$s мл · Бутылка %3$s мл</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s мл</string>
-    <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Отменить последнее (%1$s мл)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">«Доза» здесь — это время приёма (чем позже днём, тем сильнее эффект), а не миллиграммы.</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">Всё здесь — закономерность в ваших собственных записанных днях: связь с effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">Выводы</string>
@@ -5901,7 +5892,6 @@
     <string name="forge_w_under_rings">Под кольцами</string>
     <string name="forge_w_after_timeline">После ленты дня</string>
     <string name="forge_w_hydration">Гидратация</string>
-    <string name="forge_w_of_litres">из %1$s л</string>
     <string name="forge_w_coach_note">Заметка коуча</string>
     <string name="forge_w_no_note">Пока нет заметок.</string>
     <string name="forge_w_years">лет</string>
@@ -7659,7 +7649,7 @@ Forge не задаёт фиксированный порог, а берёт е�
     <string name="fsp6_sub_strap">Подключение, запись, батарея, двойное касание, шаги</string>
     <string name="fsp6_sub_battery">Экономия энергии и непрерывная ВСР</string>
     <string name="fsp6_sub_actions">Двойное касание и обнаружение дневного сна</string>
-    <string name="fsp6_sub_today">Дополнительные карточки на «Сегодня»</string>
+    <string name="fsp6_sub_today">Показатели, карточки и вкладки</string>
     <string name="fsp6_sub_coach">Провайдер, модель и память</string>
     <string name="fsp6_sub_language">Язык, часы, начало недели и единицы</string>
     <string name="fsp6_sub_appearance">Тема, фон, графики и движение</string>
@@ -8455,7 +8445,6 @@ Forge не задаёт фиксированный порог, а берёт е�
     <string name="forge_log_water_today">Вода сегодня</string>
     <string name="forge_log_plus_cup">+ Чашка</string>
     <string name="forge_log_plus_bottle">+ Бутылка</string>
-    <string name="forge_log_water_litres">%1$s л</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">Сон прошлой ночью</string>
     <string name="forge_sh_asleep_days">Сон, %1$s</string>

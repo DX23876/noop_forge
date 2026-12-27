@@ -19,10 +19,8 @@
     <string name="w2_age_days">há %d d</string>
     <string name="w2_scores_from">Pontuações de %s</string>
     <string name="w2_shortcut_water">Registar água</string>
-    <string name="w2_shortcut_water_long">Registar 250 ml de água</string>
     <string name="w2_shortcut_rate">Avaliar treino</string>
     <string name="w2_shortcut_rate_long">Avalia o teu último treino</string>
-    <string name="w2_shortcut_water_done">Registados %1$d ml de água. Hoje: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">Nenhum treino terminou no último dia e meio.</string>
     <string name="w2_shortcut_not_saved">Não guardado. Abre o Forge e tenta de novo.</string>
     <string name="w2_missed_title">Ainda em aberto dos últimos dias</string>

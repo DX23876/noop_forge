@@ -6573,7 +6573,6 @@
   "All strap data": "Tutti i dati del bracciale",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Tutti i dati del bracciale, i registri, il coach e le tue impostazioni vengono eliminati. Non si può annullare. Forge si chiude e, quando lo riapri, riparte dalla configurazione.",
   "All you had, %lld": "Tutto quello che avevi, %lld",
-  "Amount (ml)": "Quantità (ml)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Una stima basata sull'Effort di oggi e sulle tue ultime %lld notti valutate, non una misurazione.",
   "Answered: %@": "Risposta: %@",
   "Answers to your reports": "Risposte alle tue segnalazioni",
@@ -6687,8 +6686,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "Caricamento della cronologia del bracciale: %lld %%. Tieni il bracciale vicino a questo telefono fino alla fine.",
   "Log Water": "Registra acqua",
   "Log it with +": "Registralo con +",
-  "Log water you drank, in millilitres.": "Registra l'acqua che hai bevuto, in millilitri.",
-  "Logged %lld ml of water. Today: %lld ml.": "Registrati %lld ml di acqua. Oggi: %lld ml.",
   "Logged in your Lab Book: %@ %@%@, %@": "Registrato nel tuo Quaderno del Laboratorio: %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Registrato nel tuo diario: %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Registrato nel tuo diario: %@, no, %@",
@@ -8823,5 +8820,6 @@
   "Log %@ of water": "Registra %@ di acqua",
   "Undo last (%@)": "Annulla l'ultimo (%@)",
   "Amount (%@)": "Quantità (%@)",
-  "Enter any amount from 1 to %@.": "Inserisci una quantità da 1 a %@."
+  "Enter any amount from 1 to %@.": "Inserisci una quantità da 1 a %@.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "La scheda sotto gli anelli dice cosa ti conviene oggi e perché, in base alla tua settimana e al tuo obiettivo. Scorrila di lato quando l'hai letta. Se il tuo coach propone un allenamento, puoi accettarlo lì. Tocca la scheda per cambiarlo o sceglierne un altro."
 }

@@ -489,25 +489,16 @@
     <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">一个会根据您的运动负荷动态调整的简单补水目标。仅为常规健康指导，非医疗建议。</string>
-    <string name="l10n_hydration_screen_bottle_3b8ac6c7">水壶</string>
     <string name="l10n_hydration_screen_cancel_77dfd213">取消</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">清空今日记录</string>
-    <string name="l10n_hydration_screen_cup_04b95071">水杯</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">自定义容量</string>
-    <string name="l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e">输入 1 到 %1$s ml 之间的任意容量。</string>
     <string name="l10n_hydration_screen_hydration_bdfb040f">水份补充</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">已完成今日目标的 %1$s%%</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde">完成今日目标的 %1$s%%</string>
     <string name="l10n_hydration_screen_log_8bf95ea3">记录</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">今日已喝</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">来自 Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">毫升 (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">今天还没喝水哦。点击下方的一口、水杯或水壶来记录一下吧。</string>
-    <string name="l10n_hydration_screen_no_history_yet_933f417e">暂无记录。</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">一口</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">一口 %1$s ml · 水杯 %2$s ml · 水壶 %3$s ml</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s 毫升</string>
-    <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">撤销上一笔 (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">这里的“剂量 (Dose)”指的是时间效应（越晚摄入，残余剂量越大），而不是指毫克数。</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">这里的每一项都是从您填写的日志中总结出的规律，展示了某个习惯与结果之间的相关性。 effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">深度洞察</string>
@@ -5817,7 +5808,6 @@
     <string name="forge_w_under_rings">圆环下方</string>
     <string name="forge_w_after_timeline">当日动态之后</string>
     <string name="forge_w_hydration">水分</string>
-    <string name="forge_w_of_litres">/ %1$s 升</string>
     <string name="forge_w_coach_note">教练笔记</string>
     <string name="forge_w_no_note">还没有笔记。</string>
     <string name="forge_w_years">年</string>
@@ -7515,7 +7505,7 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsp6_sub_strap">连接、记录、电量、双击、步数</string>
     <string name="fsp6_sub_battery">省电与连续 HRV</string>
     <string name="fsp6_sub_actions">轻点两下和小睡检测</string>
-    <string name="fsp6_sub_today">“今天”页的可选卡片</string>
+    <string name="fsp6_sub_today">数值、卡片和标签页</string>
     <string name="fsp6_sub_coach">服务商、模型与记忆</string>
     <string name="fsp6_sub_language">语言、时钟、每周开始日与单位</string>
     <string name="fsp6_sub_appearance">主题、背景、图表与动效</string>
@@ -8279,7 +8269,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="forge_log_water_today">今日饮水</string>
     <string name="forge_log_plus_cup">+ 一杯</string>
     <string name="forge_log_plus_bottle">+ 一瓶</string>
-    <string name="forge_log_water_litres">%1$s 升</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">昨晚入睡</string>
     <string name="forge_sh_asleep_days">睡眠，%1$s</string>
