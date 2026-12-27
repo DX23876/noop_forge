@@ -77,19 +77,22 @@ internal fun ScoreRepairSection(viewModel: AppViewModel) {
     }
 
     SettingsCard(title = stringResource(R.string.fsp5_repair_title), blurb = stringResource(R.string.fsp5_repair_blurb)) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            val progress = status?.progress
+        val progress = status?.progress
+        val line = statusLine(status)
+        // Before the first repair there is nothing to report.
+        if (line != null || busy) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 if (busy && progress == null) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Forge.colors.accent)
-                val (text, warning) = statusLine(status)
-                Text(text, style = Forge.type.caption,
-                     color = if (warning) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.textSecondary)
+                line?.let { (text, warning) ->
+                    Text(text, style = Forge.type.caption,
+                         color = if (warning) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.textSecondary)
+                }
             }
             // A running pass says what it is doing: the bar, the day with an estimate once one can be justified, and
             // how long ago the last step landed, which is how a stalled pass shows itself.
             if (progress != null) ProgressLines(progress)
         }
-        RowDivider()
+        if (line != null || busy) RowDivider()
         // The row of the running repair spins; while any pass runs the buttons do nothing, as the iPhone's are disabled.
         LinkRow(stringResource(R.string.fsp5_repair_refresh_today), null, busy = status?.task == "today") {
             if (!busy) begin { CoreAnalysisMaintenance.refreshToday(context, viewModel.repo, viewModel.deviceId) }
@@ -175,15 +178,16 @@ private fun ProgressLines(progress: CoreAnalysisMaintenance.Status.Progress) {
          color = if (progress.stalled) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.textTertiary)
 }
 
-/** The status line and whether it is a warning: a repair that failed names why, else what is running, else when the last one ended. */
+/** The status line and whether it is a warning: a repair that failed names why, else what is running, else when the last one ended.
+ * Null before the first one. */
 @Composable
-private fun statusLine(status: CoreAnalysisMaintenance.Status?): Pair<String, Boolean> {
+private fun statusLine(status: CoreAnalysisMaintenance.Status?): Pair<String, Boolean>? {
     if (status?.failure == "noCurrentDayActivity") return stringResource(R.string.fsp5_repair_no_activity) to true
     when (status?.task) {
         "recent" -> return stringResource(R.string.fsp5_repair_recalculating) to false
         "today" -> return stringResource(R.string.fsp5_repair_refreshing) to false
     }
-    val last = status?.lastRunSeconds ?: return stringResource(R.string.fsp5_repair_ready) to false
+    val last = status?.lastRunSeconds ?: return null
     val relative = DateUtils.getRelativeTimeSpanString(last * 1000L, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
     return stringResource(R.string.fsp5_repair_last_completed, relative) to false
 }

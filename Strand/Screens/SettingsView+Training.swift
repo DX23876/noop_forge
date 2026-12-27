@@ -245,7 +245,7 @@ extension SettingsPageContent {
                 trainingWeightStepsRows
                 trainingNewExerciseSetsStepper
                 SettingsNavRow(icon: (symbol: "scalemass.fill", id: "training"), title: "Weight unit",
-                               value: String(localized: trainingWeightUnit.label), page: .languageUnits)
+                               value: trainingWeightUnit.label, page: .languageUnits)
             }
             SettingsListGroup(title: "Rest times") {
                 trainingDefaultRestStepper

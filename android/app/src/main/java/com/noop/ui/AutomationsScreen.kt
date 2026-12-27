@@ -51,7 +51,6 @@ internal fun NapDetectionCard(viewModel: AppViewModel) {
     SettingsCard(
         title = uiString(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
         blurb = null,
-        active = enabled,
     ) {
         ToggleRow(
             title = uiString(R.string.l10n_automations_screen_detect_short_naps_bbfd136d),

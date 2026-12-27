@@ -26,7 +26,8 @@ struct SettingsNavRow: View {
 
     init(icon: (symbol: String, id: String)? = nil, topic: MenuTopic? = nil, hue: AppleInspiredColorRole? = nil,
          title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil,
-         accessibilityLabel: LocalizedStringKey? = nil, route: SettingsSubpage) {
+         showsSubtitle: Bool = false, accessibilityLabel: LocalizedStringKey? = nil, route: SettingsSubpage) {
+        self.showsSubtitle = showsSubtitle
         self.icon = icon
         self.topic = topic
         self.hue = hue
@@ -58,6 +59,7 @@ struct SettingsNavRow: View {
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityLabel(Text(accessibilityLabel ?? title))
+        .accessibilityValue(Text(verbatim: value ?? ""))
     }
 
     @ViewBuilder
