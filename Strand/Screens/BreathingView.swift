@@ -29,6 +29,7 @@ struct BreathingView: View {
 }
 
 private struct BreathingContent: View {
+    @FollowsSettings("biofeedback.resonanceBpm") private var followed
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var liveHR: LiveHeartRate
@@ -1169,6 +1170,7 @@ extension EnvironmentValues {
 /// progress while sweeping, and the dated result card (locked pace + per-pace RSA curve, or the honest
 /// "couldn't lock today" fallback). Self-contained — drives the shared `BiofeedbackController`.
 private struct ResonanceModeView: View {
+    @FollowsSettings("biofeedback.resonanceLockedAt") private var followed
     @ObservedObject var controller: BiofeedbackController
     @ObservedObject var live: LiveState
     let lockedBpm: Double?

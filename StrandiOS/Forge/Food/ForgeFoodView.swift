@@ -10,6 +10,7 @@ import WhoopStore
 /// favourites and the meals, with the add button always in reach. History holds the readings: the last seven days,
 /// the note, the nutrients, the plan and the badges.
 struct ForgeFoodView: View {
+    @FollowsSettings(FoodReminders.morningKey) private var followed
     var onAsk: (String) -> Void = { _ in }
     /// Opens the add sheet once on arrival: Today's Log sheet and the Health card's button.
     var opensAdd = false

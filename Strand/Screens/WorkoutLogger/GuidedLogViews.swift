@@ -77,7 +77,7 @@ struct GuidedButton: View {
             Label { Text(verbatim: title) } icon: { Image(systemName: "checkmark") }
                 .font(StrandFont.headline).foregroundStyle(StrandPalette.forgeOnTrainingAccent)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(StrandPalette.forgeTrainingAccent, in: Capsule())
+                .background(StrandPalette.forgeTrainingFill, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -152,7 +152,7 @@ struct StudioStrengthPrefsCard: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.horizontal, 8)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
+                .background(Capsule().fill(picked ? ForgeColor.trainingFill : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])

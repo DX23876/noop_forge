@@ -1,9 +1,7 @@
-{"open_at_most": 22, "strings": [
+{"open_at_most": 19, "strings": [
   {"name": "l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899", "why": "open"},
-  {"name": "l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284", "why": "open"},
   {"name": "l10n_breathe_screen_locked_pace_o5p6q7r8", "why": "open"},
   {"name": "breath_proto_relax_4_6_session_hint", "why": "open"},
-  {"name": "breath_proto_coherence_5_5_subtitle", "why": "open"},
   {"name": "breath_proto_coherence_5_5_session_hint", "why": "open"},
   {"name": "breath_proto_diaphragmatic_4_2_6_session_hint", "why": "open"},
   {"name": "breath_proto_nadi_shodhana_session_hint", "why": "open"},
@@ -12,7 +10,6 @@
   {"name": "breath_proto_ujjayi_session_hint", "why": "open"},
   {"name": "breath_proto_bhastrika_session_hint", "why": "open"},
   {"name": "breath_proto_buteyko_reduced_session_hint", "why": "open"},
-  {"name": "breath_proto_coherent_6_6_subtitle", "why": "open"},
   {"name": "breath_proto_coherent_6_6_session_hint", "why": "open"},
   {"name": "breath_proto_kapalabhati_session_hint", "why": "open"},
   {"name": "breath_proto_wim_hof_session_hint", "why": "open"},

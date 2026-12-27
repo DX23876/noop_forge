@@ -50,6 +50,9 @@ struct SettingsView: View {
 }
 
 struct SettingsPageContent: View, Equatable {
+    @FollowsSettings(
+        "backup.checks.failedAttempts", "noopai:maxHeartRateMeasured", PuffinExperiment.experimentalSleepV2Key,
+        TrainingPreferences.imperialWeightStepsKey, TrainingPreferences.weightStepsKey) private var followed
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.model === rhs.model && lhs.searchSeed == rhs.searchSeed && lhs.initialPage == rhs.initialPage
             && lhs.declaresDestinations == rhs.declaresDestinations && lhs.embedded == rhs.embedded
@@ -1373,6 +1376,7 @@ struct UpdateDownloadButton: View {
 /// "If scores look wrong": the repair tools in one card (2026-10 Settings reorganisation). Resetting
 /// the Charge baseline sat on its own Recovery card before; the two refresh actions on this one.
 private struct AnalysisMaintenanceSettingsCard: View {
+    @FollowsSettings(IntelligenceEngine.analysisLastRunKey) private var followed
     @ObservedObject var engine: IntelligenceEngine
     /// Opens the caller's confirmation for re-learning the Charge baseline.
     let onResetBaseline: () -> Void

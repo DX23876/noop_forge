@@ -38,6 +38,9 @@ enum FitnessWidgetPublisher {
 
         // The usual range of a vital is the one the app's own pages give the newest night.
         let month = FitnessWidgetMath.dayKeys(endingAt: anchor, count: 30, calendar: calendar).map { byDay[$0] }
+        // Blood oxygen from the source that has the night, the strap's own reading included (`NightVitals`).
+        let oxygen = Dictionary((await repo.nightVitals(days: 31)["spo2"] ?? []).map { ($0.day, $0.value) },
+                                uniquingKeysWith: { a, _ in a })
         let hrvUsual = vitalUsual("hrv", repo.days) { $0.avgHrv }
         let rhrUsual = vitalUsual("rhr", repo.days) { $0.restingHr.map(Double.init) }
 
@@ -76,7 +79,7 @@ enum FitnessWidgetPublisher {
             weight: weight,
             workouts: workouts,
             activeDays: activeDays,
-            vitals: vitals(rows: rows, month: month, days: repo.days),
+            vitals: vitals(rows: rows, month: month, days: repo.days, oxygen: oxygen),
             updated: now)
         if snapshot.save() {
             for kind in FitnessWidgetSnapshot.widgetKinds {
@@ -161,15 +164,16 @@ enum FitnessWidgetPublisher {
     }
 
     /// Last night's SpO₂, respiratory rate and skin temperature against the last 30 nights.
-    private static func vitals(rows: [DailyMetric?], month: [DailyMetric?], days: [DailyMetric]) -> [FitnessWidgetSnapshot.Vital] {
-        guard let night = rows.last(where: { $0?.spo2Pct != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil })
+    private static func vitals(rows: [DailyMetric?], month: [DailyMetric?], days: [DailyMetric],
+                               oxygen: [String: Double]) -> [FitnessWidgetSnapshot.Vital] {
+        guard let night = rows.last(where: { ($0.flatMap { oxygen[$0.day] }) != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil })
             ?? nil else { return [] }
         let system = UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
         var out: [FitnessWidgetSnapshot.Vital] = []
-        if let spo2 = night.spo2Pct {
+        if let spo2 = oxygen[night.day] {
             out.append(.init(id: "spo2", name: String(localized: "Blood Oxygen"), symbol: "drop",
                              value: spo2, text: "\(Int(spo2.rounded())) %",
-                             usual: FitnessWidgetMath.usual(month.map { $0?.spo2Pct })))
+                             usual: FitnessWidgetMath.usual(month.map { $0.flatMap { oxygen[$0.day] } })))
         }
         if let resp = night.respRateBpm {
             out.append(.init(id: "resp", name: String(localized: "Respiratory Rate"), symbol: "lungs",

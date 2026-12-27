@@ -839,6 +839,7 @@ private extension Color {
 #if os(iOS)
 /// Today in light, in dark, or in both halves for "as the phone".
 struct AppearanceModePreview: View {
+    @FollowsSettings private var followed
     let mode: AppearanceMode
     var height: CGFloat
 

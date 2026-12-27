@@ -100,7 +100,7 @@ private struct ForgeWeekdayChip: View {
                 .font(StrandFont.caption.weight(.semibold))
                 .foregroundStyle(isOn ? StrandPalette.forgeOnAccent : StrandPalette.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Circle().fill(isOn ? StrandPalette.forgeAccent : StrandPalette.surfaceInset))
+                .background(Circle().fill(isOn ? StrandPalette.accentFill : StrandPalette.surfaceInset))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(title))
@@ -471,6 +471,7 @@ struct TrainingRoutinePreviewView: View {
 }
 
 private struct RoutineExerciseEditor: View {
+    @FollowsSettings private var followed
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
     var weightUnitSetting = TrainingWeightUnitSetting()
@@ -515,6 +516,7 @@ private struct RoutineExerciseEditor: View {
 }
 
 private struct RoutineSetEditor: View {
+    @FollowsSettings private var followed
     @Binding var set: RoutineSetPlan
     let mode: TrainingMeasurementMode
     let number: Int

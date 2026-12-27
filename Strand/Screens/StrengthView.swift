@@ -53,6 +53,7 @@ import StrandCore
 // curve applied to everyone, which is the universal formula this project rules out.
 
 struct StrengthView: View {
+    @FollowsSettings("hevy.lastError", "hevy.lastSkipped", "hevy.lastSuccess", "hevy.storedWorkouts") private var followed
     @EnvironmentObject var repo: Repository
     var weightUnitSetting = TrainingWeightUnitSetting()
 

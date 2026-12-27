@@ -382,6 +382,12 @@ public final class FrameRouter {
                         // alarm already rang, finds nothing stored for a reason that is not a refusal.
                         let owed = defaults.bool(forKey: Self.alarmReadbackOwedKey)
                         defaults.set(false, forKey: Self.alarmReadbackOwedKey)
+                        // Kept like any other answer, 0 for "nothing stored": an older time left standing here would
+                        // name an alarm the strap no longer has.
+                        defaults.set(0, forKey: "alarm.lastReportedEpoch")
+                        defaults.set(deviceId, forKey: "alarm.lastReportedDeviceId")
+                        defaults.set(raw, forKey: "alarm.lastReportedRaw")
+                        defaults.set(Date().timeIntervalSince1970, forKey: "alarm.lastReportedAt")
                         let counted = owed && defaults.object(forKey: "alarm.lastArmSentEpoch") != nil
                             && AlarmReadback.countsAsRejection(verdict)
                         if counted {

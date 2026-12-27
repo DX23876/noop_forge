@@ -22,6 +22,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.noop.R
 import com.noop.analytics.HydrationGoal
 import com.noop.analytics.HydrationStore
+import com.noop.core.CoreTile
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import com.noop.ui.BottomBarStyleStore
@@ -29,6 +30,7 @@ import com.noop.ui.DashboardCard
 import com.noop.ui.DashboardCardPrefs
 import com.noop.ui.HostedCardPrefs
 import com.noop.ui.HostedPalette
+import com.noop.ui.KeyMetric
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import kotlinx.coroutines.Dispatchers
@@ -105,22 +107,19 @@ internal fun TodayWorkoutsForge(viewModel: AppViewModel, compact: TileSize? = nu
 }
 
 @Composable
-internal fun TodayRecoveryVitalsForge(viewModel: AppViewModel, onOpenMetric: (String) -> Unit) {
+internal fun TodayRecoveryVitalsForge(viewModel: AppViewModel, onOpenTarget: (TileTarget) -> Unit) {
     val days by viewModel.recentDays.collectAsState()
     val today = com.noop.ui.logicalDayKeyNow()
     Classic {
         com.noop.ui.HeroMetricRows(day = days.lastOrNull { it.day == today }, carriedDay = carriedChargeDay(days),
-                                   vitalsDay = latest(days) { it.avgHrv }, onOpenMetric = onOpenMetric)
+                                   vitalsDay = latest(days) { it.avgHrv }, onOpen = { onOpenTarget(TileTargets.dashboard(it)) })
     }
 }
 
 @Composable
-internal fun TodayYourCardsForge(viewModel: AppViewModel, onOpenMetric: (String) -> Unit, onOpenSleep: () -> Unit,
-                                 onOpenStress: () -> Unit, onOpenHydration: () -> Unit, onOpenCoach: () -> Unit,
-                                 onCustomise: () -> Unit) {
+internal fun TodayYourCardsForge(viewModel: AppViewModel, onOpenTarget: (TileTarget) -> Unit, onCustomise: () -> Unit) {
     val context = LocalContext.current
     val days by viewModel.recentDays.collectAsState()
-    val spo2Candidates by viewModel.spo2CandidateByDay.collectAsState()
     val hydrationEnabled = remember { NoopPrefs.hydrationTracking(context) }
     val cards = remember { DashboardCardPrefs.enabled(context) }.filter {
         (it != DashboardCard.HYDRATION || hydrationEnabled) && (it != DashboardCard.COACH || BottomBarStyleStore.coachEnabled)
@@ -132,26 +131,52 @@ internal fun TodayYourCardsForge(viewModel: AppViewModel, onOpenMetric: (String)
         hydrationMl = if (hydrationEnabled) runCatching { HydrationStore.total(viewModel.repo) }.getOrDefault(0.0) else 0.0
     }
     val today = com.noop.ui.logicalDayKeyNow()
-    val day = days.lastOrNull { it.day == today } ?: days.lastOrNull()
-    val steps = days.takeLast(30).mapNotNull { it.steps }.filter { it > 0 }
     val profile = remember { ProfileStore.from(context) }
+    // Every card stands on the reading its tile and its page have, from the core. Until 2026-12-27 fitness age, VO₂max,
+    // vitality, stress, calories and weight were handed figures nothing ever wrote, so those cards never had a value.
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val units = com.noop.ui.UnitPrefs.system(context)
+    val prefer = com.noop.ui.UnitPrefs.skinTempPreferred(context).raw
+    val histories by androidx.compose.runtime.produceState(emptyMap<DashboardCard, CoreTile.History>(), cards, today, revision, days) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            cards.mapNotNull { card -> dashboardCardHistory(context, card, today, prefer, units)?.let { card to it } }.toMap()
+        }
+    }
     Classic {
         com.noop.ui.YourCardsSection(
-            cards = cards,
-            stepsAverage30 = (steps.takeIf { it.isNotEmpty() }?.average()) to steps.size,
-            day = day, carriedDay = carriedChargeDay(days), vitalsDay = latest(days) { it.avgHrv },
-            spo2Day = latest(days) { it.spo2Pct }, skinTempDay = latest(days) { it.skinTempC ?: it.skinTempDevC },
-            hrvDay = latest(days) { it.avgHrv }, rhrDay = latest(days) { it.restingHr }, respDay = latest(days) { it.respRateBpm },
-            stress = viewModel.todayStressCache, fitnessAge = viewModel.todayFitnessAgeCache,
-            vo2max = viewModel.todayVo2maxCache, vitality = viewModel.todayVitalityCache,
-            importedStepsForDay = null, estimatedStepsForDay = null, caloriesForDay = null,
+            cards = cards, histories = histories,
             hydrationTotalMl = hydrationMl,
-            hydrationGoalMl = if (hydrationEnabled) HydrationGoal.dailyGoalMl(profile.sex, day?.strain) else 0,
-            onOpenHydration = onOpenHydration, onOpenStress = onOpenStress, onOpenMetric = onOpenMetric,
-            onOpenSleep = onOpenSleep, onOpenCoupled = { }, onOpenCoach = { onOpenCoach() }, onCustomise = onCustomise,
-            spo2CandidateByDay = spo2Candidates,
+            hydrationGoalMl = if (hydrationEnabled) HydrationGoal.dailyGoalMl(profile.sex, days.lastOrNull { it.day == today }?.strain) else 0,
+            onOpen = { onOpenTarget(TileTargets.dashboard(it)) }, onCustomise = onCustomise,
         )
     }
+}
+
+/** What a "Your cards" card stands on, by the core's route for its measure; null for a card without one. Blocking. */
+internal suspend fun dashboardCardHistory(context: android.content.Context, card: DashboardCard, today: String, skinTempPrefer: String,
+                                  units: com.noop.ui.UnitSystem): CoreTile.History? {
+    val key = dashboardCardKey(card) ?: return null
+    KeyMetric.entries.firstOrNull { it.catalogKey() == key }
+        ?.let { return keyMetricHistory(context, it, today, skinTempPrefer, units) }
+    return runCatching { CoreTile.history(key, skinTempPrefer, CoreTile.manualVO2(context), today = today) }.getOrDefault(CoreTile.History.none)
+}
+
+/** The shared catalogue's key behind a card, null for one that shows no measure of its own. */
+internal fun dashboardCardKey(card: DashboardCard): String? = when (card) {
+    DashboardCard.HRV -> "hrv"
+    DashboardCard.RESTING_HR -> "rhr"
+    DashboardCard.RESPIRATORY -> "resp_rate"
+    DashboardCard.STEPS, DashboardCard.STEPS_AVERAGE_30 -> "steps"
+    DashboardCard.STRESS -> "stress"
+    DashboardCard.FITNESS_AGE -> "fitness_age"
+    DashboardCard.VO2MAX -> "vo2max"
+    DashboardCard.VITALITY -> "vitality"
+    DashboardCard.BLOOD_OXYGEN -> "spo2"
+    DashboardCard.SKIN_TEMP -> "skin_temp"
+    DashboardCard.SLEEP -> TodayWidget.SLEEP_KEY
+    DashboardCard.CALORIES -> KeyMetric.CALORIES.catalogKey()
+    DashboardCard.WEIGHT -> "weight"
+    DashboardCard.HYDRATION, DashboardCard.COUPLED, DashboardCard.COACH -> null
 }
 
 @Composable
@@ -194,16 +219,15 @@ internal fun TodayJournalForge(viewModel: AppViewModel, onOpenJournal: () -> Uni
 }
 
 @Composable
-internal fun TodayAddedCardsForge(viewModel: AppViewModel, onOpenMetric: (String) -> Unit, onOpenSleep: () -> Unit,
-                                  onOpenStress: () -> Unit) {
+internal fun TodayAddedCardsForge(viewModel: AppViewModel, onOpenTarget: (TileTarget) -> Unit) {
     val context = LocalContext.current
     val days by viewModel.recentDays.collectAsState()
     val cards = remember { HostedCardPrefs.enabled(context) }
     if (cards.isEmpty()) return
     Classic {
         com.noop.ui.HostedCardsSection(cards = cards, days = days, viewModel = viewModel,
-            effortScale = com.noop.ui.UnitPrefs.effortScale(context), onOpenStress = onOpenStress,
-            onOpenSleep = onOpenSleep, onOpenMetric = onOpenMetric)
+            effortScale = com.noop.ui.UnitPrefs.effortScale(context), onOpenStress = { onOpenTarget(TileTarget.Page(MoreDest.Stress)) },
+            onOpenSleep = { onOpenTarget(TileTarget.Sleep) }, onOpenMetric = { onOpenTarget(TileTargets.measure(it)) })
     }
 }
 

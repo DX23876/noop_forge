@@ -183,7 +183,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val openBattery = LocalForgeOpenBattery.current
     var jetLagOpen by remember { mutableStateOf(false) }
     // The metric page a "Your cards" row opens, so each card reaches its own figure (#40).
-    var cardMetric by remember { mutableStateOf<CoreRead.Metric?>(null) }
     var liveSession by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf<String?>(null) }
     var updatesOpen by remember { mutableStateOf(false) }
@@ -301,7 +300,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             ForgeSettings(viewModel, onClose = { devicesOpen = false }, initialPage = ForgeSettingsPage.Strap)
         }
     }
-    ForgeMetricDetail(cardMetric, viewModel) { cardMetric = null }
     if (helpSettingsSub != null || helpSettingsPage != null) {
         val close = { helpSettingsSub = null; helpSettingsPage = null }
         ForgeOverlayPage(onDismiss = close) {
@@ -346,6 +344,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             ForgeTodayCustomization(destination) { saved -> customizing = null; if (saved) layoutRevision++ }
         }
     }
+    val openTile = rememberTileOpener(viewModel, onOpenDest = { more.push(MoreRoute.Dest(it)) },
+                                      onOpenSleep = { selectTab(ForgeTab.Sleep) }, onOpenStrap = openBattery)
     val drawSection: @Composable (TodaySection) -> Unit = { section ->
             when (section) {
                 TodaySection.HERO -> Hero(model?.day, width)
@@ -361,31 +361,19 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 TodaySection.GOALS -> if (shown == today) TodayGoals()
                 TodaySection.COACH -> if (shown == today) ForgeTodayCoach(viewModel)
                 TodaySection.HEART_RATE -> HeartCard(viewModel, shown, live = shown == today)
-                TodaySection.KEY_METRICS -> ForgeKeyMetrics(model, revision = layoutRevision,
+                TodaySection.KEY_METRICS -> ForgeKeyMetrics(model, revision = layoutRevision, onOpenTarget = openTile,
                                                             onEdit = { customizing = TodayCustomizationDestination.KeyMetrics })
                 TodaySection.ENERGY -> if (shown == today) TodayEnergy()
                 // The sections ryanbr's Today drew and Forge Today had dropped (E-3f), as `LiquidTodayView` shows them.
                 TodaySection.TRAINING_LOAD -> if (shown == today) TodayTrainingLoadForge { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) }
                 TodaySection.WORKOUTS -> TodayWorkoutsForge(viewModel, onOpenAll = { more.push(MoreRoute.Dest(MoreDest.Workouts)) })
-                TodaySection.RECOVERY_VITALS -> TodayRecoveryVitalsForge(viewModel) { more.push(MoreRoute.Dest(MoreDest.Health)) }
-                // Each card opens ITS figure's page, as the classic dashboard does: the shell used to throw
-                // the card's key away and push Health for every one of them (#40). A card the core keeps no
-                // day series for still opens Health, which is where that figure lives.
-                TodaySection.YOUR_CARDS -> if (shown == today) TodayYourCardsForge(viewModel,
-                    onOpenMetric = { key ->
-                        forgeMetricForCardKey(key)?.let { cardMetric = it } ?: more.push(MoreRoute.Dest(MoreDest.Health))
-                    }, onOpenSleep = { selectTab(ForgeTab.Sleep) },
-                    onOpenStress = { more.push(MoreRoute.Dest(MoreDest.Stress)) },
-                    onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },
-                    onOpenCoach = { more.push(MoreRoute.Dest(MoreDest.Coach)) },
+                TodaySection.RECOVERY_VITALS -> TodayRecoveryVitalsForge(viewModel, openTile)
+                // Each card opens ITS figure's page, as the classic dashboard does (#40), by the table every tile opens from.
+                TodaySection.YOUR_CARDS -> if (shown == today) TodayYourCardsForge(viewModel, onOpenTarget = openTile,
                     onCustomise = { customizing = TodayCustomizationDestination.Today })
                 TodaySection.MENSTRUAL_CYCLE -> if (shown == today) TodayCycleForge(viewModel)
                 TodaySection.JOURNAL -> if (shown == today) TodayJournalForge(viewModel) { more.push(MoreRoute.Dest(MoreDest.Journal)) }
-                TodaySection.ADDED_CARDS -> if (shown == today) TodayAddedCardsForge(viewModel,
-                    onOpenMetric = { key ->
-                        forgeMetricForCardKey(key)?.let { cardMetric = it } ?: more.push(MoreRoute.Dest(MoreDest.Health))
-                    }, onOpenSleep = { selectTab(ForgeTab.Sleep) },
-                    onOpenStress = { more.push(MoreRoute.Dest(MoreDest.Stress)) })
+                TodaySection.ADDED_CARDS -> if (shown == today) TodayAddedCardsForge(viewModel, openTile)
                 // As on iOS: the guided session starts from the quick actions, Data Sources lives in Settings.
                 TodaySection.LIVE_SESSION, TodaySection.DATA_SOURCES -> Unit
             }
@@ -399,6 +387,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val topScope = rememberCoroutineScope()
     // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
     var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
+    // A moment deleted on the timeline waits on this bar.
+    val undo = rememberForgeUndoState()
     Box(Modifier.fillMaxSize()) {
     androidx.compose.runtime.CompositionLocalProvider(LocalScoreRingsHeld provides remember(scrollState) { { scrollState.isScrollInProgress } }) {
     Column(
@@ -558,10 +548,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
-            if (shown == today && timelineFirst) {
-                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+            val timeline: @Composable () -> Unit = {
+                ForgeTodayTimeline(viewModel, undo, ready = scoresRead, charge = heroDay.charge,
+                                   ownCharge = if (scores != null) scores?.ownCharge else heroDay.charge, effort = heroDay.effort,
+                                   nightPending = state?.messages.hasKind("state.nightPending"), onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) })
             }
+            if (shown == today && timelineFirst) timeline()
             if (shown == today && !timelineFirst) TodayGroupGap()
             // The rings' own figures for the theme's set, so a tile says what the ring above it says (iOS `LumenTodayRings`).
             // A past day has its own figures above; the tiles are today's page (iOS's past day has none either).
@@ -569,24 +562,12 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ready = scoresRead, charge = heroDay.charge, ownCharge = if (scores != null) scores?.ownCharge else heroDay.charge,
                 rest = heroDay.rest, effortStored = heroDay.effort, restCaption = scores?.restCaption)) {
             ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
-                                 onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
-                                 onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
                                  onOpenSleep = { selectTab(ForgeTab.Sleep) },
-                                 onOpenAlarms = { more.push(MoreRoute.Dest(MoreDest.Alarms)) },
                                  onOpenTraining = { selectTab(ForgeTab.Training) },
-                                 onOpenBreathe = { more.push(MoreRoute.Dest(MoreDest.Breathe)) },
                                  onOpenStrap = openBattery,
-                                 onOpenInsights = { more.push(MoreRoute.Dest(MoreDest.Insights)) },
-                                 onOpenTrends = { more.push(MoreRoute.Dest(MoreDest.Trends)) },
-                                 onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },
-                                 onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
-                                 onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
                                  onOpenDest = { more.push(MoreRoute.Dest(it)) })
             }
-            if (shown == today && showsTimeline != false && !timelineFirst) {
-                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
-                                   onOpen = { more.push(MoreRoute.Dest(it)) })
-            }
+            if (shown == today && showsTimeline != false && !timelineFirst) timeline()
         } else if (style != "liquid") {
             // The Trends and Overview styles (Settings › Dashboard) draw their own header and blocks.
             val batteryPct = rememberLive(viewModel) { it.batteryPct }
@@ -602,11 +583,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // Training Load plan, phase 2: today's advice beside the rings (Q5).
             if (shown == today) rememberTrainingGuidance()?.let { ForgeAdviceCard(it, showOffers = false) }
             if (shown == today) ForgeMorningSuggestion(fetching = rememberLive(viewModel) { it.backfilling })
-            ForgeStyledDashboard(style, layoutRevision, shown, model?.day, viewModel,
+            ForgeStyledDashboard(style, layoutRevision, shown, model?.day, viewModel, onOpenTarget = openTile,
                 onSection = { drawSection(it) },
                 onHealth = { more.push(MoreRoute.Dest(MoreDest.Health)) },
                 onSleep = { selectTab(ForgeTab.Sleep) },
-                onStress = { more.push(MoreRoute.Dest(MoreDest.Stress)) },
                 onCoach = { more.push(MoreRoute.Dest(MoreDest.Coach)) },
                 onActivity = { more.push(MoreRoute.Dest(MoreDest.Workouts)) })
         } else {
@@ -634,6 +614,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     }
     if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = ringsGone,
                                                onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
+    ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter).padding(padding))
     }
 }
 
@@ -816,8 +797,8 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
             }
         }
         else -> Unit
-    } else ForgeMetricDetail(open) { open = null }
-    ForgeMetricDetail(history) { history = null }
+    } else if (viewModel != null) ForgeMetricDetail(open, viewModel) { open = null }
+    if (viewModel != null) ForgeMetricDetail(history, viewModel) { history = null }
 }
 
 /** The hero's source caption: the names joined with " + ", the translated words resolved; null without any. */
@@ -1212,18 +1193,18 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
         // the nightstand, so a watch wearer does not get it (as iOS's `StrapOnly`).
         if (!com.noop.ui.rememberWatchActive()) ForgePagePhoto(R.drawable.empty_first_night)
         Text(StudioText.t("No readings yet"), style = Forge.type.title2, color = colors.text)
-        Text(if (connected) stringResource(R.string.forge_first_connected) else StudioText.t("Not connected"),
+        Text(if (connected) StudioText.t("Connected") else StudioText.t("Not connected"),
              style = Forge.type.caption, color = colors.textSecondary,
              modifier = Modifier.clip(CircleShape).background(colors.inset).padding(horizontal = 10.dp, vertical = 4.dp))
         // A connected strap with nothing scored yet is waiting, not missing: say that instead of asking the
         // wearer to connect something they are already wearing.
-        Text(if (connected) stringResource(R.string.forge_first_detail_connected)
+        Text(if (connected) StudioText.t("Your strap is connected. The first values appear once it has synced a night.")
              else StudioText.t("Connect your strap or bring in old data from Data Sources. Your first values then appear here."),
              style = Forge.type.body, color = colors.textSecondary,
              textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onConnect)
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onConnect)
                 .padding(14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if (connected) R.string.forge_first_action_connected else R.string.forge_first_action),
+            Text(if (connected) StudioText.t("Check your strap") else StudioText.t("Connect a device"),
                  style = Forge.type.headline, color = colors.onAccent)
             Spacer(Modifier.width(8.dp))
             Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowForward, null, tint = colors.onAccent,
@@ -1247,3 +1228,7 @@ internal fun effortTargetWord(effortStored: Double, target: ClosedFloatingPointR
     effortStored > target.endInclusive -> R.string.forge_a_above_target
     else -> R.string.forge_a_within_target
 }
+
+/** Whether one of the state's messages for the message card is of [kind]. */
+private fun org.json.JSONArray?.hasKind(kind: String): Boolean =
+    this != null && (0 until length()).any { optJSONObject(it)?.optString("kind") == kind }

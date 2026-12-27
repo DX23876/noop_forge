@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_alarm_follow_next">Следующая вибрация %1$s, по будильнику телефона.</string>
-    <string name="phone_alarm_follow_none">На телефоне не установлен будильник, поэтому браслет не завибрирует.</string>
 </resources>

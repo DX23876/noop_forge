@@ -130,7 +130,6 @@ class ForgeSettingsAlertsTest {
         val names = ForgeSettingsSub.entries.map { it.name }
         assertTrue(names.containsAll(listOf("WristAlerts", "Rhythm")))
         assertFalse("NapDetection" in names) // Sleep hosts nap review directly.
-        assertEquals(null, ForgeSettingsSub.WristAlerts.cards)
         assertFalse(ForgeSettingsSub.WristAlerts.closes)
     }
 }

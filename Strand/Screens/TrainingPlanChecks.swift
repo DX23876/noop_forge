@@ -93,6 +93,7 @@ struct PlanChecks: Equatable {
 
 /// The checks as cards, each answered in place. `onAnswered` lets the host read its plan again.
 struct PlanChecksView: View {
+    @FollowsSettings private var followed
     let checks: PlanChecks
     var onAnswered: () async -> Void = {}
     @EnvironmentObject private var repo: Repository
@@ -127,7 +128,7 @@ struct PlanChecksView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: NoopMetrics.space2) {
                 Button(PlanBoardText.lighterTake) { run { await PlanChecks.answerLighter(lighter, take: true, repo: repo) } }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.metricCyan)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.metricCyan)
                 Button(PlanBoardText.notNow) { run { await PlanChecks.answerLighter(lighter, take: false, repo: repo) } }
                     .buttonStyle(.noopBordered)
             }
@@ -160,7 +161,7 @@ struct PlanChecksView: View {
             }
             HStack(spacing: NoopMetrics.space2) {
                 Button(PlanBoardText.testTake) { run { await PlanChecks.answerTest(test, take: chosen, repo: repo) } }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.metricAmber).disabled(chosen.isEmpty)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.metricAmber).disabled(chosen.isEmpty)
                 Button(PlanBoardText.testKeep) { run { await PlanChecks.answerTest(test, take: [], repo: repo) } }
                     .buttonStyle(.noopBordered)
             }
@@ -175,7 +176,7 @@ struct PlanChecksView: View {
                 Button(PlanBoardText.stillHurtsYes) { run { PlanChecks.answer(part, stillHurts: true) } }
                     .buttonStyle(.noopBordered)
                 Button(PlanBoardText.stillHurtsNo) { run { PlanChecks.answer(part, stillHurts: false) } }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.statusPositive)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.statusPositive)
             }
         }
     }

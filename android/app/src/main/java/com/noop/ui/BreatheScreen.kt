@@ -175,10 +175,8 @@ private fun paceSelectionLabel(pace: PaceSelection): String = when (pace) {
 }
 
 private fun selectedTagline(pace: PaceSelection, lockedBpm: Double?): String = when (pace) {
-    PaceSelection.Resonance -> uiString(
-        R.string.l10n_breathe_screen_locked_pace_o5p6q7r8,
-        lockedBpm ?: ResonanceEngine.FALLBACK_BPM,
-    )
+    PaceSelection.Resonance -> StudioText.t("Your own pace · %@ breaths a minute",
+        String.format(Locale.getDefault(), "%.1f", lockedBpm ?: ResonanceEngine.FALLBACK_BPM))
     is PaceSelection.Catalog -> localizedBreathSubtitle(pace.id)
 }
 
@@ -707,10 +705,7 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
             Button(
                 onClick = { if (running) stopSession() else startSession() },
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (running) Palette.statusCritical else Palette.accent,
-                    contentColor = Palette.surfaceBase,
-                ),
+                colors = if (running) destructiveButtonColors() else solidButtonColors(),
             ) {
                 Icon(
                     if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow,
@@ -735,8 +730,8 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
         // Hidden while running and when there is nothing honest to show.
         val outcomeLine = when {
             running -> null
-            endedOutcome == "—" -> "RMSSD - · not enough R-R data"
-            endedOutcome != null -> "RMSSD $endedOutcome"
+            endedOutcome == "—" -> StudioText.t("No HRV · not enough heartbeat data")
+            endedOutcome != null -> StudioText.t("HRV %@", endedOutcome.orEmpty())
             lastStoredOutcome.isNotEmpty() -> StudioText.t("Last session: %@", lastStoredOutcome)
             else -> null
         }
@@ -1114,8 +1109,7 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { dismissCheckIn(); onBreatheNow() },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                    colors = solidButtonColors(),
                     modifier = Modifier.weight(1f),
                 ) { Text(uiString(R.string.l10n_breathe_screen_breathe_now_98d6c341), style = NoopType.headline) }
                 OutlinedButton(
@@ -1254,8 +1248,7 @@ private fun ResonanceMode(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { quick = false; result = null; sweeping = true },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                        colors = solidButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
@@ -1468,8 +1461,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     }
                     Button(
                         onClick = { running = false },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase),
+                        colors = destructiveButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
@@ -1486,8 +1478,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                             running = true
                         },
                         enabled = canRun,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                        colors = solidButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.padding(end = 6.dp))

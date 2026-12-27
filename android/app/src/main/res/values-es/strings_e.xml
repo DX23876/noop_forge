@@ -6,9 +6,7 @@
     <string name="e_export_done_text">Guardado. Abre el LÉEME que contiene para ver qué guarda cada archivo.</string>
     <string name="e_export_failed_text">La exportación no terminó (%1$s). No se cambió nada.</string>
     <string name="e_restore_confirm_text">¿Reemplazar todos los datos actuales con %1$s? Forge guarda antes una copia de tus datos actuales, para que puedas deshacerlo aquí.</string>
-    <string name="e_safety_failed">Forge no pudo guardar antes una copia de tus datos actuales, así que no se restauró nada. (%1$s)</string>
     <string name="e_safety_without_note">Sin una copia, la restauración no se puede deshacer.</string>
-    <string name="e_undo_confirm_text">Esto devuelve lo que Forge tenía antes de la restauración y reemplaza lo que trajo la restauración. Forge se reinicia después.</string>
     <string name="e_delete_title">Borrar todo en este teléfono</string>
     <string name="e_delete_goes">Qué se borra: todos los datos de la pulsera, todo lo que registraste (diario, comidas, peso, valores de laboratorio, objetivos, importaciones), el coach con sus conversaciones y claves, y todos los ajustes.</string>
     <string name="e_delete_stays">Qué se queda: las copias de seguridad de la carpeta que elegiste y lo que Forge escribió en Health Connect. Bórralas allí si también quieres eliminarlas.</string>

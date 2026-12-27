@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_alarm_follow_next">Prossima vibrazione %1$s, dalla sveglia del tuo telefono.</string>
-    <string name="phone_alarm_follow_none">Sul tuo telefono non c\'è nessuna sveglia, quindi la fascia resta ferma.</string>
 </resources>

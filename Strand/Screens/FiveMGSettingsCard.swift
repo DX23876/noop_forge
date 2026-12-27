@@ -417,7 +417,7 @@ struct FiveMGSettingsCard: View {
                          : "\(live.puffinCaptureCount) frames captured this session.")
                         .settingsCaption()
                     HStack(spacing: NoopMetrics.space3) {
-                        NoopButton("Export frames…", systemImage: "square.and.arrow.up", kind: .primary) {
+                        NoopButton("Export frames…", systemImage: "square.and.arrow.up", kind: .secondary) {
                             exportPuffinCaptures()
                         }
 

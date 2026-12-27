@@ -863,8 +863,7 @@ struct OverviewDashboardView: View {
         case .sleep: sleepInsightMiniCard
         default:
             let card = DashboardCard(rawValue: item.rawValue) ?? .hrv
-            NavigationLink(value: card.detailRoute(day: displayDay,
-                                                   appleDay: appleDays.last(where: { $0.day == selectedDayKey }))) {
+            NavigationLink(value: card.detailRoute) {
                 miniCard(icon: item.icon, tint: item.tint, title: LocalizedStringKey(item.title)) {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(healthValueText(card)).font(StrandFont.number(16)).foregroundStyle(StrandPalette.textPrimary)
@@ -880,8 +879,7 @@ struct OverviewDashboardView: View {
     @ViewBuilder private var activityMiniCard: some View {
         let reading = todayStepsReading
         if stepGoal > 0 {
-            NavigationLink(value: DashboardCard.steps.detailRoute(day: displayDay,
-                                                                  appleDay: appleDays.last(where: { $0.day == selectedDayKey }))) {
+            NavigationLink(value: DashboardCard.steps.detailRoute) {
                 activityMiniCardContent(reading: reading, goal: stepGoal)
             }
             .buttonStyle(.plain)
@@ -1177,13 +1175,14 @@ struct OverviewDashboardView: View {
 /// One "Deine Gesundheit" row: icon tile, name, value, an optional status dot+word (only when the
 /// underlying metric has a real baseline to judge — see `OverviewHealthStatus`), and a chevron.
 private struct OverviewHealthRow: View {
+    @FollowsSettings private var followed
     let card: DashboardCard
     let valueText: String
     let day: DailyMetric?
     let recentDays: [DailyMetric]
 
     var body: some View {
-        NavigationLink(value: card.detailRoute(day: day, appleDay: nil)) {
+        NavigationLink(value: card.detailRoute) {
             HStack(spacing: 8) {
                 ZStack {
                     Circle().fill(TrendsMetricStrip.tint(card).opacity(0.16))

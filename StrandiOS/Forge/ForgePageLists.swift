@@ -24,6 +24,7 @@ struct ForgeHistoryPage: View {
 /// One page for everything about the stored data. What stood in four places (Settings › Data & Backup, Settings › Data
 /// sources, You › Your data and the pages under them) opens from here; the old ways lead here.
 struct ForgeDataPage: View {
+    @FollowsSettings("backup.checks.failedAttempts") private var followed
     var body: some View {
         ForgePageList(title: AppPages.title(.data), tab: .today, groups: ForgeAllIn.groups(.data), head: {
             // Backups that keep failing are said where the wearer looks after their data, before the rows.

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.CoreTile
 import com.noop.core.StudioText
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -82,10 +83,9 @@ import com.noop.R
 import com.noop.analytics.VitalBands
 import com.noop.ui.AppViewModel
 import com.noop.ui.NoopPrefs
-import com.noop.ui.Sparkline
 import com.noop.ui.UnitPrefs
+import com.noop.ui.Sparkline
 import com.noop.ui.Vital
-import com.noop.ui.latestVitals
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -106,15 +106,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
     // The days have answered once (W2-7): until then the vitals are loading, not "No readings yet".
     val daysRead by viewModel.recentDaysRead.collectAsStateWithLifecycle()
-    val spo2CandidateByDay by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
-    val hrvOverCountByDay by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
     var settingsOpen by remember { mutableStateOf(false) }
-    // Read again when Settings closes, so a unit or SpO₂ choice made there shows without a restart.
-    val tempUnit = remember(settingsOpen) { UnitPrefs.temperature(context) }
-    val spo2Toggle = remember(settingsOpen) { NoopPrefs.spo2CandidateDisplay(context) }
-    val vitals = remember(days, spo2CandidateByDay, hrvOverCountByDay, tempUnit, spo2Toggle) {
-        latestVitals(days, tempUnit, spo2CandidateByDay, spo2Toggle, hrvOverCountByDay = hrvOverCountByDay)
-            .sortedBy { listOf("hrv", "rhr", "spo2", "resp", "skin").indexOf(it.key).let { i -> if (i < 0) 99 else i } }
+    val latest = com.noop.ui.rememberLatestVitals(viewModel)
+    val vitals = remember(latest) {
+        latest.sortedBy { listOf("hrv", "rhr", "spo2", "resp", "skin").indexOf(it.key).let { i -> if (i < 0) 99 else i } }
     }
     val more = rememberMoreNavigator()
     var trendsOpen by remember { mutableStateOf(false) }
@@ -130,14 +125,14 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     // Android side of iOS's `MetricDetailView`), else Explore on that measure, or the measure's own screen. Steps
     // follow the chosen steps source there too.
     var vitalKey by rememberSaveable { mutableStateOf<String?>(null) }
-    fun openMeasure(key: String) = when (key) {
-        "ageless" -> open(MoreDest.AgeLess); "weight" -> open(MoreDest.Weight); "stress" -> open(MoreDest.Stress)
-        in VITAL_PAGES -> vitalKey = VITAL_PAGES.getValue(key)
-        else -> {
-            com.noop.ui.ExploreLaunch.pendingKey = when (key) {
-                "skin" -> "skin_temp"; else -> key
+    fun openMeasure(key: String) {
+        when (val target = TileTargets.vital(key) ?: TileTargets.measure(key)) {
+            is TileTarget.Page -> open(target.dest)
+            is TileTarget.Measure -> when (val place = measurePlace(target.key)) {
+                is MeasurePlace.Vital -> vitalKey = place.key
+                else -> { com.noop.ui.ExploreLaunch.pendingKey = target.key; open(MoreDest.Explore) }
             }
-            open(MoreDest.Explore)
+            else -> Unit
         }
     }
     var tileColumns by remember(width, ArrangementReset.count) { mutableStateOf(VitalTilePrefs.columns(context, if (width == ForgeWidth.Compact) 2 else 3)) }
@@ -187,7 +182,11 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 val loadingLabel = stringResource(R.string.forge_a_loading)
                                 ForgeLoadingBar(160.dp, 14.dp, Modifier.padding(vertical = 3.dp)
                                     .semantics { contentDescription = loadingLabel })
-                            } else Text(vitalRangeHeadline(vitals), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+                            } else {
+                                val (title, detail) = vitalsHead(vitals, rememberRecalculating())
+                                Text(title, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+                                detail?.let { Text(it, style = Forge.type.caption, color = Forge.sceneInk.secondary) }
+                            }
                         }
                         // No card of its own for a vital outside the range (calm round, 2026-12-18, as iOS): its tile
                         // already says so, and the card showed the same vital a second time above it.
@@ -241,7 +240,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                         val interaction = Modifier.fillMaxSize().combinedClickable(
                                             role = Role.Button, onClick = tap, onLongClick = onHold, onLongClickLabel = editLabel)
                                         androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !daysRead) {
-                                            if (vital != null) VitalTile(vital, interaction)
+                                            if (vital != null) VitalTile(vital, interaction, compact = columns > 2)
                                             else MeasureTile(viewModel, key, interaction)
                                         }
                                         if (editingTiles) {
@@ -395,7 +394,7 @@ private fun Heading(text: String) {
 
 /** One vital: its name, the figure large with the unit small beside it, and its recent course. */
 @Composable
-private fun VitalTile(v: Vital, modifier: Modifier) {
+private fun VitalTile(v: Vital, modifier: Modifier, compact: Boolean) {
     val colors = Forge.colors
     // Loading is not empty (`ForgeLoadPhase`, W2-7): before the days' first read a quiet bar, not a dash.
     val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = v.value != null)
@@ -421,7 +420,8 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
         vitalRecencyText(v)?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
         if (v.value != null && v.sparkline.size > 1) Sparkline(remember(v.sparkline) { easedTrend(v.sparkline) }, color = forgeLineTint(ForgeTab.Health, measureTint(vitalMeasureKey(v.key))), area = false,
                                             endDot = ForgeDesign.preview, lineWidth = 1.75.dp)
-        VitalBadge(v)
+        // Three to a row leave no room for the state words; the head above still counts what is out.
+        if (!compact) VitalBadge(v)
     }
 }
 
@@ -431,18 +431,16 @@ private fun vitalMeasureKey(key: String): String =
 
 /**
  * The judgement under a vital tile, as iOS's `ForgeBadge`: in the wearer's range or the typical one, off it,
- * or "Estimated" for the strap's blood-oxygen figure. Nothing for an empty tile or the raw optical reading.
+ * or "unconfirmed" for a WHOOP 4.0's blood oxygen. Nothing for an empty tile.
  */
 @Composable
 private fun VitalBadge(v: Vital) {
     if (v.banding.band == VitalBands.Band.NO_DATA) return
     val colors = Forge.colors
-    val personal = v.banding.basis == VitalBands.Basis.PERSONAL
-    val inRange = v.banding.band == VitalBands.Band.IN_RANGE
     val (text, tint) = when {
-        v.isEstimate -> stringResource(R.string.forge_h_badge_estimated) to colors.textSecondary
-        inRange -> (if (personal) stringResource(R.string.forge_h_badge_in_range) else StudioText.t("In the typical range")) to colors.chargeInk
-        else -> StudioText.t(if (personal) "Outside your range" else "Outside the typical range") to forgeWarning(Palette.statusWarningForeground)
+        v.unconfirmed -> StudioText.t("unconfirmed") to colors.textSecondary
+        v.banding.band == VitalBands.Band.IN_RANGE -> v.stateText to colors.chargeInk
+        else -> v.stateText to forgeWarning(Palette.statusWarningForeground)
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
     // Words in the state's ink without a chip, as iOS's `ForgeBadge`; a long verdict wraps at a large font scale.
@@ -485,39 +483,31 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     // "No data yet" (`ForgeLoadPhase`).
     val cacheKey = "health.measure.$key.${viewModel.activeStrapId}"
     val cached = remember(cacheKey) { ForgeTabCache.get<Any>(cacheKey) != null }
-    val points by produceCachedState(cacheKey, emptyList<Pair<String?, Double>>(), key, revision) {
+    val history by produceCachedState(cacheKey, CoreTile.History.none, key, revision) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { null to it.age } }.getOrNull().orEmpty()
-            // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
-            else if (key == "vo2max") runCatching {
-                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).let { it.days.zip(it.values) }
-            }.getOrDefault(emptyList())
-            else {
-                val (k, src) = when (key) { "weight" -> "weight" to "noop-weight"
-                                            "stress" -> "stress" to "my-whoop"; else -> "steps" to "my-whoop" }
-                val today = LocalDate.now()
-                runCatching { viewModel.repo.resolvedSeries(k, src, today.minusDays(60).toString(), today.toString(), strapDeviceId = viewModel.activeStrapId).points.map { it.day to it.value } }
-                    .getOrDefault(emptyList())
-            }
+            runCatching {
+                if (key == "ageless") CoreTile.History(emptyList(), com.noop.core.CoreAgeLess.snapshot(context)?.weeks.orEmpty().map { it.age }, null)
+                // The same read as Today's tile and the page the tap opens: value, day and the reason for an empty tile.
+                else CoreTile.history(key, manualVO2 = CoreTile.manualVO2(context), today = com.noop.ui.logicalDayKeyNow())
+            }.getOrDefault(CoreTile.History.none)
         }
     }
     val read = cached || ForgeTabCache.isRead(cacheKey)
-    val values = points.map { it.second }
-    val last = values.lastOrNull().takeIf { key != "steps" || com.noop.ui.isRunningDay(points.lastOrNull()?.first) }
+    val values = history.values
+    val last = if (key == "ageless") values.lastOrNull() else history.reading?.value
     val units = UnitPrefs.system(context)
     val text = last?.let { v -> when (key) {
         "weight" -> "%.1f".format(java.util.Locale.getDefault(), com.noop.ui.UnitFormatter.massValue(v, units))
         "stress" -> stressWord(v)
         "steps" -> java.text.NumberFormat.getIntegerInstance().format(Math.round(v))
         "ageless" -> Math.round(v).toString()
-        "weight" -> "%.1f".format(java.util.Locale.getDefault(), com.noop.ui.UnitFormatter.mass(v, units))
         else -> "%.1f".format(java.util.Locale.getDefault(), v)
     } }
     val unit = when (key) { "weight" -> com.noop.ui.UnitFormatter.massUnit(units); "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
     androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !read) {
-        MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
-                   modifier,
+        MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, history.reading?.line ?: stringResource(R.string.forge_no_data),
+                   modifier, dated = history.reading?.line,
                    below = values.takeIf { it.size > 1 }?.let { v -> @Composable {
                        KeyTileSpark(v.takeLast(60), forgeTabTint(ForgeTab.Health), lineWidth = 1.5.dp) } })
     }
@@ -570,7 +560,7 @@ private fun VitalsEditHeader(columns: Int, onColumns: (Int) -> Unit, onDone: () 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_hv_edit_vitals), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.forge_hv_done), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.onAccentFixed,
-                 modifier = Modifier.background(colors.accent, CircleShape).clickable(role = Role.Button, onClick = onDone)
+                 modifier = Modifier.background(colors.accentFill, CircleShape).clickable(role = Role.Button, onClick = onDone)
                      .padding(horizontal = 16.dp, vertical = 8.dp))
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
@@ -622,6 +612,3 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
     }
 }
 
-/** Vital tiles whose measure has a page of its own, by tile key, to the page's key. */
-private val VITAL_PAGES = mapOf("rhr" to "rhr", "hrv" to "hrv", "resp" to "resp", "skin" to "skin",
-                                "spo2" to "spo2", "steps" to "steps_est")

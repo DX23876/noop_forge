@@ -130,6 +130,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.core.CorePlans
 import com.noop.core.CoreTrainingFlagship
+import com.noop.ui.LegibleText
 import com.noop.ui.NoopPrefs
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
@@ -594,7 +595,7 @@ private fun Critiques(brief: CorePlans.CoachBrief, a: BoardAnswers, t: Map<Strin
 @Composable
 private fun SaveCapsule(label: String, accent: Color, primary: Boolean, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp)
-            .background(if (primary) accent else accent.copy(alpha = 0.2f), CircleShape)
+            .background(if (primary) LegibleText.fill(accent, Forge.colors.onAccent) else accent.copy(alpha = 0.2f), CircleShape)
             .clickable(onClick = onClick)
             .semantics { role = Role.Button }
             .padding(horizontal = ForgeMetrics.space4),
@@ -882,7 +883,7 @@ private fun <T> PlanTrack(values: List<T>, current: T, tint: Color, modifier: Mo
     BoxWithConstraints(modifier.height(if (large) 56.dp else 44.dp).background(Forge.colors.surface, CircleShape).padding(4.dp)) {
         val width = maxWidth / values.size
         val x by animateDpAsState(width * index, spring(dampingRatio = 0.8f, stiffness = 500f), label = "track")
-        Box(Modifier.offset(x = x).width(width).fillMaxHeight().background(tint.gradient(), CircleShape))
+        Box(Modifier.offset(x = x).width(width).fillMaxHeight().background(LegibleText.fill(tint, Forge.colors.onAccent), CircleShape))
         Row(Modifier.fillMaxSize()) {
             values.forEachIndexed { i, v ->
                 Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).clickable { choose(v) }
@@ -1216,7 +1217,7 @@ private fun ChoiceTile(icon: ImageVector, title: String, caption: String?, chose
 @Composable
 private fun Chip(label: String, chosen: Boolean, tint: Color, icon: ImageVector? = null, onClick: () -> Unit) {
     Row(Modifier.heightIn(min = 40.dp).clip(CircleShape)
-            .background(if (chosen) tint.gradient() else SolidColor(Forge.colors.surface))
+            .background(if (chosen) SolidColor(LegibleText.fill(tint, Forge.colors.onAccent)) else SolidColor(Forge.colors.surface))
             .clickable(onClick = onClick)
             .semantics { selected = chosen; role = Role.Button }
             .padding(horizontal = ForgeMetrics.space4)
@@ -1235,7 +1236,7 @@ private fun Chip(label: String, chosen: Boolean, tint: Color, icon: ImageVector?
 private fun NextButton(label: String, icon: ImageVector, tint: Color, modifier: Modifier, onClick: () -> Unit) {
     Row(modifier.height(56.dp)
             .shadow(14.dp, CircleShape, ambientColor = tint, spotColor = tint)
-            .clip(CircleShape).background(tint.gradient())
+            .clip(CircleShape).background(LegibleText.fill(tint, Forge.colors.onAccent))
             .clickable(onClick = onClick)
             .semantics { role = Role.Button }
             .padding(horizontal = ForgeMetrics.space5),
@@ -1451,7 +1452,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     Text((if (weekday == 0) t["no_day"] ?: "" else boardDayName(weekday, java.time.format.TextStyle.FULL)),
                          style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.onAccent,
-                         modifier = Modifier.background(tint.gradient(), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
+                         modifier = Modifier.background(LegibleText.fill(tint, Forge.colors.onAccent), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
                     endurance?.let { key ->
                         Icon(Icons.Rounded.DirectionsRun, contentDescription = if (key) t["key_run"] else t["run"],
                              tint = if (key) ForgeTokens.StrandPalette.metricAmber.resolve() else Forge.colors.textTertiary,

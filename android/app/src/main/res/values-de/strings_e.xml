@@ -10,9 +10,7 @@
 
     <!-- The safety copy before a restore and Undo restore (iOS BackupSyncView) -->
     <string name="e_restore_confirm_text">Alle aktuellen Daten durch %1$s ersetzen? Forge speichert vorher eine Kopie deiner aktuellen Daten, damit du das hier rückgängig machen kannst.</string>
-    <string name="e_safety_failed">Forge konnte vorher keine Kopie deiner aktuellen Daten speichern, daher wurde nichts wiederhergestellt. (%1$s)</string>
     <string name="e_safety_without_note">Ohne Kopie lässt sich die Wiederherstellung nicht rückgängig machen.</string>
-    <string name="e_undo_confirm_text">Damit kommt zurück, was Forge vor der Wiederherstellung hatte. Was die Wiederherstellung gebracht hat, wird ersetzt. Danach startet Forge neu.</string>
 
     <!-- Delete everything (iOS DeleteEverythingView) -->
     <string name="e_delete_title">Alles auf diesem Handy löschen</string>

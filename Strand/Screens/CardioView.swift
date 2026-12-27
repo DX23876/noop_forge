@@ -25,6 +25,7 @@ import StrandCore
 // places to fix a wrong number.
 
 struct CardioView: View {
+    @FollowsSettings("fitness.fieldTests") private var followed
     @EnvironmentObject var repo: Repository
     /// The wearer's own zone definitions — the same resolver every other zone display reads.
     @EnvironmentObject private var profile: ProfileStore

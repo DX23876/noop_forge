@@ -50,7 +50,7 @@ extension SettingsPageContent {
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
             HStack(spacing: NoopMetrics.space3) {
-                NoopButton("Re-scan", systemImage: "arrow.clockwise", kind: .primary) {
+                NoopButton("Re-scan", systemImage: "arrow.clockwise", kind: live.connected ? .secondary : .primary) {
                     model.scan()
                 }
 
@@ -175,7 +175,7 @@ extension SettingsPageContent {
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     .disableAutocorrection(true)
                     .accessibilityLabel("New strap name")
-                NoopButton("Rename", systemImage: "pencil", kind: .primary) {
+                NoopButton("Rename", systemImage: "pencil", kind: .secondary) {
                     model.ble.renameStrap(strapNameDraft)
                 }
                 .disabled(strapNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

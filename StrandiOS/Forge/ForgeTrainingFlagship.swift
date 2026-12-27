@@ -460,7 +460,7 @@ struct ForgePlanTodayCard: View {
                         .font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 20).frame(minHeight: 44)
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                 }
                 .buttonStyle(.plain)
                 Menu {
@@ -1332,6 +1332,10 @@ struct ForgeEnoughWeekCard: View {
 /// counted by the wearer with a stepper, each compared only with the wearer's own last time (`SelfTests`,
 /// `SelfTestText`, the same rows the Android core sends).
 struct ForgeSelfTestsSection: View {
+    @FollowsSettings(
+        "noopai:maxHeartRateMeasured", "profile.age", "profile.dateOfBirth", "profile.heightCm",
+        "profile.hrMaxOverride", "profile.sex", "profile.weightKg", EnergyPlanStore.formulaLogKey,
+        EnergyPlanStore.measuredRateKey) private var followed
     @EnvironmentObject private var model: AppModel
     @State private var results = SelfTests.stored()
     @State private var counting: SelfTests.Kind?

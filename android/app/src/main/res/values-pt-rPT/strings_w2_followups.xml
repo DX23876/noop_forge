@@ -11,8 +11,6 @@
         <item quantity="other">há %d dias</item>
     </plurals>
     <string name="w2_scores_from">Pontuações de %s</string>
-    <string name="w2_shortcut_water">Registar água</string>
-    <string name="w2_shortcut_rate">Avaliar treino</string>
     <string name="w2_shortcut_rate_long">Avalia o teu último treino</string>
     <string name="w2_shortcut_not_saved">Não guardado. Abre o Forge e tenta de novo.</string>
     <!-- The first nights on the home screen, before there is a Recovery: when it comes. -->

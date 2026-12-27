@@ -10,6 +10,9 @@ import StrandCore
 ///
 /// Analysis migration required: no. A page that presents settings; no derived value changes.
 struct YourDataView: View {
+    @FollowsSettings(
+        "backupSync.auto", "backupSync.folderBookmark", "backupSync.useInternalFolder", "coachBrief.enabled",
+        "coachCheckIn.enabled", HevySyncState.enabledKey, ShortcutHealthExport.enabledKey, UpdateWatch.Keys.enabled) private var followed
     @EnvironmentObject private var coach: AICoachEngine
     #if os(iOS)
     @EnvironmentObject private var health: HealthKitBridge

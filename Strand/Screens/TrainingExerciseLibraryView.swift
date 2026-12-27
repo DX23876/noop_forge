@@ -26,6 +26,7 @@ enum ExerciseLibraryMode: Equatable {
 }
 
 struct TrainingExerciseLibraryView: View {
+    @FollowsSettings("training.equipmentProfiles", TrainingPreferences.equipmentKey) private var followed
     @Environment(\.dismiss) private var dismiss
     let exercises: [TrainingExercise]
     var performance: TrainingPerformanceHistory = .empty
@@ -415,6 +416,7 @@ struct TrainingExerciseLibraryView: View {
 }
 
 private struct TrainingExerciseDetailView: View {
+    @FollowsSettings private var followed
     @Environment(\.dismiss) private var dismiss
     let exercise: TrainingExercise
     let isFavorite: Bool

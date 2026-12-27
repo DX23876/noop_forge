@@ -55,7 +55,7 @@ struct StudioWeekBoard: View {
                         .font(ForgeFont.text(.caption2, .bold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 8).padding(.vertical, 2)
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                         .lineLimit(1)
                         .fixedSize()
                 } else {

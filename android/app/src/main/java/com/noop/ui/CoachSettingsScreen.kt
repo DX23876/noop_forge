@@ -79,12 +79,6 @@ enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy, Chat,
  * coach, and someone who has not connected a provider arrives on the Coach tab, not here, so moving
  * it would leave that screen an empty chat with no way out.
  *
- * NOT a card-for-card twin of `CoachSettingsView`, which carries five. The two further opt-ins this
- * screen lacks are a pre-existing divergence, not part of the #2243 move: the on-device-signals toggle
- * already lives on the main Settings screen on Android (NoopPrefs.coachSignals, read by both
- * CoachViewModel.send and CoachBriefScheduler), and the Gemini multimodal chart has no Android UI at
- * all, only the unread NoopPrefs.coachMultimodal stub. Worth folding in, separately.
- *
  * Reached by the strip on the coach page rather than from the More drawer: the drawer groups mirror
  * the iOS More list one-for-one, and this hangs off Coach on both platforms instead. Swift twin:
  * `CoachSettingsView`.
@@ -116,7 +110,6 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
             CoachSettingsSection.Privacy -> R.string.fsp6_coach_privacy
             else -> R.string.coach_settings
         }).let { fallback -> coachSectionTitle(section) ?: fallback },
-        subtitle = if (section == CoachSettingsSection.All) stringResource(R.string.coach_settings_subtitle) else null,
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
@@ -186,6 +179,7 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     CoachBackgroundModelsCard(vm = vm)
                     CoachDailyLimitCardAndroid()
                     CoachUsageCard(vm = vm)
+                    OpenRouterBalanceCard(vm = vm)
                     CoachForgetKeyCard(vm = vm)
                 }
                 CoachSettingsSection.Coaching -> {
@@ -207,7 +201,6 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                         androidx.compose.runtime.LaunchedEffect(Unit) { vm.loadInfo() }
                         info?.let { CoachNavRow(it.infoTitle, "", onOpenInfo) }
                     }
-                    CoachConsentCard(vm = vm)
                     CoachSharedSettingsCards(vm = vm, part = CoachSharedPart.Privacy)
                     CoachVoicePhotoPrivacyCardAndroid()
                 }
@@ -218,7 +211,6 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     if (onOpenIdentity != null) CoachIdentityRow(vm, onOpenIdentity)
                     if (onOpenGoals != null) CoachNavRow(stringResource(R.string.coach_goals_journey), stringResource(R.string.coach_goals_journey_subtitle), onOpenGoals)
                     if (onOpenMemory != null) CoachNavRow(stringResource(R.string.coach_memory), stringResource(R.string.coach_memory_subtitle), onOpenMemory)
-                    CoachConsentCard(vm = vm)
                     CoachSharedSettingsCards(vm = vm)
                     CoachInstructions(vm = vm)
                     MorningSuggestionSwitch()
@@ -231,6 +223,36 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                         info?.let { CoachNavRow(it.infoTitle, "", onOpenInfo) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * What OpenRouter reports for this key (`openRouterBalanceBar`): the one service whose account answers a chat key.
+ * Asked on a tap only, so opening the page never spends a request.
+ */
+@Composable
+private fun OpenRouterBalanceCard(vm: CoachViewModel) {
+    val context = LocalContext.current
+    val provider by vm.provider.collectAsStateWithLifecycle()
+    val keyVersion by vm.keyVersion.collectAsStateWithLifecycle()
+    val hasKey = remember(keyVersion, provider) { vm.hasKey(context) }
+    if (provider != AiProvider.OPENROUTER || !hasKey) return
+    val balance by vm.openRouterBalance.collectAsStateWithLifecycle()
+    val checking = balance?.second?.isEmpty() == true
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(StudioText.t("Check OpenRouter balance"), style = NoopType.subhead,
+                 color = if (checking) Palette.textTertiary else Palette.accent,
+                 modifier = Modifier.clip(RoundedCornerShape(50))
+                     .clickable(enabled = !checking, role = androidx.compose.ui.semantics.Role.Button) { vm.checkOpenRouterBalance(context) }
+                     .padding(vertical = 4.dp))
+            balance?.let { (ok, line) ->
+                Text(if (checking) StudioText.t("Checking…") else line, style = NoopType.footnote,
+                     color = if (ok || checking) Palette.textSecondary else Palette.statusCritical)
+                if (ok) Text(StudioText.t("Lifetime for this key, straight from OpenRouter — not a weekly or monthly figure."),
+                             style = NoopType.caption, color = Palette.textSecondary)
             }
         }
     }
@@ -400,37 +422,6 @@ private fun CoachModelCard(vm: CoachViewModel) {
 }
 
 /**
- * Data-access consent, off by default; no metrics are sent until this is on.
- *
- * The ON line NAMES what a session carries, rather than saying "workouts" and leaving the reader to
- * guess how much that is. It used to mean a count and an effort figure; since #2033 it means the
- * sport, how long, how far and how hard, per session. That is a materially different disclosure and
- * the toggle is the only place someone is asked to agree to it, so it says so instead of making them
- * read a PR to find out.
- */
-@Composable
-private fun CoachConsentCard(vm: CoachViewModel) {
-    val context = LocalContext.current
-    val consent by vm.consent.collectAsStateWithLifecycle()
-    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(uiString(R.string.l10n_coach_screen_let_the_coach_use_my_data_405d1188), style = NoopType.subhead, color = Palette.textPrimary)
-                Text(
-                    if (consent) uiString(R.string.coach_consent_on)
-                    else uiString(R.string.coach_consent_off),
-                    style = NoopType.footnote, color = Palette.textTertiary,
-                )
-            }
-            androidx.compose.material3.Switch(
-                checked = consent,
-                onCheckedChange = { vm.setConsent(context, it) },
-            )
-        }
-    }
-}
-
-/**
  * The switch for the morning suggestion on Today (`morningSuggestionBar`), kept by the shared coach under iOS's
  * `coach.morningSuggestion` key, with its words from the core.
  */
@@ -488,7 +479,7 @@ private fun MorningBriefCard(vm: CoachViewModel) {
                     Text(stringResource(R.string.coach_morning_brief), style = NoopType.subhead, color = Palette.textPrimary)
                     Text(
                         if (enabled)
-                            stringResource(R.string.coach_morning_brief_desc)
+                            StudioText.t("On: today's brief is generated in the background and waiting when you open Coach.")
                         else stringResource(R.string.coach_morning_brief_off),
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
@@ -626,8 +617,7 @@ private fun CoachIdentityRow(vm: CoachViewModel, onOpen: () -> Unit) {
             CoachIdentityAvatar(identity, 40.dp)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.coach_identity), style = NoopType.headline, color = Palette.textPrimary)
-                Text(identity?.name ?: stringResource(R.string.coach_identity_subtitle), style = NoopType.footnote,
-                     color = Palette.textSecondary)
+                identity?.name?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Palette.textTertiary)
         }

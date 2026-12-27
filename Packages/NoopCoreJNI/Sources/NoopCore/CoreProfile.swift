@@ -4,7 +4,7 @@ import StrandCore
 import WhoopStore
 
 /// What the Android Profile and Training pages need from the shared code (Android parity, Settings): the maximum
-/// heart rate and where it came from, the hint under an entered VO₂max, the heart-rate zone editor and the equipment
+/// heart rate and where it came from, what the last pass fitted for the step estimate, the hint under an entered VO₂max, the heart-rate zone editor and the equipment
 /// a wearer can pick from. The rules are the
 /// ones the Apple Profile page reads (`MaxHeartRate`, `PeakMETResolver`, `HRZones`); Kotlin keeps the screen.
 enum CoreProfile {
@@ -13,6 +13,8 @@ enum CoreProfile {
         switch op {
         case "profile.maxHeartRate": return await maxHeartRate(args)
         case "profile.vo2Hint": return await vo2Hint(args)
+        case "profile.stepCalibration":
+            return await MainActor.run { CoreAnalysis.stepCalibration }.map(CoreRead.json) ?? "{}"
         case "profile.zones": return zones(args)
         case "profile.equipmentChoices": return CoreRead.json(["ids": TrainingPreferences.knownEquipment])
         default: return nil

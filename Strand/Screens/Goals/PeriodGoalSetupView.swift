@@ -177,6 +177,7 @@ struct PeriodGoalSetupView: View {
 // MARK: - Guided setup
 
 struct GuidedPeriodGoalSetup: View {
+    @FollowsSettings private var followed
     let initialPeriod: PeriodGoal.Period
     let preset: PeriodMetric?
     let inputs: PeriodGoalInputs
@@ -703,6 +704,7 @@ struct LevelHistoryColumns: View {
 // MARK: - Start packs (§11.3)
 
 struct StartPacksView: View {
+    @FollowsSettings private var followed
     let period: PeriodGoal.Period
     let inputs: PeriodGoalInputs
 
@@ -783,6 +785,7 @@ struct StartPacksView: View {
 }
 
 struct StartPackSheet: View {
+    @FollowsSettings private var followed
     let pack: StartPacksView.Pack
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var store = PeriodGoalStore.shared
@@ -845,6 +848,7 @@ struct StartPackSheet: View {
 // MARK: - Quick edit (Today's context menu)
 
 struct PeriodGoalEditSheet: View {
+    @FollowsSettings private var followed
     let goalId: UUID
     let onChange: () -> Void
     @ObservedObject private var store = PeriodGoalStore.shared

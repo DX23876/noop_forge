@@ -271,10 +271,7 @@ fun HrvSnapshotScreen(
                 },
                 modifier = Modifier.weight(1f),
                 enabled = bonded || phase == HrvPhase.Capturing,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (phase == HrvPhase.Capturing) Palette.statusCritical else Palette.accent,
-                    contentColor = Palette.surfaceBase,
-                ),
+                colors = if (phase == HrvPhase.Capturing) destructiveButtonColors() else solidButtonColors(),
             ) {
                 if (phase == HrvPhase.Capturing) {
                     Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))

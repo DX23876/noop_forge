@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.noop.R
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -56,7 +57,7 @@ import java.util.Locale
 /**
  * Fork (DX23876), Android parity plan 2.3: progress photos after `ProgressPhotoStore` and `BodyPhotosView`. Three
  * poses, one photo per pose per day (a new one replaces that day's), compared oldest against newest. Photos are
- * picked with the Android photo picker and re-encoded into the app's private files: the copy carries no camera
+ * taken with the camera or picked with the Android photo picker and re-encoded into the app's private files: the copy carries no camera
  * metadata, is never written back to the gallery, and stays out of NOOP and Android backups (`allowBackup` is off).
  */
 internal object BodyPhotoStore {
@@ -76,7 +77,7 @@ internal object BodyPhotoStore {
 
     /** Copies the picked image as a fresh JPEG for today and this pose; false when it could not be read. */
     fun save(context: Context, uri: Uri, pose: Pose, day: String = LocalDate.now().toString()): Boolean {
-        val bitmap = decode(context, uri) ?: return false
+        val bitmap = decodeUprightPhoto(context, uri, MAX_EDGE) ?: return false
         val target = File(dir(context), "$day-${pose.raw}.jpg")
         val temp = File(target.path + ".tmp")
         val ok = runCatching { temp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) } }.getOrDefault(false)
@@ -87,39 +88,39 @@ internal object BodyPhotoStore {
     fun delete(photo: Photo) { photo.file.delete() }
 
     fun load(photo: Photo): Bitmap? = BitmapFactory.decodeFile(photo.file.path)
-
-    /** Decodes upright and no larger than [MAX_EDGE]; re-encoding drops every metadata field. */
-    private fun decode(context: Context, uri: Uri): Bitmap? = runCatching {
-        if (Build.VERSION.SDK_INT >= 28) {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-                val edge = maxOf(info.size.width, info.size.height)
-                if (edge > MAX_EDGE) {
-                    val scale = MAX_EDGE.toFloat() / edge
-                    decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
-                }
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            }
-        } else {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            var sample = 1
-            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_EDGE) sample *= 2
-            val raw = context.contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-            } ?: return null
-            val rotation = context.contentResolver.openInputStream(uri)?.use {
-                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                    ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                    ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                    ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                    else -> 0f
-                }
-            } ?: 0f
-            if (rotation == 0f) raw
-            else Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(rotation) }, true)
-        }
-    }.getOrNull()
 }
+
+/** Decodes upright and no larger than [maxEdge]; re-encoding drops every metadata field. */
+internal fun decodeUprightPhoto(context: Context, uri: Uri, maxEdge: Int): Bitmap? = runCatching {
+    if (Build.VERSION.SDK_INT >= 28) {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+            val edge = maxOf(info.size.width, info.size.height)
+            if (edge > maxEdge) {
+                val scale = maxEdge.toFloat() / edge
+                decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
+            }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    } else {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxEdge) sample *= 2
+        val raw = context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return null
+        val rotation = context.contentResolver.openInputStream(uri)?.use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+        if (rotation == 0f) raw
+        else Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(rotation) }, true)
+    }
+}.getOrNull()
 
 @Composable
 internal fun ForgeBodyPhotosPage(onBack: () -> Unit) {
@@ -141,6 +142,14 @@ internal fun ForgeBodyPhotosPage(onBack: () -> Unit) {
     LaunchedEffect(pose, series.size) { left = 0; right = (series.size - 1).coerceAtLeast(0) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch { withContext(Dispatchers.IO) { BodyPhotoStore.save(context, uri, pose) }; revision++ }
+    }
+    // The camera as on the iPhone; the shot lands in the cache only until it is re-encoded into the private files.
+    val shot = remember { File(File(context.cacheDir, "body-camera").apply { mkdirs() }, "shot.jpg") }
+    val takePhoto = com.noop.ui.rememberCameraPhoto(shot) { uri ->
+        scope.launch {
+            withContext(Dispatchers.IO) { BodyPhotoStore.save(context, uri, pose); shot.delete() }
+            revision++
+        }
     }
     val poseLabel = poseLabel(pose)
     SettingsColumn {
@@ -183,6 +192,9 @@ internal fun ForgeBodyPhotosPage(onBack: () -> Unit) {
                 BodyPhotoStore.Pose.Side -> R.string.forge_bp_guide_side
                 BodyPhotoStore.Pose.Back -> R.string.forge_bp_guide_back
             }), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            TextButton(onClick = takePhoto) {
+                Text(if (hasToday) StudioText.t("Retake today's photo") else StudioText.t("Take a photo"))
+            }
             TextButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                 Text(stringResource(if (hasToday) R.string.forge_bp_rechoose else R.string.forge_bp_choose))
             }

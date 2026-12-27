@@ -13,6 +13,7 @@ import WhoopStore
 ///
 /// Reads the SAME `SleepPresentationStore` model the shipped Sleep screen draws, so both agree.
 struct ForgeSleepView: View {
+    @FollowsSettings(Repository.suppressedSleepWakeDaysDefaultsKey, WindDownNudge.Key.enabled) private var followed
     let onProfile: () -> Void
 
     @WatchedRepository(.sleepPages) private var repo: Repository

@@ -55,6 +55,7 @@ extension AppointmentReport.Part {
 
 /// The added records on the report page: averages, lowest and highest with their dates. No value is rated.
 struct AppointmentReportSections: View {
+    @FollowsSettings private var followed
     let content: AppointmentReport.Content
 
     var body: some View {

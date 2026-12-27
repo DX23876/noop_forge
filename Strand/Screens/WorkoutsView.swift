@@ -50,6 +50,7 @@ struct ImportedWorkoutDeleteMenu: View {
 }
 
 struct WorkoutsView: View {
+    @FollowsSettings(EnergyPlanStore.formulaLogKey) private var followed
     @EnvironmentObject var repo: Repository
     /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
     @WatchedRepository(.energy) private var counters: Repository

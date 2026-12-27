@@ -183,6 +183,7 @@ extension GoalActionOccurrence {
 
 /// The one question about goal notifications, asked the first time a ring closes (plan §17h, Q16).
 struct GoalNotifyOffer: View {
+    @FollowsSettings(GoalEventNotifier.consentAskedKey) private var followed
     let occurrences: [GoalActionOccurrence]
     @State private var answered = false
 

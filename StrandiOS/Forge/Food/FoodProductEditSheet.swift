@@ -220,7 +220,7 @@ struct FoodProductEditSheet: View {
                 .font(ForgeFont.cardTitle)
                 .foregroundStyle(ForgeColor.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(Capsule().fill(complete ? ForgeColor.accent : ForgeColor.fill))
+                .background(Capsule().fill(complete ? ForgeColor.accentFill : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .disabled(!complete || saving)

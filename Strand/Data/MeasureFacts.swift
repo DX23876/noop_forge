@@ -88,7 +88,7 @@ enum MeasureFacts {
     /// you did it on (owner, 2026-11-19). Kept here because the drawn window decides which best mark the
     /// strip may name, so the picture and the figure under it cannot disagree about what they cover.
     static func drawsTheWeek(forKey key: String) -> Bool {
-        ["steps", "active_kcal", "calories_in", "water_ml", "protein_g",
+        ["steps", "active_kcal", "energy_kcal", "calories_in", "water_ml", "protein_g",
          "hr_zones13_min", "hr_zones45_min"].contains(key)
     }
 

@@ -6,18 +6,19 @@
 # the gate starts at what is there and blocks anything NEW. Ratchet DOWN as each locale is repaired,
 # never up.
 #
-# The two left in German are not faults: a source line that is mostly proper names ("Max
+# The three left in German are not faults (2026-12-27: the third is the same Rubner-Institut credit, now read from the catalogue)
+# The two left in German were not faults: a source line that is mostly proper names ("Max
 # Rubner-Institut, CC BY 4.0") legitimately survives translation word for word, and the detector cannot
 # tell that from a cut-off sentence. Every locale's allowance includes a handful of those.
 #
 # 2026-12-27: 59 -> 33 and the like, because the resources linked to the text catalogue took its whole
 # translations (Tools/gen_android_strings.py), and every file of a folder counts, not only strings.xml.
 
-values-de 2
-values-es 32
-values-fr 31
-values-it 33
-values-pl 32
-values-pt-rPT 32
-values-ru 32
-values-zh 28
+values-de 3
+values-es 22
+values-fr 22
+values-it 23
+values-pl 21
+values-pt-rPT 21
+values-ru 22
+values-zh 19

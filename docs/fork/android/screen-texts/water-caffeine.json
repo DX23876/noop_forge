@@ -1,8 +1,6 @@
-{"open_at_most": 27, "texts": [
+{"open_at_most": 25, "texts": [
   {"text": "Cutoff before bed", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "Warn me when I log caffeine too close to bedtime. A timing guide from your own bedtime, not a measurement.", "file": "CaffeineLogCard.swift", "why": "open"},
   {"text": "Warn me about caffeine close to bedtime", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "Stop caffeine after about {} to keep most of it cleared by {}.", "file": "CaffeineLogCard.swift", "why": "open"},
   {"text": "A logged caffeine is past your bedtime cutoff. It may still be on board and keep you up. Just a timing heads-up.", "file": "CaffeineLogCard.swift", "why": "open"},
   {"text": "{} logged caffeines are past your bedtime cutoff. They may still be on board and keep you up. Just a timing heads-up.", "file": "CaffeineLogCard.swift", "why": "open"},
   {"text": "most recent intake about {} ago · {} intakes still in the estimate. Rough guide only, based on what you logged.", "file": "CaffeineLogCard.swift", "why": "open"},

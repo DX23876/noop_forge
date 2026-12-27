@@ -95,7 +95,7 @@ class TodayWidgetsTest {
     @Test fun theGalleryOffersIosListInIosSections() {
         assertEquals(listOf("recovery",
                             "sleep_performance", "sleep_total_min", "sleep_debt_min",
-                            "strain", "steps", "calories", "hr_zones13_min", "hr_zones45_min",
+                            "strain", "steps", "active_kcal", "hr_zones13_min", "hr_zones45_min",
                             "hrv", "restingHr", "bloodOxygen", "respiratory", "vo2max", "stress",
                             "weight", "body_fat", "lean_mass", "skinTemp", "vitality",
                             "calories_in", "protein_g",
@@ -110,6 +110,20 @@ class TodayWidgetsTest {
         val carried = KeyMetric.entries.map { it.raw } + TodayWidget.SLEEP_KEY
         assertEquals(emptyList<String>(),
                      TodayWidgets.measures.filter { it !in carried && it !in TodayWidgets.catalogMeasures })
+    }
+
+    /**
+     * "calories" has always been the day's whole burn here, the gallery's tile is the active part, as on the iPhone. A
+     * placed tile keeps its figure, through the backup too; a tile from the iPhone stays what it was there.
+     */
+    @Test fun aPlacedCaloriesTileStaysTheWholeBurn() {
+        assertEquals(listOf("calories"), keys("calories"))
+        assertEquals(false, "calories" in TodayWidgets.measures)
+        assertEquals("energy_kcal", TileTargets.shownMeasure("calories"))
+        fun restored(key: String) = TodayWidgets.ownSpelling(TodayWidget("a", TodayWidget.Kind.Measure, key)).key
+        assertEquals("calories", restored("energy_kcal"))
+        assertEquals("active_kcal", restored("active_kcal"))
+        assertEquals("active_kcal", TileTargets.shownMeasure("active_kcal"))
     }
 
     // The size ladder (owner, 2026-11-18): small, two columns, the whole row, and back.

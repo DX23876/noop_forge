@@ -200,6 +200,7 @@ private struct MacActiveSessionIndicator: View {
 #endif
 
 struct TodayView: View {
+    @FollowsSettings("training.moments", MomentumWords.wordsKey, TrainingGuidanceAdviceStore.key) private var followed
     // Matches NoopMetrics.sectionGap, the same rhythm this file's own card-internal sub-sections already
     // use (e.g. the charge-breakdown and hosted-cards VStacks below) — the top-level gap between cards used
     // to be tighter than the gap between sections inside one card, which read backwards. This is
@@ -4036,22 +4037,21 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
-    /// The `TabRoute` a Key-Metric tile opens, keyed by the SAME (key, source) pair `loadHistoryWide()`
-    /// already fetches that tile's sparkline from (`sparkValues` call sites below) — so the tap-through
-    /// destination and the graph it shows are always the same signal, never a mismatch.
+    /// The `TabRoute` a Key-Metric tile opens, by the table every tile opens by (`TileTargets`).
     static func keyMetricRoute(_ metric: KeyMetric) -> TabRoute {
         switch metric {
-        case .charge:      return .metricSourced(key: "recovery", source: "my-whoop")
-        case .effort:      return .metricSourced(key: "strain", source: "my-whoop")
-        case .rest:        return .metricSourced(key: "sleep_performance", source: "my-whoop")
-        case .hrv:         return .metricSourced(key: "hrv", source: "my-whoop")
-        case .restingHr:   return .metricSourced(key: "rhr", source: "my-whoop")
-        case .bloodOxygen: return .metricSourced(key: "spo2", source: "my-whoop")
-        case .respiratory: return .metricSourced(key: "resp_rate", source: "apple-health")
-        case .steps:       return .metricSourced(key: "steps", source: MetricCatalog.combinedStepsSource)
+        case .charge:      return .tileMeasure("recovery")
+        case .effort:      return .tileMeasure("strain")
+        case .rest:        return .tileMeasure("sleep_performance")
+        case .hrv:         return .tileMeasure("hrv")
+        case .restingHr:   return .tileMeasure("rhr")
+        case .bloodOxygen: return .tileMeasure("spo2")
+        // Every source's nights, as the tile has them; Apple Health's page alone was empty for a strap wearer.
+        case .respiratory: return .tileMeasure("resp_rate")
+        case .steps:       return .tileMeasure("steps")
         case .weight:      return .weight
         case .calories:    return .energy
-        case .skinTemp:    return .metricSourced(key: "skin_temp", source: "my-whoop")
+        case .skinTemp:    return .tileMeasure("skin_temp")
         }
     }
 
@@ -4172,13 +4172,9 @@ struct TodayView: View {
             // IntelligenceEngine) — as a "from the strap" so the tile shows a number instead
             // of "—". Neither candidate is a validated calibration (WHOOP: split cross-device evidence,
             // corr +0.99 on 8 nights but 2 nights moved opposite on the original device; Oura: n=3
-            // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so both ship
-            // behind this one default-off toggle and neither is ever written to `spo2Pct` (CLAUDE.md
-            // derived-biosignal rule). The sparkline switches to the candidate trend when the fallback is
-            // active. When the toggle is ON but NO candidate data exists (no in-band reading for this
-            // owner's device, or the engine hasn't re-scored yet), show "toggle ON · no estimate yet" so
-            // the user can tell "toggle off" apart from "toggle on but no data" — a silent blank reads as
-            // broken.
+            // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so neither
+            // is ever written to `spo2Pct` (CLAUDE.md derived-biosignal rule). The sparkline switches to the
+            // candidate trend when the fallback is active.
             let spo2CandidateOn = PuffinExperiment.spo2CandidateDisplayEnabled
             let candidateTail = spo2CandidateOn ? sparks["spo2_candidate"]?.last : nil
             // The candidate displaced a "—" before, which meant a CARRIED reading of any age kept it
@@ -4195,7 +4191,7 @@ struct TodayView: View {
             let spo2Caption: String = showCandidate
                 ? PuffinExperiment.spo2CandidateCaption
                 : (spo2.value == "—" && spo2CandidateOn
-                   ? String(localized: "toggle ON · no estimate yet")
+                   ? String(localized: "No data yet")
                    : (spo2.caption ?? ""))
             // SpO₂ is the label, "Blood Oxygen" the caption — not the other way round. The full name
             // runs 17-19 characters in es/it/pt-PT (and 14 in de) against a tile that fits ~16, so it

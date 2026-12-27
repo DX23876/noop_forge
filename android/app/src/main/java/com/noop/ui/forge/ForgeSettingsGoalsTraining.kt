@@ -116,7 +116,7 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
         order.forEach { weekday ->
             val day = DayOfWeek.of(if (weekday == 1) 7 else weekday - 1)
             val on = weekday in selected
-            Box(Modifier.size(40.dp).background(if (on) colors.accent else colors.inset, CircleShape)
+            Box(Modifier.size(40.dp).background(if (on) colors.accentFill else colors.inset, CircleShape)
                     .clickable(role = Role.Checkbox) { onChange(if (on) selected - weekday else selected + weekday) },
                 contentAlignment = Alignment.Center) {
                 // Two letters as iOS draws them ("Mo Di Mi ..."), not the one-letter narrow names that repeat (M D M D F S S).

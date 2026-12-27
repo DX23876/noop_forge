@@ -32,6 +32,20 @@ final class ForgeTimelineTests: XCTestCase {
         XCTAssertTrue(ForgeTimeline.isRow(.meal))
     }
 
+    func testAMarkedMomentStandsAtItsTimeWithItsNoteAndPulse() {
+        var input = ForgeTimeline.Input()
+        let ts = Int(at(2).timeIntervalSince1970)
+        input.moments = [.init(ts: ts, note: "Stairs", pulse: 121), .init(ts: ts + 60, note: nil, pulse: nil),
+                         .init(ts: ts + 20 * 3600, note: nil, pulse: nil)]
+        let entries = ForgeTimeline.build(input, now: at(10), dayKey: key)[0].entries
+        XCTAssertEqual(entries.map(\.id), ["moment-\(ts + 60)", "moment-\(ts)"])
+        XCTAssertEqual(entries[1].date, at(2))
+        XCTAssertEqual(entries[1].detail, "Stairs")
+        XCTAssertEqual(entries[1].value, 121)
+        XCTAssertNil(entries[0].value)
+        XCTAssertTrue(ForgeTimeline.isRow(.moment))
+    }
+
     func testDaysAreCapped() {
         var input = ForgeTimeline.Input()
         input.weights = (0..<5).map { .init(date: at(Double($0) * 24 + 1), kg: 90) }

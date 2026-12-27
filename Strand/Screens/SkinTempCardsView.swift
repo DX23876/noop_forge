@@ -654,6 +654,7 @@ struct CycleTrackerView: View {
 /// Estimated body-clock phase + an optional jet-lag / shift plan. The plan is LIGHT + SLEEP
 /// TIMING only — never a supplement. Behavioural awareness, approximate.
 struct BodyClockCard: View {
+    @FollowsSettings private var followed
     /// The phase estimate from `CircadianEngine.estimatePhase(...)`, computed in the analytics pass.
     let estimate: CircadianEngine.PhaseEstimate
     /// Optional active re-entrainment plan (jet-lag / shift). nil = no plan running.

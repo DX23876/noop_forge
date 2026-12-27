@@ -117,9 +117,9 @@ internal fun HeroMetricRows(
     vitalsDay: DailyMetric? = null,
     // #706/#684: the same `vital_detail/<key>` trends the HRV / Resting HR / Respiratory dashboard cards
     // open. These three rows show the SAME metrics and had no way through, so the summary card was the one
-    // place on Today where a metric was a dead end. Keys come from `dashboardCardMetricKey`, so the two
+    // place on Today where a metric was a dead end. Both open by `TileTargets`, so the two
     // surfaces cannot drift onto different destinations for the same vital.
-    onOpenMetric: (String) -> Unit = {},
+    onOpen: (DashboardCard) -> Unit = {},
 ) {
     // Per-field, today-first: today's own value wins; the vitals carry only fills a field today lacks.
     val hrv = day?.avgHrv ?: vitalsDay?.avgHrv
@@ -158,24 +158,21 @@ internal fun HeroMetricRows(
                 value = hrv?.let { "${it.roundToInt()} ms" } ?: NO_DATA,
                 tint = Palette.metricCyan,
                 fraction = hrv?.let { (it / 120.0).coerceIn(0.0, 1.0) },
-                metricKey = dashboardCardMetricKey(DashboardCard.HRV),
-                onOpenMetric = onOpenMetric,
+                onOpen = { onOpen(DashboardCard.HRV) },
             )
             HeroVitalRow(
                 label = uiString(R.string.l10n_today_screen_resting_heart_rate_348928d6),
                 value = rhr?.let { "$it bpm" } ?: NO_DATA,
                 tint = Palette.metricRose,
                 fraction = rhr?.let { (it / 100.0).coerceIn(0.0, 1.0) },
-                metricKey = dashboardCardMetricKey(DashboardCard.RESTING_HR),
-                onOpenMetric = onOpenMetric,
+                onOpen = { onOpen(DashboardCard.RESTING_HR) },
             )
             HeroVitalRow(
                 label = uiString(R.string.l10n_today_screen_breaths_per_minute_2b197c54),
                 value = resp?.let { "${VitalNumber.breathing(it)} rpm" } ?: NO_DATA,
                 tint = Palette.accent,
                 fraction = resp?.let { (it / 24.0).coerceIn(0.0, 1.0) },
-                metricKey = dashboardCardMetricKey(DashboardCard.RESPIRATORY),
-                onOpenMetric = onOpenMetric,
+                onOpen = { onOpen(DashboardCard.RESPIRATORY) },
             )
             if (hrOnlyNight) {
                 Text(
@@ -188,46 +185,19 @@ internal fun HeroMetricRows(
     }
 }
 
+/** "Your cards": each card stands on its measure's reading in [histories] and opens what [onOpen] says it leads to. */
 @Composable
 internal fun YourCardsSection(
     cards: List<DashboardCard>,
-    stepsAverage30: Pair<Double?, Int>,
-    day: DailyMetric?,
-    carriedDay: DailyMetric?,
-    vitalsDay: DailyMetric?,
-    spo2Day: DailyMetric?,
-    skinTempDay: DailyMetric?,
-    hrvDay: DailyMetric?,
-    rhrDay: DailyMetric?,
-    respDay: DailyMetric?,
-    stress: Double?,
-    fitnessAge: Double?,
-    vo2max: Double?,
-    vitality: Double?,
-    importedStepsForDay: Int?,
-    estimatedStepsForDay: Int?,
-    caloriesForDay: Double?,
+    histories: Map<DashboardCard, com.noop.core.CoreTile.History>,
     hydrationTotalMl: Double,
     hydrationGoalMl: Int,
-    onOpenHydration: () -> Unit,
-    onOpenStress: () -> Unit,
-    onOpenMetric: (String) -> Unit,
-    onOpenSleep: () -> Unit,
-    onOpenCoupled: () -> Unit,
-    onOpenCoach: (String?) -> Unit,
+    onOpen: (DashboardCard) -> Unit,
     onCustomise: () -> Unit,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
 ) {
-    // #1331 parity: honor the °C/°F preference on the Skin Temp card, the way Health / Compare (and the
-    // Swift twin) do. The classic dashboard hardcoded Celsius here alone, so a °F user saw °C on this
-    // screen only.
+    // #1331 parity: the °C/°F preference on the Skin Temp card, as Health / Compare (and the Swift twin) have it.
     val fahrenheit = UnitPrefs.temperature(LocalContext.current) == TemperatureUnit.FAHRENHEIT
     val bodyUnits = UnitPrefs.system(LocalContext.current)
-    // #1862: the optional Coach card opens a launcher BOTTOM SHEET rather than a destination. Local
-    // presentation state — showing it requests nothing from a provider.
-    // Fork: the Coach card opens the Forge coach chat; Forge Today carries the launcher sheet itself.
-    var showCoachLauncher by remember { mutableStateOf(false) }
-    if (showCoachLauncher) { showCoachLauncher = false; onOpenCoach(null) }
     Box(modifier = Modifier.fillMaxWidth().staggeredAppear(2)) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             // Header: "YOUR CARDS" overline + a right-aligned blue EDIT action (the WHOOP ✎ affordance).
@@ -239,70 +209,20 @@ internal fun YourCardsSection(
                 )
             }
             cards.forEach { card ->
+                val history = histories[card]
+                val stepDays = history?.values.orEmpty().takeLast(30)
+                val figure = if (card == DashboardCard.STEPS_AVERAGE_30) stepDays.takeIf { it.isNotEmpty() }?.average()
+                             else history?.reading?.value
                 DashboardCardRow(
                     card = card,
-                    value = dashboardCardValue(
-                        card = card,
-                        stepsAverage30 = stepsAverage30.first,
-                        day = day,
-                        carriedDay = carriedDay,
-                        vitalsDay = vitalsDay,
-                        spo2Day = spo2Day,
-                        skinTempDay = skinTempDay,
-                        hrvDay = hrvDay,
-                        rhrDay = rhrDay,
-                        respDay = respDay,
-                        fahrenheit = fahrenheit,
-                        bodyUnits = bodyUnits,
-                        // #1846: the user's lead-with choice. Read at the call site, not defaulted inside —
-                        // a defaulted parameter no caller passes is a setting that silently does nothing.
-                        skinTempPreferred = com.noop.ui.UnitPrefs.skinTempPreferred(LocalContext.current),
-                        stress = stress,
-                        fitnessAge = fitnessAge,
-                        vo2max = vo2max,
-                        vitality = vitality,
-                        importedStepsForDay = importedStepsForDay,
-                        estimatedStepsForDay = estimatedStepsForDay,
-                        caloriesForDay = caloriesForDay,
-                        hydrationTotalMl = hydrationTotalMl,
-                        hydrationGoalMl = hydrationGoalMl,
-                        spo2CandidateByDay = spo2CandidateByDay,
-                    ),
-                    // The mini liquid ring's fill — the SAME per-card fraction iOS `liquidCard` uses.
-                    fraction = dashboardCardFraction(
-                        card = card,
-                        stepsAverage30 = stepsAverage30.first,
-                        day = day,
-                        carriedDay = carriedDay,
-                        vitalsDay = vitalsDay,
-                        respDay = respDay,
-                        stress = stress,
-                        fitnessAge = fitnessAge,
-                        vo2max = vo2max,
-                        vitality = vitality,
-                        importedStepsForDay = importedStepsForDay,
-                        estimatedStepsForDay = estimatedStepsForDay,
-                    ),
+                    value = dashboardCardValue(card, figure, history?.skinKind, hydrationTotalMl, hydrationGoalMl, fahrenheit, bodyUnits),
+                    // The mini ring's fill — the SAME per-card fraction iOS `liquidCard` uses.
+                    fraction = dashboardCardFraction(card, figure),
                     tint = dashboardCardTint(card),
-                    // #110: label the sleep row with its source + night (this section renders at offset 0
-                    // only, so it IS last night), so a WHOOP-imported figure is never silently shown as
-                    // "last night" with no provenance. iOS TodayView.sleepSourceSubtitle twin.
-                    subtitleOverride = if (card == DashboardCard.STEPS_AVERAGE_30)
-                        uiString(R.string.steps_average_coverage, stepsAverage30.second)
-                    else sleepSourceSubtitle(card, day),
-                    // #706/#684: every card now opens its OWN detail, matching iOS. The Stress card -> Stress;
-                    // the overnight vitals (HRV / Resting HR / Respiratory / SpO₂ / Skin Temp) + Fitness age /
-                    // Vitality / Steps / Calories -> each metric's focused trend (vital_detail/<key>, the iOS
-                    // metricDetail twin); Sleep -> Sleep; Hydration -> Hydration. Whole row is the button.
-                    onClick = dashboardCardDestination(
-                        card = card,
-                        onOpenStress = onOpenStress,
-                        onOpenMetric = onOpenMetric,
-                        onOpenSleep = onOpenSleep,
-                        onOpenHydration = onOpenHydration,
-                        onOpenCoupled = onOpenCoupled,
-                        onOpenCoach = { showCoachLauncher = true },
-                    ),
+                    // The day an older figure was measured, or why there is none, before the card's own line.
+                    subtitleOverride = if (card == DashboardCard.STEPS_AVERAGE_30) uiString(R.string.steps_average_coverage, stepDays.size)
+                                       else history?.reading?.line,
+                    onClick = { onOpen(card) },
                 )
             }
         }
@@ -465,13 +385,8 @@ internal fun HostedCardsSection(
                 HostedCard.TREND_HRV, HostedCard.TREND_RESTING_HR, HostedCard.TREND_EFFORT ->
                     TrendHostCard(card, days, effortScale)
                 HostedCard.SLEEP_MARKS -> com.noop.ui.forge.ForgeSleepMarkCard(viewModel)
-                // #today-hosted-cards P1: the hours-asleep trend, built pure from `days` (no nap/debt) so
-                // it matches the Sleep tab's hours chart. The card composable lives in SleepScreen.kt
-                // (internal) where its ChartCard/BarChart siblings are in-file.
-                HostedCard.ASLEEP_DURATION -> {
-                    val (hours, dates) = sleepDurationTrend(days)
-                    AsleepDurationHostCard(hours = hours, dates = dates)
-                }
+                // The Sleep page's own card, as iOS hosts it: one view, so the two can never show another window.
+                HostedCard.ASLEEP_DURATION -> com.noop.ui.forge.AsleepDurationCard(days)
                 // #today-hosted-cards: last night's stages vs the wearer's personal per-stage means, rendered
                 // from the SAME shared SleepModel the Sleep tab uses (mirror, not copy). Until the async build
                 // lands — or on a device with no stage data — the model is null and the slot renders nothing
@@ -606,21 +521,14 @@ private fun HeroVitalRow(
     value: String,
     tint: Color,
     fraction: Double?,
-    // The metric-detail key this row opens, from `dashboardCardMetricKey` so the row and its dashboard-card
-    // twin cannot drift onto different trends for the same vital. NULL means the row simply does not
-    // navigate: it loses the tap AND the chevron together, which is the honest degradation. An earlier
-    // draft asserted the key was present, which would have turned a missing destination into a crash on
-    // tap - a worse outcome than a row that quietly does not move.
-    metricKey: String? = null,
-    onOpenMetric: (String) -> Unit = {},
+    onOpen: () -> Unit,
 ) {
-    val onClick: (() -> Unit)? = metricKey?.let { key -> { onOpenMetric(key) } }
     val hasValue = value != NO_DATA
     val displayValue = localizedMetricValue(value)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .clickable(onClick = onOpen)
             .semantics { contentDescription = uiString(R.string.l10n_today_screen_label_value_b781d590, label, displayValue) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
@@ -640,17 +548,12 @@ private fun HeroVitalRow(
             style = NoopType.number(15f),
             color = if (hasValue) Palette.textPrimary else Palette.textTertiary,
         )
-        // Only when the row actually goes somewhere. `dashboardCardDestination` states the rule this
-        // follows - every card resolves to a destination, so the chevron is always honest (#706/#684) -
-        // and the inverse is what was wrong here: three rows that go somewhere and did not say so.
-        if (onClick != null) {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = Palette.textTertiary,
-                modifier = Modifier.size(Metrics.iconSmall),
-            )
-        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Palette.textTertiary,
+            modifier = Modifier.size(Metrics.iconSmall),
+        )
     }
 }
 
@@ -689,107 +592,26 @@ private fun TodayEditAction(
     }
 }
 
-/** The destination callback a dashboard card opens when tapped. Mirrors the iOS dashboardCardRow switch:
- *  Stress -> Stress; Sleep -> Sleep; Hydration -> Hydration; Coupled -> the WHOOP-style day screen; every
- *  metric/vital card -> its OWN focused trend (`vital_detail/<key>` via [onOpenMetric]), matching the iOS
- *  `metricDetail(key)`. Every card resolves to a destination, so the chevron is always honest (#706/#684). */
-private fun dashboardCardDestination(
-    card: DashboardCard,
-    onOpenStress: () -> Unit,
-    onOpenMetric: (String) -> Unit,
-    onOpenSleep: () -> Unit,
-    onOpenHydration: () -> Unit,
-    onOpenCoupled: () -> Unit,
-    // #1862: Coach is the one card that opens a SHEET rather than a destination, so its "destination" is
-    // a callback that shows the launcher. Kept in this same resolver so every card still resolves to
-    // exactly one tap action and the chevron stays honest.
-    onOpenCoach: () -> Unit,
-): () -> Unit = when (card) {
-    DashboardCard.STRESS -> onOpenStress
-    DashboardCard.SLEEP -> onOpenSleep
-    DashboardCard.HYDRATION -> onOpenHydration
-    // The Coupled view card (#43) taps through to the full WHOOP-style day screen.
-    DashboardCard.COUPLED -> onOpenCoupled
-    DashboardCard.COACH -> onOpenCoach
-    // Every overnight vital + Fitness age / Vitality / Steps / Calories opens its own metric-detail trend.
-    else -> {
-        val key = dashboardCardMetricKey(card)
-        if (key != null) ({ onOpenMetric(key) }) else ({})
-    }
-}
-
 /**
  * A dashboard card's mini-ring fill fraction (0..1), or null for an empty (no-reading) ring. Mirrors the
- * iOS `liquidCard` `frac:` argument exactly, per card:
- *   Stress = stress/3 · Fitness age = 0.5 (fixed) · Vitality = vitality/100 · HRV = avgHrv/120 ·
- *   Resting HR = restingHr/100 · Respiratory = respRate/24 · Steps = steps/10000 · Sleep = totalSleepMin/480 ·
- *   Coupled = 0.6 (fixed) · Blood oxygen / Skin temp / Calories / Hydration = null (empty, not half-full).
- * The three overnight vitals (HRV / Resting HR / Respiratory) read PER-FIELD today-first with the
- * recovery-INDEPENDENT [vitalsDay] carry, matching the row VALUE, so the ring fill and the number agree
- * (and a recovery-nulled night keeps its OWN preserved vitals). Sleep keeps the recovery-gated
- * `carriedDay ?: day` carry.
+ * iOS `liquidCard` `frac:` argument exactly, per card, from the figure the card shows.
  */
-private fun dashboardCardFraction(
-    card: DashboardCard,
-    stepsAverage30: Double?,
-    day: DailyMetric?,
-    carriedDay: DailyMetric?,
-    vitalsDay: DailyMetric?,
-    respDay: DailyMetric?,
-    stress: Double?,
-    fitnessAge: Double?,
-    vo2max: Double?,
-    vitality: Double?,
-    importedStepsForDay: Int?,
-    estimatedStepsForDay: Int?,
-): Double? {
-    fun over(v: Double?, ceiling: Double): Double? = v?.let { (it / ceiling).coerceIn(0.0, 1.0) }
-    val vd = carriedDay ?: day
+internal fun dashboardCardFraction(card: DashboardCard, figure: Double?): Double? {
+    fun over(ceiling: Double): Double? = figure?.let { (it / ceiling).coerceIn(0.0, 1.0) }
     return when (card) {
-        DashboardCard.STRESS -> over(stress, 3.0)
-        DashboardCard.FITNESS_AGE -> if (fitnessAge != null) 0.5 else null
-        DashboardCard.VO2MAX -> if (vo2max != null) 0.5 else null
-        DashboardCard.VITALITY -> over(vitality, 100.0)
-        DashboardCard.HRV -> over(day?.avgHrv ?: vitalsDay?.avgHrv, 120.0)
-        DashboardCard.RESTING_HR -> over((day?.restingHr ?: vitalsDay?.restingHr)?.toDouble(), 100.0)
-        // PER-FIELD carry: today → the STALENESS-BOUNDED prior night (`respDay` = lastRespRow). The
-        // unbounded `vitalsDay?.respRateBpm` is dropped on purpose — it picks the newest row with ANY
-        // vital regardless of age and printed one CSV import's 15.6 as today's rate for a fortnight
-        // (#1331). Byte-twin of the Swift `lastRespDay` card.
-        DashboardCard.RESPIRATORY -> over(day?.respRateBpm ?: respDay?.respRateBpm, 24.0)
-        DashboardCard.STEPS -> {
-            val steps = (day?.steps ?: importedStepsForDay ?: estimatedStepsForDay)?.toDouble()
-            over(steps, 10000.0)
-        }
-        DashboardCard.SLEEP -> over(vd?.totalSleepMin, 480.0)
-        DashboardCard.STEPS_AVERAGE_30 -> over(stepsAverage30, 10000.0)
+        DashboardCard.STRESS -> over(3.0)
+        DashboardCard.FITNESS_AGE, DashboardCard.VO2MAX -> if (figure != null) 0.5 else null
+        DashboardCard.VITALITY, DashboardCard.RESTING_HR -> over(100.0)
+        DashboardCard.HRV -> over(120.0)
+        DashboardCard.RESPIRATORY -> over(24.0)
+        DashboardCard.STEPS, DashboardCard.STEPS_AVERAGE_30 -> over(10000.0)
+        DashboardCard.SLEEP -> over(480.0)
         DashboardCard.COUPLED -> 0.6
         DashboardCard.COACH -> 0.5
-        // Not wired to a real read yet — an EMPTY ring (not half-full) so it doesn't imply a reading.
+        // No ceiling to draw against: an EMPTY ring (not half-full) so it doesn't imply one.
         DashboardCard.BLOOD_OXYGEN, DashboardCard.SKIN_TEMP, DashboardCard.CALORIES,
         DashboardCard.HYDRATION, DashboardCard.WEIGHT -> null
     }
-}
-
-/** The `vital_detail/<key>` key a metric/vital card opens, or null when the card has its OWN dedicated
- *  screen (Stress / Sleep / Hydration / Coupled) rather than a metric-detail trend. Mirrors the iOS
- *  `liquidCard` switch, where every metric/vital card opens `metricDetail(key)` (its own focused trend),
- *  NOT the shared Health hub (2026-07-03). Keys are the Android VitalDetailScreen keys. */
-internal fun dashboardCardMetricKey(card: DashboardCard): String? = when (card) {
-    DashboardCard.HRV -> "hrv"
-    DashboardCard.RESTING_HR -> "rhr"
-    DashboardCard.RESPIRATORY -> "resp"
-    DashboardCard.BLOOD_OXYGEN -> "spo2"
-    DashboardCard.SKIN_TEMP -> "skin"
-    DashboardCard.FITNESS_AGE -> "fitness_age"
-    DashboardCard.VO2MAX -> "vo2max_est"
-    DashboardCard.VITALITY -> "vitality"
-    DashboardCard.STEPS, DashboardCard.STEPS_AVERAGE_30 -> "steps_est"
-    DashboardCard.CALORIES -> "active_kcal"
-    // These carry their own full screen, not a per-metric trend.
-    DashboardCard.STRESS, DashboardCard.SLEEP, DashboardCard.HYDRATION, DashboardCard.COUPLED, DashboardCard.WEIGHT,
-    // #1862: a launcher row, not a metric — no explorer key.
-    DashboardCard.COACH -> null
 }
 
 /** A dashboard card's WHOOP-token tint (icon + accent). Score cards take their domain colour; vitals take
@@ -819,132 +641,41 @@ private fun dashboardCardTint(card: DashboardCard): Color = when (card) {
     DashboardCard.COACH -> Palette.accent
 }
 
-/**
- * Resolve a dashboard card's CURRENT display value from the values Today already loads, with its unit
- * suffix appended. Returns a dash when the value isn't available yet, never a fabricated number. Reuses
- * the SAME reads the rest of Today uses (displayMetric vitals, the pinned Stress / Fitness age / Vitality,
- * steps, calories, sleep duration). Mirrors iOS dashboardValue.
- *
- * The three overnight vitals (HRV / Resting HR / Respiratory) read PER-FIELD today-first with the
- * recovery-INDEPENDENT [vitalsDay] carry (#543 follow-up), so a night whose recovery was nulled post-update
- * still shows its OWN preserved value rather than an older recovery-scored day's (the tile-vs-card fix).
- * SpO₂ / Skin Temp / Sleep keep the recovery-gated `carriedDay ?: day` carry. Steps / Calories stay on
- * today's own row (they accrue through the day, never a carry). Stress / Fitness age / Vitality come from
- * their own resolved loads.
- */
-private fun dashboardCardValue(
+/** A card's value as text: [figure] is the measure's reading, [skinKind] the scale a skin temperature is on. */
+internal fun dashboardCardValue(
     card: DashboardCard,
-    stepsAverage30: Double?,
-    day: DailyMetric?,
-    carriedDay: DailyMetric?,
-    vitalsDay: DailyMetric?,
-    spo2Day: DailyMetric?,
-    skinTempDay: DailyMetric?,
-    hrvDay: DailyMetric?,
-    rhrDay: DailyMetric?,
-    respDay: DailyMetric?,
-    stress: Double?,
-    fitnessAge: Double?,
-    vo2max: Double?,
-    vitality: Double?,
-    importedStepsForDay: Int?,
-    estimatedStepsForDay: Int?,
-    caloriesForDay: Double?,
+    figure: Double?,
+    skinKind: String?,
     hydrationTotalMl: Double,
     hydrationGoalMl: Int,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
-    fahrenheit: Boolean = false,
-    bodyUnits: UnitSystem = UnitSystem.METRIC,
-    skinTempPreferred: com.noop.analytics.SkinTempDisplay.Kind =
-        com.noop.analytics.SkinTempDisplay.Kind.ABSOLUTE,
+    fahrenheit: Boolean,
+    bodyUnits: UnitSystem,
 ): String {
-    fun withUnit(s: String): String =
-        if (s == NO_DATA) NO_DATA else if (card.unit.isEmpty()) s else "$s ${card.unit}"
-
-    // SpO₂ / Skin Temp / Sleep carry over from the last scored night; today's accruing totals do not.
-    val vd = carriedDay ?: day
-
+    fun withUnit(s: String): String = if (card.unit.isEmpty()) s else "$s ${card.unit}"
     return when (card) {
-        // #1842: PER-FIELD carry, the fourth of these. `lastVitalsRow`'s predicate is an OR across
-        // HRV / resting-HR / respiratory, so it can select a row that has respRateBpm and a NULL avgHrv —
-        // and the card then reads null and prints "No data" while the tile, carrying a different row,
-        // shows a value. That is the same failure `lastSpo2Row` and `lastSkinTempRow` were split out to
-        // fix ("can select a row whose spo2Pct is null … while an OLDER row has a real reading"); HRV and
-        // resting HR were the two left on the shared predicate.
-        //
-        // Deliberately NOT the recovery-scored carry: the comment on `lastVitalsDay` is explicit that
-        // vitals must not fall back to an older recovery-scored day.
-        DashboardCard.HRV ->
-            withUnit((day?.avgHrv ?: hrvDay?.avgHrv)?.let { it.roundToInt().toString() } ?: NO_DATA)
-        DashboardCard.RESTING_HR ->
-            withUnit((day?.restingHr ?: rhrDay?.restingHr)?.toString() ?: NO_DATA)
-        DashboardCard.RESPIRATORY ->
-            // PER-FIELD carry: today → the STALENESS-BOUNDED `respDay` (lastRespRow). The unbounded
-            // `vitalsDay?.respRateBpm` is dropped on purpose (see the gauge site + Swift `lastRespDay`):
-            // it had no age bound and showed a fortnight-old imported 15.6 as today's rate (#1331). A gap
-            // past the window now reads NO_DATA — the truthful answer when nobody measured.
-            withUnit((day?.respRateBpm ?: respDay?.respRateBpm)?.let(VitalNumber::breathing) ?: NO_DATA)
-        DashboardCard.BLOOD_OXYGEN ->
-            // PER-FIELD carry: the whole-row carries (vd) land on rows whose spo2Pct is null (the engine
-            // writes spo2Pct = null on computed rows), so fall through to the last row that HAS one.
-            // #103/queue-11a: when no calibrated spo2Pct exists, fall back to the spo2_candidate strap
-            // estimate (WHOOP @82 or Oura ceiling@100, from metricSeries) when the experimental display
-            // toggle is ON. Labelled "estimate" in the Health vitals screen; here it just fills the card
-            // so it's not blank.
-            (vd?.spo2Pct ?: spo2Day?.spo2Pct)?.let { String.format(Locale.getDefault(), "%.0f%%", it) }
-                ?: (vd?.day ?: day?.day)?.let { spo2CandidateByDay[it] }?.let { String.format(Locale.getDefault(), "%.0f%%", it) }
-                ?: NO_DATA
-            DashboardCard.SKIN_TEMP -> {
-                // #1844: LEAD WITH THE ABSOLUTE when the night measured one, the rule the Health tile has
-                // used since #1665 — a deviation with no anchor cannot be read ("+0.9" is a fever or a warm
-                // bedroom). Both numbers come off the SAME row so the scale shown is that night's own.
-                // #622 still applies to the fallback: a deviation keeps its Δ unit so "−0.1 °C" is never
-                // read as a wrist temperature.
-                // Same resolver as the Key Metrics tile, so the two can never disagree — the claim the iOS
-                // twin already made in a comment and that now actually holds on both platforms. It also puts
-                // today's own reading FIRST: `vd` is `carriedDay ?: day`, so a live carry hid a temperature
-                // measured today, which `todaysOwnReadingWinsOverEitherCarry` has asserted all along.
-                resolveSkinTempReading(day, carriedDay, skinTempDay, skinTempPreferred)
-                    ?.let { com.noop.analytics.SkinTempDisplay.formatReading(it, fahrenheit = fahrenheit) }
-                    ?: NO_DATA
+        // A fresh day reads "0.0 / 3.2 L", since the goal is always derivable from the profile.
+        DashboardCard.HYDRATION -> com.noop.core.CoreWater.card(hydrationTotalMl, hydrationGoalMl, bodyUnits)
+        // Tap-through rows without a measure: an empty string renders no number and leaves the row un-dimmed.
+        DashboardCard.COUPLED, DashboardCard.COACH -> ""
+        // #706/#684: Stress needs enough worn nights for its baseline; until then the card says it is still measuring.
+        DashboardCard.STRESS -> figure?.roundToInt()?.toString() ?: STRESS_CALIBRATING
+        else -> {
+            val v = figure ?: return NO_DATA
+            when (card) {
+                DashboardCard.RESPIRATORY -> withUnit(VitalNumber.breathing(v))
+                DashboardCard.BLOOD_OXYGEN -> String.format(Locale.getDefault(), "%.0f%%", v)
+                DashboardCard.SKIN_TEMP -> com.noop.analytics.SkinTempDisplay.formatReading(
+                    com.noop.analytics.SkinTempDisplay.Reading(v, com.noop.analytics.SkinTempDisplay.Kind.fromRaw(skinKind)
+                        ?: com.noop.analytics.SkinTempDisplay.Kind.DEVIATION), fahrenheit = fahrenheit)
+                DashboardCard.SLEEP -> v.roundToInt().let { "${it / 60}h ${it % 60}m" }
+                DashboardCard.STEPS, DashboardCard.STEPS_AVERAGE_30, DashboardCard.CALORIES -> withUnit(intStringGrouped(v))
+                // Carries the bound symbol the Health hero uses (#2173), so a floored reading does not read as an exact one.
+                DashboardCard.FITNESS_AGE -> withUnit("${fitnessAgeBoundSymbol(v)}${v.roundToInt()}")
+                // The reading arrives in the wearer's own unit (`keyMetricHistory`).
+                DashboardCard.WEIGHT -> "${String.format(Locale.getDefault(), "%.1f", v)} ${UnitFormatter.massUnit(bodyUnits)}"
+                else -> withUnit(v.roundToInt().toString())
             }
-        DashboardCard.SLEEP -> todaySleepValue(vd)
-        DashboardCard.STEPS -> {
-            val real = day?.steps?.let { intStringGrouped(it.toDouble()) }
-                ?: importedStepsForDay?.let { intStringGrouped(it.toDouble()) }
-            val est = estimatedStepsForDay?.let { intStringGrouped(it.toDouble()) }
-            real ?: est ?: NO_DATA
         }
-        DashboardCard.STEPS_AVERAGE_30 -> stepsAverage30?.let { intStringGrouped(it) } ?: NO_DATA
-        DashboardCard.CALORIES ->
-            withUnit(caloriesForDay?.let { intStringGrouped(it) } ?: NO_DATA)
-        DashboardCard.STRESS ->
-            // #706/#684: Stress is baseline-relative, so until the strap has banked enough worn nights to
-            // seed the 30-day RHR/HRV baseline StressScreen reads, the front card has no number to show. The
-            // old `?: NO_DATA` rendered a bare dash that read like a broken card; show the honest calibrating
-            // state instead, matching the owner's reply on #706 and the StressScreen empty/calibrating copy.
-            stress?.let { it.roundToInt().toString() } ?: STRESS_CALIBRATING
-        DashboardCard.FITNESS_AGE ->
-            // Carries the bound symbol the Health hero uses (#2173), so a floored reading does not read
-            // as an exact one here and as a bounded one there.
-            withUnit(fitnessAge?.let { "${fitnessAgeBoundSymbol(it)}${it.roundToInt()}" } ?: NO_DATA)
-        DashboardCard.VO2MAX ->
-            vo2max?.let { it.roundToInt().toString() } ?: NO_DATA
-        DashboardCard.VITALITY ->
-            vitality?.let { it.roundToInt().toString() } ?: NO_DATA
-        DashboardCard.HYDRATION ->
-            // "<total> / <goal>" in the wearer's unit, e.g. "1.2 / 3.2 L". Always shows a value (a fresh
-            // day reads "0.0 / 3.2 L"), since the goal is always derivable from the profile.
-            com.noop.core.CoreWater.card(hydrationTotalMl, hydrationGoalMl, bodyUnits)
-        DashboardCard.WEIGHT -> NO_DATA // drawn by the Forge dashboards (cardValue), not by the classic list
-        DashboardCard.COUPLED ->
-            // A tap-through row with no metric value of its own, the row shows just the chevron. An empty
-            // string (not NO_DATA) renders no number and leaves it un-dimmed. Mirrors iOS dashboardValue.
-            ""
-        DashboardCard.COACH ->
-            // #1862: likewise a launcher row. Empty rather than NO_DATA for the same reason — there is no
-            // missing measurement here, there is no measurement at all.
-            ""
     }
 }
 
@@ -990,23 +721,6 @@ internal fun showsHrOnlyNote(
     return source?.sleepHrOnly == true && (hrv == null || rhr == null)
 }
 
-/** #110: the sleep row's value is `totalSleepMin` — WHOOP's imported TST, which can legitimately differ
- *  from the Sleep tab's on-device re-staged night (WHOOP CSV + Apple Health both imported). Label the row
- *  with its source (the SAME `daySourceBadge` winner the Sleep tab's `MainSleepFooter` uses) + "last
- *  night" — `YourCardsSection` renders at offset 0 only, so the row IS last night — so a WHOOP figure is
- *  never silently shown as "last night" with no provenance. null → the card keeps its static subtitle
- *  (not the sleep card, or no banked sleep). Twin of iOS `TodayView.sleepSourceSubtitle`; the source
- *  mechanism differs per platform (Android keys on the day's session source, iOS on `importedSleep`),
- *  exactly as the two Sleep-tab badges already do, so the label — not the wiring — is what stays in parity. */
-@Composable
-private fun sleepSourceSubtitle(card: DashboardCard, day: DailyMetric?): String? {
-    if (card != DashboardCard.SLEEP) return null
-    val d = day ?: return null
-    if (d.totalSleepMin == null) return null
-    val source = daySourceBadge(d.deviceId).first
-    return uiString(R.string.today_sleep_source_last_night, source)
-}
-
 /** "d MMM · HH:mm–HH:mm" (#157); start-only when the end isn't after the start (zero/unknown span). */
 private fun workoutCaption(row: WorkoutRow): String {
     val date = workoutDateFmt.format(Instant.ofEpochSecond(row.startTs))
@@ -1041,25 +755,6 @@ private fun intStringGrouped(v: Double): String {
     return if (kotlin.math.abs(n) >= 1000) String.format(Locale.getDefault(), "%,d", n) else "$n"
 }
 
-/**
- * The skin-temp reading a Today surface should LEAD with (#1844): the first of today / the recovery carry
- * / the per-field carry that holds EITHER number, resolved to absolute-or-deviation by
- * [com.noop.analytics.SkinTempDisplay.leadReading].
- *
- * Both numbers are read off the SAME row, so an absolute is never paired with another night's deviation.
- * Replaces `resolveSkinTempDevC`, which had no caller left once both Today surfaces moved onto
- * this one; its carry-order tests were repinned here rather than dropped.
- */
-internal fun resolveSkinTempReading(
-    d: DailyMetric?,
-    carriedDay: DailyMetric?,
-    skinTempCarryDay: DailyMetric?,
-    prefer: com.noop.analytics.SkinTempDisplay.Kind = com.noop.analytics.SkinTempDisplay.Kind.ABSOLUTE,
-): com.noop.analytics.SkinTempDisplay.Reading? =
-    listOfNotNull(d, carriedDay, skinTempCarryDay)
-        .firstOrNull { it.skinTempC != null || it.skinTempDevC != null }
-        ?.let { com.noop.analytics.SkinTempDisplay.leadReading(it.skinTempC, it.skinTempDevC, prefer) }
-
 private val workoutDateFmt: DateTimeFormatter =
     DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()).withZone(ZoneId.systemDefault())
 
@@ -1071,12 +766,6 @@ private val workoutTimeFmt: DateTimeFormatter =
 
 private const val NO_DATA = "noop:no-data"
 private const val STRESS_CALIBRATING = "noop:calibrating"
-
-private fun todaySleepValue(d: DailyMetric?): String {
-    val m = d?.totalSleepMin ?: return NO_DATA
-    val total = m.roundToInt()
-    return "${total / 60}h ${total % 60}m"
-}
 
 /** Fork: the Trends-origin hosted cards, drawn by Forge Trends' card from the shared core. */
 @Composable

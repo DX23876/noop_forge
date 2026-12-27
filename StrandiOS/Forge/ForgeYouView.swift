@@ -129,6 +129,7 @@ private struct ForgeYouStrapOffline: View {
 /// the Sleep tab states (`WindDownNudge.sleepNeedMinutes`, kept in step with `SleepModel.currentNeedMin`),
 /// and the bedtime is `ForgeToday.plannedBedtime`, the one function every screen that names a bedtime reads.
 private struct ForgeYouGroundFacts: View {
+    @FollowsSettings private var followed
     var body: some View {
         let now = Date()
         let needLearned = WindDownNudge.hasLearnedSleepNeed

@@ -257,7 +257,7 @@ struct StudioPlanView: View {
                 Button(String(localized: "Step up")) {
                     save(StudioBalanceLevel.steppedUp(plan, today: studio.today))
                 }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.trainingAccent)
+                .buttonStyle(.noopProminent).noopTint(ForgeColor.trainingAccent)
                 Button(String(localized: "Not yet")) {
                     save(StudioBalanceLevel.postponed(plan, today: studio.today))
                 }
@@ -474,6 +474,7 @@ struct StudioForecastPage: View {
 
 /// One goal's outlook: what it is now, the band the plan points to, and how much of the goal's need the plan covers.
 struct StudioOutlookRow: View {
+    @FollowsSettings private var followed
     let outlook: StudioGoalOutlook
     let goals: [StudioGoal]
 

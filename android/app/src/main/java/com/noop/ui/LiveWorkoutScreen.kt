@@ -301,17 +301,18 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             Spacer(Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                // One solid button in the row: ending the workout. Pausing is neutral, deleting quiet red.
                 Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = Palette.surfaceInset, contentColor = Palette.textPrimary),
                     onClick = { vm.toggleWorkoutPause() }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(if (w.pausedAtMs != null) uiString(R.string.workout_action_resume) else uiString(R.string.workout_action_pause), style = NoopType.headline) }
                 Button(
                     onClick = { showDeleteConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Palette.statusCritical),
+                    colors = destructiveButtonColors(),
                 ) { Text(uiString(R.string.workout_action_delete), style = NoopType.headline) }
-                Button(
-                    onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
+                Button(colors = solidButtonColors(), onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(uiString(R.string.workout_action_end), style = NoopType.headline) }
             }

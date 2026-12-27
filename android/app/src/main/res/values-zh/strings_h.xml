@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="forge_h_usual_from_nights">
-        <item quantity="other">通常为%1$s，依据 %2$d 晚</item>
-    </plurals>
     <plurals name="forge_h_tomorrow_assumes_nights">
         <item quantity="other">如果你今晚睡约%1$s，和最近 %2$d 晚一样。</item>
     </plurals>

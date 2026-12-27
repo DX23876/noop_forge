@@ -379,7 +379,7 @@ private fun DayColumn(entry: JSONObject, isToday: Boolean, empty: Boolean, onHol
             // Today carries a small filled mark instead of its date: where the week stands, at a glance.
             Text(StudioText.t("Today"), maxLines = 1, color = studioOnAccent(),
                 style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, fontWeight = FontWeight.Bold),
-                modifier = Modifier.background(accent, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
+                modifier = Modifier.background(Forge.colors.trainingFill, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
         } else {
             Text(entry.str("numericDay") ?: entry.optString("date"), maxLines = 1, color = Forge.colors.textTertiary,
                 style = Forge.type.captionNumber.copy(fontWeight = FontWeight.Medium))

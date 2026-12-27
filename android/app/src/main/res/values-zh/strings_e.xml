@@ -6,9 +6,7 @@
     <string name="e_export_done_text">已保存。打开其中的 README 即可查看每个文件的内容。</string>
     <string name="e_export_failed_text">导出未完成（%1$s）。没有改动任何内容。</string>
     <string name="e_restore_confirm_text">用%1$s替换全部当前数据？Forge 会先保存你当前数据的副本，所以你可以在这里撤销。</string>
-    <string name="e_safety_failed">Forge 无法先保存你当前数据的副本，所以没有恢复任何内容。（%1$s）</string>
     <string name="e_safety_without_note">没有副本，恢复就无法撤销。</string>
-    <string name="e_undo_confirm_text">这会放回恢复之前 Forge 保存的内容，并替换恢复带来的内容。之后 Forge 会重新启动。</string>
     <string name="e_delete_title">删除这部手机上的全部内容</string>
     <string name="e_delete_goes">会删除的内容：全部手环数据、你记录的所有内容（日志、饮食、体重、化验数值、目标、导入内容）、教练及其对话和密钥，以及所有设置。</string>
     <string name="e_delete_stays">会保留的内容：你所选文件夹中的备份，以及 Forge 写入 Health Connect 的内容。如果也想删除它们，请在那里删除。</string>

@@ -62,10 +62,7 @@ internal fun provenanceDisplayLabel(
         val raw = rawSource.removePrefix(VO2_MAX_ATTRIBUTION_PREFIX)
         return DisplayText.Resource(vo2MaxAttributionLabelRes(Vo2MaxEstimator.fromProvenanceId(raw)))
     }
-    // #103/queue-11a follow-up: the spo2 candidate-fallback rows in the vital-detail readings table
-    // (see [SPO2_CANDIDATE_ATTRIBUTION_SOURCE]) must read "strap estimate (unverified)" — the SAME
-    // string every other candidate-fallback surface uses — never a device name, which would
-    // misrepresent an unvalidated estimate as a calibrated reading in this table's Source column.
+    // A night's blood oxygen from the strap itself reads as on its tile ("from the strap", on a WHOOP 4.0 "unconfirmed").
     if (rawSource == SPO2_CANDIDATE_ATTRIBUTION_SOURCE) {
         return DisplayText.Resource(Spo2CandidateCaption.res)
     }

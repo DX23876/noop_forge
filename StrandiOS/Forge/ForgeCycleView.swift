@@ -11,6 +11,7 @@ import WhoopStore
 /// The phase, the shift and the next-period window are `CyclePhaseEngine`'s, read from the analysis pass;
 /// the cycle day counts from the start the wearer logged. Awareness only, opt-in, on this iPhone.
 struct ForgeCycleView: View {
+    @FollowsSettings(WorkoutSource.dismissedDefaultsKey) private var followed
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var appModel: AppModel
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
@@ -551,6 +552,7 @@ struct ForgeCycleDial: View {
 // MARK: - Cards
 
 struct ForgeCycleTopicCard: View {
+    @FollowsSettings private var followed
     let topic: ForgeCycleTopic
     let phase: ForgeCyclePhase
     let snap: ForgeCycleSnapshot
@@ -597,6 +599,7 @@ struct ForgeCycleTopicCard: View {
 /// One card's page: the phase, the short and the longer read, what the wearer's own nights show, and the
 /// studies behind it.
 struct ForgeCycleTopicView: View {
+    @FollowsSettings private var followed
     let topic: ForgeCycleTopic
     let phase: ForgeCyclePhase
     let snap: ForgeCycleSnapshot

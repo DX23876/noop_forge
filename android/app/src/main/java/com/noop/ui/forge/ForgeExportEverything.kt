@@ -27,6 +27,7 @@ import com.noop.R
 import com.noop.core.CoreReadableExport
 import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -50,7 +51,15 @@ internal fun ExportEverythingPage(onBack: () -> Unit) {
     var estimate by remember { mutableStateOf<CoreReadableExport.Estimate?>(null) }
     var running by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var progress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     BackHandler(enabled = !running) { onBack() }
+    LaunchedEffect(running) {
+        progress = null
+        while (running) {
+            progress = withContext(Dispatchers.IO) { CoreReadableExport.progress() } ?: progress
+            delay(300)
+        }
+    }
 
     LaunchedEffect(Unit) {
         estimate = withContext(Dispatchers.IO) { runCatching { CoreReadableExport.estimate(context) }.getOrNull() }
@@ -110,9 +119,13 @@ internal fun ExportEverythingPage(onBack: () -> Unit) {
         }) {
             Column {
                 if (running) {
-                    LinkRow(stringResource(R.string.forge_working), stringResource(R.string.e_export_writing), busy = true) {}
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space2),
-                                            color = colors.accent)
+                    val files = progress
+                    LinkRow(StudioText.t("Working…"),
+                            files?.let { (done, total) -> StudioText.t("Writing file %lld of %lld", minOf(done + 1, total), total) },
+                            busy = true) {}
+                    val bar = Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space2)
+                    if (files == null) LinearProgressIndicator(modifier = bar, color = colors.accent)
+                    else LinearProgressIndicator(progress = { files.first.toFloat() / files.second }, modifier = bar, color = colors.accent)
                 } else {
                     ActionRow(Icons.Rounded.IosShare, stringResource(R.string.e_export_title)) {
                         save.launch(CoreReadableExport.suggestedName())

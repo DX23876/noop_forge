@@ -65,8 +65,8 @@ internal fun CoachFirstUseNote(info: CoreCoach.Info, onMore: () -> Unit, onGotIt
                 }
                 Text(info.more, style = NoopType.footnote, color = Palette.accent,
                      modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onMore).padding(8.dp))
-                Text(info.gotIt, style = NoopType.headline, color = Palette.textPrimary, textAlign = TextAlign.Center,
-                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Palette.accent)
+                Text(info.gotIt, style = NoopType.headline, color = solidButton().ink, textAlign = TextAlign.Center,
+                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(solidButton().fill)
                          .clickable(onClick = onGotIt).padding(vertical = 14.dp))
             }
         }

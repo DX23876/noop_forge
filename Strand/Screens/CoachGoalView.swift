@@ -10,6 +10,7 @@ import StrandCore
 ///   • `motivation` is the most personal thing the app holds. It stays on the device unless you
 ///     explicitly turn on sharing, and the UI says so rather than burying it in a privacy policy.
 struct CoachGoalEditorView: View {
+    @FollowsSettings("profile.weightKg", GoalPrefs.longTermLimitKey) private var followed
     @ObservedObject private var store = CoachGoalStore.shared
     @Environment(\.dismiss) private var dismiss
 

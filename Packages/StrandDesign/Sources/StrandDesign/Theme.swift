@@ -696,9 +696,10 @@ public extension ThemePalette {
     }
 }
 
-/// How a screen's main button is filled.
+/// How a theme fills what is chosen: segments, switches and a card's prominent chip. A page's main button is solid in
+/// every theme and does not ask this.
 public enum ThemeButtonFill: String, Codable, Sendable, CaseIterable {
-    /// The accent washed behind accent text (the drawing before themes).
+    /// A quiet fill behind words in the accent (the drawing before themes).
     case tinted
     /// A capsule filled with the accent, its text in `onAccent`.
     case filledPill

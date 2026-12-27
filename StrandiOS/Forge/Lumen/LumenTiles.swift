@@ -36,6 +36,8 @@ struct LumenTileView: View {
         var burned: Double?
         var stressNow: Double?
         var debtMinutes: Double?
+        /// "from 26 Dec" when the newest balance is not today's.
+        var debtDay: String?
         var routine: String?
         var weights: [(day: String, kg: Double)] = []
         var night: Double?
@@ -180,7 +182,8 @@ struct LumenTileView: View {
         let label = String(localized: "tile.sleepDebt", defaultValue: "Sleep debt",
                            comment: "Short label under the sleep debt figure on a Today tile; keep to about 11 letters")
         guard let debt = read?.debtMinutes else { return Face(title: "—", subtitle: label) }
-        return Face(title: LumenText.duration(debt), subtitle: label)
+        // The balance of an earlier night says which night that was.
+        return Face(title: LumenText.duration(debt), subtitle: read?.debtDay ?? label)
     }
 
     private var workoutFace: Face {
@@ -220,30 +223,7 @@ struct LumenTileView: View {
     // MARK: Where a tile opens
 
     private var open: LumenOpen {
-        switch piece {
-        case .heart: return .more(.live)
-        case .effort: return .forge(.effort(stored: rings.effortStored, charge: rings.ownCharge))
-        case .charge: return .forge(.charge)
-        case .sleep: return .forge(.rest(rings.rest))
-        case .steps: return .tab(Self.measureRoute("steps"))
-        case .debt: return .tab(Self.measureRoute("sleep_debt_min"))
-        case .weight: return .tab(.weight)
-        case .calories: return .tab(.energy)
-        case .stress: return .tab(.stress)
-        case .bedtime: return .more(.alarms)
-        case .workout: return .forge(.weekPlan)
-        case .cycle: return .forge(.cycle)
-        case .breathe: return .breathe
-        case .food: return .forge(.food)
-        case .rhythm: return .more(.rhythm)
-        default: return .tab(.fullDayChart)
-        }
-    }
-
-    /// The page a measure tile opens for the same key (`ForgeMeasureWidget`).
-    static func measureRoute(_ key: String) -> TabRoute {
-        let source = ForgeWidgetMeasures.all.first { $0.key == key }?.source ?? Repository.whoopSource
-        return .metricSourced(key: key, source: MetricCatalog.detailSource(key: key, source: source))
+        .piece(piece, shown: .init(rings: rings))
     }
 
     // MARK: Reads
@@ -268,12 +248,16 @@ struct LumenTileView: View {
         case .stress:
             next.stressNow = await LumenStress.summary(repo: repo, now: now).stressNow
         case .debt:
-            next.debtMinutes = await repo.tileHistory(key: "sleep_debt_min", days: TileMeasures.windowDays(forKey: "sleep_debt_min")).points.last?.value
+            let todayKey = Repository.logicalDayKey(now)
+            let reading = await repo.tileHistory(key: "sleep_debt_min", days: TileMeasures.windowDays(forKey: "sleep_debt_min"))
+                .reading(key: "sleep_debt_min", todayKey: todayKey)
+            next.debtMinutes = reading.value
+            next.debtDay = reading.state == .earlier ? reading.line(key: "sleep_debt_min", todayKey: todayKey) : nil
         case .workout:
             let plan = await repo.nativeTrainingPlan()
             next.routine = TrainingHubModel.routines(in: plan, on: now).first?.title
         case .weight:
-            next.weights = await repo.tileHistory(key: "weight", days: 120).points.map { (day: $0.day, kg: $0.value) }
+            next.weights = await repo.tileHistory(key: "weight", days: TileMeasures.windowDays(forKey: "weight")).points.map { (day: $0.day, kg: $0.value) }
         case .sleep:
             next.night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }.map { $0.asleepMinutes.rounded() }
         case .food:
@@ -303,7 +287,7 @@ struct LumenCycleTile: View {
         let _ = cycle.request(seq: cycleEnabled ? "\(repo.cycleTrackingSeq)-\(repo.refreshSeq)-\(showFertile)-\(appModel.cyclePhase?.phase.rawValue ?? "")" : "off",
                               repo: repo, model: appModel, enabled: cycleEnabled)
         let face = self.face
-        LumenOpening(open: .forge(.cycle)) {
+        LumenOpening(open: .piece(.cycle)) {
             LumenSlotTile(symbol: LumenPiece.cycle.symbol, tint: LumenPiece.cycle.tint, title: face.title,
                           subtitle: face.subtitle)
         }

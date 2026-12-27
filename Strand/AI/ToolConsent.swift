@@ -42,6 +42,37 @@ enum CoachDataAccessMode: String, CaseIterable, Identifiable {
         }
         return .expert
     }
+
+    /// The level shown before anything was chosen. An untouched install holds no purposes yet; turning
+    /// sharing on later grants exactly the Essentials set (`ToolConsent.load`), so that is what it shows.
+    static func preview(for enabled: Set<CoachPurpose>) -> CoachDataAccessMode {
+        enabled.isEmpty ? .essentials : current(for: enabled)
+    }
+
+    /// What this level lets through, the same table the connected Data access page writes. Expert shows the
+    /// wearer's own set. In the order of `CoachPurpose`.
+    func previewLists(enabled: Set<CoachPurpose>) -> (granted: [CoachPurpose], withheld: [CoachPurpose]) {
+        let set = purposes ?? enabled
+        return (CoachPurpose.allCases.filter(set.contains), CoachPurpose.allCases.filter { !set.contains($0) })
+    }
+}
+
+extension CoachPurpose {
+    /// The purpose in everyday words, for the list "What the coach may read" before a key is entered.
+    var previewName: String {
+        switch self {
+        case .coreBiometrics: return String(localized: "Charge, sleep and today's readings")
+        case .longHistory: return String(localized: "Long-term trends, as short summaries")
+        case .workouts: return String(localized: "Workouts and heart rate zones")
+        case .planning: return String(localized: "Training plans and goals")
+        case .stress: return String(localized: "Today's stress level")
+        case .logs: return String(localized: "Journal, caffeine and health records")
+        case .sensitiveLogs: return String(localized: "Sensitive journal entries")
+        case .memory: return String(localized: "Facts you asked it to remember")
+        case .patterns: return String(localized: "Your personal patterns")
+        case .food: return String(localized: "Your food log")
+        }
+    }
 }
 
 extension CoachTool {

@@ -7,6 +7,7 @@ import StrandAnalytics
 /// share nobody can name: reached periods are filled in the goal's colour, "almost" ones tinted, missed ones
 /// grey, paused ones dashed, and the running period is outlined. Tapping a tile selects it, as the columns did.
 struct GoalSeriesTiles: View {
+    @FollowsSettings private var followed
     struct Tile: Identifiable {
         let id: String
         let value: String

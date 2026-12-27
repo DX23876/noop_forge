@@ -25,10 +25,15 @@ public enum ForgeTodayReads {
     /// Each sport's usual Effort: the median of its sessions that carry an Effort, for sports with at least
     /// `minimumSessions` of them.
     public static func usualEffort(_ rows: [WorkoutRow], minimumSessions: Int = 3) -> [String: Double] {
+        usualEffort(bySport: Dictionary(grouping: rows.filter { $0.strain != nil }, by: \.sport).mapValues { $0.compactMap(\.strain) },
+                    minimumSessions: minimumSessions)
+    }
+
+    /// The same from the Efforts alone, for a host that hands over figures instead of rows.
+    public static func usualEffort(bySport efforts: [String: [Double]], minimumSessions: Int = 3) -> [String: Double] {
         var out: [String: Double] = [:]
-        for (sport, group) in Dictionary(grouping: rows.filter { $0.strain != nil }, by: \.sport)
-        where group.count >= minimumSessions {
-            let xs = group.compactMap(\.strain).sorted()
+        for (sport, group) in efforts where group.count >= minimumSessions {
+            let xs = group.sorted()
             out[sport] = xs.count % 2 == 1 ? xs[xs.count / 2] : (xs[xs.count / 2 - 1] + xs[xs.count / 2]) / 2
         }
         return out

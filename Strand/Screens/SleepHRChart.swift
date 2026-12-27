@@ -203,6 +203,7 @@ struct SleepHRChart: View {
 
 /// Opens the pulse of a night over the whole screen, with the same reading, the same gaps and the same second curve.
 struct NightPulseLargeButton: View {
+    @FollowsSettings private var followed
     let beats: [HRBucket]
     let night: ClosedRange<Date>
     let gaps: [ChartGapMark]

@@ -212,7 +212,7 @@ private fun RaceStepBar(title: String, enabled: Boolean, onBack: (() -> Unit)?, 
                 Icon(studioSymbol("chevron.left"), null, tint = Forge.colors.text)
             }
         }
-        Box(Modifier.weight(1f).heightIn(min = 50.dp).clip(CircleShape).background(builderAccent())
+        Box(Modifier.weight(1f).heightIn(min = 50.dp).clip(CircleShape).background(Forge.colors.trainingFill)
             .clickable(enabled = enabled, role = Role.Button, onClick = onNext), contentAlignment = Alignment.Center) {
             Text(title, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = studioOnAccent())
         }
