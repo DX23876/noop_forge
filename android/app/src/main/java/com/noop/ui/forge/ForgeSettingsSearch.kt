@@ -104,7 +104,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         listOf("measurement system", "metric", "imperial", "distance", "pace", "temperature", "celsius", "fahrenheit",
                "kilograms", "pounds", "skin temperature", "effort scale")),
     SettingsSearchEntry(ForgeSettingsPage.Appearance, R.string.fsp6_ss_style,
-        listOf("theme", "dark mode", "light mode", "preset", "accent colour", "app icon", "coloured icons", "tab bar",
+        listOf("theme", "dark mode", "light mode", "preset", "accent colour", "app icon", "home screen icon", "coloured icons", "tab bar",
                "rings", "score rings", "classic rings", "living rings", "coloured rings", "own theme", "chart line", "grid",
                "sleep stage pattern", "colour blind")),
     SettingsSearchEntry(ForgeSettingsPage.Appearance, R.string.forge_settings_background,

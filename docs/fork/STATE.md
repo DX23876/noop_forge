@@ -17,11 +17,9 @@ common release. Packages in work, each on its own local branch:
 
 | Branch | Package |
 |---|---|
-| `feature/big-charts` | one way of reading every chart, honest gaps, landscape, metric pages built alike |
 | `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
 | `feature/big-theme-lab-two` | stopped, the look was rejected; kept for its content files (sections described as kinds, not cards) |
 | `feature/big-words` | second round of the texts: what still says NOOP, and the texts of the packages below |
-| `feature/big-review-fixes` | nine findings of the read-only review of data, alarm and imports (none severe) |
 | `feature/big-screen-fixes` | fifteen findings of the read-only review of the screens (two severe) |
 | `feature/big-design-kit` | paused until the designs are settled: a folder with which people and AI agents write a theme file |
 
@@ -59,8 +57,9 @@ customising.
 - 2026-12-26, evening: merged after the notes above: the page fixes of the read-only review (c90c8238a: what a tap asks for comes to the front, food shows
   at once, warnings never fold away), the permission texts in every language (da5cc3df4), readable accent and amber for Anvil's light look (1befb45b0,
   theme and contrast tests of StrandDesign and StrandCore pass).
-- Written, not merged yet: alarm and import fixes (`feature/big-review-fixes`, core 2,153 tests and the Android alarm tests pass), charts
-  (`feature/big-charts`, repairing its review), app icons (`feature/big-icons`). Next: Today's messages in one place, with the customising package.
+- Merged on 2026-12-27: alarm and import fixes (`feature/big-review-fixes`), charts and metric pages (`feature/big-charts`, a4f550b8b), new coach
+  portraits. In work: the texts of the charts (until then the translation gate fails), customising with Today's messages in one card
+  (`feature/big-customising`), water in fluid ounces (`feature/big-screen-fixes`). App icons in metal are merged, their seven texts not yet. Still true: no Apple app build since the merges, nobody has seen the pages on a screen.
 - Still not done: an Apple app build since the merges, StrandTests, the photo round.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)

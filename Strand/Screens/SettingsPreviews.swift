@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 
 /// A choice shown as pictures: one large tile per option with a drawing of what it changes and its name, the
@@ -218,16 +219,45 @@ struct MotifPreview: View {
 }
 
 #if os(iOS)
-/// The app icon as it would sit on the Home Screen (a small copy of each icon's artwork).
-struct AppIconPreview: View {
-    let navy: Bool
+/// The app icons as they sit on the Home Screen, with their names; a tap changes the icon at once and the system says
+/// so. The chosen one is read from the system, so the gallery can never show another icon than the Home Screen, and
+/// an icon chosen before the gallery existed stays chosen.
+struct AppIconGallery: View {
+    @State private var chosen = AppIconCatalog.choice(appleIcon: UIApplication.shared.alternateIconName).id
+    @State private var failure: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Image(navy ? "icon-preview-navy" : "icon-preview-default")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 56, height: 56)
-            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        SettingsPreviewTiles(title: "App icon", options: AppIconCatalog.all.map { ($0.id, Text(AppIconText.name($0))) },
+                             selection: Binding(get: { chosen }, set: { apply($0) }),
+                             columns: typeSize.isAccessibilitySize ? 2 : 4, height: 60) { id in
+            Image(AppIconCatalog.choice(id: id).applePreview)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 60, height: 60)
+                .clipShape(RoundedRectangle(cornerRadius: 13.5, style: .continuous))
+        }
+        .alert("Couldn't change the app icon", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(failure ?? "")
+        }
+    }
+
+    /// Shows the choice at once; a refusal by the system takes it back to the icon that is really set.
+    private func apply(_ id: String) {
+        chosen = id
+        Task { @MainActor in
+            let app = UIApplication.shared
+            let target = AppIconCatalog.choice(id: id).appleIcon
+            guard app.alternateIconName != target else { return }
+            do {
+                try await app.setAlternateIconName(target)
+            } catch {
+                failure = error.localizedDescription
+            }
+            chosen = AppIconCatalog.choice(appleIcon: app.alternateIconName).id
+        }
     }
 }
 #endif

@@ -148,6 +148,7 @@ import com.noop.ui.HrvWindow
 import com.noop.ui.LightTokens
 import com.noop.ui.LocalHostedChrome
 import com.noop.ui.NoopLimitationsScreen
+import com.noop.ui.LiveSessionRunner
 import com.noop.ui.NoopPrefs
 import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
@@ -164,7 +165,6 @@ import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
 import com.noop.ui.WhatsNewSheet
 import com.noop.ui.WhoopModelComparisonScreen
-import com.noop.ui.setAppIcon
 import com.noop.ui.waistCmStep
 import com.noop.ui.waistInchesStep
 import com.noop.ui.watchActive
@@ -582,7 +582,11 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
                 }
                 ForgeSettingsPage.LanguageUnits -> LanguageUnitsSection(context, ::change)
-                ForgeSettingsPage.Appearance -> AppearanceSection(::change) { onOpen(ForgeSettingsSub.ThemeLibrary) }
+                ForgeSettingsPage.Appearance -> {
+                    val workout by viewModel.activeWorkout.collectAsStateWithLifecycle()
+                    val session by LiveSessionRunner.active.collectAsStateWithLifecycle()
+                    AppearanceSection(::change, workoutRunning = workout != null || session != null) { onOpen(ForgeSettingsSub.ThemeLibrary) }
+                }
                 // The dashboard styles were the Today screens under the old design; with no way back to it
                 // they would only offer a Today nobody reaches. The Mac still has them, where there is no
                 // new design (iOS `todayLayoutCard`, macOS only since the same day).

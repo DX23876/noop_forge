@@ -391,7 +391,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .design,
             title: "Style",
-            keywords: ["theme", "dark mode", "light mode", "preset", "accent colour", "app icon",
+            keywords: ["theme", "dark mode", "light mode", "preset", "accent colour", "app icon", "home screen icon",
                        "coloured icons", "tab bar", "rings", "score rings", "classic rings", "living rings",
                        "coloured rings", "own theme", "chart line", "grid", "sleep stage pattern", "colour blind"]
         ),

@@ -326,13 +326,30 @@ targets:
         AppGroupIdentifier: "$(APP_GROUP_ID)"
         LSApplicationCategoryType: public.app-category.healthcare-fitness
         UILaunchScreen: {}
-        # Alternate app icons (v3 "Titanium & Gold"). The primary icon stays the asset-catalog
-        # AppIcon (machined titanium); the alternate "AppIcon-Navy" (blued titanium) is declared
-        # here so UIApplication.setAlternateIconName("AppIcon-Navy") can switch to it at runtime.
+        # Alternate app icons, one entry per `appleIcon` of `AppIconCatalog` (StrandCore), chosen under Appearance
+        # through UIApplication.setAlternateIconName. The app's own icon stays the asset catalog's AppIcon.
         # CFBundleIconFiles is intentionally empty — the artwork lives in the asset catalog, shipped
         # via ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS, so no loose PNGs are listed here.
         CFBundleIcons:
           CFBundleAlternateIcons:
+            AppIcon-Forged:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Chrome:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Titanium:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Lumen:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Copper:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Black:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
             AppIcon-Navy:
               CFBundleIconFiles: []
               UIPrerenderedIcon: false
@@ -454,8 +471,8 @@ targets:
         PRODUCT_NAME: "NOOP Forge"
         PRODUCT_MODULE_NAME: NOOP_Staging
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # Ship every *.appiconset (not just the primary AppIcon) so the alternate "AppIcon-Navy"
-        # set is compiled into the bundle and is available to UIApplication.setAlternateIconName.
+        # Ship every *.appiconset (not just the primary AppIcon) so the alternate
+        # icons are compiled into the bundle and available to UIApplication.setAlternateIconName.
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1,2"

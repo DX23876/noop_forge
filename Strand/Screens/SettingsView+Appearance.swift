@@ -334,23 +334,9 @@ extension SettingsPageContent {
             }
             #if os(iOS)
             rowDivider   // #79: separator before App icon (inside #if so macOS keeps a single divider)
-            if NoopVisualStyle.skin == .forge {
-                SettingsPreviewTiles(title: "App icon", options: [(false, Text("Default")), (true, Text("Navy"))],
-                                     selection: $useNavyIcon) { AppIconPreview(navy: $0) }
-                    .onChangeCompat(of: useNavyIcon) { applyAppIcon($0) }
-            } else {
-                FormRow(label: "App icon") {
-                    Picker("App icon", selection: $useNavyIcon) {
-                        Text("Default").tag(false)
-                        Text("Navy").tag(true)
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .appleInspiredTint("settings.controls")
-                    .accessibilityLabel("App icon")
-                    .onChangeCompat(of: useNavyIcon) { applyAppIcon($0) }
-                }
-            }
+            // iPhone and iPad only. The Mac's Dock icon belongs to the signed app bundle: changing it for good would
+            // write into the bundle, and a change for the running app alone is gone as soon as it quits.
+            AppIconGallery()
             #endif
     }
 
@@ -896,28 +882,6 @@ extension SettingsPageContent {
                 .settingsCaption()
         }
     }
-
-    #if os(iOS)
-    /// Apply the alternate-icon choice. Runs on the main actor (UIKit requirement) and tolerates the
-    /// no-op cases (already-set, unsupported); on failure it surfaces the error and reverts the toggle
-    /// so the control never disagrees with what's actually on the Home Screen.
-    func applyAppIcon(_ useNavy: Bool) {
-        Task { @MainActor in
-            let target = useNavy ? "AppIcon-Navy" : nil
-            // No-op if iOS already shows the requested icon (avoids a needless system prompt).
-            guard UIApplication.shared.supportsAlternateIcons,
-                  UIApplication.shared.alternateIconName != target else { return }
-            do {
-                try await UIApplication.shared.setAlternateIconName(target)
-            } catch {
-                useNavyIcon = !useNavy
-                backupAlertTitle = String(localized: "Couldn't change the app icon")
-                backupAlertMessage = error.localizedDescription
-                showBackupAlert = true
-            }
-        }
-    }
-    #endif
 }
 
 // MARK: - Custom accent colour bridge
