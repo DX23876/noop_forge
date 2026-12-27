@@ -95,7 +95,7 @@ object ScheduledReportPolicy {
         chargePct?.let { parts.add(text.get(R.string.notif_morning_charge) + " $it") }
         restPct?.let { parts.add(text.get(R.string.notif_morning_rest) + " $it") }
         if (parts.isEmpty()) return null
-        val body = parts.joinToString(" · ") + ". " + text.get(R.string.notif_morning_suffix)
+        val body = parts.joinToString(" · ")
         return text.get(R.string.notif_morning_title) to body
     }
 
@@ -115,7 +115,7 @@ object ScheduledReportPolicy {
         effortDisplay?.let { pieces.add(text.get(R.string.notif_workout_effort) + " $it/$effortMaxLabel") }
         pieces.add(durationLabel)
         avgHr?.let { pieces.add(text.get(R.string.notif_avg_bpm, it)) }
-        val body = pieces.joinToString(" · ") + ". " + text.get(R.string.notif_workout_suffix)
+        val body = pieces.joinToString(" · ")
         return text.get(R.string.notif_workout_title, sportLabel) to body
     }
 

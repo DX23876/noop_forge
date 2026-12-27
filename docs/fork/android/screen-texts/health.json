@@ -58,7 +58,6 @@
   {"text": "Some signals are up, but you logged {}. That is the more likely explanation. On-device estimate, not a diagnosis.", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens localizedIllnessCopy"},
   {"text": "A few signals are mildly up: {}. Nothing alarming, but a calmer day may help. On-device estimate, not a diagnosis.", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens localizedIllnessCopy"},
   {"text": "Still learning your baseline and keeping an eye on your signals.", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens localizedIllnessCopy"},
-  {"text": "Hard or late workout", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens localizedConfounder"},
   {"text": "WHOOP import", "file": "VitalSignsSummary.swift", "why": "open"},
   {"text": "Forge computed", "file": "VitalSignsSummary.swift", "why": "open"},
   {"text": "Blood O₂", "file": "VitalSignsSummary.swift", "why": "open"},

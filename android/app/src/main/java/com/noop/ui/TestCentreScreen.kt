@@ -248,7 +248,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
         if (section == null && !watch) SettingsSectionTC(
             icon = Icons.AutoMirrored.Filled.DirectionsWalk,
             title = stringResource(R.string.ground_truth_title),
-            blurb = stringResource(R.string.ground_truth_test_centre_desc),
+            blurb = com.noop.core.StudioText.t("Record, review, export, and delete bounded 100 Hz motion sessions. Normal sync is unchanged."),
         ) {
             // The 4.0's raw-data variant is decoded but has never been seen on real 4.0 hardware. The
             // iOS card says the same since 2026-11-15; a tester's first capture is what confirms it.
