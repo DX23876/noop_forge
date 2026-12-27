@@ -89,6 +89,11 @@ enum CoreMedications {
                                                  endDay: string("endDay"), remind: (args["remind"] as? NSNumber)?.boolValue ?? true)
                 let link = MedicationJournal.Link(behaviourId: behaviour, amount: (args["amount"] as? NSNumber)?.doubleValue, unit: string("unit"))
                 return CoreRead.json(Saved(medication: try await MedicationJournal.take(link, as: entry, store: store, now: clock.now, timeZone: clock.timeZone)))
+            case "medications.setOn":
+                // The switch on the Extras page: off, nothing is reminded of and the journal asks for its medicines again.
+                guard let on = (args["on"] as? NSNumber)?.boolValue else { return #"{"error":"args"}"# }
+                try await MedicationPlan.setOn(on, store: store)
+                return CoreRead.json(["ok": true])
             case "medications.delete":
                 guard let id = string("id") else { return #"{"error":"args"}"# }
                 return CoreRead.json(["ok": try await MedicationJournal.delete(id, store: store, now: clock.now)])

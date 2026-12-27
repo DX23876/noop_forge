@@ -100,10 +100,10 @@ public enum MedicationJournal {
     }
 
     /// The journal entries the list asks for on `day`: leave them out of the quick log and the journal page. One whose medication has not
-    /// begun or has ended is logged in the journal again.
+    /// begun or has ended is logged in the journal again, and so is every one while the plan is switched off.
     public static func covered(on day: String, store: WhoopStore) async throws -> Set<String> {
         let links = try await links(store)
-        guard !links.isEmpty else { return [] }
+        guard !links.isEmpty, await MedicationPlan.isOn(store: store) else { return [] }
         return Set(try await store.medications().filter { $0.startDay <= day && ($0.endDay.map { $0 >= day } ?? true) }.compactMap { links[$0.id]?.behaviourId })
     }
 

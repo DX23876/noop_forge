@@ -24,6 +24,9 @@ object CoreMedications {
     /** The same for the button of a reminder, on a background thread of the receiver. */
     fun answerNow(context: Context, doses: List<Dose>, answer: Answer): CoreAnswer = CoreAsk.now(context, "medications.answer", given(doses, answer))
 
+    /** What the switch says: off, nothing is reminded of and the journal asks for its medicines again. Blocking, as [reminders]. */
+    fun setOn(context: Context, on: Boolean): CoreAnswer = CoreAsk.now(context, "medications.setOn", args("on" to on))
+
     /** The reminders of the next [days], 14 at most. Blocking: the scheduler runs on a thread of its own. */
     fun reminders(context: Context, days: Int = 14): CoreAnswer = CoreAsk.now(context, "medications.reminders", args("days" to days))
 
