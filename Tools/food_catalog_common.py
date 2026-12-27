@@ -30,8 +30,8 @@ NUTRIENTS: list[str] = [
     "vitamin_c_mg", "pantothenic_mg", "biotin_ug",
 ]
 
-# Nutrients the app knows that no catalogue table carries: caffeine comes from the food recognition's estimate
-# (journal plan 2026-12-07), not from BLS or Open Food Facts. The app reads table columns by name, so a table
+# Nutrients the app knows that no catalogue table carries: caffeine comes from a label, the food
+# recognition's estimate or the app's own typical values (FoodCaffeine.swift), not from BLS or Open Food Facts. The app reads table columns by name, so a table
 # without them imports with them unknown.
 APP_ONLY_NUTRIENTS: set[str] = {"caffeine_mg"}
 

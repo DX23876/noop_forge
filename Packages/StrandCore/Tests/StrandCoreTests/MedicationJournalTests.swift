@@ -39,6 +39,42 @@ final class MedicationJournalTests: XCTestCase {
         XCTAssertFalse(o.offer, "asked once"); XCTAssertEqual(o.items.count, 1, "still to be found in the list")
     }
 
+    /// Vitamin D in the medication list and as a supplement: asked for there alone, counted once, gone with the tick.
+    func testASupplementOnTheListIsAskedForOnceAndCountsOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        let when = Date(timeIntervalSince1970: TimeInterval(now))
+        let kept = await FoodSupplements.save(store: store, id: nil, name: "Vitamin D3", doseLabel: nil, perDose: ["vitamin_d_ug": 25], now: when)
+        let product = try XCTUnwrap(kept)
+        await FoodSupplements.save(store: store, id: nil, name: "Zink", doseLabel: nil, perDose: ["zinc_mg": 10], now: when)
+        let m = try await MedicationPlan.save(entry("vitamin d3 1000 IE"), store: store, now: at("2026-12-19", 12), timeZone: zone)
+        var rows = await FoodSupplements.day(store: store, today)
+        XCTAssertEqual(rows.filter(\.onMedicationList).map(\.id), [product.id])
+        XCTAssertFalse(FoodSupplements.offersAll(rows), "one is open here, the other is ticked in the list")
+        let all = await FoodSupplements.takeAll(store: store, day: today, now: when)
+        XCTAssertEqual(all.map(\.name), ["Zink"])
+
+        let tick = MedicationJournal.Tick(medicationId: m.id, day: today, minute: 480)
+        for _ in 0..<2 { _ = try await MedicationJournal.answer(.taken, [tick], store: store, now: now, timeZone: zone) }
+        rows = await FoodSupplements.day(store: store, today)
+        XCTAssertEqual(rows.first { $0.id == product.id }?.doses, 1, "a second tap counts nothing twice")
+        let page = await FoodSupplements.entries(store: store, from: today, to: today)
+        XCTAssertEqual(page.count, 2)
+        let coach = await FoodSupplements.entries(store: store, from: today, to: today, forCoach: true)
+        XCTAssertEqual(coach.map(\.name), ["Zink"], "the medication list never reaches the coach")
+        let board = await QuickLog.board(reader: reader(store), languageTag: "en", water: nil, now: when)
+        XCTAssertFalse(board.items.contains { ["vitamin_d", "zinc"].contains($0.id) }, "both are marked elsewhere")
+
+        _ = try await MedicationJournal.answer(nil, [tick], store: store, now: now, timeZone: zone)
+        rows = await FoodSupplements.day(store: store, today)
+        XCTAssertEqual(rows.first { $0.id == product.id }?.doses, 0)
+    }
+
+    func testAStrengthIsNoPartOfTheName() {
+        XCTAssertEqual(FoodSupplements.plainName(" Vitamin D3 1000 IU"), "vitamin d3")
+        XCTAssertEqual(FoodSupplements.plainName("Magnesium 400mg abends"), "magnesium")
+        XCTAssertNotEqual(FoodSupplements.plainName("Vitamin B12"), FoodSupplements.plainName("Vitamin B6"))
+    }
+
     func testTheUsualTimeIsLeftOpenWhenItVaries() {
         XCTAssertNil(MedicationJournal.usual([480, 485]))
         XCTAssertNil(MedicationJournal.usual([60, 400, 800, 1_200]))

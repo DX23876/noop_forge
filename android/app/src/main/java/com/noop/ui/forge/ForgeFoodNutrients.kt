@@ -46,8 +46,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.noop.R
 import com.noop.core.CoreFood
+import com.noop.core.StudioText
 import com.noop.ui.legibleText
 import java.text.NumberFormat
 import java.util.Locale
@@ -70,11 +73,14 @@ internal val foodNutrientGroups: List<Pair<Int, List<String>>> = listOf(
 @Composable
 internal fun nutrientName(key: String): String = when (val id = nutrientNameRes(key)) { null -> key; else -> stringResource(id) }
 
-private fun nutrientNameRes(key: String): Int? = when (key) {
+internal fun nutrientNameRes(key: String): Int? = when (key) {
     "protein_g" -> R.string.food_n_protein_g
     // Carbohydrate and fat had no name here and printed their raw keys in the entry's nutrient list.
     "carbs_g" -> R.string.food_carbs
     "fat_g" -> R.string.food_fat
+    "energy_kcal" -> R.string.food_energy
+    "alcohol_g" -> R.string.food_part_alcohol
+    "caffeine_mg" -> R.string.l10n_caffeine_log_caffeine_22859fa3
     "fiber_g" -> R.string.food_n_fiber_g
     "sugar_g" -> R.string.food_n_sugar_g
     "sat_fat_g" -> R.string.food_n_sat_fat_g
@@ -141,10 +147,25 @@ private fun PinnedRow(key: String, row: CoreFood.NutrientRow?) {
                  tint = if (ref != null && row.atMost && eaten > ref) Forge.colors.effort else Forge.colors.food)
 }
 
+/** What the row's colour says, for TalkBack (iOS `FoodNutrientRow.statusWord`). */
+private fun nutrientStatusWord(row: CoreFood.NutrientRow): String = when (row.status) {
+    "fine" -> StudioText.t("In range")
+    "attention" -> when {
+        row.source == "own" && row.atMost -> StudioText.t("Above your target")
+        row.source == "own" -> StudioText.t("Below your target")
+        row.atMost -> StudioText.t("Above the recommendation")
+        else -> StudioText.t("Below the recommendation")
+    }
+    "incomplete" -> StudioText.t("Not enough data")
+    "mostlyModel" -> StudioText.t("Estimated")
+    else -> StudioText.t("No recommendation")
+}
+
 /** Badge, name, the amount against its recommendation, and a thin bar in the page's one tone. */
 @Composable
 private fun NutrientLine(key: String, value: Double, reference: Double?, atMost: Boolean, tint: androidx.compose.ui.graphics.Color,
-                         pinned: Boolean = false, attention: Boolean = false, note: String? = null) {
+                         pinned: Boolean = false, attention: Boolean = false, note: String? = null,
+                         supplements: String? = null, over: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         NutrientBadge(key)
         Spacer(Modifier.width(ForgeMetrics.space3))
@@ -174,6 +195,8 @@ private fun NutrientLine(key: String, value: Double, reference: Double?, atMost:
                     Box(Modifier.fillMaxWidth(min(1.0, share).toFloat()).height(4.dp).background(tint, RoundedCornerShape(2.dp)))
                 }
             }
+            if (supplements != null) Text(supplements, style = Forge.type.caption, color = Forge.colors.textSecondary)
+            if (over != null) Text(over, style = Forge.type.caption, color = Forge.colors.effort)
             if (note != null) Text(note, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
     }
@@ -181,8 +204,20 @@ private fun NutrientLine(key: String, value: Double, reference: Double?, atMost:
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood.NutrientReport, pinned: List<String>,
-                                    onPin: (String) -> Unit, onBack: () -> Unit) {
+internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood.NutrientReport, goalKcal: Double?,
+                                    pinned: List<String>, onPin: (String) -> Unit, onTargets: () -> Unit, onBack: () -> Unit) {
+    var menuFor by remember { mutableStateOf<String?>(null) }
+    var targetFor by remember { mutableStateOf<CoreFood.NutrientRow?>(null) }
+    var more by remember { mutableStateOf<FoodMorePage?>(null) }
+    more?.let { page ->
+        androidx.activity.compose.BackHandler { more = null }
+        when (page) {
+            is FoodMorePage.Richest -> ForgeFoodRichestPage(page.nutrient) { more = null }
+            FoodMorePage.Charts -> ForgeFoodChartsPage { more = null }
+            FoodMorePage.Report -> ForgeFoodReportPage(goalKcal) { more = null }
+        }
+        return
+    }
     var open by remember { mutableStateOf<String?>(null) }
     var showWeek by remember { mutableStateOf(true) }
     var info by remember { mutableStateOf(false) }
@@ -213,16 +248,30 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
                         "incomplete", "mostlyModel" -> Forge.colors.textTertiary
                         else -> Forge.colors.food
                     }
-                    Column(Modifier.fillMaxWidth().combinedClickable(onClick = { open = if (open == row.nutrient) null else row.nutrient },
-                                                                     onLongClick = { onPin(row.nutrient) })
+                    val spoken = nutrientStatusWord(row)
+                    Column(Modifier.fillMaxWidth().semantics { stateDescription = spoken }.combinedClickable(onClick = { open = if (open == row.nutrient) null else row.nutrient },
+                                                                     onLongClick = { menuFor = row.nutrient })
                         .padding(vertical = ForgeMetrics.space3)) {
                         NutrientLine(row.nutrient, row.average, row.reference, row.atMost, tint, pinned = row.nutrient in pinned,
                                      attention = row.status == "attention", note = when {
                                          row.status == "incomplete" -> stringResource(R.string.food_nutrient_too_few)
                                          row.status == "mostlyModel" -> stringResource(R.string.food_nutrient_mostly_model)
                                          estimated >= 0.25 -> stringResource(R.string.food_nutrients_estimated, (estimated * 100).roundToInt())
+                                         row.source == "own" -> StudioText.t("Your target")
                                          else -> null
-                                     })
+                                     }, supplements = supplementNote(row), over = upperNote(row))
+                        androidx.compose.material3.DropdownMenu(menuFor == row.nutrient, onDismissRequest = { menuFor = null }) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text((if (row.nutrient in pinned) StudioText.t("Unpin from the Food page") else StudioText.t("Pin to the Food page"))) },
+                                onClick = { menuFor = null; onPin(row.nutrient) })
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(StudioText.t("Foods with the most of it")) },
+                                onClick = { menuFor = null; more = FoodMorePage.Richest(row.nutrient) })
+                            // Protein has its goal in the plan (core `FoodNutrientTargets.settable`).
+                            if (row.nutrient != "protein_g") {
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(StudioText.t("Set your own target")) },
+                                    onClick = { menuFor = null; targetFor = row })
+                            }
+                        }
                         if (open == row.nutrient && row.topFoods.isNotEmpty()) {
                             Column(Modifier.padding(start = 44.dp, top = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(stringResource(R.string.food_nutrients_from), style = Forge.type.caption, color = Forge.colors.textSecondary)
@@ -238,7 +287,10 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
                 }
             }
         }
+        FoodRatiosCards(report)
+        FoodMoreLinks { more = it }
     }
+    targetFor?.let { row -> FoodTargetDialog(row, onDismiss = { targetFor = null }) { targetFor = null; onTargets() } }
     if (info) FoodRecommendationsDialog(week) { info = false }
 }
 
@@ -254,7 +306,13 @@ private fun FoodRecommendationsDialog(report: CoreFood.NutrientReport, onDismiss
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NutrientBadge(key)
                     Spacer(Modifier.width(ForgeMetrics.space2))
-                    Text(stringResource(if (row.atMost) R.string.food_recommended_under else R.string.food_recommended_at_least, nutrientAmount(ref, key)),
+                    val amount = nutrientAmount(ref, key)
+                    Text(when {
+                             row.source == "own" && row.atMost -> StudioText.t("Your target: under %@ a day", amount)
+                             row.source == "own" -> StudioText.t("Your target: at least %@ a day", amount)
+                             row.atMost -> stringResource(R.string.food_recommended_under, amount)
+                             else -> stringResource(R.string.food_recommended_at_least, amount)
+                         },
                          style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                 }
             }

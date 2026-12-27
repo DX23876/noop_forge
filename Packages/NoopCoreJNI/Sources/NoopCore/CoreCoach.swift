@@ -30,7 +30,7 @@ enum CoreCoach {
     static let freshDataOps: Set<String> = [
         "coach.send", "coach.sendPhoto", "coach.brief", "coach.regenerate", "coach.deeper", "coach.card",
         "coach.morning", "coach.morning.set", "coach.morning.confirmWake", "coach.morning.decide",
-        "coach.plan.compare", "coach.messages.compose", "coach.foodLogCart", "coach.foodClassifyKept", "coach.foodCart",
+        "coach.plan.compare", "coach.messages.compose", "coach.foodLogCart", "coach.foodAheadEat", "coach.foodClassifyKept", "coach.foodCart",
     ]
 
     /// The engine for this store and strap, made on first use and kept for the process, so the transcript and a
@@ -116,6 +116,13 @@ enum CoreCoach {
                                                                                    fillGaps: args["fillGaps"] as? Bool ?? false))
             else { return #"{"error":"invalid"}"# }
             return CoreRead.json(["entries": logged.entries.map(CoreFood.EntryWire.init)])
+        }
+        if op == "coach.foodAheadEat" {
+            // Planned foods confirmed as eaten, with the coach's part as for a cart.
+            let store = reader.store
+            return await CoreFoodMore.eatAhead(args["ids"] as? [String] ?? [],
+                                               coach: coach.foodCartLogCoach(store: store, fillGaps: args["fillGaps"] as? Bool ?? false),
+                                               store: store)
         }
         if op == "coach.foodClassifyKept" {
             // The wearer's own foods kept before the coach classified products, once each, a few per call

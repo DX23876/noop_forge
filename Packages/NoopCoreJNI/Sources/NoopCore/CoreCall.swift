@@ -604,6 +604,7 @@ public enum CoreCall {
         if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
         // Best times and stretches (endurance package), read from the cleaned routes.
         if op == "routes.suggest" { return await CoreRouteSuggestions.run(args, store: store) }
+        if op == "routes.own" { return await CoreOwnRoutes.run(args, store: store) }
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // New loops out of a region of map data on the phone, and those regions.
         if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }
@@ -708,6 +709,7 @@ public enum CoreCall {
         if op == "sleep.freeDays" { return await CoreFreeDaySleep.run(args: args, reader: reader) }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
+        if op == "food.chart" || op == "food.report" { return await CoreFoodMore.read(op, args: args, reader: reader) ?? "null" }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
         // The store-backed operations, one group per file (`CoreCall+<Group>.swift`); each answers nil for an
         // operation that is not its own.

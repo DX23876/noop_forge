@@ -76,6 +76,7 @@ enum CoreFood {
         }
         func entries(_ list: [FoodLogEntry]) -> String { CoreRead.json(["entries": list.map(EntryWire.init)]) }
         let catalog = FoodCatalog.shared
+        if let handled = await CoreFoodMore.run(op, args: args, store: store) { return handled }
         if let handled = await CoreFoodNotes.run(op, args: args, store: store) { return handled }
         if let handled = await CoreFoodBlock.run(op, args: args, store: store) { return handled }
 
@@ -91,6 +92,10 @@ enum CoreFood {
             let options = FoodPortions.options(for: food, lastAmount: double("lastGrams")).map { option -> OptionWire in
                 switch option.kind {
                 case .serving(let label): return OptionWire(kind: "serving", label: label, amount: option.amount)
+                case .household(let label, let count):
+                    // The finished name, count and weight included, so Kotlin only shows it.
+                    return OptionWire(kind: "household", label: FoodPortions.householdLabel(label, count: Double(count), grams: option.amount),
+                                      count: count, amount: option.amount)
                 case .lastTime: return OptionWire(kind: "lastTime", amount: option.amount)
                 case .piece(let count): return OptionWire(kind: "piece", count: count, amount: option.amount)
                 case .halfPack: return OptionWire(kind: "halfPack", amount: option.amount)
@@ -104,6 +109,13 @@ enum CoreFood {
         case "food.search":
             return CoreRead.json(["items": await FoodLibrary.search(store: store, query: string("query"),
                                                                    limit: (args["limit"] as? Int) ?? 40)])
+        case "food.phrase":
+            // A meal typed as one line ("2 Eier und 150 g Reis"), read on the phone (`FoodPhrase`). A plain food name
+            // is no phrase and answers without lines, so the search list alone shows.
+            guard FoodPhrase.isPhrase(string("text")) else {
+                return CoreRead.json(FoodPhrase.Reading(lines: [], unmatched: []))
+            }
+            return CoreRead.json(await FoodPhrase.read(store: store, string("text")))
         case "food.recents":
             let recents = await FoodLibrary.recents(store: store, limit: (args["limit"] as? Int) ?? 30)
             return CoreRead.json(["items": recents.map { RecentWire(item: $0.item, lastGrams: $0.lastGrams) }])
@@ -178,9 +190,7 @@ enum CoreFood {
         case "food.sentence":
             // The evening sentence's observations, against the same goals the plate and the nutrient card use.
             let entries = (try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? []
-            let references = FoodReference.values(profileSex: string("sex"), age: (args["age"] as? Int) ?? 40,
-                                                  weightKg: double("weightKg"), heightCm: double("heightCm"),
-                                                  energyKcal: double("energyKcal"))
+            let references = CoreFoodMore.references(args)
             let points = FoodDaySentence.points(totals: .sum(entries.map { NutrientAmounts(stored: $0.totals) }),
                                                 proteinGoalG: double("proteinGoalG"), references: references)
             return CoreRead.json(["points": points.map { PointWire(nutrient: $0.nutrient.rawValue, plenty: $0.plenty, watch: $0.watch) }])
@@ -335,13 +345,12 @@ enum CoreFood {
             return CoreRead.json(ImportWire(ok: true, unresolvedDays: unresolved.sorted()))
         case "food.nutrients":
             // The nutrient card and page: seven days against the EFSA references for this person.
-            let references = FoodReference.values(profileSex: string("sex"), age: (args["age"] as? Int) ?? 40,
-                                                  weightKg: double("weightKg"), heightCm: double("heightCm"),
-                                                  energyKcal: double("energyKcal"))
+            let references = CoreFoodMore.references(args)
             if string("span") == "day" {
                 // One day as a nutrition label: the same rows, over that day's entries only.
                 let entries = (try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? []
-                return CoreRead.json(FoodNutrientReport.report(entries: entries, from: string("day"), to: string("day"), references: references))
+                let supplements = await FoodSupplements.entries(store: store, from: string("day"), to: string("day"))
+                return CoreRead.json(FoodNutrientReport.report(entries: entries, supplements: supplements, from: string("day"), to: string("day"), references: references))
             }
             return CoreRead.json(await FoodNutrientReport.report(store: store, to: string("day"), references: references))
         case "food.removePack":

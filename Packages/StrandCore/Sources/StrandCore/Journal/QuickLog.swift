@@ -95,7 +95,9 @@ public enum QuickLog {
     public static func board(reader: StoreReader, languageTag: String, water: Water?, now: Date = Date()) async -> Board {
         let day = LogicalDay.key(now)
         // What the medication list asks for today is ticked there.
-        let covered = (try? await MedicationJournal.covered(on: day, store: reader.store)) ?? []
+        // What the wearer's supplements answer is marked on the Nutrition page.
+        let covered = ((try? await MedicationJournal.covered(on: day, store: reader.store)) ?? [])
+            .union(FoodSupplements.answered(by: (try? await reader.store.supplements()) ?? []))
         let entries = await JournalBook.entries(reader: reader, today: day, languageTag: languageTag)
         let recent = ((try? await reader.store.journalEvents(from: WeeklyDigestEngine.addDays(day, -89), to: day)) ?? [])
             .filter { $0.source == JournalEvent.Source.manual }

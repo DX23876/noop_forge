@@ -167,6 +167,7 @@ struct GoalsOverviewView: View {
             case .all where NoopVisualStyle.skin == .forge:
                 forgeBoard
             case .all:
+                weekSuggestion
                 todayHero
                 MissedGoalsBlock(inCard: true)
                 chainQuestions
@@ -219,6 +220,13 @@ struct GoalsOverviewView: View {
         }
     }
 
+    /// The one suggestion for the week (`Quests`); it takes no room while there is none.
+    @ViewBuilder private var weekSuggestion: some View {
+        #if os(iOS)
+        if PageReady.weekSuggestion { WeekSuggestionCard() }
+        #endif
+    }
+
     private func refresh() { Task { await tracking.refresh(repo: repo) } }
 
     // MARK: - Forge board (design round 2026-12-05)
@@ -235,6 +243,7 @@ struct GoalsOverviewView: View {
             GoalsWeekHero(snapshots: weekly, daysLeft: weekLeft)
                 .padding(.bottom, NoopMetrics.space4)
         }
+        weekSuggestion
         if !tracking.todayActions.isEmpty {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 BoardSectionHead<GoalsRoute>(title: String(localized: "Today"))

@@ -67,6 +67,9 @@ struct ForgeFoodView: View {
     @State private var celebrating: FoodBadges.Earned?
     @AppStorage(FoodReminders.invitedKey) private var reminderInvited = false
     @AppStorage(FoodTargets.Keys.mealPictures) private var mealPictures = true
+    /// Whether "More" at the end of the Day view stands open, kept as the wearer left it.
+    @AppStorage("food.dayMore.open") private var moreOpen = false
+    @ObservedObject private var fasting = ForgeFastingModel.shared
     @State private var planning = false
     @State private var editing: FoodLogEntry?
     @State private var copying: FoodEntryBatch?
@@ -78,6 +81,11 @@ struct ForgeFoodView: View {
     /// A starred food tapped in the favourites bar: its amount sheet, logged straight from there.
     @State private var favouritePick: FoodItem?
     @State private var mealEditor: FoodMealEditor.Target?
+    @State private var supplement: FoodSupplementSheet.Target?
+    /// The logged meal being planned for another day.
+    @State private var planningMeal: FoodPlanSheets.PlannedMeal?
+    /// The planned food whose amount is being changed.
+    @State private var changingPlan: FoodPlanItem?
 
     var body: some View {
         ScrollView {
@@ -187,6 +195,7 @@ struct ForgeFoodView: View {
             FoodBadgeCelebration(earned: earned) { celebrating = nil }
         }
         .onChange(of: model.badges) { celebrateNewBadge() }
+        .modifier(FoodPlanSheets(model: model, supplement: $supplement, planningMeal: $planningMeal, changing: $changingPlan))
         .sheet(item: $favouritePick) { item in
             FoodPortionSheet(item: item, model: model, lastGrams: model.lastGrams[item.id], add: logFavourite)
         }
@@ -219,14 +228,15 @@ struct ForgeFoodView: View {
         // Without a plan its invitation stands in History alone.
         if model.plan != nil { DietPlanLine(model: model, open: openPlan) }
         DietBurnModelNote(model: model)
-        // The day's burn and drinking belong to food (navigation round): one card with two rows, since the Today
-        // tiles did not fit side by side at half width (unslop round, 2026-12-19).
-        if model.isToday {
-            FoodEnergyWaterCard()
-                .padding(.top, 8)
-        }
         if let other = model.otherIntake {
             FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
+        }
+        if let planned = model.planned, !planned.meals.isEmpty || (model.isToday && !planned.ahead.isEmpty) {
+            FoodSectionHeader(title: String(localized: "Planned"))
+                .padding(.top, 16)
+            FoodPlannedCard(plan: planned, eatenKcal: model.eatenKcal, canEat: !model.isAhead, showsAhead: model.isToday,
+                            eat: { await model.eat($0, repo: repo, coach: coach) }, change: { changingPlan = $0 },
+                            remove: { items in Task { await model.unplan(items, repo: repo) } }, open: openDay)
         }
         if !model.savedMeals.isEmpty || !model.favouriteFoods.isEmpty {
             FoodSectionHeader(title: String(localized: "Favourites"))
@@ -235,18 +245,7 @@ struct ForgeFoodView: View {
                               logMeal: logSavedMeal, pickFood: pickFavourite,
                               editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
         }
-        let ideas = model.ideas
-        if !ideas.isEmpty {
-            FoodSectionHeader(title: String(localized: "Ideas for today"))
-                .padding(.top, 16)
-            FoodIdeasCard(ideas: ideas) { await model.log($0, repo: repo) }
-        }
-        // The fasting timer beside the meals (Forge wave 2): a plain clock, started and ended here or from Log.
-        if model.isToday {
-            FoodSectionHeader(title: String(localized: "Fasting"))
-                .padding(.top, 16)
-            FoodFastingCard(fasting: ForgeFastingModel.shared, undo: model.undo)
-        }
+        if fastingInUse { fastingSection }
         FoodSectionHeader(title: String(localized: "Meals"))
             .padding(.top, 16)
         if let habit = model.habit {
@@ -256,12 +255,13 @@ struct ForgeFoodView: View {
         }
         if let summary = model.summary {
             if summary.entries.isEmpty {
-                Text("Search for a food, scan a barcode or just enter the calories.")
+                Text(model.isAhead ? "Foods you add here are planned. On the day, one tap marks them as eaten."
+                                   : "Search for a food, scan a barcode or just enter the calories.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             ForEach(summary.meals) { meal in
                 FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
-                             onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onDelete: delete,
+                             onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onPlan: { planningMeal = .init(meal: $0) }, onDelete: delete,
                              onAdd: { addSlot = .joining(meal) }, potNames: model.potNames,
                              keepableDishes: model.hiddenDishIds, onKeepDish: { recipeFrom = FoodEntryBatch(entries: $0) })
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -271,9 +271,71 @@ struct ForgeFoodView: View {
         } else {
             ForgePageLoading(cards: 2)
         }
+        if !model.isAhead && !model.supplements.isEmpty { supplementsSection }
+        // The day's burn and drinking belong to food (navigation round): one card with two rows, since the Today
+        // tiles did not fit side by side at half width (unslop round, 2026-12-19).
+        if model.isToday {
+            FoodEnergyWaterCard()
+                .padding(.top, 8)
+        }
+        moreSection
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+    }
+
+    // MARK: What is not needed every day
+
+    /// A fast that runs or ended today or yesterday: the timer is in use and stands beside the meals.
+    private var fastingInUse: Bool { model.isToday && (fasting.running != nil || !fasting.visibleEnded.isEmpty) }
+
+    /// The fasting timer (Forge wave 2): a plain clock, started and ended here or from Log.
+    @ViewBuilder private var fastingSection: some View {
+        FoodSectionHeader(title: String(localized: "Fasting"))
+            .padding(.top, 16)
+        FoodFastingCard(fasting: fasting, undo: model.undo)
+    }
+
+    @ViewBuilder private var supplementsSection: some View {
+        FoodSectionHeader(title: String(localized: "Supplements"))
+            .padding(.top, 16)
+        FoodSupplementsCard(rows: model.supplements, takeAll: { Task { await model.takeAll(repo: repo) } }, toggle: { row in Task { await model.toggle(row, repo: repo) } },
+                            another: { row in Task { await model.takeAnother(row, repo: repo) } },
+                            edit: { supplement = .init(row: $0) },
+                            delete: { row in Task { await model.deleteSupplement(id: row.id, repo: repo) } },
+                            add: { supplement = .init() })
+    }
+
+    /// Ideas, the idle fasting timer and the way to a first supplement, behind one row (owner, 2026-12-27). What is in
+    /// use stands on the page itself, and the row keeps how it was left.
+    @ViewBuilder private var moreSection: some View {
+        if !model.isAhead && (!model.ideas.isEmpty || (model.isToday && !fastingInUse) || model.supplements.isEmpty) {
+            Button { withAnimation(.smooth) { moreOpen.toggle() } } label: {
+                HStack(spacing: 8) {
+                    Text("More").font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    Image(systemName: "chevron.down").font(.headline).foregroundStyle(ForgeColor.tertiary)
+                        .rotationEffect(.degrees(moreOpen ? 180 : 0))
+                        .accessibilityHidden(true)
+                    Spacer()
+                }
+                .padding(.horizontal, 4)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(moreOpen ? Text("Expanded") : Text("Collapsed"))
+            .padding(.top, 16)
+            if moreOpen {
+                if !model.ideas.isEmpty {
+                    FoodSectionHeader(title: String(localized: "Ideas for today"))
+                        .padding(.top, 16)
+                    FoodIdeasCard(ideas: model.ideas) { await model.log($0, repo: repo) }
+                }
+                if model.isToday && !fastingInUse { fastingSection }
+                if model.supplements.isEmpty { supplementsSection }
+            }
         }
     }
 

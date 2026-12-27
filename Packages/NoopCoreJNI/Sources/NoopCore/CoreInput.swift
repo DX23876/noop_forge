@@ -15,10 +15,13 @@ enum CoreInput {
     }
     struct LineWire: Encodable {
         struct Food: Encodable { var entry: Int; var items: [FoodItem] }
+        struct Line: Encodable { var entry: Int; var line: FoodPhrase.Line }
         var entries: [QuickLine.Entry]
         var leftover: [String]
         /// Foods to choose from, for the entry at this place.
         var foods: [Food]
+        /// The same foods weighed for what was said (`FoodPhrase`), ready for the cart.
+        var lines: [Line] = []
     }
     struct LabWire: Encodable {
         struct Name: Encodable { var name: String; var decimals: Int }
@@ -86,7 +89,8 @@ enum CoreInput {
             guard let store else { return CoreRead.json(LineWire(entries: answer.entries, leftover: answer.leftover, foods: [])) }
             let found = await QuickLineFood.resolve(answer, store: store, now: now, calendar: calendar)
             return CoreRead.json(LineWire(entries: found.answer.entries, leftover: found.answer.leftover,
-                                          foods: found.foods.sorted { $0.key < $1.key }.map { .init(entry: $0.key, items: $0.value) }))
+                                          foods: found.foods.sorted { $0.key < $1.key }.map { .init(entry: $0.key, items: $0.value) },
+                                          lines: found.lines.sorted { $0.key < $1.key }.map { .init(entry: $0.key, line: $0.value) }))
         case "input.lab":
             // {text} for a text layer or typed lines, {readings: [[{text, x, y, width, height, confidence?, page?}]]} for a picture:
             // the words of the same pages, recognised twice.

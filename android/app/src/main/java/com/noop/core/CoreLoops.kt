@@ -9,6 +9,17 @@ object CoreLoops {
     /** Private to the app and left out of every backup. */
     fun folder(context: Context): String = java.io.File(context.noBackupFilesDir, "regions").apply { mkdirs() }.path
 
+    /** The list of regions as it was last loaded, for their names without network; null before the first time. */
+    fun savedList(context: Context): String? = java.io.File(folder(context), LIST).takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }
+    /** Whole or not at all. */
+    fun saveList(context: Context, list: String): Boolean = runCatching {
+        val next = java.io.File(folder(context), "$LIST.new").apply { writeText(list) }
+        next.renameTo(java.io.File(folder(context), LIST))
+    }.getOrDefault(false)
+    private const val LIST = "list.json"
+
+    /** Where the list of regions lies; no `address` while nothing is published. */
+    suspend fun host(context: Context): CoreAnswer = CoreAsk.ask(context, "regions.host")
     suspend fun choices(context: Context): CoreAnswer = CoreAsk.ask(context, "loops.choices")
 
     /** For a session of the plan (`StudioSession` as it came). */

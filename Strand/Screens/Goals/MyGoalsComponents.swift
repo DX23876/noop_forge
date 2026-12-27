@@ -814,6 +814,10 @@ struct GoalBadgesView: View {
         ScreenScaffold(title: "Achievements", subtitle: classicOnlySubtitle("Earned from your own data, on this device."),
                        topBackground: liquidScaffoldSky()) {
             if let motivation = tracking.motivation {
+                #if os(iOS)
+                // What training earned comes before the badges counted from steps and weeks.
+                if PageReady.medals { MedalShelvesView() }
+                #endif
                 RecordsCard(motivation: motivation)
                 BadgesCard(motivation: motivation, showsAllLink: false)
                 ForEach(GoalMotivation.BadgeFamily.allCases, id: \.self) { family in

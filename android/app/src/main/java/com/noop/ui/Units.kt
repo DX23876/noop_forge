@@ -237,6 +237,10 @@ object UnitFormatter {
         }
     }
 
+    /** A height or a climb given in METRES, whole units: "412 m", "1352 ft". Swift `UnitFormatter.elevationFromMeters`. */
+    fun elevationFromMeters(meters: Double, system: UnitSystem): String =
+        if (system == UnitSystem.IMPERIAL) "${(meters * 3.28084).roundToInt()} ft" else "${meters.roundToInt()} m"
+
     /**
      * Average pace for display: "m:ss /km" (metric) or "m:ss /mi" (imperial). "—" when pace is undefined
      * (null or ≤ 0, i.e. no distance yet). [secPerKm] is the seconds-per-kilometre the GPS session

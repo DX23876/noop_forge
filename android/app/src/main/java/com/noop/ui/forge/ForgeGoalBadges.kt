@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreGoals
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -175,7 +176,13 @@ internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, on
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_gm_achievements), onBack)
         Text(stringResource(R.string.forge_gm_page_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
-        val m = motivation ?: run { if (!read) ForgePageLoading(); return@SettingsColumn }
+        val m = motivation ?: run {
+            if (!read) ForgePageLoading()
+            else Text(StudioText.t("Badges are switched off in the goal settings."), style = Forge.type.footnote, color = Forge.sceneInk.secondary)
+            return@SettingsColumn
+        }
+        // What training earned comes before the badges counted from steps and weeks.
+        if (pageReady("medals")) MedalShelves()
         GoalSectionHeader(stringResource(R.string.forge_gm_records))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             m.bestStepDay?.let { RecordLine(stringResource(R.string.forge_gm_best_day),

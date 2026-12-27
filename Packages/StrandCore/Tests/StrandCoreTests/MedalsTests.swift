@@ -233,4 +233,35 @@ final class QuestsTests: XCTestCase {
         XCTAssertEqual(Quests.choose(.accepted, kind: .strengthSets, board: b, now: 6), .failure(.notOffered))
         XCTAssertEqual(Quests.choose(.accepted, kind: .trainingMinutes, board: b, now: 6), .failure(.notOffered))
     }
+
+    func testMyGoalsShowsOneCardOnTheFirstDaysAndNoneAfterAnAnswer() throws {
+        let facts = weeks([100, 120, 100, 100], km: [20, 20, 30, 20])
+        func card(_ facts: TrainingFacts, _ advice: Quests.Advice? = nil, chosen: [QuestRow] = [], today: String? = nil) -> Quests.Card? {
+            Quests.card(board(facts, advice, chosen: chosen, today: today))
+        }
+        guard case .offer(let offer)? = card(facts) else { return XCTFail("two are possible, one is shown") }
+        XCTAssertEqual(offer.kind, .trainingMinutes)
+        XCTAssertNil(card(facts, today: "2026-04-02"), "nothing new late in the week, and no word about it")
+
+        let resting = Quests.Advice(stance: .rest, noProgression: false, comeback: false)
+        XCTAssertEqual(card(facts, resting), .rest(.advice))
+        XCTAssertNil(card(facts, resting, today: "2026-04-03"))
+        XCTAssertEqual(card(weeks([0, 0, 100, 100])), .learning(have: 2, need: 3))
+        XCTAssertNil(card(TrainingFacts(), resting), "nobody without training is told to rest")
+
+        let left = try Quests.choose(.dismissed, kind: .trainingMinutes, board: board(facts), now: 1).get()
+        XCTAssertNil(card(facts, chosen: [left]), "the next one does not step in for the one that was left")
+
+        let taken = try Quests.choose(.accepted, kind: .trainingMinutes, board: board(facts), now: 1).get()
+        var more = facts
+        more.sessions.append(session(monday, minutes: 60))
+        guard case .taken(let quests, let rest)? = card(more, resting, chosen: [taken], today: "2026-04-05") else { return XCTFail("stays to the end of its week") }
+        XCTAssertEqual(quests.map(\.state), [.accepted])
+        XCTAssertEqual(rest, .advice)
+        more.sessions.append(session("2026-04-01", minutes: 50))
+        guard case .taken(let done, let none)? = card(more, resting, chosen: [taken], today: "2026-04-02") else { return XCTFail() }
+        XCTAssertEqual(done.map(\.state), [.done])
+        XCTAssertNil(none, "what is done needs no advice")
+        XCTAssertNil(card(facts, resting, chosen: [taken], today: "2026-04-09"), "a week that ended without it ends without a word")
+    }
 }

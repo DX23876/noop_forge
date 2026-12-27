@@ -212,6 +212,7 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
         // iOS `GoalsWeekHero`: the week's goals as nested rings, the reached count in the middle.
         val weekGoals = active.filter { it.period == "week" }
         if (weekGoals.isNotEmpty()) GoalsWeekHero(weekGoals)
+        if (pageReady("weekSuggestion")) WeekSuggestionCard()
 
         GoalNotifyOffer(output.today)
         if (output.today.isNotEmpty()) {

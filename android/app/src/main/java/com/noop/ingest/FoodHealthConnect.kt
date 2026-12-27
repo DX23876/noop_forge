@@ -11,7 +11,10 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
 import com.noop.core.CoreFood
+import com.noop.core.CoreFoodAhead
 import com.noop.core.SwiftCore
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -28,6 +31,8 @@ import java.time.ZoneOffset
  */
 object FoodHealthConnect {
     const val PREF_WRITE = "food.health.write.enabled"
+    /** Supplements, off until the wearer turns it on: another app may already write the same vitamins. */
+    const val PREF_WRITE_SUPPLEMENTS = "food.health.supplements.enabled"
     const val PREF_PREFERRED_SOURCE = "nutrition.preferredHealthSource"
     private const val WINDOW_DAYS = 30L
 
@@ -114,6 +119,42 @@ object FoodHealthConnect {
         val ids = entries.mapNotNull { it.healthId }.distinct()
         if (ids.isEmpty() || !granted(context).containsAll(WRITE)) return
         runCatching { client.deleteRecords(NutritionRecord::class, recordIdsList = ids, clientRecordIdsList = emptyList()) }
+    }
+
+    private fun supplementClientId(id: String) = "noop-supplement-$id"
+
+    /** What a supplement's label states as a record of its own; null when Health Connect has a field for none of it
+     *  (fish oil). */
+    internal fun supplementRecord(intake: CoreFoodAhead.Intake, zone: ZoneId = ZoneId.systemDefault()): NutritionRecord? {
+        if (intake.totals.keys.all { it == "epa_g" }) return null
+        return record(intake.totals, intake.takenAt, intake.name, null, supplementClientId(intake.id), zone)
+    }
+
+    /** Taking and taking back go one after the other, so a quick second tap never leaves a record behind. */
+    private val supplementLock = Mutex()
+
+    /** Notes what [take] adds and writes one record per intake. The record carries the intake's id, so nothing about
+     *  it is kept in the food log. */
+    suspend fun tookSupplements(context: Context, take: () -> List<CoreFoodAhead.Intake>) = supplementLock.withLock {
+        val records = take().mapNotNull { supplementRecord(it) }
+        if (records.isEmpty() || !com.noop.ui.NoopPrefs.of(context).getBoolean(PREF_WRITE_SUPPLEMENTS, false)) return@withLock
+        val client = client(context) ?: return@withLock
+        if (!granted(context).containsAll(WRITE)) return@withLock
+        runCatching { client.insertRecords(records) }
+        Unit
+    }
+
+    /** Takes back what [untake] removes, in Health Connect too, whether or not the switch is still on. */
+    suspend fun tookSupplementsBack(context: Context, untake: () -> List<String>) = supplementLock.withLock {
+        val ids = untake()
+        val client = client(context) ?: return@withLock
+        if (ids.isEmpty() || !granted(context).containsAll(WRITE)) return@withLock
+        // One by one: a record that was never written would otherwise keep the others from going.
+        ids.forEach { id ->
+            runCatching {
+                client.deleteRecords(NutritionRecord::class, recordIdsList = emptyList(), clientRecordIdsList = listOf(supplementClientId(id)))
+            }
+        }
     }
 
     /** An edited entry: the old record goes, the new one is written. An ingredient of a pot portion rewrites the

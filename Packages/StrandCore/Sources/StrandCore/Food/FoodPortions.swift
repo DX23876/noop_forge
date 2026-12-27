@@ -57,6 +57,8 @@ public enum FoodPortions {
     public enum Kind: Equatable, Sendable {
         /// The product's serving, with its own label when it has one.
         case serving(label: String?)
+        /// An everyday food's household amount (`FoodEveryday`), `count` of it: two of "1 Scheibe".
+        case household(label: String, count: Int)
         /// What the wearer logged last time.
         case lastTime
         /// One piece of a multipack ("1 of 6").
@@ -75,11 +77,36 @@ public enum FoodPortions {
         public var amount: Double
     }
 
+    /// A household amount's name with its weight: "1 Scheibe (25 g)", and "2 × 1 Scheibe (50 g)" for two. The count
+    /// multiplies the label as it is, since "2 Scheibe" would be wrong and no plural is guessed.
+    public static func householdLabel(_ label: String, count: Double, grams: Double) -> String {
+        let name = abs(count - 1) < 0.001 ? label : "\(FoodLog.amountText(count)) × \(label)"
+        return "\(name) (\(FoodLog.amountText(grams)) g)"
+    }
+
+    /// The name of `amount` when it is one of the food's household amounts, for a one-tap add.
+    public static func householdLabel(for item: FoodItem, amount: Double) -> String? {
+        options(for: item, lastAmount: nil).lazy.compactMap { option -> String? in
+            guard case .household(let label, let count) = option.kind, abs(option.amount - amount) < 0.01 else { return nil }
+            return householdLabel(label, count: Double(count), grams: option.amount)
+        }.first
+    }
+
     public static func options(for item: FoodItem, lastAmount: Double?) -> [Option] {
         var out: [Option] = []
         func add(_ kind: Kind, _ amount: Double) {
             guard amount > 0, amount <= 10_000, !out.contains(where: { abs($0.amount - amount) < 0.01 }) else { return }
             out.append(Option(kind: kind, amount: amount))
+        }
+        let household = FoodEveryday.portions(foodId: item.id)
+        for portion in household {
+            add(.household(label: portion.label(language: FoodCatalog.nameLanguage), count: 1), portion.grams)
+        }
+        // Two and three of what is eaten by the piece, so two slices are one tap as well.
+        if let first = household.first, FoodEveryday.countable.contains(first.unit) {
+            for count in 2...3 {
+                add(.household(label: first.label(language: FoodCatalog.nameLanguage), count: count), first.grams * Double(count))
+            }
         }
         if let serving = item.servingG { add(.serving(label: item.servingLabel), serving) }
         if let lastAmount { add(.lastTime, lastAmount) }

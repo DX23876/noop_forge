@@ -1,4 +1,4 @@
-{"open_at_most": 109, "texts": [
+{"open_at_most": 102, "texts": [
   {"text": "Foods you scan or type in, and your recipes.", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Find branded products too", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Choose online search or a download for your country. Until then Forge searches the German Nutrient Database and your own foods, offline.", "file": "FoodAddSheet.swift", "why": "open"},
@@ -27,13 +27,6 @@
   {"text": "Save as recipe", "file": "FoodMealCard.swift", "why": "open"},
   {"text": "Delete portion", "file": "FoodMealCard.swift", "why": "open"},
   {"text": "Food note of the last weeks", "file": "FoodNoteTrend.swift", "why": "open"},
-  {"text": "In range", "file": "FoodNutrientRow.swift", "why": "open"},
-  {"text": "Above the recommendation", "file": "FoodNutrientRow.swift", "why": "open"},
-  {"text": "Below the recommendation", "file": "FoodNutrientRow.swift", "why": "open"},
-  {"text": "Not enough data", "file": "FoodNutrientRow.swift", "why": "open"},
-  {"text": "No recommendation", "file": "FoodNutrientRow.swift", "why": "open"},
-  {"text": "Unpin from the Food page", "file": "FoodNutrientsView.swift", "why": "open"},
-  {"text": "Pin to the Food page", "file": "FoodNutrientsView.swift", "why": "open"},
   {"text": "the value you typed", "file": "FoodOtherIntakeNote.swift", "why": "open"},
   {"text": "goal {} kcal", "file": "FoodPlate.swift", "why": "open"},
   {"text": "1 portion ({} ml)", "file": "FoodPortionSheet.swift", "why": "open"},
@@ -107,5 +100,7 @@
   {"text": "How this works", "file": "DietTrackerCards.swift", "why": "open"},
   {"text": "How your real burn is found", "file": "DietTrackerCards.swift", "why": "open"},
   {"text": "Forge takes what you ate on the completely logged days and what your weight trend did over the same four weeks. Energy you did not burn shows up as weight, energy you burned beyond your food as weight lost. Days with forgotten snacks would make the burn look too low, so a day counts only once it is over and you logged at least 80 % of what you usually eat. Your strap measures heart rate and movement and estimates from them, which can run high or low; the two side by side show which way.", "file": "DietTrackerCards.swift", "why": "open"},
-  {"text": "Measured by your Apple Watch", "file": "DietTrackerCards.swift", "why": "open"}
+  {"text": "Measured by your Apple Watch", "file": "DietTrackerCards.swift", "why": "open"},
+  {"text": "Hold a chart to delete it.", "file": "FoodChartsView.swift", "why": "unshown: each chart has its own delete button on Android, named for TalkBack."},
+  {"text": "Direction", "file": "FoodTargetSheet.swift", "why": "unshown: only the iPhone's picker needs a name; on Android the two choices \"At least\" and \"At most\" stand under the nutrient's name."}
 ]}
