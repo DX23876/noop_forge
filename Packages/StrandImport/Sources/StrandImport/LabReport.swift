@@ -36,6 +36,8 @@ public enum LabReport {
         case flag
         /// Several reference ranges stood on the line, so none was taken.
         case range
+        /// The text recognition was not sure of the number, its unit or its name, or its decimal sign seems lost.
+        case recognition
     }
 
     public struct Finding: Sendable, Codable, Equatable {

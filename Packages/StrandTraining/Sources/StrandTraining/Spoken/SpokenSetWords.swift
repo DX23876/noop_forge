@@ -46,13 +46,54 @@ enum SpokenSetWord: Sendable, Equatable {
     /// A question, a refusal or another subject.
     case stop
 
+    // What a part of the sentence is about; `SpokenSetClauses` takes these out before the numbers are read.
+    /// "Meant to do": a plan. "Almost": what did not happen. "My mate": somebody else. "Last week": another day.
+    case aim, almost, other, earlier
+    /// What sets the wearer's own set of now against those: "I", "today", "but", "ended up with".
+    case me, today, but, result
+    /// "85, not 75", "statt".
+    case not
+    /// "I mean", which alone corrects the last set, and "sorry", which alone says nothing.
+    case rather, hesitate
+    /// "3 minutes of rest", and "after 6".
+    case rest, after
+    /// "Minuten Pause", which other lists know as one phrase.
+    case minutesRest
+    case from, perSide, bar
+    /// "a triple": three repetitions.
+    case repsOf(Int)
+    /// "Osiem dych": eight tens of kilos.
+    case tens
+    /// "A minute and a quarter".
+    case secondsOf(Int)
+    /// "5 off the bar": always weight, never repetitions.
+    case offBar
+    /// "Two plates": 225 lb to whoever lifts in pounds.
+    case plates
+    /// "Second set": twice in one sentence they are two sets.
+    case nthSet
+    /// "The sixth did not go".
+    case ordinal(Int)
+    /// "one more than last week": says nothing the set needs.
+    case thanEarlier
+    /// "多做了两个": that many more, never a new set of two.
+    case extra
+    /// "two more than last time".
+    case thanLast
+    /// "one short of ten", "差一个就十个".
+    case shortOf, shortBefore
+    /// 16.38 kg to the letter, 16 kg to everybody who lifts one.
+    case pood
+    /// "一分半鐘": half a minute that hangs on the minute.
+    case halfMinute
+
     static func phrases(_ language: String) -> SpokenText.Phrases<SpokenSetWord> { tables[SpokenText.code(language)] ?? tables["en"]! }
 
     private static let everywhere: [(SpokenSetWord, String)] = [
         (.kg, "kg|kgs|kgx"), (.lb, "lb|lbs|lbx"), (.rpe, "rpe|r p e"), (.rir, "rir|r i r"), (.times, "x"),
     ]
 
-    private static let tables: [String: SpokenText.Phrases<SpokenSetWord>] = [
+    private static let tables: [String: SpokenText.Phrases<SpokenSetWord>] = ([
         "en": [
             (.target, "to|up to|went up to|down to|went down to|dropped to|dropped down to|went back to|back to|moved up to|moved down to|increased to|increase to|raised to|lowered to|reduced to|switched to|changed to|jumped to"),
             (.single, "a single|for a single|single|just one|only one|just the one"),
@@ -344,9 +385,9 @@ enum SpokenSetWord: Sendable, Equatable {
             (.filler, "我|了|我做了|的|一组|一組|这组|這組|这一组|這一組|坚持了|堅持了|坚持|堅持|撑了|撐了|撑|撐|举了|舉了|推了|拉了|蹲了|请记录|請記錄|记录|記錄|记一下|記一下|好|好的|然后|然後|现在|現在|今天|重量|总共|總共|每边|每邊|完成|完成了|很重|很轻|很輕|下一组|下一組"),
             (.stop, "多少|怎么|怎麼|什么|什麼|什么时候|什麼時候|为什么|為什麼|谁|誰|哪里|哪裡|吗|嗎|不要|别|別|不|没|沒|取消|删除|刪除|点|點|小时|小時|分钟后|分鐘後|后|後|百分之|人|明天|昨天|上周|上週|星期|月|如果|公里|卡路里|火车|火車"),
             (.filler, "刚才|剛才|刚刚|剛剛|刚|剛|欸|诶|嗯|呃|啊|喔|哦|啦|吧|呢|耶|这次|這次|只|只有|只做了|就|但|但是|不过|不過|其实|其實|推|拉|蹲|举|舉|抬|撐住|撑住|一下|力气|力氣|的力气|的力氣|感觉|感覺|觉得|覺得|算是|标准|標準|完整|搞定|结束|結束|最后|最後|在|有|了一组|了一組|那组|那組|杆|桿|能|挂|掛|腰上|也|都|再推|成功|又"),
-            (.more, "又做了|再做了|又来|又來|又|再来了|再來了|再推|再拉|多做"),
+            (.more, "重了|更重|重一点|重一點|又做了|再做了|又来|又來|又|再来了|再來了|再推|再拉|多做"),
             (.plus, "比刚刚多|比剛剛多|比刚才多|比剛才多|比上一组多|比上一組多|多加|加了|加到多|再加|又加|又加了|加重了|多"),
-            (.less, "减了|減了|少了|降了|降"),
+            (.less, "轻了|輕了|更轻|更輕|轻一点|輕一點|减了|減了|少了|降了|降"),
             (.same, "一模一样|一模一樣|跟刚才一模一样|跟剛才一模一樣|完全一样|完全一樣|跟上一组完全一样|跟上一組完全一樣|跟刚刚一样|跟剛剛一樣|同样的|同樣的|再一组一样的|再一組一樣的|照样|照樣|老样子|老樣子|同样再来|同樣再來|和刚才一样|和剛才一樣|再来一次|再來一次|一样再来一组|一樣再來一組"),
             (.sameWeight, "同重量|同样重|同樣重|重量没变|重量沒變|重量相同|不换重量|不換重量"),
             (.last, "上一次|刚那组|剛那組|刚刚那组|剛剛那組|前一组|前一組|更正一下|更正上一组|更正上一組|说错了|說錯了|讲错了|講錯了|记错了|記錯了|那组|那組"),
@@ -354,5 +395,5 @@ enum SpokenSetWord: Sendable, Equatable {
             (.reserve, "的余力|的餘力|没力前|力竭前"),
             (.reserveBefore, "还能再做|還能再做|还能再来|還能再來|还能|還能|还可以再做|還可以再做|还剩下|還剩下|还有|還有|还差|還差|保留|可以再做"),
         ],
-    ].mapValues { SpokenText.Phrases(everywhere + $0) }
+    ] as [String: [(SpokenSetWord, String)]]).reduce(into: [:]) { $0[$1.key] = SpokenText.Phrases(everywhere + SpokenSetClauseWords.rows($1.key) + $1.value) }
 }

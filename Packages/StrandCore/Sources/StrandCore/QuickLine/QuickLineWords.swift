@@ -65,6 +65,48 @@ enum QuickWord: Sendable, Hashable {
     /// A question, a plan or an instruction: not an entry.
     case stop
 
+    // What a stretch is about; `QuickLineClauses` reads these.
+    /// Somebody else, the wearer, a turn ("but"), what came of a plan ("ended up").
+    case other, me, but, result
+    /// "Sorry, I mean": what follows replaces what stood in front.
+    case correct
+    /// "2 kilos less than in May": a difference, not a value.
+    case compare
+    /// The two halves of a blood pressure, said one by one.
+    case low, high
+    /// "From 92 down to 88".
+    case wentTo
+    /// "Three quarters of a litre", in millilitres.
+    case volume(Double)
+    /// "Instead of coke": what follows was not had.
+    case insteadOf
+    /// "Almost": before a number an estimate, before anything else something that did not happen.
+    case almost
+    /// "Only one".
+    case one
+    /// "And another at eleven": one more of the thing just named.
+    case another
+    /// "7 of the planned 10".
+    case outOfPlan
+    /// "Forgot the creatine": not taken; elsewhere a gap in the memory.
+    case forgot
+    /// Ends a fast that the line began.
+    case finished
+    /// Ten grams.
+    case deka
+    /// "I'm at 78": a weight only in front of a number.
+    case weighAt
+    /// "Пара яиц": two.
+    case couple
+    /// "Can't remember", "81 something".
+    case unsure
+    /// Blood sugar in front of a number, food elsewhere.
+    case sugar
+    /// 100 g, as Italian shops count.
+    case hecto
+    /// "Viertel drei" is 2:15 and "dreiviertel drei" 2:45 in the south and east.
+    case regionalQuarter(Double)
+
     static func phrases(_ language: String) -> SpokenText.Phrases<QuickWord> {
         tables[SpokenText.code(language)] ?? tables["en"]!
     }
@@ -84,7 +126,7 @@ enum QuickWord: Sendable, Hashable {
     private static let tables: [String: SpokenText.Phrases<QuickWord>] = {
         var out: [String: SpokenText.Phrases<QuickWord>] = [:]
         for (column, code) in codes.enumerated() {
-            var lists = clockWords(code) + months(code) + rows.map { ($0.word, $0.lists[column]) }
+            var lists = clauseRows.map { ($0.0, $0.1[column]) } + clockWords(code) + months(code) + rows.map { ($0.word, $0.lists[column]) }
             for behaviour in JournalBehaviourCatalog.all where behaviour.kind != .derived && !["caffeine", "alcohol", "sleep_quality_felt"].contains(behaviour.id) {
                 guard let names = JournalBehaviourNames.behaviours[behaviour.id] else { continue }
                 let own = code == "zh" ? [names[8], names[9]] : [names[column]]

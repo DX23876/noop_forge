@@ -380,6 +380,9 @@ struct LabReportColumns {
         var range = slot(.range)
         // In brackets, so that a "-" for low in front of it never becomes part of it.
         let low = slot(.low).flatMap(Self.bare), high = slot(.high).flatMap(Self.bare)
+        // A limit with its own sign is the whole range, whatever its column seemed to be called.
+        let signed = [slot(.low), slot(.high)].compactMap { $0 }.filter { $0.contains { "<>≤≥".contains($0) } }
+        if range == nil, signed.count == 1, slot(.low) == nil || slot(.high) == nil { range = signed[0] }
         if range == nil {
             if let low, let high { range = low + " - " + high } else if let high { range = "≤ " + high } else if let low { range = "≥ " + low }
         }

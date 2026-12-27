@@ -188,6 +188,8 @@ struct LabLexer {
             let end = i + word.end
             if LabReportWords.highFlags.contains(word.word) { add(.flag(.high, minus: false), end) }
             else if LabReportWords.lowFlags.contains(word.word) { add(.flag(.low, minus: false), end) }
+            // "214 A": abnormal, or "alto"; "B" is "bajo". The range says which way.
+            else if word.end == 1, "AB".contains(character), case .number? = out.last?.token, !(space(end) < all.count && Self.isDigit(all[space(end)])) { add(.flag(.marked, minus: false), end) }
             else { add(.word(word.word), end) }
         }
         return out

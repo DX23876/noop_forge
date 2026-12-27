@@ -79,7 +79,7 @@ struct QuickLineClock {
             return (.init(day: dayKey, daysAgo: days, part: said.part, precision: said.part == nil ? .day : .part), likely)
         }
         guard hour <= 24, (0..<60).contains(said.minute) else { return nil }
-        var open = said.open
+        var open = said.open, early = false
         if let part = said.part, hour <= 12 {
             open = false
             switch part {
@@ -87,7 +87,10 @@ struct QuickLineClock {
             case .noon: if hour < 6 { hour += 12 }
             case .afternoon: if hour < 12 { hour += 12 }
             case .evening: hour = hour == 12 ? 24 : (hour < 4 ? hour + 24 : hour + 12)
-            case .night: hour = hour == 12 ? 24 : (hour < 6 ? hour + 24 : hour + 12)
+            case .night:
+                // "At night at half past one", said by day, is the night that just ended.
+                early = hour < 6 && said.daysAgo == nil && said.weekday == nil
+                hour = hour == 12 ? 24 : (hour < 6 ? hour + 24 : hour + 12)
             }
         }
         func moment(_ hour: Int) -> Date? {
@@ -98,10 +101,11 @@ struct QuickLineClock {
         var choices = [hour]
         if open, hour < 12, hour > 0 { choices = hour >= 6 ? [hour, hour + 12] : [hour + 12, hour] }
         if hour < 4, !dayWasSaid { choices = choices.map { $0 < 4 ? $0 + 24 : $0 } + choices }
+        if early { choices.append(hour - 24) }
         // A minute of grace: "at 14:30" said at 14:29:40.
         let past = choices.compactMap(moment).filter { $0 <= now.addingTimeInterval(60) }
         guard let date = past.first else { return nil }
-        if open, past.count > 1 { likely = true }
+        if (open && past.count > 1) || early { likely = true }
         var when = exact(date, .clock)
         when.part = said.part
         return (when, likely)

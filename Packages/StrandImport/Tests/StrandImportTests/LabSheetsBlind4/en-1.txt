@@ -1,0 +1,55 @@
+CEDAR HOLLOW CLINICAL LABORATORY
+4180 Juniper Spur Road, Suite 200  -  Marlow Ridge, OR 97999  -  (541) 555-0164
+
+LABORATORY REPORT - FINAL
+
+Patient: PEMBERTON, DELIA R.          DOB: 04/27/1979          Sex: F
+Specimen ID: CH-309-55218             Ordering physician: R. Okonjo-Bell, MD
+Collected: 10/06/2026 09:14           Received: 10/06/2026 15:02           Reported: 10/07/2026
+
+TEST                              RESULT     FLAG   REFERENCE INTERVAL      UNITS
+
+CBC WITH DIFFERENTIAL
+WBC                               5.6               3.4-10.8                x10E3/uL
+RBC                               4.02              3.77-5.28               x10E6/uL
+Hemoglobin                        10.8       L      11.1-15.9               g/dL
+Hematocrit                        33.5       L      34.0-46.6               %
+MCV                               83                79-97                   fL
+RDW                               15.9       H      11.7-15.4               %
+Platelets                         342               150-450                 x10E3/uL
+Neutrophils (Absolute)            3.1               1.4-7.0                 x10E3/uL
+Lymphs (Absolute)                 1.9               0.7-3.1                 x10E3/uL
+
+IRON PANEL AND VITAMINS
+Iron                              38                27-159                  ug/dL
+Iron Saturation                   9          L      15-55                   %
+Ferritin                          8          L      15-150                  ng/mL
+Iron Bind.Cap.(TIBC)              422               250-450                 ug/dL
+Vitamin B12                       412               232-1245                pg/mL
+Folate (Folic Acid), Serum        11.4              >3.0                    ng/mL
+Vitamin D, 25-Hydroxy             24.6       L      30.0-100.0              ng/mL
+TSH                               2.140             0.450-4.500             uIU/mL
+
+Comment: Indices and iron studies are consistent with depleted iron stores. Clinical
+correlation is suggested.
+
+Laboratory Director: P. Vance-Oduya, PhD                                          Page 1 of 1
+=== expected
+dates: collected 2026-10-06, received 2026-10-06, reported 2026-10-07
+custom_leukocytes 5.6 10⁹/L ; ref 3.4-10.8
+custom_erythrocytes 4.02 10¹²/L ; ref 3.77-5.28
+haemoglobin 108 g/L ; printed 10.8 g/dL ; ref 11.1-15.9 g/dL ; flag L
+custom_haematocrit 33.5 % ; ref 34.0-46.6 ; flag L
+custom_mcv 83 fL ; ref 79-97
+custom_rdw 15.9 % ; ref 11.7-15.4 ; flag H
+custom_platelets 342 10⁹/L ; ref 150-450
+custom_neutrophils 3.1 10⁹/L ; ref 1.4-7.0
+custom_lymphocytes 1.9 10⁹/L ; ref 0.7-3.1
+iron 6.81 µmol/L ; printed 38 ug/dL ; ref 27-159 ug/dL
+transferrin_saturation 9 % ; ref 15-55 ; flag L
+ferritin 8 µg/L ; ref 15-150 ; flag L
+- unknown: Iron Bind.Cap.(TIBC) 422 250-450 ug/dL
+vitamin_b12 412 ng/L ; ref 232-1245
+folate 11.4 µg/L ; ref >3.0
+vitamin_d 61.4 nmol/L ; printed 24.6 ng/mL ; ref 30.0-100.0 ng/mL ; flag L
+tsh 2.14 mIU/L ; ref 0.450-4.500

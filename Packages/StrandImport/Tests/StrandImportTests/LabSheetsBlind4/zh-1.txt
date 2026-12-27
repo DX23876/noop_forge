@@ -1,0 +1,45 @@
+临川市清河社区医院  检验科生化检验报告单
+
+姓名: 司徒婉清        性别: 女        年龄: 58岁        门诊号: 2606-4471
+科别: 内分泌科        标本类型: 血清  申请医生: 鲁振邦  样本编号: 0087
+采样时间: 2026-06-09 07:48      接收时间: 2026-06-09 08:30      报告时间: 2026-06-09 11:26
+
+序号   项目名称                    代号      结果      提示    参考范围        单位
+1      丙氨酸氨基转移酶            ALT       29                7-40            U/L
+2      天门冬氨酸氨基转移酶        AST       26                13-35           U/L
+3      γ-谷氨酰转移酶              GGT       33                7-45            U/L
+4      碱性磷酸酶                  ALP       142       ↑       50-135          U/L
+5      白蛋白                      ALB       43.6              40.0-55.0       g/L
+6      尿素                        UREA      5.82              3.10-8.80       mmol/L
+7      肌酐                        CREA      61                41-81           μmol/L
+8      尿酸                        UA        392       ↑       155-357         μmol/L
+9      空腹葡萄糖                  GLU       8.4       ↑       3.9-6.1         mmol/L
+10     总胆固醇                    TC        5.96      ↑       <5.18           mmol/L
+11     甘油三酯                    TG        2.31      ↑       <1.70           mmol/L
+12     高密度脂蛋白胆固醇          HDL-C     1.08              >1.04           mmol/L
+13     低密度脂蛋白胆固醇          LDL-C     3.87      ↑       <3.37           mmol/L
+14     钙                          Ca        2.28              2.11-2.52       mmol/L
+15     同型半胱氨酸                HCY       17.4      ↑       0.0-15.0        μmol/L
+16     胱抑素C                     CysC      1.02              0.59-1.03       mg/L
+
+备注: 血糖及血脂偏高，建议内分泌科随诊复查。
+检验者: 卫兰        审核者: 柏文渊
+注: 本结果仅对本次送检标本负责，如有疑问请在24小时内与检验科联系。
+=== expected
+dates: collected 2026-06-09, received 2026-06-09, reported 2026-06-09
+alt 29 U/L ; ref 7-40
+ast 26 U/L ; ref 13-35
+ggt 33 U/L ; ref 7-45
+custom_alkaline_phosphatase 142 U/L ; ref 50-135 ; flag H
+custom_albumin 43.6 g/L ; ref 40.0-55.0
+custom_urea 5.82 mmol/L ; ref 3.10-8.80
+creatinine 61 µmol/L ; ref 41-81
+custom_uric_acid 392 µmol/L ; ref 155-357 ; flag H
+fasting_glucose 8.4 mmol/L ; ref 3.9-6.1 ; flag H
+total_cholesterol 5.96 mmol/L ; ref <5.18 ; flag H
+triglycerides 2.31 mmol/L ; ref <1.70 ; flag H
+hdl 1.08 mmol/L ; ref >1.04
+ldl 3.87 mmol/L ; ref <3.37 ; flag H
+custom_calcium 2.28 mmol/L ; ref 2.11-2.52
+custom_homocysteine 17.4 µmol/L ; ref 0.0-15.0 ; flag H
+- unknown: 16 胱抑素C CysC 1.02 0.59-1.03 mg/L

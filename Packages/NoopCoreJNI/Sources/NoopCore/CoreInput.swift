@@ -35,10 +35,26 @@ enum CoreInput {
 
     private static func failed(_ what: String) -> String? { CoreRead.json(["error": what]) }
 
+    /// The recognised words of the caller; nil when one of them has no text or no place, since a lost word could be a value.
+    private static func words(_ given: Any) -> [[LabScanWord]]? {
+        guard let readings = given as? [[[String: Any]]], !readings.isEmpty else { return nil }
+        var out: [[LabScanWord]] = []
+        for reading in readings {
+            var words: [LabScanWord] = []
+            for word in reading {
+                func number(_ key: String) -> Double? { (word[key] as? NSNumber)?.doubleValue }
+                guard let text = word["text"] as? String, let x = number("x"), let y = number("y"), let width = number("width"), let height = number("height") else { return nil }
+                words.append(LabScanWord(text: text, x: x, y: y, width: width, height: height, confidence: number("confidence"), page: number("page").flatMap { Int(exactly: $0) } ?? 0))
+            }
+            out.append(words)
+        }
+        return out
+    }
+
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore?) async -> String? {
         let language = args["language"] as? String ?? CoreLocalization.language ?? "en"
         // Arguments that were no JSON arrive empty; that is not the same as a wearer who said nothing.
-        if ["input.set", "input.line", "input.lab"].contains(op), args["text"] as? String == nil, op != "input.set" || args["alternatives"] as? [String] == nil {
+        if ["input.set", "input.line", "input.lab"].contains(op), args["text"] as? String == nil, op != "input.set" || args["alternatives"] as? [String] == nil, op != "input.lab" || args["readings"] == nil || args["readings"] is NSNull {
             return failed("no text in the request")
         }
         switch op {
@@ -72,8 +88,13 @@ enum CoreInput {
             return CoreRead.json(LineWire(entries: found.answer.entries, leftover: found.answer.leftover,
                                           foods: found.foods.sorted { $0.key < $1.key }.map { .init(entry: $0.key, items: $0.value) }))
         case "input.lab":
-            // {text}
-            let answer = LabReport.read(args["text"] as? String ?? "", language: language)
+            // {text} for a text layer or typed lines, {readings: [[{text, x, y, width, height, confidence?, page?}]]} for a picture:
+            // the words of the same pages, recognised twice.
+            let answer: LabReport.Answer
+            if let given = args["readings"], !(given is NSNull) {
+                guard let readings = words(given) else { return failed("readings could not be read") }
+                answer = LabReport.read(scans: readings, language: language)
+            } else { answer = LabReport.read(args["text"] as? String ?? "", language: language) }
             let keys = Set(answer.findings.map(\.markerKey) + answer.unassigned.compactMap(\.markerKey))
             return CoreRead.json(LabWire(
                 findings: answer.findings, unassigned: answer.unassigned, dates: answer.dates, suggestedDay: answer.suggestedDay, language: answer.language,

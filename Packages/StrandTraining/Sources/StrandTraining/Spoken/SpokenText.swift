@@ -55,6 +55,46 @@ public enum SpokenText {
         String(language.lowercased().prefix { $0 != "-" && $0 != "_" })
     }
 
+    /// The text with slips of the finger mended ("eigthy", "wieght"): a word nobody knows, of five letters or more, one
+    /// slip away from exactly one known word with the same first letter. Nil when there is none. What is read from it is
+    /// a guess and has to be asked.
+    public static func mended<Tag: Sendable>(_ text: String, language: String, phrases: Phrases<Tag>, isName: (String) -> Bool = { _ in false }) -> String? {
+        guard code(language) != "zh" else { return nil }
+        let numbers = SpokenNumberWords.words(language)
+        var parts = Set<String>()
+        for key in [Array(phrases.table.keys), Array(numbers.phrases.keys), Array(numbers.hundreds.keys), Array(numbers.halves), Array(numbers.thousands)].joined() {
+            for part in key.split(separator: " ") { parts.insert(String(part)) }
+        }
+        var out = Array(text), changed = false
+        for raw in raw(text).reversed() {
+            guard case .word(let word) = raw.kind, word.count >= 5, !parts.contains(word), !isName(word) else { continue }
+            let near = parts.filter { $0.count >= 5 && $0.first == word.first && isOneSlip(word, $0) }
+            guard near.count == 1 else { continue }
+            out.replaceSubrange(raw.start..<raw.end, with: Array(near.first!))
+            changed = true
+        }
+        return changed ? String(out) : nil
+    }
+
+    /// One letter too many, too few, wrong, or two in the wrong order.
+    static func isOneSlip(_ a: String, _ b: String) -> Bool {
+        let short = Array(a.count <= b.count ? a : b), long = Array(a.count <= b.count ? b : a)
+        guard long.count - short.count <= 1 else { return false }
+        let head = zip(short, long).prefix { $0 == $1 }.count
+        if short.count == long.count {
+            if head == short.count { return false }
+            if short[(head + 1)...].elementsEqual(long[(head + 1)...]) { return true }
+            return head + 1 < short.count && short[head] == long[head + 1] && short[head + 1] == long[head] && short[(head + 2)...].elementsEqual(long[(head + 2)...])
+        }
+        return short[head...].elementsEqual(long[(head + 1)...])
+    }
+
+    /// Whether a language tag means the traditional script.
+    public static func isTraditional(_ language: String) -> Bool {
+        let tag = language.lowercased()
+        return ["hant", "tw", "hk", "mo"].contains { part in tag.split(whereSeparator: { $0 == "-" || $0 == "_" }).contains { $0 == part } }
+    }
+
     /// Lowercase, without accents, one form per letter.
     public static func fold(_ text: String) -> String {
         text.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil)
@@ -183,6 +223,12 @@ public enum SpokenText {
             }
             func small(_ at: Int) -> (Double, Int)? {
                 guard at < words.count else { return nil }
+                // "A buck eighty five" is 185 among people who lift in pounds.
+                if gymHundreds, code(language) == "en", let word = words[at], word == "buck" || (word == "a" && phrase(at, 2) == "a buck") {
+                    let next = at + (word == "a" ? 2 : 1)
+                    if next < words.count, let (rest, more) = longest(next, table.longest, { table.phrases[$0] }), (10..<100).contains(rest) { return (100 + rest, next + more - at) }
+                    return nil
+                }
                 if let (hundred, used) = longest(at, table.longest, { table.hundreds[$0] }) {
                     var next = at + used
                     if let word = next < words.count ? words[next] : nil, table.joiners.contains(word) { next += 1 }

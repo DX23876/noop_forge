@@ -1,0 +1,79 @@
+# the blood pressure is somebody else's
+en|two flat whites, my wife's blood pressure was 150 over 95|caffeine 2 coffee_cup ; rest "my wife's blood pressure was 150 over 95"
+en|ran 8k, no sorry, 6, in 38 minutes|workout Running 38min 6km
+en|down to 178.6 pounds, need to call the dentist|weight 178.6lb ; rest "need to call the dentist"
+# weight or pulse: both are possible
+en|72 this morning|ask
+en|resting heart rate 54 not 64, three eggs|pulse 54 ; food 3 "eggs"
+de|bauchumfang 94 hüfte hundertzwei|body abdomen 94cm ; body hips 102cm
+# 06:30 to 07:15
+de|von halb sieben bis viertel nach sieben geschwommen|workout Pool swim 45min @today 06:30
+# "eine Halbe" = 0.5 l
+de|gestern Abend zwei Halbe, heute brummt mir der Schädel|alcohol 2 beer_large @yesterday evening ; journal headache
+# forgotten = not taken
+de|Magnesium 300 mg genommen, Kreatin wieder vergessen|journal magnesium 300mg ; journal creatine no
+# the lower value is missing
+de|Blutdruck war oben 135, unten weiß ich nicht mehr|ask
+# size not said
+es|ayer cayeron dos cervezas, hoy ni una|alcohol 2 beer? @yesterday ; journal alcohol no
+# not a resting pulse
+es|40 minutos de bici suaves, acabé con el pulso a 130|workout Cycling 40min easy ; rest "acabé con el pulso a 130"
+es|empiezo el ayuno ya, mañana toca analítica|fast start ; rest "mañana toca analítica"
+# hours of sleep are not stored
+es|he dormido fatal, seis horas y pico|nightfeel poor ; cannot
+# one or two: open
+es|un café, o dos, ni me acuerdo|ask
+# French blood pressure is said in cmHg: 13/8 = 130/80
+fr|tension 13/8 ce matin|bp 130/80 @morning
+fr|sauna vingt minutes, mon frère trente|journal sauna 20min ; rest "mon frère trente"
+# a "pinte" = 0.5 l
+fr|hier soir une pinte, au moins j'ai bien dormi|alcohol 1 beer_large @yesterday evening ; nightfeel good
+# temperature is not stored
+fr|température 37,8 et mal au crâne|cannot ; journal headache
+# a plan, nothing taken
+fr|il faut que je rachète du magnésium|rest "il faut que je rachète du magnésium"
+it|ieri sera calcetto un'ora e mezza|workout Soccer 90min @yesterday evening
+it|pesato stamattina 81,4 anzi no 84,1|weight 84.1kg @morning
+it|due espressi e 150 grammi di riso|caffeine 2 espresso ; food 150g "riso"
+it|umore due su cinque, stress quattro su cinque|journal mood 2/5 ; journal tension 4/5
+# "the usual stuff": nobody can know what
+it|ho preso la solita roba|ask
+# bica = espresso, galão = coffee with milk
+pt-PT|uma bica às oito e um galão às dez e meia|caffeine 1 espresso @today 08:00 ; caffeine 1 coffee_cup @today 10:30
+pt-PT|anteontem caminhada de 7 km, hora e meia|workout Walking 90min 7km @-2d
+pt-PT|a minha mãe pesa 63, eu 71,2|rest "a minha mãe pesa 63" ; weight 71.2kg
+# ben-u-ron = paracetamol
+pt-PT|veio-me o período, tomei um ben-u-ron|cycle start ; journal pain_relief
+# which pills is open
+pt-PT|tomei dois daqueles comprimidos|ask
+# steps are not stored
+pl|dziś 12 tysięcy kroków i kwadrans sauny|cannot ; journal sauna 15min
+pl|ciśnienie sto trzydzieści osiem, nie, sto dwadzieścia osiem na osiemdziesiąt dwa|bp 128/82
+# kielon = a shot of spirits
+pl|dwa kielony wczoraj wieczorem|alcohol 2 spirit_shot @yesterday evening
+# the scrambled eggs are still to come
+pl|kończę post, zaraz jajecznica|fast stop ; rest "zaraz jajecznica"
+pl|zdrzemnąłem się na kwadrans, no dobra, na czterdzieści minut|journal nap 40min
+# blood sugar is not stored
+ru|давление 125 на 80 сахар 5,4|bp 125/80 ; cannot
+# 07:00 to 07:45
+ru|бегал с семи до без четверти восемь|workout Running 45min @today 07:00
+# "like the dead" = slept very well; a glass has no stated volume
+ru|спал как убитый и сразу стакан воды|nightfeel good ; water ?
+ru|талия 88 а бицепс 37|body waist 88cm ; body upper_arm 37cm
+# 200 of what: water, vodka, kefir
+ru|выпил двести|ask
+zh|没睡好 早上灌了两杯咖啡|nightfeel poor ; caffeine 2 coffee_cup @morning
+# 146 jin = 73 kg
+zh|体重一百四十六斤|weight 73kg
+zh|中午牛肉面 老婆说太油了|food "牛肉面" @noon ; rest "老婆说太油了"
+zh|没喝酒 打了一小时网球|journal alcohol no ; workout Tennis 60min
+# a question
+zh|要不要补点维生素D|rest "要不要补点维生素D"
+zh-Hant|昨天下午五點到六點半去爬山|workout Hiking 90min @yesterday 17:00
+# cc = ml
+zh-Hant|喝了一罐紅牛跟500cc的水|caffeine 1 energy_drink ; water 500ml
+zh-Hant|腰圍八十四,不對,八十六,體脂22|body waist 86cm ; body body_fat 22%
+zh-Hant|今天在家上班,靜坐十分鐘|journal home_office ; journal meditation 10min
+# 85 of what: weight, waist or pulse
+zh-Hant|剛剛量了85|ask
