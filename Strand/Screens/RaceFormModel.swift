@@ -111,6 +111,8 @@ struct RaceSetupDraft: Sendable {
     /// The station whose rows are open.
     var openStation: Int?
     var error: String?
+    /// What the wearer's sessions say about heat; nil without a session that says anything.
+    var heat: HeatForm.State? { didSet { if let heat { sources.suggestHeat(heat) } } }
     /// The profile without the stated power, so taking the power back restores the measured value.
     private let measured: AthleteProfile
 
@@ -309,11 +311,15 @@ struct RaceSetupDraft: Sendable {
 
     private var heightFields: [RaceFormField] {
         let unit = RaceUnits.imperial ? 304.8 : 100.0
-        let heat = RaceFormField.toggle("heat", String(localized: "I have trained in the heat"), setup.usedToHeat,
-                                        detail: String(localized: "On most days of the two weeks before the race."))
+        let toggle = RaceFormField.toggle("heat", String(localized: "I have trained in the heat"), setup.usedToHeat,
+                                        detail: setup.heatFrom == .sessions ? HeatText.suggestion.words : String(localized: "On most days of the two weeks before the race."))
+        // Back to the suggestion, once the wearer has answered against it.
+        let back = heat.flatMap { h in setup.heatIsAnswered && h.usedToHeat != setup.usedToHeat
+            ? RaceFormField(id: "heatBack", kind: .button, title: HeatText.takeSuggestion.words, symbol: "arrow.uturn.backward") : nil }
+        let heatRows = [toggle, back].compactMap { $0 }
         // Without a course there is no height to compare with.
-        guard format == nil else { return [heat] }
-        return [.stepper("lives", String(localized: "How high you live"), RaceUnits.height(setup.livesAtM), setup.livesAtM, 0...4_000, by: unit), heat]
+        guard format == nil else { return heatRows }
+        return [.stepper("lives", String(localized: "How high you live"), RaceUnits.height(setup.livesAtM), setup.livesAtM, 0...4_000, by: unit)] + heatRows
     }
 
     private var runSections: [RaceFormSection] {
@@ -466,6 +472,9 @@ struct RaceSetupDraft: Sendable {
         case "placeOff": setup.setPlace(lat: nil, lon: nil)
         case "lives": if let number { setup.livesAtM = min(4_000, max(0, number)) }
         case "heat": setup.usedToHeat = on
+        case "heatBack":
+            setup.forgetHeatAnswer()
+            if let heat { sources.suggestHeat(heat) }
         case "known": setup.known = on ? RunReference(distanceM: 10_000, seconds: 3_300) : nil
         case "knownDistance", "knownHours", "knownMinutes", "knownSeconds": if let number { applyKnown(id, number) }
         case "strategy": if let s = PaceStrategy(rawValue: value), sources.safety.strategies.contains(s) { setup.strategy = s }

@@ -208,7 +208,7 @@
     },
     "past-weather": {
       "ios": ["StrandiOS/Forge/Race/PastWeatherConsent.swift", "StrandiOS/Forge/Heat/PastWeatherHours.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePastWeather.kt", "android/app/src/main/java/com/noop/ui/forge/PastWeatherHours.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePastWeather.kt"]
     },
     "day-session": {
       "ios": ["StrandiOS/Forge/Plan/ForgeDaySession*.swift"],
@@ -223,7 +223,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePlanPause*.kt"]
     },
     "speed": {
-      "ios": ["StrandiOS/Forge/Speed/**"],
+      "ios": ["StrandiOS/Forge/Speed/**", "Strand/Screens/RunTimesCards.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSpeed*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeBestTimes*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeReserve*.kt"]
     },
     "heat": {

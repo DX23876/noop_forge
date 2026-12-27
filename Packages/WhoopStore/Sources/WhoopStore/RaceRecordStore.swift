@@ -17,6 +17,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case sweatTest
     /// The last answers of the weather service for one race or for the usual training place.
     case weather
+    /// The weather of past workouts, fetched after a yes of its own (`PastWeather` in StrandCore): one row, deleted by a no.
+    case pastWeather
     /// A stretch the wearer named (`RouteStretch`).
     case stretch
     /// A place whose surroundings no picture or file shows (`PrivacyPlace`).

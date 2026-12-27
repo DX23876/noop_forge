@@ -35,7 +35,8 @@ enum RaceWeatherClient {
         return !jobs.isEmpty
     }
 
-    private static func body(_ text: String) async -> Data? {
+    /// The answer of an address the core named, or nil.
+    static func body(_ text: String) async -> Data? {
         guard let url = URL(string: text), url.scheme == "https",
               let (data, response) = try? await session.data(from: url),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }

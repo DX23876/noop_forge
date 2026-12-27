@@ -28,6 +28,31 @@ final class HeatBookTests: XCTestCase {
         needs.map { HeatHour(lat: $0.lat, lon: $0.lon, ts: $0.ts, conditions: RaceConditions(temperatureC: t, dewPointC: 18, windMps: 2, cloud: 0.1)) }
     }
 
+    func testNothingInvitesIntoDangerousHeat() async throws {
+        let store = try await WhoopStore.inMemory()
+        for back in 0..<3 { try await run(back, store) }
+        var p = try await HeatBook.page(store: store, weather: [], now: now, timeZone: utc)
+        p = try await HeatBook.page(store: store, weather: weather(p.needs), now: now, timeZone: utc)
+        XCTAssertEqual(p.state.phase, .building)
+        XCTAssertNotNil(HeatText.line(p.state))
+        XCTAssertNil(HeatText.line(p.state, advice: .against), "no days still to go while the advice is to stay inside")
+        var none = p.state; none.phase = .none
+        XCTAssertEqual(HeatText.line(none)?.key, "No hot sessions in the last weeks.")
+
+        var advice = await HeatBook.now(p.state, store: store, now: now, timeZone: utc)
+        XCTAssertNil(advice, "no forecast, no advice")
+        let wish = WeatherWish(id: WeatherWish.trainingId, lat: 48.1, lon: 11.6, day: "2026-08-20")
+        let hot = OpenMeteo.Hour(day: "2026-08-20", hour: 18, conditions: RaceConditions(temperatureC: 43, dewPointC: 28, windMps: 1, cloud: 0))
+        let saved = SavedWeather(wish: wish, kind: .forecast, answers: [OpenMeteo.Answer(hours: [hot], utcOffsetSeconds: 0, timeZoneId: nil)], fetchedAt: now, triedAt: now, failed: false)
+        try await store.upsertRaceRecord(.weather, RaceRecord(id: wish.id, json: String(decoding: try JSONEncoder().encode(saved), as: UTF8.self), updatedAt: now))
+        advice = await HeatBook.now(p.state, store: store, now: now, timeZone: utc)
+        XCTAssertEqual(advice, .against)
+        advice = await HeatBook.now(p.state, store: store, now: now + 86_400, timeZone: utc)
+        XCTAssertNil(advice, "yesterday's forecast says nothing about today")
+        let used = await HeatBook.usedToHeat(store: store, weather: [], now: now, timeZone: utc)
+        XCTAssertFalse(used)
+    }
+
     func testWhatIsMissingIsNamedAndThenCounts() async throws {
         let store = try await WhoopStore.inMemory()
         for back in 0..<8 { try await run(back, store, hr: 150) }

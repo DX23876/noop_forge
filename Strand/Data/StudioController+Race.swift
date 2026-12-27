@@ -37,6 +37,12 @@ extension StudioController {
         return left >= -30 ? goal : nil
     }
 
+    /// "What you could run": the recent runs, the result the wearer entered, and the distance of the race ahead.
+    func runOutlook(store: WhoopStore, stopped: Bool, now: Int, timeZone: TimeZone) async -> RunOutlook.Reading {
+        await RunningBook.outlook(store: store, profile: active?.setup.effectiveProfile(profile) ?? profile, race: active.flatMap { shownRace($0) },
+                                  stopped: stopped, now: now, timeZone: timeZone)
+    }
+
     /// Everything stored about one race. `plan` gives the forecast of form on the day.
     func raceSources(_ goal: StudioGoal, setup: StudioSetup, plan: StudioPlan?, repo: any StudioRepository) async -> RaceSources? {
         guard let store = await repo.studioStore() else { return nil }
@@ -127,7 +133,13 @@ extension StudioController {
     func openRace(_ goal: StudioGoal, setup: StudioSetup, followed: Bool, step: RaceSetupStep = .course,
                   repo: any StudioRepository) async -> RaceSetupDraft? {
         guard let sources = await raceSources(goal, setup: setup, plan: nil, repo: repo) else { return nil }
-        return RaceSetupDraft(sources: sources, measured: profile, powerW: setup.statedCriticalPowerW, followed: followed, step: step)
+        var draft = RaceSetupDraft(sources: sources, measured: profile, powerW: setup.statedCriticalPowerW, followed: followed, step: step)
+        // "I have trained in the heat", suggested from the sessions of the last weeks. The wearer's own answer stands.
+        if let store = await repo.studioStore(), let gate = try? await PastWeather.gate(store: store),
+           let page = try? await HeatBook.page(store: store, weather: gate.weather, now: nowTs, timeZone: .current), !page.sessions.isEmpty {
+            draft.heat = page.state
+        }
+        return draft
     }
 
     /// One answer of the setup, with the rows that need the store.

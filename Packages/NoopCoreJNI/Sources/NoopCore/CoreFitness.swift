@@ -33,6 +33,8 @@ public enum CoreFitness {
     }
 
     public struct RunTimes: Encodable {
+        /// A run carries them, not the measured fitness.
+        var fromRuns: Bool
         var title: String, source: String
         var predictions: [Prediction]
         var agedNote: String?
@@ -44,20 +46,18 @@ public enum CoreFitness {
         var title: String, subtitle: String
     }
 
-    /// "Your running times" from the Cardio sessions and the measured VO₂max, as `CardioView.forgeRunTimes`.
-    static func runTimes(reader: StoreReader, sessions: [CardioSessionMetrics], manualVO2: (day: String, value: Double)?,
-                         today: String, now: Int) async -> RunTimes? {
-        let runs = RunAnchor.performances(sessions.map {
-            (day: $0.day, sport: $0.sport, meters: $0.distanceM, seconds: $0.durationS)
-        })
-        let readings = await CoreTrainingLoad.vo2maxReadings(reader: reader, now: now)
+    /// "Your running times" from the runs of the last weeks and the measured VO₂max (`SpeedBook.anchor`), for the page Speed.
+    static func runTimes(reader: StoreReader, manualVO2: (day: String, value: Double)?, clock: CoreClock) async -> RunTimes? {
+        let today = WallClock.reading(clock.now, timeZone: clock.timeZone).day
+        let readings = await CoreTrainingLoad.vo2maxReadings(reader: reader, now: clock.now)
         let measured = MeasuredVO2.resolve(manual: manualVO2,
                                            appleHealth: readings.apple.map { (day: $0.day, value: $0.value) },
                                            healthConnect: readings.healthConnect.map { (day: $0.day, value: $0.value) },
                                            strapTests: FitnessFieldTests.stored(), through: today)
-        guard let anchor = RunAnchor.resolve(performances: runs, measured: measured.map { ($0.day, $0.value) },
-                                             today: today) else { return nil }
+        guard let anchor = await SpeedBook.anchor(store: reader.store, measured: measured.map { ($0.day, $0.value) }, now: clock.now,
+                                                  timeZone: clock.timeZone) else { return nil }
         return RunTimes(
+            fromRuns: anchor.source != .measuredVO2,
             title: String(localized: "Your running times"), source: RunTimesText.source(anchor),
             predictions: RunAnchor.predictions(anchor).map {
                 Prediction(distance: $0.distance.rawValue, name: RunTimesText.distance($0.distance),

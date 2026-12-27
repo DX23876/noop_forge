@@ -39,6 +39,22 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertNotNil(rows[0]["lowS"]); XCTAssertNil(rows[3]["lowS"])
         XCTAssertTrue(rows.allSatisfy { ($0["text"] as? String)?.isEmpty == false })
         XCTAssertTrue((o["basis"] as? String)?.contains("8") ?? false, "\(o)")
+
+        let answer = try await call("studio.running.answer", [:], r)
+        XCTAssertEqual((answer["text"] as? String)?.isEmpty, false)
+        let paces = try await call("studio.running.paces", [:], r)
+        XCTAssertEqual(paces["fromRuns"] as? Bool, true)
+        XCTAssertEqual((paces["paces"] as? [Any])?.count, 4)
+    }
+
+    func testMeasuredFitnessAloneStillGivesPaces() async throws {
+        let r = try await reader()
+        let none = await CoreStudio.run("studio.running.paces", [:], reader: r)
+        XCTAssertEqual(none, "null")
+        let day = StoreReader.localDayKey(Date().addingTimeInterval(-3 * 86_400))
+        let paces = try await call("studio.running.paces", ["manualVO2max": 48, "manualVO2maxDay": day], r)
+        XCTAssertEqual(paces["fromRuns"] as? Bool, false)
+        XCTAssertFalse((paces["predictions"] as? [Any])?.isEmpty ?? true)
     }
 
     func testFitnessAndTheBeat() async throws {
