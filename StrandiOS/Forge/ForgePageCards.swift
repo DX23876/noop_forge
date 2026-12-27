@@ -106,7 +106,7 @@ private struct ForgeEnoughOnToday: View {
                 PageCardWaiting(title: ForgePageCard.enough.title, text: nil)
             }
         }
-        .task { if repo.trainingGuidance == nil { await repo.refreshTrainingGuidance() } }
+        .taskEvenWhileEmpty { if repo.trainingGuidance == nil { await repo.refreshTrainingGuidance() } }
     }
 }
 

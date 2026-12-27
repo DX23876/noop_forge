@@ -493,7 +493,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
                                          else { centre.held = false; scope.launch { drag.animateTo(0f, settle) } }
                                      })
                         }
-                            .combinedClickable(interactionSource = null, indication = null, onLongClick = { menu = true }) { if (card.opens) opened(card) }
+                            .combinedClickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onLongClick = { menu = true }) { if (card.opens) opened(card) }
                             .clearAndSetSemantics {
                                 contentDescription = listOf(card.position, if (card.warning) words.warning else "", card.title, card.body, card.time)
                                     .filter { it.isNotEmpty() }.joinToString(". ")

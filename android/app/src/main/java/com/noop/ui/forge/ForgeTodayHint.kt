@@ -96,7 +96,7 @@ internal object TodayHints {
     val momentumKinds = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
 
     /** The notices that may speak on [day] and whether a weight goal misses its weigh-in (Apple's `weighInDue`). Blocking. */
-    fun load(context: Context, live: CoreMomentum.Live, day: String): Pair<List<TodayNotices.Notice>, Boolean> {
+    suspend fun load(context: Context, live: CoreMomentum.Live, day: String): Pair<List<TodayNotices.Notice>, Boolean> {
         CoreRead.open(context)
         val dismissedWorkouts = dismissedTrainingWorkouts(context)
         val momentum = CoreMomentum.feed(context, dismissedWorkouts, live).orEmpty()

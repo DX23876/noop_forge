@@ -123,6 +123,7 @@ ROUTE_WITNESS = {
     "exportAll": "ExportEverythingPage", "storage": "StorageSettingsPage", "deleteAll": "DeleteEverythingPage",
     "yourData": "YourDataPage", "learned": "ForgeLearnedPage", "achievements": "ForgeGoalsPage",
     "finishSetup": "ForgeFinishSetupPage", "readyLooks": "ForgeReadyLooksPage",
+    "whatIsComing": "ForgeWhatIsComingPage",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).
