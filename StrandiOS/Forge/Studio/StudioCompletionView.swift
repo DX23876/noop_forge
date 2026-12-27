@@ -30,6 +30,7 @@ struct StudioCompletionView: View {
     @State private var length: Int?
     @State private var sore: Set<BodyCare.Part> = []
     @State private var liked: [String: Bool] = [:]
+    @State private var runWalk: LadderProgress.Outcome?
     @State private var tellingMore = false
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -46,6 +47,7 @@ struct StudioCompletionView: View {
                     if let recap, !recap.goals.isEmpty { goalLines(recap.goals) }
                     if let next = recap?.next { nextLine(next) }
                     if asksEffort { StudioEffortPicker(value: $effort, tint: tint) }
+                    if StudioCompletionLogic.asksRunWalk(session) { RunWalkAnswers(chosen: runWalk, tint: tint) { runWalk = runWalk == $0 ? nil : $0 } }
                     feelingPicker
                     tellMore
                 }

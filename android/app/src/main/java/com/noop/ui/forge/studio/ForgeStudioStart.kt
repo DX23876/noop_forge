@@ -160,7 +160,7 @@ private sealed interface StartPage {
 
 /**
  * The way into a new plan. [onPick] gets `{"kind": "compose"|"quick"|"system"|"coach"|"importText"|"strength"|"walk"|
- * "run", "system": <id>?, "text": <import text>?}`; the caller closes the sheet and opens what was picked.
+ * "run"|"runWalk", "system": <id>?, "text": <import text>?}`; the caller closes the sheet and opens what was picked.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

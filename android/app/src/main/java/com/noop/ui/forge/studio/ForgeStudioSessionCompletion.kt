@@ -71,7 +71,7 @@ import org.json.JSONObject
 
 /**
  * [recap] is the core's recap JSON (null while it loads, or without a plan); [onSave] gets the answers as
- * `{effort, feeling, length, sore: [part], liked: {exerciseId: Bool}}`.
+ * `{effort, feeling, length, sore: [part], liked: {exerciseId: Bool}, runWalk}`.
  */
 @Composable
 fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, tint: Color,
@@ -90,6 +90,7 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
     var effort by remember { mutableStateOf<Int?>(null) }
     var feeling by remember { mutableStateOf<Int?>(null) }
     var length by remember { mutableStateOf<Int?>(null) }
+    var runWalk by remember { mutableStateOf<String?>(null) }
     val sore = remember { mutableStateMapOf<String, Boolean>() }
     val liked = remember { mutableStateMapOf<String, Boolean>() }
     var tellingMore by remember { mutableStateOf(false) }
@@ -148,6 +149,13 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                 }
             }
             if (asksEffort) StudioEffortPicker(value = effort, tint = tint, onChange = { effort = it })
+            // A run with walking breaks asks its own question: the next runs are written from the answer.
+            p?.optJSONObject("runWalk")?.let { ask ->
+                com.noop.ui.forge.RunWalkAnswers(ask.optString("text"), ask.optJSONArray("answers").objects(), runWalk, tint, Forge.colors.onAccent) { key ->
+                    runWalk = if (runWalk == key) null else key
+                    sessionHaptic(view, SessionHaptic.Selection)
+                }
+            }
             // How did it feel?
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(StudioText.t("How did it feel?"), style = Forge.type.headline, color = Forge.colors.text)
@@ -229,6 +237,7 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                 effort?.let { answers.put("effort", it) }
                 feeling?.let { answers.put("feeling", it) }
                 length?.let { answers.put("length", it) }
+                runWalk?.let { answers.put("runWalk", it) }
                 answers.put("sore", JSONArray(sore.keys.sorted()))
                 answers.put("liked", JSONObject(liked.toMap()))
                 onSave(answers)

@@ -21,6 +21,9 @@ struct ForgeTrainingFlagship: View {
     /// The same start from a sheet that closes itself first (the Studio plan page's session sheet).
     var onStartRoutineFromSheet: ((TrainingRoutine) -> Void)? = nil
     var onAsk: ((String) -> Void)? = nil
+    /// A line under "Start training" names today's session already, and its page asks the coach as well.
+    var daySuggested = false
+    @State private var opensRunWalk = false
     @WatchedRepository(.refresh, .data(.strength), .data(.workouts)) private var repo: Repository
     @EnvironmentObject private var profileStore: ProfileStore
     /// The walking and running plans as the last read in this run found them (`ForgeLastValues`), so the section
@@ -133,7 +136,7 @@ struct ForgeTrainingFlagship: View {
             if noPlanYet { firstPlanCard } else { newPlanButton }
             // Asking the coach for today belongs to every kind of training, so it sits under the plans, and only
             // while no plan has a session left today (design check 2026-12-02: it sat inside the strength card).
-            if let onAsk, plansRead, hub.loaded, !anythingToday {
+            if let onAsk, plansRead, hub.loaded, !anythingToday, !daySuggested {
                 ForgeChip(title: String(localized: "Plan today with the coach"), systemImage: "sparkles") {
                     onAsk(String(localized: "Look at my Charge, this week's training and my routines, and suggest what I should train today."))
                 }
@@ -142,6 +145,7 @@ struct ForgeTrainingFlagship: View {
         }
         // A strength session moves the plan's rows without a refresh of the repository, so the key counts them too.
         .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
+        .navigationDestination(isPresented: $opensRunWalk) { ForgeRunWalkPage() }
         .sheet(item: $setup) { kind in
             TrainingLadderSetupSheet(kind: kind) { reload() }
         }
@@ -240,6 +244,7 @@ struct ForgeTrainingFlagship: View {
         case .strength: buildingStrength = true
         case .walk: setup = .walk
         case .run: setup = .run
+        case .runWalk: opensRunWalk = true
         }
     }
 

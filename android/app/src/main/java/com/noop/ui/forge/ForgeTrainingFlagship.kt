@@ -120,7 +120,7 @@ import java.time.format.TextStyle
 internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit,
                                   strengthToday: (@Composable (com.noop.core.CorePlans.Plan?) -> Unit)? = null, hasStrengthToday: Boolean = false,
                                   onNewStrength: (() -> Unit)? = null, onOpenStrength: ((String) -> Unit)? = null,
-                                  onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
+                                  onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null, daySuggested: Boolean = false,
                                   onStartRoutine: ((String) -> Unit)? = null, heartRate: () -> Int? = { null },
                                   showPlans: Boolean = true, showBody: Boolean = true, showSafety: Boolean = showPlans) {
     // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `page.layout.*`), so it
@@ -128,6 +128,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reload by remember { mutableIntStateOf(0) }
+    val openDest = LocalForgeOpenDest.current
     // Each read below opens on what it held when the tab was last shown (`produceCachedState`) and reads again behind
     // it, so a return to Training draws the plans, the Studio and the cards at once.
     val texts by produceCachedState<CoreTrainingFlagship.Texts?>("training.flagship.texts", null) {
@@ -278,7 +279,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
                     }
                 }
-                if (onAsk != null && !anythingToday) {
+                if (onAsk != null && !anythingToday && !daySuggested) {
                     val prompt = stringResource(R.string.forge_tr_coach_plan_prompt)
                     ForgeCapsuleChip(stringResource(R.string.forge_tr_coach_plan_today), Icons.Rounded.AutoAwesome) { onAsk(prompt) }
                 }
@@ -344,6 +345,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             "importText" -> onAsk?.invoke(StudioCoachTexts.import(choice.optString("text")))
             "strength" -> onNewStrength?.invoke()
             "walk", "run" -> setup = choice.optString("kind")
+            "runWalk" -> openDest?.invoke(MoreDest.RunWalk)
         }
     }
     demoPage?.let { page ->
