@@ -176,7 +176,7 @@ private fun addonName(addon: String?): String = stringResource(when (addon) {
 })
 
 @Composable
-private fun noteText(note: String): String? = when (note) {
+private fun foodNoteText(note: String): String? = when (note) {
     "paceCapped" -> stringResource(R.string.diet_note_pace_capped)
     "paceAboveRecommended" -> stringResource(R.string.diet_note_pace_above)
     "floorApplied" -> stringResource(R.string.diet_note_floor)
@@ -484,7 +484,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                                    colors = SliderDefaults.colors(thumbColor = colors.food, activeTrackColor = colors.food))
                         }
                     }
-                    r?.notes?.filter { it == "paceAboveRecommended" }?.forEach { n -> noteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
+                    r?.notes?.filter { it == "paceAboveRecommended" }?.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
                     if (draft.goal == "lose") ExplainCard(stringResource(R.string.diet_explain_pace_title), stringResource(R.string.diet_explain_pace), "diet_explain_pace")
                 }
                 4 -> {
@@ -546,7 +546,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                             { pct(it * 100) }) { draft = draft.copy(carbShareOfRest = (it * 20).roundToInt() / 20.0) }
                     }
                     r?.notes?.filter { it != "goalWeightRaised" && it != "paceAboveRecommended" }?.forEach { n ->
-                        noteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
+                        foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
                     }
                 }
                 else -> {
@@ -560,7 +560,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                             Text(stringResource(R.string.diet_band_note), style = Forge.type.footnote, color = colors.textSecondary)
                         }
                         NumbersCard(res, draft.hideNumbers)
-                        res.notes.forEach { n -> noteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
+                        res.notes.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
                     }
                     CheckRow(stringResource(R.string.diet_hide_numbers), draft.hideNumbers) { draft = draft.copy(hideNumbers = !draft.hideNumbers) }
                     ExplainCard(stringResource(R.string.diet_explain_hold_title), stringResource(R.string.diet_explain_hold), "diet_photo_timeline")
@@ -752,7 +752,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             }
             FoodSectionHeader(stringResource(R.string.diet_every_day))
             NumbersCard(r, plan.hideNumbers)
-            r.notes.forEach { n -> noteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
+            r.notes.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
         }
         if (plan.steering != "manual") {
             CheckRow(stringResource(R.string.diet_active_days), plan.activeDays == true) {

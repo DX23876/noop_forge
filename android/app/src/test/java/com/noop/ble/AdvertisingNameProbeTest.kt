@@ -164,7 +164,7 @@ class AdvertisingNameProbeTest {
         // orphaned string is how the regression announced itself last time.
         assertTrue(
             "the not-supported explainer must still be rendered",
-            src.contains("l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c"),
+            src.contains("Renaming is not supported on a WHOOP 5.0 or MG yet."),
         )
         assertTrue(
             "the experimental explainer must still be rendered",

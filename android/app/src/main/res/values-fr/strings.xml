@@ -726,7 +726,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Un écran de stress qui suit le rythme, des mesures WHOOP 5 dans les unités que le bracelet envoie, et une bague qui cesse de se répéter</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Un carnet de musculation au poignet, un Coach que vous pouvez désactiver, et un raccourci pour synchroniser</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Lire le nom actuel (lecture seule)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Le renommage n\'est pas encore pris en charge sur une WHOOP 5.0 ou MG. Forge peut demander au bracelet son nom actuel, ce qui déterminera si le renommage est possible.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Expérimental sur une WHOOP 5.0 ou MG : cette commande n\'a jamais été confirmée sur cette génération. Elle est réversible, renommez donc à nouveau en cas de problème, et utilisez Lire le nom actuel pour vérifier.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d heure</item>
@@ -1161,7 +1160,6 @@
     <string name="notif_reports_channel_name">Rapports quotidiens</string>
     <string name="notif_reports_channel_desc">Un récapitulatif le matin et un résumé après chaque entraînement, une fois vos données arrivées.</string>
     <string name="notif_morning_suffix">Recovery de votre bracelet, calculée après sa synchronisation ce matin.</string>
-    <string name="notif_workout_suffix">Résumé après la synchronisation de votre bracelet.</string>
     <string name="notif_listener_label">Alertes aux poignets Forge</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">La nuit dernière face à votre besoin de sommeil, avec ses phases et la semaine passée.</string>

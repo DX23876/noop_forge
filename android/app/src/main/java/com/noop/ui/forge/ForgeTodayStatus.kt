@@ -221,7 +221,7 @@ internal fun TodayStatusPills(onReadiness: (() -> Unit)? = null) {
 }
 
 /** `SharedActivityStatusSheet`: the four states with their subtitles, how long, Apply. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply: (String, String, Long?) -> Unit) {
     val colors = Forge.colors

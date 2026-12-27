@@ -737,7 +737,6 @@
     <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Ein Stress-Bildschirm, der mitkommt, WHOOP-5-Werte in den Einheiten, die der Strap sendet, und ein Ring, der sich nicht mehr wiederholt</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Ein Trainingstagebuch am Handgelenk, ein Coach, den du abschalten kannst, und ein Kurzbefehl zum Synchronisieren</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Aktuellen Namen abfragen (nur lesen)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Umbenennen wird bei einer WHOOP 5.0 oder MG noch nicht unterstützt. Forge kann den Strap nach seinem aktuellen Namen fragen. Das entscheidet, ob Umbenennen überhaupt möglich ist.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Experimentell bei WHOOP 5.0 oder MG: Dieser Befehl wurde für diese Strap-Generation nie bestätigt. Er ist umkehrbar, benenne also erneut um, falls etwas schiefgeht, und prüfe mit Aktuellen Namen abfragen, ob es gewirkt hat.</string>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d Stunde</item>
@@ -1157,7 +1156,6 @@
     <string name="notif_reports_channel_name">Tägliche Berichte</string>
     <string name="notif_reports_channel_desc">Ein Rückblick am Morgen und eine Zusammenfassung nach dem Training, sobald deine Daten da sind.</string>
     <string name="notif_morning_suffix">Erholung von deinem Strap, berechnet, nachdem er heute Morgen synchronisiert hat.</string>
-    <string name="notif_workout_suffix">Zusammengefasst, nachdem dein Strap synchronisiert hat.</string>
     <string name="notif_listener_label">Forge-Handgelenkwarnungen</string>
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_desc_sleep">Letzte Nacht im Vergleich zu deinem Schlafbedarf, mit Phasen und der vergangenen Woche.</string>
