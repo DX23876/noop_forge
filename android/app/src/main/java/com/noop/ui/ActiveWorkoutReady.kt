@@ -76,7 +76,8 @@ private fun ReadyGpsLine() {
     val tint = if (gps.standByHasFix) Palette.statusPositive else Palette.accent
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Text(StudioText.t(if (gps.standByHasFix) "GPS is ready" else "Finding GPS"), style = NoopType.footnote, color = tint)
+        Text(if (gps.standByHasFix) StudioText.t("GPS is ready") else StudioText.t("Finding GPS"), style = NoopType.footnote,
+             color = tint)
     }
 }
 

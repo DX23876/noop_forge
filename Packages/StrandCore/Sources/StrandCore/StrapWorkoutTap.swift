@@ -121,7 +121,8 @@ extension WorkoutCatalog {
     /// WOD runs for time or as an AMRAP, and nobody logs it set by set while the clock runs.
     private static let strengthSportKeys: Set<String> = Set([
         "Strength", "Strength Training", "Bodybuilding", "Weightlifting", "Powerlifting",
-        "Calisthenics", "Traditional Strength Training", "Functional Strength Training",
+        "Calisthenics",
+        "Traditional Strength Training", "Functional Strength Training", // i18n: ignore names compared, never shown
     ].map(WorkoutSource.sportKey))
 
     public static func isStrength(_ sport: String) -> Bool {
