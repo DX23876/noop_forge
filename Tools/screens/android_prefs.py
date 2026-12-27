@@ -18,6 +18,8 @@ PREFS_FILE = "shared_prefs/noop_prefs.xml"
 KEY_LANGUAGE = "noop.appLanguage"
 KEY_TERMS = "noop.acceptedTermsVersion"
 KEY_ONBOARDED = "noop.onboarded"
+# The first visit to Nutrition opens its setup over the page; a capture wants the page (same key on both phones).
+KEY_FOOD_SETUP_DONE = "food.setup.done"
 KEY_CHANGELOG = "noop.lastSeenChangelogVersion"
 
 
@@ -72,4 +74,4 @@ def capture_prefs(existing: str | None, language: str | None, extra: dict[str, s
     return prefs_xml(existing,
                      strings={KEY_LANGUAGE: language, KEY_TERMS: terms_version(), KEY_CHANGELOG: changelog_version(),
                               **(extra or {})},
-                     booleans={KEY_ONBOARDED: True})
+                     booleans={KEY_ONBOARDED: True, KEY_FOOD_SETUP_DONE: True})

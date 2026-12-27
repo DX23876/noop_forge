@@ -38,7 +38,7 @@ class Plan(unittest.TestCase):
     def test_languages_and_screenshots(self):
         plan = ios_plan.build_plan(self.reg, Path("/tmp/run"), ids=["tab:today"], langs="de zh-Hant", shots="de")
         runs = {r["lang"]: r for r in plan["runs"]}
-        self.assertEqual(runs["de"]["args"], ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"])
+        self.assertEqual(runs["de"]["args"], ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + ios_plan.CAPTURE_ARGS)
         self.assertEqual(runs["zh-Hant"]["args"][:2], ["-AppleLanguages", "(zh-Hant)"])
         self.assertEqual((runs["de"]["shots"], runs["zh-Hant"]["shots"]), (True, False))
 

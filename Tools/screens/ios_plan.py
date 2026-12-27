@@ -25,6 +25,10 @@ DEFAULT_SHOTS = "en de ru pl zh en-pseudo"
 ATTACHMENT_PREFIX = "noopscreen"
 
 
+# The first visit to Nutrition opens its setup over the page; a capture wants the page itself.
+CAPTURE_ARGS = ["-food.setup.done", "YES"]
+
+
 def build_plan(reg: dict, out: Path, appearance: str = "light", tier: str = "core", ids: list[str] | None = None,
                langs: str = "all", pseudo: bool = False, shots: str = DEFAULT_SHOTS, max_viewports: int = 10,
                start_wait: float = 3.0, attach: bool = False, look: looks.Look | None = None) -> dict:
@@ -41,7 +45,7 @@ def build_plan(reg: dict, out: Path, appearance: str = "light", tier: str = "cor
         "max_viewports": max_viewports,
         "start_wait": start_wait,
         "look": {"theme": look.theme, "text": look.text, "units": look.units, "state": look.state},
-        "runs": [{"lang": tag, "args": languages.ios_language_args(tag) + look.ios_run_args(), "shots": tag in shot_tags}
+        "runs": [{"lang": tag, "args": languages.ios_language_args(tag) + look.ios_run_args() + CAPTURE_ARGS, "shots": tag in shot_tags}
                  for tag in tags],
         "pages": [{"id": p["id"], "folder": registry.dir_name(p["id"]), "title": p.get("title", ""),
                    "scrolls": p.get("scrolls", True), "args": look.ios_page_args(registry.ios_launch_args(p, reg))} for p in pages],
