@@ -285,7 +285,7 @@ struct ForgeYouFeatureTile: View {
                 Text(item.subtitle)
                     .font(StrandFont.caption)
                     .foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(typeSize.isLargeText ? nil : 2, reservesSpace: !typeSize.isLargeText)
+                    .lineLimit(typeSize.isLargeText ? 12 : 2, reservesSpace: !typeSize.isLargeText)
                     .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
