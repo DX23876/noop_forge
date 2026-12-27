@@ -149,8 +149,14 @@ public struct OnboardingWizard: View {
                 // Bottom: the thread (progress) + the forward CTA.
                 bottomBar
                     .padding(.horizontal, 40)
+                    #if os(iOS)
+                    // A low foot: the page above it scrolls, and what is left for it is all the room it has.
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+                    #else
                     .padding(.top, 24)
                     .padding(.bottom, 36)
+                    #endif
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -253,9 +259,15 @@ public struct OnboardingWizard: View {
 
     // MARK: Bottom bar (the thread + CTA)
 
+    #if os(iOS)
+    private static let footSpacing: CGFloat = 16
+    #else
+    private static let footSpacing: CGFloat = 28
+    #endif
+
     @ViewBuilder
     private var bottomBar: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: Self.footSpacing) {
             ThreadProgress(progress: progress)
                 .frame(height: 3)
                 .frame(maxWidth: 620)
@@ -803,7 +815,11 @@ private struct BluetoothStep: View {
                         .font(.system(size: 34, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                 }
+                #if os(iOS)
+                .frame(height: 100)
+                #else
                 .frame(height: 130)
+                #endif
 
                 InfoCard(
                     icon: "lock.fill",
@@ -812,16 +828,16 @@ private struct BluetoothStep: View {
                     message: String(localized: "Forge talks to your strap directly over Bluetooth. No server in between: every reading stays on this device.")
                 )
 
+                #if os(iOS)
+                // The strap itself, on the same page: worn, charged and near.
+                StrandCard { WearChecklist() }.frame(maxWidth: 480)
+                #endif
+
                 Text("When the system prompt appears, choose Allow so Forge can find your strap.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 460)
-
-                #if os(iOS)
-                // The strap itself, on the same page: worn, charged and near.
-                StrandCard { WearChecklist() }.frame(maxWidth: 480)
-                #endif
             }
         }
         .onAppear { if !poseStill { withAnimation(StrandMotion.breathe) { pulse = true } } }
