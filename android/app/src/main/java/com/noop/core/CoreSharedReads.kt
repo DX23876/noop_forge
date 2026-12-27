@@ -53,6 +53,7 @@ internal class CoreSharedReads(private val revision: () -> Long) {
 
         /** Groups that read, or only compute from their arguments (`CoreCall` answers those before anything else). */
         private val PURE_GROUPS = listOf("read.", "l10n.", "chart.", "water.", "wrist.")
-        private val PURE = setOf("sql.query", "strap.clock", "strap.signal", "strap.radioText")
+        private val PURE = setOf("sql.query", "strap.clock", "strap.signal", "strap.radioText", "export.readable.progress",
+                                    "food.photoPath")
     }
 }

@@ -29,6 +29,14 @@ object CoreReadableExport {
         return Estimate(o.optLong("rows"), o.optLong("csvBytes"), o.optLong("zippedBytes"))
     }
 
+    /** Files written so far and files in all while [write] runs on another thread; null before the first file. */
+    fun progress(): Pair<Int, Int>? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("export.readable.progress", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val total = o.optInt("total")
+        return if (total > 0) o.optInt("done") to total else null
+    }
+
     /** The name the save dialog proposes, as the Apple apps name it. */
     fun suggestedName(): String = "NOOP-export-${java.time.LocalDate.now()}.zip"
 

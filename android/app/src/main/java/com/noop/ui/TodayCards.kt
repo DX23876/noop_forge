@@ -465,13 +465,8 @@ internal fun HostedCardsSection(
                 HostedCard.TREND_HRV, HostedCard.TREND_RESTING_HR, HostedCard.TREND_EFFORT ->
                     TrendHostCard(card, days, effortScale)
                 HostedCard.SLEEP_MARKS -> com.noop.ui.forge.ForgeSleepMarkCard(viewModel)
-                // #today-hosted-cards P1: the hours-asleep trend, built pure from `days` (no nap/debt) so
-                // it matches the Sleep tab's hours chart. The card composable lives in SleepScreen.kt
-                // (internal) where its ChartCard/BarChart siblings are in-file.
-                HostedCard.ASLEEP_DURATION -> {
-                    val (hours, dates) = sleepDurationTrend(days)
-                    AsleepDurationHostCard(hours = hours, dates = dates)
-                }
+                // The Sleep page's own card, as iOS hosts it: one view, so the two can never show another window.
+                HostedCard.ASLEEP_DURATION -> com.noop.ui.forge.AsleepDurationCard(days)
                 // #today-hosted-cards: last night's stages vs the wearer's personal per-stage means, rendered
                 // from the SAME shared SleepModel the Sleep tab uses (mirror, not copy). Until the async build
                 // lands — or on a device with no stage data — the model is null and the slot renders nothing

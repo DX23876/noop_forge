@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -97,6 +98,19 @@ internal fun foodMotifDrawable(motif: String?): Int? = when (motif) {
 internal fun FoodMotifPicture(@DrawableRes res: Int, modifier: Modifier) {
     Image(painterResource(res), contentDescription = null, contentScale = ContentScale.Crop,
           modifier = modifier.clip(RoundedCornerShape(ForgeMetrics.space4)))
+}
+
+/** The meal's own photo (iOS `FoodMealPicture`, `.photo`), a quiet ground while it is read; decorative like the still life. */
+@Composable
+internal fun FoodPhotoPicture(id: String, modifier: Modifier) {
+    val bitmap by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, id) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            CoreFood.photoPath(id)?.let { android.graphics.BitmapFactory.decodeFile(it) }
+        }
+    }
+    val framed = modifier.clip(RoundedCornerShape(ForgeMetrics.space4)).background(Forge.colors.inset)
+    bitmap?.let { Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = framed) }
+        ?: Box(framed)
 }
 
 /** The evening's one or two observations, under the plate. */

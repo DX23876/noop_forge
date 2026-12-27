@@ -682,7 +682,7 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
                 }
                 error?.let { Text(it, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve()) }
                 Spacer(Modifier.height(ForgeMetrics.space2))
-                val limitText = stringResource(R.string.forge_goals_limit, s.periodLimit)
+                val limitText = com.noop.core.StudioText.t("You have reached your limit of %lld weekly and monthly goals. Raise it in goal settings or end one.", s.periodLimit)
                 val duplicateText = stringResource(R.string.forge_goals_duplicate)
                 val failedText = stringResource(R.string.forge_goals_failed)
                 Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(14.dp))

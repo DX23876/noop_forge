@@ -477,11 +477,8 @@ internal class CoachVoiceRecorder {
 
 /** Reads a picked image (gallery or camera) as a JPEG no wider than 1600 px, as iOS's `coachJPEG`. */
 internal fun coachJpeg(context: Context, uri: android.net.Uri): ByteArray? = runCatching {
-    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    val sample = generateSequence(1) { it * 2 }.first { bounds.outWidth / it <= 1600 }
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    // Upright: a phone's camera writes the turn into the file's metadata, which the copy would lose.
+    val bitmap = com.noop.ui.forge.decodeUprightPhoto(context, uri, 1600) ?: return null
     ByteArrayOutputStream().also { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
 }.getOrNull()
 
