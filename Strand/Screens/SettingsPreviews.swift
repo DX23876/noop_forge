@@ -88,24 +88,6 @@ struct ThemePreview: View {
     }
 }
 
-/// Three nested rings in a colour profile's own colours.
-struct ProfilePreview: View {
-    let colors: [Color]
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<3, id: \.self) { index in
-                Circle()
-                    .trim(from: 0, to: [0.8, 0.65, 0.5][index])
-                    .stroke(colors[index % colors.count], style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .padding(CGFloat(index) * 8)
-            }
-        }
-        .frame(width: 54, height: 54)
-    }
-}
-
 extension ScoreRingStyle {
     /// The kind's name in the pickers.
     var label: Text {
@@ -128,11 +110,11 @@ struct RingStylePreview: View {
     let style: ScoreRingStyle
     var tint = StrandPalette.chargeColor
     var diameter: CGFloat = 80
-
-    private let model = OrganicScoreVisualModel.resolve(metric: .charge, value: 72, scaleMaximum: 100)
+    var score: Double = 72
 
     var body: some View {
-        ScoreRing(model: model, tint: tint, score: 72, decimals: 0, frame: .still,
+        ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .charge, value: score, scaleMaximum: 100),
+                  tint: tint, score: score, decimals: 0, frame: .still,
                   diameter: diameter, memoKey: "settings.preview", namesBand: false, style: style)
     }
 }

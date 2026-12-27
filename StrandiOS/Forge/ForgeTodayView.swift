@@ -37,6 +37,8 @@ struct ForgeTodayView: View {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     /// The ring style, so the pinned bar's dots take the coloured rings' colours when those are drawn.
     @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
+    /// The wearer's way to see the scores at the top; empty follows the theme.
+    @AppStorage(ThemeHeaderScores.storageKey) private var headerRaw = ""
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
@@ -168,6 +170,8 @@ struct ForgeTodayView: View {
         var restCaption: String?
         /// How many nights the day's advice stands on (item 9), said after its reason.
         var basisLine: String?
+        /// The usual ranges and the sentence, for the header kinds that show them.
+        var header: TodayHeaderText.Reading?
     }
 
     @ViewBuilder var body: some View {
@@ -398,7 +402,7 @@ struct ForgeTodayView: View {
     /// Re-read when the day list, today's stored row or the coach transcript moves, or the app comes back.
     private var reloadKey: String {
         let lastNote = coach.conversations.last?.messages.last?.id.uuidString ?? ""
-        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)|\(foodLog.dataRevisions.food)"
+        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)|\(foodLog.dataRevisions.food)|\(headerKind.rawValue)"
     }
 
     /// How solid every surface on this page is over the picture. The one reading of the setting here.
@@ -436,46 +440,19 @@ struct ForgeTodayView: View {
                                    ownCharge: snapshot.ringsReady ? snapshot.ownCharge : nil)
     }
 
-    /// How much of the shared ring layout's size Today draws (owner, 2026-12-18).
-    static let ringScale: CGFloat = 0.88
+    /// How the three scores stand: the wearer's choice, else the theme's proposal.
+    private var headerKind: ThemeHeaderScores { ThemeHeaderScores.resolve(headerRaw) }
 
-    /// The three equal rings with their names; the card around them and the sentence are the caller's.
+    /// The three scores with their names; the card around them and the sentence are the caller's.
     private var hero: some View {
-        // A little smaller than the shared layout (owner, 2026-12-18): the rings lead, but leave the page room.
-        let diameter = LiquidHeroRingLayout.diameter(rowWidth: rowWidth) * Self.ringScale
-        let hit = LiquidHeroRingLayout.hitDiameter(rowWidth: rowWidth) * Self.ringScale
-        // Worked out here, once per change of the page: the clock's closure runs 60 times a second.
-        // Charge takes the colour of its band, as Liquid Today and the widgets draw it: the colour says how
-        // recovered, not only which score.
-        let charge = ringFace(metric: .charge, label: DomainTheme.charge.productName, score: chargeScore,
-                              tint: livingRingTint(.charge, score: chargeScore),
-                              band: chargeScore.map { ChargeBand.of(score: $0).word.lowercased(with: AppLanguage.activeLocale) },
-                              night: snapshot.charge.carriedCaption)
-        let effort = ringFace(metric: .effort, label: DomainTheme.effort.productName, score: effortScore,
-                              tint: livingRingTint(.effort, score: effortScore),
-                              maxValue: effortScale == .whoop ? 21 : 100, decimals: effortScale == .whoop ? 1 : 0,
-                              band: effortTarget.flatMap { target in snapshot.effortStored.map { Self.effortWord($0, target: target) } })
-        let rest = ringFace(metric: .rest, label: DomainTheme.rest.productName, score: restScore,
-                            tint: livingRingTint(.rest, score: restScore),
-                            band: restScore.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) },
-                            night: snapshot.restCaption)
-        // The Effort page gets today's own Charge only: a carried night sets no target there either.
-        let effortRoute = ForgeRoute.effort(stored: snapshot.effortStored, charge: snapshot.ringsReady ? snapshot.ownCharge : nil)
-        let restRoute = ForgeRoute.rest(restScore, carriedCaption: snapshot.restCaption)
-        return OrganicScoreHeroClock(dataReady: snapshot.ringsReady || effortScore != nil) { frame in
-            HStack(alignment: .top, spacing: 0) {
-                ringCell(charge, frame: frame, diameter: diameter, hit: hit, route: ForgeRoute.charge)
-                ringCell(effort, frame: frame, diameter: diameter, hit: hit, route: effortRoute)
-                ringCell(rest, frame: frame, diameter: diameter, hit: hit, route: restRoute)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .background(GeometryReader { geo in
-            Color.clear
-                .onAppear { rowWidth = geo.size.width }
-                .onChange(of: geo.size.width) { _, w in rowWidth = w }
-        })
-        .padding(.vertical, 4)
+        ForgeTodayHero(facts: heroFacts, kind: headerKind, rowWidth: $rowWidth)
+    }
+
+    private var heroFacts: ForgeTodayHeroFacts {
+        ForgeTodayHeroFacts(charge: chargeScore, effortStored: snapshot.effortStored, rest: restScore,
+                            ownCharge: snapshot.ringsReady ? snapshot.ownCharge : nil, effortTarget: effortTarget,
+                            effortScale: effortScale, chargeNight: snapshot.charge.carriedCaption,
+                            restNight: snapshot.restCaption, read: snapshot.ringsReady, words: snapshot.header)
     }
 
     /// Under the rings, the one line that says what state today is in (`TodayStateLine`, plan "lebendig"): ill or
@@ -519,26 +496,9 @@ struct ForgeTodayView: View {
         .accessibilityHint(Text("Back to the rings"))
     }
 
-    /// The colour a ring is drawn in by the living style: Charge in the colour of its band, Effort and Rest in their
-    /// own. The rings and the pinned bar both read it here, so a dot can never name a score in another colour than
-    /// its ring (the bar used the fixed Charge green beside an orange ring at 27).
-    /// The one resolver the Charge page reads too (`ForgeScoreTint`), so a Charge has one colour everywhere.
-    private func livingRingTint(_ metric: OrganicScoreMetric, score: Double?) -> Color {
-        ForgeScoreTint.living(metric, score: score)
-    }
-
     /// The pinned bar's dot: the colour the ring above is drawn in, in either ring style.
     private func ringDotTint(_ metric: OrganicScoreMetric, score: Double?) -> Color {
         ForgeScoreTint.shown(metric, score: score, style: ScoreRingStyle.resolve(ringStyleRaw))
-    }
-
-    /// Effort against today's target in one word, for VoiceOver beside the figure (item 6).
-    static func effortWord(_ effortStored: Double, target: ClosedRange<Double>) -> String {
-        switch ForgeToday.position(effortStored: effortStored, target: target) {
-        case .below: return String(localized: "below target")
-        case .inside: return String(localized: "within target")
-        case .above: return String(localized: "above target")
-        }
     }
 
     private func pinnedValue(_ label: String, _ value: String?, _ tint: Color) -> some View {
@@ -548,83 +508,6 @@ struct ForgeTodayView: View {
             Text(label).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                 .lineLimit(1).minimumScaleFactor(0.75)
         }
-    }
-
-    /// What one ring shows, apart from the frame it is drawn at.
-    private struct RingFace {
-        let metric: OrganicScoreMetric
-        let label: String
-        let score: Double?
-        let tint: Color
-        let decimals: Int
-        let model: OrganicScoreVisualModel
-        let spokenValue: String
-        let band: String?
-        /// Before the first read (`LoadPhase.loading`): the ring draws its quiet track, no dash (wave 3).
-        let loading: Bool
-    }
-
-    private func ringFace(metric: OrganicScoreMetric, label: String, score: Double?, tint: Color,
-                          maxValue: Double = 100, decimals: Int = 0, band: String? = nil,
-                          night: String? = nil) -> RingFace {
-        // The figure, its band word ("27 percent, low") and, for a carried figure, whose night it is.
-        let parts = [spoken(score: score, maxValue: maxValue, decimals: decimals), score == nil ? nil : band,
-                     score == nil ? nil : night].compactMap { $0 }
-        return RingFace(metric: metric, label: label, score: score, tint: tint, decimals: decimals,
-                        model: OrganicScoreVisualModel.resolve(metric: metric, value: score, scaleMaximum: maxValue),
-                        spokenValue: parts.joined(separator: ", "),
-                        band: score == nil ? nil : band,
-                        loading: LoadPhase.of(read: snapshot.ringsReady, hasValue: score != nil) == .loading)
-    }
-
-    private func ringCell<Route: Hashable>(_ face: RingFace, frame: OrganicScoreFrame, diameter: CGFloat, hit: CGFloat,
-                                           route: Route) -> some View {
-        NavigationLink(value: route) {
-            VStack(spacing: 2) {
-                ScoreRing(model: face.model, tint: face.tint, score: face.score, decimals: face.decimals, frame: frame,
-                          diameter: diameter, hitDiameter: hit, loading: face.loading)
-                    .frame(width: hit, height: diameter)
-                // The ring's name in sentence case, grey, with a chevron: quiet beside the rings, and it says the
-                // ring opens its page. Tracked capitals went in the calm-chrome round (2026-12-14).
-                HStack(spacing: 4) {
-                    Text(face.label)
-                        .font(ForgeFont.text(.subheadline, .medium))
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                }
-                // Over the page's photo: the picture-safe grey (Forge round 2026-12-17).
-                .foregroundStyle(ForgeColor.secondaryOnPicture)
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.top, 8)
-                if let band = face.band {
-                    Text(verbatim: band)
-                        .font(ForgeFont.caption)
-                        .foregroundStyle(ForgeColor.secondaryOnPicture)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, NoopMetrics.space1)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(LiquidPressStyle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(face.label))
-        .accessibilityValue(Text(face.spokenValue))
-        .accessibilityHint(Text("Opens the trend and readings"))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func spoken(score: Double?, maxValue: Double, decimals: Int) -> String {
-        // Before the first read the rings are loading, not empty (item 5).
-        guard let score else {
-            return snapshot.ringsReady ? String(localized: "no data yet") : String(localized: "loading")
-        }
-        if maxValue == 100 {
-            return String(localized: "\(Int(score.rounded())) percent")
-        }
-        let number = String(format: "%.\(decimals)f", locale: AppLanguage.activeLocale, score)
-        return String(localized: "\(number) out of \(Int(maxValue))")
     }
 
     // MARK: - Timeline
@@ -1277,8 +1160,9 @@ struct ForgeTodayView: View {
             let middle = rowWidth > 0 ? (8 + rowWidth * place) / (rowWidth + 16) : place
             return .init(place: middle, tint: ringDotTint(metric, score: score))
         }
-        return .init(charge: ring(.charge, chargeScore, 1 / 6), effort: ring(.effort, effortScore, 0.5),
-                     rest: ring(.rest, restScore, 5 / 6))
+        guard let places = ForgeTodayHero.places(headerKind) else { return .init() }
+        return .init(charge: ring(.charge, chargeScore, places.charge), effort: ring(.effort, effortScore, places.effort),
+                     rest: ring(.rest, restScore, places.rest))
     }
 
     /// A tap on the card. What stands in the inbox opens as it does there; the rest has a page (`NavRouter.messagePage`).
@@ -2031,6 +1915,11 @@ struct ForgeTodayView: View {
         // What a note written now stands over, and what earlier notes of today are compared against.
         let lastNight = recent.nights.filter { Repository.logicalDayKey($0.end.addingTimeInterval(4 * 3600)) == todayKey }
             .max { $0.end < $1.end }
+        // Only a header that shows more than the figures reads the ranges and the sentence.
+        if headerKind == .bars || headerKind == .sentence {
+            next.header = ForgeTodayHero.words(night: recent.nights.max { $0.end < $1.end }, ownCharge: next.ownCharge,
+                                               days: allDays, rest: restSeries, today: todayKey)
+        }
         next.basis = ForgeNoteBasis.make(day: todayKey, charge: next.charge.pct, asleepMinutes: lastNight?.asleepMinutes)
         ForgeNoteBasis.current = next.basis
         let meals = await Self.meals(repo: repo, now: now)
@@ -2596,12 +2485,13 @@ enum ForgeTodayRingsCache {
         var effortStored: Double?
         var stateLine: String?
         var basisLine: String?
+        var header: TodayHeaderText.Reading?
     }
 
     static func save(_ s: ForgeTodayView.Snapshot, day: String, defaults: UserDefaults = .standard) {
         var stored = Stored(day: day, chargeKind: "noData", chargePct: s.charge.pct, ownCharge: s.ownCharge, rest: s.rest,
                             restCaption: s.restCaption, effortStored: s.effortStored, stateLine: s.stateLine,
-                            basisLine: s.basisLine)
+                            basisLine: s.basisLine, header: s.header)
         switch s.charge {
         case .scored: stored.chargeKind = "scored"
         case .carried(_, let caption): stored.chargeKind = "carried"; stored.chargeCaption = caption
@@ -2629,6 +2519,7 @@ enum ForgeTodayRingsCache {
         s.effortDay = day
         s.stateLine = c.stateLine
         s.basisLine = c.basisLine
+        s.header = c.header
         s.ringsReady = true
         return s
     }

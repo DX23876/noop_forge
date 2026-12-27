@@ -234,4 +234,15 @@ final class ThemeRolesTests: XCTestCase {
             XCTAssertEqual(StrandHapticLevel.subtle.plays(haptic), haptic != .tick)
         }
     }
+
+    /// The wearer's way to see the scores outlives a change of theme; without one, or with a word this build does not
+    /// know, the theme's proposal holds.
+    func testTheWearersHeaderWinsOverTheThemes() {
+        XCTAssertEqual(ThemeHeaderScores.resolve(nil, proposed: .bars), .bars)
+        XCTAssertEqual(ThemeHeaderScores.resolve("", proposed: .bars), .bars)
+        XCTAssertEqual(ThemeHeaderScores.resolve("hologram", proposed: .bars), .bars)
+        for kind in ThemeHeaderScores.allCases { XCTAssertEqual(ThemeHeaderScores.resolve(kind.rawValue, proposed: .bars), kind) }
+        XCTAssertEqual(ThemeHeaderScores.allCases.map(\.rawValue), ["rings", "large", "bars", "sentence"])
+        for theme in ThemeCatalog.all { XCTAssertEqual((theme.header ?? .standard).scores, .rings, theme.id) }
+    }
 }

@@ -219,6 +219,39 @@ final class BackupSettingsTests: XCTestCase {
         XCTAssertEqual(off["activity.detect"] as? Bool, false, "an explicit off restores as off")
     }
 
+    /// How the wearer arranged the app crosses a backup under the same keys and kinds on both phones; the timeline's two
+    /// switches keep the storage names they always had.
+    func testTheArrangementSurvivesARestore() throws {
+        let source = try freshDefaults()
+        source.set("sentence", forKey: "today.header")
+        source.set("coach", forKey: "tabs.choice")
+        source.set("subtle", forKey: "haptics.level")
+        source.set(false, forKey: "forge.today.showsTimeline")
+        source.set(true, forKey: "forge.today.tilesBelowTimeline")
+        let encoded = try XCTUnwrap(BackupSettings.encode(BackupSettings.snapshot(from: source)))
+
+        let destination = try freshDefaults()
+        BackupSettings.apply(BackupSettings.decode(encoded), to: destination)
+        XCTAssertEqual(destination.string(forKey: "today.header"), "sentence")
+        XCTAssertEqual(destination.string(forKey: "tabs.choice"), "coach")
+        XCTAssertEqual(destination.string(forKey: "haptics.level"), "subtle")
+        XCTAssertEqual(destination.object(forKey: "forge.today.showsTimeline") as? Bool, false)
+        XCTAssertEqual(destination.object(forKey: "forge.today.tilesBelowTimeline") as? Bool, true)
+
+        // Nothing was chosen: nothing is written, so a restore leaves this phone's own arrangement alone.
+        let untouched = try freshDefaults()
+        untouched.set(62.5, forKey: "profile.weightKg")
+        let snapshot = BackupSettings.snapshot(from: untouched)
+        for key in ["today.header", "tabs.choice", "haptics.level", "today.showsTimeline", "today.tilesBelowTimeline"] {
+            XCTAssertNil(snapshot[key], key)
+            XCTAssertNotNil(BackupSettings.whitelist[key], key)
+        }
+        // The cards are bridged by the app, as text.
+        XCTAssertNil(BackupSettings.appleDefaultsKey["today.widgets"])
+        let cards = BackupSettings.decode(Data(#"{"today.widgets":"[{\"kind\":\"goals\"}]"}"#.utf8))
+        XCTAssertEqual(cards["today.widgets"] as? String, #"[{"kind":"goals"}]"#)
+    }
+
     /// The food block's "log sure blocks without a preview" switch (plan "Topf aus Zutaten", N7) crosses a backup
     /// as a JSON boolean under the same key on both platforms.
     func testFoodBlockPreviewSwitchSurvivesARestore() throws {

@@ -149,4 +149,13 @@ class ThemeRolesTest {
         for (h in ForgeHaptic.entries) assertTrue("$h", Regex("case [^\\n]*\\b${h.name.lowercase()}\\b").containsMatchIn(swift))
         assertTrue(swift.contains("\"${ForgeHapticLevel.KEY}\""))
     }
+
+    /** The wearer's way to see the scores outlives a change of theme; without one the theme's proposal holds. */
+    @Test fun theWearersHeaderWinsOverTheThemes() {
+        assertEquals(ThemeHeaderScores.BARS, ThemeHeaderScores.resolve(null, ThemeHeaderScores.BARS))
+        assertEquals(ThemeHeaderScores.BARS, ThemeHeaderScores.resolve("hologram", ThemeHeaderScores.BARS))
+        for (kind in ThemeHeaderScores.entries) assertEquals(kind, ThemeHeaderScores.resolve(kind.raw, ThemeHeaderScores.BARS))
+        assertEquals(listOf("rings", "large", "bars", "sentence"), ThemeHeaderScores.entries.map { it.raw })
+        for (theme in ThemeCatalog.all) assertEquals(ThemeHeaderScores.RINGS, (theme.header ?: ThemeHeader()).scores)
+    }
 }

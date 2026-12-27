@@ -323,6 +323,27 @@ internal object TodayWidgets {
         }.getOrDefault(emptyList())
     }
 
+    /**
+     * The list as the backup carries it, null while the wearer has none: a measure under its catalogue key, which both
+     * phones know, instead of this phone's own spelling.
+     */
+    internal fun backupText(prefs: android.content.SharedPreferences): String? {
+        val list = decode(prefs.getString(KEY, null) ?: return null)
+        return encode(list.map { w -> w.copy(key = KeyMetric.fromRaw(w.key)?.catalogKey() ?: w.key) })
+    }
+
+    /** Writes the backup's list as this phone keeps it. A list that cannot be read changes nothing. */
+    internal fun restore(text: String, editor: android.content.SharedPreferences.Editor) {
+        if (runCatching { JSONArray(text) }.isFailure) return
+        val list = decode(text)
+        editor.putBoolean(SEEDED_KEY, true).putString(KEY, encode(list.map(::ownSpelling)))
+    }
+
+    /** A measure's catalogue key as a Key Metric where one exists. */
+    internal fun ownSpelling(w: TodayWidget): TodayWidget =
+        if (w.kind != TodayWidget.Kind.Measure || w.key == null || w.key == TodayWidget.SLEEP_KEY) w
+        else w.copy(key = KeyMetric.entries.firstOrNull { it.catalogKey() == w.key }?.raw ?: w.key)
+
     /** [id] taken out and put where [targetId] stands, the others closing up, as a drag drops it; unchanged if either is missing. */
     fun move(list: List<TodayWidget>, id: String, targetId: String): List<TodayWidget> {
         val from = list.indexOfFirst { it.id == id }
@@ -467,10 +488,7 @@ internal object TodayWidgets {
     internal fun fromOnboarding(tiles: List<com.noop.core.CoreOnboarding.Tile>): List<TodayWidget> = tiles.mapNotNull { t ->
         val kind = TodayWidget.Kind.entries.firstOrNull { it.raw == t.kind } ?: return@mapNotNull null
         if (kind == TodayWidget.Kind.Measure) {
-            val catalog = t.key ?: return@mapNotNull null
-            val key = if (catalog == TodayWidget.SLEEP_KEY) catalog
-                      else KeyMetric.entries.firstOrNull { it.catalogKey() == catalog }?.raw ?: catalog
-            TodayWidget(kind = kind, key = key)
+            ownSpelling(TodayWidget(kind = kind, key = t.key ?: return@mapNotNull null))
         } else TodayWidget(kind = kind)
     }
 
@@ -561,6 +579,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     // The day rows the Sleep page reads its usual from, and the night vitals of the Health tab: the sleep cards and the
     // usual-range scale state the same usual as the pages they open.
     val dayRows by viewModel.recentDays.collectAsState()
+    // What the small Today in Settings shows beside the scores.
+    androidx.compose.runtime.SideEffect { TodayPreviewFacts.days = dayRows }
     val spo2ByDay by viewModel.spo2CandidateByDay.collectAsState()
     val hrvOverCount by viewModel.hrvOverCountByDay.collectAsState()
     val vitalPlaced = widgets.any { it.size == TodayWidget.Size.Medium && vitalKeyOf(it.key) != null }

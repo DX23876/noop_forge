@@ -18,6 +18,9 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
     case training
     case guidedTraining
     case todayLayout
+    #if os(iOS)
+    case todayHeader
+    #endif
     case todayCards
     case notifications
     case coach
@@ -89,7 +92,11 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         case .batteryRecording: return "Power saving and continuous HRV"
         case .strapActions: return "Double-tap and buzzes"
         case .training: return "Sets, rest timers and weights"
+        #if os(iOS)
+        case .todayTrends: return "Scores, cards and tabs"
+        #else
         case .todayTrends: return "Optional cards on Today"
+        #endif
         case .notifications: return "Lock Screen, wrist alerts and reminders"
         case .coach: return "Provider, model and memory"
         case .siri: return "Voice commands and shortcuts"
@@ -173,7 +180,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         #if os(macOS)
         case .todayTrends: return [.todayLayout, .todayCards]
         #else
-        case .todayTrends: return [.todayCards]
+        case .todayTrends: return [.todayHeader, .todayCards]
         #endif
         case .notifications: return [.notifications]
         case .coach: return [.coach]
@@ -230,9 +237,23 @@ enum SettingsSearchCatalog {
         #if os(macOS)
         return allEntries
         #else
-        return allEntries.filter { $0.id != .todayLayout }
+        return allEntries.filter { $0.id != .todayLayout } + phoneEntries
         #endif
     }
+
+    #if os(iOS)
+    /// What only the iPhone arranges.
+    private static let phoneEntries: [SettingsSearchEntry] = [
+        SettingsSearchEntry(
+            id: .todayHeader,
+            title: "Top of Today",
+            keywords: ["header", "scores", "rings", "bars", "sentence", "large", "big number", "layout", "arrange", "view",
+                       "Charge", "Effort", "Rest", "customise", "customize", "look of Today"]
+        ),
+    ]
+    #else
+    private static let phoneEntries: [SettingsSearchEntry] = []
+    #endif
 
     private static let allEntries: [SettingsSearchEntry] = [
         SettingsSearchEntry(

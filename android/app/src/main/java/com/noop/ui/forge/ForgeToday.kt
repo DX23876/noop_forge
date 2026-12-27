@@ -521,15 +521,18 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                                       stateLive.second, chargeName, restName, strapTick, coachOn)
                 }
             }
+            // The wearer's way to see the scores, on today only: a past day keeps the rings, as on iOS.
+            val headerKind = if (shown == today) TodayHeaderPref.kind(context) else ThemeHeaderScores.RINGS
+            val headerWords = if (shown == today) rememberTodayHeaderWords(headerKind, scores?.ownCharge) else null
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
                  loading = scores == null && !scoresRead, stateLine = state?.line,
-                 pastDay = if (shown < today) shown.toString() else null)
+                 pastDay = if (shown < today) shown.toString() else null, headerKind = headerKind, headerWords = headerWords)
             // Everything that speaks to the wearer, on one card directly at the scores (iOS `ForgeTodayMessages`).
             if (shown == today) {
                 val c = Forge.colors
                 ForgeTodayMessages(viewModel, today.toString(), ready = scoresRead && state != null, states = state?.messages,
                                    basis = scores?.basisLine,
-                                   rings = messageRings(heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }),
+                                   rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }),
                                    onStateChanged = { stateAsked++ })
             }
             TodayGroupGap()
@@ -671,14 +674,15 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
 /** How far under the pinned score bar the tiles fade back in. */
 private val PINNED_BAR_FADE = 20.dp
 
-/** Where the tips of the message card point: the middles of the three rings, whose card is as wide as the message's. The
+/** Where the tips of the message card point: the middles of the three scores of the header, whose card is as wide as the message's. The
  *  rings stand [HeroRingLayout.horizontalPadding] inside theirs. */
 @Composable
-private fun messageRings(charge: Color?, effort: Color?, rest: Color?): ForgeMessageRings {
+private fun messageRings(kind: ThemeHeaderScores, charge: Color?, effort: Color?, rest: Color?): ForgeMessageRings {
+    val places = heroPlaces(kind) ?: return ForgeMessageRings()
     val screen = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val inset = HeroRingLayout.horizontalPadding / (screen - ForgeMetrics.gutterToday * 2)
     fun ring(tint: Color?, place: Float) = tint?.let { ForgeMessageRings.Ring(inset + (1 - 2 * inset) * place, it) }
-    return ForgeMessageRings(ring(charge, 1f / 6), ring(effort, 0.5f), ring(rest, 5f / 6))
+    return ForgeMessageRings(ring(charge, places.first), ring(effort, places.second), ring(rest, places.third))
 }
 
 /** The other half of the distance between two groups: a zero-height child, so the column's own gap counts twice. */
@@ -722,7 +726,10 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
                  modifier: Modifier = Modifier, scores: com.noop.ui.TodayScores.Scores? = null, loading: Boolean = false,
                  stateLine: String? = null,
                  /** The past day on screen, so its rings open that day's pages and not today's; null on today. */
-                 pastDay: String? = null) {
+                 pastDay: String? = null,
+                 /** How the scores stand; a past day and the older dashboards keep the rings. */
+                 headerKind: ThemeHeaderScores = ThemeHeaderScores.RINGS,
+                 headerWords: com.noop.core.CoreTodayHeader? = null) {
     val colors = Forge.colors
     // VoiceOver's words beside each figure (item 6): the band word, and whose night a carried figure is.
     val chargeBand = day?.charge?.let { stringResource(chargeBandWord(it)) }
@@ -742,20 +749,17 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
     }
     ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = !ringsOnFlatCard(), contentPadding = 0.dp) {
         Column(Modifier.fillMaxWidth()) {
-            Box(Modifier.fillMaxWidth()) {
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
-                                                                   vertical = HeroRingLayout.verticalPadding)) {
-                    val diameter = HeroRingLayout.todayDiameter(maxWidth)
-                    Row(Modifier.fillMaxWidth()) {
-                        ScoreSlot(R.string.forge_charge, day?.charge, day?.charge?.let { colors.chargeRing(it) } ?: colors.charge,
-                                  diameter, OrganicMetric.Charge, Modifier.weight(1f), onHold = onHold,
-                                  band = chargeBand, night = scores?.chargeCaption, loading = loading) { open = CoreRead.Metric.Charge }
-                        ScoreSlot(R.string.forge_effort, day?.effort, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f),
-                              format = rememberEffortFormat(), onHold = onHold, band = effortBand, loading = loading) { open = CoreRead.Metric.Effort }
-                        ScoreSlot(R.string.forge_rest, day?.rest, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f), onHold = onHold,
-                                  band = restBand, night = scores?.restCaption, loading = loading) { open = CoreRead.Metric.Rest }
-                    }
-                }
+            Box(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
+                                                vertical = HeroRingLayout.verticalPadding)) {
+                ForgeTodayHero(headerKind, listOf(
+                    HeroScore(CoreRead.Metric.Charge, OrganicMetric.Charge, R.string.forge_charge, day?.charge,
+                              day?.charge?.let { colors.chargeRing(it) } ?: colors.charge, band = chargeBand,
+                              night = scores?.chargeCaption, usual = headerWords?.charge),
+                    HeroScore(CoreRead.Metric.Effort, OrganicMetric.Effort, R.string.forge_effort, day?.effort, colors.effort,
+                              format = rememberEffortFormat(), band = effortBand, usual = headerWords?.effort),
+                    HeroScore(CoreRead.Metric.Rest, OrganicMetric.Rest, R.string.forge_rest, day?.rest, colors.rest,
+                              band = restBand, night = scores?.restCaption, usual = headerWords?.rest)),
+                    headerWords, loading, onHold) { open = it }
             }
             if (stateLine != null) {
                 Text(stateLine, style = Forge.type.caption, color = colors.textSecondary,

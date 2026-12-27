@@ -603,6 +603,9 @@ struct SettingsPageContent: View, Equatable {
         case .training: trainingCard
         case .guidedTraining: guidedTrainingCard
         case .todayLayout: todayLayoutCard
+        #if os(iOS)
+        case .todayHeader: TodayHeaderChoice()
+        #endif
         case .todayCards:
             todayCardsCard
             // How Coach shows on Today lives with the other Today cards (moved from the Coach settings).

@@ -439,10 +439,16 @@ private val PAGE_BOTTOM = 16.dp
  */
 @Composable
 internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKind = ThemePreviewKind.Today,
-                               height: Dp = 300.dp) {
+                               height: Dp = 300.dp,
+                               /** The rings the page draws: a theme's own whatever the wearer's setting is. */
+                               rings: ThemeRingStyle = theme.ring,
+                               header: ThemeHeaderScores = (theme.header ?: ThemeHeader()).scores,
+                               facts: TodayPreviewFacts = TodayPreviewFacts.current(LocalContext.current),
+                               /** How much of the page is drawn, from the top; the whole page has its tab bar. */
+                               pageHeight: Dp = PAGE_HEIGHT) {
     val description = stringResource(R.string.tl_preview)
-    val shrink = height / PAGE_HEIGHT
-    val shape = RoundedCornerShape(SCREEN_CORNER * shrink)
+    val shrink = height / pageHeight
+    val shape = RoundedCornerShape(if (pageHeight < PAGE_HEIGHT) 10.dp else SCREEN_CORNER * shrink)
     val config = LocalConfiguration.current
     // The page's own screen, so a glow sized by the screen's height (`ForgePageGlow`) fits the page.
     val pageConfig = remember(config) {
@@ -455,7 +461,7 @@ internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKi
         Box(Modifier
                 .layout { measurable, _ ->
                     val placeable = ForgeColorProfile.drawingPreview(theme) {
-                        measurable.measure(Constraints.fixed(PAGE_WIDTH.roundToPx(), PAGE_HEIGHT.roundToPx()))
+                        measurable.measure(Constraints.fixed(PAGE_WIDTH.roundToPx(), pageHeight.roundToPx()))
                     }
                     layout((placeable.width * shrink).roundToInt(), (placeable.height * shrink).roundToInt()) {
                         placeable.placeWithLayer(0, 0) {
@@ -464,14 +470,14 @@ internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKi
                     }
                 }
                 .drawWithContent { ForgeColorProfile.drawingPreview(theme) { drawContent() } }) {
-            key(theme, dark, kind) {
+            key(theme, dark, kind, header, facts, rings) {
                 PreviewScope(theme) {
                     CompositionLocalProvider(LocalPoseStill provides true, LocalConfiguration provides pageConfig,
                                              LocalForgeTab provides kind.tab, LocalSceneInk provides null,
                                              LocalSceneGlass provides null, LocalForgeLoading provides false,
                                              // The rings the draft brings, whatever the wearer's own setting is.
-                                             LocalPicturedRings provides theme.ring) {
-                        ForgeTheme(dark) { PreviewPage(kind) }
+                                             LocalPicturedRings provides rings) {
+                        ForgeTheme(dark) { PreviewPage(kind, header, facts, showsTabBar = pageHeight >= PAGE_HEIGHT) }
                     }
                 }
             }
@@ -495,7 +501,7 @@ private fun PreviewScope(theme: Theme, content: @Composable () -> Unit) {
 
 /** One page with sample values: the backdrop, the header, the page's cards and the tab bar. */
 @Composable
-private fun PreviewPage(kind: ThemePreviewKind) {
+private fun PreviewPage(kind: ThemePreviewKind, header: ThemeHeaderScores, facts: TodayPreviewFacts, showsTabBar: Boolean) {
     val colors = Forge.colors
     val today = kind == ThemePreviewKind.Today
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
@@ -508,38 +514,41 @@ private fun PreviewPage(kind: ThemePreviewKind) {
                    if (today) ForgeMetrics.cardGapDetail(ForgeMetrics.gap) else ForgeMetrics.cardGapTab(ForgeMetrics.gap))) {
             TabHeader(stringResource(kind.titleRes), onProfile = {}, showsDate = false)
             when (kind) {
-                ThemePreviewKind.Today -> PreviewToday()
+                ThemePreviewKind.Today -> PreviewToday(header, facts)
                 ThemePreviewKind.Sleep -> PreviewSleep()
                 ThemePreviewKind.Training -> PreviewTraining()
             }
         }
-        ForgeTabBar(kind.tab, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter)
+        if (showsTabBar) ForgeTabBar(kind.tab, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter)
             .padding(horizontal = ForgeMetrics.screenPadding).padding(top = 8.dp, bottom = 8.dp + PAGE_BOTTOM))
     }
 }
 
+/** Today with the wearer's own figures ([TodayPreviewFacts]), its header in the way [header] sets the scores. */
 @Composable
-private fun PreviewToday() {
+private fun PreviewToday(header: ThemeHeaderScores, facts: TodayPreviewFacts) {
     val colors = Forge.colors
     val purple = previewPurple()
-    // Today's rings card (`Hero`): the three rings at Today's size for this page's width.
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = !ringsOnFlatCard(), contentPadding = 0.dp) {
-        val row = PAGE_WIDTH - ForgeMetrics.gutterToday * 2 - HeroRingLayout.horizontalPadding * 2
-        val diameter = HeroRingLayout.todayDiameter(row)
-        Row(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
+        Box(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
                                             vertical = HeroRingLayout.verticalPadding)) {
-            ScoreSlot(R.string.forge_charge, 72.0, colors.chargeRing(72.0), diameter, OrganicMetric.Charge, Modifier.weight(1f),
-                      band = stringResource(chargeBandWord(72.0))) {}
-            ScoreSlot(R.string.forge_effort, 46.0, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f)) {}
-            ScoreSlot(R.string.forge_rest, 84.0, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f),
-                      band = stringResource(RestWord.of(84.0))) {}
+            ForgeTodayHero(header, listOf(
+                HeroScore(com.noop.core.CoreRead.Metric.Charge, OrganicMetric.Charge, R.string.forge_charge, facts.charge,
+                          facts.charge?.let { colors.chargeRing(it) } ?: colors.charge,
+                          band = facts.charge?.let { stringResource(chargeBandWord(it)) }, usual = facts.words.charge),
+                HeroScore(com.noop.core.CoreRead.Metric.Effort, OrganicMetric.Effort, R.string.forge_effort, facts.effort, colors.effort,
+                          format = rememberEffortFormat(), usual = facts.words.effort),
+                HeroScore(com.noop.core.CoreRead.Metric.Rest, OrganicMetric.Rest, R.string.forge_rest, facts.rest, colors.rest,
+                          band = facts.rest?.let { stringResource(RestWord.of(it)) }, usual = facts.words.rest)),
+                facts.words, loading = false, onHold = null) {}
         }
     }
     PreviewTiles(
-        { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv), "62", "ms", null,
-                         "", dense = false, modifier = it, trend = TREND_UP) },
-        { ForgeTodayTile(Icons.Rounded.Favorite, colors.heart, stringResource(R.string.forge_rhr_long), "54", "bpm", null,
-                         "", dense = false, modifier = it, trend = TREND_DOWN) },
+        { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv),
+                         facts.hrv.last().roundToInt().toString(), "ms", null, "", dense = false, modifier = it, trend = facts.hrv) },
+        { ForgeTodayTile(Icons.Rounded.Favorite, colors.heart, stringResource(R.string.forge_rhr_long),
+                         facts.restingHr.last().roundToInt().toString(), "bpm", null, "", dense = false, modifier = it,
+                         trend = facts.restingHr) },
     )
     PreviewTextCard(R.string.forge_charge, R.string.tl_ready, R.string.forge_qa_start_workout, colors.accent, colors.onAccent)
 }

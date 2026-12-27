@@ -970,23 +970,6 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     /// Whether the theme follows the wearer's accent choice (no accent of its own, Colorful), so a picker offers it.
     public var followsWearerAccent: Bool { colors.accent == nil }
 
-    /// Three swatches for a picker, from the theme's own colours (dark appearance, opaque hex): an accent that differs
-    /// between the appearances as a ramp from its dark to its light tone; one accent for both beside Rest's and
-    /// Effort's line colours; no accent (the wearer's) as Charge, Effort and Rest.
-    public var previewSwatches: [String] {
-        let rest = palette?.restLine ?? colors.rest, effort = palette?.effortLine ?? colors.effort
-        guard let accent = colors.accent else { return [colors.charge.dark, colors.effort.dark, colors.rest.dark].map(Self.opaque) }
-        if accent.light.prefix(7) != accent.dark.prefix(7) {
-            return [accent.dark, ThemeColorPair.mix(accent.dark, accent.light, 0.5), accent.light].map(Self.opaque)
-        }
-        return [accent.dark, rest.dark, effort.dark].map(Self.opaque)
-    }
-
-    /// `previewSwatches` as colours, for a picker tile.
-    public var previewColors: [Color] { previewSwatches.map { Color(hex: $0) } }
-
-    private static func opaque(_ hex: String) -> String { String(hex.prefix(7)) }
-
     /// The chrome colours this theme draws: its own keys over the defaults. The segment thumb without one is white in
     /// light and this theme's raised surface (`surfaceTop`) in dark.
     public var resolvedChrome: ResolvedThemeChrome {

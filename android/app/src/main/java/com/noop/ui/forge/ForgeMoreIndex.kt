@@ -440,7 +440,7 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
             SectionHeader(stringResource(R.string.nav_settings))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 pages.forEachIndexed { i, e ->
-                    HubRow(e.page.icon, e.page.tint(), stringResource(e.titleRes), stringResource(e.page.titleRes)) {
+                    HubRow(e.page.icon, e.page.tint(), e.title(LocalContext.current), stringResource(e.page.titleRes)) {
                         dismissKeyboard()
                         SearchRecents.remember(context, q)
                         onOpenSettingsPage(e.page)

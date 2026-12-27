@@ -10,7 +10,11 @@ import com.noop.R
  */
 internal class SettingsSearchEntry(val page: ForgeSettingsPage, @StringRes val titleRes: Int, val keywords: List<String>,
                                   /** Acts on a strap only: search leaves it out while a Health Connect watch is the active device. */
-                                  val strapOnly: Boolean = false)
+                                  val strapOnly: Boolean = false,
+                                  /** The name as a key of the shared catalogue, for a section without an Android string of its own. */
+                                  val key: String? = null) {
+    fun title(context: android.content.Context): String = key?.let { com.noop.core.StudioText.t(it) } ?: context.getString(titleRes)
+}
 
 /**
  * The sections of the Settings in screen order, as iOS `SettingsSearchCatalog.entries` lists them. Left out on
@@ -48,6 +52,9 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "exercise media", "download media", "equipment", "kilograms", "weight unit", "weight step", "plates")),
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.forge_st_guided,
         listOf("live session", "guarded workout", "heart-rate band", "auto-detect workouts", "workout suggestions")),
+    SettingsSearchEntry(ForgeSettingsPage.TodayTrends, R.string.forge_settings_today_trends,
+        listOf("header", "scores", "rings", "bars", "sentence", "large", "big number", "layout", "arrange", "view",
+               "Charge", "Effort", "Rest", "customise", "customize", "look of Today"), key = "Top of Today"),
     SettingsSearchEntry(ForgeSettingsPage.TodayTrends, R.string.fsp6_ss_today_cards,
         listOf("water", "hydration", "journal", "journal card", "optional trackers", "tiles", "widgets")),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.nav_notifications,
@@ -138,5 +145,5 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
  */
 internal fun matchingSettingsEntries(query: String, watchActive: Boolean = false, title: (Int) -> String): List<SettingsSearchEntry> =
     SETTINGS_SEARCH_ENTRIES.filter { e ->
-        !(watchActive && e.strapOnly) && (listOf(title(e.titleRes)) + e.keywords).any { it.contains(query, ignoreCase = true) }
+        !(watchActive && e.strapOnly) && (listOf(e.key ?: title(e.titleRes)) + e.keywords).any { it.contains(query, ignoreCase = true) }
     }

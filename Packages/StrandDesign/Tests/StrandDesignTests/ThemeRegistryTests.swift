@@ -69,7 +69,6 @@ final class ThemeRegistryTests: XCTestCase {
         XCTAssertFalse(current.theme.drawsAtmosphere)
         XCTAssertEqual(current.resolvedTabBar.tint, .areas)
         XCTAssertFalse(current.theme.followsWearerAccent)
-        XCTAssertEqual(current.theme.previewSwatches.first, "#1E6FA8")
     }
 
     func testChoosingAThemeReplacesTheOneReference() {

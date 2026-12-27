@@ -28,6 +28,9 @@ import WhoopStore
     /// Ties what is kept to `repo`'s active strap. Called by the tab shell before its tabs are built.
     static func follow(_ repo: Repository) { self.repo = repo }
 
+    /// The active strap's days, as every page has them in memory.
+    static var days: [DailyMetric] { repo?.days ?? [] }
+
     static func value<T>(_ key: String) -> T? {
         forgetIfOtherStrap()
         return values[key] as? T
@@ -187,20 +190,20 @@ extension ForgeTodayWidget {
 /// The wearer's widgets, oldest first, kept as JSON in UserDefaults.
 @MainActor
 final class ForgeTodayWidgetStore: ObservableObject {
-    static let key = "forge.today.widgets"
+    static let key = TodayCardsBackupKeys.shared
     static let shared = ForgeTodayWidgetStore()
     /// True: the tiles start after the timeline instead of under the rings.
     static let belowTimelineKey = "forge.today.tilesBelowTimeline"
     /// False: Today shows no timeline, only the rings and the tiles.
     static let showsTimelineKey = "forge.today.showsTimeline"
     /// Set once the first set of tiles was placed, so removing them all stays removed.
-    private static let seededKey = "forge.today.widgetsSeeded"
+    private static let seededKey = TodayCardsBackupKeys.seeded
     /// Set once the cycle card, fixed on Today until 2026-11-08, became a widget for those who saw it.
     private static let cycleSeededKey = "forge.today.cycleWidgetSeeded"
 
     /// The whole list, every kind this build knows and the entries it does not, in their order. `key` holds the
     /// same list with only the kinds every released build decodes (`Kind.olderBuildsDecode`).
-    static let fullKey = "forge.today.widgets.full"
+    static let fullKey = TodayCardsBackupKeys.full
 
     @Published private(set) var widgets: [ForgeTodayWidget] = []
     /// The whole list as it was last read or written, raw, so an entry this build cannot read (a newer build's kind)
@@ -219,8 +222,14 @@ final class ForgeTodayWidgetStore: ObservableObject {
             let list = stored.compactMap(Self.widget)
             // One age heads anything (Q32): a saved fitness or body age tile becomes the AgeLess card.
             widgets = list.map { w in
-                guard w.kind == .measure, let key = w.key, TileMeasures.retiredAgeKeys.contains(key) else { return w }
-                var card = w; card.kind = .ageless; card.key = nil; card.source = nil
+                guard w.kind == .measure, let key = w.key else { return w }
+                var card = w
+                if TileMeasures.retiredAgeKeys.contains(key) {
+                    card.kind = .ageless; card.key = nil; card.source = nil
+                } else if w.source == nil {
+                    // A tile out of the other phone's backup names its measure only.
+                    card.source = ForgeWidgetMeasures.all.first { $0.key == key }?.source
+                }
                 return card
             }
         }

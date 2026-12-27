@@ -117,6 +117,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import com.noop.ui.LocalPoseStill
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -524,35 +527,18 @@ internal fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                 ) {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.space2))) {
-                        if (mode != AppearanceMode.DARK) AppearanceModeSample(false, Modifier.weight(1f))
-                        if (mode != AppearanceMode.LIGHT) AppearanceModeSample(true, Modifier.weight(1f))
+                    // Today in light, in dark, or in both halves for "as the phone".
+                    Box {
+                        if (mode != AppearanceMode.DARK) TodayPreviewTile(place = 0, dark = false)
+                        if (mode != AppearanceMode.LIGHT) {
+                            TodayPreviewTile(place = 1, dark = true, modifier = if (mode == AppearanceMode.DARK) Modifier else
+                                Modifier.drawWithContent { clipRect(left = size.width / 2) { this@drawWithContent.drawContent() } })
+                        }
                     }
                     Text(label(mode), style = Forge.type.footnote,
                          color = if (selected) colors.text else colors.textSecondary)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AppearanceModeSample(dark: Boolean, modifier: Modifier) {
-    val sample = forgeColors(dark, profile = ForgeColorProfile.Colorful)
-    // The ring in the chosen accent, as iOS's appearance tiles draw it (not Colorful's green Charge).
-    val ring = Forge.colors.accent
-    Column(modifier.background(sample.canvas).padding(ForgeMetrics.space1),
-           horizontalAlignment = Alignment.CenterHorizontally,
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-        Canvas(Modifier.size(ForgeMetrics.space6)) {
-            val stroke = ForgeMetrics.space1.toPx()
-            drawArc(ring, -90f, 260f, useCenter = false,
-                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
-                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        }
-        repeat(2) {
-            Box(Modifier.fillMaxWidth().height(ForgeMetrics.space1).background(sample.surfaceTop, CircleShape))
         }
     }
 }
@@ -579,10 +565,17 @@ internal fun ringStyleLabel(style: ScoreRingStyle?): Int = when (style) {
 private fun ScoreRingsRow(change: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val choice = ScoreRingStyle.choice
-    SettingRow(stringResource(R.string.forge_ap_score_rings)) {
-        MenuPicker(stringResource(ringStyleLabel(choice)), listOf<ScoreRingStyle?>(null) + ScoreRingStyle.entries,
-                   label = { stringResource(ringStyleLabel(it)) },
-                   onSelect = { change { ScoreRingStyle.set(context, it) } })
+    // As tiles with the real ring, as iOS's `scoreRingTiles`.
+    Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Text(stringResource(R.string.forge_ap_score_rings), style = Forge.type.body, color = Forge.colors.text)
+        val score = TodayPreviewFacts.current(context).charge ?: 72.0
+        PictureTiles(listOf<ScoreRingStyle?>(null) + ScoreRingStyle.entries, selected = { it == choice }, tint = Forge.colors.accent,
+                     label = { stringResource(ringStyleLabel(it)) }, onSelect = { change { ScoreRingStyle.set(context, it) } }) { kind ->
+            val drawn = ScoreRingStyle.resolve(kind, ThemeRingStyle.active.style)
+            CompositionLocalProvider(LocalPicturedRings provides ThemeRingStyle.active.copy(style = drawn), LocalPoseStill provides true) {
+                OrganicRing(score, Forge.colors.chargeRing(score), 64.dp, OrganicMetric.Charge)
+            }
+        }
     }
     Text(stringResource(when (choice) {
              null -> R.string.forge_ap_rings_from_theme_detail
@@ -604,6 +597,7 @@ private fun ScoreRingsRow(change: (() -> Unit) -> Unit) {
 @Composable
 internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
     val context = LocalContext.current
+    if (ForgeDesign.preview) TodayHeaderChoice()
     SettingsCard(title = null, blurb = stringResource(R.string.fsw8_today_footer)) {
         ToggleRow(stringResource(R.string.forge_settings_water), stringResource(R.string.forge_settings_water_detail),
                   NoopPrefs.hydrationTracking(context)) { on -> change { NoopPrefs.setHydrationTracking(context, on) } }

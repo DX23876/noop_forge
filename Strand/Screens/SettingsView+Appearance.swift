@@ -362,11 +362,22 @@ extension SettingsPageContent {
             (AppearanceMode.system.rawValue, Text("System")),
             (AppearanceMode.light.rawValue, Text("appearance.light")),
             (AppearanceMode.dark.rawValue, Text("Dark")),
-        ], selection: forced.map { Binding.constant($0.rawValue) } ?? $appearanceRaw) { raw in
-            ThemePreview(mode: AppearanceMode(rawValue: raw) ?? .system)
+        ], selection: forced.map { Binding.constant($0.rawValue) } ?? $appearanceRaw, height: Self.modeTileHeight) { raw in
+            let mode = AppearanceMode(rawValue: raw) ?? .system
+            #if os(iOS)
+            AppearanceModePreview(mode: mode, height: Self.modeTileHeight)
+            #else
+            ThemePreview(mode: mode)
+            #endif
         }
         .disabled(forced != nil)
     }
+
+    #if os(iOS)
+    private static var modeTileHeight: CGFloat { TodayPreviewTile.standardHeight }
+    #else
+    private static var modeTileHeight: CGFloat { 68 }
+    #endif
 
     /// The appearance the chosen colour profile forces (its theme's `scheme`), nil when it follows this setting.
     var forcedAppearanceMode: AppearanceMode? {
@@ -410,7 +421,11 @@ extension SettingsPageContent {
                              options: [(ScoreRingStyle.followsTheme, Text("From the theme"))]
                                 + ScoreRingStyle.allCases.map { ($0.rawValue, $0.label) },
                              selection: scoreRingChoice, columns: 3, height: 84) { raw in
+            #if os(iOS)
+            RingStylePreview(style: ScoreRingStyle.resolve(raw), score: TodayPreviewFacts.current().hero.charge ?? 72)
+            #else
             RingStylePreview(style: ScoreRingStyle.resolve(raw))
+            #endif
         }
     }
 
@@ -924,8 +939,30 @@ private extension Color {
 }
 
 #if os(iOS)
+/// Today in light, in dark, or in both halves for "as the phone".
+struct AppearanceModePreview: View {
+    let mode: AppearanceMode
+    var height: CGFloat
+
+    var body: some View {
+        let facts = TodayPreviewFacts.current()
+        switch mode {
+        case .light: TodayPreviewTile(dark: false, height: height, facts: facts)
+        case .dark: TodayPreviewTile(dark: true, height: height, facts: facts)
+        case .system:
+            TodayPreviewTile(dark: false, height: height, facts: facts)
+                .overlay {
+                    TodayPreviewTile(dark: true, height: height, facts: facts)
+                        .mask(alignment: .trailing) {
+                            GeometryReader { geo in Color.black.frame(width: geo.size.width / 2).offset(x: geo.size.width / 2) }
+                        }
+                }
+        }
+    }
+}
+
 /// The colour profile tiles: every bundled theme, then the wearer's own in the order the theme page lists them, each
-/// named and previewed from its own data (`Theme.previewSwatches`). Three to a row: six tiles in one row pressed the
+/// named and shown as a small Today drawn in it (`TodayPreviewTile`). Three to a row: six tiles in one row pressed the
 /// previews over each other. The list is observed (`UserThemeStore.themes`), so a theme saved, imported or deleted on
 /// the theme page adds or removes its tile at once, and only a theme that exists can be chosen: a tap on an id no
 /// theme is known by does nothing, and a stored id whose theme is gone shows the fallback as chosen.
@@ -936,14 +973,15 @@ struct ColorProfileTiles: View {
     var body: some View {
         let themes = ThemeCatalog.all + store.themes.map(\.theme).filter { ThemeStore.theme(id: $0.id) != nil }
         let chosen = ThemeStore.theme(id: selectedRaw) == nil ? ThemeCatalog.fallbackId : selectedRaw
+        let facts = TodayPreviewFacts.current()
         SettingsPreviewTiles(title: "Color profile", options: themes.map { theme in
             (theme.id, Text(verbatim: ForgeDesignPrefs.themeName(theme)))
         }, selection: Binding(get: { chosen }, set: { id in
             // The theme brings its backdrop along (`scene.daySky`); the switch stays the person's after that.
             guard id != selectedRaw else { return }
             store.select(id)
-        }), columns: 3) { raw in
-            ProfilePreview(colors: ThemeStore.resolve(raw).previewColors)
+        }), columns: 3, height: TodayPreviewTile.standardHeight) { raw in
+            TodayPreviewTile(theme: ThemeStore.resolve(raw), facts: facts)
         }
         // The chosen tile is outlined in the chosen theme's accent (the wearer's own for a theme without one), not the
         // page's fixed colour, resolved from the selection so the ring follows a tap at once.

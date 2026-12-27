@@ -288,6 +288,26 @@ public enum ThemeFigureWidth: String, Codable, Sendable, CaseIterable {
     }
 }
 
+/// How Today's header sets the three scores.
+public enum ThemeHeaderScores: String, Codable, Sendable, CaseIterable {
+    /// Three equal rings.
+    case rings
+    /// One large ring between two small ones.
+    case large
+    /// Three bars, each over the wearer's usual range.
+    case bars
+    /// Last night in a sentence, the three figures under it.
+    case sentence
+
+    /// The wearer's own choice, stored under this key on both phones and carried in the backup.
+    public static let storageKey = "today.header"
+
+    /// The wearer's choice, else what the active theme proposes. A choice therefore outlives a change of theme.
+    public static func resolve(_ stored: String?, proposed: ThemeHeaderScores = ThemeHeader.active.scores) -> ThemeHeaderScores {
+        stored.flatMap(ThemeHeaderScores.init(rawValue:)) ?? proposed
+    }
+}
+
 /// The main figure at the top of a page. `StrandFont.heroNumber`, `StrandFont.display` and `themeHeaderSurface` read it.
 public struct ThemeHeader: Hashable, Codable, Sendable {
     public let surface: ThemeHeaderSurface
@@ -316,6 +336,10 @@ public struct ThemeHeader: Hashable, Codable, Sendable {
     public static let standard = ThemeHeader()
 
     public static var active: ThemeHeader { NoopVisualStyle.skin == .forge ? ThemeStore.current.header : .standard }
+
+    /// How the theme proposes to set Today's scores. No theme file names one yet, so every theme proposes the rings; a
+    /// `header.scores` key of the theme file would be read here.
+    public var scores: ThemeHeaderScores { .rings }
 
     /// `font`, a main figure's, at the theme's weight and width; exactly `font` while the theme sets neither.
     public func figure(_ font: Font) -> Font {

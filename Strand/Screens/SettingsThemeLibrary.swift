@@ -133,8 +133,7 @@ struct SettingsThemeLibrary: View {
         return HStack(spacing: SettingsListMetrics.gap) {
             Button { store.select(theme.id) } label: {
                 HStack(spacing: SettingsListMetrics.gap) {
-                    ProfilePreview(colors: theme.previewColors)
-                        .accessibilityHidden(true)
+                    TodayPreviewTile(theme: theme, height: 116, facts: .current())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: ForgeDesignPrefs.themeName(theme))
                             .font(.body)
