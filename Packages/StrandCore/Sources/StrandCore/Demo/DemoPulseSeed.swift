@@ -7,8 +7,8 @@ import WhoopStore
 /// now. Without it the night's heart rate was an empty chart, the day's stress said "too few readings" beside a score
 /// and the full-day page opened on the one old day with a recorded run in it. Synthetic.
 ///
-/// Heart rate only, no beat intervals and no movement: the daily pass scores a night from those, so the demo's own days
-/// stay as they are written (`DemoDatasetTests.testTheDailyPassLeavesTheDemosDaysAlone`).
+/// The daily pass never scores these days (`dayOwner`), so the demo's own days stay as they are written
+/// (`DemoDatasetTests.testTheDailyPassLeavesTheDemosDaysAlone`).
 /// Analysis migration required: no.
 public enum DemoPulseSeed {
     static let nights = 3
@@ -45,10 +45,22 @@ public enum DemoPulseSeed {
         }
     }
 
+    /// The source the days with a pulse are counted from: one that holds no readings, so the daily pass has nothing to
+    /// score and leaves the days as the account wrote them, while the charts still read the pulse. Without it the pass
+    /// scored the last three days from their heart rate alone and dropped the account's own rows of the weeks before.
+    static let dayOwner = "demo-days"
+
     public static func seed(store: WhoopStore, deviceId: String, sleeps: [CachedSleepSession], sessions: [Session],
                             now: Date) async throws {
         let hr = samples(sleeps: sleeps, sessions: sessions, now: Int(now.timeIntervalSince1970))
         guard !hr.isEmpty else { return }
         _ = try await store.insert(Streams(hr: hr), deviceId: deviceId)
+        // From the first day to two days past the last: a day's pass reads back over the 30 hours before it.
+        guard let first = hr.first?.ts else { return }
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        for ts in stride(from: first, through: Int(now.timeIntervalSince1970) + 2 * 86_400, by: 43_200) {
+            try registry.setDayOwner(day: StoreReader.localDayKey(Date(timeIntervalSince1970: Double(ts))),
+                                     deviceId: dayOwner, locked: true)
+        }
     }
 }
