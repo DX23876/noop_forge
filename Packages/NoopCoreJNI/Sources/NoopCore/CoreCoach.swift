@@ -566,6 +566,18 @@ enum CoreCoach {
             default: line = ""
             }
             return CoreRead.json(["ok": ok ? "1" : "", "line": line])
+        case "coach.openRouterBalance":
+            // "Check OpenRouter balance" (`openRouterBalanceBar`): the key's own spend and limit, asked on a tap only.
+            await coach.checkOpenRouterBalance()
+            switch coach.openRouterBalance {
+            case .ok(let info):
+                let usage = info.usageUSD.formatted(.currency(code: "USD"))
+                let line = info.limitUSD.map { String(localized: "\(usage) of \($0.formatted(.currency(code: "USD"))) used") }
+                    ?? String(localized: "\(usage) used — no limit set on this key")
+                return CoreRead.json(["ok": "1", "line": line])
+            case .failed(let message): return CoreRead.json(["ok": "", "line": message])
+            default: return CoreRead.json(["ok": "", "line": ""])
+            }
         case "coach.info", "coach.info.ack":
             // The first-use note and "How Coach works" (`CoachFirstUseSheet`, `CoachInfoView`).
             if op == "coach.info.ack" { UserDefaults.standard.set(true, forKey: CoachInfoState.acknowledgedKey) }
@@ -1228,6 +1240,9 @@ struct IdentityState: Encodable {
 struct SettingsState: Encodable {
     struct Choice: Encodable { var id: String, label: String, detail: String }
     struct Purpose: Encodable { var id: String, label: String, detail: String, on: Bool }
+    /// "What the coach may read", shown before a service is connected.
+    struct Preview: Encodable { var mode: String, granted: [String], withheld: [String] }
+    var preview: Preview
     var persona: String, personas: [Choice]
     var verbosity: String, verbosities: [Choice]
     var proactive: String, proactives: [Choice]
@@ -1334,6 +1349,9 @@ struct SettingsState: Encodable {
             : "Off: past chats aren't summarised; the coach only recalls saved facts.").localizedCatalogValue
         let enabled = coach.toolConsent.enabled
         accessMode = CoachDataAccessMode.current(for: enabled).rawValue
+        let shown = CoachDataAccessMode.preview(for: enabled), lists = shown.previewLists(enabled: enabled)
+        preview = Preview(mode: shown.rawValue, granted: lists.granted.map(\.previewName),
+                          withheld: lists.withheld.map(\.previewName))
         let modeLabels: [CoachDataAccessMode: String] = [.essentials: "Essentials", .personal: "Personal",
                                                          .deepInsights: "Deep insights", .expert: "Expert"]
         accessModes = CoachDataAccessMode.allCases.map {

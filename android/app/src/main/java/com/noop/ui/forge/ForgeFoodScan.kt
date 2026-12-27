@@ -41,6 +41,7 @@ import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.noop.R
 import com.noop.core.CoreFood
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -187,10 +188,11 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
     var name by remember { mutableStateOf("") }
     var brand by remember { mutableStateOf("") }
     var serving by remember { mutableStateOf("") }
-    val fields = listOf("energy_kcal" to R.string.food_label_energy, "fat_g" to R.string.food_label_fat,
-                        "sat_fat_g" to R.string.food_label_sat_fat, "carbs_g" to R.string.food_label_carbs,
-                        "sugar_g" to R.string.food_label_sugar, "fiber_g" to R.string.food_label_fibre,
-                        "protein_g" to R.string.food_label_protein, "salt_g" to R.string.food_label_salt)
+    // The iPhone's names (`FoodText.nutrient`), each with the unit its field takes.
+    val fields = listOf("energy_kcal" to "${StudioText.t("Energy")} (kcal)", "fat_g" to "${StudioText.t("Fat")} (g)",
+                        "sat_fat_g" to "${StudioText.t("Saturated fat")} (g)", "carbs_g" to "${StudioText.t("Carbohydrates")} (g)",
+                        "sugar_g" to "${StudioText.t("Sugar")} (g)", "fiber_g" to "${StudioText.t("Fibre")} (g)",
+                        "protein_g" to "${StudioText.t("Protein")} (g)", "salt_g" to "${StudioText.t("Salt")} (g)")
     val values = remember { mutableStateOf(mapOf<String, String>()) }
     fun num(s: String?) = s?.replace(',', '.')?.toDoubleOrNull()
     val context = LocalContext.current
@@ -227,13 +229,13 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.food_label_name)) }, singleLine = true)
                 OutlinedTextField(brand, { brand = it }, label = { Text(stringResource(R.string.food_label_brand)) }, singleLine = true)
-                barcode?.let { Text(stringResource(R.string.food_barcode_is, it), style = Forge.type.footnote, color = Forge.colors.textSecondary) }
+                barcode?.let { Text("${StudioText.t("Barcode")} $it", style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                 fields.forEach { (key, label) ->
                     OutlinedTextField(values.value[key] ?: "", { values.value = values.value + (key to it) },
-                                      label = { Text(stringResource(label)) }, singleLine = true,
+                                      label = { Text(label) }, singleLine = true,
                                       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 }
-                OutlinedTextField(serving, { serving = it }, label = { Text(stringResource(R.string.food_label_portion)) }, singleLine = true,
+                OutlinedTextField(serving, { serving = it }, label = { Text("${StudioText.t("Portion")} (g)") }, singleLine = true,
                                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             }
         }

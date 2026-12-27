@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.noop.R
 import com.noop.core.CoreHevyImport
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -83,7 +84,7 @@ internal fun ForgeHevyCard(onRoutines: () -> Unit) {
             Text(stringResource(R.string.forge_hevy_connected), style = Forge.type.subhead, color = Forge.colors.accent)
             if (!busy) {
                 val s = status
-                if (s?.state == "completed") Text(stringResource(R.string.forge_hevy_counts, s.stored, s.updated, s.deleted, s.skipped),
+                if (s?.state == "completed") Text(hevySummary(s),
                     style = Forge.type.subhead, color = Forge.colors.textSecondary)
                 else info?.let { Text(pluralStringResource(R.plurals.forge_hevy_stored, it.stored, it.stored), style = Forge.type.subhead, color = Forge.colors.textSecondary) }
                 info?.takeIf { it.lastSync > 0 }?.let {
@@ -127,6 +128,17 @@ internal fun ForgeHevyCard(onRoutines: () -> Unit) {
             }
         }) { Text(stringResource(R.string.forge_hevy_remove_confirm)) } },
         dismissButton = { TextButton(onClick = { confirmForget = false }) { Text(stringResource(R.string.forge_th_cancel)) } })
+}
+
+/** One line for what a run did, as iOS's `HevyConnectModel.describe`: whole sentences, nothing that did not happen. */
+private fun hevySummary(s: CoreHevyImport.Status): String {
+    val parts = mutableListOf<String>()
+    if (s.stored == 0 && s.updated == 0 && s.deleted == 0) parts += StudioText.t("Already up to date")
+    if (s.stored > 0) parts += if (s.stored == 1) StudioText.t("Imported 1 session") else StudioText.t("Imported %lld sessions", s.stored)
+    if (s.updated > 0) parts += if (s.updated == 1) StudioText.t("1 session updated") else StudioText.t("%lld sessions updated", s.updated)
+    if (s.deleted > 0) parts += if (s.deleted == 1) StudioText.t("1 session removed") else StudioText.t("%lld sessions removed", s.deleted)
+    if (s.skipped > 0) parts += StudioText.t("%lld skipped", s.skipped)
+    return parts.joinToString(" · ")
 }
 
 /** How often Hevy is asked on its own (`HevyAutoImport`); off until the wearer picks an interval. */

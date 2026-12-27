@@ -9,16 +9,11 @@ import SemanticMemory
 extension CoachSettingsView {
     // MARK: - What the coach may read (before a key)
 
-    /// The level shown before anything was chosen. An untouched install holds no purposes yet; turning
-    /// sharing on later grants exactly the Essentials set (`ToolConsent.load`), so that is what it shows.
-    var previewAccessMode: CoachDataAccessMode {
-        coach.toolConsent.enabled.isEmpty ? .essentials : CoachDataAccessMode.current(for: coach.toolConsent.enabled)
-    }
+    /// The level this card shows and what it lets through, shared with Android (`CoachDataAccessMode.preview`).
+    var previewAccessMode: CoachDataAccessMode { .preview(for: coach.toolConsent.enabled) }
 
-    /// What the chosen level lets through, from `CoachDataAccessMode.purposes`, the same table the
-    /// connected Data access page writes. Expert shows the wearer's own custom set.
-    var previewGranted: Set<CoachPurpose> {
-        previewAccessMode.purposes ?? coach.toolConsent.enabled
+    var previewLists: (granted: [CoachPurpose], withheld: [CoachPurpose]) {
+        previewAccessMode.previewLists(enabled: coach.toolConsent.enabled)
     }
 
     /// Visible before a key is entered, so the choice of what may be read comes before the choice of
@@ -47,10 +42,10 @@ extension CoachSettingsView {
                     .settingsMenuTint()
                 }
                 previewList(title: "Goes along when you ask",
-                            items: CoachPurpose.allCases.filter { previewGranted.contains($0) }.map(previewName),
+                            items: previewLists.granted.map { Text(verbatim: $0.previewName) },
                             granted: true)
                 previewList(title: "Not at this level",
-                            items: CoachPurpose.allCases.filter { !previewGranted.contains($0) }.map(previewName),
+                            items: previewLists.withheld.map { Text(verbatim: $0.previewName) },
                             granted: false)
                 previewList(title: "Never goes along",
                             items: [Text("Raw sensor readings"), Text("Browsing your database")],
@@ -95,22 +90,6 @@ extension CoachSettingsView {
                 }
             }
             .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// Each purpose in everyday words, for the list above.
-    func previewName(_ purpose: CoachPurpose) -> Text {
-        switch purpose {
-        case .coreBiometrics: return Text("Charge, sleep and today's readings")
-        case .longHistory: return Text("Long-term trends, as short summaries")
-        case .workouts: return Text("Workouts and heart rate zones")
-        case .planning: return Text("Training plans and goals")
-        case .stress: return Text("Today's stress level")
-        case .logs: return Text("Journal, caffeine and health records")
-        case .sensitiveLogs: return Text("Sensitive journal entries")
-        case .memory: return Text("Facts you asked it to remember")
-        case .patterns: return Text("Your personal patterns")
-        case .food: return Text("Your food log")
         }
     }
 

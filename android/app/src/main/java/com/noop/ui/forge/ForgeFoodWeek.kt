@@ -150,8 +150,9 @@ internal fun FoodWeekStrip(days: List<CoreFood.WeekDay>, shownDay: String, fallb
             val shown = d.day == shownDay
             val goals = goalFor(d.day) ?: fallback
             val date = LocalDate.parse(d.day)
-            val label = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()) + ", " +
-                (if (d.logged) "${kcalText(d.totals["energy_kcal"])} kcal" else stringResource(R.string.food_nothing_logged))
+            val name = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            val label = if (d.logged) "$name, ${kcalText(d.totals["energy_kcal"])} kcal"
+                        else com.noop.core.StudioText.t("%@, nothing logged", name)
             Column(Modifier.weight(1f).clickable(role = Role.Button) { onSelect(d.day) }
                     .semantics { contentDescription = label; selected = shown }
                     .padding(vertical = ForgeMetrics.space1),

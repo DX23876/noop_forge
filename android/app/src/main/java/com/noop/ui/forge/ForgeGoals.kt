@@ -530,8 +530,8 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, onBack: () ->
         PeriodCountedCard(goal)
 
         ForgeTitledCard(title = stringResource(R.string.forge_goals_target), blurb = null) {
-            SettingRow(stringResource(R.string.forge_goals_per_period,
-                                      stringResource(if (goal.period == "week") R.string.forge_goals_a_week else R.string.forge_goals_a_month))) {
+            SettingRow(com.noop.core.StudioText.t("Target value"),
+                       stringResource(if (goal.period == "week") R.string.forge_goals_a_week else R.string.forge_goals_a_month)) {
                 Stepper(amount(goal.target, goal.metric), enabled = goal.status == "active",
                         onMinus = { change("setTarget", (goal.target - goal.step).coerceAtLeast(goal.rangeLow)) },
                         onPlus = { change("setTarget", (goal.target + goal.step).coerceAtMost(goal.rangeHigh)) })
@@ -675,8 +675,8 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             val high = if (week) choice.weekHigh else choice.monthHigh
             val value = target ?: (if (week) choice.weekDefault else choice.monthDefault)
             ForgeTitledCard(title = stringResource(R.string.forge_goals_target), blurb = null) {
-                SettingRow(stringResource(R.string.forge_goals_per_period,
-                                          stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month))) {
+                SettingRow(com.noop.core.StudioText.t("Target value"),
+                           stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month)) {
                     Stepper(amount(value, choice.metric),
                             onMinus = { target = (value - step).coerceAtLeast(low) },
                             onPlus = { target = (value + step).coerceAtMost(high) })

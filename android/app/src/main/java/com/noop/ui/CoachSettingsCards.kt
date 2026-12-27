@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,13 +26,17 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.NorthWest
 import androidx.compose.material.icons.rounded.SouthEast
 import androidx.compose.material.icons.rounded.SouthWest
+import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.core.CoreCoach
+import com.noop.core.StudioText
 import org.json.JSONObject
 
 /**
@@ -106,11 +111,72 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
             }
         }
     }
-    if (privacy) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+    if (privacy) CoachDataLevelCards(vm, s)
+}
+
+/**
+ * One choice for what the coach may read, from Off to Expert (`dataLevelBar`). Off is the sharing switch turned off;
+ * every other step turns sharing on with that level's areas. The areas themselves stay adjustable one by one behind
+ * "Fine-tune access", under what the access is used for (`dataAccessSubpage`).
+ */
+@Composable
+private fun CoachDataLevelCards(vm: CoachViewModel, s: CoreCoach.CoachSettings) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val consent by vm.consent.collectAsStateWithLifecycle()
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var fineTune by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val off = StudioText.t("Off")
+    val title = StudioText.t("What the coach may read")
+    val chosen = if (consent) s.accessModes.firstOrNull { it.id == s.accessMode }?.label.orEmpty() else off
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { menu = true },
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                Box {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(chosen, style = NoopType.subhead, color = Palette.accent)
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.UnfoldMore,
+                                                        contentDescription = null, tint = Palette.accent)
+                    }
+                    androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(off) },
+                            onClick = { menu = false; vm.setConsent(context, false) })
+                        s.accessModes.forEach { mode ->
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(mode.label) }, onClick = {
+                                menu = false
+                                fineTune = mode.id == "expert"
+                                vm.setConsent(context, true)
+                                vm.updateCoachSettings(JSONObject().put("accessMode", mode.id))
+                            })
+                        }
+                    }
+                }
+            }
+            Text(
+                if (!consent) StudioText.t("Off: the coach answers generally and sends none of your metrics.")
+                else when (s.accessMode) {
+                    "essentials" -> StudioText.t("Core health, workouts, planning and memory.")
+                    "personal" -> StudioText.t("Adds stress, ordinary logs and personal patterns.")
+                    "deepInsights" -> StudioText.t("Adds compact long-term trends; sensitive journal data stays off.")
+                    else -> StudioText.t("Custom access choices. Sensitive journal data needs its own extra switch.")
+                },
+                style = NoopType.footnote, color = Palette.textSecondary,
+            )
+        }
+    }
+    if (!consent) return
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Overline(uiString(R.string.coach_settings_privacy_level))
-            Segmented(s.accessModes, s.accessMode) { set("accessMode", it) }
-            s.purposes.forEach { p ->
+            Text(StudioText.t("How this access is used"), style = NoopType.subhead, color = Palette.textPrimary)
+            Text(StudioText.t("Before each answer, Forge checks your question and the privacy level below on this device. It selects only the relevant local summary, permitted tool result or approved text-memory match — for example a recent recovery trend for a recovery question."),
+                 style = NoopType.footnote, color = Palette.textSecondary)
+            Text(StudioText.t("Your provider cannot browse your database, request a new permission, or receive raw sensor streams. Nomic searches approved text locally; it never receives numerical health histories. Long-term questions use compact aggregates only when Deep insights is allowed. Sensitive journal answers always need their own separate switch."),
+                 style = NoopType.footnote, color = Palette.textSecondary)
+            if (!fineTune && s.accessMode != "expert") androidx.compose.material3.TextButton(onClick = { fineTune = true }) {
+                Text(StudioText.t("Fine-tune access"), color = Palette.accent)
+            } else s.purposes.forEach { p ->
                 ToggleRow(p.label, p.detail, p.on) { vm.updateCoachSettings(JSONObject().put("purpose", p.id).put("on", it)) }
             }
         }
@@ -313,5 +379,69 @@ internal fun ToggleRow(title: String, detail: String?, checked: Boolean, onChang
             if (!detail.isNullOrEmpty()) Text(detail, style = NoopType.footnote, color = Palette.textSecondary)
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/**
+ * What the coach may read, before a service is connected (iOS `readPreviewCard`): the choice of what may be read comes
+ * before the choice of provider. Choosing a level only stores it; sharing itself stays off until it is switched on.
+ */
+@Composable
+internal fun CoachReadPreviewCard(vm: CoachViewModel) {
+    val s = vm.coachSettings.collectAsStateWithLifecycle().value
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.loadCoachSettings() }
+    val preview = s?.preview ?: return
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val choices = s.accessModes.filter { it.id != "expert" || preview.mode == "expert" }
+    NoopCard(padding = 14.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(StudioText.t("What the coach may read"), style = NoopType.headline, color = Palette.textPrimary)
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { menu = true },
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(StudioText.t("Privacy level"), style = NoopType.subhead, color = Palette.textSecondary,
+                     modifier = Modifier.weight(1f))
+                Box {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(choices.firstOrNull { it.id == preview.mode }?.label.orEmpty(),
+                             style = NoopType.subhead, color = Palette.accent)
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.UnfoldMore,
+                                                        contentDescription = null, tint = Palette.accent)
+                    }
+                    androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        choices.forEach { mode ->
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(mode.label) }, onClick = {
+                                menu = false
+                                vm.updateCoachSettings(JSONObject().put("accessMode", mode.id))
+                            })
+                        }
+                    }
+                }
+            }
+            PreviewList(StudioText.t("Goes along when you ask"), preview.granted, granted = true)
+            PreviewList(StudioText.t("Not at this level"), preview.withheld, granted = false)
+            PreviewList(StudioText.t("Never goes along"),
+                        listOf(StudioText.t("Raw sensor readings"), StudioText.t("Browsing your database")), granted = false)
+            Text(StudioText.t("Opening this page sends nothing. Health data goes along only after you connect and turn on sharing under Privacy & data."),
+                 style = NoopType.footnote, color = Palette.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun PreviewList(title: String, items: List<String>, granted: Boolean) {
+    if (items.isEmpty()) return
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = NoopType.footnote, color = Palette.textSecondary)
+        items.forEach { item ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(
+                    if (granted) androidx.compose.material.icons.Icons.Rounded.Check
+                    else androidx.compose.material.icons.Icons.Rounded.Close,
+                    contentDescription = null, tint = if (granted) Palette.statusPositive else Palette.textTertiary,
+                    modifier = Modifier.size(16.dp))
+                Text(item, style = NoopType.subhead, color = if (granted) Palette.textPrimary else Palette.textSecondary)
+            }
+        }
     }
 }

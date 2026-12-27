@@ -1786,7 +1786,12 @@ internal fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit, showNoti
         FoodProductDataCards()
         FoodExtrasCards(scroll, showNotifications)
         ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
-        ForgeTitledCard(stringResource(R.string.food_sources), stringResource(R.string.food_sources_credits)) {}
+        ForgeTitledCard(stringResource(R.string.food_sources), null) {
+            Text(com.noop.core.StudioText.t("German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0."),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            Text(com.noop.core.StudioText.t("Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers."),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
     }
 }
 
@@ -1906,11 +1911,13 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
         }
     }
     var mealPictures by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)) }
-    ForgeTitledCard(stringResource(R.string.food_meal_pictures), com.noop.core.StudioText.t("A picture above each meal: your own photo, or a drawing of its main food.")) {
+    ForgeTitledCard(null, null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.food_meal_pictures_show), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.food_meal_pictures), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
             Switch(mealPictures, { mealPictures = it; com.noop.ui.NoopPrefs.of(context).edit().putBoolean(MEAL_PICTURES, it).apply() })
         }
+        Text(com.noop.core.StudioText.t("A picture above each meal: your own photo, or a drawing of its main food."),
+             style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
     ForgeTitledCard(stringResource(R.string.food_health_connect), stringResource(R.string.food_health_connect_note)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

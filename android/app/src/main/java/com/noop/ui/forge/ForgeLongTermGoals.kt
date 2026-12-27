@@ -71,6 +71,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGoals
+import com.noop.core.StudioText
 import com.noop.core.CoreLongTermGoals
 import com.noop.core.CoreRead
 import com.noop.ui.legibleText
@@ -178,6 +179,13 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit, prefil
             SetupStep.Weekly -> R.string.forge_lt_step_weekly
             SetupStep.Preview -> R.string.forge_lt_step_preview
         }), ::back)
+        Text(when (step) {
+            SetupStep.Area -> StudioText.t("Every goal here is measured from your own data.")
+            SetupStep.Template -> StudioText.t("Greyed goals say what they still need.")
+            SetupStep.Value -> StudioText.t("Suggested from your recent weeks. Change anything.")
+            SetupStep.Weekly -> StudioText.t("The week is where a long-term goal is made.")
+            SetupStep.Preview -> StudioText.t("You can change it later.")
+        }, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SetupStep.entries.forEach {
                 Box(Modifier.weight(1f).height(4.dp).clip(CircleShape)
@@ -264,7 +272,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit, prefil
             title = { Text(stringResource(R.string.forge_lt_risk_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.forge_lt_risk_text, draft?.rate ?: ""))
+                    Text(draft?.warning.orEmpty())
                     OutlinedTextField(value = reason, onValueChange = { reason = it },
                                       label = { Text(stringResource(R.string.forge_lt_risk_reason)) }, colors = forgeFieldColors())
                 }
@@ -328,47 +336,74 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                     DateText(s.endDate) { picked -> run(s.copy(endDate = picked), "sum") {} }
                 }
                 RowDivider()
-                ForgeToggleRow(stringResource(R.string.forge_lt_count_year), stringResource(R.string.forge_lt_count_year_detail,
-                          levelText(d.collectedSoFar, d.metric)), s.countFromYearStart) { on ->
+                ForgeToggleRow(stringResource(R.string.forge_lt_count_year), null, s.countFromYearStart) { on ->
                     run(s.copy(countFromYearStart = on), "sum") {}
                 }
+                FactLines(d.valueFacts)
             }
             "consistency" -> {
                 SettingRow(stringResource(R.string.forge_lt_per_week)) {
-                    Stepper(whole(s.target), onMinus = { change(s.copy(target = (s.target - d.perWeekStep).coerceAtLeast(d.perWeekLow))) },
+                    Stepper(d.previewValue, onMinus = { change(s.copy(target = (s.target - d.perWeekStep).coerceAtLeast(d.perWeekLow))) },
                             onPlus = { change(s.copy(target = (s.target + d.perWeekStep).coerceAtMost(d.perWeekHigh))) })
                 }
                 RowDivider()
+                // From how many steps a day, or from how much sleep a night, counts.
+                if (d.weeklyMetric == "stepDays") {
+                    SettingRow(com.noop.core.StudioText.t("Steps a day")) {
+                        Stepper(whole(s.threshold), onMinus = { change(s.copy(threshold = (s.threshold - 1_000).coerceAtLeast(2_000.0))) },
+                                onPlus = { change(s.copy(threshold = (s.threshold + 1_000).coerceAtMost(30_000.0))) })
+                    }
+                    RowDivider()
+                } else if (d.weeklyMetric == "sleepNights") {
+                    SettingRow(com.noop.core.StudioText.t("Sleep a night")) {
+                        Stepper(levelText(s.threshold, "sleepAverage"),
+                                onMinus = { change(s.copy(threshold = (s.threshold - 0.25).coerceAtLeast(5.0))) },
+                                onPlus = { change(s.copy(threshold = (s.threshold + 0.25).coerceAtMost(10.0))) })
+                    }
+                    RowDivider()
+                }
                 ForgeToggleRow(stringResource(R.string.forge_lt_open_ended), null, s.openEnded) { change(s.copy(openEnded = it)) }
                 if (!s.openEnded) {
-                    SettingRow(stringResource(R.string.forge_lt_weeks)) {
-                        Stepper(s.fixedWeeks.toString(), onMinus = { change(s.copy(fixedWeeks = (s.fixedWeeks - 1).coerceAtLeast(4))) },
+                    SettingRow(com.noop.core.StudioText.t("For %lld weeks", s.fixedWeeks)) {
+                        Stepper("", onMinus = { change(s.copy(fixedWeeks = (s.fixedWeeks - 1).coerceAtLeast(4))) },
                                 onPlus = { change(s.copy(fixedWeeks = (s.fixedWeeks + 1).coerceAtMost(52))) })
                     }
                 }
+                FactLines(d.rhythmFacts)
             }
             "maintain" -> {
-                SettingRow(stringResource(R.string.forge_lt_keep_at)) { Text(levelText(s.baseline, d.metric), style = Forge.type.body) }
+                val bodyUnits = com.noop.ui.UnitPrefs.system(LocalContext.current)
+                SettingRow(com.noop.core.StudioText.t("Weight")) {
+                    Stepper(levelText(s.target, d.metric),
+                            onMinus = { change(s.copy(target = shownStep(s.target, d.metric, 0.5, -1, bodyUnits).coerceAtLeast(30.0))) },
+                            onPlus = { change(s.copy(target = shownStep(s.target, d.metric, 0.5, 1, bodyUnits).coerceAtMost(400.0))) })
+                }
                 RowDivider()
                 SettingRow(stringResource(R.string.forge_lt_band)) {
-                    val bodyUnits = com.noop.ui.UnitPrefs.system(LocalContext.current)
                     Stepper("± " + levelText(s.band, d.metric),
                             onMinus = { change(s.copy(band = shownStep(s.band, d.metric, 0.5, -1, bodyUnits).coerceAtLeast(if (bodyUnits == com.noop.ui.UnitSystem.IMPERIAL) 1 / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM else 0.5))) },
-                            onPlus = { change(s.copy(band = shownStep(s.band, d.metric, 0.5, 1, bodyUnits).coerceAtMost(10.0))) })
+                            onPlus = { change(s.copy(band = shownStep(s.band, d.metric, 0.5, 1, bodyUnits).coerceAtMost(5.0))) })
                 }
+                FactLines(d.valueFacts)
             }
             else -> {
-                if (d.shape == "target" || d.shape == "average") {
-                    d.currentLevel?.let {
-                        SettingRow(stringResource(R.string.forge_lt_now)) {
-                            Text(levelText(it, d.metric), style = Forge.type.body, color = Forge.colors.textSecondary)
-                        }
-                        RowDivider()
-                    }
-                }
                 val step = if (d.shape == "best") 0.5 else d.levelStep
                 val bodyUnits = com.noop.ui.UnitPrefs.system(LocalContext.current)
-                if (s.template in listOf("body.weightLose", "body.weightGain")) {
+                val typedStart = s.template == "body.weightLose" || s.template == "body.weightGain"
+                // The start is what was measured, not a choice; only without any reading is it set by hand.
+                if (d.shape == "target" && !typedStart) {
+                    SettingRow(com.noop.core.StudioText.t("Start")) {
+                        if (d.hasMeasuredStart) {
+                            Text(levelText(s.baseline, d.metric), style = Forge.type.body, color = Forge.colors.textSecondary)
+                        } else {
+                            Stepper(levelText(s.baseline, d.metric),
+                                onMinus = { change(s.copy(baseline = shownStep(s.baseline, d.metric, step, -1, bodyUnits).coerceAtLeast(d.levelLow))) },
+                                onPlus = { change(s.copy(baseline = shownStep(s.baseline, d.metric, step, 1, bodyUnits).coerceAtMost(d.levelHigh))) })
+                        }
+                    }
+                    RowDivider()
+                }
+                if (typedStart) {
                     WeightStartDateControl(s.startDay, d.startReadingKg, d.startReadingDay) { change(s.copy(startDay = it)) }
                     RowDivider()
                     if (s.startDay == null) {
@@ -388,13 +423,30 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                 d.startProblem?.let {
                     Text(it, style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
                 }
-                if (d.shape != "average") {
-                    RowDivider()
-                    ForgeToggleRow(stringResource(R.string.forge_lt_with_date), null, s.hasDate) { on ->
-                        val date = if (s.targetDate > 0) s.targetDate
-                                   else LocalDate.now().plusWeeks(12).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().toDouble()
-                        change(s.copy(hasDate = on, targetDate = date))
+                if (d.shape == "best") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        listOf(5.0, 10.0, 21.1, 42.2).forEach { km ->
+                            ForgeCapsuleChip(levelText(km, d.metric), prominent = s.target == km) { change(s.copy(target = km)) }
+                        }
                     }
+                }
+                FactLines(d.valueFacts)
+                if (d.bestLately) {
+                    Text(com.noop.core.StudioText.t("You already managed this lately. Aim further?"), style = Forge.type.footnote,
+                         color = ForgeTokens.Color.systemOrange.resolve())
+                }
+                if (s.template == "endurance.event") {
+                    RowDivider()
+                    SettingRow(com.noop.core.StudioText.t("Race day")) {
+                        DateText(s.targetDate) { picked -> change(s.copy(targetDate = picked)) }
+                    }
+                } else if (d.shape != "average") {
+                    RowDivider()
+                    // Switched on, the core proposes a day the pace allows (`safeDate`).
+                    ForgeToggleRow(stringResource(R.string.forge_lt_with_date), null, s.hasDate) { on ->
+                        if (on) run(s.copy(hasDate = true), "date") {} else change(s.copy(hasDate = false))
+                    }
+                    if (!s.hasDate && d.shape == "target") FactLines(listOf(d.noDateFact))
                     if (s.hasDate) {
                         SettingRow(stringResource(R.string.forge_lt_by)) {
                             DateText(s.targetDate) { picked -> change(s.copy(targetDate = picked)) }
@@ -403,33 +455,45 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                 }
             }
         }
-        if (d.risky) {
-            Text(stringResource(R.string.forge_lt_risk_text, d.rate ?: ""), style = Forge.type.caption,
-                 color = ForgeTokens.Color.systemOrange.resolve())
+        d.warning?.let {
+            Text(it, style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
         }
     }
+}
+
+/** What stands under a value: where it is measured, what there is so far (iOS `factLine`, words from the core). */
+@Composable
+private fun FactLines(lines: List<String>) {
+    lines.forEach { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
 }
 
 @Composable
 private fun WeeklyStep(d: CoreLongTermGoals.Draft, change: (CoreLongTermGoals.State) -> Unit) {
     val s = d.state
-    val weekly = d.weeklyMetricOfGoal
-    ForgeTitledCard(title = null, blurb = stringResource(R.string.forge_lt_weekly_blurb)) {
+    ForgeTitledCard(title = null, blurb = null) {
+        val instead = d.weeklyInstead
+        if (instead != null) {
+            FactLines(listOf(instead))
+            return@ForgeTitledCard
+        }
         ForgeToggleRow(stringResource(R.string.forge_lt_weekly_on), null, s.weeklyOn) { change(s.copy(weeklyOn = it)) }
-        if (s.weeklyOn && weekly != null) {
+        val control = d.weeklyControl
+        if (s.weeklyOn && control != null) {
             RowDivider()
             if (s.template == "body.weightLose" || s.template == "body.weightMaintain") {
                 SettingRow(stringResource(R.string.forge_lt_weekly_kind)) {
                     Segmented(listOf("workouts", "stepDays"), s.weeklyChoice,
                               label = { stringResource(if (it == "workouts") R.string.forge_goals_m_workouts else R.string.forge_goals_m_step_days) },
-                              onSelect = { change(s.copy(weeklyChoice = it)) })
+                              onSelect = { change(s.copy(weeklyChoice = it, weeklyTarget = if (it == "workouts") 3.0 else 5.0)) })
                 }
                 RowDivider()
             }
-            SettingRow(stringResource(R.string.forge_lt_per_week)) {
-                Stepper(whole(s.weeklyTarget), onMinus = { change(s.copy(weeklyTarget = (s.weeklyTarget - 1).coerceAtLeast(1.0))) },
-                        onPlus = { change(s.copy(weeklyTarget = s.weeklyTarget + 1)) })
+            SettingRow(control.title) {
+                Stepper(control.text,
+                        onMinus = { change(s.copy(weeklyTarget = (s.weeklyTarget - control.step).coerceAtLeast(control.low))) },
+                        onPlus = { change(s.copy(weeklyTarget = (s.weeklyTarget + control.step).coerceAtMost(control.high))) })
             }
+            d.weeklyFact?.let { FactLines(listOf(it)) }
         }
     }
 }
@@ -449,18 +513,11 @@ private fun PreviewStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.C
         OutlinedTextField(value = s.motivation, onValueChange = { changeText(s.copy(motivation = it)) },
                           label = { Text(stringResource(R.string.forge_lt_why)) }, modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
         Spacer(Modifier.height(ForgeMetrics.space2))
-        SettingRow(stringResource(R.string.forge_goals_target)) {
-            Text(if (d.shape == "consistency") whole(s.target) + " · " + stringResource(R.string.forge_goals_a_week)
-                 else levelText(s.target, d.metric), style = Forge.type.body, color = Forge.colors.text)
+        SettingRow(stringResource(R.string.forge_goals_target), d.previewCaption) {
+            Text(d.previewValue, style = Forge.type.body, color = Forge.colors.text)
         }
-        val date = when {
-            d.shape == "sum" -> s.endDate
-            s.hasDate -> s.targetDate
-            else -> null
-        }
-        date?.let { SettingRow(stringResource(R.string.forge_lt_by)) { Text(epochDate(it), style = Forge.type.body) } }
         if (s.weeklyOn && d.weeklyMetricOfGoal != null && d.shape != "consistency") {
-            SettingRow(stringResource(R.string.forge_lt_weekly_on)) { Text(whole(s.weeklyTarget), style = Forge.type.body) }
+            SettingRow(stringResource(R.string.forge_lt_weekly_kind)) { Text(d.weeklyControl?.text.orEmpty(), style = Forge.type.body) }
         }
     }
 }

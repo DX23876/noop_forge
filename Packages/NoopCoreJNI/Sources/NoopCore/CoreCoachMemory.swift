@@ -25,6 +25,7 @@ enum CoreCoachMemory {
         var chatLine: String?
         var lastNightRun: Double?
         var kinds: [Kind]
+        var manual: Bool
     }
 
     static func run(_ op: String, args: [String: Any], coach: AICoachEngine) async -> String {
@@ -50,6 +51,15 @@ enum CoreCoachMemory {
         case "coach.semantic.setEnabled":
             memory.isEnabled = args["on"] as? Bool ?? true
             if memory.isEnabled { await coach.prepareSemanticMemory() } else { await memory.deleteIndex() }
+            return CoreRead.json(status(memory))
+        case "coach.semantic.cancel":
+            memory.cancelManualIndexing()
+            return CoreRead.json(status(memory))
+        case "coach.semantic.rebuild":
+            await memory.rebuild()
+            return CoreRead.json(status(memory))
+        case "coach.semantic.deleteIndex":
+            await memory.deleteIndex()
             return CoreRead.json(status(memory))
         case "coach.semantic.setKeepReady":
             memory.keepReady = args["on"] as? Bool ?? false
@@ -120,6 +130,6 @@ enum CoreCoachMemory {
                       pausedText: memory.pausedReason.map(CoachSemanticMemory.pauseText),
                       chatLine: memory.chatStatusLine,
                       lastNightRun: memory.lastNightRunAt?.timeIntervalSince1970,
-                      kinds: kinds)
+                      kinds: kinds, manual: memory.isManualIndexing)
     }
 }

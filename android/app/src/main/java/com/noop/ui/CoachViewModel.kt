@@ -136,6 +136,20 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val _openRouterBalance = MutableStateFlow<Pair<Boolean, String>?>(null)
+    /** The last OpenRouter balance asked for; an empty line while it is asked, null before the first tap. */
+    val openRouterBalance: StateFlow<Pair<Boolean, String>?> = _openRouterBalance.asStateFlow()
+
+    fun checkOpenRouterBalance(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        _openRouterBalance.value = false to ""
+        viewModelScope.launch {
+            _openRouterBalance.value = withContext(Dispatchers.IO) {
+                CoreCoach.openRouterBalance(appCtx, coreSettings(appCtx), com.noop.ui.forge.dismissedTrainingWorkouts(appCtx))
+            } ?: (false to getApplication<Application>().getString(R.string.coach_no_reply))
+        }
+    }
+
     private fun showSettings(s: CoreCoach.CoachSettings) {
         _coachSettings.value = s
     }
@@ -211,21 +225,6 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
 
     /** K7: Follow-up chips shown after each assistant reply. Static, byte-twin of the Swift list. */
     val followUpSuggestions: List<String> = aiCoach.followUpSuggestions
-
-    /**
-     * K12: Rough token estimate for the next send, based on the current draft + context size.
-     * Uses the standard ~4 chars/token heuristic. Returns null when not configured.
-     */
-    fun estimatedTokens(draft: String): Int? {
-        val app = getApplication<Application>()
-        if (!isConfigured(app.applicationContext)) return null
-        val systemPrompt = AiCoach.resolveSystemPrompt(app.applicationContext)
-        val systemPromptTokens = systemPrompt.length / 4
-        val contextTokens = if (consent.value) 750 else 50
-        val historyTokens = messages.value.sumOf { it.text.length / 4 }
-        val draftTokens = draft.length / 4
-        return systemPromptTokens + contextTokens + historyTokens + draftTokens
-    }
 
     /** Recompute the contextual chips from the current on-device days. Best-effort; never throws. */
     fun refreshSuggestions() {
@@ -331,7 +330,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                         updateModels(ModelAction.SIGNED_IN)
                     }
                     is com.noop.ai.ChatGPTLogin.Result.Failed ->
-                        _error.value = result.message.ifBlank { getApplication<Application>().getString(R.string.chatgpt_sign_in_failed) }
+                        _error.value = result.message.ifBlank { com.noop.core.StudioText.t("Couldn't start the sign-in. Try again.") }
                     com.noop.ai.ChatGPTLogin.Result.Cancelled -> Unit
                 }
             } finally {

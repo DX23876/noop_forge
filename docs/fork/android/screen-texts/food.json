@@ -1,12 +1,10 @@
-{"open_at_most": 108, "texts": [
+{"open_at_most": 103, "texts": [
   {"text": "Foods you scan or type in, and your recipes.", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Find branded products too", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Log a portion of {}", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Up to three.", "file": "FoodCountriesSection.swift", "why": "open"},
   {"text": "Only the barcode number goes to Open Food Facts, and only for a product that is not on this iPhone.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "Each meal goes to Apple Health with its nutrients. Forge does not read its own meals back, so nothing is counted twice.", "file": "FoodDataSettingsView.swift", "why": "open"},
-  {"text": "German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0.", "file": "FoodDataSettingsView.swift", "why": "open"},
-  {"text": "Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "Allow notifications for NOOP Forge in the iPhone's Settings to get the reminders.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "Your own fixed goal. You can change it in Food data.", "file": "FoodDayFigures.swift", "why": "open"},
   {"text": "Edit amount, time or meal", "file": "FoodEntryRow.swift", "why": "open"},

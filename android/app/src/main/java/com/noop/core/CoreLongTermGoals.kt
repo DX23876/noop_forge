@@ -40,10 +40,17 @@ object CoreLongTermGoals {
         val levelStep: Double, val levelLow: Double, val levelHigh: Double,
         val perWeekStep: Double, val perWeekLow: Double, val perWeekHigh: Double,
         val sumStep: Double, val weeklyMetricOfGoal: String?, val risky: Boolean, val requiresReason: Boolean,
-        val rate: String?,
+        val rate: String?, val warning: String? = null,
+        /** What stands under the value and the weekly goal, worded by the core (`LongTermGoalFacts`). */
+        val valueFacts: List<String> = emptyList(), val noDateFact: String = "", val rhythmFacts: List<String> = emptyList(),
+        val bestLately: Boolean = false, val weeklyInstead: String? = null, val weeklyControl: WeeklyControl? = null,
+        val weeklyFact: String? = null, val previewValue: String = "", val previewCaption: String? = null,
         /** The weigh-in the start day supplies, and the core's sentence when the start cannot be saved. */
         val startReadingKg: Double? = null, val startReadingDay: String? = null, val startProblem: String? = null,
     )
+
+    /** The one stepper of the weekly goal: its name, step, limits and how the value reads. */
+    data class WeeklyControl(val title: String, val step: Double, val low: Double, val high: Double, val text: String)
 
     data class Created(val ok: Boolean, val error: String?, val goalId: String?, val existingId: String?,
                        val existingTitle: String?)
@@ -224,6 +231,14 @@ object CoreLongTermGoals {
             perWeekLow = o.optDouble("perWeekLow", 1.0), perWeekHigh = o.optDouble("perWeekHigh", 7.0),
             sumStep = o.optDouble("sumStep", 1.0), weeklyMetricOfGoal = o.str("weeklyMetricOfGoal"),
             risky = o.optBoolean("risky"), requiresReason = o.optBoolean("requiresReason"), rate = o.str("rate"),
+            warning = o.str("warning"), valueFacts = o.optJSONArray("valueFacts").strings(), noDateFact = o.optString("noDateFact"),
+            rhythmFacts = o.optJSONArray("rhythmFacts").strings(), bestLately = o.optBoolean("bestLately"),
+            weeklyInstead = o.str("weeklyInstead"),
+            weeklyControl = o.optJSONObject("weeklyControl")?.let {
+                WeeklyControl(it.optString("title"), it.optDouble("step", 1.0), it.optDouble("low", 1.0),
+                              it.optDouble("high", 7.0), it.optString("text"))
+            },
+            weeklyFact = o.str("weeklyFact"), previewValue = o.optString("previewValue"), previewCaption = o.str("previewCaption"),
         )
     }
 

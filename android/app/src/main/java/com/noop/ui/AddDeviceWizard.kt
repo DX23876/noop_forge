@@ -1497,13 +1497,7 @@ private fun OuraFailedStep(reason: String?, onTryAgain: () -> Unit, onUseFileImp
         // Surface the live adopt-failure reason when the source reported one; otherwise the static help.
         // Mirrors the Swift wizard's `model.ouraNeedsPairing ?? <static fallback>`.
         Text(
-            reason ?: uiString(R.string.add_device_oura_adopt_failed_help),
-            style = NoopType.subhead,
-            color = Palette.textSecondary,
-        )
-        // Honest recovery reassurance (Swift parity): a failed adopt never bricks the ring.
-        Text(
-            uiString(R.string.l10n_add_device_wizard_the_ring_is_not_bricked_to_5efd1b3d),
+            reason ?: StudioText.t("The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation Forge cannot adopt yet. The ring is not bricked: re-pair it in the Oura app to recover it. You can still use file import."),
             style = NoopType.subhead,
             color = Palette.textSecondary,
         )
