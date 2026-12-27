@@ -867,7 +867,7 @@ struct DevicePillState: Equatable {
         if bondRefused { return DevicePillState(label: String(localized: "Connected · not paired"), tone: .warning) }
         if isLiveConnected { return DevicePillState(label: String(localized: "Active · Live"), tone: .positive, pulsing: true) }
         // A green "Active" on the strap in use read as "connected" while nothing came in (tester, 2026-12-24).
-        if expectsLink { return DevicePillState(label: String(localized: "Not connected"), tone: .warning) }
+        if expectsLink { return DevicePillState(label: String(localized: "Not connected"), tone: StrapLinkState.notConnected.tone) }
         return DevicePillState(label: String(localized: "Active"), tone: .positive)
     }
 }

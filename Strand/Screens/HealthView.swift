@@ -12,14 +12,14 @@ struct WearableConnectionStateCard: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
     let actionTitle: LocalizedStringKey
-    /// What the link is actually doing. The pill used to read "Offline" whatever was true, which is right
+    /// What the link is actually doing. The pill used to say the strap was away whatever was true, which is right
     /// where this card is gated on there being no connection and wrong on Today, where it appears because
     /// nothing has been SCORED yet — a strap can be connected and streaming into a store with no day in it,
-    /// and a card claiming Offline there contradicts every other screen. Defaults to the gated case.
+    /// and a card claiming that there contradicts every other screen. Defaults to the gated case.
     var connected: Bool = false
     let action: () -> Void
 
-    private var stateLabel: LocalizedStringKey { connected ? "Connected" : "Offline" }
+    private var stateLabel: LocalizedStringKey { connected ? "Connected" : "Not connected" }
 
     var body: some View {
         if NoopVisualStyle.skin == .forge { forgeBody } else { shippedBody }
@@ -264,7 +264,7 @@ struct SyncStatusSection: View {
     private var section: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Sync", overline: "Strap history",
-                          trailing: live.connected ? (live.bonded ? String(localized: "Connected") : String(localized: "Pairing…")) : String(localized: "Offline"))
+                          trailing: live.linkWords.title)
 
             NoopCard(tint: StrandPalette.chargeColor) {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
@@ -333,7 +333,7 @@ struct SyncStatusSection: View {
         // handshake fell through to the "syncs right away" line, under a Sync-now button that had just
         // been disabled. Same condition as the button and the pill, so all three agree.
         if !live.historyReady {
-            return String(localized: "Finishing the pairing handshake. Sync now becomes available once the strap is paired.")
+            return String(localized: "Finishing the pairing. Sync now works once the strap is fully paired.")
         }
         return String(localized: "Syncs your strap's stored history right away, instead of waiting for the next automatic sync.")
     }

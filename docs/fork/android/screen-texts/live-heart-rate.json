@@ -1,4 +1,4 @@
-{"open_at_most": 56, "texts": [
+{"open_at_most": 53, "texts": [
   {"text": "Live · beat by beat", "file": "LiquidLiveHR.swift", "why": "open"},
   {"text": "5-minute average · since midnight", "file": "LiquidLiveHR.swift", "why": "open"},
   {"text": "5-minute average · selected day", "file": "LiquidLiveHR.swift", "why": "open"},
@@ -28,8 +28,6 @@
   {"text": "Your current heart rate and workout controls.", "file": "LiveView.swift", "why": "open"},
   {"text": "No live connection", "file": "LiveView.swift", "why": "open"},
   {"text": "Choose a wearable in Devices to start the live stream. Connection logs and protocol details are available in Test Centre.", "file": "LiveView.swift", "why": "open"},
-  {"text": "Bonded · streaming", "file": "LiveView.swift", "why": "open"},
-  {"text": "Paired · idle", "file": "LiveView.swift", "why": "open"},
   {"text": "Ready for a marked effort.", "file": "LiveView.swift", "why": "open"},
   {"text": "Start a workout when the stream matters. Forge records the interval, HR, peak, average and effort from the same live feed.", "file": "LiveView.swift", "why": "open"},
   {"text": "Connect the strap first, then mark a workout from the live stream.", "file": "LiveView.swift", "why": "open"},
@@ -53,6 +51,5 @@
   {"text": "Last packet", "file": "LiveView.swift", "why": "open"},
   {"text": "Rolling HRV {} milliseconds", "file": "LiveView.swift", "why": "open"},
   {"text": "Frame", "file": "LiveView.swift", "why": "open"},
-  {"text": "{} decoded, {} console", "file": "LiveView.swift", "why": "open"},
-  {"text": "Authenticated ring stream", "file": "LiveView.swift", "why": "open"}
+  {"text": "{} decoded, {} console", "file": "LiveView.swift", "why": "open"}
 ]}
