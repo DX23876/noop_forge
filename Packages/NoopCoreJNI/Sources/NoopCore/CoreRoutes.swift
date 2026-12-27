@@ -13,7 +13,7 @@ enum CoreRoutes {
     }
     struct BoardWire: Encodable { var board: BestTimes.Board; var title: String }
     struct BestsWire: Encodable { var family: String; var boards: [BoardWire]; var methodText: String; var withoutTimesText: String?; var emptyText: String? }
-    struct SessionBestWire: Encodable { var best: RouteBook.SessionBest; var title: String }
+    struct SessionBestWire: Encodable { var best: RouteBook.SessionBest; var title: String; /** Only on the one the page names. */ var headline: String? }
     struct StretchesWire: Encodable { var stretches: RouteBook.Stretches; var foundName: String; var emptyText: String? }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
@@ -38,9 +38,15 @@ enum CoreRoutes {
                                                emptyText: b.boards.isEmpty ? CorePhrase.text(RouteText.noBests) : nil))
             case "routes.session":
                 guard let key = CoreMeasures.key(args) else { return badArgs }
-                return CoreRead.json(try await RouteBook.bests(in: key, store: store, timeZone: clock.timeZone).map {
-                    SessionBestWire(best: $0, title: CorePhrase.text(RouteText.distance($0.mark.distanceM)))
+                let bests = try await RouteBook.bests(in: key, store: store, timeZone: clock.timeZone), named = RouteBook.headline(bests)
+                return CoreRead.json(bests.map { b in
+                    let title = CorePhrase.text(RouteText.distance(b.mark.distanceM))
+                    return SessionBestWire(best: b, title: title, headline: b == named ? RouteText.headline(b, distance: title).map(CorePhrase.text) : nil)
                 })
+            case "routes.way":
+                // The way of a session with its metres, to mark a stretch; "null" when it can hold none.
+                guard let key = CoreMeasures.key(args) else { return badArgs }
+                return try await RouteBook.way(key, store: store, timeZone: clock.timeZone).map { CoreRead.json($0) } ?? "null"
             case "routes.stretches":
                 guard let family else { return badArgs }
                 let s = try await RouteBook.stretches(family, store: store, timeZone: clock.timeZone)

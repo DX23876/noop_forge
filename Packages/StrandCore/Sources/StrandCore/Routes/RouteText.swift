@@ -11,6 +11,17 @@ public enum RouteText {
         return CatalogPhrase("routes.distance.km", "%lld km", [.int(Int((meters / 1_000).rounded()))])
     }
 
+    /// On a workout's page. `distance` is `distance(_:)` in the app's language.
+    public static func headline(_ b: RouteBook.SessionBest, distance: String) -> CatalogPhrase? {
+        let time = CatalogPhrase.Argument.text(RunningText.clock(b.mark.seconds)), what = CatalogPhrase.Argument.text(distance)
+        switch b.place {
+        case 1: return CatalogPhrase("routes.headline.first", "%@ in %@, your fastest so far", [what, time])
+        case 2: return CatalogPhrase("routes.headline.second", "%@ in %@, your second fastest", [what, time])
+        case 3: return CatalogPhrase("routes.headline.third", "%@ in %@, your third fastest", [what, time])
+        default: return nil
+        }
+    }
+
     /// Under the list of best times.
     public static let method = CatalogPhrase("routes.method", "Found inside your recorded routes. Pauses count, and jumps in the position are left out.")
     /// When some sessions have a route without times.

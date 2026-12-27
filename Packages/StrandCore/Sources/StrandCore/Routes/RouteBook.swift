@@ -27,7 +27,17 @@ public enum RouteBook {
     }
 
     /// The best times inside one session, each with the place it holds today (nil from the fourth on).
-    public struct SessionBest: Codable, Equatable, Sendable { public var mark: BestTimes.Mark; public var place: Int? }
+    public struct SessionBest: Codable, Equatable, Sendable {
+        public var mark: BestTimes.Mark
+        public var place: Int?
+        /// Sessions with a time over this distance, this one included.
+        public var sessions: Int
+    }
+
+    /// The one best time a workout's page names: the highest place, then the longest distance. None while there is nothing to compare with.
+    public static func headline(_ bests: [SessionBest]) -> SessionBest? {
+        bests.filter { $0.place != nil && $0.sessions > 1 }.min { ($0.place ?? 9, -$0.mark.distanceM) < ($1.place ?? 9, -$1.mark.distanceM) }
+    }
 
     public static func bests(in key: WorkoutKey, store: WhoopStore, timeZone: TimeZone) async throws -> [SessionBest] {
         let family = SessionMeasures.family(sport: key.sport)
@@ -37,7 +47,8 @@ public enum RouteBook {
         return own.marks.map { m in
             var shown = m
             shown.seconds = m.seconds.rounded()
-            return SessionBest(mark: shown, place: boards.first { $0.distanceM == m.distanceM }?.places.first { $0.sessionId == own.id }?.place)
+            let board = boards.first { $0.distanceM == m.distanceM }
+            return SessionBest(mark: shown, place: board?.places.first { $0.sessionId == own.id }?.place, sessions: board?.sessions ?? 0)
         }
     }
 
@@ -81,6 +92,26 @@ public enum RouteBook {
         if s.id.hasPrefix("found-") { s.id = UUID().uuidString }
         try await RaceLibrary.write(.stretch, id: s.id, s, store: store, now: now)
         return s
+    }
+
+    /// The way of a session with the metres along it, to choose a part of; nil when it has no times and so can hold no stretch.
+    public struct Way: Codable, Equatable, Sendable {
+        public struct Point: Codable, Equatable, Sendable { public var lat: Double; public var lon: Double; public var m: Double }
+        public var meters: Double
+        public var points: [Point]
+        /// The points between two distances, for the map under the choice.
+        public func part(from: Double, to: Double) -> [Point] { points.filter { $0.m >= from && $0.m <= to } }
+    }
+
+    public static func way(_ key: WorkoutKey, store: WhoopStore, timeZone: TimeZone) async throws -> Way? {
+        let family = SessionMeasures.family(sport: key.sport)
+        guard BestTimes.distances(family).isEmpty == false,
+              let t = try await RouteDigests.sessions(store: store, tracks: true, families: [family], from: key.startTs - 3_600, timeZone: timeZone)
+                .first(where: { $0.keys.contains(key) })?.track, t.isTimed, t.meters >= RouteStretch.minMeters else { return nil }
+        // Every point of a long ride is more than a small map can draw.
+        let step = max(1, t.fixes.count / 400)
+        let points = zip(t.fixes, t.along).enumerated().filter { $0.offset % step == 0 || $0.offset == t.fixes.count - 1 }
+        return Way(meters: t.meters, points: points.map { Way.Point(lat: $0.element.0.lat, lon: $0.element.0.lon, m: $0.element.1) })
     }
 
     /// Makes a stretch out of a part of a session, by metres from its start.

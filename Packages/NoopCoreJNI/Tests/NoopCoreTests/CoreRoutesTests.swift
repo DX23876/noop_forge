@@ -36,6 +36,9 @@ final class CoreRoutesTests: XCTestCase {
         XCTAssertNil(best?["emptyText"])
         let own = try await json("routes.session", last, store) as? [[String: Any]]
         XCTAssertEqual((own?.first?["best"] as? [String: Any])?["place"] as? Int, 1)
+        XCTAssertEqual(own?.compactMap { $0["headline"] as? String }.count, 1, "one line on the workout's page")
+        let way = try await json("routes.way", last, store) as? [String: Any]
+        XCTAssertGreaterThan((way?["points"] as? [Any])?.count ?? 0, 100)
 
         let found = try await json("routes.stretches", ["family": "running"], store) as? [String: Any]
         let list = try XCTUnwrap((found?["stretches"] as? [String: Any])?["found"] as? [[String: Any]])

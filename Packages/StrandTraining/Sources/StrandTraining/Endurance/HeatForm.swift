@@ -67,6 +67,7 @@ public struct HeatNeed: Codable, Equatable, Hashable, Sendable {
     public var lon: Double
     /// Start of the hour, unix seconds.
     public var ts: Int
+    public init(lat: Double, lon: Double, ts: Int) { self.lat = lat; self.lon = lon; self.ts = ts }
 }
 
 public enum HeatForm {
