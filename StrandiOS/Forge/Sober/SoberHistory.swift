@@ -9,6 +9,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct SoberLookBackCards: View {
+    @FollowsSettings private var followed
     let counter: SoberPageModel.Counter
     /// Nil while the nights are still being read.
     let nights: [SoberLookBack.Comparison]?
@@ -96,6 +97,7 @@ struct SoberLookBackCards: View {
 /// The log, newest first, and the stretches once there is more than one. An urge opens again to add what helped; a relapse
 /// is only taken back where it was said.
 struct SoberHistoryCards: View {
+    @FollowsSettings private var followed
     let counter: SoberPageModel.Counter
     let open: (SoberEntry) -> Void
     let remove: (String) -> Void

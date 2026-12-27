@@ -9,6 +9,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct LiveWorkoutTrackSection: View {
+    @FollowsSettings private var followed
     let track: LiveWorkoutExtras.TrackShown
     let isPaused: Bool
     let hasPositions: Bool
@@ -66,6 +67,7 @@ struct LiveWorkoutTrackSection: View {
 
 /// One lap: "Lap 4: 1:38", its pace, and that it was halved.
 struct LiveTrackLapRow: View {
+    @FollowsSettings private var followed
     let lap: TrackLaps.Lap
 
     var body: some View {
@@ -106,6 +108,7 @@ struct TrackLaneMenu: View {
 
 /// The laps of a finished workout, as they were stored beside it.
 struct WorkoutTrackLapsView: View {
+    @FollowsSettings private var followed
     let laps: [StoredWorkoutLap]
 
     var body: some View {

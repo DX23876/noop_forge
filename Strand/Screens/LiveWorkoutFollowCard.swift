@@ -10,6 +10,7 @@ import StrandTraining
 ///
 /// Analysis migration required: no.
 struct LiveWorkoutFollowCard: View {
+    @FollowsSettings private var followed
     @ObservedObject private var extras = LiveWorkoutExtras.shared
     @ObservedObject var recorder: GpsWorkoutRecorder
     @Environment(\.openURL) private var openURL

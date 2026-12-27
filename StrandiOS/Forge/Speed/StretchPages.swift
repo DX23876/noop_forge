@@ -2,11 +2,13 @@
 import CoreLocation
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 import WhoopStore
 
 /// One stretch: its line, every time over it, and its name.
 struct StretchPage: View {
+    @FollowsSettings private var followed
     let history: StretchHistory
     /// Named, renamed or forgotten; the list reads itself again.
     let onChange: () -> Void
@@ -84,6 +86,7 @@ struct StretchPage: View {
 
 /// Marks a part of a workout's way as a stretch: from, to, a name.
 struct MarkStretchPage: View {
+    @FollowsSettings private var followed
     let row: WorkoutRow
     @State private var key: WorkoutKey?
     @State private var way: RouteBook.Way?

@@ -254,7 +254,7 @@ internal fun ForgeFoodSupplementPage(row: CoreFoodAhead.Supplement?, onBack: () 
                 saving = false
                 if (done) onSaved() else failed = true
             }
-        }, modifier = Modifier.fillMaxWidth().background(if (valid) colors.accent else colors.inset, RoundedCornerShape(50))) {
+        }, modifier = Modifier.fillMaxWidth().background(if (valid) colors.accentFill else colors.inset, RoundedCornerShape(50))) {
             Text(stringResource(R.string.food_save), style = Forge.type.headline, color = if (valid) colors.onAccent else colors.textTertiary)
         }
     }

@@ -8,6 +8,7 @@ import StrandDesign
 ///
 /// Analysis migration required: no.
 struct ForgeYearInSportPage: View {
+    @FollowsSettings("profile.sex") private var followed
     @WatchedRepository(.data(.workouts), .data(.strength)) private var repo: Repository
     /// The year asked for; nil opens with the one that has something to show.
     @State private var asked: Int?

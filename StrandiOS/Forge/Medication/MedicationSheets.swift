@@ -33,6 +33,7 @@ struct MedicationSheetView: View {
 
 /// One medicine: its name, its times, its days. Everything else is there and not asked for.
 private struct MedicationEditor: View {
+    @FollowsSettings private var followed
     let medication: Medication?
     let model: MedicationPageModel
     @EnvironmentObject private var repo: Repository

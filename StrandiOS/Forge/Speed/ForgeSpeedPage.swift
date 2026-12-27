@@ -43,6 +43,7 @@ struct ForgeSpeedPage: View {
 
 /// "Are you getting fitter?": the answer in one sentence, the pace of each month at the same pulse, and what limits it.
 private struct SpeedFitnessCard: View {
+    @FollowsSettings private var followed
     let fitness: SpeedBook.Fitness?
     let failed: Bool
     let onAllow: () -> Void
@@ -101,6 +102,7 @@ struct WeatherAllowButton: View {
 
 /// "What you could run": a range for each distance, what it rests on, and the four pace zones.
 private struct SpeedOutlookSection: View {
+    @FollowsSettings private var followed
     let outlook: RunOutlook.Reading?
     let anchor: RunAnchor.Anchor?
     @ObservedObject var studio: StudioController

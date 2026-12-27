@@ -316,7 +316,7 @@ struct PlanPauseForm: View {
                     Text(verbatim: name(item)).font(ForgeFont.text(.callout, on ? .semibold : .regular))
                         .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                         .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.card)).contentShape(Capsule())
+                        .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.card)).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

@@ -24,6 +24,13 @@ class RepositoryTest(unittest.TestCase):
         pattern = gate.key_pattern("Step %lld of %lld")
         self.assertIsNotNone(pattern)
 
+    def test_an_interpolation_does_not_reach_over_the_text_behind_it(self):
+        line = r'Text("\(line.done) of \(line.planned) sessions for \(Texts.title(line.goal)) this week")'
+        for key in ("%@ of %@ this week", "%@ this week"):
+            self.assertIsNone(gate.key_pattern(key).search(line), key)
+        self.assertIsNotNone(gate.key_pattern("%lld of %lld sessions for %@ this week").search(line))
+        self.assertIsNotNone(gate.key_pattern("%@ this week").search(r'"\(goal.words(for: day.start(in: calendar))) this week"'))
+
 
 if __name__ == "__main__":
     unittest.main()

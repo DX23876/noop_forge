@@ -107,7 +107,7 @@ internal fun YearInSportPages(year: Int?, onBack: () -> Unit) {
                 Text(StudioText.t("%lld of %lld", index + 1, shown.cards.size), style = Forge.type.captionNumber, color = Forge.sceneInk.secondary)
                 StepButton(StudioText.t("Next"), index < shown.cards.size - 1, Modifier.weight(1f)) { go(1) }
             }
-            Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(Forge.colors.trainingAccent)
+            Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(Forge.colors.trainingFill)
                     .clickable(role = Role.Button) {
                         scope.launch {
                             // The shared year is read anew: what may not leave the phone is taken out in the core, not here.

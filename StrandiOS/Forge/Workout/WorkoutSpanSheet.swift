@@ -9,6 +9,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct WorkoutSpanSheet: View {
+    @FollowsSettings private var followed
     let row: WorkoutRow
     /// Where the end slider begins, when the page suggested an end.
     var suggestedEnd: Int?

@@ -9,6 +9,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct WorkoutAfterCard: View {
+    @FollowsSettings private var followed
     let row: WorkoutRow
     let answer: AfterWorkout.Answer
     let changed: (WorkoutRow) -> Void

@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// The best time over every distance of a sport; a tap shows the first three with their workouts.
@@ -61,6 +62,7 @@ struct SpeedBestsSection: View {
 
 /// The stretches the wearer named and the ways they use often.
 struct StretchesSection: View {
+    @FollowsSettings private var followed
     let stretches: RouteBook.Stretches?
     let onChange: () -> Void
 

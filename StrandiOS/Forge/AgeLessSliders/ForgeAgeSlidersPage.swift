@@ -81,6 +81,7 @@ struct ForgeAgeSlidersPage: View {
 
 /// One measure: its name, the value the slider stands at, what that would change, and the goal it could become.
 private struct AgeSliderRow: View {
+    @FollowsSettings private var followed
     let slider: HealthspanSliders.Slider
     let inputs: HealthspanSliders.Inputs
     let facts: HealthspanSliders.Body?
@@ -129,6 +130,7 @@ private struct AgeSliderRow: View {
 
 /// The age the wearer wishes for in half years, and the fewest weeks of small steps that would lead there.
 private struct AgeWishCard: View {
+    @FollowsSettings private var followed
     let inputs: HealthspanSliders.Inputs
     let facts: HealthspanSliders.Body?
     let today: Double

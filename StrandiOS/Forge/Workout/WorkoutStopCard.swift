@@ -10,6 +10,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct WorkoutStopCard: View {
+    @FollowsSettings private var followed
     let row: WorkoutRow
     let stop: ForgottenStop.Suggestion
     /// The row in force after the answer: the shorter workout, or the same one.

@@ -38,6 +38,9 @@ EXCEPTIONS = ROOT / "docs/fork/android/studio-parity-exceptions.json"
 
 VIEW = re.compile(r"^\s*(?:private\s+|fileprivate\s+)?struct\s+(\w+)\s*(?:<[^>]*>)?\s*:\s*[^{]*"
                   r"\b(?:View|ViewModifier|ButtonStyle|Shape)\b", re.M)
+# One `\(...)` with its parentheses in pairs. It must not reach over the text behind it: "\(a) of \(b) sessions this week"
+# is not the key "%@ this week".
+INTERPOLATION = r"\\\((?:[^()\"\n]|\((?:[^()\"\n]|\((?:[^()\"\n]|\([^()\"\n]*\))*\))*\))*\)"
 SPEC = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:lld|ld|d|@|f|lf|u|llu)")
 
 
@@ -50,7 +53,7 @@ def key_pattern(key: str) -> re.Pattern[str] | None:
     parts = SPEC.split(key)
     if len(parts) == 1:
         return None
-    body = r"\\\([^\"\n]*?\)".join(re.escape(p) for p in parts)
+    body = INTERPOLATION.join(re.escape(p) for p in parts)
     return re.compile('"' + body + '"')
 
 

@@ -13,6 +13,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct ForgeSoberPage: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var repo: Repository
     @StateObject private var model = SoberPageModel()
     @State private var sheet: SoberSheet?

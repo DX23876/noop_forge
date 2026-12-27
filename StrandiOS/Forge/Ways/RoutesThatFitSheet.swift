@@ -1,11 +1,13 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// Up to three own ways for a planned session with why each fits, the nearest first once the wearer says where they are, and the
 /// way to a new one.
 struct RoutesThatFitSheet: View {
+    @FollowsSettings private var followed
     let session: StudioSession
     let model: RoutesThatFitModel
     @EnvironmentObject private var repo: Repository

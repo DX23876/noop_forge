@@ -1,10 +1,12 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// What kind of loop is wanted, and the button that looks for it. For a planned session the plan has said it already.
 struct LoopWishCard: View {
+    @FollowsSettings private var followed
     @Bindable var search: LoopSearch
     let session: StudioSession?
     @EnvironmentObject private var repo: Repository

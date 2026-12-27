@@ -143,7 +143,7 @@ struct ForgeRunWalkPage: View {
                         Text(verbatim: StudioWeekdayText.short(day)).font(ForgeFont.text(.callout, on ? .semibold : .regular))
                             .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.card)).contentShape(Capsule())
+                            .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.card)).contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: StudioWeekdayText.name(day))).accessibilityAddTraits(on ? .isSelected : [])

@@ -1,11 +1,13 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 import WhoopStore
 
 /// Marks a private place or changes one: the map under a circle that stands still, a name, how far around it is hidden.
 struct PrivatePlaceSheet: View {
+    @FollowsSettings private var followed
     struct Edited: Identifiable {
         let place: PrivacyPlace?
         var id: String { place?.id ?? "" }

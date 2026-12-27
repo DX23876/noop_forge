@@ -123,6 +123,7 @@ struct WorkoutPictureSheet: View {
 /// The picture itself, always dark over the photo of the sport, at a fixed size so that it renders the same on every phone. The way is a line
 /// without a map: no street name, no place.
 struct WorkoutPictureCard: View {
+    @FollowsSettings private var followed
     let picture: ShareBook.Picture
     let format: ForgePictureFormat
     /// Speed instead of pace, as the workout's page shows it.

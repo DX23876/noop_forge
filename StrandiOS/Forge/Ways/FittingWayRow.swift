@@ -1,10 +1,12 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// One own way for a session: its outline, length, climb and time, why it fits, and how far off it starts.
 struct FittingWayRow: View {
+    @FollowsSettings private var followed
     let suggestion: OwnRoutes.Suggestion
     let way: SessionWay
 

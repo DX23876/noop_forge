@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 import WhoopStore
 
@@ -9,6 +10,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct ForgePrivatePlacesPage: View {
+    @FollowsSettings private var followed
     @State private var places: [PrivacyPlace]?
     @State private var unreadable: [String] = []
     @State private var question: ShareBook.Question?

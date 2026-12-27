@@ -8,6 +8,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct MedalLine: View {
+    @FollowsSettings("profile.sex") private var followed
     let row: WorkoutRow
     /// The recording is in the store; before that nothing can be read or written for it.
     let saved: Bool

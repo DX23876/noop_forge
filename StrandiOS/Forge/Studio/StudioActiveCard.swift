@@ -142,7 +142,7 @@ struct StudioActiveCard: View {
             // The page behind it ends the pause and shows how the plan comes back.
             NavigationLink(value: ForgeRoute.planPause) {
                 Text(verbatim: button).font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.onTrainingAccent)
-                    .padding(.horizontal, 20).frame(minHeight: 46).background(Capsule().fill(ForgeColor.trainingAccent)).contentShape(Capsule())
+                    .padding(.horizontal, 20).frame(minHeight: 46).background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
             }
             .buttonStyle(StudioPressStyle())
         }

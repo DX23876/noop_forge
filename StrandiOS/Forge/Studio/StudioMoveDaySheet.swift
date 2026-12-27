@@ -75,11 +75,11 @@ struct StudioMoveDaySheet: View {
                     Button { to = day } label: {
                         VStack(spacing: 2) {
                             Text(verbatim: StudioDateText.weekday(day)).font(ForgeFont.text(.callout, on ? .semibold : .regular))
-                            Circle().fill(busyDay ? (on ? ForgeColor.onTrainingAccent : ForgeColor.trainingAccent) : .clear).frame(width: 5, height: 5)
+                            Circle().fill(busyDay ? (on ? ForgeColor.onTrainingAccent : ForgeColor.trainingFill) : .clear).frame(width: 5, height: 5)
                         }
                         .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.card)).contentShape(Capsule())
+                        .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.card)).contentShape(Capsule())
                     }
                     .buttonStyle(.plain).disabled(!open).opacity(open ? 1 : 0.4)
                     .accessibilityLabel(Text(verbatim: busyDay ? "\(PlanPauseWords.day(day)), \(String(localized: "has training"))" : PlanPauseWords.day(day)))
