@@ -215,4 +215,28 @@ public enum EnergyBurnRate {
         }
         return (training, movement)
     }
+
+    /// Contiguous runs of measured time. A stretch the strap did not cover becomes a BREAK in the
+    /// line rather than a straight segment across it: a line drawn over unmeasured hours is a claim
+    /// about those hours, and the flat one it would draw reads as "you were still", which is the one
+    /// thing nobody knows.
+    public static func runs(_ points: [Point]) -> [[Point]] {
+        var runs: [[Point]] = []
+        var current: [Point] = []
+        for point in points {
+            if let last = current.last {
+                // Half a slice of slack: consecutive buckets are never exactly adjacent once a short
+                // final bucket or a rounded duration is involved, and splitting on that would shatter
+                // an ordinary day into hundreds of one-point runs.
+                let expected = last.startSeconds + last.durationSeconds
+                if point.startSeconds > expected + last.durationSeconds / 2 {
+                    runs.append(current)
+                    current = []
+                }
+            }
+            current.append(point)
+        }
+        if !current.isEmpty { runs.append(current) }
+        return runs
+    }
 }

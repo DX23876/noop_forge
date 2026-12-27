@@ -165,26 +165,19 @@ struct WeightGoalRateHint: View {
     @ObservedObject private var goals = CoachGoalStore.shared
     @ObservedObject private var tracking = GoalTrackingStore.shared
 
-    /// The weekly change the weight goal needs from today's trend to its target by its date, clamped to
-    /// the plan's slider range and rounded to its step.
-    private var impliedRate: (goal: CoachGoal, rate: Double)? {
-        guard let goal = goals.activeGoal(for: .weight), goal.status == .active,
-              let target = goal.target, let weeks = goal.weeksRemaining(), weeks >= 1 else { return nil }
-        let current = tracking.snapshot(for: goal.id)?.measurement?.value ?? goal.baseline
-        guard let current else { return nil }
-        let raw = (target - current) / weeks
-        let stepped = (min(0.5, max(-1, raw)) / 0.05).rounded() * 0.05
-        return (goal, stepped)
+    private var impliedRate: Double? {
+        guard let goal = goals.activeGoal(for: .weight) else { return nil }
+        return WeightGoalRate.implied(goal: goal, current: tracking.snapshot(for: goal.id)?.measurement?.value)
     }
 
     var body: some View {
-        if let implied = impliedRate, abs(implied.rate - currentRate) >= 0.05 - 1e-9 {
+        if let implied = impliedRate, WeightGoalRate.differs(implied, from: currentRate) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Your weight goal needs about \(UnitFormatter.weeklyRate(implied.rate, decimals: 2)) a week to reach its date.")
+                Text(verbatim: WeightGoalRate.sentence(implied))
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Use it for the plan") {
-                    apply(implied.rate)
+                    apply(implied)
                     StrandHaptic.commit.play()
                 }
                 .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.controlStyle)

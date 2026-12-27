@@ -63,4 +63,28 @@ final class CoreEnergyDetailTests: XCTestCase {
                                                          today: today)
         XCTAssertEqual(plain.days, [connected, counted], "without a profile only what a store counted")
     }
+
+    /// The calculation page and the sentence under the figure are the iPhone's (`EnergyCalculationRows`, `EnergyQualityNote`).
+    func testADayComesWithHowItWasCalculated() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let settings = CoreGoalEnergy.settings(["sex": "male", "energyProfile":
+            ["weightKg": 90.0, "heightCm": 180.0, "age": 40.0, "maxHR": 185.0]])
+        let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
+        let paired = await CoreEnergyDetail.read(reader: reader, settings: settings, day: nil, comparison: "", strapPaired: true, now: noon)
+        XCTAssertEqual(paired.calculation.first?.label, "Source")
+        XCTAssertTrue(paired.note?.hasPrefix("Your strap hasn't synced today yet") == true, paired.note ?? "nil")
+        XCTAssertTrue(paired.adaptive.isEmpty)
+        let none = await CoreEnergyDetail.read(reader: reader, settings: settings, day: nil, comparison: "", now: noon)
+        XCTAssertFalse(none.note?.contains("synced") == true)
+    }
+
+    func testOnlyTodayWaitsForASync() {
+        let now = Date(), today = StoreReader.localDayKey(now)
+        XCTAssertTrue(EnergyQualityNote.awaitsSync(strapPaired: true, lastStrapSync: nil, day: today, now: now))
+        XCTAssertTrue(EnergyQualityNote.awaitsSync(strapPaired: true, lastStrapSync: now.addingTimeInterval(-2 * 86_400), day: today, now: now))
+        XCTAssertFalse(EnergyQualityNote.awaitsSync(strapPaired: true, lastStrapSync: now, day: today, now: now))
+        XCTAssertFalse(EnergyQualityNote.awaitsSync(strapPaired: false, lastStrapSync: nil, day: today, now: now))
+        XCTAssertFalse(EnergyQualityNote.awaitsSync(strapPaired: true, lastStrapSync: nil, day: "2026-01-01", now: now))
+    }
 }

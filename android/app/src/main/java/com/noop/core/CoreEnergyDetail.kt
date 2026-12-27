@@ -33,7 +33,10 @@ object CoreEnergyDetail {
         /** The share of the day so far that was measured, 0 to 1 (`EnergyCoverage.overall`), for the Lumen energy card. */
         val coverageOverall: Double? = null,
     )
-    data class Point(val start: Double, val duration: Double, val kcalPerMinute: Double)
+    /** [run] counts the stretches of measured time: a line is drawn within one and never across the gap to the next. */
+    data class Point(val start: Double, val duration: Double, val kcalPerMinute: Double, val run: Int = 0)
+    /** One row of "How this was calculated": a label with its value, or a sentence under the row before it. */
+    data class Item(val label: String?, val value: String?, val note: String?)
     data class Band(val start: Double, val end: Double, val sport: String)
     data class Detail(
         val today: String, val day: String, val summaries: List<Summary>, val selected: Summary?, val points: List<Point>,
@@ -43,6 +46,10 @@ object CoreEnergyDetail {
         val intake: Map<String, Double> = emptyMap(), val usualTotal: Double? = null,
         /** The burn as the Today tile states it, from the page's own days. */
         val tile: CoreTile.History = CoreTile.History.none,
+        /** What the shown day's figure rests on in one sentence, the day taken apart row by row, and the long-horizon
+         *  estimate from food and weigh-ins with how certain it is (the core's `EnergyWords`, the iPhone's words). */
+        val note: String? = null, val calculation: List<Item> = emptyList(), val adaptive: List<Item> = emptyList(),
+        val adaptiveConfidence: String? = null,
     )
 
     fun read(context: Context, day: String?, comparison: String, dismissedWorkouts: List<String>): Detail? {
@@ -52,6 +59,7 @@ object CoreEnergyDetail {
         val args = JSONObject().withGoalProfile(profile).withGoalHostSettings(context).put("sex", profile.sex)
             .put("lastSync", goalLastSync(context)).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
             .put("day", day ?: "").put("comparison", comparison)
+            .put("bodyUnit", com.noop.ui.UnitPrefs.system(context).raw)
         return parse(SwiftCore.call("energy.detail", args.toString()) ?: return null)
     }
 
@@ -125,7 +133,8 @@ object CoreEnergyDetail {
             s.optString("confidenceLabel"), s.str("compactLine"), s.dbl("everyday"), s.dbl("digestion"),
             s.optBoolean("digestionFromLog"), s.dbl("likelyLow"), s.dbl("likelyHigh"), s.optBoolean("likelyByScale"),
             s.dbl("usualTotal"), s.dbl("coverageOverall"))
-        fun points(a: JSONArray?) = a.objects().map { Point(it.getDouble("start"), it.getDouble("duration"), it.getDouble("kcalPerMinute")) }
+        fun points(a: JSONArray?) = a.objects().map { Point(it.getDouble("start"), it.getDouble("duration"), it.getDouble("kcalPerMinute"), it.optInt("run")) }
+        fun items(k: String) = o.optJSONArray(k).objects().map { Item(it.str("label"), it.str("value"), it.str("note")) }
         return Detail(
             today = o.getString("today"), day = o.getString("day"), summaries = o.optJSONArray("summaries").objects().map(::summary),
             selected = o.optJSONObject("selected")?.let(::summary), points = points(o.optJSONArray("points")),
@@ -136,6 +145,8 @@ object CoreEnergyDetail {
             intake = o.optJSONObject("intake")?.let { m -> m.keys().asSequence().associateWith { m.getDouble(it) } }.orEmpty(),
             usualTotal = o.dbl("usualTotal"),
             tile = o.optJSONObject("tile")?.let { runCatching { CoreTile.parseHistory(it) }.getOrNull() } ?: CoreTile.History.none,
+            note = o.str("note"), calculation = items("calculation"), adaptive = items("adaptive"),
+            adaptiveConfidence = o.str("adaptiveConfidence"),
         )
     }
 }

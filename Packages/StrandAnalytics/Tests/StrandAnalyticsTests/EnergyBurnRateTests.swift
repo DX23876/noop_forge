@@ -185,4 +185,14 @@ final class EnergyBurnRateTests: XCTestCase {
         XCTAssertEqual(split.training, 10, accuracy: 0.0001)
         XCTAssertEqual(split.movement, 0, accuracy: 0.0001)
     }
+
+    /// A line breaks where the strap measured nothing, and a short last slice does not break it.
+    func testRunsBreakAtAGapAndNotAtRounding() {
+        func point(_ start: Double) -> EnergyBurnRate.Point {
+            EnergyBurnRate.Point(startSeconds: start, durationSeconds: 300, kcalPerMinute: 2)
+        }
+        let runs = EnergyBurnRate.runs([point(0), point(300), point(610), point(4_000), point(4_300)])
+        XCTAssertEqual(runs.map(\.count), [3, 2])
+        XCTAssertTrue(EnergyBurnRate.runs([]).isEmpty)
+    }
 }
