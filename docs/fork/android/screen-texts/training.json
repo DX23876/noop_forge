@@ -1,4 +1,4 @@
-{"open_at_most": 428, "texts": [
+{"open_at_most": 425, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -52,7 +52,6 @@
   {"text": "The training database is unavailable. Try again in a moment.", "file": "GenericStrengthDetailsSheet.swift", "why": "open"},
   {"text": "{} exercises · {} working sets", "file": "HevyRoutineReviewView.swift", "why": "open"},
   {"text": "Sent “{}” to Hevy.", "file": "HevyRoutineReviewView.swift", "why": "open"},
-  {"text": "Save workout", "file": "ManualWorkoutSheet.swift", "why": "open"},
   {"text": "Start date and time", "file": "ManualWorkoutSheet.swift", "why": "open"},
   {"text": "End date and time", "file": "ManualWorkoutSheet.swift", "why": "open"},
   {"text": "Duration in minutes", "file": "ManualWorkoutSheet.swift", "why": "open"},
@@ -94,7 +93,6 @@
   {"text": "No earlier sessions of this exercise yet.", "file": "NativeWorkoutLoggerView.swift", "why": "open"},
   {"text": "The workout could not be saved.", "file": "NativeWorkoutSessionModel.swift", "why": "open"},
   {"text": "The workout could not be discarded.", "file": "NativeWorkoutSessionModel.swift", "why": "open"},
-  {"text": "Changes could not be saved.", "file": "NativeWorkoutSessionModel.swift", "why": "open"},
   {"text": "Plan needs your check", "file": "PlanTodayCard.swift", "why": "open"},
   {"text": "Possible workout found for {}", "file": "PlanTodayCard.swift", "why": "open"},
   {"text": "Plan needs your check. Opens your plan.", "file": "PlanTodayCard.swift", "why": "open"},
@@ -410,7 +408,6 @@
   {"text": "After high-intensity effort", "file": "WorkoutDetailView.swift", "why": "open"},
   {"text": "The change from your heart rate at the end of exercise. Positive values mean your heart rate fell; a dash means the strap did not record enough data around that minute.", "file": "WorkoutDetailView.swift", "why": "open"},
   {"text": "Heart rate recovery at {}, not available", "file": "WorkoutDetailView.swift", "why": "open"},
-  {"text": "Save this route as a standard file you can import into Strava, Garmin Connect, and other apps.", "file": "WorkoutDetailView.swift", "why": "open"},
   {"text": "Save this workout with its heart rate as a FIT file you can import into Strava, Garmin Connect, and other apps.", "file": "WorkoutDetailView.swift", "why": "open"},
   {"text": "Map of your {} route, {}.", "file": "WorkoutDetailView.swift", "why": "open"},
   {"text": "This stays on your device. It is never uploaded, never synced, never shared.", "file": "WorkoutDetailView.swift", "why": "open"},

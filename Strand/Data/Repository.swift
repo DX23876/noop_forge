@@ -3650,7 +3650,9 @@ final class Repository: ObservableObject {
         let links = try await store.trainingSessionLinks()
         rows = Self.hidingLegacyStrengthRecordings(Self.dedupWorkoutsByNaturalKey(rows), links: links.filter { $0.origin == "native-lifecycle" })
         let spans = WorkoutSource.parseDismissedSpans(dismissedDetectedSpans)
-        return Self.healthExportWorkoutRows(rows.filter { !WorkoutSource.isDismissed($0, spans: spans) })
+        // The shorter part of a session that Apple Health holds in full stays here.
+        let fromHealth = try await SessionSpan.shortenedFromHealth(rows, store: store)
+        return Self.healthExportWorkoutRows(rows.filter { !WorkoutSource.isDismissed($0, spans: spans) && !fromHealth.contains($0.startTs) })
     }
 
     /// One winner per durable Health identity. Manual corrections beat detected/imported copies;

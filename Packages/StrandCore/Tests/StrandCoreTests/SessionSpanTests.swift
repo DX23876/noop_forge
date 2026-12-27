@@ -70,6 +70,26 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(documents, [])
     }
 
+    /// Laps of a running track that lie in the shorter workout stay, the one the cut goes through is none, and the way back brings all.
+    func testTheLapsOfATrackFollowTheShorterWorkout() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store)
+        var t = TrackLaps(TrackLane(lane: 1))
+        t.begin(at: Double(t0))
+        for i in 1...24 { _ = t.tap(at: Double(t0 + i * 100)) }
+        try await store.replaceWorkoutLaps([], key: key)
+        let saved = await IntervalLibrary.recordTrackLaps(t.laps, key: key, store: store)
+        XCTAssertTrue(saved)
+
+        _ = try await SessionSpan.set(startTs: t0, sport: "Running", source: "manual", from: t0, to: t0 + 1_250, profile: profile, reader: r, now: 5)
+        let kept = try await store.workoutLaps(key: key)
+        XCTAssertEqual(kept.map(\.index), Array(0..<12))
+        XCTAssertEqual(Set(kept.map(\.meters)), [400]); XCTAssertEqual(Set(kept.map(\.seconds)), [100])
+
+        _ = try await SessionSpan.restore(startTs: t0, sport: "Running", source: "manual", reader: r, now: 6)
+        let back = try await store.workoutLaps(key: key)
+        XCTAssertEqual(back.count, 24)
+    }
+
     /// "Keep these apart" and "it was hot" hang on the start. Both hold for the new one, and after the way back.
     func testWhatTheWearerAnsweredMovesWithTheStart() async throws {
         let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store), from = t0 + 1_200
@@ -268,6 +288,9 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(Set(v.unknown), [.distance, .energy, .steps], "measured as one number, so half of it is not known")
         let c = try await SessionSpan.set(startTs: t0, sport: "Cycling", source: "apple-health", from: t0, to: t0 + 1_800, profile: profile, reader: r, now: 5)
         XCTAssertEqual(c.source, "manual")
+        XCTAssertTrue(c.state.isFromHealth)
+        let mine = try await store.workouts(deviceId: strap, from: t0, to: t0, limit: 5), kept = try await SessionSpan.shortenedFromHealth(mine, store: store)
+        XCTAssertEqual(kept, [t0], "the full ride is in Apple Health already")
         try await SessionSpan.restore(startTs: t0, sport: "Cycling", source: "manual", reader: r, now: 6)
         let own = try await store.workouts(deviceId: strap, from: t0, to: t0, limit: 5), back = try await store.workouts(deviceId: "apple-health", from: t0, to: t0, limit: 5)
         XCTAssertEqual(own, []); XCTAssertEqual(back, [copy])
@@ -315,6 +338,38 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(now, [log])
         let links = try await store.trainingSessionLinks()
         XCTAssertEqual(links, [])
+    }
+
+    /// The edit form saves whole rows; its times must not write the shorter workout over the full one.
+    func testTheEditFormShortensAndNeverLosesTheOriginal() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store), before = try await store.workoutCopy(key)
+        func form(_ old: WorkoutRow, from: Int? = nil, to: Int? = nil, avgHr: Int? = nil) -> WorkoutRow {
+            WorkoutRow(startTs: from ?? old.startTs, endTs: to ?? old.endTs, sport: old.sport, source: "manual", durationS: 60, energyKcal: old.energyKcal.map { $0.rounded() },
+                       avgHr: avgHr ?? old.avgHr, maxHr: old.maxHr, strain: old.strain, distanceM: old.distanceM.map { $0 + 3 }, zonesJSON: nil, notes: old.notes, steps: nil)
+        }
+        let shown = try await rows(store), old = try XCTUnwrap(shown.first)
+        let untouched = try await SessionSpan.edit(form(old, avgHr: 140), of: old, profile: profile, reader: r, now: 5)
+        XCTAssertNil(untouched, "without new times the edit is saved as ever")
+        let beyond = try await SessionSpan.edit(form(old, to: t0 + 4_000), of: old, profile: profile, reader: r, now: 5)
+        XCTAssertNil(beyond, "a full workout made longer has nothing to keep")
+
+        let end = t0 + 2_400
+        let cut = try await SessionSpan.edit(form(old, to: end), of: old, profile: profile, reader: r, now: 5)
+        XCTAssertNil(try XCTUnwrap(cut).save, "the times were all")
+        XCTAssertEqual(cut?.over?.avgHr, 152, "scored for the shorter span, not kept from the form")
+
+        let now = try XCTUnwrap(cut?.over)
+        let typed = try await SessionSpan.edit(form(now, to: end - 60, avgHr: 149), of: now, profile: profile, reader: r, now: 6)
+        XCTAssertEqual(typed?.save?.avgHr, 149)
+        XCTAssertEqual(typed?.save?.endTs, end - 60)
+        XCTAssertEqual(typed?.save?.distanceM, typed?.over?.distanceM, "a distance rounded by the form is no correction")
+
+        let last = try XCTUnwrap(typed?.over)
+        let longer = try await SessionSpan.edit(form(last, to: t0 + 4_000), of: last, profile: profile, reader: r, now: 7)
+        let after = try await store.workoutCopy(key)
+        XCTAssertEqual(after, before, "whole again before it is made longer")
+        XCTAssertEqual(longer?.save?.endTs, t0 + 4_000)
+        XCTAssertEqual(longer?.save?.strain, 9)
     }
 
     func testTheOriginalGoesWithItsWorkout() async throws {

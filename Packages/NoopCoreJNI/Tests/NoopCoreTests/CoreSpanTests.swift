@@ -31,6 +31,17 @@ final class CoreSpanTests: XCTestCase {
         XCTAssertEqual(refused["refusal"] as? String, "outside"); XCTAssertNotNil(refused["refusalText"] as? String)
         let back = try await call("span.restore")
         XCTAssertEqual((back["state"] as? [String: Any])?["isShortened"] as? Bool, false)
+        func form(_ end: Int) -> [String: Any] {
+            ["startTs": t0, "endTs": end, "sport": "Rowing", "source": "manual", "durationS": end - t0, "energyKcal": 400, "avgHr": 120, "maxHr": 150, "strain": 8, "distanceM": 6_000]
+        }
+        let same = try await call("span.edit", ["edited": form(t0 + 3_600), "old": form(t0 + 3_600)])
+        XCTAssertEqual(same["edited"] as? Bool, false, "the times stand, the phone saves the form as ever")
+        let shorter = try await call("span.edit", ["edited": form(t0 + 1_800), "old": form(t0 + 3_600)])
+        XCTAssertEqual(shorter["edited"] as? Bool, true)
+        let change = try XCTUnwrap((shorter["edit"] as? [String: Any])?["change"] as? [String: Any])
+        XCTAssertEqual((change["state"] as? [String: Any])?["originalEndTs"] as? Int, t0 + 3_600)
+        XCTAssertEqual((change["state"] as? [String: Any])?["isFromHealth"] as? Bool, false)
+        _ = try await call("span.restore")
         let stop = try await call("span.stop")
         XCTAssertNil(stop["suggestion"]); XCTAssertNil(stop["line"]); XCTAssertNotNil(stop["title"])
         let kept = try await call("span.keepEnd")

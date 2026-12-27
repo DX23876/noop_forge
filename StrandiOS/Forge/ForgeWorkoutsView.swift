@@ -337,22 +337,45 @@ struct ForgeWorkoutEditor: View {
         var editing: WorkoutRow? = nil
         /// A copy pre-fills the form but replaces nothing (see `WorkoutsView`).
         var isCopy = false
+        /// Which of the workout's sheets opens. All of them hang on the one menu.
+        var page = Page.form
+        enum Page { case form, span, picture }
         let id = UUID()
     }
 
     var target = Target()
+    var changed: (WorkoutRow) -> Void = { _ in }
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
 
     var body: some View {
-        ManualWorkoutSheet(editing: target.editing, hrSource: repo) { row, replacing in
-            Task {
-                await repo.saveManualWorkout(row, replacing: target.isCopy ? nil : replacing)
-                await repo.refresh()
-                await intelligence.analyzeRecent(editedWorkouts: [row] + (replacing.map { [$0] } ?? []))
-                await repo.refresh()
-            }
+        switch (target.page, target.editing) {
+        case (.span, let row?): WorkoutSpanSheet(row: row, changed: changed)
+        case (.picture, let row?): WorkoutPictureSheet(row: row)
+        default: form
         }
+    }
+
+    private var form: some View {
+        ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: target.isCopy ? nil : edit, onSave: { row, _ in
+            Task {
+                await repo.saveManualWorkout(row, replacing: nil)
+                await saw(row, replacing: nil)
+            }
+        })
+    }
+
+    private func edit(_ row: WorkoutRow, replacing old: WorkoutRow) async throws {
+        let saved = try await repo.saveEditedWorkout(row, replacing: old)
+        Task { await saw(saved, replacing: old) }
+    }
+
+    /// Every list reads again and the touched days are scored, behind the closed form.
+    private func saw(_ saved: WorkoutRow, replacing old: WorkoutRow?) async {
+        await repo.refresh()
+        if old != nil { changed(saved) }
+        await intelligence.analyzeRecent(editedWorkouts: [saved] + (old.map { [$0] } ?? []))
+        await repo.refresh()
     }
 }
 
@@ -374,7 +397,8 @@ struct ForgeWorkoutDetailHost: View {
                 // strap's heart rate when it covered the window.
                 StrengthSessionDetailView(breakdown: lift.breakdown, matchedRow: row, source: lift.source, embedded: true)
             } else if let row {
-                WorkoutDetailView(row: row, showsDone: false)
+                WorkoutDetailView(row: row, showsDone: false, onChanged: { self.row = $0 })
+                    .id("\(row.startTs)|\(row.endTs)|\(row.sport)")
             } else if looked {
                 Text("This workout is no longer stored.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -388,7 +412,7 @@ struct ForgeWorkoutDetailHost: View {
         .toolbar {
             if let row {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ForgeWorkoutActionsButton(row: row, onRemoved: { dismiss() })
+                    ForgeWorkoutActionsButton(row: row, onRemoved: { dismiss() }, onChanged: { self.row = $0 })
                 }
             }
         }

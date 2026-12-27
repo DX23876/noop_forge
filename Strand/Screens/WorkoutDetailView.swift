@@ -102,6 +102,9 @@ struct WorkoutDetailView: View {
     /// False when the detail is pushed onto a stack (the new design's Workouts page) rather than shown in a
     /// sheet, so there is no Done button to close a sheet that is not there.
     var showsDone = true
+    /// Called when the workout got other times and may lie under another start. Without it the page closes, and the list shows the new one.
+    var onChanged: ((WorkoutRow) -> Void)?
+    @State private var sharesPicture = false
 
     var body: some View {
         if NoopVisualStyle.skin == .forge {
@@ -179,27 +182,17 @@ struct WorkoutDetailView: View {
         // map only ever draws a real route.
         let recordings = (try? await repo.workoutRecordings(for: row)) ?? []
         trackLaps = await repo.trackLaps(of: recordings, row: row)
-        let segments = recordings.flatMap { $0.route?.segments ?? [] }
-        let routePoints: [RouteMath.LatLng] = {
-            if !segments.isEmpty { return segments.flatMap { $0 } }
-            guard let r = RouteStore.load(startTs: row.startTs, sport: row.sport) else { return [] }
-            let pts = RouteMath.decode(r.polyline)
-            return pts.count >= 2 ? pts : []
-        }()
+        let way = WorkoutRouteWindow.way(of: row, recordings: recordings)
         let analytics = Repository.analyticsProfile(profile)
         let recorded = (row.energyKcal ?? 0) > 0
         let fill = await repo.workoutHeartRateFill(for: row)
         let elevation = await repo.workoutElevation(for: row)
-        let measured = recordings.flatMap { $0.route?.points ?? [] }
-        let heightPoints = measured.isEmpty
-            ? (RouteStore.loadWithPoints(startTs: row.startTs, sport: row.sport)?.points ?? [])
-            : measured
-        let series = WorkoutElevationSeries.make(points: heightPoints)
+        let series = WorkoutElevationSeries.make(points: way.points)
         await MainActor.run {
             self.elevation = elevation
             self.elevationSeries = series
-            self.route = routePoints
-            self.routeSegments = segments.isEmpty ? nil : segments
+            self.route = way.track
+            self.routeSegments = way.segments.isEmpty ? nil : way.segments
             self.recordings = recordings
             self.heartRateOrigin = fill.map {
                 $0.hrSource == WorkoutHeartRateFill.Source.band.rawValue
@@ -487,7 +480,7 @@ struct WorkoutDetailView: View {
                     Button("FIT — Garmin Connect") { exportWorkout(.fit) }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("Save this route as a standard file you can import into Strava, Garmin Connect, and other apps.")
+                    Text("The file holds the whole way, with its start and end.")
                 }
             }
         }
@@ -841,6 +834,9 @@ extension WorkoutDetailView {
     var forgeBody: some View {
         ScreenScaffold(title: "\(Repository.sessionName(row, titles: repo.sessionTitles))",
                        subtitle: "\(forgeWhen)", lazy: true) {
+            #if os(iOS)
+            WorkoutStopSlot(row: row) { now in if let onChanged { onChanged(now) } else { dismiss() } }
+            #endif
             GoalContributionNote(row: row)
             forgeStats
             #if os(iOS)
@@ -869,6 +865,12 @@ extension WorkoutDetailView {
             ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
+            #if os(iOS)
+            if PageReady.sharePicture {
+                forgeRow("Share a picture", "To send or post, with the way around your home hidden", symbol: "photo") { sharesPicture = true }
+                    .sheet(isPresented: $sharesPicture) { WorkoutPictureSheet(row: row) }
+            }
+            #endif
             forgeExport
             #if os(iOS)
             // The wearer's own intervals.icu account, while one is connected and workout upload is on.
@@ -1124,36 +1126,41 @@ extension WorkoutDetailView {
 
     @ViewBuilder private var forgeExport: some View {
         if route.count >= 2 || !hrPoints.isEmpty {
-            Button { showRouteExport = true } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(StrandFont.body.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(StrandPalette.surfaceInset))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Export workout").font(StrandFont.body.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-                        Text("For Strava, Garmin Connect and other apps").font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(StrandFont.footnote.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                    .fill(StrandPalette.surfaceRaised))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            forgeRow("Export workout", "For Strava, Garmin Connect and other apps", symbol: "square.and.arrow.up") { showRouteExport = true }
             .confirmationDialog("Export workout", isPresented: $showRouteExport, titleVisibility: .visible) {
                 if route.count >= 2 {
                     Button("GPX — Strava, Garmin, most apps") { exportWorkout(.gpx) }
                 }
                 Button("FIT — Garmin Connect") { exportWorkout(.fit) }
                 Button("Cancel", role: .cancel) {}
+            } message: {
+                if route.count >= 2 { Text("The file holds the whole way, with its start and end.") }
             }
         }
+    }
+
+    private func forgeRow(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, symbol: String, run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(StrandFont.body.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(StrandPalette.surfaceInset))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(StrandFont.body.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                    Text(detail).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+                .fill(StrandPalette.surfaceRaised))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

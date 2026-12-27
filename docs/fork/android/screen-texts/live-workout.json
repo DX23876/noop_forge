@@ -1,4 +1,4 @@
-{"open_at_most": 159, "texts": [
+{"open_at_most": 155, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -61,10 +61,6 @@
   {"text": "Only received heart-rate readings count toward time in zone.", "file": "LiveWorkoutZonesPage.swift", "why": "open"},
   {"text": "Saving recording…", "file": "WorkoutCompletionView.swift", "why": "open"},
   {"text": "Recording saved", "file": "WorkoutCompletionView.swift", "why": "open"},
-  {"text": "Not saved yet", "file": "WorkoutCompletionView.swift", "why": "open"},
-  {"text": "Your recording is kept on this device. Try saving again.", "file": "WorkoutCompletionView.swift", "why": "open"},
-  {"text": "Try saving again", "file": "WorkoutCompletionView.swift", "why": "open"},
-  {"text": "Active time", "file": "WorkoutCompletionView.swift", "why": "open"},
   {"text": "Notifications unavailable. Check system settings.", "file": "WorkoutFeedbackSettingsView.swift", "why": "open"},
   {"text": "Enter value", "file": "GuidedLogViews.swift", "why": "open"},
   {"text": "Dismiss", "file": "GymCoachViews.swift", "why": "open"},

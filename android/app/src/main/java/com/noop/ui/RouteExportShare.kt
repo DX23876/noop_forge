@@ -75,13 +75,17 @@ object RouteExportShare {
     ): Boolean {
         if (!SwiftCore.available) return false
         // Measured points only when they are the same fixes as the polyline the map shows.
-        val measured = RoutePointStore.load(context, row.startTs, row.sport)?.takeIf { it.size == track.size }
+        val all = RoutePointStore.load(context, row.startTs, row.sport)
+        val part = all?.let { RoutePointStore.within(it, row.startTs, row.endTs) }?.takeIf { it.size in 2 until all.size }
+        // A shortened workout: its polyline was cut from the core's copy of the way, so the measured part stands in for it.
+        val measured = part ?: all?.takeIf { it.size == track.size }
+        val line = part?.map { RouteMath.LatLng(it.lat, it.lon) } ?: track
         val args = JSONObject()
             .put("format", if (format == RouteExport.Format.GPX) "gpx" else "fit")
             .put("path", out.absolutePath)
             .put("startTs", row.startTs).put("endTs", row.endTs)
             .put("sport", row.sport).put("source", row.source)
-            .put("lat", JSONArray(track.map { it.lat })).put("lon", JSONArray(track.map { it.lon }))
+            .put("lat", JSONArray(line.map { it.lat })).put("lon", JSONArray(line.map { it.lon }))
         row.distanceM?.let { args.put("distanceM", it) }
         row.energyKcal?.let { args.put("energyKcal", it) }
         row.avgHr?.let { args.put("avgHr", it) }

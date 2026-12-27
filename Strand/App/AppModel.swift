@@ -1751,6 +1751,7 @@ final class AppModel: ObservableObject {
             return
         }
         workoutSaveFailed = false
+        LiveWorkoutExtras.shared.finishLaps(startTs: startTs, endTs: end.timeIntervalSince1970)
         // What the sensors say from here on belongs to no workout.
         SensorRecording.shared.setPaused(true, at: end.timeIntervalSince1970)
         TrainingSensorHub.shared.done(.workout)
@@ -1812,7 +1813,7 @@ final class AppModel: ObservableObject {
                                                                      sport: recording.row.sport),
                                                      store: store)
                 } else {
-                    await LiveWorkoutExtras.shared.storeLaps(startTs: recording.row.startTs, endTs: recording.timeline.endUnixSeconds ?? Double(recording.row.endTs),
+                    await LiveWorkoutExtras.shared.storeLaps(startTs: recording.row.startTs,
                                                              key: WorkoutKey(deviceId: recording.deviceId, startTs: recording.row.startTs, sport: recording.row.sport), store: store)
                 }
                 if let elevation = Repository.recordedElevation([recording], row: recording.row,

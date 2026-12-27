@@ -18,6 +18,7 @@ import com.noop.core.CoreWorkoutKey
 import com.noop.core.StudioText
 import com.noop.core.SwiftCore
 import com.noop.location.GpsSession
+import com.noop.location.RoutePoint
 import com.noop.ui.AppViewModel.ActiveWorkout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,9 +72,11 @@ object LiveExtras {
     private const val ARM_MS = 120_000L
     private const val NO_LAP_YET = 1e9
 
-    private class Mark(val ts: Double, val what: String, val lane: Int? = null)
-    private class Plan(val startTs: Long, var follow: Follow? = null, var followFrom: Double? = null, var lane: Int? = null, var trackFrom: Double? = null,
-                       val marks: MutableList<Mark> = mutableListOf())
+    internal class Mark(val ts: Double, val what: String, val lane: Int? = null)
+    private data class Plan(val startTs: Long, var follow: Follow? = null, var followFrom: Double? = null, var lane: Int? = null, var trackFrom: Double? = null,
+                            val marks: MutableList<Mark> = mutableListOf())
+
+    private fun fix(p: RoutePoint) = CoreFix(p.lat, p.lon, p.tMs / 1000.0, p.accuracyM)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
@@ -185,14 +188,14 @@ object LiveExtras {
         points.lastOrNull()?.let { last -> lastFixMs = maxOf(lastFixMs, last.tMs) }
         followToken?.let { token ->
             val from = p.followFrom ?: 0.0
-            val news = points.subList(cursor, points.size).map { CoreFix(it.lat, it.lon, it.tMs / 1000.0, GpsSession.exactness(it.tMs)) }.filter { it.ts >= from }
+            val news = points.subList(cursor, points.size).map(::fix).filter { it.ts >= from }
             cursor = points.size
             if (news.isNotEmpty()) showFollow(context, CoreRunning.Follow.fix(context, token, news), now, out, isOld = now - news.first().ts > 20,
                                               here = news.last().let { LatLng(it.lat, it.lon) }, isRough = (news.last().accuracyM ?: 0.0) > LiveFollowText.ROUGH_M)
         }
         trackToken?.let { token ->
             val from = p.trackFrom ?: 0.0
-            val news = points.subList(trackCursor, points.size).map { CoreFix(it.lat, it.lon, it.tMs / 1000.0, GpsSession.exactness(it.tMs)) }.filter { it.ts >= from }
+            val news = points.subList(trackCursor, points.size).map(::fix).filter { it.ts >= from }
             trackCursor = points.size
             var rest = news
             while (markCursor < p.marks.size) {
@@ -215,6 +218,7 @@ object LiveExtras {
         for (i in 0 until events.length()) when (events.optString(i)) {
             "lap" -> {
                 lapAt = fixes.last().ts
+                GpsSession.keep()
                 if (!isOld) { _shown.value.track?.laps?.lastOrNull()?.let { out.voice.guidance(it.text) }; out.tap(); out.buzz(1) }
             }
             "noLoop" -> if (!isOld) { json.str("text")?.let { out.voice.guidance(it) }; out.tap() }
@@ -288,6 +292,7 @@ object LiveExtras {
             val m = Mark(at, what, lane)
             p.marks += m
             keep(context, p)
+            GpsSession.keep()
             // The marks before it were applied with the positions; this one goes at once.
             if (markCursor == p.marks.size - 1) { apply(context, token, m); markCursor += 1 }
         }
@@ -297,18 +302,53 @@ object LiveExtras {
         scope.launch { lock.withLock { plan?.let { run(it) }; pick(context, System.currentTimeMillis() / 1000.0) } }
     }
 
-    /** The workout is stored: the laps of the track go beside it, unless it had a plan, whose phases are there. */
-    suspend fun ended(context: Context, key: CoreWorkoutKey, endTs: Double, isGuided: Boolean) = lock.withLock {
-        player.stop()
-        val token = trackToken?.takeIf { plan?.startTs == key.startTs }
-        if (token != null && !isGuided) { CoreRunning.Track.save(context, token, key, endTs); trackToken = null }
-        close(context)
-        NoopPrefs.of(context).edit().remove(PLAN).apply()
+    /** The lane and the taps of that workout, for [saveLaps]; null when it was not on a track. */
+    fun track(context: Context, startTs: Long): String? =
+        read(context)?.takeIf { it.startTs == startTs && it.lane != null && it.trackFrom != null }?.let { json(it.copy(follow = null, followFrom = null)).toString() }
+
+    /**
+     * The workout is stored: the laps of the track go beside it. They are counted again from the recording's own positions and taps,
+     * the same way after a restart as at once, and saving them twice changes nothing.
+     */
+    suspend fun saveLaps(context: Context, track: String, key: CoreWorkoutKey, points: List<RoutePoint>, endTs: Double) {
+        val p = parsed(track) ?: return
+        val lane = p.lane ?: return; val from = p.trackFrom ?: return
+        withContext(Dispatchers.IO) { CoreStudio.load(context) }
+        val token = CoreRunning.Track.open(context, lane, start = from).json?.str("token") ?: return
+        for (step in replay(points.map(::fix).filter { it.ts >= from }, p.marks)) {
+            val m = step.mark
+            if (m == null) { CoreRunning.Track.fix(context, token, step.fixes); continue }
+            when (m.what) {
+                "tap" -> CoreRunning.Track.tap(context, token, m.ts)
+                "undo" -> CoreRunning.Track.undo(context, token)
+                else -> if (m.lane != null) CoreRunning.Track.lane(context, token, m.lane, m.ts)
+            }
+        }
+        CoreRunning.Track.save(context, token, key, endTs)
     }
 
-    /** Thrown away: nothing of it stays. */
-    fun discarded(context: Context) {
-        scope.launch { lock.withLock { player.stop(); close(context); NoopPrefs.of(context).edit().remove(PLAN).apply() } }
+    internal class Step(val fixes: List<CoreFix> = emptyList(), val mark: Mark? = null)
+
+    /** Positions and taps in the order in which they happened. */
+    internal fun replay(fixes: List<CoreFix>, marks: List<Mark>): List<Step> {
+        var rest = fixes
+        return buildList {
+            for (m in marks) {
+                val before = rest.takeWhile { it.ts <= m.ts }
+                if (before.isNotEmpty()) add(Step(before))
+                rest = rest.drop(before.size)
+                add(Step(mark = m))
+            }
+            if (rest.isNotEmpty()) add(Step(rest))
+        }
+    }
+
+    /** The workout that began at [startTs] is over, saved or thrown away: nothing of it stays here. */
+    fun over(context: Context, startTs: Long) {
+        scope.launch { lock.withLock {
+            if (plan?.startTs == startTs) { player.stop(); close(context) }
+            if (read(context)?.startTs == startTs) NoopPrefs.of(context).edit().remove(PLAN).apply()
+        } }
     }
 
     // The reserve and the beat
@@ -375,15 +415,19 @@ object LiveExtras {
 
     // Kept
 
-    private fun keep(context: Context, p: Plan) {
+    private fun keep(context: Context, p: Plan) = NoopPrefs.of(context).edit().putString(PLAN, json(p).toString()).apply()
+
+    private fun json(p: Plan): JSONObject {
         val json = args("startTs" to p.startTs, "followFrom" to p.followFrom, "lane" to p.lane, "trackFrom" to p.trackFrom)
         p.follow?.let { json.put("follow", args("id" to it.id, "title" to it.title, "line" to it.line, "reversed" to it.reversed)) }
         json.put("marks", JSONArray(p.marks.map { args("ts" to it.ts, "what" to it.what, "lane" to it.lane) }))
-        NoopPrefs.of(context).edit().putString(PLAN, json.toString()).apply()
+        return json
     }
 
-    private fun read(context: Context): Plan? {
-        val o = NoopPrefs.of(context).getString(PLAN, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+    private fun read(context: Context): Plan? = NoopPrefs.of(context).getString(PLAN, null)?.let(::parsed)
+
+    private fun parsed(text: String): Plan? {
+        val o = runCatching { JSONObject(text) }.getOrNull() ?: return null
         return Plan(o.optLong("startTs"), o.optJSONObject("follow")?.let { Follow(it.optString("id"), it.optString("title"), it.optString("line"), it.optBoolean("reversed")) },
                     o.dbl("followFrom"), if (o.has("lane")) o.optInt("lane") else null, o.dbl("trackFrom"),
                     o.optJSONArray("marks").objects().map { Mark(it.optDouble("ts"), it.optString("what"), if (it.has("lane")) it.optInt("lane") else null) }.toMutableList())

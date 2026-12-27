@@ -109,5 +109,6 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
     if (covers.liveWorkout) Dialog(onDismissRequest = { covers.liveWorkout = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         com.noop.ui.LiveWorkoutScreen(vm = viewModel, onClose = { covers.liveWorkout = false })
     }
+    InterruptedWorkoutSheet(viewModel) { covers.liveWorkout = true }
     MoreOverlay(pages, viewModel, onOpenSettings = onOpenSettings)
 }

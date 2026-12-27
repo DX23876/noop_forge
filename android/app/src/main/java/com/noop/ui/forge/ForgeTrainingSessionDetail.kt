@@ -44,6 +44,20 @@ import java.util.Locale
 @Composable
 fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClose: () -> Unit) {
     val context = LocalContext.current
+    val vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.AppViewModel>()
+    var revision by remember { mutableIntStateOf(0) }
+    // A shorter workout can start later: the page goes on with the session that holds the new start.
+    var current by rememberSaveable(id) { mutableStateOf(id) }
+    @Suppress("NAME_SHADOWING") val id = current
+    var row by remember { mutableStateOf<com.noop.data.WorkoutRow?>(null) }
+    // What the workout brought, right after it. While it asks whether the stop was forgotten, nothing is celebrated.
+    var after by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    var afterRead by remember { mutableStateOf(false) }
+    val changed: (com.noop.data.WorkoutRow) -> Unit = { now ->
+        if (now != row) current = CoreTrainingSession.startingAt(now.startTs)
+        // What stood here was about the times before: it comes back with the new reading.
+        row = null; after = null; afterRead = false; revision++
+    }
     val massUnits = strengthUnits()
     val distanceUnits = UnitPrefs.distanceSystem(context)
     var output by remember { mutableStateOf<CoreTrainingSession.Output?>(null) }
@@ -51,7 +65,6 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
     var splits by remember { mutableStateOf<CoreTrainingSession.Splits?>(null) }
     var measures by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var loaded by remember { mutableStateOf(false) }
-    var revision by remember { mutableIntStateOf(0) }
     var sharing by rememberSaveable { mutableStateOf(false) }
     // The guided level shows a strength session's figures and what was lifted, and the rest on a tap (`WorkoutDetail`).
     var everything by rememberSaveable { mutableStateOf(NoopPrefs.of(context).getString(CoreWorkoutDetail.KEY, null) != CoreWorkoutDetail.GUIDED) }
@@ -70,11 +83,13 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
         splits = output?.let { o ->
             withContext(Dispatchers.IO) {
                 com.noop.location.RoutePointStore.loadAny(context, o.startTs)?.let { pts ->
-                    CoreTrainingSession.splits(pts, o.heartRate, o.title, distanceUnits == UnitSystem.IMPERIAL)
+                    CoreTrainingSession.splits(com.noop.location.RoutePointStore.within(pts, o.startTs, o.endTs), o.heartRate, o.title, distanceUnits == UnitSystem.IMPERIAL)
                 }
             }
         }
         loaded = true
+        row = output?.let { vm.workoutStartingAt(it.startTs) }
+        if (justSaved) { after = row?.let { workoutAfter(context, it) }; afterRead = true }
         // What sensors measured, after the page stands: it reads many earlier sessions for the comparison.
         measures = output?.takeIf { it.kind != "strength" }?.let { o ->
             withContext(Dispatchers.IO) { com.noop.core.CoreSensors.workoutCard(context, o.startTs) }
@@ -94,8 +109,11 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
             return@SettingsColumn
         }
         ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs))
-        s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
-        if (justSaved) {
+        val asks = justSaved && after?.optJSONObject("stop")?.optJSONObject("suggestion") != null
+        if (!justSaved) row?.let { WorkoutStopSlot(vm, it, changed) }
+        if (!asks) s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
+        row?.let { r -> after?.let { WorkoutAfterCard(vm, r, it, changed) } }
+        if (justSaved && afterRead && !asks) {
             MedalLine(s.startTs)
             RunWalkCheck(s.startTs)
         }
@@ -129,6 +147,11 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
             StrengthAfterSessionCards(s.id)
             StrengthButton(com.noop.core.StudioText.t("Share as a picture"), Modifier.fillMaxWidth(), tinted = false) { sharing = true }
             if (sharing) StrengthPictureSheet(s.id, s.startTs, onDismiss = { sharing = false })
+        }
+        else row?.let { r ->
+            var picture by rememberSaveable { mutableStateOf(false) }
+            StrengthButton(StudioText.t("Share a picture"), Modifier.fillMaxWidth(), tinted = false) { picture = true }
+            if (picture) WorkoutPictureSheet(r, onDismiss = { picture = false })
         }
         // A session logged in NOOP can become a routine; one from Hevy or an import has no stored
         // sets of ours to turn into a prescription.

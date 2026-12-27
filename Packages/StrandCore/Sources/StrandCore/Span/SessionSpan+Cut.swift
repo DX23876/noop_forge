@@ -253,13 +253,14 @@ extension SessionSpan {
                 "measuredSeconds": .int(Int64(s.grid.measuredSeconds)), "updatedAtTs": .int(Int64(now)), "samples": .blob(s.packed)]
     }
 
-    /// The laps follow each other from the start of the workout. One the cut goes through is shortened.
+    /// The laps follow each other from the start of the workout. One the cut goes through is shortened; a lap of a running track is
+    /// left out then, since a part of it is no lap.
     private static func laps(_ rows: [WorkoutCopy.Cells], start: Int, from: Int, to: Int) -> [WorkoutCopy.Cells] {
         var t = Double(start), out: [WorkoutCopy.Cells] = []
         for row in rows.sorted(by: { ($0["idx"]?.int ?? 0) < ($1["idx"]?.int ?? 0) }) {
             let seconds = row["seconds"]?.double ?? 0, a = max(t, Double(from)), b = min(t + seconds, Double(to))
             t += seconds
-            guard b - a >= 1, seconds > 0 else { continue }
+            guard b - a >= 1, seconds > 0, row["kind"]?.text != IntervalLibrary.trackLap || seconds - (b - a) < 1 else { continue }
             var kept = row
             kept["idx"] = .int(Int64(out.count))
             kept["seconds"] = .double(b - a)

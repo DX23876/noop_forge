@@ -38,6 +38,14 @@ class RoutePointStoreTest {
     }
 
     @Test
+    fun aShortenedWorkoutShowsOnlyItsPartOfTheWay() {
+        val points = (0L..100L).map { RoutePoint(50.0 + it * 0.001, 8.0, (1_000 + it * 60) * 1_000, null) }
+        assertEquals(points, RoutePointStore.within(points, 1_000, 7_000))
+        // Half a minute around the ends belongs to it.
+        assertEquals(points.subList(10, 21), RoutePointStore.within(points, 1_620, 2_190))
+    }
+
+    @Test
     fun aLateSeaLevelMovesTheWholeRoute() {
         GpsSession.start(0, "Running")
         GpsSession.append(RoutePoint(50.0, 8.0, 0, 100.0))

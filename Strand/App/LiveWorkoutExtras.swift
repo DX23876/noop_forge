@@ -92,6 +92,8 @@ final class LiveWorkoutExtras: ObservableObject {
         var lane: Int?
         var trackFrom: Double?
         var marks: [Mark] = []
+        /// The laps of the workout that has ended, until its recording is stored: a save can be tried again after a restart.
+        var counted: [TrackLaps.Lap]?
     }
     private static let planKey = "workout.extras"
     /// A start may still ask for the location or end another workout first.
@@ -154,7 +156,7 @@ final class LiveWorkoutExtras: ObservableObject {
 
     private func begin(startTs: Int, sport: String, usesGPS: Bool) {
         reset()
-        if let data = UserDefaults.standard.data(forKey: Self.planKey), let kept = try? JSONDecoder().decode(Plan.self, from: data), kept.startTs == startTs {
+        if let kept = Self.kept(startTs) {
             plan = kept
         } else {
             var fresh = Plan(startTs: startTs)
@@ -176,6 +178,10 @@ final class LiveWorkoutExtras: ObservableObject {
         if follow != nil { follow = nil }
         if track != nil { track = nil }
         if line != nil { line = nil }
+    }
+
+    private static func kept(_ startTs: Int) -> Plan? {
+        UserDefaults.standard.data(forKey: planKey).flatMap { try? JSONDecoder().decode(Plan.self, from: $0) }.flatMap { $0.startTs == startTs ? $0 : nil }
     }
 
     private func keep() {
@@ -314,17 +320,27 @@ final class LiveWorkoutExtras: ObservableObject {
         show(now: m.ts)
     }
 
-    /// The laps of the finished workout, beside it in the store. A guided workout keeps its phases there.
-    func storeLaps(startTs: Int, endTs: Double, key: WorkoutKey, store: WhoopStore) async {
+    /// The workout has ended: its last lap is closed and all of them wait for the save.
+    func finishLaps(startTs: Int, endTs: Double) {
         guard plan?.startTs == startTs, var counted = laps else { return }
         _ = counted.finish(at: endTs)
         laps = counted
+        plan?.counted = counted.laps
+        keep()
         showTrack()
-        await IntervalLibrary.recordTrackLaps(counted.laps, key: key, store: store)
     }
 
-    /// What was counted in that workout, for its summary.
-    func laps(startTs: Int) -> [TrackLaps.Lap] { plan?.startTs == startTs ? laps?.laps ?? [] : [] }
+    /// The laps of the finished workout, beside it in the store. A guided workout keeps its phases there. Saving the same ones
+    /// again changes nothing, so a retry may call it too.
+    func storeLaps(startTs: Int, key: WorkoutKey, store: WhoopStore) async {
+        await IntervalLibrary.recordTrackLaps(laps(startTs: startTs), key: key, store: store)
+    }
+
+    /// What was counted in that workout, for its summary, also when the app was started again before it was saved.
+    func laps(startTs: Int) -> [TrackLaps.Lap] {
+        if plan?.startTs == startTs { return plan?.counted ?? laps?.laps ?? [] }
+        return Self.kept(startTs)?.counted ?? []
+    }
 
     // MARK: The reserve
 

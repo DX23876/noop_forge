@@ -1592,6 +1592,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val guidance: String? = null,
         val guideCoach: String? = null,
         val guide: GuideView? = null,
+        /** The last moment known of a workout the phone had ended with the app; null once the wearer continued it. */
+        val interruptedAtMs: Long? = null,
     )
 
     /** What the live screen shows of the guided plan, all from the core. */
@@ -1648,6 +1650,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun skipWorkoutPhase() = workoutsController.skipWorkoutPhase()
     fun extendWorkoutPhase() = workoutsController.extendWorkoutPhase()
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
+    /** True once after a launch that found a workout with a way still running: continue it, or save what is there. */
+    val asksAboutInterrupted: StateFlow<Boolean> get() = workoutsController.asksAboutInterrupted
+    fun interruptedWorkoutAsked() = workoutsController.interruptedWorkoutAsked()
     fun discardWorkout() = workoutsController.discardWorkout()
     fun endWorkout() = workoutsController.endWorkout()
     val finishedWorkout: StateFlow<Long?> get() = workoutsController.finishedWorkout
@@ -1673,6 +1678,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                          rowDeviceId: String = deviceId): com.noop.analytics.HeartRateRecovery.Result? =
         workoutsController.workoutHeartRateRecovery(from, to, source, rowDeviceId)
     suspend fun workoutSteps(from: Long, to: Long): Int? = workoutsController.workoutSteps(from, to)
+    internal suspend fun shortenWorkout(row: WorkoutRow, from: Long, to: Long) = workoutsController.shortenWorkout(row, from, to)
+    internal suspend fun restoreWorkout(row: WorkoutRow) = workoutsController.restoreWorkout(row)
+    suspend fun workoutStartingAt(startTs: Long): WorkoutRow? = workoutsController.workoutStartingAt(startTs)
+    /** Finished recordings the database did not take yet. */
+    val unsavedWorkouts: StateFlow<List<WorkoutRow>> get() = workoutsController.unsavedWorkouts
+    fun retryUnsavedWorkouts() = workoutsController.retryUnsavedWorkouts()
     fun saveManualWorkout(row: WorkoutRow, replacing: WorkoutRow? = null) =
         workoutsController.saveManualWorkout(row, replacing)
     fun relabelDetected(row: WorkoutRow, sport: String) = workoutsController.relabelDetected(row, sport)
@@ -2207,10 +2218,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // in THIS init — not the first one above — because it reads [workoutsController], which is declared
         // below the first init block and would still be null there (JVM field init order). (#215)
         workoutsController.rehydrateActiveGpsWorkout()
-        // Then, if no GPS session claimed the card, rehydrate a NON-GPS manual workout from its durable
-        // snapshot so an OS kill mid-session can still be ended + saved (#529). Order matters: a live GPS
-        // session wins; the non-GPS path only fills in when no active workout is set yet.
-        workoutsController.rehydrateActiveNonGpsWorkout()
+        // Then, if no running GPS session claimed the card, take up the workout the OS interrupted from disk, so it can
+        // still be continued or ended + saved (#529). Order matters: a live GPS session wins.
+        workoutsController.rehydrateInterruptedWorkout()
     }
 
     /** Flip auto-sync. Persists and, on enable, kicks an immediate import; thereafter it catches up on

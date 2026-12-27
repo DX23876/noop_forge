@@ -28,6 +28,10 @@ struct ManualWorkoutSheet: View {
     let editing: WorkoutRow?
     /// Called with the validated row (and the original, when editing) once the user taps Save.
     let onSave: (_ row: WorkoutRow, _ replacing: WorkoutRow?) -> Void
+    /// Saves an edit in place of `onSave` and may fail: the form then stays open with what was typed and says so.
+    var onEdit: ((_ row: WorkoutRow, _ replacing: WorkoutRow) async throws -> Void)?
+    @State private var failure: String?
+    @State private var saving = false
     /// Where the HR curve for setting the span on the strap's own heart rate comes from. nil hides the curve
     /// (previews, or a caller with no repository at hand).
     let hrSource: Repository?
@@ -72,9 +76,11 @@ struct ManualWorkoutSheet: View {
     /// `prefill` seeds a NEW workout (sport, day, times) without making it an edit, e.g. the goals'
     /// "add the workout" for yesterday; `editing` wins when both are given.
     init(editing: WorkoutRow? = nil, prefill: WorkoutRow? = nil, hrSource: Repository? = nil,
+         onEdit: ((_ row: WorkoutRow, _ replacing: WorkoutRow) async throws -> Void)? = nil,
          onSave: @escaping (_ row: WorkoutRow, _ replacing: WorkoutRow?) -> Void) {
         self.editing = editing
         self.onSave = onSave
+        self.onEdit = onEdit
         self.hrSource = hrSource
         // Pre-fill from the edited row (display "detected" as "Activity" so a re-label starts clean).
         let e = editing ?? prefill
@@ -177,7 +183,7 @@ struct ManualWorkoutSheet: View {
                 Button(editing == nil ? "Add" : "Save") { save() }
                     .fontWeight(.semibold)
                     .foregroundStyle(builtRow == nil ? StrandPalette.textTertiary : StrandPalette.forgeAccent)
-                    .disabled(builtRow == nil)
+                    .disabled(builtRow == nil || saving)
                     .accessibilityLabel(editing == nil ? "Add workout" : "Save workout")
             }
             .frame(minHeight: 44)
@@ -229,6 +235,7 @@ struct ManualWorkoutSheet: View {
                 forgeNumberRow(String(localized: "Calories"), numberInput(String(localized: "optional"), text: $kcalText, unit: "kcal", field: .calories))
             }
             if let validationNote { noteRow(validationNote) }
+            if let failure { noteRow(failure) }
             if avgHrEditedNote { noteRow(String(localized: "Avg HR is shown as typed. The HR graph, zones and Effort stay from the recorded session.")) }
         }
     }
@@ -302,6 +309,7 @@ struct ManualWorkoutSheet: View {
                 }
             }
             if let validationNote { noteRow(validationNote) }
+            if let failure { noteRow(failure) }
             if avgHrEditedNote { noteRow(String(localized: "Avg HR is shown as typed. The HR graph, zones and Effort stay from the recorded session.")) }
             footer
         }
@@ -455,7 +463,7 @@ struct ManualWorkoutSheet: View {
             NoopButton(editing == nil ? "Add" : "Save", systemImage: "checkmark", kind: .primary) {
                 save()
             }
-            .disabled(builtRow == nil)
+            .disabled(builtRow == nil || saving)
             .accessibilityLabel(editing == nil ? "Add workout" : "Save workout")
         }
     }
@@ -599,8 +607,14 @@ struct ManualWorkoutSheet: View {
         guard let row = builtRow else { return }
         // #297: a confirmed save is a real selection — fold the (validated) sport into the recents.
         RecentSportsPrefs.recordSelection(row.sport)
-        onSave(row, editing)
-        dismiss()
+        guard let editing, let onEdit else { onSave(row, editing); dismiss(); return }
+        saving = true; failure = nil
+        Task {
+            do { try await onEdit(row, editing); dismiss() } catch {
+                failure = (error as? SessionSpan.Refusal).map { SpanText.refusal($0).words } ?? String(localized: "That could not be saved. Nothing was changed.")
+            }
+            saving = false
+        }
     }
 }
 

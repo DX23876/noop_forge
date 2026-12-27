@@ -9,6 +9,16 @@ import StrandTraining
 struct StrengthWorkoutPictureSheet: View {
     let workout: NativeWorkout
     let exercises: [String: TrainingExercise]
+    private var fileName: String { "forge-workout-\(StrengthDraftBuilder.day(workout)).png" }
+
+    #if os(iOS)
+    /// The sheet every picture that leaves the app has (`ForgeShareSheet`).
+    var body: some View {
+        ForgeShareSheet(fileName: fileName, options: [ForgePictureOption(id: "weights", label: String(localized: "Show weights"), startsOn: true)], formats: [.tall]) { on, _ in
+            StrengthWorkoutPictureCard(content: StrengthWorkoutPicture(workout: workout, exercises: exercises, showsWeights: on.contains("weights")))
+        }
+    }
+    #else
     @State private var showsWeights = true
     @Environment(\.dismiss) private var dismiss
 
@@ -25,7 +35,7 @@ struct StrengthWorkoutPictureSheet: View {
                     Toggle("Show weights", isOn: $showsWeights).frame(minHeight: 44)
                     NoopButton("Share", systemImage: "square.and.arrow.up", kind: .primary, fullWidth: true) {
                         TrendsReportRenderer.exportPNG(page: StrengthWorkoutPictureCard(content: content),
-                                                       suggestedName: "forge-workout-\(StrengthDraftBuilder.day(workout)).png")
+                                                       suggestedName: fileName)
                     }
                 }
                 .padding(NoopMetrics.screenPadding)
@@ -35,6 +45,7 @@ struct StrengthWorkoutPictureSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
     }
+    #endif
 }
 
 /// The picture itself, always dark over the photo, at a fixed size so that it renders the same on every phone.

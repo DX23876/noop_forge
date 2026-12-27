@@ -143,6 +143,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
                     ActionChip(Icons.Rounded.Add, stringResource(R.string.forge_tr_log_past_workout), prominent = true) { editing = null to false }
                     ActionChip(Icons.Rounded.FilterList, StudioText.t("All sessions"), prominent = false, onClick = onManage)
                 }
+                UnsavedWorkoutsCard(viewModel)
                 CalendarCard(quarter, today)
                 WeekNumbers(quarter.current, loading = !read)
                 // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
@@ -176,8 +177,8 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
     }
     detail?.let { row ->
-        ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
-            ForgeWorkoutActions(viewModel, row, onEdit = { r, copy -> detail = null; editing = r to copy }, onRemoved = { detail = null })
+        ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { detail = null }, actions = { now, changed ->
+            ForgeWorkoutActions(viewModel, now, onChanged = changed, onEdit = { r, copy -> detail = null; editing = r to copy }, onRemoved = { detail = null })
         })
     }
     editing?.let { (row, copy) ->
@@ -383,11 +384,11 @@ private fun workoutKey(row: WorkoutRow): String = "${row.startTs}|${row.sport}"
 /** The "•••" with its menu in one, for a workout's own page; [onRemoved] closes that page after a delete. */
 @Composable
 internal fun ForgeWorkoutActions(viewModel: AppViewModel, row: WorkoutRow, onEdit: (WorkoutRow, Boolean) -> Unit,
-                                 onRemoved: () -> Unit) {
+                                 onRemoved: () -> Unit, onChanged: (WorkoutRow) -> Unit = {}) {
     var menu by remember { mutableStateOf(false) }
     Box {
         ForgeWorkoutMoreButton { menu = true }
-        ForgeWorkoutMenu(viewModel, row, expanded = menu, onDismiss = { menu = false }, onEdit = onEdit, onRemoved = onRemoved)
+        ForgeWorkoutMenu(viewModel, row, expanded = menu, onDismiss = { menu = false }, onEdit = onEdit, onRemoved = onRemoved, onChanged = onChanged)
     }
 }
 
@@ -407,11 +408,15 @@ internal fun ForgeWorkoutMoreButton(onClick: () -> Unit) {
 @Composable
 internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded: Boolean, onDismiss: () -> Unit,
                               onEdit: (WorkoutRow, Boolean) -> Unit, onRemoved: () -> Unit = {},
-                              onDelete: ((WorkoutRow) -> Unit)? = null) {
+                              onDelete: ((WorkoutRow) -> Unit)? = null, onChanged: (WorkoutRow) -> Unit = {}) {
     val colors = Forge.colors
+    var sharing by remember { mutableStateOf(false) }
+    var changingSpan by remember { mutableStateOf(false) }
     var relabel by remember { mutableStateOf(false) }
     var confirmRemoval by remember { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(text = { Text(StudioText.t("Share a picture")) }, onClick = { onDismiss(); sharing = true })
+        if (workoutSpanCanMove(row)) DropdownMenuItem(text = { Text(StudioText.t("Change start or end")) }, onClick = { onDismiss(); changingSpan = true })
         when (WorkoutEditing.classify(row.source)) {
             WorkoutSource.DETECTED -> {
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_re_label_as_33fec7b2)) },
@@ -451,6 +456,8 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
             }
         }
     }
+    if (sharing) WorkoutPictureSheet(row, onDismiss = { sharing = false })
+    if (changingSpan) WorkoutSpanSheet(viewModel, row, onDismiss = { changingSpan = false }, changed = onChanged)
     if (confirmRemoval) {
         AlertDialog(
             onDismissRequest = { confirmRemoval = false },

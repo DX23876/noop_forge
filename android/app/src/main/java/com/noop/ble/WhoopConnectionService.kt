@@ -706,7 +706,8 @@ class WhoopConnectionService : Service() {
         gpsGateJob?.cancel()
         gpsGateJob = scope.launch {
             GpsSession.state
-                .map { it.active }
+                // One read back after the phone had ended the app waits for the wearer's word.
+                .map { it.active && !it.isInterrupted }
                 .distinctUntilChanged()
                 .collect { active ->
                     gpsJob?.cancel()

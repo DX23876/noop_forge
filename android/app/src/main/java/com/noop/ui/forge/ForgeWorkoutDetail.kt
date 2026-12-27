@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -89,18 +91,24 @@ import kotlin.math.roundToInt
  * Analysis migration required: no.
  */
 
-/** Opens [row]'s page over the tabs. [actions] is the "•••" of the place that opened it. */
+/**
+ * Opens [row]'s page over the tabs. [actions] is the "•••" of the place that opened it, for the row the page shows by now, with what to
+ * call when it changed the workout's times: the page then goes on with the row in force.
+ */
 @Composable
 internal fun ForgeWorkoutDetail(vm: AppViewModel, row: WorkoutRow, onDismiss: () -> Unit,
-                                actions: (@Composable () -> Unit)? = null) {
+                                actions: (@Composable (WorkoutRow, (WorkoutRow) -> Unit) -> Unit)? = null) {
+    var now by remember(row) { mutableStateOf(row) }
+    val menu: (@Composable () -> Unit)? = if (actions == null) null else ({ actions(now) { now = it } })
     ForgeOverlayPage(onDismiss) {
         // A page brings its own ground: drawn bare, the list underneath showed through it.
-        ForgeSceneBackdrop(ForgeBackdrop.Canvas) { WorkoutDetailPage(vm, row, onDismiss, actions) }
+        ForgeSceneBackdrop(ForgeBackdrop.Canvas) { WorkoutDetailPage(vm, now, onDismiss, { now = it }, menu) }
     }
 }
 
 @Composable
-private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> Unit, actions: (@Composable () -> Unit)?) {
+private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> Unit, changed: (WorkoutRow) -> Unit,
+                              actions: (@Composable () -> Unit)?) {
     val context = LocalContext.current
     val units = UnitPrefs.distanceSystem(context)
     val id = CoreTrainingSession.startingAt(row.startTs)
@@ -144,7 +152,7 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
             RoutePointStore.load(context, row.startTs, row.sport)?.let { points ->
                 val heart = vm.workoutHrBuckets(row.startTs, row.endTs, row.source, row.deviceId)
                     .map { CoreTrainingSession.HeartPoint(it.bucket, it.avgBpm) }
-                CoreTrainingSession.splits(points, heart, row.sport, imperial)
+                CoreTrainingSession.splits(RoutePointStore.within(points, row.startTs, row.endTs), heart, row.sport, imperial)
             }
         }
         laps = withContext(Dispatchers.Default) { IntervalCore.laps(row.deviceId, row.startTs, row.sport, imperial) }
@@ -173,6 +181,7 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
         PageTitle(rememberSessionName(row), onClose, trailing = actions)
         Text(whenLine(row), style = Forge.type.subhead, color = Forge.sceneInk.secondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        WorkoutStopSlot(vm, row, changed)
         ForgeGoalLines(goals)
         WorkoutFigures(row, seconds, curve, peak, energy, energyRead, steps, units)
         WorkoutBestTimesLine(row)
@@ -197,6 +206,7 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
                 Text(UnitFormatter.volumeNoteInUnit(note, strengthUnits()), style = Forge.type.body, color = Forge.colors.text)
             }
         }
+        SharePictureRow(row)
         if (route.size >= 2 || curve.isNotEmpty() || row.avgHr != null) ExportRow(row, route)
         IntervalsICUWorkoutAction(row)
     }
@@ -226,7 +236,7 @@ private fun length(seconds: Double): String {
 private fun whole(value: Int): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(value)
 
 /** A ride reads in speed, everything else in pace (iOS `showsSpeed`). */
-private fun showsSpeed(sport: String): Boolean =
+internal fun showsSpeed(sport: String): Boolean =
     sport.lowercase(Locale.ROOT).let { s -> listOf("cycl", "bik", "ride", "spin").any { it in s } }
 
 /** The pace or speed over the whole workout, or a dash. */
@@ -434,6 +444,30 @@ private fun RecoveryCard(r: HeartRateRecovery.Result) {
     }
 }
 
+/** The picture of this workout, to send or to post (iOS's row beside "Export workout"). */
+@Composable
+private fun SharePictureRow(row: WorkoutRow) {
+    var sharing by rememberSaveable(row.startTs) { mutableStateOf(false) }
+    ActionRow(Icons.Rounded.Image, StudioText.t("Share a picture"), StudioText.t("To send or post, with the way around your home hidden")) { sharing = true }
+    if (sharing) WorkoutPictureSheet(row, onDismiss = { sharing = false })
+}
+
+@Composable
+private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, menu: @Composable () -> Unit = {}, onClick: () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = Forge.colors.textSecondary, modifier = Modifier.size(20.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+                Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+            Icon(Icons.Rounded.ChevronRight, null, tint = Forge.colors.textTertiary)
+        }
+        menu()
+    }
+}
+
 @Composable
 private fun ExportRow(row: WorkoutRow, route: List<RouteMath.LatLng>) {
     val context = LocalContext.current
@@ -443,21 +477,15 @@ private fun ExportRow(row: WorkoutRow, route: List<RouteMath.LatLng>) {
         choosing = false
         scope.launch { RouteExportShare.share(context, format, route, row) }
     }
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosing = true },
-            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.IosShare, null, tint = Forge.colors.textSecondary, modifier = Modifier.size(20.dp))
-            Column(Modifier.weight(1f)) {
-                Text(StudioText.t("Export workout"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                Text(StudioText.t("For Strava, Garmin Connect and other apps"), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            }
-            Icon(Icons.Rounded.ChevronRight, null, tint = Forge.colors.textTertiary)
-        }
+    ActionRow(Icons.Rounded.IosShare, StudioText.t("Export workout"), StudioText.t("For Strava, Garmin Connect and other apps"), menu = {
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
             if (route.size >= 2) {
+                // The picture hides home, the file does not: said before it is sent.
+                Text(StudioText.t("The file holds the whole way, with its start and end."), Modifier.widthIn(max = 280.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                     style = Forge.type.caption, color = Forge.colors.textSecondary)
                 DropdownMenuItem(text = { Text(StudioText.t("GPX — Strava, Garmin, most apps")) }, onClick = { export(RouteExport.Format.GPX) })
             }
             DropdownMenuItem(text = { Text(StudioText.t("FIT — Garmin Connect")) }, onClick = { export(RouteExport.Format.FIT) })
         }
-    }
+    }) { choosing = true }
 }

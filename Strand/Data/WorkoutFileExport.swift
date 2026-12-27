@@ -22,17 +22,9 @@ enum WorkoutFileExport {
     static func build(_ format: RouteExporter.Format, row: WorkoutRow,
                       repo: Repository) async -> (data: Data, name: String)? {
         let recordings = (try? await repo.workoutRecordings(for: row)) ?? []
-        let segments = recordings.flatMap { $0.route?.segments ?? [] }
-        let track: [RouteMath.LatLng] = {
-            if !segments.isEmpty { return segments.flatMap { $0 } }
-            guard let stored = RouteStore.load(startTs: row.startTs, sport: row.sport) else { return [] }
-            let points = RouteMath.decode(stored.polyline)
-            return points.count >= 2 ? points : []
-        }()
-        let recorded = recordings.flatMap { $0.route?.points ?? [] }
-        let measured = recorded.isEmpty
-            ? (RouteStore.loadWithPoints(startTs: row.startTs, sport: row.sport)?.points ?? [])
-            : recorded
+        // A shortened workout exports the part that lies within it, as its page shows it.
+        let way = WorkoutRouteWindow.way(of: row, recordings: recordings)
+        let segments = way.segments, track = way.track, measured = way.points
         let aligned = measured.count == track.count && !track.isEmpty
         var offset = 0
         let boundaries = segments.map { segment in
