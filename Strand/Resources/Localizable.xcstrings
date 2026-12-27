@@ -1116369,6 +1116369,1398 @@
           }
         }
       }
+    },
+    "Your alarms and the wind-down reminder use this time. It only wakes you when an alarm is on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wecker und die Abenderinnerung nutzen diese Zeit. Sie weckt dich nur, wenn ein Wecker an ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus alarmas y el recordatorio para acostarte usan esta hora. Solo te despierta si hay una alarma activada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes alarmes et le rappel du soir utilisent cette heure. Elle ne te réveille que si une alarme est activée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sveglie e il promemoria serale usano quest'ora. Ti sveglia solo se una sveglia è attiva."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje budziki i wieczorne przypomnienie korzystają z tej godziny. Obudzi Cię tylko, gdy budzik jest włączony."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus alarmes e o lembrete da noite usam esta hora. Só te acorda se houver um alarme ligado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильники и вечернее напоминание используют это время. Оно разбудит, только если будильник включён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闹钟和睡前提醒都使用这个时间。只有开启闹钟时才会叫醒你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘和睡前提醒都使用這個時間。只有開啟鬧鐘時才會叫醒你。"
+          }
+        }
+      }
+    },
+    "%@, earlier if you sleep lightly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, früher bei leichtem Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, antes si duermes ligero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, plus tôt si ton sommeil est léger"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, prima se hai il sonno leggero"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wcześniej przy płytkim śnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mais cedo se o sono estiver leve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, раньше при чутком сне"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，浅睡时会提前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，淺睡時會提前"
+          }
+        }
+      }
+    },
+    "Phone alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handywecker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du téléphone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia del telefono"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik w telefonie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do telemóvel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник телефона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機鬧鐘"
+          }
+        }
+      }
+    },
+    "The phone rings this long after your wake time at the latest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So lange nach deiner Weckzeit klingelt das Handy spätestens."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teléfono suena como máximo este tiempo después de tu hora de despertar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléphone sonne au plus tard ce délai après ton heure de réveil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il telefono suona al più tardi questo tempo dopo l'ora della sveglia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon zadzwoni najpóźniej tyle po Twojej godzinie pobudki."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O telemóvel toca, no máximo, este tempo depois da tua hora de acordar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон зазвонит не позже чем через это время после времени подъёма."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机最迟在起床时间过后这么久响铃。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機最遲在起床時間過後這麼久響鈴。"
+          }
+        }
+      }
+    },
+    "The strap gets this alarm when it connects." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap bekommt diesen Wecker, sobald er sich verbindet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera recibe esta alarma cuando se conecta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet reçoit cette alarme dès qu'il se connecte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia riceve questa sveglia quando si collega."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek dostanie ten budzik, gdy się połączy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira recebe este alarme quando se ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет получит этот будильник, когда подключится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环连接后会收到这个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環連接後會收到這個鬧鐘。"
+          }
+        }
+      }
+    },
+    "Your strap still buzzes at its own time, %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap vibriert noch zu seiner eigenen Zeit, %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera aún vibra a su propia hora, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet vibre encore à son heure à lui, %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra ancora al suo orario, %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek nadal wibruje o swojej porze, %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira ainda vibra à sua própria hora, %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет всё ещё вибрирует в своё время, %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环仍按它自己的时间震动，%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環仍按它自己的時間震動，%@。"
+          }
+        }
+      }
+    },
+    "Use the wake time above" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckzeit von oben nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la hora de despertar de arriba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser l'heure de réveil ci-dessus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa l'ora della sveglia qui sopra"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj godziny pobudki z góry"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar a hora de acordar de cima"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взять время подъёма сверху"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用上方的起床时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用上方的起床時間"
+          }
+        }
+      }
+    },
+    "The strap buzzes at these times too" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert auch zu diesen Zeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera también vibra a estas horas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre aussi à ces heures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra anche a questi orari"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje też o tych porach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira também vibra a estas horas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует и в это время"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环也会在这些时间震动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環也會在這些時間震動"
+          }
+        }
+      }
+    },
+    "Your phone alarm is what wakes you, next on %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geweckt wirst du vom Handywecker, das nächste Mal am %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te despierta la alarma del teléfono, la próxima vez el %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est l'alarme du téléphone qui te réveille, la prochaine fois %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sveglia la sveglia del telefono, la prossima volta %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obudzi Cię budzik w telefonie, następnym razem: %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem te acorda é o alarme do telemóvel, da próxima vez %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будит тебя будильник телефона, в следующий раз: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叫醒你的是手机闹钟，下一次是 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叫醒你的是手機鬧鐘，下一次是 %@。"
+          }
+        }
+      }
+    },
+    "The strap buzzes on your wrist and makes no sound. The phone alarm is the one you can hear." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert am Handgelenk und macht keinen Ton. Hören kannst du den Handywecker."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra en tu muñeca y no hace ruido. La alarma del teléfono es la que se oye."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre au poignet sans aucun son. L'alarme que tu entends est celle du téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra al polso e non fa rumore. Quella che senti è la sveglia del telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje na nadgarstku i nie wydaje dźwięku. Usłyszysz budzik w telefonie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra no pulso e não faz som. O alarme que se ouve é o do telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует на запястье без звука. Слышен только будильник телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环只在手腕上震动，没有声音。能听到的是手机闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環只在手腕上震動，沒有聲音。能聽到的是手機鬧鐘。"
+          }
+        }
+      }
+    },
+    "The strap buzzes on your wrist and makes no sound. Switch on the phone alarm too for anything you cannot miss." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert am Handgelenk und macht keinen Ton. Schalte für alles, was du nicht verpassen darfst, auch den Handywecker ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra en tu muñeca y no hace ruido. Activa también la alarma del teléfono para todo lo que no puedas perderte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre au poignet sans aucun son. Active aussi l'alarme du téléphone pour tout ce que tu ne dois pas manquer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra al polso e non fa rumore. Attiva anche la sveglia del telefono per tutto ciò che non puoi perdere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje na nadgarstku i nie wydaje dźwięku. Do wszystkiego, czego nie możesz przegapić, włącz też budzik w telefonie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra no pulso e não faz som. Liga também o alarme do telemóvel para tudo o que não podes perder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует на запястье без звука. Для всего, что нельзя пропустить, включи и будильник телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环只在手腕上震动，没有声音。不能错过的事情请同时开启手机闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環只在手腕上震動，沒有聲音。不能錯過的事情請同時開啟手機鬧鐘。"
+          }
+        }
+      }
+    },
+    "Your phone can stop Forge in the background, and a strap out of reach cannot sync. This is how you notice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Handy kann Forge im Hintergrund stoppen, und ein Strap außer Reichweite kann nichts übertragen. So merkst du es."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono puede detener Forge en segundo plano y una pulsera fuera de alcance no puede sincronizar. Así te enteras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton téléphone peut arrêter Forge en arrière-plan et un bracelet hors de portée ne peut rien transférer. C'est ainsi que tu le remarques."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il telefono può fermare Forge in background e una fascia fuori portata non può sincronizzare. Così te ne accorgi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon może zatrzymać Forge w tle, a pasek poza zasięgiem niczego nie przekaże. Tak to zauważysz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O telemóvel pode parar o Forge em segundo plano e uma pulseira fora de alcance não consegue sincronizar. É assim que dás por isso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон может остановить Forge в фоне, а браслет вне зоны действия не может синхронизироваться. Так ты это заметишь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机可能会在后台停止 Forge，超出范围的手环也无法同步。这样你就能发现。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機可能會在背景停止 Forge，超出範圍的手環也無法同步。這樣你就能發現。"
+          }
+        }
+      }
+    },
+    "Apps, calls and buzz patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, Anrufe und Vibrationsmuster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, llamadas y patrones de vibración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, appels et motifs de vibration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App, chiamate e schemi di vibrazione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje, połączenia i wzory wibracji"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, chamadas e padrões de vibração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения, звонки и ритмы вибрации"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用、来电和震动模式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "應用程式、來電和震動模式"
+          }
+        }
+      }
+    },
+    "On other pages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf anderen Seiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En otras páginas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur d'autres pages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In altre pagine"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na innych stronach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noutras páginas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На других страницах"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在其他页面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在其他頁面"
+          }
+        }
+      }
+    },
+    "this phone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diesem Handy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ce téléphone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "questo telefono"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tym telefonie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este telemóvel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "этом телефоне"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这部手机"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這支手機"
+          }
+        }
+      }
+    },
+    "This phone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Handy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce téléphone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo telefono"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten telefon"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este telemóvel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот телефон"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機"
+          }
+        }
+      }
+    },
+    "Your phone, its Android version and what may stop Forge in the background." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Handy, seine Android-Version und was Forge im Hintergrund stoppen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono, su versión de Android y lo que puede detener Forge en segundo plano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton téléphone, sa version d'Android et ce qui peut arrêter Forge en arrière-plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo telefono, la sua versione di Android e cosa può fermare Forge in background."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój telefon, jego wersja Androida i to, co może zatrzymać Forge w tle."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu telemóvel, a versão do Android e o que pode parar o Forge em segundo plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой телефон, его версия Android и что может останавливать Forge в фоне."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手机、Android 版本以及可能在后台停止 Forge 的因素。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手機、Android 版本以及可能在背景停止 Forge 的因素。"
+          }
+        }
+      }
+    },
+    "Strap, chest strap, ring and other devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap, Brustgurt, Ring und andere Geräte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsera, banda de pecho, anillo y otros dispositivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bracelet, ceinture pectorale, bague et autres appareils"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fascia, fascia toracica, anello e altri dispositivi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek, pas piersiowy, pierścień i inne urządzenia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulseira, cinta peitoral, anel e outros dispositivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет, нагрудный датчик, кольцо и другие устройства"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环、胸带、戒指和其他设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環、胸帶、戒指和其他裝置"
+          }
+        }
+      }
+    },
+    "Your strap hands over what it stored sooner. Uses a little more battery during a sync. If syncing gets worse, turn it off again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap überträgt schneller, was er gespeichert hat. Während der Übertragung braucht das etwas mehr Akku. Wird die Übertragung schlechter, schalte es wieder aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera entrega antes lo que ha guardado. Gasta algo más de batería durante la sincronización. Si va peor, desactívalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet transfère plus vite ce qu'il a enregistré. Cela consomme un peu plus de batterie pendant le transfert. Si le transfert se dégrade, désactive-le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia consegna prima ciò che ha salvato. Durante la sincronizzazione consuma un po' più di batteria. Se peggiora, disattivalo di nuovo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek szybciej przekazuje zapisane dane. Podczas synchronizacji zużywa trochę więcej baterii. Jeśli synchronizacja się pogorszy, wyłącz to."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira entrega mais depressa o que guardou. Gasta um pouco mais de bateria durante a sincronização. Se piorar, desliga outra vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет быстрее передаёт сохранённое. Во время синхронизации расходуется чуть больше заряда. Если синхронизация ухудшится, выключи это."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环会更快传出存储的数据。同步时会多耗一点电。如果同步变差，请重新关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環會更快傳出儲存的資料。同步時會多耗一點電。如果同步變差，請重新關閉。"
+          }
+        }
+      }
+    },
+    "Sends stored data in less time, but only close to the phone and only with a strap that can do it. If syncing breaks off, turn it off again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überträgt gespeicherte Daten in kürzerer Zeit, aber nur nah am Handy und nur mit einem Strap, der das kann. Bricht die Übertragung ab, schalte es wieder aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía los datos guardados en menos tiempo, pero solo cerca del teléfono y con una pulsera compatible. Si la sincronización se corta, desactívalo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoie les données enregistrées en moins de temps, mais seulement près du téléphone et avec un bracelet compatible. Si le transfert s'interrompt, désactive-le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia i dati salvati in meno tempo, ma solo vicino al telefono e con una fascia che lo supporta. Se la sincronizzazione si interrompe, disattivalo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesyła zapisane dane w krótszym czasie, ale tylko blisko telefonu i z paskiem, który to potrafi. Jeśli synchronizacja się urywa, wyłącz to."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia os dados guardados em menos tempo, mas só perto do telemóvel e com uma pulseira que o permita. Se a sincronização falhar, desliga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передаёт сохранённые данные быстрее, но только рядом с телефоном и с браслетом, который это умеет. Если синхронизация обрывается, выключи это."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用更短时间传送存储的数据，但仅限靠近手机且手环支持时。如果同步中断，请重新关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用更短時間傳送儲存的資料，但僅限靠近手機且手環支援時。如果同步中斷，請重新關閉。"
+          }
+        }
+      }
+    },
+    "About once a day. Older backups beyond the number below are removed, oldest first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa einmal am Tag. Ältere Backups über der Zahl unten werden entfernt, die ältesten zuerst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproximadamente una vez al día. Las copias más antiguas que superen el número de abajo se eliminan, empezando por las más viejas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ une fois par jour. Les sauvegardes au-delà du nombre ci-dessous sont supprimées, les plus anciennes d'abord."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa una volta al giorno. I backup oltre il numero qui sotto vengono rimossi, a partire dai più vecchi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej więcej raz dziennie. Starsze kopie ponad liczbę poniżej są usuwane, najstarsze najpierw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de uma vez por dia. As cópias acima do número abaixo são removidas, as mais antigas primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно раз в день. Копии сверх указанного ниже числа удаляются, начиная с самых старых."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约每天一次。超过下方数量的旧备份会从最早的开始删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大約每天一次。超過下方數量的舊備份會從最早的開始刪除。"
+          }
+        }
+      }
+    },
+    "Your phone may start it a little earlier or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Handy startet es vielleicht etwas früher oder später."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que tu teléfono la inicie un poco antes o después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton téléphone peut la lancer un peu plus tôt ou plus tard."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il telefono potrebbe avviarlo un po' prima o dopo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon może ją uruchomić trochę wcześniej lub później."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O telemóvel pode iniciá-la um pouco mais cedo ou mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон может запустить его чуть раньше или позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机可能会稍早或稍晚开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機可能會稍早或稍晚開始。"
+          }
+        }
+      }
+    },
+    "Steps, heart rate, sleep, weight and workouts from other apps. What your strap measured is never replaced." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte, Puls, Schlaf, Gewicht und Trainings aus anderen Apps. Was dein Strap gemessen hat, wird nie ersetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos, pulso, sueño, peso y entrenamientos de otras apps. Lo que midió tu pulsera nunca se sustituye."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas, pouls, sommeil, poids et séances d'autres apps. Ce que ton bracelet a mesuré n'est jamais remplacé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi, battito, sonno, peso e allenamenti da altre app. Ciò che ha misurato la fascia non viene mai sostituito."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kroki, tętno, sen, waga i treningi z innych aplikacji. To, co zmierzył pasek, nigdy nie jest zastępowane."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos, pulsação, sono, peso e treinos de outras apps. O que a tua pulseira mediu nunca é substituído."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаги, пульс, сон, вес и тренировки из других приложений. То, что измерил браслет, никогда не заменяется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自其他应用的步数、心率、睡眠、体重和锻炼。手环测得的数据绝不会被替换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自其他應用程式的步數、心率、睡眠、體重和鍛鍊。手環測得的資料絕不會被取代。"
+          }
+        }
+      }
+    },
+    "Reads what is new when you open Forge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest Neues ein, wenn du Forge öffnest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee lo nuevo cuando abres Forge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit les nouveautés quand tu ouvres Forge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge le novità quando apri Forge."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytuje nowości, gdy otwierasz Forge."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê o que há de novo quando abres o Forge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает новое, когда ты открываешь Forge."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Forge 时读取新数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Forge 時讀取新資料。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
