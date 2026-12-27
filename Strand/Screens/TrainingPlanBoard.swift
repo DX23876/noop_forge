@@ -510,7 +510,7 @@ struct PlanChoiceTile: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(chosen ? .isSelected : [])
-        .sensoryFeedbackCompat(chosen)
+        .strandHaptic(.selection, trigger: chosen)
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 20, style: .continuous) }
@@ -591,7 +591,7 @@ struct PlanTrack<Value: Hashable>: View {
         }
         .padding(NoopMetrics.space1)
         .background(StrandPalette.surfaceRaised, in: Capsule())
-        .sensoryFeedbackCompat(selection.hashValue)
+        .strandHaptic(.selection, trigger: selection.hashValue)
     }
 }
 
@@ -1028,15 +1028,6 @@ struct PlanFlowLayout: Layout {
     }
 }
 
-private extension View {
-    @ViewBuilder func sensoryFeedbackCompat<T: Equatable>(_ trigger: T) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
-            sensoryFeedback(.selection, trigger: trigger)
-        } else {
-            self
-        }
-    }
-}
 
 // MARK: - The board
 

@@ -43,12 +43,15 @@ enum CoreMessages {
                 let letter: Bool
                 /// A tip's place in the app (`HelpTarget`), where tapping it leads.
                 let helpTarget: String?
+                /// The picture it stood with on Today, and the page it leads to when the kind has none (`MessageKinds`).
+                let picture: String?, page: String?
             }
             let rows = inbox.visible(now: now).map {
                 Row(id: $0.id, kind: $0.kind.rawValue, title: $0.shownTitle, body: $0.shownBody, topic: $0.kind.topic,
                     priority: $0.kind.priority.rawValue, destination: $0.kind.destination, read: $0.isRead,
                     updatedAt: $0.updatedAt, group: $0.group(now: now).rawValue, coach: $0.kind.fromCoach,
-                    letter: $0.kind.isLetter, helpTarget: HelpTips.topic(ofMessage: $0)?.target?.rawValue)
+                    letter: $0.kind.isLetter, helpTarget: HelpTips.topic(ofMessage: $0)?.target?.rawValue,
+                    picture: $0.picture, page: $0.page)
             }
             struct Wire: Encodable { let inbox: String; let messages: [Row]; let unread: Int }
             return CoreRead.json(Wire(inbox: inbox.encoded(), messages: rows, unread: inbox.unreadCount(now: now)))

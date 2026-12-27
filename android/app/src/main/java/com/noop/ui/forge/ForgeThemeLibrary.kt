@@ -174,7 +174,7 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
             SettingsCard(title = stringResource(R.string.tl_built_in), blurb = null) {
                 ThemeCatalog.all.forEachIndexed { i, theme ->
                     if (i > 0) RowDivider()
-                    ThemeRow(theme, own = false,
+                    ThemeRow(theme, ThemeCatalog.all.indexOf(theme), own = false,
                              onEdit = {}, onDuplicate = { duplicate(context, theme)?.let { editing = it } ?: run { problem = context.getString(R.string.tl_not_copied) } },
                              onRename = {}, onExport = { export(context, theme)?.let { pendingExport = it.second; exporter.launch(it.first) } ?: run { problem = context.getString(R.string.tl_not_exported) } },
                              onDelete = {})
@@ -185,7 +185,7 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
                          blurb = if (own.isEmpty()) stringResource(R.string.tl_your_themes_note) else null) {
                 own.forEachIndexed { i, (theme, text) ->
                     if (i > 0) RowDivider()
-                    ThemeRow(theme, own = true,
+                    ThemeRow(theme, ThemeCatalog.all.size + own.indexOfFirst { it.first.id == theme.id }, own = true,
                              onEdit = {
                                  val source = runCatching { JSONObject(text) }.getOrNull()
                                  if (source != null) editing = ThemeEditorSession(source, theme, isNew = false)
@@ -263,7 +263,7 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
 
 /** A theme's row: its preview, name and appearance, a check when chosen, and its menu. */
 @Composable
-private fun ThemeRow(theme: Theme, own: Boolean, onEdit: () -> Unit, onDuplicate: () -> Unit, onRename: () -> Unit,
+private fun ThemeRow(theme: Theme, place: Int, own: Boolean, onEdit: () -> Unit, onDuplicate: () -> Unit, onRename: () -> Unit,
                      onExport: () -> Unit, onDelete: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
@@ -274,7 +274,7 @@ private fun ThemeRow(theme: Theme, own: Boolean, onEdit: () -> Unit, onDuplicate
         Row(Modifier.weight(1f).clickable(role = Role.Button) { UserThemeStore.select(context, theme.id) }
                 .padding(vertical = ForgeMetrics.space2),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            ThemeSwatch(theme)
+            TodayPreviewTile(place = place, theme = theme, height = 116.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = Forge.type.body, color = colors.text)
                 Text(stringResource(when (theme.scheme) {
@@ -312,53 +312,9 @@ private fun ThemeRow(theme: Theme, own: Boolean, onEdit: () -> Unit, onDuplicate
 internal fun themeDisplayName(theme: Theme): String =
     if (ThemeRegistry.isBundled(theme.id)) ForgeColorProfile.resolve(theme.id).settingsLabel() else theme.name
 
-/** A small picture of a theme (iOS `ProfilePreview`): three nested rings in the theme's own colours. */
-@Composable
-internal fun ThemeSwatch(theme: Theme) {
-    ThemeProfileRings(themePreviewColors(theme))
-}
-
-/** Three nested rings, 80, 65 and 50 per cent drawn, from the top (iOS `ProfilePreview`). */
-@Composable
-internal fun ThemeProfileRings(colors: List<Color>, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(54.dp)) {
-        val stroke = 5.dp.toPx()
-        val step = 8.dp.toPx()
-        listOf(0.8f, 0.65f, 0.5f).forEachIndexed { i, share ->
-            val inset = i * step
-            val side = size.width - 2 * inset
-            if (side <= 0f || colors.isEmpty()) return@forEachIndexed
-            drawArc(colors[i % colors.size], -90f, 360f * share, useCenter = false, topLeft = Offset(inset, inset),
-                    size = Size(side, side), style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-    }
-}
-
-/**
- * Three colours for a theme's picker picture, from its own colours in the dark appearance, opaque (iOS
- * `Theme.previewSwatches`): an accent that differs between the appearances as a ramp from its dark to its light tone;
- * one accent for both beside Rest's and Effort's line colours; no accent (the wearer's) as Charge, Effort and Rest.
- */
-internal fun themePreviewColors(theme: Theme): List<Color> {
-    val c = theme.colors
-    fun channel(v: Long, shift: Int): Int = ((v shr shift) and 0xFFL).toInt()
-    fun opaque(v: Long): Color = Color(channel(v, 16), channel(v, 8), channel(v, 0))
-    val accent = c.accent ?: return listOf(c.charge.dark, c.effort.dark, c.rest.dark).map(::opaque)
-    val sameTone = (0..2).all { channel(accent.light, it * 8) == channel(accent.dark, it * 8) }
-    if (!sameTone) {
-        // iOS `ThemeColorPair.mix`: the light tone laid over the dark at half its own opacity.
-        val a = 0.5 * channel(accent.light, 24) / 255.0
-        fun mixed(shift: Int): Int =
-            Math.round(channel(accent.dark, shift) * (1 - a) + channel(accent.light, shift) * a).toInt().coerceIn(0, 255)
-        return listOf(opaque(accent.dark), Color(mixed(16), mixed(8), mixed(0)), opaque(accent.light))
-    }
-    val p = theme.palette
-    return listOf(accent.dark, (p?.restLine ?: c.rest).dark, (p?.effortLine ?: c.effort).dark).map(::opaque)
-}
-
 /**
  * The colour profile tiles (iOS `ColorProfileTiles`): every bundled theme, then the wearer's own in the order the theme
- * page lists them, each named and pictured from its own data, three to a row. Only a theme that exists can be chosen;
+ * page lists them, each named and shown as a small Today drawn in it, three to a row. Only a theme that exists can be chosen;
  * a stored id whose theme is gone shows the fallback as chosen. The chosen tile is outlined in the chosen theme's
  * accent (the wearer's own for a theme without one).
  */
@@ -372,20 +328,22 @@ internal fun ColorProfileTiles(onSelect: (Theme) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Text(stringResource(R.string.forge_ap_color_profile), style = Forge.type.body, color = colors.text)
-        PictureTiles(themes, selected = { it.id == chosen }, tint = tint, label = { themeDisplayName(it) }, onSelect = onSelect) { theme ->
-            ThemeProfileRings(themePreviewColors(ThemeRegistry.byId(theme.id) ?: theme))
+        PictureTiles(themes, selected = { it.id == chosen }, tint = tint, label = { themeDisplayName(it) }, onSelect = onSelect,
+                     height = TODAY_TILE_HEIGHT) { theme ->
+            TodayPreviewTile(place = themes.indexOf(theme), theme = ThemeRegistry.byId(theme.id) ?: theme)
         }
     }
 }
 
-/** A choice of [options] as named pictures, [perRow] to a row; the chosen one is outlined and washed in [tint]. */
+/** A choice of [options] as named pictures, [columns] to a row; the chosen one is outlined and washed in [tint]. */
 @Composable
 internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: Color, label: @Composable (T) -> String,
-                              onSelect: (T) -> Unit, perRow: Int = 3, picture: @Composable (T) -> Unit) {
+                              onSelect: (T) -> Unit, height: androidx.compose.ui.unit.Dp = 68.dp, columns: Int = 3,
+                              picture: @Composable (T) -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(ForgeMetrics.space4)
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        options.chunked(perRow).forEach { row ->
+        options.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 row.forEach { option ->
                     val chosen = selected(option)
@@ -399,7 +357,7 @@ internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: 
                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                     ) {
                         // The name says it; a sample figure in the picture is not read out.
-                        Box(Modifier.fillMaxWidth().height(68.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().height(height).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                             picture(option)
                         }
                         // A long name shrinks a little before it is cut, as iOS's `minimumScaleFactor`.
@@ -407,7 +365,7 @@ internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: 
                                    if (chosen) colors.text else colors.textSecondary, minScale = 0.65f)
                     }
                 }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

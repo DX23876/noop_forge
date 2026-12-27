@@ -410,18 +410,10 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
 
     // K14: vibrate when a reply arrives (sending goes true → false with messages present).
     var wasSending by remember { mutableStateOf(false) }
+    val replyView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(sending) {
         if (wasSending && !sending && messages.isNotEmpty()) {
-            val vibrator = context.getSystemService(android.content.Context.VIBRATOR_SERVICE)
-                as android.os.Vibrator
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                vibrator.vibrate(
-                    android.os.VibrationEffect.createOneShot(50, android.os.VibrationEffect.DEFAULT_AMPLITUDE)
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(50)
-            }
+            com.noop.ui.forge.ForgeHaptic.COMMIT.play(replyView)
         }
         wasSending = sending
     }

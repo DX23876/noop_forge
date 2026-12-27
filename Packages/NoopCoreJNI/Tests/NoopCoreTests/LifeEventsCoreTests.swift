@@ -84,22 +84,24 @@ final class LifeEventsCoreTests: XCTestCase {
         let now = Date()
         let facts = StrapLinkFacts(hasStrap: false, connected: false, connectedSince: nil, handshakeOff: false,
                                    pairingRefused: false)
-        let ordinary = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts, nightPending: nil,
+        let ordinary = await TodayStateLineText.read(reader: reader, deviceId: "my-whoop", facts: facts, nightPending: nil,
                                                      carried: nil, now: now, defaults: d)
-        XCTAssertNil(ordinary)
+        XCTAssertEqual(ordinary, .init())
         XCTAssertEqual(TodayStateLine.OpenLog.load(d).lastDay, LogicalDay.key(now))
         ActivityStatusStore.save(ActivityStatus(state: .sick, validUntil: nil, setAt: now), to: d)
-        let ill = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts, nightPending: nil,
+        let ill = await TodayStateLineText.read(reader: reader, deviceId: "my-whoop", facts: facts, nightPending: nil,
                                                 carried: ("2026-12-16", "2026-12-17"), now: now, defaults: d)
-        XCTAssertEqual(ill, TodayStateLineText.words(.unwell(injured: false)) + "\n"
-                       + TodayStateLineText.words(.carried(day: "2026-12-16", anchorDay: "2026-12-17")),
-                       "a carried Charge keeps its stamp under a state that leads")
+        XCTAssertEqual(ill.line, TodayStateLineText.words(.carried(day: "2026-12-16", anchorDay: "2026-12-17")),
+                       "a carried Charge keeps its stamp at the rings")
+        XCTAssertEqual(ill.messages, [.init(kind: "state.unwell", title: "Resting while you're ill",
+                                            body: "Forge keeps today light.")], "and the state speaks on the card")
         // Back after days away, with nothing stored meanwhile.
         ActivityStatusStore.save(.active, to: d)
         TodayStateLine.OpenLog(lastDay: ConversationLedger.day(LogicalDay.key(now), minus: 4)).save(d)
-        let back = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts, nightPending: nil,
+        let back = await TodayStateLineText.read(reader: reader, deviceId: "my-whoop", facts: facts, nightPending: nil,
                                                  carried: nil, now: now, defaults: d)
-        XCTAssertEqual(back, "Welcome back.")
+        XCTAssertNil(back.line)
+        XCTAssertEqual(back.messages, [.init(kind: "state.welcomeBack", title: "Welcome back", body: "")])
     }
 
     func testMissingNightSharesTheCarriedScoreStamp() async throws {
@@ -111,14 +113,17 @@ final class LifeEventsCoreTests: XCTestCase {
         let carried = (day: day, anchorDay: anchor)
         let stamp = TodayStateLineText.words(.carried(day: day, anchorDay: anchor))
         let missing = TodayStateLine.RingsEmpty.nightsMissing(lastNight: day)
-        let shared = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts,
+        let shared = await TodayStateLineText.read(reader: reader, deviceId: "my-whoop", facts: facts,
                                                   nightPending: nil, carried: carried, ringsEmpty: missing,
                                                   defaults: defaults())
-        XCTAssertEqual(shared, "Last night is missing\n" + stamp)
-        let separate = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts,
+        XCTAssertEqual(shared.line, stamp)
+        XCTAssertEqual(shared.messages.map(\.title), ["Last night is missing"], "the stamp names the night, the card does not repeat it")
+        let separate = await TodayStateLineText.read(reader: reader, deviceId: "my-whoop", facts: facts,
                                                     nightPending: nil, carried: nil, ringsEmpty: missing,
                                                     defaults: defaults())
-        XCTAssertEqual(separate, TodayStateLineText.words(.ringsEmpty(missing)))
+        XCTAssertNil(separate.line)
+        XCTAssertEqual(separate.messages.map(\.kind), ["state.noRings"])
+        XCTAssertTrue(separate.messages[0].title.hasPrefix("Last night measured"), separate.messages[0].title)
         XCTAssertEqual(TrainingGuidanceText.basisLine(nights: 8, lastNight: .carried(day: day, anchorDay: anchor)),
                        "Based on 8 nights.")
     }

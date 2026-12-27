@@ -485,6 +485,35 @@ final class ThemeDraftRulesTests: XCTestCase {
         XCTAssertNil((none["ring"] as? [String: Any])?["style"])
     }
 
+    /// Charts and the stages' mark write their own keys only, the grid comes back at its ordinary width, and the mark
+    /// stays when the appearance changes. The result passes the theme check.
+    func testChartsAndStageMark() throws {
+        let file = try lumen()
+        var v = values(file)
+        (v.chartLine, v.chartLineWidth, v.chartDot, v.chartGrid, v.stageMark) = ("data", 2.5, true, true, "plain")
+        XCTAssertEqual(try canonical(apply(v, v, to: file)), try canonical(file))
+
+        var d = v
+        (d.chartLine, d.chartLineWidth, d.chartDot, d.chartGrid, d.stageMark) = ("neutral", 9, false, false, "pattern")
+        let out = try apply(d, v, to: file)
+        XCTAssertEqual(try changedGroups(file, out), ["charts", "sleepStages"])
+        let charts = try XCTUnwrap(out["charts"] as? [String: Any])
+        XCTAssertEqual(charts["line"] as? String, "neutral")
+        XCTAssertEqual(charts["lineWidth"] as? Double, 5, "held in the limit")
+        XCTAssertEqual(charts["endPoint"] as? Bool, false)
+        XCTAssertEqual(charts["gridWidth"] as? Double, 0)
+        XCTAssertEqual((out["sleepStages"] as? [String: Any])?["mark"] as? String, "pattern")
+        let written = try JSONSerialization.data(withJSONObject: out)
+        XCTAssertNotNil(ThemeDocument.validate(written, knownFontFamilies: [], reservedIds: []).json)
+
+        var grid = d
+        grid.chartGrid = true
+        XCTAssertNil((try apply(grid, d, to: out)["charts"] as? [String: Any])?["gridWidth"])
+        var turned = d
+        turned.dark.toggle()
+        XCTAssertEqual((try apply(turned, d, to: out)["sleepStages"] as? [String: Any])?["mark"] as? String, "pattern")
+    }
+
     func testHueSums() {
         let red = ThemeColours.hsl("#FF0000")
         XCTAssertEqual(red.h, 0, accuracy: 0.001)

@@ -121,6 +121,17 @@ internal fun ForgeCoachSheet(viewModel: AppViewModel, onDismiss: () -> Unit) {
     }
 }
 
+/** The chat as the tab of the wearer's choice ([FreeTab]): seen when it is shown, and a header's page frames only the
+ *  questions asked until the tab is left, as with the sheet. */
+@Composable
+internal fun ForgeCoachTabRoot(viewModel: AppViewModel, onBack: () -> Unit) {
+    LaunchedSeen()
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { CoreCoach.clearPage(); CoreCoach.seen() } }
+    }
+    ForgeCoachChatPages(viewModel, stringResource(R.string.nav_coach), onBack = onBack)
+}
+
 /** Opening the chat is having seen it, as iOS's `markCoachMessagesSeen` on appear. */
 @Composable
 private fun LaunchedSeen() {

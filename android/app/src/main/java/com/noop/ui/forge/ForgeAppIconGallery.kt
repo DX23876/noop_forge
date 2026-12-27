@@ -51,7 +51,7 @@ internal fun AppIconGallery(workoutRunning: Boolean) {
         Text(stringResource(R.string.l10n_settings_screen_app_icon_abde7a74), style = Forge.type.body, color = colors.text)
         val icons = words?.icons.orEmpty().filter { it.alias in LauncherIcon.aliases }
         PictureTiles(icons, selected = { it.alias == chosen }, tint = colors.accent, label = { it.name },
-                     onSelect = { asked = it }, perRow = if (LocalDensity.current.fontScale >= 1.5f) 2 else 4) { icon ->
+                     onSelect = { asked = it }, columns = if (LocalDensity.current.fontScale >= 1.5f) 2 else 4) { icon ->
             val px = with(LocalDensity.current) { 56.dp.roundToPx() }
             val picture = remember(icon.alias, px) {
                 ContextCompat.getDrawable(context, LauncherIcon.aliases.getValue(icon.alias))?.toBitmap(px, px)?.asImageBitmap()

@@ -40,12 +40,25 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
     /// The score rings' thickness (`ring.thickness`); nil in a draft from before the editor had it, which writes
     /// nothing.
     public var ringThickness: Double?
+    /// The colour of a chart's main line (`charts.line`: `data` or `neutral`). This and the four below are nil in a draft
+    /// from before the editor had them, which writes nothing.
+    public var chartLine: String?
+    /// The main line's thickness (`charts.lineWidth`).
+    public var chartLineWidth: Double?
+    /// Whether the newest reading has a dot (`charts.endPoint`).
+    public var chartDot: Bool?
+    /// Whether a chart draws its grid (`charts.gridWidth` above 0).
+    public var chartGrid: Bool?
+    /// The second mark of the sleep stages (`sleepStages.mark`: `plain`, `height` or `pattern`).
+    public var stageMark: String?
 
     public init(name: String, dark: Bool, accent: String?, canvas: String, surface: String, primaryText: String,
                 secondaryText: String, tertiaryText: String, charge: String, effort: String, rest: String,
                 titleFamily: String, figureFamily: String, textFamily: String, cornerRadius: Double,
                 pageMargin: Double, uppercaseLabels: Bool, glowOn: Bool, glowColor: String, sourceScheme: String,
-                cardStyle: String? = nil, ringStyle: String? = nil, ringThickness: Double? = nil) {
+                cardStyle: String? = nil, ringStyle: String? = nil, ringThickness: Double? = nil,
+                chartLine: String? = nil, chartLineWidth: Double? = nil, chartDot: Bool? = nil, chartGrid: Bool? = nil,
+                stageMark: String? = nil) {
         self.name = name
         self.dark = dark
         self.accent = accent
@@ -69,6 +82,11 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         self.cardStyle = cardStyle
         self.ringStyle = ringStyle
         self.ringThickness = ringThickness
+        self.chartLine = chartLine
+        self.chartLineWidth = chartLineWidth
+        self.chartDot = chartDot
+        self.chartGrid = chartGrid
+        self.stageMark = stageMark
     }
 
     /// These values with every colour taken from `original` (the editor's reset): accent, canvas, surface, the three
@@ -250,6 +268,27 @@ public enum ThemeDraftRules {
                 ring["thickness"] = .number(rounded(min(max(thickness, limit.lowerBound), limit.upperBound)))
             }
             json["ring"] = ring.value
+        }
+
+        if d.chartLine != o.chartLine || d.chartLineWidth != o.chartLineWidth || d.chartDot != o.chartDot
+            || d.chartGrid != o.chartGrid {
+            var charts = EditableObject(json["charts"]) ?? EditableObject()
+            if let line = d.chartLine, line != o.chartLine { charts["line"] = .string(line) }
+            if let width = d.chartLineWidth, width != o.chartLineWidth {
+                let limit = ThemeDocumentRules.limits["chartLineWidth"] ?? 1...5
+                charts["lineWidth"] = .number(rounded(min(max(width, limit.lowerBound), limit.upperBound)))
+            }
+            if let dot = d.chartDot, dot != o.chartDot { charts["endPoint"] = .bool(dot) }
+            // Back on, the grid has its ordinary width again.
+            if let grid = d.chartGrid, grid != o.chartGrid { charts["gridWidth"] = grid ? nil : .number(0) }
+            json["charts"] = charts.value
+        }
+
+        // The mark belongs to no appearance, so it stays when a changed one reset the stage colours above.
+        if let mark = d.stageMark, mark != o.stageMark || (d.dark != o.dark && mark != "plain") {
+            var stages = EditableObject(json["sleepStages"]) ?? EditableObject()
+            stages["mark"] = .string(mark)
+            json["sleepStages"] = stages.value
         }
 
         if d.glowOn != o.glowOn || d.glowColor != o.glowColor {

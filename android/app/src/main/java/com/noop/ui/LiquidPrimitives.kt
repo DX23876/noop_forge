@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
-import android.view.HapticFeedbackConstants
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -120,10 +119,8 @@ fun LiquidVessel(
                     interactionSource = remember { MutableInteractionSource() },
                 ) {
                     sim.splash(12)
-                    // A LIGHT tap impact, matching iOS `.sensoryFeedback(.impact(weight: .light))`. Compose's
-                    // HapticFeedbackType on this BOM only offers LongPress (heavy) / TextHandleMove, so route a
-                    // light KEYBOARD_TAP through the platform view — the closest available light-impact tick.
-                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    // A light tap, as iOS's `liquidTapHaptic`.
+                    com.noop.ui.forge.ForgeHaptic.SELECTION.play(view)
                     // Last: the splash and the tick are local feedback, and the action may navigate away.
                     onTap?.invoke()
                 },

@@ -1422,16 +1422,12 @@ struct NativeWorkoutLoggerView: View {
 
     private func setCompletionHaptic() {
         guard hapticsEnabled else { return }
-        #if os(iOS)
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        #endif
+        StrandHaptic.commit.play()
     }
 
     private func timerFinishedFeedback() {
         guard hapticsEnabled, TrainingPreferences.timerFeedbackEnabled else { return }
-        #if os(iOS)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        #endif
+        StrandHaptic.success.play()
     }
 
     private func setAccessibilityLabel(_ set: NativeWorkoutSet,

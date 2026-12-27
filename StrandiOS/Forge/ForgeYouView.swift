@@ -18,6 +18,10 @@ struct ForgeYouView: View {
     @Environment(\.forgeTab) private var tab
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
 
+    /// Nutrition leads the rows here while another page has its place in the tab bar.
+    @AppStorage(AppTabs.storageKey) private var freeTabRaw = ""
+    @AppStorage(CoachFeaturePrefs.enabledKey) private var coachOn = false
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.space6) {
@@ -30,7 +34,8 @@ struct ForgeYouView: View {
                     ForgeYouFeatureTile(item: .goals, tall: true)
                 }
                 ForgeFinishSetupLine()
-                ForgeAllInGroups(groups: ForgeAllIn.groups(.you, AppPages.Switches(beatToBeat: !repo.activeDeviceIsAppleWatch)))
+                ForgeAllInGroups(groups: ForgeAllIn.groups(.you, AppPages.Switches(
+                    beatToBeat: !repo.activeDeviceIsAppleWatch, nutritionTab: AppTabs.isTab(.food, stored: freeTabRaw, coachOn: coachOn))))
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, NoopMetrics.space2)

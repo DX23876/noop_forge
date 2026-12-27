@@ -2057,14 +2057,8 @@ struct OnboardingIcon: View {
 }
 
 private extension View {
-    /// A light tick when a choice changes, where the system has it (iOS 17, macOS 14).
-    @ViewBuilder func onboardingSelectionFeedback<T: Equatable>(trigger: T) -> some View {
-        if #available(iOS 17, macOS 14, *) {
-            sensoryFeedback(.selection, trigger: trigger)
-        } else {
-            self
-        }
-    }
+    /// A light tick when a choice changes.
+    func onboardingSelectionFeedback<T: Equatable>(trigger: T) -> some View { strandHaptic(.selection, trigger: trigger) }
 }
 
 /// The calm sound on the first page: it plays from the start (owner 2026-11-28), and this turns it off or on again.

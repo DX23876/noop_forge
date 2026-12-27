@@ -10,6 +10,14 @@ import WhoopStore
 import StrandCore
 import ZIPFoundation
 
+/// Where the iPhone's Today keeps its cards, shared by the page (`ForgeTodayWidgetStore`) and the backup, which runs off
+/// the main actor. `shared` holds the cards every released build reads, `full` the whole list.
+enum TodayCardsBackupKeys {
+    static let shared = "forge.today.widgets"
+    static let full = "forge.today.widgets.full"
+    static let seeded = "forge.today.widgetsSeeded"
+}
+
 /// Full-database EXPORT / IMPORT for device migration.
 ///
 /// NOOP keeps everything in one SQLite file (`<AppSupport>/OpenWhoop/whoop.sqlite`, plus the
@@ -219,6 +227,11 @@ enum DataBackup {
             let customs = items.filter(\.custom).map(\.canonical)
             if !customs.isEmpty { values["journal.customBehaviors"] = customs.joined(separator: "\n") }
         }
+        // The cards on Today, as the text of the list the page keeps as data.
+        if let cards = defaults.data(forKey: TodayCardsBackupKeys.full) ?? defaults.data(forKey: TodayCardsBackupKeys.shared),
+           let text = String(data: cards, encoding: .utf8) {
+            values["today.widgets"] = text
+        }
         // Every goal, daily goal, attribution, frozen period result and goal preference, as one string.
         if let goals = GoalBackupBundle.encode(from: defaults) {
             values[GoalBackupBundle.settingsKey] = goals
@@ -399,6 +412,14 @@ enum DataBackup {
             settingsDefaults.set(names, forKey: JournalCatalogBackupKeys.legacyCustom)
             settingsDefaults.set([String](), forKey: JournalCatalogBackupKeys.legacyHidden)
             settingsDefaults.removeObject(forKey: JournalCatalogBackupKeys.items)
+        }
+        // The cards on Today. The whole list goes under its own key and the one kept for older builds is dropped, so the
+        // page reads this list and writes both again with the next change.
+        if let cards = decoded["today.widgets"] as? String,
+           (try? JSONSerialization.jsonObject(with: Data(cards.utf8))) is [Any] {
+            settingsDefaults.set(Data(cards.utf8), forKey: TodayCardsBackupKeys.full)
+            settingsDefaults.removeObject(forKey: TodayCardsBackupKeys.shared)
+            settingsDefaults.set(true, forKey: TodayCardsBackupKeys.seeded)
         }
         // The goals system. The stores read their keys at launch, and a restore forces a
         // relaunch, so writing the values back is enough.

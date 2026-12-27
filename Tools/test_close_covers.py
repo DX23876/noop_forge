@@ -63,8 +63,9 @@ class AndroidCovers(unittest.TestCase):
 
     def test_every_way_in_closes_what_is_open(self):
         root = (FORGE / "ForgeRoot.kt").read_text(encoding="utf-8")
-        # The wind-down shortcut, the journal and breathing notifications, a help topic, a notification, a tab asked for.
-        self.assertEqual(root.count("covers.close()"), 5)
+        # The wind-down shortcut, the journal and breathing notifications, a help topic, a notification, a tab asked for,
+        # the coach while it has a tab of its own.
+        self.assertEqual(root.count("covers.close()"), 6)
 
 
 if __name__ == "__main__":

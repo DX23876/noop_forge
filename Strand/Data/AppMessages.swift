@@ -84,6 +84,11 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     /// January for a year with enough days, and on demand from Trends and the inbox. Words from its figures
     /// (`YearLetterText`), never a notification.
     case yearLetter = "year-letter"
+    /// What Today's message card said (`TodayMessages`): the advice of the day, one a day, and every other message
+    /// that has no kind of its own here, once it was read or its time was over. For the list only: no notification and
+    /// no number on the bell.
+    case dailyAdvice = "daily-advice"
+    case todayNote = "today-note"
 
     var priority: AppMessagePriority {
         switch self {
@@ -98,7 +103,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .morningLetter, .eveningLetter: return .important
         case .coachQuestion, .coachPattern, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult: return .info
         // Good news stays on the page: never a notification for it (plan B4).
-        case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest: return .info
+        case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest, .dailyAdvice,
+             .todayNote: return .info
         }
     }
 
@@ -118,6 +124,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .eveningLetter: return "coach"
         // Not in `AppMessageTopics.all`: the tips switch governs them, and they never notify.
         case .helpTip, .didYouKnow: return "tips"
+        // Nor these: they were on Today already.
+        case .dailyAdvice, .todayNote: return "today"
         }
     }
 
@@ -132,7 +140,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .coachPlan, .helpTip, .didYouKnow, .morningLetter, .eveningLetter: return 7 * day
         case .coachSuggestion, .experimentResult, .strapLocked: return 14 * day
         // As long as the list keeps anything (`AppMessageInbox.keepSeconds`).
-        case .yearLetter: return 30 * day
+        case .yearLetter, .dailyAdvice, .todayNote: return 30 * day
         case .dayStreak: return 2 * day
         }
     }
@@ -155,6 +163,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .morningLetter, .eveningLetter, .yearLetter: return nil
         // The topic's own place, read from the message id (`HelpTips.topic(ofMessage:)`).
         case .helpTip, .didYouKnow: return nil
+        // Kept with the message (`AppMessage.page`).
+        case .dailyAdvice, .todayNote: return nil
         }
     }
 
@@ -180,6 +190,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .morningLetter: return "sun.horizon"
         case .eveningLetter: return "moon.stars"
         case .yearLetter: return "calendar.badge.checkmark"
+        case .dailyAdvice: return "sun.max"
+        case .todayNote: return "text.bubble"
         default: break
         }
         switch topic {
@@ -260,6 +272,15 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     var poppedAt: Int?
     /// The evening letter's journal question, answered on the letter and kept as a journal entry of its day.
     var question: LetterQuestion?
+    /// The picture that stood with it on Today's card (`MessagePictures`), the same one here.
+    var picture: String?
+    /// Where a message from Today's card leads, a page key both phones know (`MessageKinds.Traits.page`).
+    var page: String?
+    /// It left Today's card by itself: unread, but no number on the bell.
+    var quiet: Bool?
+
+    /// Whether the bell counts it.
+    var countsOnBell: Bool { !isRead && quiet != true && kind != .dailyAdvice && kind != .todayNote }
 
     var isRead: Bool { readAt != nil }
 
@@ -324,7 +345,11 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
             messages[i].numbers = numbers
             messages[i].updatedAt = now
             messages[i].expiresAt = now + kind.lifetime
-            if changed, messages[i].dismissedAt == nil { messages[i].readAt = nil }
+            // The advice of the day may change its words; read is read all the same.
+            if changed, messages[i].dismissedAt == nil, kind != .dailyAdvice, kind != .todayNote {
+                messages[i].readAt = nil
+                messages[i].quiet = nil
+            }
             // The coach's words quoted the old figures: they go, so the letter shows the new ones and may be written
             // again, instead of prose and figures that disagree.
             if changed, messages[i].letter != nil { messages[i].letter = nil }
@@ -337,6 +362,32 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
 
     mutating func markRead(_ id: String, now: Int) {
         for i in messages.indices where messages[i].id == id && messages[i].readAt == nil { messages[i].readAt = now }
+    }
+
+    /// Read on Today's card: it stands here until the wearer deletes it, as long as the list keeps anything.
+    mutating func readOnToday(_ id: String, now: Int) {
+        markRead(id, now: now)
+        for i in messages.indices where messages[i].id == id {
+            messages[i].expiresAt = max(messages[i].expiresAt, messages[i].createdAt + Self.keepSeconds)
+        }
+    }
+
+    /// "Undo" on Today's card.
+    mutating func markUnread(_ id: String) {
+        for i in messages.indices where messages[i].id == id { messages[i].readAt = nil }
+    }
+
+    /// Its time on Today is over: unread, without a number on the bell.
+    mutating func setQuiet(_ id: String) {
+        for i in messages.indices where messages[i].id == id { messages[i].quiet = true }
+    }
+
+    /// The picture it stood with on Today, and where it leads.
+    mutating func setLook(_ id: String, picture: String?, page: String?) {
+        for i in messages.indices where messages[i].id == id {
+            if let picture { messages[i].picture = picture }
+            if let page { messages[i].page = page }
+        }
     }
 
     /// Stores the coach's own words for a letter.
@@ -418,7 +469,7 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
     }
 
     func unreadCount(now: Int) -> Int {
-        visible(now: now).filter { !$0.isRead }.count
+        visible(now: now).filter(\.countsOnBell).count
     }
 
     /// The default id: one message per kind and local day.
@@ -497,7 +548,7 @@ enum AppMessageText {
         case .yearLetter: return YearLetterText.words(numbers)
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
              .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult, .morningLetter,
-             .eveningLetter: return nil
+             .eveningLetter, .dailyAdvice, .todayNote: return nil
         }
     }
 

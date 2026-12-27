@@ -108,10 +108,13 @@ data class ThemeSleepStages(val colors: ThemeStageColors? = null, val mark: Them
     }
 }
 
-/** One stage's block in a strip: its colour, at the height or under the pattern the active theme marks it with. */
+/**
+ * One stage's block in a strip: its colour, at the height or under the pattern the active theme marks it with, or another
+ * [mark] for a picture of one kind.
+ */
 @Composable
-internal fun ThemeStageBlock(stage: ThemeStage, color: Color, modifier: Modifier, radius: Dp = 3.dp) {
-    val mark = ThemeSleepStages.active.mark
+internal fun ThemeStageBlock(stage: ThemeStage, color: Color, modifier: Modifier, radius: Dp = 3.dp,
+                             mark: ThemeStageMark = ThemeSleepStages.active.mark) {
     val shape = RoundedCornerShape(radius)
     if (mark == ThemeStageMark.PLAIN) {
         Box(modifier.background(color, shape))
@@ -220,6 +223,27 @@ enum class ThemeFigureWidth(override val raw: String, val scale: Float) : ThemeR
     COMPRESSED("compressed", 0.8f), CONDENSED("condensed", 0.9f), STANDARD("standard", 1f), EXPANDED("expanded", 1.12f),
 }
 
+/** How Today's header sets the three scores (iOS `ThemeHeaderScores`). */
+enum class ThemeHeaderScores(override val raw: String) : ThemeRaw {
+    /** Three equal rings. */
+    RINGS("rings"),
+    /** One large ring between two small ones. */
+    LARGE("large"),
+    /** Three bars, each over the wearer's usual range. */
+    BARS("bars"),
+    /** Last night in a sentence, the three figures under it. */
+    SENTENCE("sentence");
+
+    companion object {
+        /** The wearer's own choice, stored under this key on both phones and carried in the backup. */
+        const val KEY = "today.header"
+
+        /** The wearer's choice, else what the active theme proposes. A choice therefore outlives a change of theme. */
+        fun resolve(stored: String?, proposed: ThemeHeaderScores = ThemeHeader.active.scores): ThemeHeaderScores =
+            entries.firstOrNull { it.raw == stored } ?: proposed
+    }
+}
+
 /** The main figure at the top of a page. [ForgeType.heroNumber] and [themeHeaderSurface] read it. */
 @Immutable
 data class ThemeHeader(
@@ -228,6 +252,10 @@ data class ThemeHeader(
     val figureWeight: ThemeFontWeight? = ThemeDefaults.HEADER_FIGURE_WEIGHT,
     val figureWidth: ThemeFigureWidth = ThemeDefaults.HEADER_FIGURE_WIDTH,
 ) {
+    /** How the theme proposes to set Today's scores. No theme file names one yet, so every theme proposes the rings; a
+     *  `header.scores` key of the theme file would be read here. */
+    val scores: ThemeHeaderScores get() = ThemeHeaderScores.RINGS
+
     /** [style], a main figure's, at the theme's weight and width; exactly [style] while the theme sets neither. */
     internal fun figure(style: TextStyle, family: String): TextStyle {
         val system = family == ThemeCatalog.FAMILY_SYSTEM || family == ThemeCatalog.FAMILY_SYSTEM_ROUNDED ||

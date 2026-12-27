@@ -74,7 +74,7 @@ internal object ForgeFinishSetup {
 }
 
 @Composable
-private fun rememberFinishSetup(): CoreFinishSetup.Page? {
+internal fun rememberFinishSetup(): CoreFinishSetup.Page? {
     val app = LocalContext.current.applicationContext
     val revision by ForgeFinishSetup.revision.collectAsState()
     // Every return to the app or to the page reads again: a folder or an alarm may have been set meanwhile.

@@ -245,7 +245,7 @@ internal fun timerEnded(context: Context) {
         RingtoneManager.getRingtone(context, RestRules.uri(context)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))?.play()
     }
-    if (RestTimerPrefs.haptics(context)) runCatching {
+    if (RestTimerPrefs.haptics(context) && ForgeHaptic.SUCCESS.isFelt(context)) runCatching {
         @Suppress("DEPRECATION")
         val v = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180), -1))

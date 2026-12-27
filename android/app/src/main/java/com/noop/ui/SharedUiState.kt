@@ -3,6 +3,7 @@ package com.noop.ui
 import android.app.Application
 import com.noop.core.CoreSportName
 import com.noop.core.CoreTile
+import com.noop.ui.forge.ArrangementReset
 import com.noop.ui.forge.CoachBreathPrefs
 import com.noop.ui.forge.ForgeAccent
 import com.noop.ui.forge.ForgeBackground
@@ -12,12 +13,14 @@ import com.noop.ui.forge.ForgeHelpRequest
 import com.noop.ui.forge.ForgeIconColors
 import com.noop.ui.forge.ForgeLogRequest
 import com.noop.ui.forge.ForgeTabCache
+import com.noop.ui.forge.FreeTab
 import com.noop.ui.forge.MomentumDoneToday
 import com.noop.ui.forge.MomentumRequest
 import com.noop.ui.forge.MomentumSwipeHintState
 import com.noop.ui.forge.ProjectSharingState
 import com.noop.ui.forge.SleepArrival
 import com.noop.ui.forge.ThemeRegistry
+import com.noop.ui.forge.TodayHeaderPref
 import com.noop.ui.forge.UserFontStore
 import com.noop.ui.forge.UserThemeStore
 import com.noop.ui.forge.WeekStartPrefs
@@ -45,7 +48,7 @@ object SharedUiState {
             ProfileAvatarStore, Palette, PowerSaveMonitor, QuietMotionMonitor, CoachTodayPrefs, BackgroundImageStore,
             ForgeCorePrefs, ForgeTabCache, WeekStartPrefs, CoachBreathPrefs, MomentumRequest, ForgeDesign, ForgeAccent,
             SleepArrival, ForgeIconColors, ProjectSharingState, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
-            CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore,
+            CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, FreeTab, ArrangementReset,
             MomentumDoneToday.state(app), MomentumSwipeHintState.state(app),
         )
         UpdateStore.prepare(app)

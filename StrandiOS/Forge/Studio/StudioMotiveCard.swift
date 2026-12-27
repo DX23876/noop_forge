@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandTraining
 
@@ -48,7 +49,7 @@ struct StudioMotiveCard: View {
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: motives)
+        .strandHaptic(.selection, trigger: motives)
     }
 
     private func chip(_ motive: StudioMotive) -> some View {

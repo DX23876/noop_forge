@@ -18,6 +18,11 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
     case training
     case guidedTraining
     case todayLayout
+    #if os(iOS)
+    case todayHeader
+    case freeTab
+    case arrangementReset
+    #endif
     case todayCards
     case notifications
     case coach
@@ -28,6 +33,9 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
     case background
     case charts
     case motion
+    #if os(iOS)
+    case vibration
+    #endif
     case calculation
     case scoreRepair
     case backup
@@ -89,7 +97,11 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         case .batteryRecording: return "Power saving and continuous HRV"
         case .strapActions: return "Double-tap and buzzes"
         case .training: return "Sets, rest timers and weights"
+        #if os(iOS)
+        case .todayTrends: return "Scores, cards and tabs"
+        #else
         case .todayTrends: return "Optional cards on Today"
+        #endif
         case .notifications: return "Lock Screen, wrist alerts and reminders"
         case .coach: return "Provider, model and memory"
         case .siri: return "Voice commands and shortcuts"
@@ -173,13 +185,17 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         #if os(macOS)
         case .todayTrends: return [.todayLayout, .todayCards]
         #else
-        case .todayTrends: return [.todayCards]
+        case .todayTrends: return [.todayHeader, .freeTab, .todayCards, .arrangementReset]
         #endif
         case .notifications: return [.notifications]
         case .coach: return [.coach]
         case .siri: return [.siri]
         case .languageUnits: return [.language, .units]
+        #if os(iOS)
+        case .appearance: return [.design, .background, .charts, .motion, .vibration]
+        #else
         case .appearance: return [.design, .background, .charts, .motion]
+        #endif
         case .calculations: return [.calculation, .scoreRepair]
         case .dataBackup: return [.backup, .dataConnections]
         case .help: return [.guides, .testCentre, .diagnostics]
@@ -230,9 +246,39 @@ enum SettingsSearchCatalog {
         #if os(macOS)
         return allEntries
         #else
-        return allEntries.filter { $0.id != .todayLayout }
+        return allEntries.filter { $0.id != .todayLayout } + phoneEntries
         #endif
     }
+
+    #if os(iOS)
+    /// What only the iPhone arranges.
+    private static let phoneEntries: [SettingsSearchEntry] = [
+        SettingsSearchEntry(
+            id: .todayHeader,
+            title: "Top of Today",
+            keywords: ["header", "scores", "rings", "bars", "sentence", "large", "big number", "layout", "arrange", "view",
+                       "Charge", "Effort", "Rest", "customise", "customize", "look of Today"]
+        ),
+        SettingsSearchEntry(
+            id: .freeTab,
+            title: "Tab bar",
+            keywords: ["tabs", "tab bar", "bottom bar", "menu", "navigation", "replace a tab", "Nutrition", "Trends", "Coach", "Goals",
+                       "Journal", "Weight", "customise", "customize"]
+        ),
+        SettingsSearchEntry(
+            id: .arrangementReset,
+            title: "Arrangement",
+            keywords: ["reset", "default", "start over", "restore", "undo", "layout", "arrange", "tiles", "order", "tab bar"]
+        ),
+        SettingsSearchEntry(
+            id: .vibration,
+            title: "Vibration",
+            keywords: ["haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration"]
+        ),
+    ]
+    #else
+    private static let phoneEntries: [SettingsSearchEntry] = []
+    #endif
 
     private static let allEntries: [SettingsSearchEntry] = [
         SettingsSearchEntry(
@@ -347,7 +393,7 @@ enum SettingsSearchCatalog {
             title: "Style",
             keywords: ["theme", "dark mode", "light mode", "preset", "accent colour", "app icon", "home screen icon",
                        "coloured icons", "tab bar", "rings", "score rings", "classic rings", "living rings",
-                       "coloured rings"]
+                       "coloured rings", "own theme", "chart line", "grid", "sleep stage pattern", "colour blind"]
         ),
         SettingsSearchEntry(
             id: .background,

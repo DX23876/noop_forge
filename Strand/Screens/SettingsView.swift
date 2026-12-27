@@ -600,6 +600,11 @@ struct SettingsPageContent: View, Equatable {
         case .training: trainingCard
         case .guidedTraining: guidedTrainingCard
         case .todayLayout: todayLayoutCard
+        #if os(iOS)
+        case .todayHeader: TodayHeaderChoice()
+        case .freeTab: FreeTabChoice()
+        case .arrangementReset: ArrangementResetCard()
+        #endif
         case .todayCards:
             todayCardsCard
             // How Coach shows on Today lives with the other Today cards (moved from the Coach settings).
@@ -610,6 +615,9 @@ struct SettingsPageContent: View, Equatable {
         case .background: backgroundCard
         case .charts: chartsCard
         case .motion: motionCard
+        #if os(iOS)
+        case .vibration: VibrationChoice()
+        #endif
         case .calculation: calculationCard
         case .scoreRepair:
             AnalysisMaintenanceSettingsCard(engine: model.intelligence,

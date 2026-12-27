@@ -138,6 +138,15 @@ object BackupSettingsCodec {
         "activity.level" to Kind.STRING,
         // Food blocks from a cooking chat: whether a block whose every line is sure skips its preview (N7).
         "food.blockSkipPreview" to Kind.BOOL,
+        // How the wearer arranged the app (2026-12-27): Today's header, the page on the free place of the tab bar, the
+        // strength of the phone's vibration, the timeline and the cards on Today. Never set, they are not written.
+        "today.header" to Kind.STRING,
+        "tabs.choice" to Kind.STRING,
+        "haptics.level" to Kind.STRING,
+        "today.showsTimeline" to Kind.BOOL,
+        "today.tilesBelowTimeline" to Kind.BOOL,
+        // The cards on Today as one JSON list, each with its kind, catalogue key and size.
+        "today.widgets" to Kind.STRING,
     )
 
     /**
@@ -213,7 +222,11 @@ object BackupSettingsBridge {
                                             "training.bodyCare", "fitness.fieldTests", "training.jointPainReports",
                                             "fitness.selfTests", "training.equipmentProfiles",
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers",
-                                            "sleep.freeDays", "training.favoriteExerciseIds")
+                                            "sleep.freeDays", "training.favoriteExerciseIds",
+                                            "today.header", "tabs.choice", "haptics.level")
+    /** Whitelisted switches and where `noop_prefs` keeps them. */
+    internal val BOOL_KEYS = mapOf("today.showsTimeline" to "forge.today.showsTimeline",
+                                   "today.tilesBelowTimeline" to "forge.today.tilesBelowTimeline")
     /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
     internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
     /** Whether a food block whose every line is sure skips its preview; read by the food block screen. */
@@ -266,6 +279,8 @@ object BackupSettingsBridge {
         // Android keeps them in.
         for (key in PLAIN_STRING_KEYS) noop.getString(key, null)?.takeIf { it.isNotEmpty() }?.let { values[key] = it }
         for (key in FLOAT_KEYS) if (noop.contains(key)) values[key] = noop.getFloat(key, 0f).toDouble()
+        for ((key, stored) in BOOL_KEYS) if (noop.contains(stored)) values[key] = noop.getBoolean(stored, false)
+        com.noop.ui.forge.TodayWidgets.backupText(noop)?.let { values["today.widgets"] = it }
         // Activity detection, under the keys the Settings page and `CoreActivity` read. Only what was set here.
         if (noop.contains(NoopPrefs.KEY_AUTO_DETECT_WORKOUTS)) {
             values["activity.detect"] = noop.getBoolean(NoopPrefs.KEY_AUTO_DETECT_WORKOUTS, false)
@@ -319,6 +334,8 @@ object BackupSettingsBridge {
         (values[HostedCardPrefs.KEY_SELECTION] as? String)?.let { editor.putString(HostedCardPrefs.KEY_SELECTION, it) }
         for (key in PLAIN_STRING_KEYS) (values[key] as? String)?.let { editor.putString(key, it) }
         for (key in FLOAT_KEYS) (values[key] as? Double)?.let { editor.putFloat(key, it.toFloat()) }
+        for ((key, stored) in BOOL_KEYS) (values[key] as? Boolean)?.let { editor.putBoolean(stored, it) }
+        (values["today.widgets"] as? String)?.let { com.noop.ui.forge.TodayWidgets.restore(it, editor) }
         (values["activity.detect"] as? Boolean)?.let { editor.putBoolean(NoopPrefs.KEY_AUTO_DETECT_WORKOUTS, it) }
         (values["activity.walks"] as? Boolean)?.let { editor.putBoolean(com.noop.core.CoreActivity.KEY_WALKS, it) }
         (values["activity.level"] as? String)?.takeIf { it in ACTIVITY_LEVELS }

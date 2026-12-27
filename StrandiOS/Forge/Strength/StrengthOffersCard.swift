@@ -32,7 +32,7 @@ struct StrengthOffersCard: View {
                 inForce(cards)
             }
             .forgeCard()
-            .sensoryFeedback(.success, trigger: cards.taken)
+            .strandHaptic(.success, trigger: cards.taken)
         }
     }
 

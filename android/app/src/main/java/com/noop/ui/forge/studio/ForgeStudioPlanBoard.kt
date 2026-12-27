@@ -1,6 +1,7 @@
 package com.noop.ui.forge.studio
 
 import com.noop.ui.forge.ForgeDisplaySize
+import com.noop.ui.forge.ForgeHaptic
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,7 +40,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -47,7 +47,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -91,7 +91,7 @@ fun StudioSeasonBand(weeks: List<JSONObject>, currentWeek: Int?, eventWeek: Int?
                      onSelectedChange: (Int) -> Unit, compact: Boolean = false) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     // iOS `@ScaledMetric(relativeTo: .caption) minimumSlot = 24`.
     val minimumSlot = 24.dp * density.fontScale
     val maxMinutes = maxOf(weeks.maxOfOrNull { it.optInt("total") } ?: 0, 60)
@@ -124,7 +124,7 @@ fun StudioSeasonBand(weeks: List<JSONObject>, currentWeek: Int?, eventWeek: Int?
         var first by remember { mutableStateOf(true) }
         LaunchedEffect(selected) {
             if (first) { first = false; return@LaunchedEffect }
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            ForgeHaptic.SELECTION.play(view)
             val index = weeks.indexOfFirst { it.optInt("id") == selected }
             if (index >= 0) scroll.animateScrollTo(target(index))
         }
@@ -247,7 +247,7 @@ private fun accessibilityText(week: JSONObject, phase: String?, currentWeek: Int
 fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boolean = { _, _ -> true },
                     onOpen: (JSONObject) -> Unit = {}, onMove: (JSONObject, String) -> Unit = { _, _ -> },
                     today: String? = null) {
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val density = LocalDensity.current
     var lifted by remember { mutableStateOf<JSONObject?>(null) }
     var target by remember { mutableStateOf<String?>(null) }
@@ -257,7 +257,7 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
     val cards = remember { mutableStateMapOf<String, Offset>() }
     val large = density.fontScale >= 1.3f
 
-    LaunchedEffect(target) { if (target != null) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    LaunchedEffect(target) { if (target != null) ForgeHaptic.TICK.play(view) }
 
     fun drop() {
         val session = lifted
@@ -269,7 +269,7 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
         val holds = entry.optJSONArray("sessions").objects().any { it.optString("id") == session.optString("id") }
         if (holds || !canMove(session, day)) return
         onMove(session, day)
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        ForgeHaptic.SUCCESS.play(view)
     }
 
     // No card around the week: the session tiles carry the colour, the free days stay quiet between them.
@@ -320,7 +320,7 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
                                             onDragStart = { at ->
                                                 lifted = s
                                                 finger = (cards[id] ?: Offset.Zero) + at
-                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                ForgeHaptic.ENGAGE.play(view)
                                             },
                                             onDrag = { change, amount ->
                                                 change.consume()

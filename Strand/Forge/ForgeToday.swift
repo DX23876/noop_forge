@@ -24,6 +24,15 @@ enum ForgeToday {
         return .inside
     }
 
+    /// Effort against today's target in one word, for VoiceOver beside the figure (item 6).
+    static func effortWord(_ effortStored: Double, target: ClosedRange<Double>) -> String {
+        switch position(effortStored: effortStored, target: target) {
+        case .below: return String(localized: "below target")
+        case .inside: return String(localized: "within target")
+        case .above: return String(localized: "above target")
+        }
+    }
+
     /// "14 to 18" on the 0–21 scale, "67 to 86" on the 0–100 one: whole numbers, the user's own scale.
     static func targetText(_ target: ClosedRange<Double>, scale: EffortScale) -> (low: String, high: String) {
         let lo = UnitFormatter.effortValue(target.lowerBound, scale: scale)

@@ -5,7 +5,8 @@ import StrandCore
 import StrandDesign
 
 /// The editor for one of the wearer's own themes: name, light or dark, the colours (and one reset back to the theme's
-/// own), the score rings' kind, colours and thickness, three fonts, corners, page margin, the card style, section labels and the page glow, under a live preview of
+/// own), the score rings' kind, colours and thickness, how charts and sleep stages are drawn, three fonts, corners, page margin, the
+/// card style, section labels and the page glow, under a live preview of
 /// the theme being edited (`ThemeDraftPreview`, Today, Sleep or Training). The preview draws the draft by itself, so
 /// the app keeps its theme while the editor is open; Cancel throws the draft away and
 /// leaves everything as it was. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
@@ -68,6 +69,8 @@ struct SettingsThemeEditor: View {
                             nameGroup
                             colourGroup
                             dataGroup
+                            chartGroup
+                            stageGroup
                             fontGroup
                             shapeGroup
                         }
@@ -247,6 +250,34 @@ struct SettingsThemeEditor: View {
         }
     }
 
+    /// How every chart draws its line; each picture shows the whole choice, so the thickness, the dot and the grid are
+    /// seen as they change.
+    private var chartGroup: some View {
+        SettingsListGroup(title: "Charts") {
+            SettingsPreviewTiles(title: "Line colour", options: [(.data, Text("Of what it shows")), (.neutral, Text("Like the text"))],
+                                 selection: $draft.chartLine, columns: 2, height: 64) { ink in
+                ThemeChartPicture(charts: ThemeCharts(line: ink, lineWidth: draft.chartLineWidth, endPoint: draft.chartDot,
+                                                      gridWidth: draft.chartGrid ? 1 : 0),
+                                  tint: Color(hex: draft.rest))
+            }
+            sliderRow("Line thickness", value: $draft.chartLineWidth, range: ThemeLimits.chartLineWidth, step: 0.5,
+                      low: "Thin", high: "Thick")
+            SettingsToggleRow(title: "Dot on the newest value", isOn: $draft.chartDot)
+            SettingsToggleRow(title: "Grid lines", isOn: $draft.chartGrid)
+        }
+    }
+
+    private var stageGroup: some View {
+        SettingsListGroup(title: "Sleep stages") {
+            SettingsPreviewTiles(title: "Told apart by",
+                                 info: Text("Height and pattern show the stages without their colours too."),
+                                 options: [(.plain, Text("Colour")), (.height, Text("Colour and height")), (.pattern, Text("Colour and pattern"))],
+                                 selection: $draft.stageMark, columns: 3, height: 40) { mark in
+                ThemeStagesPicture(mark: mark)
+            }
+        }
+    }
+
     private var fontGroup: some View {
         SettingsListGroup(title: "Fonts") {
             fontRow("Titles", family: $draft.titleFamily)
@@ -393,6 +424,48 @@ struct SettingsThemeEditor: View {
         func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
         let rgb = String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
         return opacity && byte(a) < 255 ? rgb + String(format: "%02X", byte(a)) : rgb
+    }
+}
+
+/// A week's line as `charts` draws it, for the editor's tiles.
+private struct ThemeChartPicture: View {
+    let charts: ThemeCharts
+    let tint: Color
+    private static let values: [CGFloat] = [0.35, 0.55, 0.4, 0.7, 0.5, 0.62, 0.85]
+
+    var body: some View {
+        Canvas { context, size in
+            let inset: CGFloat = 6
+            let area = CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset)
+            if charts.gridWidth > 0 {
+                for i in 0..<3 {
+                    let y = area.minY + area.height * CGFloat(i) / 2
+                    context.stroke(Path { $0.move(to: CGPoint(x: area.minX, y: y)); $0.addLine(to: CGPoint(x: area.maxX, y: y)) },
+                                   with: .color(StrandPalette.textTertiary.opacity(0.4)), lineWidth: CGFloat(charts.gridWidth))
+                }
+            }
+            let points = Self.values.enumerated().map { i, v in
+                CGPoint(x: area.minX + area.width * CGFloat(i) / CGFloat(Self.values.count - 1), y: area.maxY - area.height * v)
+            }
+            context.stroke(ChartLook.monotone(points), with: .color(charts.line == .neutral ? StrandPalette.textPrimary : tint),
+                           style: StrokeStyle(lineWidth: CGFloat(charts.lineWidth), lineCap: .round, lineJoin: .round))
+            if charts.endPoint, let last = points.last {
+                context.fill(Path(ellipseIn: CGRect(x: last.x - 4, y: last.y - 4, width: 8, height: 8)), with: .color(tint))
+            }
+        }
+    }
+}
+
+/// A piece of a night as `mark` draws its stages, for the editor's tiles.
+private struct ThemeStagesPicture: View {
+    let mark: ThemeStageMark
+    private static let night: [SleepStage] = [.light, .deep, .light, .rem, .awake]
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Self.night.indices, id: \.self) { ThemeStageBlock(Self.night[$0], mark: mark) }
+        }
+        .frame(height: 28)
     }
 }
 #endif

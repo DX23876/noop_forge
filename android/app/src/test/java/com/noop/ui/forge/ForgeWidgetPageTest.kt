@@ -9,8 +9,9 @@ import org.junit.Test
 /** Every widget page has a place in both designs, and only the pages Today opens itself have none here. */
 class ForgeWidgetPageTest {
     @Test fun everyPageHasAPlace() {
-        listOf(true, false).forEach { newDesign ->
-            val tabs = ForgeDesign.tabs(newDesign, coachEnabled = true)
+        val rosters = FreeTab.offered.values.map { ForgeDesign.tabs(newDesign = true, free = it) } +
+            listOf(ForgeDesign.tabs(newDesign = false, free = ForgeTab.Nutrition))
+        rosters.forEach { tabs ->
             WidgetPage.entries.forEach { page ->
                 val place = widgetPlace(page, tabs)
                 if (page == WidgetPage.Weight || page == WidgetPage.Charge) assertNull(place) else assertNotNull(page.name, place)
@@ -24,5 +25,10 @@ class ForgeWidgetPageTest {
         assertEquals(WidgetPlace.Tab(ForgeTab.Nutrition), widgetPlace(WidgetPage.Food, listOf(ForgeTab.Nutrition)))
         assertEquals(WidgetPlace.Dest(MoreDest.Food), widgetPlace(WidgetPage.Food, emptyList()))
         assertEquals(WidgetPlace.Dest(MoreDest.Vitals), widgetPlace(WidgetPage.Health, emptyList()))
+        // Nutrition gave its place to the goals: its widget opens the page, the goals widget the tab.
+        val goalsInstead = ForgeDesign.tabs(newDesign = true, free = ForgeTab.Goals)
+        assertEquals(WidgetPlace.Dest(MoreDest.Food), widgetPlace(WidgetPage.Food, goalsInstead))
+        assertEquals(WidgetPlace.Tab(ForgeTab.Goals), widgetPlace(WidgetPage.Goals, goalsInstead))
+        assertEquals(WidgetPlace.Dest(MoreDest.Goals), widgetPlace(WidgetPage.Goals, ForgeDesign.tabs(true, ForgeTab.Nutrition)))
     }
 }

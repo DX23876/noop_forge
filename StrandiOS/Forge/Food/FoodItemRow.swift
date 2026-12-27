@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandCore
 
@@ -46,7 +47,7 @@ struct FoodItemRow: View {
                 .frame(width: 32, height: 44)
                 .buttonStyle(.plain)
                 .contentTransition(.symbolEffect(.replace))
-                .sensoryFeedback(.selection, trigger: isFavourite)
+                .strandHaptic(.selection, trigger: isFavourite)
             if let quickAmount, let onQuickAdd {
                 Button { onQuickAdd(item, quickAmount) } label: {
                     HStack(spacing: 4) {

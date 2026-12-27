@@ -23,6 +23,8 @@ public enum CoreMomentum {
         public var answers: [Answer] = []
         public var answerKey: String?
         public var answered: Int?
+        /// Whether it stands on the Momentum tile while that is on Today's board (`TodayMessages.onTile`).
+        public var onTile = true
     }
 
     public struct Answer: Encodable { public var value: Int, title: String }
@@ -118,7 +120,8 @@ public enum CoreMomentum {
                         progressChip: m.progress?.chipText, deltaText: m.deltaText, compactDelta: m.compactDelta, actionTitle: m.action?.title,
                         destination: m.action?.destination.rawValue,
                         answers: m.answers.map { Answer(value: $0.value, title: $0.title) },
-                        answerKey: m.answerKey, answered: m.answered)
+                        answerKey: m.answerKey, answered: m.answered,
+                        onTile: TodayMessages.onTile(momentum: m.kind.rawValue))
             })
         }
     }

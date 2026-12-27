@@ -60,6 +60,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.rounded.KingBed
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.MonitorWeight
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import com.noop.R
 
 /**
@@ -76,8 +79,12 @@ enum class ForgeTab(val labelRes: Int, val icon: ImageVector, val backdrop: Forg
     Health(R.string.nav_health, Icons.Rounded.FavoriteBorder, ForgeBackdrop.Canvas, Icons.Rounded.Favorite),
     /** The food log one tap away (owner, 2026-11-21), as iOS's Nutrition tab. */
     Nutrition(R.string.food_title, Icons.Rounded.Restaurant, ForgeBackdrop.Canvas),
+    /** Pages that can take Nutrition's place in the bar ([FreeTab]), as Trends and the coach can. */
+    Goals(R.string.forge_goals_more_title, Icons.Rounded.Flag, ForgeBackdrop.Sky),
+    Journal(R.string.forge_more_journal, Icons.AutoMirrored.Rounded.MenuBook, ForgeBackdrop.Sky),
+    Weight(R.string.wt_title, Icons.Rounded.MonitorWeight, ForgeBackdrop.Sky),
     More(R.string.nav_more, Icons.Rounded.MoreHoriz, ForgeBackdrop.Sky),
-    /** The coach in its own place, as iOS's search-role tab: a round button beside the bar, only while it is on. */
+    /** The coach, a sheet over the open tab unless the wearer gave it Nutrition's place ([FreeTab]). */
     Coach(R.string.nav_coach, Icons.Rounded.AutoAwesome, ForgeBackdrop.Sky);
 
     /** The bar's glyph: the new design takes iOS's tab symbols (sun, runner, moon, heart). */
@@ -105,13 +112,14 @@ enum class ForgeWidth { Compact, Medium, Expanded;
 fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width: ForgeWidth) -> Unit) {
     var chosen by rememberSaveable { mutableStateOf(ForgeTab.Today) }
     // A tab the other design does not have (Health, Trends, More, Coach) reads as Today when the switch flips.
-    val shown = ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
+    val shown = ForgeDesign.shownTabs
     val tab = if (chosen in shown) chosen else ForgeTab.Today
     // A jump to More (the battery, the devices) opens the More page in the new design, which has no More tab;
     // any other tab the bar does not show leaves the selection as it is instead of falling back to Today.
     val openMore = LocalForgeOpenMore.current
     // The coach has no tab in the new design: every "ask the coach" that selected it opens the coach sheet.
     val openCoach = LocalForgeOpenCoach.current
+    val openDest = LocalForgeOpenDest.current
     // A tap on another tab to that tab's first frame (`NoopTrace`, W2-7): begun by the bar or rail, ended here.
     androidx.compose.runtime.LaunchedEffect(tab) {
         com.noop.NoopTrace.nextFrame()
@@ -123,9 +131,14 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
     }
     val select: (ForgeTab) -> Unit = { t ->
         when {
-            t in shown -> chosen = t
+            t in shown -> {
+                if (t == ForgeTab.Coach) FreeTab.coachAsked++
+                chosen = t
+            }
             t == ForgeTab.More -> openMore?.invoke()
             t == ForgeTab.Coach -> openCoach?.invoke(null)
+            // A main page that has no tab now opens as the page it is.
+            else -> FreeTab.pageOf(t)?.let { openDest?.invoke(it) }
         }
     }
     // The open tab travels with its pages, so a pushed page's glow takes its tab's colour (iOS `\.forgeTab`).
@@ -171,12 +184,13 @@ private fun Content(tab: ForgeTab, width: ForgeWidth, extra: PaddingValues,
 /** The bar's own height with its padding (58 + 2 × 6 inside, 2 × 8 around): the strip [ForgeTabBarFade] fills. */
 private val TAB_BAR_STRIP = 86.dp
 
+/** The floating bar; without [onSelect] it is the picture the choice of a tab stands under (`FreeTabChoice`). */
 @Composable
-internal fun ForgeTabBar(current: ForgeTab, onSelect: (ForgeTab) -> Unit, modifier: Modifier = Modifier) {
+internal fun ForgeTabBar(current: ForgeTab, onSelect: ((ForgeTab) -> Unit)?, modifier: Modifier = Modifier) {
     // Opaque with a hairline and a soft shadow: Android cannot blur the scrolling content behind the bar as iOS glass does,
     // and a see-through or outline-less bar fused with the white cards scrolling under it.
     // A real shadow, so the bar stays apart from the white cards that scroll under it (as iOS's glass bar does).
-    val tabs = ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
+    val tabs = ForgeDesign.shownTabs
     // The theme's bar (iOS `ForgeTabBarAppearance`, `ThemeTabBar`): a fill of the canvas at `fillOpacity` and the
     // hairline at `strokeOpacity` when it sets them; the surface and 0.10 otherwise, the bar as it always was.
     val bar = ForgeMetrics.tabBar
@@ -193,7 +207,7 @@ internal fun ForgeTabBar(current: ForgeTab, onSelect: (ForgeTab) -> Unit, modifi
               fill = fill, contentPadding = 6.dp) {
         Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
-            tabs.forEach { t -> TabItem(t, t == current, Modifier.weight(1f)) { onSelect(t) } }
+            tabs.forEach { t -> TabItem(t, t == current, Modifier.weight(1f), onSelect?.let { select -> { select(t) } }) }
         }
     }
     }
@@ -210,7 +224,7 @@ private fun ForgeRail(current: ForgeTab, onSelect: (ForgeTab) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
+        ForgeDesign.shownTabs
             .forEach { t -> TabItem(t, t == current, Modifier.fillMaxWidth()) { onSelect(t) } }
     }
 }
@@ -221,7 +235,7 @@ private fun ForgeRail(current: ForgeTab, onSelect: (ForgeTab) -> Unit) {
 internal fun forgeTabTint(tab: ForgeTab): Color {
     val colors = Forge.colors
     if (ForgeColorProfile.current.theme.resolvedTabBar.tint != ThemeTabTint.AREAS) return colors.accent
-    return when (tab) {
+    return when (tab.area) {
         ForgeTab.Today -> colors.tabToday
         ForgeTab.Training -> Forge.colors.trainingAccent
         ForgeTab.Sleep -> colors.tabSleep
@@ -238,7 +252,7 @@ internal fun forgeLineTint(tab: ForgeTab, own: Color): Color =
     if (ForgeMetrics.controls.lines == ThemeLineColor.MEASURE) own else forgeTabTint(tab)
 
 @Composable
-private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClick: (() -> Unit)?) {
     val colors = Forge.colors
     // iOS's tab bar: the chosen tab sits in a quiet grey capsule around icon and label with both in the tint, the
     // others in the primary ink.
@@ -246,7 +260,7 @@ private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClic
     Column(
         modifier.padding(horizontal = 2.dp).clip(RoundedCornerShape(percent = 50))
             .background(if (selected) colors.text.copy(alpha = 0.07f) else Color.Transparent)
-            .clickable(role = Role.Tab, onClick = onClick).padding(vertical = 6.dp),
+            .then(if (onClick != null) Modifier.clickable(role = Role.Tab, onClick = onClick) else Modifier).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // SF Symbols' dumbbell lies flat; Material's stands at an angle, so it turns back by 45° to match.

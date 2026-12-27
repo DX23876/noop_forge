@@ -507,6 +507,8 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
                         message = message,
                         onTap = {
                             store.markMessageRead(message.id)
+                            // What stood on Today's card leads where it led there (iOS `openMessage`).
+                            message.page?.let { onDeepLink(it); onClose(); return@MessageRow }
                             // With letters off, a weekly review is an ordinary message (iOS `openMessage`).
                             val lettersOff = com.noop.core.CoreMessages.letterMode(context) == "off"
                             if (message.letter && !lettersOff) onOpenLetter(message.id)
@@ -687,8 +689,13 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-            Icon(messageIcon(message), contentDescription = null, tint = tint,
-                 modifier = Modifier.size(24.dp).padding(top = 1.dp))
+            // The picture that stood with it on Today, else its symbol. The subject stands in the right two fifths.
+            val picture = com.noop.ui.forge.ForgeMessagePictures.remember(message.picture)
+            if (picture != null) {
+                androidx.compose.foundation.Image(picture, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    alignment = Alignment.CenterEnd, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)))
+            } else Icon(messageIcon(message), contentDescription = null, tint = tint,
+                        modifier = Modifier.size(24.dp).padding(top = 1.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(message.title, style = NoopType.headline, color = Palette.textPrimary)
                 // A letter is read on its page, so its row only starts it; with letters off it is read here in full.
@@ -709,6 +716,11 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
                     }
                 }
                 if (message.kind == "coach-plan") CoachPlanActions(onAccept, onDismiss)
+                if (message.kind == "coach-question") {
+                    androidx.compose.material3.OutlinedButton(onClick = onTap, modifier = Modifier.padding(top = 6.dp)) {
+                        Text(com.noop.core.StudioText.t("Answer"), style = NoopType.footnote, maxLines = 1)
+                    }
+                }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
                    modifier = Modifier.padding(top = 2.dp)) {

@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,8 +56,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -73,6 +79,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.StudioText
 import com.noop.ui.LocalPoseStill
 import kotlin.math.roundToInt
 import org.json.JSONObject
@@ -83,7 +90,7 @@ private enum class FontRole { Titles, Numbers, Text }
 /**
  * The editor for one of the wearer's own themes (iOS `SettingsThemeEditor`): name, light or dark, the colours (and one
  * reset back to the theme's own), the score rings' kind, colours and thickness, three fonts, corners, page margin, the
- * card style, section labels and the page glow, under a live preview of the theme being edited ([ThemeDraftPreview],
+ * card style, section labels, how charts and sleep stages are drawn and the page glow, under a live preview of the theme being edited ([ThemeDraftPreview],
  * Today, Sleep or Training). The preview draws the draft by itself, so the app keeps its theme while the editor is
  * open; Cancel throws the draft away. Save has the core check the theme, stores it and chooses it.
  */
@@ -253,6 +260,36 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                               perUnit = 10) { draft = draft.copy(ringThickness = it) }
                 }
             }
+            // How every chart draws its line; each picture shows the whole choice, so thickness, dot and grid are seen as they change.
+            SettingsCard(title = StudioText.t("Charts"), blurb = null) {
+                Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    Text(StudioText.t("Line colour"), style = Forge.type.body, color = colors.text)
+                    PictureTiles(ThemeLineInk.entries, selected = { it == draft.chartLine }, tint = colors.accent, columns = 2,
+                                 label = { StudioText.t(if (it == ThemeLineInk.DATA) "Of what it shows" else "Like the text") },
+                                 onSelect = { focus.clearFocus(); draft = draft.copy(chartLine = it) }) { ink -> ChartPicture(draft, ink) }
+                }
+                RowDivider()
+                SliderRow(StudioText.t("Line thickness"), draft.chartLineWidth, ThemeLimits.chartLineWidth,
+                          stringResource(R.string.tl_thin), stringResource(R.string.tl_thick), perUnit = 2) { draft = draft.copy(chartLineWidth = it) }
+                RowDivider()
+                ToggleRow(StudioText.t("Dot on the newest value"), null, draft.chartDot) { draft = draft.copy(chartDot = it) }
+                RowDivider()
+                ToggleRow(StudioText.t("Grid lines"), null, draft.chartGrid) { draft = draft.copy(chartGrid = it) }
+            }
+            SettingsCard(title = StudioText.t("Sleep stages"), blurb = StudioText.t("Height and pattern show the stages without their colours too.")) {
+                Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    Text(StudioText.t("Told apart by"), style = Forge.type.body, color = colors.text)
+                    PictureTiles(ThemeStageMark.entries, selected = { it == draft.stageMark }, tint = colors.accent, height = 40.dp,
+                                 label = {
+                                     StudioText.t(when (it) {
+                                         ThemeStageMark.PLAIN -> "Colour"
+                                         ThemeStageMark.HEIGHT -> "Colour and height"
+                                         ThemeStageMark.PATTERN -> "Colour and pattern"
+                                     })
+                                 },
+                                 onSelect = { focus.clearFocus(); draft = draft.copy(stageMark = it) }) { mark -> StagesPicture(mark) }
+                }
+            }
             SettingsCard(title = stringResource(R.string.tl_fonts), blurb = null) {
                 FontRow(stringResource(R.string.tl_titles), themeFontDisplayName(draft.titleFamily)) { focus.clearFocus(); picking = FontRole.Titles }
                 RowDivider()
@@ -335,6 +372,36 @@ private fun RingKindTiles(draft: ThemeDraft, rings: ThemeRingStyle, onSelect: (S
             CompositionLocalProvider(LocalPicturedRings provides rings.copy(style = kind), LocalPoseStill provides true) {
                 OrganicRing(72.0, tint, 64.dp, OrganicMetric.Charge)
             }
+        }
+    }
+}
+
+/** A week's line as the draft draws it with [ink] (iOS `ThemeChartPicture`). */
+@Composable
+private fun ChartPicture(draft: ThemeDraft, ink: ThemeLineInk) {
+    val tint = hexColor(draft.rest, Forge.colors.rest)
+    val line = if (ink == ThemeLineInk.NEUTRAL) Forge.colors.text else tint
+    val grid = Forge.colors.textTertiary.copy(alpha = 0.4f)
+    Canvas(Modifier.fillMaxSize().padding(6.dp)) {
+        if (draft.chartGrid) repeat(3) { i ->
+            drawLine(grid, Offset(0f, size.height * i / 2), Offset(size.width, size.height * i / 2), 1.dp.toPx())
+        }
+        val points = CHART_SAMPLE.mapIndexed { i, v -> Offset(size.width * i / (CHART_SAMPLE.size - 1), size.height * (1 - v)) }
+        drawPath(monotonePath(points), line, style = Stroke(draft.chartLineWidth.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (draft.chartDot) drawCircle(tint, 4.dp.toPx(), points.last())
+    }
+}
+
+private val CHART_SAMPLE = listOf(0.35f, 0.55f, 0.4f, 0.7f, 0.5f, 0.62f, 0.85f)
+
+/** A piece of a night as [mark] draws its stages (iOS `ThemeStagesPicture`). */
+@Composable
+private fun StagesPicture(mark: ThemeStageMark) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().height(28.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        listOf(ThemeStage.LIGHT to colors.sleepLight, ThemeStage.DEEP to colors.sleepDeep, ThemeStage.LIGHT to colors.sleepLight,
+               ThemeStage.REM to colors.sleepRem, ThemeStage.AWAKE to colors.sleepAwake).forEach { (stage, color) ->
+            ThemeStageBlock(stage, color, Modifier.weight(1f).fillMaxHeight(), mark = mark)
         }
     }
 }
@@ -439,10 +506,16 @@ private val PAGE_BOTTOM = 16.dp
  */
 @Composable
 internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKind = ThemePreviewKind.Today,
-                               height: Dp = 300.dp) {
+                               height: Dp = 300.dp,
+                               /** The rings the page draws: a theme's own whatever the wearer's setting is. */
+                               rings: ThemeRingStyle = theme.ring,
+                               header: ThemeHeaderScores = (theme.header ?: ThemeHeader()).scores,
+                               facts: TodayPreviewFacts = TodayPreviewFacts.current(LocalContext.current),
+                               /** How much of the page is drawn, from the top; the whole page has its tab bar. */
+                               pageHeight: Dp = PAGE_HEIGHT) {
     val description = stringResource(R.string.tl_preview)
-    val shrink = height / PAGE_HEIGHT
-    val shape = RoundedCornerShape(SCREEN_CORNER * shrink)
+    val shrink = height / pageHeight
+    val shape = RoundedCornerShape(if (pageHeight < PAGE_HEIGHT) 10.dp else SCREEN_CORNER * shrink)
     val config = LocalConfiguration.current
     // The page's own screen, so a glow sized by the screen's height (`ForgePageGlow`) fits the page.
     val pageConfig = remember(config) {
@@ -455,7 +528,7 @@ internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKi
         Box(Modifier
                 .layout { measurable, _ ->
                     val placeable = ForgeColorProfile.drawingPreview(theme) {
-                        measurable.measure(Constraints.fixed(PAGE_WIDTH.roundToPx(), PAGE_HEIGHT.roundToPx()))
+                        measurable.measure(Constraints.fixed(PAGE_WIDTH.roundToPx(), pageHeight.roundToPx()))
                     }
                     layout((placeable.width * shrink).roundToInt(), (placeable.height * shrink).roundToInt()) {
                         placeable.placeWithLayer(0, 0) {
@@ -464,14 +537,14 @@ internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKi
                     }
                 }
                 .drawWithContent { ForgeColorProfile.drawingPreview(theme) { drawContent() } }) {
-            key(theme, dark, kind) {
+            key(theme, dark, kind, header, facts, rings) {
                 PreviewScope(theme) {
                     CompositionLocalProvider(LocalPoseStill provides true, LocalConfiguration provides pageConfig,
                                              LocalForgeTab provides kind.tab, LocalSceneInk provides null,
                                              LocalSceneGlass provides null, LocalForgeLoading provides false,
                                              // The rings the draft brings, whatever the wearer's own setting is.
-                                             LocalPicturedRings provides theme.ring) {
-                        ForgeTheme(dark) { PreviewPage(kind) }
+                                             LocalPicturedRings provides rings) {
+                        ForgeTheme(dark) { PreviewPage(kind, header, facts, showsTabBar = pageHeight >= PAGE_HEIGHT) }
                     }
                 }
             }
@@ -495,7 +568,7 @@ private fun PreviewScope(theme: Theme, content: @Composable () -> Unit) {
 
 /** One page with sample values: the backdrop, the header, the page's cards and the tab bar. */
 @Composable
-private fun PreviewPage(kind: ThemePreviewKind) {
+private fun PreviewPage(kind: ThemePreviewKind, header: ThemeHeaderScores, facts: TodayPreviewFacts, showsTabBar: Boolean) {
     val colors = Forge.colors
     val today = kind == ThemePreviewKind.Today
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
@@ -508,38 +581,41 @@ private fun PreviewPage(kind: ThemePreviewKind) {
                    if (today) ForgeMetrics.cardGapDetail(ForgeMetrics.gap) else ForgeMetrics.cardGapTab(ForgeMetrics.gap))) {
             TabHeader(stringResource(kind.titleRes), onProfile = {}, showsDate = false)
             when (kind) {
-                ThemePreviewKind.Today -> PreviewToday()
+                ThemePreviewKind.Today -> PreviewToday(header, facts)
                 ThemePreviewKind.Sleep -> PreviewSleep()
                 ThemePreviewKind.Training -> PreviewTraining()
             }
         }
-        ForgeTabBar(kind.tab, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter)
+        if (showsTabBar) ForgeTabBar(kind.tab, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter)
             .padding(horizontal = ForgeMetrics.screenPadding).padding(top = 8.dp, bottom = 8.dp + PAGE_BOTTOM))
     }
 }
 
+/** Today with the wearer's own figures ([TodayPreviewFacts]), its header in the way [header] sets the scores. */
 @Composable
-private fun PreviewToday() {
+private fun PreviewToday(header: ThemeHeaderScores, facts: TodayPreviewFacts) {
     val colors = Forge.colors
     val purple = previewPurple()
-    // Today's rings card (`Hero`): the three rings at Today's size for this page's width.
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = !ringsOnFlatCard(), contentPadding = 0.dp) {
-        val row = PAGE_WIDTH - ForgeMetrics.gutterToday * 2 - HeroRingLayout.horizontalPadding * 2
-        val diameter = HeroRingLayout.todayDiameter(row)
-        Row(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
+        Box(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
                                             vertical = HeroRingLayout.verticalPadding)) {
-            ScoreSlot(R.string.forge_charge, 72.0, colors.chargeRing(72.0), diameter, OrganicMetric.Charge, Modifier.weight(1f),
-                      band = stringResource(chargeBandWord(72.0))) {}
-            ScoreSlot(R.string.forge_effort, 46.0, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f)) {}
-            ScoreSlot(R.string.forge_rest, 84.0, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f),
-                      band = stringResource(RestWord.of(84.0))) {}
+            ForgeTodayHero(header, listOf(
+                HeroScore(com.noop.core.CoreRead.Metric.Charge, OrganicMetric.Charge, R.string.forge_charge, facts.charge,
+                          facts.charge?.let { colors.chargeRing(it) } ?: colors.charge,
+                          band = facts.charge?.let { stringResource(chargeBandWord(it)) }, usual = facts.words.charge),
+                HeroScore(com.noop.core.CoreRead.Metric.Effort, OrganicMetric.Effort, R.string.forge_effort, facts.effort, colors.effort,
+                          format = rememberEffortFormat(), usual = facts.words.effort),
+                HeroScore(com.noop.core.CoreRead.Metric.Rest, OrganicMetric.Rest, R.string.forge_rest, facts.rest, colors.rest,
+                          band = facts.rest?.let { stringResource(RestWord.of(it)) }, usual = facts.words.rest)),
+                facts.words, loading = false, onHold = null) {}
         }
     }
     PreviewTiles(
-        { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv), "62", "ms", null,
-                         "", dense = false, modifier = it, trend = TREND_UP) },
-        { ForgeTodayTile(Icons.Rounded.Favorite, colors.heart, stringResource(R.string.forge_rhr_long), "54", "bpm", null,
-                         "", dense = false, modifier = it, trend = TREND_DOWN) },
+        { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv),
+                         facts.hrv.last().roundToInt().toString(), "ms", null, "", dense = false, modifier = it, trend = facts.hrv) },
+        { ForgeTodayTile(Icons.Rounded.Favorite, colors.heart, stringResource(R.string.forge_rhr_long),
+                         facts.restingHr.last().roundToInt().toString(), "bpm", null, "", dense = false, modifier = it,
+                         trend = facts.restingHr) },
     )
     PreviewTextCard(R.string.forge_charge, R.string.tl_ready, R.string.forge_qa_start_workout, colors.accent, colors.onAccent)
 }

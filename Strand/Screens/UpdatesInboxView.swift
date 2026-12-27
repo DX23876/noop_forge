@@ -246,6 +246,11 @@ struct UpdatesInboxView: View {
     private func openMessage(_ message: AppMessage, accepted: Bool = false) {
         StrandHaptic.selection.play()
         withAnimation(StrandMotion.interactive) { updateStore.markMessageRead(message.id) }
+        // What stood on Today's card leads where it led there.
+        if let page = message.page {
+            leave { router.messagePage = page }
+            return
+        }
         // The table a tapped notification reads too (`NotificationRoute`). With letters off, a weekly review is an
         // ordinary message.
         let page = NotificationRoute.page(message: message.kind, lettersOn: CoachLetterMode.current() != .off)
@@ -453,15 +458,36 @@ private struct AppMessageRow: View {
         }
     }
 
+    /// The picture that stood with it on Today, else its symbol.
+    @ViewBuilder private var mark: some View {
+        #if os(iOS)
+        if let name = message.picture, ForgeMessagePictures.available.contains(name) {
+            // The subject stands in the right two fifths of the photograph.
+            Image(name).resizable().scaledToFill()
+                .frame(width: 66, height: 44).frame(width: 44, height: 44, alignment: .trailing)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+                .accessibilityHidden(true)
+        } else {
+            symbol
+        }
+        #else
+        symbol
+        #endif
+    }
+
+    private var symbol: some View {
+        Image(systemName: message.kind.symbol)
+            .font(StrandFont.headline)
+            .foregroundStyle(tint)
+            .frame(width: 24)
+            .padding(.top, 1)
+            .accessibilityHidden(true)
+    }
+
     var body: some View {
         NoopCard(tint: message.isRead ? nil : tint) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: message.kind.symbol)
-                    .font(StrandFont.headline)
-                    .foregroundStyle(tint)
-                    .frame(width: 24)
-                    .padding(.top, 1)
-                    .accessibilityHidden(true)
+                mark
                 VStack(alignment: .leading, spacing: 3) {
                     Text(message.shownTitle)
                         .font(StrandFont.headline.weight(.semibold))
@@ -489,6 +515,9 @@ private struct AppMessageRow: View {
                     }
                     .padding(.top, 1)
                     if message.kind == .coachPlan { planActions.padding(.top, 6) }
+                    if message.kind == .coachQuestion {
+                        Button(action: onTap) { Text("Answer") }.buttonStyle(.bordered).padding(.top, 6)
+                    }
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 10) {

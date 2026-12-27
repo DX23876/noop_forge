@@ -254,6 +254,21 @@ class TodayTileGalleryTests(unittest.TestCase):
         self.assertNotIn("resolvedSeries(", body,
                          "the tile series is read through the core's one door, not by naming a source here")
 
+class PageCards(unittest.TestCase):
+    """The cards of other pages on Today: the same ones on both phones, in the same words."""
+
+    def test_both_phones_offer_the_same_cards(self):
+        swift = (ROOT / "StrandiOS/Forge/ForgePageCards.swift").read_text(encoding="utf-8")
+        kotlin = (ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgePageCards.kt").read_text(encoding="utf-8")
+        enum = swift[swift.index("enum ForgePageCard:"):swift.index("var id: String")]
+        ios = re.findall(r'= "([a-zA-Z.]+)"', enum)
+        rows = re.findall(r'^    \w+\("([a-zA-Z.]+)", "([^"]+)", "([^"]+)"', kotlin, re.M)
+        self.assertGreater(len(ios), 4)
+        self.assertEqual(ios, [r[0] for r in rows])
+        for raw, _, sub in rows:
+            self.assertIn(f'"{sub}"', swift, raw)
+
+
 
 if __name__ == "__main__":
     unittest.main()

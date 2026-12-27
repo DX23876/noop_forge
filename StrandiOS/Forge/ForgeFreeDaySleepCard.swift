@@ -11,6 +11,8 @@ import StrandCore
 /// clock axis, and the wearer's own free days to choose for a week that is not Monday to Friday. Not there until both
 /// kinds have a usual time.
 struct ForgeFreeDaySleepCard: View {
+    /// True on Today, where the wearer put the card: it then says what it waits for instead of leaving a hole.
+    var placed = false
     @WatchedRepository(.refresh) private var repo: Repository
     @AppStorage(FreeDaySleep.settingsKey) private var stored: String?
     @State private var editing = false
@@ -23,7 +25,7 @@ struct ForgeFreeDaySleepCard: View {
         VStack(spacing: 0) {
             // Worked out from the nights in memory for the first frame, so the card does not push the page down later.
             let s = loaded ?? summary
-            if FreeDaySleepText.isShown(s, stored: stored) || editing { card(s) }
+            if FreeDaySleepText.isShown(s, stored: stored) || editing || placed { card(s) }
         }
         .task(id: Key(refresh: repo.refreshSeq, stored: stored)) {
             loaded = summary

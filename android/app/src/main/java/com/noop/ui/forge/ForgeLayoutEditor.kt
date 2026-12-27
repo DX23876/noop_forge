@@ -45,10 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -198,13 +197,13 @@ private fun <T> ReorderableRows(
     var offset by remember { mutableFloatStateOf(0f) }
     val latest by rememberUpdatedState(items)
     val move by rememberUpdatedState(onMove)
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     items.forEachIndexed { index, item -> key(item) {
         if (index > 0) RowRule()
         val lifted = item == dragged
         val handle = Modifier.pointerInput(item) {
             detectDragGestures(
-                onDragStart = { dragged = item; offset = 0f; haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+                onDragStart = { dragged = item; offset = 0f; ForgeHaptic.ENGAGE.play(view) },
                 onDragEnd = { dragged = null; offset = 0f },
                 onDragCancel = { dragged = null; offset = 0f },
                 onDrag = { change, amount ->

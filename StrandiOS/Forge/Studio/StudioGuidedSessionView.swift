@@ -152,12 +152,12 @@ struct StudioGuidedSessionView: View {
         .ignoresSafeArea(edges: .top)
         .background(ForgeColor.guidedStage.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .sensoryFeedback(trigger: model.player.current) { _, _ in
+        .strandHaptic(trigger: model.player.current) {
             switch model.player.step?.haptic {
-            case .long: return .impact(weight: .heavy)
-            case .double: return .impact(weight: .medium)
+            case .long: return .commit
+            case .double: return .engage
             case .triple: return .success
-            case .tap: return .impact(weight: .light)
+            case .tap: return .light
             default: return nil
             }
         }

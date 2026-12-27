@@ -120,10 +120,14 @@ internal fun nutrientAmount(value: Double, key: String): String {
 
 @Composable
 internal fun FoodNutrientCard(day: CoreFood.NutrientReport?, pinned: List<String>, onOpen: () -> Unit) {
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-            pinned.forEach { key -> PinnedRow(key, day?.rows?.firstOrNull { it.nutrient == key }) }
-        }
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) { FoodPinnedRows(day, pinned) }
+}
+
+/** The pinned nutrients' rows alone: on the Nutrition page's card and on Today's. */
+@Composable
+internal fun FoodPinnedRows(day: CoreFood.NutrientReport?, pinned: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+        pinned.forEach { key -> PinnedRow(key, day?.rows?.firstOrNull { it.nutrient == key }) }
     }
 }
 

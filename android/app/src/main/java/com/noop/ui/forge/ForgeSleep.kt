@@ -778,7 +778,7 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
 
 /** The sleep-debt ledger after `SleepDebtLedgerCard`: the balance over the last 14 nights and each night's delta. */
 @Composable
-private fun SleepDebtLedger(onOpen: () -> Unit) {
+internal fun SleepDebtLedger(onOpen: () -> Unit) {
     val ledger by produceState<com.noop.core.CoreSleepDebt.Ledger?>(null) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreSleepDebt.read() }
     }

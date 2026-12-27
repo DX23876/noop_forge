@@ -29,7 +29,6 @@ struct ForgeHealthView: View {
     /// The AgeLess week has been read once: until then its card and tile load, they do not count "first nights".
     @State private var healthspanRead = false
 
-    @State private var restByDay: [String: Double] = [:]
     /// The vitals every Forge screen shows, resolved once per refresh and day (`ForgeVitalsReadout`).
     @ObservedObject private var vitals = ForgeVitalsReadout.shared
     /// Whether an update is recalculating stored analysis: the head then says so instead of "No readings yet".
@@ -128,7 +127,6 @@ struct ForgeHealthView: View {
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sheet(item: $tilePick) { pick in tilePicker(pick) }
         .forgeMovedNote(.health, $movedNote)
-        .task(id: repo.days.count) { await load() }
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
         .task(id: "\(repo.reloadKey(.series, .daily, .body, .profile))|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; healthspanRead = true; return }
@@ -164,7 +162,7 @@ struct ForgeHealthView: View {
             VStack(alignment: .leading, spacing: 14) {
                 ForgeSectionTitle(title: "Long term")
                 if healthspanEnabled { ForgeAgeLessHero(week: healthspan, loading: !healthspanRead) }
-                weekInRings
+                ForgeWeekInRingsCard()
                 // The weekly report and Daily rhythm are listed under "All in Health" below.
             }
             .forgeArrangeHold(layoutStore)
@@ -195,73 +193,6 @@ struct ForgeHealthView: View {
         .padding(.horizontal, NoopMetrics.space1)
     }
 
-    /// The last seven days' Charge, Effort and Rest as small stacked rings under the name of the page they open:
-    /// the week is the near end of Trends, so the card is its door rather than a second list row beside it.
-    private var weekInRings: some View {
-        let days = Array(repo.days.suffix(7))
-        return NavigationLink(value: TabRoute.trends) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: NoopMetrics.space3) {
-                    Image(systemName: "chart.line.uptrend.xyaxis")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(ForgeColor.charge)
-                        .frame(width: 28)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Trends").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                        Text("Charge, Effort and Rest over months").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .lineLimit(2)
-                    }
-                    Spacer(minLength: NoopMetrics.space2)
-                    Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(ForgeColor.tertiary)
-                }
-                if !days.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Last 7 days").font(ForgeFont.text(.caption, .semibold)).foregroundStyle(ForgeColor.secondary)
-                        HStack(spacing: 0) {
-                            ForEach(days, id: \.day) { d in
-                                VStack(spacing: 4) {
-                                    ForgeMiniRings(charge: d.recovery, effort: d.strain, rest: rest(d.day))
-                                        .frame(width: 34, height: 34)
-                                    Text(Self.weekday(d.day)).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                        }
-                    }
-                    .padding(12)
-                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
-                }
-            }
-            // No wash: AgeLess right above already carries the green, and two green cards ran together.
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
-        }
-        .buttonStyle(LiquidPressStyle())
-    }
-
-    private static let dayKeyParser: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
-
-    /// Weekday letters by day and language. Formatting builds a date formatter each time, and the week strip
-    /// asked for seven of them on every render of the page.
-    @MainActor private static var weekdayMemo: [String: String] = [:]
-
-    @MainActor private static func weekday(_ key: String) -> String {
-        let locale = AppLanguage.activeLocale
-        let memoKey = key + "|" + locale.identifier
-        if let known = weekdayMemo[memoKey] { return known }
-        guard let date = dayKeyParser.date(from: key) else { return "" }
-        let text = date.formatted(.dateTime.weekday(.narrow).locale(locale))
-        if weekdayMemo.count > 400 { weekdayMemo.removeAll() }
-        weekdayMemo[memoKey] = text
-        return text
-    }
-
     /// The strap's blood-oxygen figure is an estimate, not a calibrated reading, and the tile says so.
     private func badge(_ r: BodyVitalReading) -> (text: String, tone: ForgeBadge.Tone) {
         if Self.isEstimate(r) { return (String(localized: "Estimated"), .neutral) }
@@ -279,18 +210,6 @@ struct ForgeHealthView: View {
         case .outOfRange: return .attention
         case .noData: return .neutral
         }
-    }
-
-    private func load() async {
-        let rest = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 14)
-        restByDay = Dictionary(rest.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-    }
-
-    /// A day's Rest for the week's rings: the stored series once read, before that the figure memory already
-    /// holds (`DashboardRestScore`, the one Today's ring draws), so the rings are whole on the first frame.
-    private func rest(_ day: String) -> Double? {
-        restByDay[day] ?? DashboardRestScore.value(day: day, days: repo.days, importedSleep: repo.importedSleep,
-                                                   restTraits: repo.restTraits)
     }
 }
 
@@ -400,7 +319,7 @@ extension ForgeHealthView {
                 .accessibilityLabel(Text("Edit Vitals"))
             }
         }
-        .sensoryFeedback(.impact, trigger: editingTiles)
+        .strandHaptic(.engage, trigger: editingTiles)
     }
 
     @ViewBuilder private func tileContent(_ t: ForgeVitalTile, all: [BodyVitalReading]) -> some View {

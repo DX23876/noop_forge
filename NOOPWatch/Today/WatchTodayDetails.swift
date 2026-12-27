@@ -355,7 +355,7 @@ struct TodayWaterDetail: View {
             ForEach(ctx.hydrationPresetsMl.prefix(3), id: \.self) { ml in
                 Button {
                     if link.log(.hydration(ml: ml)) != nil {
-                        WKInterfaceDevice.current().play(.success)
+                        StrandHaptic.success.play()
                     }
                 } label: {
                     Label(String(localized: "Add \(TodayFormat.whole(ml)) ml"), systemImage: "plus")

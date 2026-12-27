@@ -210,7 +210,7 @@ struct ForgeTrendsView: View {
         }
         .padding(3)
         .background(Capsule().fill(StrandPalette.surfaceRaised.opacity(0.72)))
-        .sensoryFeedback(.selection, trigger: range)
+        .strandHaptic(.selection, trigger: range)
     }
 
     private static func rangeShort(_ r: TrendsView.Range) -> String {
@@ -324,7 +324,7 @@ struct ForgeTrendsView: View {
             .forgeCard(radius: ForgeRadius.card, padding: 16)
             .animation(.snappy, value: calendarMode)
         }
-        .sensoryFeedback(.selection, trigger: calendarMode)
+        .strandHaptic(.selection, trigger: calendarMode)
     }
 
     private var chargeCalendarDays: [RecoveryDay] {

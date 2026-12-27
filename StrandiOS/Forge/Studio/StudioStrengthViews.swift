@@ -67,7 +67,7 @@ struct StudioStrengthPrefsCard: View {
         }
         .forgeCard()
         .animation(.snappy, value: prefs)
-        .sensoryFeedback(.selection, trigger: prefs)
+        .strandHaptic(.selection, trigger: prefs)
     }
 
     private var style: StudioStrengthStyle { StudioStrengthPrefsEdit.style(prefs, recommended) }

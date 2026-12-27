@@ -30,6 +30,9 @@ struct ForgeFoodView: View {
         self.onProfile = onProfile
         _model = State(initialValue: onProfile != nil ? ForgeFoodModel.tabModel : ForgeFoodModel())
     }
+    /// Nutrition stands in the tab bar unless the wearer gave its place to another page (`AppTabs`).
+    @AppStorage(AppTabs.storageKey) private var freeTabRaw = ""
+    private var isTheTab: Bool { AppTabs.isTab(.food, stored: freeTabRaw, coachOn: CoachFeaturePrefs.isEnabled) }
     /// Set once the arrival sheet has been shown, so coming back from a subpage does not open it again.
     @State private var openedAdd = false
     @State private var scrolledPast = false
@@ -108,8 +111,9 @@ struct ForgeFoodView: View {
                 case .day: daySection
                 case .history: historySection
                 }
-                // As the tab's root only: pushed from elsewhere the page is one day's food, not the tab.
-                if onProfile != nil {
+                // As the tab's root, and as the page Nutrition is while another one has its place in the bar: pushed
+                // from elsewhere it is otherwise one day's food, not the tab.
+                if onProfile != nil || (!opensAdd && !isTheTab) {
                     ForgeAllInFooter(tab: .nutrition, groups: ForgeAllIn.groups(.nutrition, actions: [.foodData: openSettings]))
                 }
             }
@@ -152,10 +156,10 @@ struct ForgeFoodView: View {
             }
             openAddOnArrival()
         }
-        .sensoryFeedback(.success, trigger: model.savedRevision)
+        .strandHaptic(.success, trigger: model.savedRevision)
         // A meal logged while a fast runs asks once whether it ended the fast; read again after a save or a sheet.
         .forgeFastingQuestion(trigger: "\(model.savedRevision)|\(showAdd)|\(addSlot == nil)|\(favouritePick == nil)|\(inboxBlock == nil)")
-        .sensoryFeedback(.selection, trigger: model.day)
+        .strandHaptic(.selection, trigger: model.day)
         .task {
             followToday()
             await model.load(repo: repo, profile: Repository.analyticsProfile(profile))

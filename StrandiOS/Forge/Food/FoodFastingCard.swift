@@ -10,7 +10,9 @@ import WhoopStore
 /// badges, no phases: it says how long, nothing about what a fast does.
 struct FoodFastingCard: View {
     @ObservedObject var fasting: ForgeFastingModel
-    let undo: ForgeUndoQueue
+    /// The page's undo bar. nil on Today, where the wearer put the card: the clock alone, without the picture and without
+    /// the fasts that ended, which stay on the Nutrition page with the bar that can bring one back.
+    let undo: ForgeUndoQueue?
     @WatchedRepository() private var repo: Repository
     /// The length picked for the next fast; nil until the wearer picks one, then the last one is offered.
     @State private var nextTarget: Int??
@@ -24,7 +26,7 @@ struct FoodFastingCard: View {
             } else {
                 // Idle with no fast ended today or yesterday: the timer's picture above Start, as on Android
                 // (`ForgeFasting.kt`). Decorative only.
-                if fasting.visibleEnded.isEmpty {
+                if undo != nil, fasting.visibleEnded.isEmpty {
                     // A strip, not the page's largest picture: the timer is idle (unslop round, 2026-12-19).
                     GoalHeroImage(name: "fastingHero")
                         .frame(height: 96)
@@ -32,9 +34,11 @@ struct FoodFastingCard: View {
                 }
                 idleView
             }
-            ForEach(fasting.visibleEnded) { line in
-                Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
-                endedRow(line)
+            if let undo {
+                ForEach(fasting.visibleEnded) { line in
+                    Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
+                    endedRow(line, undo: undo)
+                }
             }
         }
         .forgeCard(padding: 16)
@@ -97,7 +101,7 @@ struct FoodFastingCard: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func endedRow(_ line: FastingTimer.Line) -> some View {
+    private func endedRow(_ line: FastingTimer.Line, undo: ForgeUndoQueue) -> some View {
         let from = Date(timeIntervalSince1970: TimeInterval(line.startTs))
         let to = Date(timeIntervalSince1970: TimeInterval(line.endTs))
         let style = Date.FormatStyle.dateTime.hour().minute().locale(AppLanguage.activeLocale)

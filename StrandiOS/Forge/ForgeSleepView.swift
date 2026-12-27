@@ -773,23 +773,7 @@ struct ForgeSleepView: View {
             // Navigation prototype: tomorrow's Charge where the evening decision is made.
             ForgeTomorrowChargeCard()
             if let model, let presentation {
-                // The balance opens its own page: the running estimate over a chosen span and what it says.
-                NavigationLink {
-                    ForgeSleepDebtView(groups: presentation.groups, habitualMidsleepSec: presentation.habitualMidsleepSec,
-                                       napMinByDay: model.napSleepMinByDay)
-                } label: {
-                    SleepDebtLedgerCard(model: model, bare: true)
-                        .overlay(alignment: .topTrailing) {
-                            Image(systemName: "chevron.right")
-                                .font(.system(.footnote, weight: .semibold))
-                                .foregroundStyle(ForgeColor.tertiary)
-                                .accessibilityHidden(true)
-                        }
-                        .forgeCard(radius: ForgeRadius.card, padding: 16)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(LiquidPressStyle())
-                .accessibilityHint(Text("Opens your sleep debt over time"))
+                ForgeSleepBalanceCard(model: model, presentation: presentation)
             }
             ForgeGroup {
                 NavigationLink(value: MoreDestination.alarms) {
