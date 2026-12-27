@@ -136,6 +136,25 @@ class GitRangeTests(unittest.TestCase):
         self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a", "android/forge/ForgeToday.kt": "b"}, "feat")
         self.assertEqual(cpp.check_range(f"{self.base}..HEAD", self.map), 0)
 
+    def _merge_a_branch(self, email: str, merge_message: str) -> int:
+        """A branch with one iPhone-only commit by `email`, merged with `merge_message`; what the gate says."""
+        main = self._git("rev-parse", "--abbrev-ref", "HEAD").strip()
+        self._git("checkout", "-q", "-b", "theirs")
+        self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "perf: today")
+        self._git("commit", "-q", "--amend", "--no-edit", "--author", f"Someone <{email}>")
+        self._git("checkout", "-q", main)
+        self._git("merge", "-q", "--no-ff", "-m", merge_message, "theirs")
+        return cpp.check_range(f"{self.base}..HEAD", self.map)
+
+    def test_the_merge_answers_for_an_outside_commit(self):
+        self.assertEqual(self._merge_a_branch("a@example.com", "merge: #1\n\nAndroid: nothing, SwiftUI only"), 0)
+
+    def test_an_outside_commit_without_any_line_fails(self):
+        self.assertEqual(self._merge_a_branch("a@example.com", "merge: #1"), 1)
+
+    def test_a_merge_does_not_answer_for_a_commit_of_our_own(self):
+        self.assertEqual(self._merge_a_branch(cpp.OWN_EMAIL, "merge: x\n\nAndroid: nothing, SwiftUI only"), 1)
+
     def test_commits_before_enforcement_are_skipped(self):
         self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
         self.map["enforced_from"] = "2999-01-01T00:00:00Z"
