@@ -185,7 +185,7 @@ private struct AppleInspiredTintModifier: ViewModifier {
         // and picture, so switches and buttons no longer change colour from page to page.
         let color = NoopVisualStyle.skin == .forge ? StrandPalette.accent : AppleInspiredColors.color(for: id, enabled: enabled)
         content
-            .tint(color)
+            .noopTint(color)
             .environment(\.appleInspiredControlColor, color)
     }
 }

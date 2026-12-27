@@ -245,6 +245,14 @@ Every theme draws these as before: the colour is the information.
 - Momentum's positive and critical tones outside plain-symbol themes, and `StatePill` tones: status words share one colour scale.
 - A destructive action's red (`ForgeColor.destructive`).
 
+## Words in a data or state colour (2026-12-27)
+
+Fills, rings, dots and washes keep the bright colour. Words and symbols in it take a darker form in light, 4.5:1 on the
+theme's darkest light surface, and stay unchanged in dark: `legibleText` on a card, `legibleOnWash(opacity)` on a wash
+of the same colour (StrandDesign `LegibleText.swift`, Android `LegibleText.kt`). A tinted system button is
+`.noopProminent` (the main action, coloured) or `.noopBordered`, with its colour from `noopTint(_:)`. `statusWarning`
+never colours words: `statusWarningForeground` does. `Tools/test_theme_text_colours.py` holds the last two.
+
 ## Not covered by this map
 
 - Android `copy(fontWeight = ...)`, `fontFamily = roundedFamily` and `.merge(rounded)` on a `Forge.type` role set the
