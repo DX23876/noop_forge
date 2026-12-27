@@ -127,7 +127,7 @@ class PullToRefreshGuardTest(unittest.TestCase):
 
     def test_both_phones_name_the_same_three_outcomes(self):
         """Different words per language are fine; a different SET of things to say is not."""
-        android = (ROOT / "android/app/src/main/res/values/strings.xml").read_text(encoding="utf-8")
+        android = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "android/app/src/main/res/values").glob("*.xml"))
         for key in ("forge_refresh_up_to_date", "forge_refresh_brought", "forge_refresh_failed"):
             self.assertIn(f'name="{key}"', android)
         apple = (ROOT / "StrandiOS/Forge/ForgeConnectedRefresh.swift")

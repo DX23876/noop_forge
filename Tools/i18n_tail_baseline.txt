@@ -9,12 +9,15 @@
 # The two left in German are not faults: a source line that is mostly proper names ("Max
 # Rubner-Institut, CC BY 4.0") legitimately survives translation word for word, and the detector cannot
 # tell that from a cut-off sentence. Every locale's allowance includes a handful of those.
+#
+# 2026-12-27: 59 -> 33 and the like, because the resources linked to the text catalogue took its whole
+# translations (Tools/gen_android_strings.py), and every file of a folder counts, not only strings.xml.
 
-values-de/strings.xml 2
-values-es/strings.xml 59
-values-fr/strings.xml 58
-values-it/strings.xml 60
-values-pl/strings.xml 59
-values-pt-rPT/strings.xml 59
-values-ru/strings.xml 59
-values-zh/strings.xml 53
+values-de 2
+values-es 33
+values-fr 32
+values-it 34
+values-pl 33
+values-pt-rPT 33
+values-ru 33
+values-zh 29

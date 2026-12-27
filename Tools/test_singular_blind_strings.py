@@ -28,11 +28,14 @@ from __future__ import annotations
 import json
 import re
 import unittest
-import xml.etree.ElementTree as ET
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_audit import android_values  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / "android/app/src/main/res/values/strings.xml"
+RES = ROOT / "android/app/src/main/res/values"
 CATALOGS = ("Strand/Resources/Localizable.xcstrings",
             "StrandiOSWidgets/Localizable.xcstrings",
             "Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings")
@@ -52,14 +55,7 @@ def singular_blind(text: str) -> bool:
 
 
 def android_singular_blind() -> list[str]:
-    root = ET.parse(RES).getroot()
-    out = []
-    for el in root:
-        if el.tag != "string" or not el.get("name"):
-            continue
-        if singular_blind("".join(el.itertext())):
-            out.append(el.get("name"))
-    return sorted(out)
+    return sorted(name for name, text in android_values(RES).items() if singular_blind(text))
 
 
 def apple_singular_blind() -> list[str]:

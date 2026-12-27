@@ -1,0 +1,8 @@
+{"open_at_most": 6, "strings": [
+  {"name": "forge_body_in", "why": "open"},
+  {"name": "forge_bp_choose", "why": "open"},
+  {"name": "forge_bp_rechoose", "why": "open"},
+  {"name": "forge_bp_privacy", "why": "open"},
+  {"name": "forge_body_change_in", "why": "open"},
+  {"name": "wt_open_page", "why": "open"}
+]}

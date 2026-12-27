@@ -3,26 +3,9 @@
      English only; the translations follow in their own pass. -->
 <resources>
     <!-- Trends ranges -->
-    <string name="forge_lv_2y_short">2 lata</string>
-    <string name="forge_lv_last_2_years">Ostatnie 2 lata</string>
     <!-- Jump to a date -->
-    <string name="forge_lv_jump">Przejdź do daty</string>
-    <string name="forge_lv_today">Dziś</string>
-    <string name="forge_lv_nothing_recorded">Tego dnia nic nie zapisano.</string>
-    <string name="forge_lv_sleep">Sen</string>
     <!-- The year letter -->
-    <string name="forge_lv_your_year">Twój rok</string>
-    <string name="forge_lv_your_year_sub">List o roku, z tego, co zapisał Forge</string>
-    <string name="forge_lv_your_year_inbox">Twój rok w liście</string>
-    <string name="forge_lv_not_enough_title">Jeszcze za mało dni</string>
-    <plurals name="forge_lv_not_enough_body">
-        <item quantity="one">List o Twoim roku wymaga co najmniej %d dnia z danymi w tym roku.</item>
-        <item quantity="few">List o Twoim roku wymaga co najmniej %d dni z danymi w tym roku.</item>
-        <item quantity="many">List o Twoim roku wymaga co najmniej %d dni z danymi w tym roku.</item>
-        <item quantity="other">List o Twoim roku wymaga co najmniej %d dnia z danymi w tym roku.</item>
-    </plurals>
     <!-- Heart rate after training -->
-    <string name="forge_lv_hrr_title">Tętno po treningu</string>
     <plurals name="forge_lv_hrr_recent">
         <item quantity="one">Spada o około %1$d uderzeń w pierwszej minucie, z ostatnich sesji: %2$d.</item>
         <item quantity="few">Spada o około %1$d uderzeń w pierwszej minucie, środek z ostatnich sesji: %2$d.</item>
@@ -35,5 +18,4 @@
         <item quantity="many">Sesje wcześniej (%1$d): około %2$d uderzeń.</item>
         <item quantity="other">Sesje wcześniej (%1$d): około %2$d uderzeń.</item>
     </plurals>
-    <string name="forge_lv_hrr_note">Liczą się tylko sesje zakończone wystarczająco intensywnie, z tętnem zapisanym zaraz potem. Forge nie wyciąga z tego żadnego wniosku o kondycji.</string>
 </resources>

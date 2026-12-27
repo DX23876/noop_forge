@@ -612,6 +612,10 @@ def scan_android() -> list[tuple[str, int, str]]:
 # a gap. ONE definition, so the coverage gate and the per-key model below cannot disagree.
 ANDROID_EXEMPT_KEYS = {"app_name"}  # brand name
 
+#: Written from the text catalogue by Tools/gen_android_strings.py. Their words are the catalogue's, so an echo or an
+#: allowance is judged there, once.
+ANDROID_GENERATED = {"strings_catalogue.xml", "strings_catalogue_native.xml"}
+
 ANDROID_RES = ROOT / "android/app/src/main/res"
 ANDROID_CATALOG = "android/app/src/main/res"
 #: Suffix of the score names in the app language (`strings_score_names.xml`, commit 049de67). A locale
@@ -666,6 +670,11 @@ def android_entries(folder: Path) -> dict[str, AndroidEntry]:
                          for index, item in enumerate(node.findall("item"))}
             out[name] = AndroidEntry(path.name, node.tag, forms)
     return out
+
+
+def android_values(folder: Path) -> dict[str, str]:
+    """name -> display text of every plain `<string>` of a folder, whichever of its files holds it."""
+    return {name: android_unescape(entry.forms[""]) for name, entry in android_entries(folder).items() if entry.tag == "string"}
 
 
 def _android_base() -> dict[str, AndroidEntry]:
@@ -1496,7 +1505,7 @@ def android_units(base: dict[str, AndroidEntry], locales: dict[str, dict[str, An
     for lang, entries in locales.items():
         for name, entry in entries.items():
             source = base.get(name)
-            if source is None:
+            if source is None or entry.file in ANDROID_GENERATED:
                 continue
             score = is_android_score_name(name, android_unescape(next(iter(source.forms.values()), "")), base)
             for variation, raw in entry.forms.items():

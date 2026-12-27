@@ -1,0 +1,5 @@
+{"open_at_most": 3, "strings": [
+  {"name": "ql_widget_empty", "why": "open"},
+  {"name": "ql_choose_title", "why": "open"},
+  {"name": "ql_choose_text", "why": "open"}
+]}

@@ -1,0 +1,14 @@
+{"open_at_most": 12, "strings": [
+  {"name": "l10n_lab_book_screen_all_stays_on_this_phone_nothing_9a966c1c", "why": "open"},
+  {"name": "l10n_lab_book_screen_bring_in_a_markers_csv_date_1090bec2", "why": "open"},
+  {"name": "l10n_lab_book_screen_type_in_a_blood_pressure_reading_c276d418", "why": "open"},
+  {"name": "l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702", "why": "open"},
+  {"name": "l10n_marker_editor_screen_type_in_a_number_from_your_c2f4ffb8", "why": "open"},
+  {"name": "lab_book_readings_count", "why": "open"},
+  {"name": "forge_lb_n_markers", "why": "open"},
+  {"name": "l10n_lab_book_screen_your_bloods_bp_and_body_numbers_kept_pri", "why": "open"},
+  {"name": "bp_read_health_connect", "why": "open"},
+  {"name": "bp_no_reading", "why": "open"},
+  {"name": "bp_no_access", "why": "open"},
+  {"name": "bp_failed", "why": "open"}
+]}
