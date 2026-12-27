@@ -7,6 +7,16 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**State on 2026-12-27, 19:00 (local, nothing pushed). This paragraph replaces what stands below where they differ.**
+Both rounds are one state, `feature/big-round-b`; there is no separate end of the first round. The meal plan and the recipes are paused
+(table v136 only), the body scan is not written (its migration is v144). Migrations v134 to v143 count on without a gap. Outside pull
+requests 176, 191 and 194 are merged with their authors' commits. One bump of the analysis recipe for the release (AI-43, traces of
+alcohol in food are no drink); Android now runs the rebuild too, once, with the app in front.
+Tests on this state or a few commits before it: WhoopStore 1,291, StrandAnalytics 4,121, StrandImport 543, NoopCoreJNI 1,315,
+StrandDesign and StrandTraining pass; StrandCore 2,568 with one outdated expectation, corrected and not run again; Tools 1,042 with one finding, corrected.
+**Open:** the iPhone build of the joined state has not succeeded yet, Android's tests have not run with its two last packages, the Mac build
+and StrandTests, one photo round of both phones, the full `Tools/local-tests.sh`, anything on a real phone or strap.
+
 **State on 2026-12-27, 11:45 (local, nothing pushed).** After the first photo round every finding was repaired and merged; the second
 iPhone build, the Mac build with StrandTests, 66 dark and 20 light iPhone pages were gone through. Android now takes its words from
 `Strand/Resources/Localizable.xcstrings` (`Tools/gen_android_strings.py`, `docs/fork/android/string-links.json`); new gates compare the texts
