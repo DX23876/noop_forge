@@ -352,9 +352,12 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 CoreCoach.chatGptSignOut()
             }
             AiKeyStore.saveChatGpt(appCtx, "")
-            if (_provider.value == AiProvider.CHATGPT) updateModels(ModelAction.RESET)
-            _messages.value = emptyList()
-            conversationDay = null
+            // Another provider's chat on screen has nothing to do with this sign-in and stays.
+            if (_provider.value == AiProvider.CHATGPT) {
+                updateModels(ModelAction.RESET)
+                _messages.value = emptyList()
+                conversationDay = null
+            }
             _keyVersion.value += 1
         }
     }

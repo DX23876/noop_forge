@@ -347,6 +347,12 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     val keyRejected by vm.keyRejected.collectAsStateWithLifecycle()
     val provider by vm.provider.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
+    var askDisconnect by remember { mutableStateOf(false) }
+    if (askDisconnect) {
+        if (provider == AiProvider.CHATGPT) SignOutOfChatGptDialog(vm) { askDisconnect = false }
+        else ForgetKeyDialog(vm, com.noop.ai.AiKeyStore.keyOwner(context) ?: provider,
+                             onForget = { vm.disconnect(context) }) { askDisconnect = false }
+    }
     val suggestions by vm.suggestions.collectAsStateWithLifecycle()
     val coachName by vm.coachName.collectAsStateWithLifecycle()
     val recovery by vm.recovery.collectAsStateWithLifecycle()
@@ -506,7 +512,8 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
             onNew = { vm.clearConversation() },
             onSettings = onOpenSettings,
             onUpdateKey = { showKeyEditor = !showKeyEditor; if (!showKeyEditor) keyFix = "" },
-            onDisconnect = { vm.disconnect(context) },
+            // Disconnecting takes the stored key or the ChatGPT sign-in with it on Android, so it asks first.
+            onDisconnect = { if (vm.hasKey(context) || provider == AiProvider.CHATGPT) askDisconnect = true else vm.disconnect(context) },
             showPortrait = transcript.value > 420,
             chrome = chrome,
             onSearch = if (messages.isEmpty()) null else ({ searching = !searching; searchText = ""; searchIndex = 0 }),

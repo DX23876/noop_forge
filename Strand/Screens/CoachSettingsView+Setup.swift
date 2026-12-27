@@ -189,15 +189,11 @@ extension CoachSettingsView {
                             .foregroundStyle(StrandPalette.accent)
                     }
                     Spacer()
-                    Button(role: .destructive) {
-                        Task { await coach.signOutOfChatGPT() }
-                    } label: {
+                    signOutOfChatGPTButton {
                         Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
                             .font(StrandFont.subhead)
                     }
-                    .buttonStyle(.plain)
                     .foregroundStyle(StrandPalette.statusCritical)
-                    .accessibilityHint("Signs Forge out of your ChatGPT account. Your conversations stay.")
                 }
             } else {
                 Text("Use an eligible ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's own page, so Forge never sees your password.")
