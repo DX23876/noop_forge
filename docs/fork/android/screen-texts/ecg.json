@@ -1,0 +1,20 @@
+{"open_at_most": 18, "texts": [
+  {"text": "Atrial fibrillation", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Inconclusive: low heart rate", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Inconclusive: high heart rate", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Inconclusive: poor recording", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Unrecognized rhythm", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Load Apple Watch ECGs", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Apple Health did not return ECGs.", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "No Apple Watch ECGs found, or Forge is not allowed to read them. Apple Health settings decide that.", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Reload", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Measured with the same method as the strap, for comparison. Read from Apple Health, not stored by Forge.", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Apple's own classification, recorded at {} Hz and shown here at 100 Hz.", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "No strap reading to compare with yet.", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Apple Watch ECG", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Compared with the strap", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Strap reading from {}. Heart rate and RMSSD differ between two moments by nature; intervals, QTc and the R wave should agree closely if both devices see the same lead.", "file": "EcgAppleWatch.swift", "why": "open"},
+  {"text": "Live ECG trace", "file": "EcgPaper.swift", "why": "open"},
+  {"text": "ECG trace", "file": "EcgPaper.swift", "why": "open"},
+  {"text": "ECG reading (Beta)", "file": "EcgReadingViews.swift", "why": "open"}
+]}

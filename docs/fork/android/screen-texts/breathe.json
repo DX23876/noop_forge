@@ -1,0 +1,15 @@
+{"open_at_most": 13, "texts": [
+  {"text": "Couldn't start. Needs a connected strap and a resting heart rate.", "file": "BiofeedbackController.swift", "why": "open"},
+  {"text": "Your own pace · {} breaths a minute", "file": "BreathingView.swift", "why": "open"},
+  {"text": "Breathe mode", "file": "BreathingView.swift", "why": "open"},
+  {"text": "Pick a rhythm", "file": "BreathingView.swift", "why": "open"},
+  {"text": "Show less", "file": "BreathingView.swift", "why": "open"},
+  {"text": "Fire a single haptic pulse on the strap (requires a bonded connection)", "file": "BreathingView.swift", "why": "open"},
+  {"text": "No HRV · not enough heartbeat data", "file": "BreathingView.swift", "why": "open"},
+  {"text": "{} percent", "file": "BreathingView.swift", "why": "open"},
+  {"text": "For haptic guidance, open the breathing exercise in the Forge app on your Apple Watch.", "file": "BreathingView.swift", "why": "open"},
+  {"text": "Sweep progress", "file": "BreathingView.swift", "why": "open"},
+  {"text": "unscored", "file": "BreathingView.swift", "why": "open"},
+  {"text": "{} breaths per minute: {}", "file": "BreathingView.swift", "why": "open"},
+  {"text": "Connect your strap for the felt cue. The sweep paces you with one buzz on the inhale, two on the exhale.", "file": "BreathingView.swift", "why": "open"}
+]}
