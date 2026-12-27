@@ -1,4 +1,4 @@
-{"open_at_most": 434, "texts": [
+{"open_at_most": 431, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -219,9 +219,6 @@
   {"text": "The selected exercises were added.", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
   {"text": "The exercise catalog was imported.", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
   {"text": "This catalog does not allow local storage.", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
-  {"text": "Your progress", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
-  {"text": "Fewer than two sessions in this range.", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
-  {"text": "Heaviest set per session", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
   {"text": "Optional exercise media", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
   {"text": "A user-initiated download does not create any additional licence through Forge.", "file": "TrainingExerciseLibraryView.swift", "why": "open"},
   {"text": "Controls", "file": "TrainingExerciseLibraryView.swift", "why": "open"},

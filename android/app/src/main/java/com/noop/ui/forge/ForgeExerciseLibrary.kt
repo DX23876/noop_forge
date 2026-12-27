@@ -4,13 +4,13 @@ package com.noop.ui.forge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.rounded.AccessibilityNew
-import androidx.compose.material.icons.rounded.AddBox
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,12 +50,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.noop.R
+import com.noop.core.CoreCharts
 import com.noop.core.CoreRead
 import com.noop.core.CoreTraining
 import com.noop.core.CoreTrainingLibrary
+import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.UnitFormatter
@@ -244,31 +246,19 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             TextButton(onClick = { revision++ }) { Text(stringResource(R.string.forge_report_retry)) }
         } }
         if (c != null) {
+            // One row (iOS `filterChips`): the equipment as a menu, then the favourites and the parts of the body.
             section {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    item { LibraryChip(region == null && !favoritesOnly, { region = null; favoritesOnly = false }, stringResource(R.string.forge_report_all)) }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+                    item { EquipmentMenu(equipment, c.equipment, available.isNotEmpty(), equipmentLabels) { equipment = it } }
                     if (favorites.isNotEmpty()) item {
                         LibraryChip(favoritesOnly, { favoritesOnly = !favoritesOnly }, stringResource(R.string.forge_library_favorites), Icons.Rounded.Star)
                     }
                     items(c.regions) { id -> LibraryChip(region == id, { region = if (region == id) null else id }, regionName(id)) }
                 }
             }
-            section {
-                val equipmentIds = (if (available.isNotEmpty()) listOf("available") else emptyList()) + c.equipment
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    item { LibraryChip(equipment == null, { equipment = null }, stringResource(R.string.forge_library_any_equipment)) }
-                    items(equipmentIds) { id ->
-                        LibraryChip(equipment == id, { equipment = id },
-                            if (id == "available") stringResource(R.string.forge_library_my_equipment) else equipmentLabels[id] ?: id)
-                    }
-                }
-            }
             section { ExerciseMediaCard { mediaSettings = true } }
             section {
-                GroupedRows(listOfNotNull<Pair<ImageVector, Pair<String, () -> Unit>>>(
-                    Icons.Rounded.AccessibilityNew to (stringResource(R.string.forge_library_find_muscle) to { musclePicker = true }),
-                    if (onPicked == null) Icons.Rounded.AddBox to (stringResource(R.string.forge_library_create_own) to { creating = true }) else null,
-                ))
+                GroupedRow(Icons.Rounded.AccessibilityNew, stringResource(R.string.forge_library_find_muscle)) { musclePicker = true }
             }
             if (showFavorites) {
                 section { LibrarySectionTitle(stringResource(R.string.forge_library_favorites)) }
@@ -290,21 +280,25 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 }
             }
             section { LibrarySectionTitle(stringResource(R.string.forge_library_all_exercises), stringResource(R.string.forge_library_count, shown.size)) }
-            if (shown.isEmpty()) section { ForgeCard(Modifier.fillMaxWidth()) {
-                ReportHeading(stringResource(R.string.forge_library_no_match))
-                ReportNote(stringResource(R.string.forge_library_try_another))
-            } }
+            // Nothing found is where an own exercise is offered (iOS), not a row above every list.
+            if (shown.isEmpty()) section {
+                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                       verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.Search, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(24.dp))
+                    Text(stringResource(R.string.forge_library_no_match), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                         color = Forge.colors.text)
+                    Text(stringResource(R.string.forge_library_try_another), style = Forge.type.caption, color = Forge.colors.textSecondary,
+                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    if (onPicked == null) TextButton(onClick = { creating = true }) {
+                        Text(stringResource(R.string.forge_library_create_own), color = Forge.colors.accent)
+                    }
+                }
+            }
             itemsIndexed(shown, key = { _, row -> row.id }) { index, row ->
                 LibraryRow(row, libraryMetadata(row, muscleLabels, equipmentLabels), row.id in favorites, index, shown.size,
                     onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
                     picked = row.id in picked, onFavorite = { toggleFavorite(row.id) })
             }
-            section { Spacer(Modifier.height(ForgeMetrics.space3)) }
-            section { ForgeCard(Modifier.fillMaxWidth()) {
-                ReportHeading(stringResource(R.string.forge_library_content_source))
-                ReportNote("${c.provider} · ${c.licence}")
-                c.attribution?.let { ReportNote(it) }
-            } }
         }
         section { Spacer(Modifier.height(ForgeMetrics.tabBarClearance)) }
     }
@@ -333,6 +327,35 @@ private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, i
     }
 }
 
+/** iOS's `equipmentMenu`: a capsule naming the chosen equipment, which opens the choices. */
+@Composable
+private fun EquipmentMenu(chosen: String?, equipment: List<String>, hasOwn: Boolean, labels: Map<String, String>, onPick: (String?) -> Unit) {
+    val colors = Forge.colors
+    var open by remember { mutableStateOf(false) }
+    val any = stringResource(R.string.forge_library_any_equipment)
+    val own = stringResource(R.string.forge_library_my_equipment)
+    Box {
+        Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (chosen != null) colors.accent else colors.surface)
+                .clickable(role = Role.DropdownList) { open = true }.padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val tint = if (chosen != null) colors.onAccentFixed else colors.textSecondary
+            Text(when (chosen) {
+                     null -> stringResource(R.string.forge_library_equipment)
+                     "available" -> own
+                     else -> labels[chosen] ?: chosen.orEmpty()
+                 }, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), maxLines = 1)
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+        }
+        DropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp)) {
+            val choices: List<Pair<String?, String>> = listOf(null to any) + (if (hasOwn) listOf("available" to own) else emptyList()) + equipment.map { it to (labels[it] ?: it) }
+            choices.forEach { (id, name) ->
+                DropdownMenuItem({ Text(name) }, { open = false; onPick(id) },
+                    trailingIcon = if (chosen == id) ({ Icon(Icons.Rounded.Check, null, tint = colors.accent) }) else null)
+            }
+        }
+    }
+}
+
 @Composable
 internal fun LibrarySectionTitle(title: String, trailing: String? = null) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalAlignment = Alignment.Bottom) {
@@ -352,20 +375,16 @@ internal fun groupedShape(index: Int, count: Int): RoundedCornerShape {
     }
 }
 
-/** "Find by muscle" and "Create your own exercise": one grouped card of tappable rows with their icons. */
+/** "Find by muscle": one tappable row with its symbol. */
 @Composable
-private fun GroupedRows(rows: List<Pair<ImageVector, Pair<String, () -> Unit>>>) {
+private fun GroupedRow(icon: ImageVector, title: String, onClick: () -> Unit) {
     val colors = Forge.colors
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(colors.surface)) {
-        rows.forEachIndexed { index, (icon, entry) ->
-            if (index > 0) Box(Modifier.padding(start = 52.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider.copy(alpha = 0.4f)))
-            Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = entry.second)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
-                Text(entry.first, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
-            }
-        }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(colors.surface)
+            .heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
+        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
     }
 }
 
@@ -427,16 +446,17 @@ internal fun LibraryRow(row: CoreTrainingLibrary.Row, subtitle: String, favorite
     }
 }
 
-/** iOS's `ExerciseMediaDownloadCard`: the optional animation pack, offered until it is installed, disabled or hidden. */
+/** iOS's `ExerciseMediaDownloadCard`: the optional animation pack, offered until it is installed, disabled or hidden. An
+ *  exercise's own page always offers it ([dismissible] false), hidden in the list or not. */
 @Composable
-private fun ExerciseMediaCard(onOpen: () -> Unit) {
+private fun ExerciseMediaCard(dismissible: Boolean = true, onOpen: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember(context) { NoopPrefs.of(context) }
     var dismissed by remember { mutableStateOf(prefs.getBoolean(MEDIA_BANNER_DISMISSED, false)) }
     var info by remember { mutableStateOf<com.noop.core.CoreExerciseMedia.Info?>(null) }
     LaunchedEffect(Unit) { info = withContext(Dispatchers.IO) { com.noop.core.CoreExerciseMedia.info(context) } }
     val i = info ?: return
-    if (dismissed || i.state == "ready" || i.disabled || i.withdrawn) return
+    if ((dismissible && dismissed) || i.state == "ready" || i.disabled || i.withdrawn) return
     val colors = Forge.colors
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(colors.surface).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -444,7 +464,7 @@ private fun ExerciseMediaCard(onOpen: () -> Unit) {
             Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.forge_library_animations), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.text, modifier = Modifier.weight(1f))
-            Icon(Icons.Rounded.Close, stringResource(R.string.forge_library_hide), tint = colors.textTertiary,
+            if (dismissible) Icon(Icons.Rounded.Close, stringResource(R.string.forge_library_hide), tint = colors.textTertiary,
                  modifier = Modifier.size(18.dp).clickable(role = Role.Button) {
                      dismissed = true; prefs.edit().putBoolean(MEDIA_BANNER_DISMISSED, true).apply()
                  })
@@ -523,7 +543,7 @@ private fun LibraryFilterSheet(c: CoreTrainingLibrary.Catalog, region: String?, 
 }
 
 /** One exercise's library page (the movement, its muscles and the wearer's history of it) from outside the library,
- *  as the logger's "Exercise history" opens it. */
+ *  as the logger's "Exercise history" opens it: the wearer's own sets first, unless they asked how the exercise goes. */
 @Composable
 fun ForgeExerciseDetailPage(id: String, onClose: () -> Unit, instructionsFirst: Boolean = false) {
     val context = LocalContext.current
@@ -535,19 +555,25 @@ fun ForgeExerciseDetailPage(id: String, onClose: () -> Unit, instructionsFirst: 
         if (!values.add(id)) values.remove(id)
         payload = values.sorted().joinToString("\n")
         prefs.edit().putString(FAVORITES, payload).apply()
-    }, onClose, onPick = null, onAdded = null, instructionsFirst = instructionsFirst)
+    }, onClose, onPick = null, onAdded = null, progressFirst = !instructionsFirst)
 }
 
+/**
+ * One exercise as iOS's `forgeContent` lays it out: the picture on top, its name, the muscles in the colours the picture
+ * lights them in, then one part at a time, how it is done or what the wearer has lifted.
+ */
 @Composable
 private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: () -> Unit, onClose: () -> Unit,
-                                onPick: (() -> Unit)?, onAdded: (() -> Unit)?, instructionsFirst: Boolean = false) {
+                                onPick: (() -> Unit)?, onAdded: (() -> Unit)?, progressFirst: Boolean = false) {
     val context = LocalContext.current
-    val units = strengthUnits()
+    val colors = Forge.colors
     val scope = rememberCoroutineScope()
     var detail by remember(id) { mutableStateOf<CoreTrainingLibrary.Detail?>(null) }
     var loaded by remember(id) { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
-    var side by rememberSaveable(id) { mutableStateOf("front") }
+    // Null until the wearer turns the page themselves.
+    var chosenProgress by rememberSaveable(id) { mutableStateOf<Boolean?>(null) }
+    var mediaSettings by rememberSaveable(id) { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(id, revision) {
@@ -555,6 +581,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
         detail = withContext(Dispatchers.IO) { CoreTrainingLibrary.detail(id, dismissedTrainingWorkouts(context)) }
         loaded = true
     }
+    if (mediaSettings) { ForgeExerciseMediaSettings { mediaSettings = false }; return }
     BackHandler { if (!adding) onClose() }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_report_exercise), onClose)
@@ -567,63 +594,32 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
             return@SettingsColumn
         }
         val e = d.exercise
-        ForgeLocalExerciseMedia(e.id, e.title)
-        // Whoever asked how the exercise goes reads that first.
-        if (instructionsFirst) ExerciseInstructions(d.instructions)
-        ForgeCard(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(e.title, style = Forge.type.title2, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                IconButton(onClick = toggleFavorite) { Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                    stringResource(if (favorite) R.string.forge_library_unfavorite else R.string.forge_library_favorite), tint = Forge.colors.accent) }
-            }
-            ReportNote(measurementName(e.mode))
-            ReportFact(stringResource(R.string.forge_report_primary_muscle), if (e.primary.isEmpty()) "—" else e.primary.map { muscleName(it) }.joinToString(", "))
-            if (e.secondary.isNotEmpty()) ReportFact(stringResource(R.string.forge_library_also_involved), e.secondary.map { muscleName(it) }.joinToString(", "))
-            ReportFact(stringResource(R.string.forge_library_equipment), if (e.equipment.isEmpty()) stringResource(R.string.forge_library_no_equipment)
-                else e.equipment.map { equipmentName(it) }.joinToString(", "))
-            if (d.unilateral) ReportNote(stringResource(R.string.forge_library_unilateral))
-        }
-        // The same ramp as every other muscle figure: full for the muscles the exercise works first, half for the rest.
-        val scale = ForgeBodyStyle.scale()
-        val fills = buildMap {
-            e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, MuscleMapArt.scaleColor(scale, 0.5)) }
-            e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, MuscleMapArt.scaleColor(scale, 1.0)) }
-        }
-        ForgeCard(Modifier.fillMaxWidth()) {
-            ForgeSegmented(listOf(stringResource(R.string.forge_th_front), stringResource(R.string.forge_th_back)),
-                if (side == "front") 0 else 1, Modifier.fillMaxWidth()) { side = if (it == 0) "front" else "back" }
-            ForgeBodyMap(if (ProfileStore.from(context).sex == "female") "female" else "male", side, fills,
-                Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight), e.title)
-        }
-        if (!instructionsFirst) ExerciseInstructions(d.instructions)
-        OverlineHeader(stringResource(R.string.forge_library_your_history), stringResource(R.string.forge_library_this_exercise))
-        ForgeCard(Modifier.fillMaxWidth()) {
-            if (d.records.sessions == 0) ReportNote(stringResource(R.string.forge_library_no_history))
-            else {
-                ReportFact(stringResource(R.string.forge_report_sessions), d.records.sessions.toString())
-                d.records.heaviestKg?.let { ReportFact(stringResource(R.string.forge_library_heaviest), UnitFormatter.massFromKilograms(it, units)) }
-                d.records.estimatedOneRepMaxKg?.let {
-                    ReportFact(stringResource(R.string.forge_report_best_e1rm), UnitFormatter.massFromKilograms(it, units))
-                    ReportNote(stringResource(R.string.forge_library_estimate_note))
-                }
-                d.recent.forEach { recent ->
-                    ReportFact(sessionDate(recent.startTs), pluralStringResource(R.plurals.forge_library_sets, recent.workingSets, recent.workingSets))
-                    if (!recent.isNative) ReportNote(stringResource(R.string.forge_library_imported))
-                    recent.heaviestKg?.let { ReportNote(UnitFormatter.massFromKilograms(it, units)) }
-                }
+        val main = ForgeTokens.StrandPalette.liquidHeart.resolve()
+        val also = ForgeTokens.StrandPalette.metricAmber.resolve()
+        // The downloaded picture, else the body with the exercise's muscles lit, and the way to the pictures.
+        ForgeLocalExerciseMedia(e.id, e.title) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                   verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                ExerciseMuscleFigures(e, main, also)
+                if (d.hasMedia) ExerciseMediaCard(dismissible = false) { mediaSettings = true }
             }
         }
-        ForgeCard(Modifier.fillMaxWidth()) {
-            ReportHeading(stringResource(R.string.forge_library_content_source))
-            ReportNote(librarySourceName(e.source))
-            ReportNote(stringResource(when (e.source) {
-                "user" -> R.string.forge_library_user_source
-                "exercise_db" -> R.string.forge_library_provider_source
-                "imported" -> R.string.forge_library_import_source
-                else -> R.string.forge_library_noop_source
-            }))
-            d.attribution?.let { ReportNote(it) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(e.title, style = Forge.type.title1, color = colors.text, modifier = Modifier.weight(1f))
+            IconButton(onClick = toggleFavorite) { Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                stringResource(if (favorite) R.string.forge_library_unfavorite else R.string.forge_library_favorite),
+                tint = if (favorite) also else colors.textSecondary) }
         }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            MuscleLine(stringResource(R.string.forge_report_primary_muscle),
+                       if (e.primary.isEmpty()) "—" else e.primary.map { muscleName(it) }.joinToString(", "), main)
+            if (e.secondary.isNotEmpty()) MuscleLine(stringResource(R.string.forge_library_also_involved),
+                                                     e.secondary.map { muscleName(it) }.joinToString(", "), also)
+            MuscleLine(stringResource(R.string.forge_library_equipment),
+                       if (e.equipment.isEmpty()) stringResource(R.string.forge_library_no_equipment)
+                       else e.equipment.map { equipmentName(it) }.joinToString(", "), null)
+        }
+        // Before the steps, so it is in reach without reading to the end (iOS keeps it at the screen's bottom edge).
         if (onPick != null) Button(onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.forge_library_add)) }
         else if (d.hasDraft && onAdded != null) Button(enabled = !adding, modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch {
@@ -634,19 +630,128 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
             }
         }) { Text(stringResource(R.string.forge_library_add_workout)) }
         if (failed) ReportNote(stringResource(R.string.forge_library_add_failed))
+        val trained = d.records.sessions > 0
+        val progress = trained && (chosenProgress ?: progressFirst)
+        if (trained) ForgeSegmented(listOf(stringResource(R.string.forge_library_how), StudioText.t("Your progress")),
+                                    if (progress) 1 else 0, Modifier.fillMaxWidth()) { chosenProgress = it == 1 }
+        if (progress) ExerciseProgress(d) else ExerciseInstructions(d.instructions)
+        if (!trained) Text(stringResource(R.string.forge_library_no_history), style = Forge.type.footnote, color = colors.textSecondary)
+        // Where a name comes from matters for the wearer's own and imported exercises, not for the built-in ones.
+        when (e.source) {
+            "user" -> Text(stringResource(R.string.forge_library_user_source), style = Forge.type.footnote, color = colors.textSecondary)
+            "imported" -> Text(stringResource(R.string.forge_library_import_source), style = Forge.type.footnote, color = colors.textSecondary)
+        }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 }
 
+/** The body from both sides with the exercise's muscles in the page's two colours, where there is no picture of it. */
+@Composable
+private fun ExerciseMuscleFigures(e: CoreTrainingLibrary.Row, main: Color, also: Color) {
+    val context = LocalContext.current
+    val gender = if (ProfileStore.from(context).sex == "female") "female" else "male"
+    val fills = buildMap {
+        e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, also) }
+        e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, main) }
+    }
+    val height = ForgeMetrics.chartHeight
+    val width = height * MuscleMapArt.aspect(context, gender)
+    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+        ForgeBodyMap(gender, "front", fills, Modifier.size(width, height), e.title)
+        ForgeBodyMap(gender, "back", fills, Modifier.size(width, height))
+    }
+}
+
+/** A muscle group in the colour the picture lights it in; without one (the equipment) an empty ring. */
+@Composable
+private fun MuscleLine(label: String, names: String, color: Color?) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Box(Modifier.padding(top = 5.dp).size(9.dp).then(
+            if (color != null) Modifier.background(color, CircleShape) else Modifier.border(1.5.dp, colors.textTertiary, CircleShape)))
+        Text(label, style = Forge.type.subhead, color = colors.textSecondary)
+        Text(names, style = Forge.type.subhead, color = colors.text, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+             modifier = Modifier.weight(1f))
+    }
+}
+
+/** What the wearer has lifted: the best estimate large, the heaviest set of each session on a line, the last sessions. */
+@Composable
+private fun ExerciseProgress(d: CoreTrainingLibrary.Detail) {
+    val colors = Forge.colors
+    val units = strengthUnits()
+    d.records.estimatedOneRepMaxKg?.let {
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
+            Text(UnitFormatter.massFromKilograms(it, units), style = forgeFigureStyle(44f), color = colors.text, modifier = Modifier.weight(1f))
+            Text(StudioText.t("Best 1RM · est."), style = Forge.type.footnote, color = colors.textSecondary)
+        }
+    }
+    if (d.recent.isEmpty()) return
+    var range by rememberSaveable { mutableIntStateOf(1) }
+    val zone = remember { java.time.ZoneId.systemDefault() }
+    val today = remember { java.time.LocalDate.now() }
+    // A day's heaviest set, in the wearer's unit.
+    val all = remember(d, units) {
+        d.history.mapNotNull { s -> s.heaviestKg?.let { java.time.Instant.ofEpochSecond(s.startTs).atZone(zone).toLocalDate().toString() to UnitFormatter.mass(it, units) } }
+            .groupBy({ it.first }, { it.second }).map { (day, values) -> day to values.max() }.sortedBy { it.first }
+    }
+    val days = listOf(31L, 92L, 366L, null)[range]
+    val points = remember(all, days) { days?.let { n -> today.minusDays(n).toString().let { from -> all.filter { it.first >= from } } } ?: all }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(stringResource(R.string.forge_library_your_history), style = Forge.type.title2, color = colors.text, modifier = Modifier.weight(1f))
+                Text(StudioText.t("%lld sessions", d.records.sessions), style = Forge.type.caption, color = colors.textTertiary)
+            }
+            if (all.size >= 2) ForgeSegmented(listOf(StudioText.t("1M"), StudioText.t("3M"), StudioText.t("1Y"), StudioText.t("All")),
+                                              range, Modifier.fillMaxWidth()) { range = it }
+            if (points.size >= 2) {
+                val (low, high, ticks) = daysScale(points.map { it.second })
+                val unit = UnitFormatter.massUnit(units)
+                val format: (Double) -> String = { kg ->
+                    java.text.NumberFormat.getNumberInstance(java.util.Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(kg)
+                }
+                val curve = rememberDaysCurve(points, remember(points) { CoreCharts.Window(points.first().first, points.last().first, false) },
+                                              CoreCharts.Kind.MEASURE)
+                ForgeDaysChart(curve, DaysLook(low, high, ticks, axis = format, said = { format(it) + " " + unit },
+                                               figure = ChartFigure.Number(1, unit)),
+                               colors.trainingAccent, StudioText.t("Heaviest set per session"), 130.dp)
+            } else if (all.size >= 2) Box(Modifier.fillMaxWidth().height(130.dp), contentAlignment = Alignment.Center) {
+                Text(StudioText.t("Fewer than two sessions in this range."), style = Forge.type.caption, color = colors.textSecondary)
+            }
+            d.recent.forEachIndexed { index, s ->
+                if (index > 0) FilterDivider()
+                Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).semantics(mergeDescendants = true) {},
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Text(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG)
+                             .withLocale(java.util.Locale.getDefault()).withZone(zone).format(java.time.Instant.ofEpochSecond(s.startTs)),
+                         style = Forge.type.subhead, color = colors.text)
+                    if (!s.isNative) Text(stringResource(R.string.forge_library_imported), style = Forge.type.caption, color = colors.textTertiary)
+                    Spacer(Modifier.weight(1f))
+                    val sets = StudioText.t("%lld sets", s.workingSets)
+                    Text(listOfNotNull(sets, s.heaviestKg?.let { UnitFormatter.massFromKilograms(it, units) }).joinToString(" · "),
+                         style = Forge.type.subhead, color = colors.textSecondary)
+                }
+            }
+            if (d.records.estimatedOneRepMaxKg != null)
+                Text(stringResource(R.string.forge_library_estimate_note), style = Forge.type.caption, color = colors.textTertiary)
+        }
+    }
+}
+
+/** How the exercise is done, step by step (iOS `forgeInstructions`). */
 @Composable
 private fun ExerciseInstructions(steps: List<String>) {
-    OverlineHeader(stringResource(R.string.forge_library_how), stringResource(R.string.forge_library_instructions))
     ForgeCard(Modifier.fillMaxWidth()) {
-        if (steps.isEmpty()) ReportNote(stringResource(R.string.forge_library_no_instructions))
-        steps.forEachIndexed { index, text ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                Text((index + 1).toString(), style = Forge.type.headline, color = Forge.colors.accent)
-                Text(text, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            if (steps.isEmpty()) Text(stringResource(R.string.forge_library_no_instructions), style = Forge.type.subhead,
+                                      color = Forge.colors.textSecondary)
+            steps.forEachIndexed { index, text ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    Text((index + 1).toString(), style = Forge.type.headline, color = Forge.colors.textTertiary, modifier = Modifier.width(20.dp))
+                    Text(text, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                }
             }
         }
     }

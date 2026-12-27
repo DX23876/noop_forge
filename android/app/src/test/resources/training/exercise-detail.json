@@ -27,6 +27,21 @@
     "title" : "Bench press"
   },
   "hasDraft" : false,
+  "hasMedia" : false,
+  "history" : [
+    {
+      "heaviestKg" : 85,
+      "isNative" : false,
+      "startTs" : 1797283841,
+      "workingSets" : 1
+    },
+    {
+      "heaviestKg" : 80,
+      "isNative" : true,
+      "startTs" : 1797370241,
+      "workingSets" : 1
+    }
+  ],
   "instructions" : [
     "Keep a stable setup."
   ],
