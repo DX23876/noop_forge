@@ -9029,5 +9029,12 @@
   "Your strap last reported no alarm, so it will not buzz at %@.": "Твой браслет не сообщал о будильнике, поэтому не завибрирует в %@.",
   "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Пока это не решено, поставь будильник на телефоне. Forge отправляет время снова при каждом подключении браслета. Если это повторяется, перезапусти браслет на странице «Устройства» или полностью заряди его.",
   "Every number is read on this phone. Your coach provider writes the words around them from the data you allowed in Coach settings.": "Каждое число считывается на этом телефоне. Твой поставщик тренера пишет слова вокруг них по данным, которые ты разрешил в настройках тренера.",
-  "Never asks during your quiet hours.": "Никогда не спрашивает в тихие часы."
+  "Never asks during your quiet hours.": "Никогда не спрашивает в тихие часы.",
+  "Never asks between %@ and %@.": "Никогда не спрашивает с %1$@ до %2$@.",
+  "Calibrated by hand": "Откалибровано вручную",
+  "Estimated from %lld days your phone also counted": "Оценка по %lld дням, которые считал и твой телефон",
+  "Estimated from 1 day your phone also counted": "Оценка по 1 дню, который считал и твой телефон",
+  "Connect your phone's step count to estimate steps": "Подключи счётчик шагов телефона, чтобы оценивать шаги",
+  "Need %lld more days where your phone also counted steps": "Нужно ещё %lld дней, когда твой телефон тоже считает шаги",
+  "Need 1 more day where your phone also counted steps": "Нужен ещё 1 день, когда твой телефон тоже считает шаги"
 }

@@ -7876,6 +7876,8 @@
         <item quantity="many">%1$s treningów</item>
         <item quantity="other">%1$s treningu</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Połącz licznik kroków telefonu, aby szacować kroki</string>
+    <string name="today_steps_headline_manual">Skalibrowano ręcznie</string>
     <string name="today_training_read_explanation">Odczyt treningowy, niezależny od Twojego wyniku Recovery.</string>
     <string name="today_unit_bpm">bpm</string>
     <string name="today_unit_ms">nie trenowany</string>

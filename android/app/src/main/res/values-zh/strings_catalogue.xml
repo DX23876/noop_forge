@@ -7741,6 +7741,8 @@
     <plurals name="today_source_workouts">
         <item quantity="other">%1$s 次训练</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">连接手机的步数记录以估算步数</string>
+    <string name="today_steps_headline_manual">手动校准</string>
     <string name="today_training_read_explanation">训练参考，与你的 Recovery 分数无关。</string>
     <string name="today_unit_bpm">bpm</string>
     <string name="today_unit_ms">分钟</string>

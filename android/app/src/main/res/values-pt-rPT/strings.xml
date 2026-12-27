@@ -562,9 +562,7 @@
     <string name="today_unit_rpm">resp./min</string>
     <string name="today_vs_your_baseline">vs. referência</string>
     <string name="today_what_drove_charge">O que influenciou a energia</string>
-    <string name="today_steps_headline_manual">Calibrado manualmente</string>
     <string name="today_steps_headline_calibrated">Estimado com %1$d dias também contados pelo telemóvel</string>
-    <string name="today_steps_headline_connect_phone">Ligue a contagem de passos do telemóvel para estimar passos</string>
     <string name="today_steps_headline_more_days">Faltam %1$d dias também contados pelo telemóvel</string>
     <string name="today_charge_driver_guidance">Cada linha mostra quantos pontos esse sinal alterou a energia face à sua referência calculada no dispositivo. Valor aproximado, não constitui aconselhamento médico.</string>
     <string name="today_confidence_solid">SÓLIDA</string>

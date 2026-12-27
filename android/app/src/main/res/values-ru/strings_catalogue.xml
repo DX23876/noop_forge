@@ -7876,6 +7876,8 @@
         <item quantity="many">%1$s тренировок</item>
         <item quantity="other">%1$s тренировки</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Подключи счётчик шагов телефона, чтобы оценивать шаги</string>
+    <string name="today_steps_headline_manual">Откалибровано вручную</string>
     <string name="today_training_read_explanation">Тренировочный показатель, отдельный от вашего показателя Recovery.</string>
     <string name="today_unit_bpm">уд/мин</string>
     <string name="today_unit_ms">мис</string>

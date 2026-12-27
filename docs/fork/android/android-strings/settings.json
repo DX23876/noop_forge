@@ -1,4 +1,4 @@
-{"open_at_most": 258, "strings": [
+{"open_at_most": 256, "strings": [
   {"name": "forge_settings_group_notifications_alerts", "why": "open"},
   {"name": "push_settings_row_detail", "why": "open"},
   {"name": "fast_link_phy", "why": "open"},
@@ -73,9 +73,7 @@
   {"name": "l10n_data_sources_screen_last_shared_6bf8389c", "why": "open"},
   {"name": "l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315", "why": "open"},
   {"name": "l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0", "why": "open"},
-  {"name": "today_steps_headline_manual", "why": "open"},
   {"name": "today_steps_headline_calibrated", "why": "open"},
-  {"name": "today_steps_headline_connect_phone", "why": "open"},
   {"name": "today_steps_headline_more_days", "why": "open"},
   {"name": "settings_waist_footnote_set", "why": "open"},
   {"name": "ground_truth_subtitle", "why": "open"},

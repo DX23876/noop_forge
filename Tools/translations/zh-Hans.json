@@ -9140,5 +9140,12 @@
   "Your strap last reported no alarm, so it will not buzz at %@.": "你的手环上次没有报告任何闹钟，所以 %@ 不会震动。",
   "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "在解决之前，请在手机上设一个闹钟。每次手环连接时，Forge 都会重新发送时间。如果问题持续，请在“设备”页面重启手环，或将其充满电。",
   "Every number is read on this phone. Your coach provider writes the words around them from the data you allowed in Coach settings.": "所有数字都在这部手机上读取。你的教练服务商会根据你在教练设置中允许的数据，撰写这些数字周围的文字。",
-  "Never asks during your quiet hours.": "在你的安静时段内绝不会询问。"
+  "Never asks during your quiet hours.": "在你的安静时段内绝不会询问。",
+  "Never asks between %@ and %@.": "%1$@ 至 %2$@ 之间绝不会询问。",
+  "Calibrated by hand": "手动校准",
+  "Estimated from %lld days your phone also counted": "根据你的手机同时记录的 %lld 天估算",
+  "Estimated from 1 day your phone also counted": "根据你的手机同时记录的 1 天估算",
+  "Connect your phone's step count to estimate steps": "连接手机的步数记录以估算步数",
+  "Need %lld more days where your phone also counted steps": "还需要 %lld 天由你的手机同时记录步数",
+  "Need 1 more day where your phone also counted steps": "还需要 1 天由你的手机同时记录步数"
 }

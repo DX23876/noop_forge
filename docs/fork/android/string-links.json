@@ -7648,6 +7648,8 @@
   "today_source_whoop": "Whoop",
   "today_source_workout_files": "Workout files",
   "today_source_workouts": {"key": "%lld workouts", "args": ["1$s"], "plural": true},
+  "today_steps_headline_connect_phone": "Connect your phone's step count to estimate steps",
+  "today_steps_headline_manual": "Calibrated by hand",
   "today_training_read_explanation": "A training read, separate from your Charge score.",
   "today_unit_bpm": "bpm",
   "today_unit_ms": "ms",

@@ -7831,6 +7831,8 @@
         <item quantity="many">%1$s allenamenti</item>
         <item quantity="other">%1$s allenamenti</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Collega il conteggio passi del telefono per stimare i passi</string>
+    <string name="today_steps_headline_manual">Calibrato a mano</string>
     <string name="today_training_read_explanation">Una lettura per l\'allenamento, separata dal tuo punteggio Recovery.</string>
     <string name="today_unit_bpm">bpm</string>
     <string name="today_unit_ms">ms</string>

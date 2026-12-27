@@ -570,9 +570,7 @@
     <string name="today_unit_rpm">resp./min</string>
     <string name="today_vs_your_baseline">frente a tu referencia</string>
     <string name="today_what_drove_charge">Qué influyó en la carga</string>
-    <string name="today_steps_headline_manual">Calibrado manualmente</string>
     <string name="today_steps_headline_calibrated">Estimado con %1$d días contabilizados también por el teléfono</string>
-    <string name="today_steps_headline_connect_phone">Conecta el recuento de pasos del teléfono para estimar pasos</string>
     <string name="today_steps_headline_more_days">Faltan %1$d días contabilizados también por el teléfono</string>
     <string name="today_charge_driver_guidance">Cada línea muestra cuántos puntos movió esa señal Recovery frente a tu referencia calculada en el dispositivo. Es una aproximación, no un consejo médico.</string>
     <string name="today_confidence_solid">SÓLIDA</string>

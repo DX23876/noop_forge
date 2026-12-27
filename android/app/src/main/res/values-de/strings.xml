@@ -580,9 +580,7 @@
     <string name="today_unit_rpm">Atemz./Min.</string>
     <string name="today_vs_your_baseline">vs. deinem Basiswert</string>
     <string name="today_what_drove_charge">Einflüsse auf Recovery</string>
-    <string name="today_steps_headline_manual">Manuell kalibriert</string>
     <string name="today_steps_headline_calibrated">Aus %1$d Tagen mit Smartphone-Schritten geschätzt</string>
-    <string name="today_steps_headline_connect_phone">Verbinde die Schrittzählung deines Smartphones, um Schritte zu schätzen</string>
     <string name="today_steps_headline_more_days">Noch %1$d Tage mit Smartphone-Schritten nötig</string>
     <string name="today_charge_driver_guidance">Jede Zeile zeigt, um wie viele Punkte dieses Signal deine Recovery gegenüber deinem geräteinternen Basiswert verändert hat. Näherungswert, keine medizinische Beratung.</string>
     <string name="today_confidence_solid">STABIL</string>

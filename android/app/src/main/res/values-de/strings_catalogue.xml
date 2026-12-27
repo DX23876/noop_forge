@@ -7786,6 +7786,8 @@
         <item quantity="one">%1$s Workout</item>
         <item quantity="other">%1$s Workouts</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Verbinde die Schrittzählung deines Telefons, um Schritte zu schätzen</string>
+    <string name="today_steps_headline_manual">Manuell kalibriert</string>
     <string name="today_training_read_explanation">Ein Trainingswert, unabhängig von deiner Recovery.</string>
     <string name="today_unit_bpm">bpm</string>
     <string name="today_unit_ms">ms</string>

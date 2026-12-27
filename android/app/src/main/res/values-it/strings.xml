@@ -598,9 +598,7 @@
     <string name="today_unit_rpm">rpm</string>
     <string name="today_vs_your_baseline">rispetto alla tua linea di base</string>
     <string name="today_what_drove_charge">Cosa ha determinato la carica</string>
-    <string name="today_steps_headline_manual">Calibrato a mano</string>
     <string name="today_steps_headline_calibrated">Stima basata su %1$d giorni in cui anche il telefono ha contato i passi</string>
-    <string name="today_steps_headline_connect_phone">Collega il conteggio passi del telefono per stimare i passi</string>
     <string name="today_steps_headline_more_days">Servono altri %1$d giorni in cui anche il telefono conta i passi</string>
     <string name="today_charge_driver_guidance">Ogni riga mostra di quanti punti quel segnale ha spostato la carica rispetto alla linea di base sul dispositivo. Valore approssimativo, non un consiglio medico.</string>
     <string name="today_confidence_solid">STABILE</string>

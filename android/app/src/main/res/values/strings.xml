@@ -681,9 +681,7 @@
     <string name="today_unit_rpm">rpm</string>
     <string name="today_vs_your_baseline">vs your baseline</string>
     <string name="today_what_drove_charge">What drove Recovery</string>
-    <string name="today_steps_headline_manual">Calibrated by hand</string>
     <string name="today_steps_headline_calibrated">Estimated from %1$d days your phone also counted</string>
-    <string name="today_steps_headline_connect_phone">Connect your phone’s step count to estimate steps</string>
     <string name="today_steps_headline_more_days">Need %1$d more days where your phone also counted steps</string>
     <string name="today_charge_driver_guidance">Each line shows how many points that signal moved Recovery versus your on-device baseline. Approximate, not medical advice.</string>
     <string name="today_confidence_solid">SOLID</string>

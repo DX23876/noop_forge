@@ -10205,5 +10205,12 @@
   "Your strap last reported no alarm, so it will not buzz at %@.": "Twój pasek nie zgłosił alarmu, więc nie zawibruje o %@.",
   "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Do czasu rozwiązania problemu ustaw budzik w telefonie. Forge wysyła godzinę ponownie przy każdym połączeniu paska. Jeśli to się powtarza, uruchom pasek ponownie na stronie Urządzenia lub w pełni go naładuj.",
   "Every number is read on this phone. Your coach provider writes the words around them from the data you allowed in Coach settings.": "Każda liczba jest odczytywana na tym telefonie. Twój dostawca trenera pisze słowa wokół nich na podstawie danych, na które pozwoliłeś w ustawieniach trenera.",
-  "Never asks during your quiet hours.": "Nigdy nie pyta w godzinach ciszy."
+  "Never asks during your quiet hours.": "Nigdy nie pyta w godzinach ciszy.",
+  "Never asks between %@ and %@.": "Nigdy nie pyta między %1$@ a %2$@.",
+  "Calibrated by hand": "Skalibrowano ręcznie",
+  "Estimated from %lld days your phone also counted": "Oszacowano z %lld dni, które liczył też twój telefon",
+  "Estimated from 1 day your phone also counted": "Oszacowano z 1 dnia, który liczył też twój telefon",
+  "Connect your phone's step count to estimate steps": "Połącz licznik kroków telefonu, aby szacować kroki",
+  "Need %lld more days where your phone also counted steps": "Potrzeba jeszcze %lld dni, w których telefon też policzy kroki",
+  "Need 1 more day where your phone also counted steps": "Potrzeba jeszcze 1 dnia, w którym telefon też policzy kroki"
 }

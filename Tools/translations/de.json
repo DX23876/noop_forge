@@ -9030,5 +9030,12 @@
   "Paste your Hevy API key first.": "Füge zuerst deinen Hevy-API-Schlüssel ein.",
   "Building index…": "Index wird aufgebaut…",
   "Refresh Fitness Age": "Fitness-Alter aktualisieren",
-  "Estimated basal rate per 24 h": "Geschätzter Grundumsatz in 24 Std."
+  "Estimated basal rate per 24 h": "Geschätzter Grundumsatz in 24 Std.",
+  "Never asks between %@ and %@.": "Fragt nie zwischen %@ und %@.",
+  "Calibrated by hand": "Manuell kalibriert",
+  "Estimated from %lld days your phone also counted": "Geschätzt aus %lld Tagen, die dein Telefon ebenfalls gezählt hat",
+  "Estimated from 1 day your phone also counted": "Geschätzt aus 1 Tag, den dein Telefon ebenfalls gezählt hat",
+  "Connect your phone's step count to estimate steps": "Verbinde die Schrittzählung deines Telefons, um Schritte zu schätzen",
+  "Need %lld more days where your phone also counted steps": "Noch %lld Tage nötig, an denen dein Telefon ebenfalls Schritte zählt",
+  "Need 1 more day where your phone also counted steps": "Noch 1 Tag nötig, an dem dein Telefon ebenfalls Schritte zählt"
 }

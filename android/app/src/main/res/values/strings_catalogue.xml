@@ -7786,6 +7786,8 @@
         <item quantity="one">%1$s workout</item>
         <item quantity="other">%1$s workouts</item>
     </plurals>
+    <string name="today_steps_headline_connect_phone">Connect your phone\'s step count to estimate steps</string>
+    <string name="today_steps_headline_manual">Calibrated by hand</string>
     <string name="today_training_read_explanation">A training read, separate from your Recovery score.</string>
     <string name="today_unit_bpm">bpm</string>
     <string name="today_unit_ms">ms</string>

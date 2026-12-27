@@ -598,9 +598,7 @@
     <string name="today_unit_rpm">об/мин</string>
     <string name="today_vs_your_baseline">относительно вашей нормы</string>
     <string name="today_what_drove_charge">Что повлияло на Recovery</string>
-    <string name="today_steps_headline_manual">Откалибровано вручную</string>
     <string name="today_steps_headline_calibrated">Оценка по %1$d дням, когда ваш телефон тоже считал</string>
-    <string name="today_steps_headline_connect_phone">Подключите счётчик шагов телефона, чтобы оценивать шаги</string>
     <string name="today_steps_headline_more_days">Нужно ещё %1$d дней, когда ваш телефон тоже считал шаги</string>
     <string name="today_charge_driver_guidance">Каждая строка показывает, на сколько пунктов этот сигнал сдвинул Recovery относительно вашей нормы на устройстве. Приблизительно, не медицинская рекомендация.</string>
     <string name="today_confidence_solid">Стабильный</string>
