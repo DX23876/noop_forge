@@ -45,6 +45,26 @@ final class LongTermGoalReaderTests: XCTestCase {
         }
     }
 
+    /// The lines under a goal's value and its weekly goal come from the shared draft, so both phones say them.
+    @MainActor
+    func testTheSetupSaysWhatAGoalIsMeasuredFrom() throws {
+        func draft(_ id: GoalTemplateID, target: Double) -> LongTermGoalDraft {
+            LongTermGoalDraft(template: GoalCatalog.template(id), target: target)
+        }
+        let distance = draft(.distanceTotal, target: 500)
+        XCTAssertEqual(distance.valueFacts.count, 4, "so far, average, needed, and which workouts count")
+        XCTAssertEqual(distance.weeklyControl?.range, 1...5_000)
+        XCTAssertNotNil(distance.weeklyFact)
+
+        let longest = draft(.longest, target: 10)
+        XCTAssertEqual(longest.valueFacts.count, 1)
+        XCTAssertFalse(longest.managedLately)
+
+        let steady = draft(.sleepConsistency, target: 80)
+        XCTAssertNil(steady.weeklyControl)
+        XCTAssertNotNil(steady.weeklyInsteadOfControl)
+    }
+
     /// Losing weight, now 90, target 85, from a day at 83: read as it stands that goal counts upwards and is reached
     /// the moment it is saved.
     @MainActor

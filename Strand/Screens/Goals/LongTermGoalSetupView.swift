@@ -177,25 +177,13 @@ struct LongTermGoalSetupView: View {
 
     private var metric: LongTermMetric? { draft.metric }
     private var weeklyMetric: PeriodMetric? { draft.weeklyMetric }
-    private var sportFilter: [String] { draft.sportFilter }
-    private func matchingRows() -> [WorkoutRow] { draft.matchingRows() }
-    private var recentPerWeek: Double { draft.recentPerWeek }
-    private var recentSessionsPerWeek: Double { draft.recentSessionsPerWeek }
-    private var yearStart: Date { draft.yearStart }
-    private var countFrom: Date { draft.countFrom }
-    private var collectedSoFar: Double { draft.collectedSoFar }
-    private var weeksToEnd: Double { draft.weeksToEnd }
-    private var bestLast12Weeks: Double? { draft.bestLast12Weeks }
     private var currentLevel: Double? { draft.currentLevel }
     private var hasMeasuredStart: Bool { draft.hasMeasuredStart }
     private var levelStep: (step: Double, range: ClosedRange<Double>) { draft.levelStep }
     private var recentAgeLessPerWeek: Double? { draft.recentAgeLessPerWeek }
-    private var hasLiftingLog: Bool { draft.hasLiftingLog }
-    private var recentKmPerWeek: Double { draft.recentKmPerWeek }
     private var shape: GoalShape? { draft.shape }
     private var perWeekStep: (step: Double, range: ClosedRange<Double>) { draft.perWeekStep }
     private var safety: GoalSafetyGate.Assessment? { draft.safety }
-    private func suggestedPerWeek() -> Double { draft.suggestedPerWeek() }
     private func sumStep(_ value: Double) -> Double { draft.sumStep(value) }
     private func safeDate() -> Date { draft.safeDate() }
     private func suggest() { var d = draft; d.suggest(); apply(d) }
@@ -440,13 +428,7 @@ struct LongTermGoalSetupView: View {
                         .onChange(of: countFromYearStart) { _ in resuggestSum(); suggestWeekly() }
                     GoalDateField(label: "By", selection: $endDate, from: now.addingTimeInterval(7 * 86_400))
                         .onChange(of: endDate) { _ in suggestWeekly() }
-                    factLine(String(localized: "So far: \(LongTermFormat.value(collectedSoFar, metric))"))
-                    factLine(String(localized: "Your average: \(LongTermFormat.value(recentPerWeek, metric))/week"))
-                    let needed = max(0, target - collectedSoFar) / weeksToEnd
-                    factLine(String(localized: "Needed: \(LongTermFormat.value(needed, metric))/week"))
-                    if metric == .distanceTotal {
-                        factLine(String(localized: "Only workouts with a distance count: from your phone, a watch or a file. A workout only the strap recorded has none."))
-                    }
+                    factLines(draft.valueFacts)
                 }
             }
         }
@@ -463,8 +445,8 @@ struct LongTermGoalSetupView: View {
                             .buttonStyle(.noopBordered).controlSize(.small)
                     }
                 }
-                factLine(String(localized: "Your longest in the last 12 weeks: \(bestLast12Weeks.map { LongTermFormat.value($0, .longestDistance) } ?? "–")"))
-                if let best = bestLast12Weeks, best >= target {
+                factLines(draft.valueFacts)
+                if draft.managedLately {
                     Label("You already managed this lately. Aim further?", systemImage: "exclamationmark.circle")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarningForeground)
                 }
@@ -526,15 +508,7 @@ struct LongTermGoalSetupView: View {
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarningForeground)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if metric == .vo2max {
-                        factLine(currentLevel == nil ? String(localized: "In ml/kg/min. No reading yet: set the start yourself.")
-                                                     : String(localized: "In ml/kg/min, from your recent readings."))
-                    } else if metric == .restingHr {
-                        factLine(String(localized: "Measured as the average of your last 28 nights. The goal counts as reached once that average holds at the target."))
-                    } else if metric != .weight {
-                        factLine(currentLevel == nil ? String(localized: "No reading yet: set the start yourself.")
-                                                     : String(localized: "Start from your recent readings."))
-                    }
+                    factLines(draft.valueFacts)
                     Toggle("Reach it by a date", isOn: $hasDate)
                         .onChange(of: hasDate) { on in if on { targetDate = safeDate() } }
                     if hasDate {
@@ -544,7 +518,7 @@ struct LongTermGoalSetupView: View {
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarningForeground)
                         }
                     } else {
-                        factLine(String(localized: "Without a date the page shows your pace and when you reach the next mark."))
+                        factLine(draft.noDateFact)
                     }
                 }
             }
@@ -560,7 +534,7 @@ struct LongTermGoalSetupView: View {
                 let width = shownStep($band, .weight, step: 0.5, range: 0.5...5)
                 stepperRow("Band", value: width.value, step: width.step, range: width.range,
                            text: String(localized: "± \(LongTermFormat.value(band, .weight))"))
-                factLine(String(localized: "On track when four in five weigh-ins of the last four weeks are inside the band."))
+                factLines(draft.valueFacts)
             }
         }
     }
@@ -580,15 +554,12 @@ struct LongTermGoalSetupView: View {
                                    text: LongTermFormat.hoursAndMinutes(threshold))
                     case .habitDays:
                         habitPicker
-                    case .workouts:
-                        factLine(String(localized: "Your average lately: \(LongTermFormat.number(recentSessionsPerWeek)) a week"))
                     default:
                         EmptyView()
                     }
                     Toggle("Keep it going without an end", isOn: $openEnded)
-                    if openEnded {
-                        factLine(String(localized: "Judged over a rolling 12 weeks from the first week on: on track from 80 % of weeks kept."))
-                    } else {
+                    factLines(draft.rhythmFacts)
+                    if !openEnded {
                         Stepper(value: $fixedWeeks, in: 4...52) {
                             Text("For \(fixedWeeks) weeks").font(StrandFont.body)
                         }
@@ -634,12 +605,7 @@ struct LongTermGoalSetupView: View {
                 if let metric {
                     stepperRow(metric == .paceAverage ? "Pace" : "Average", value: $target, step: levelStep.step,
                                range: levelStep.range, text: LongTermFormat.value(target, metric))
-                    let last = metric == .paceAverage ? String(localized: "Your pace over the last 8 weeks")
-                                                      : String(localized: "Your last 28 days")
-                    factLine("\(last): \(currentLevel.map { LongTermFormat.value($0, metric) } ?? "–")")
-                    if metric == .paceAverage {
-                        factLine(String(localized: "Counts runs of 3 km or more: total time over total distance."))
-                    }
+                    factLines(draft.valueFacts)
                 }
             }
         }
@@ -650,10 +616,8 @@ struct LongTermGoalSetupView: View {
         if let template {
             NoopCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 12) {
-                    if let weekly = template.id.weeklyMetric {
-                        factLine(String(localized: "This goal is measured by its weekly goal: \(LongTermFormat.perWeek(target, weekly)). Each week you keep counts."))
-                    } else if template.id == .sleepConsistency {
-                        factLine(String(localized: "Regularity is judged night by night against the four nights before, so this goal needs no weekly goal."))
+                    if let instead = draft.weeklyInsteadOfControl {
+                        factLine(instead)
                     } else {
                         Toggle("Add a weekly goal", isOn: $weeklyOn)
                         if weeklyOn { weeklyControls(template) }
@@ -665,61 +629,18 @@ struct LongTermGoalSetupView: View {
 
     @ViewBuilder
     private func weeklyControls(_ template: GoalTemplate) -> some View {
-        switch template.id {
-        case .distanceTotal, .timeTotal, .workoutsTotal:
-            let weekly: PeriodMetric = template.id == .distanceTotal ? .distance
-                : template.id == .timeTotal ? .trainingMinutes : .workouts
-            stepperRow("This week", value: $weeklyTarget, step: weekly == .trainingMinutes ? 10 : 1, range: 1...5_000,
-                       text: LongTermFormat.perWeek(weeklyTarget, weekly))
-            factLine(String(localized: "It follows the long-term goal: each new week gets what is still needed, never more than 10 % above your recent running weeks (20 % for other sports)."))
-        case .stepsTotal:
-            stepperRow("Days of 8,000 steps", value: $weeklyTarget, step: 1, range: 1...7,
-                       text: LongTermFormat.perWeek(weeklyTarget, .stepDays))
-        case .stepsAverage:
-            stepperRow("Step days", value: $weeklyTarget, step: 1, range: 1...7,
-                       text: String(localized: "\(LongTermFormat.number(weeklyTarget)) days from \(LongTermFormat.value(target, .stepsAverage)) steps"))
-        case .longest, .event:
-            stepperRow("Per week", value: $weeklyTarget, step: 1, range: 1...300,
-                       text: LongTermFormat.value(weeklyTarget, .distanceTotal))
-        case .weightLose, .weightMaintain:
+        if template.id == .weightLose || template.id == .weightMaintain {
             Picker("Weekly goal", selection: $weeklyChoice) {
                 Text("Workouts").tag(WeeklyChoice.workouts)
                 Text("Step days").tag(WeeklyChoice.stepDays)
             }
             .pickerStyle(.segmented)
             .onChange(of: weeklyChoice) { choice in weeklyTarget = choice == .workouts ? 3 : 5 }
-            stepperRow(weeklyChoice == .workouts ? "Workouts" : "Days of 8,000 steps",
-                       value: $weeklyTarget, step: 1, range: 1...7,
-                       text: LongTermFormat.number(weeklyTarget))
-            factLine(String(localized: "Weight swings a kilo or two within a week, so the week counts what you do, not the scale."))
-        case .weightGain, .leanMass:
-            if hasLiftingLog {
-                stepperRow("Working sets", value: $weeklyTarget, step: 5, range: 5...300,
-                           text: LongTermFormat.perWeek(weeklyTarget, .workingSets))
-            } else {
-                stepperRow("Workouts", value: $weeklyTarget, step: 1, range: 1...14,
-                           text: LongTermFormat.perWeek(weeklyTarget, .workouts))
-            }
-        case .bodyFat, .waist:
-            stepperRow("Workouts", value: $weeklyTarget, step: 1, range: 1...14,
-                       text: LongTermFormat.perWeek(weeklyTarget, .workouts))
-        case .vo2max, .restingHr, .sleepHeartRate:
-            stepperRow("Zone 2+ minutes", value: $weeklyTarget, step: 10, range: 30...1_200,
-                       text: LongTermFormat.perWeek(weeklyTarget, .zoneMinutes))
-            factLine(String(localized: "Time in zone 2 and above is what moves aerobic fitness. The WHO suggests 150 minutes a week."))
-        case .sleepAverage:
-            stepperRow("Nights", value: $weeklyTarget, step: 1, range: 1...7,
-                       text: String(localized: "\(LongTermFormat.number(weeklyTarget)) nights from \(LongTermFormat.hoursAndMinutes(max(5, target - 0.5)))"))
-        case .hrvAverage, .recoveryAverage:
-            stepperRow("Nights", value: $weeklyTarget, step: 1, range: 1...7,
-                       text: String(localized: "\(LongTermFormat.number(weeklyTarget)) nights from \(LongTermFormat.hoursAndMinutes(7))"))
-            factLine(String(localized: "Nothing moves HRV and recovery as reliably as enough sleep, so the week counts nights of 7 hours or more."))
-        case .paceAverage:
-            stepperRow("Runs", value: $weeklyTarget, step: 1, range: 1...14,
-                       text: LongTermFormat.perWeek(weeklyTarget, .workouts))
-        default:
-            EmptyView()
         }
+        if let control = draft.weeklyControl {
+            stepperRow(LocalizedStringKey(control.title), value: $weeklyTarget, step: control.step, range: control.range, text: control.text)
+        }
+        if let fact = draft.weeklyFact { factLine(fact) }
     }
 
     @ViewBuilder
@@ -729,7 +650,7 @@ struct LongTermGoalSetupView: View {
                 GoalHeroCard(title: title.isEmpty ? template.title.localizedCatalogValue : title,
                              stateWord: String(localized: "Starting"), stateSymbol: "hourglass",
                              stateTone: .neutral, icon: template.icon, iconTint: StrandPalette.accent,
-                             heroValue: previewValue, heroCaption: previewCaption,
+                             heroValue: draft.previewValue, heroCaption: draft.previewCaption,
                              stats: [], compact: true) {
                     GoalHeroImage(name: GoalPhoto.name(for: template.area))
                 }
@@ -748,29 +669,6 @@ struct LongTermGoalSetupView: View {
                 .buttonStyle(.noopProminent)
                 .controlSize(.large)
             }
-        }
-    }
-
-    private var previewValue: String {
-        guard let template, let metric else { return "" }
-        switch template.shape {
-        case .best: return LongTermFormat.value(target, .longestDistance)
-        case .consistency: return template.id.weeklyMetric.map { LongTermFormat.perWeek(target, $0) } ?? ""
-        case .maintain: return String(localized: "\(LongTermFormat.value(target, metric)) ± \(LongTermFormat.value(band, metric))")
-        case .sum, .target, .average: return LongTermFormat.value(target, metric)
-        }
-    }
-
-    private var previewCaption: String? {
-        guard let template else { return nil }
-        switch template.shape {
-        case .sum: return String(localized: "by \(LongTermFormat.shortDate(endDate))")
-        case .best, .target:
-            if hasDate { return String(localized: "by \(LongTermFormat.shortDate(targetDate))") }
-            return metric == .vo2max ? "ml/kg/min" : nil
-        case .consistency: return LongTermFormat.dayBar(template.id.weeklyMetric ?? .workouts, threshold: threshold)
-        case .average: return String(localized: "target, as a 28-day average")
-        case .maintain: return nil
         }
     }
 
@@ -850,6 +748,10 @@ struct LongTermGoalSetupView: View {
                 Text(verbatim: text).font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
             }
         }
+    }
+
+    private func factLines(_ lines: [String]) -> some View {
+        ForEach(lines, id: \.self) { factLine($0) }
     }
 
     private func factLine(_ text: String) -> some View {
