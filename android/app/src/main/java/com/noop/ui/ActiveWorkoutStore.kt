@@ -12,12 +12,11 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Durable persistence for an in-flight MANUALLY-STARTED workout (#529): its start, pulse and pauses. The way of a GPS
- * workout and the state of a guided plan lie beside it ([com.noop.location.WorkoutTrail]).
+ * The durable copy of the workout that runs: its start, pulse and pauses. The way of a GPS workout and the state of a
+ * guided plan lie beside it ([com.noop.location.WorkoutTrail]); [InterruptedWorkout] puts the two together again.
  *
- * A running workout lives in the ViewModel's in-memory `_activeWorkout` (and the way in the process-level
- * [com.noop.location.GpsSession]), so if Android kills the process mid-session it has to be read back from disk to be
- * continued, or ended and saved.
+ * The workout lives in memory ([WorkoutsHost], and its way in the process-level [com.noop.location.GpsSession]), so if
+ * Android kills the process mid-session it has to be read back from disk to be continued, or ended and saved.
  *
  * The snapshot (start time, sport, the accumulated HR samples and running stats) lives in the shared core's
  * journal ([ActiveWorkoutJournal], `ActiveWorkoutJournal` in StrandCore, the files iOS uses): a small header
@@ -26,7 +25,7 @@ import java.util.concurrent.Executors
  * SharedPreferences on every sample; a snapshot still under that key is moved into the journal on the first
  * load and the key removed once the core says the journal holds it.
  *
- * The target zone stays in SharedPreferences.
+ * The target zone stays in SharedPreferences, beside the journal.
  */
 class ActiveWorkoutStore(private val prefs: SharedPreferences, private val journal: ActiveWorkoutJournal? = null) {
 

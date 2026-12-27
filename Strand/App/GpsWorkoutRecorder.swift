@@ -1,6 +1,9 @@
 import Foundation
 import CoreLocation
 import Combine
+#if os(iOS)
+import UIKit
+#endif
 import StrandAnalytics   // WorkoutsTrace + TestCentre: the GPS-fix line for the Workouts test mode
 
 // MARK: - GPS workout recording on Apple (#524)
@@ -575,10 +578,18 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
     /// When-In-Use if not yet decided; fails safe (records nothing) if denied / restricted / unavailable.
     /// A re-arm resets the track. Returns immediately — fixes arrive on the native async stream (or the
     /// manager delegate on macOS 13).
-    func start(startMs: Int64, maxSpeedMps: Double = 12) {
+    ///
+    /// `fromBackground` is a start that may come while the app is off screen, where iOS gives no location: the route
+    /// then begins when the app is opened (`appBecameActive`). A recorder standing by is running already and goes on.
+    func start(startMs: Int64, maxSpeedMps: Double = 12, fromBackground: Bool = false) {
         observesPausedMotion = false
-        stopUpdates()
-        endBackgroundActivity()
+        let running = isStandingBy && locationUpdatesTask != nil
+        isStandingBy = false
+        waitsForApp = false
+        if !running {
+            stopUpdates()
+            endBackgroundActivity()
+        }
         journal.clear()
         unjournaledPoints.removeAll()
         track.removeAll()
@@ -601,6 +612,15 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
         pointCount = 0
         rawFixCount = 0
         lastFixMs = 0
+        if running {
+            state = .acquiring
+            return
+        }
+        if fromBackground, Self.appIsOffScreen {
+            waitsForApp = true
+            state = .failed
+            return
+        }
         switch manager.authorizationStatus {
         case .notDetermined:
             // Ask now; updates begin in `locationManagerDidChangeAuthorization` once the user answers.
@@ -647,6 +667,8 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
     @discardableResult
     func stop(preserveJournal: Bool = false) -> [RouteMath.LatLng] {
         observesPausedMotion = false
+        isStandingBy = false
+        waitsForApp = false
         flushJournal()
         stopUpdates()
         state = .idle
@@ -699,6 +721,11 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
         captureNotBeforeMs = max(startMs, nowMs)
         // An automatic pause kept the sequence alive, so beginUpdates must not leave state as paused.
         if locationUpdatesTask != nil { state = .acquiring }
+        if waitsForApp {
+            state = .failed
+            guard !Self.appIsOffScreen else { return }
+            waitsForApp = false
+        }
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
             beginUpdates()
@@ -710,6 +737,53 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
         default:
             state = .unavailable
         }
+    }
+
+    // MARK: Before the start
+
+    /// GPS runs for a workout that waits for its start by double tap. Nothing is recorded before `start`.
+    @Published private(set) var isStandingBy = false
+    /// A position good enough to begin a route with has arrived while standing by.
+    @Published private(set) var standByHasFix = false
+    /// The workout started while the app was off screen; its route begins when the app is opened.
+    private(set) var waitsForApp = false
+
+    private static var appIsOffScreen: Bool {
+        #if os(iOS)
+        UIApplication.shared.applicationState == .background
+        #else
+        false
+        #endif
+    }
+
+    func standBy() {
+        guard state == .idle, !isStandingBy else { return }
+        isStandingBy = true
+        standByHasFix = false
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            state = .requestingPermission
+            manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            beginUpdates()
+        default:
+            state = .denied
+        }
+    }
+
+    func endStandBy() {
+        guard isStandingBy else { return }
+        isStandingBy = false
+        standByHasFix = false
+        stopUpdates()
+        endBackgroundActivity()
+        state = .idle
+    }
+
+    /// The app is on screen: a route that could not begin in the pocket begins now.
+    func appBecameActive() {
+        guard waitsForApp, state == .failed, pausedAtMs == nil else { return }
+        resume()
     }
 
     /// The encoded polyline + distance for the captured route, or nil when fewer than two points landed
@@ -822,6 +896,10 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
     func receiveLocations(_ locations: [CLLocation], stationary: Bool = false,
                           locationUnavailable: Bool = false, accuracyLimited: Bool = false) {
         guard state != .idle, state != .paused || observesPausedMotion else { return }
+        if isStandingBy {
+            if locations.contains(where: { (0...25).contains($0.horizontalAccuracy) }) { standByHasFix = true }
+            return
+        }
         if locationUnavailable || accuracyLimited || (locations.isEmpty && !stationary) {
             signalUnavailable()
             return
@@ -841,6 +919,7 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
     /// A missing signal freezes the retained distance. The next usable fix joins the route only if the
     /// filter can explain the jump from the last point; otherwise it starts a new segment there.
     private func signalUnavailable() {
+        if isStandingBy { return }
         markGap()
         if pausedAtMs == nil { state = track.isEmpty ? .acquiring : .failed }
         onMotion?(nil, false, .now)

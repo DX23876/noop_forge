@@ -772,6 +772,9 @@ final class AppModel: ObservableObject {
 
         TrainingSensorHub.shared.live = live
         AppModel.shared = self   // publish for App Intents (Shortcuts) , see the static above (#42)
+        // A finish by double tap that was still held when the app was ended is carried out here.
+        StrapWorkoutControl.shared.attach(self, workoutChanges: $activeWorkout.map { $0 != nil }
+            .removeDuplicates().eraseToAnyPublisher())
 
         // Seed the BLE client with the persisted "Continuous HRV capture" intent so `wantsRealtime`
         // reflects it from launch , the reconciler then arms the dense stream as soon as the strap bonds
@@ -1362,8 +1365,11 @@ final class AppModel: ObservableObject {
     /// name; callers that don't pick a sport get the catalogue default "Other", parity with Android's
     /// `startWorkout(sport:)`). The active card on Live then shows elapsed time, live HR and strain
     /// building; End scores + saves it under this sport. Confirms with a single buzz. (#519)
+    ///
+    /// `fromStrap` is a start by double tap (`StrapWorkoutControl`), which buzzes its own answer and may come while
+    /// the phone is locked: a route then begins once the app is on screen, since iOS starts location only there.
     func startWorkout(sport: String = WorkoutCatalog.defaultSportName, targetZone: Int? = nil,
-                      gpsEnabled: Bool? = nil) {
+                      gpsEnabled: Bool? = nil, fromStrap: Bool = false) {
         guard activeWorkout == nil, workoutCompletion == nil, !workoutSaveFailed else { return }
         lastWorkout = nil
         let name = sport.trimmingCharacters(in: .whitespaces)
@@ -1412,7 +1418,7 @@ final class AppModel: ObservableObject {
         }
         if activeWorkoutIsGps {
             gpsRecorder.start(startMs: Int64(started.timeIntervalSince1970 * 1000),
-                              maxSpeedMps: WorkoutCatalog.gpsMaxSpeedMps(for: resolved))
+                              maxSpeedMps: WorkoutCatalog.gpsMaxSpeedMps(for: resolved), fromBackground: fromStrap)
             workoutAltimeter.start()
         }
         if let workout = activeWorkout { voiceCoach.begin(usesRoute: activeWorkoutIsGps, workoutID: workout.id) }
@@ -1429,7 +1435,7 @@ final class AppModel: ObservableObject {
         // off (the gate is one UserDefaults bool read), so the lifecycle of a missing workout is visible.
         emitWorkoutsTrace(WorkoutsTrace.sessionLine(
             event: "start", sportKey: WorkoutSource.traceSportKey(resolved), hrSamples: 0))
-        buzz(loops: 1, gate: HapticPrefs.workout)
+        if !fromStrap { buzz(loops: 1, gate: HapticPrefs.workout) }
     }
 
     /// Emit one Workouts & GPS test-mode line tagged `.workouts` iff the mode is on. The cheap
@@ -1551,7 +1557,22 @@ final class AppModel: ObservableObject {
         setWorkoutPaused(activeWorkout?.isPaused != true, automatically: false, at: .now)
     }
 
-    private func setWorkoutPaused(_ paused: Bool, automatically: Bool, at now: Date) {
+    /// Whether the running workout is paused because the wearer stands still, not by their hand.
+    var workoutPausedByStandingStill: Bool { workoutAutomaticallyPaused && activeWorkout?.isPaused == true }
+
+    /// Pauses for a finish that can still be taken back (`StrapWorkoutControl`): GPS keeps running, since iOS would
+    /// not start it again from the pocket, and standing still or moving no longer changes anything. Returns since
+    /// when the workout is paused, which is earlier than `now` when it already was.
+    func holdWorkout(at now: Date) -> Date? {
+        guard activeWorkout != nil else { return nil }
+        workoutAutomaticallyPaused = false
+        workoutAutoPauseEngine.reset()
+        workoutMotion = nil
+        setWorkoutPaused(true, automatically: false, at: now, keepsLocation: true)
+        return activeWorkout?.pausedAt
+    }
+
+    private func setWorkoutPaused(_ paused: Bool, automatically: Bool, at now: Date, keepsLocation: Bool = false) {
         guard var w = activeWorkout else { return }
         guard paused != w.isPaused else { return }
         workoutAutomaticallyPaused = paused && automatically
@@ -1567,7 +1588,7 @@ final class AppModel: ObservableObject {
         } else {
             w.pausedAt = now
             workoutRecording.beginPause(atUnixSeconds: now.timeIntervalSince1970)
-            if activeWorkoutIsGps { gpsRecorder.pause(at: now, observingMotion: automatically); workoutAltimeter.pause() }
+            if activeWorkoutIsGps { gpsRecorder.pause(at: now, observingMotion: automatically || keepsLocation); workoutAltimeter.pause() }
             systemWorkoutSession?.pause()
             voiceCoach.paused()
         }
@@ -1679,15 +1700,19 @@ final class AppModel: ObservableObject {
     /// The packets of the running workout's sensors, so they survive a crash like the workout itself.
     static let sensorJournal = URL.applicationSupportDirectory.appending(path: "ActiveSession/sensors.txt")
 
-    func endWorkout() {
+    /// The workout a double tap finished, whose finish the strap has already answered.
+    private var strapFinishedWorkout: UUID?
+
+    /// `end` is earlier than now for a finish that was held open for a second tap (`StrapWorkoutControl`).
+    func endWorkout(at end: Date = .now, fromStrap: Bool = false) {
         guard let w = activeWorkout else { return }
+        strapFinishedWorkout = fromStrap ? w.id : nil
         // Leaves a pending donation when a window actually recorded; it is sent only if the wearer
         // presses send on the donation page, never from here.
         Task { await RawDonationRecorder.shared.finish() }
         let wasGps = activeWorkoutIsGps
         let route = wasGps ? gpsRecorder.capturedRoute() : nil
         let samples = w.samples
-        let end = Date.now
         let avg = samples.isEmpty ? nil
             : Int((Double(samples.map(\.bpm).reduce(0, +)) / Double(samples.count)).rounded())
         let peak = w.savedPeak
@@ -1850,7 +1875,7 @@ final class AppModel: ObservableObject {
                 voiceCoach.ended(workoutID: recording.id, elapsedSeconds: Int(recording.row.durationS ?? 0),
                                  distanceMeters: recording.row.distanceM, sport: recording.row.sport,
                                  averageBpm: recording.row.avgHr, personalBest: personalBest)
-                buzz(loops: 2, gate: HapticPrefs.workout)
+                if strapFinishedWorkout != recording.id { buzz(loops: 2, gate: HapticPrefs.workout) }
                 StrandHaptic.commit.play()
                 await repo.refresh()
                 await refreshCurrentDayActivity()
@@ -3310,6 +3335,7 @@ final class AppModel: ObservableObject {
         case .sleepMark: markSleep()
         case .hapticClock: ble.buzzTimeNow(is24h: Self.localeUses24HourClock)
         case .runShortcut: MacActions.runShortcut(shortcut)
+        case .workout: StrapWorkoutControl.shared.tap()
         }
     }
 

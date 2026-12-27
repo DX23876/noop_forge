@@ -11,6 +11,7 @@ enum MacActionKind: String, Codable, CaseIterable, Identifiable {
     case markMoment
     case sleepMark
     case hapticClock
+    case workout
     case runShortcut
 
     var id: String { rawValue }
@@ -22,6 +23,7 @@ enum MacActionKind: String, Codable, CaseIterable, Identifiable {
         case .markMoment:  return String(localized: "Mark a moment")
         case .sleepMark:   return String(localized: "Log a sleep mark")
         case .hapticClock: return String(localized: "Buzz the time")
+        case .workout:     return String(localized: "Start or finish a workout")
         case .runShortcut: return String(localized: "Run a Shortcut…")
         }
     }
@@ -33,6 +35,7 @@ enum MacActionKind: String, Codable, CaseIterable, Identifiable {
         case .markMoment:  return "mappin.and.ellipse"
         case .sleepMark:   return "moon.zzz.fill"
         case .hapticClock: return "clock.fill"
+        case .workout:     return "figure.run"
         case .runShortcut: return "bolt.fill"
         }
     }

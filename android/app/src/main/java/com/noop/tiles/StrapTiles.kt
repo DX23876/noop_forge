@@ -41,6 +41,13 @@ object LiveHeartRateTileHold {
     @Volatile var held: Boolean = false
         private set
 
+    /** A workout runs and records the pulse, with or without a page that shows it. */
+    @Volatile var workoutRuns: Boolean = false
+        private set
+
+    /** Whether the stream stays on without a screen. */
+    val wanted: Boolean get() = held || workoutRuns
+
     /** How many screens showing live heart rate are up, as [com.noop.ui.AppViewModel] counts them. */
     @Volatile var screens: Int = 0
 
@@ -48,7 +55,15 @@ object LiveHeartRateTileHold {
         val ble = (context.applicationContext as NoopApplication).ble
         if (on == held) return
         held = on
-        if (on) ble.startRealtime() else if (screens == 0) ble.stopRealtime()
+        if (on) ble.startRealtime() else if (screens == 0 && !workoutRuns) ble.stopRealtime()
+    }
+
+    /** The running workout's hold, taken at its start and given back at its end ([com.noop.ui.WorkoutsHost]). */
+    fun workout(context: Context, on: Boolean) {
+        if (on == workoutRuns) return
+        workoutRuns = on
+        val ble = (context.applicationContext as NoopApplication).ble
+        if (on) ble.startRealtime() else if (screens == 0 && !held) ble.stopRealtime()
     }
 }
 

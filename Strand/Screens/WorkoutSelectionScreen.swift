@@ -20,6 +20,7 @@ struct StartWorkoutSheet: View {
     private let offersZoneTraining: Bool
     private let configuresRoute: Bool
     private let offersStrength: Bool
+    private let onReady: ((WorkoutCatalog.Sport, WorkoutStartSettings) -> Void)?
 
     init(title: String? = nil, subtitle: String? = nil, actionVerb: String? = nil,
          onStart: @escaping (_ sport: String) -> Void) {
@@ -31,6 +32,7 @@ struct StartWorkoutSheet: View {
         self.offersZoneTraining = false
         self.configuresRoute = false
         self.offersStrength = false
+        self.onReady = nil
     }
 
     init(title: String? = nil, subtitle: String? = nil, actionVerb: String? = nil,
@@ -44,6 +46,7 @@ struct StartWorkoutSheet: View {
         self.offersZoneTraining = offersZoneTraining
         self.configuresRoute = true
         self.offersStrength = false
+        self.onReady = nil
     }
 
     /// The one start screen every live entry opens (Live, Workouts, Training and the quick actions):
@@ -68,13 +71,14 @@ struct StartWorkoutSheet: View {
         self.offersZoneTraining = true
         self.configuresRoute = true
         self.offersStrength = true
+        self.onReady = { sport, settings in session.requestReady(sport, settings) }
     }
 
     var body: some View {
         WorkoutSelectionScreen(heading: heading, explainer: explainer, actionVerb: actionVerb,
                                offersZoneTraining: offersZoneTraining,
                                configuresRoute: configuresRoute, offersStrength: offersStrength,
-                               onStart: onStart)
+                               onStart: onStart, onReady: onReady)
     }
 }
 
@@ -89,6 +93,8 @@ struct WorkoutSelectionScreen: View {
     let configuresRoute: Bool
     var offersStrength = false
     let onStart: (_ sport: String, _ targetZone: Int?, _ gpsEnabled: Bool?) -> Void
+    /// Opens the page that waits for the strap's double tap; nil where nothing is started.
+    var onReady: ((WorkoutCatalog.Sport, WorkoutStartSettings) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var profile: ProfileStore
@@ -160,7 +166,8 @@ struct WorkoutSelectionScreen: View {
                         gpsEnabled: $gpsEnabled,
                         actionVerb: actionVerb,
                         onStart: startSelected,
-                        targetZone: offersZoneTraining ? targetZone : nil
+                        targetZone: offersZoneTraining ? targetZone : nil,
+                        onReady: onReady == nil ? nil : readySelected
                     )
                     .padding(.horizontal, NoopMetrics.screenPadding)
                     .padding(.vertical, NoopMetrics.space3)
@@ -262,6 +269,12 @@ struct WorkoutSelectionScreen: View {
     private func startSelected() {
         guard let selectedSport else { return }
         commit(selectedSport, gpsEnabled: selectedSport.supportsRoute ? gpsEnabled : false)
+    }
+
+    private func readySelected() {
+        guard let selectedSport else { return }
+        onReady?(selectedSport, WorkoutStartSettings(gpsEnabled: gpsEnabled, targetZone: offersZoneTraining ? targetZone : nil))
+        dismiss()
     }
 
     private func commit(_ sport: WorkoutCatalog.Sport, gpsEnabled: Bool?) {

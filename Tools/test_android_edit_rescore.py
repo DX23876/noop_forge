@@ -4,8 +4,9 @@ import unittest
 
 UI = pathlib.Path(__file__).resolve().parent.parent / "android/app/src/main/java/com/noop/ui"
 SRC = UI / "AppViewModel.kt"
-# The workout edits live in the controller AppViewModel owns, with its own launch of the same rescore.
+# The workout edits live in the controller, with its own launch of the same rescore, which its host hands it.
 WORKOUTS = UI / "WorkoutsController.kt"
+HOST = UI / "WorkoutsHost.kt"
 
 
 class AndroidEditRescoreTest(unittest.TestCase):
@@ -38,9 +39,13 @@ class AndroidEditRescoreTest(unittest.TestCase):
             body = re.search(r"fun %s\(.*?\n    \}" % name, src, re.S).group(0)
             self.assertRegex(body, r"escoreAfterEdit\((answer\.wakeDays|(editedSleepDays = )?listOf\(wakeDay\()", name)
 
-    def test_the_controller_rescores_through_the_view_model(self):
-        # The controller has no rescore of its own: AppViewModel hands it the one that reaches the core.
-        self.assertIn("rescoreAfterEdit = { changed -> rescoreAfterEdit(changed) }", SRC.read_text())
+    def test_the_controller_rescores_through_its_host(self):
+        # The controller has no rescore of its own: WorkoutsHost hands it the one that reaches the core, with the
+        # edited workouts, or the pass leaves out the days they lie on.
+        given = re.search(r"rescoreAfterEdit = \{ edited ->\n(.*?)\n        \},", HOST.read_text(), re.S).group(1)
+        self.assertIn("CoreAnalysisMaintenance.rescore(", given)
+        self.assertIn("editedWorkouts = edited", given)
+        self.assertNotIn("analyzeRecent", given)
 
 
 if __name__ == "__main__":

@@ -26,6 +26,10 @@ object GpsSession {
      *  [sportName] lets the UI rehydrate the active-workout card if the ViewModel was cleared mid-ride. */
     data class State(
         val active: Boolean = false,
+        /** GPS runs for a workout that waits for its start ([standBy]): positions are looked at, none is kept. */
+        val standingBy: Boolean = false,
+        /** While [standingBy]: a position good enough for a route came in. */
+        val standByHasFix: Boolean = false,
         val startMs: Long = 0L,
         val sportName: String = "",
         val track: List<LatLng> = emptyList(),
@@ -78,6 +82,19 @@ object GpsSession {
         if (_state.value.active && seaLevelM == null && offsetM.isFinite()) { seaLevelM = offsetM; trail?.seaLevel(offsetM) }
     }
 
+    /**
+     * GPS on before the start, for a workout opened on the phone that the strap's double tap begins: Android gives a
+     * route only to an app that was on screen when the location began, and the phone is in a pocket by then. [start]
+     * takes the running GPS over.
+     */
+    fun standBy() {
+        if (!_state.value.active) _state.value = State(standingBy = true)
+    }
+
+    fun endStandBy() {
+        if (_state.value.standingBy) _state.value = State()
+    }
+
     /** Begin a route for [sportName]'s workout started at [startMs]. A re-arm just resets the track. [trail] keeps it on disk; the caller began it. */
     fun start(startMs: Long, sportName: String, trail: WorkoutTrail? = null) {
         this.trail = trail
@@ -105,6 +122,7 @@ object GpsSession {
     /** Fold one accepted fix into the route, recomputing distance + pace. No-op when not active. */
     fun append(point: RoutePoint) {
         val s = _state.value
+        if (s.standingBy) { if (!s.standByHasFix) _state.value = s.copy(standByHasFix = true); return }
         if (!s.active || s.paused) return
         val track = s.track + LatLng(point.lat, point.lon)
         val last = s.track.lastOrNull()
@@ -140,10 +158,10 @@ object GpsSession {
         return s.track to s.points.map { p -> p.copy(altitudeM = p.altitudeM?.plus(shift)) }
     }
 
-    fun pause() {
+    fun pause(atMs: Long = System.currentTimeMillis()) {
         val s = _state.value
         if (s.active && !s.paused) {
-            _state.value = s.copy(paused = true, pausedAtMs = System.currentTimeMillis())
+            _state.value = s.copy(paused = true, pausedAtMs = atMs)
             trail?.flush()
         }
     }

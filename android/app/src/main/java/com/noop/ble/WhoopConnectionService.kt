@@ -380,6 +380,8 @@ class WhoopConnectionService : Service() {
     /** Follows the link for the notification, the alerts, the widgets, the workout route and the alarm. Runs again with
      *  every start; each part replaces its earlier run. Reads [ble], so the ids have to be known. */
     private fun watchConnection() {
+        // The double tap works with the app closed: this service is then what is left of it.
+        com.noop.ui.StrapTapRouter.attach(application as NoopApplication)
         // Listen for the OS Bluetooth radio toggling so turning it off tears the link down at once (#314).
         // Guarded so repeat onStartCommands (every connect / OS restart) don't stack registrations.
         if (!bluetoothReceiverRegistered) {
@@ -706,8 +708,10 @@ class WhoopConnectionService : Service() {
         gpsGateJob?.cancel()
         gpsGateJob = scope.launch {
             GpsSession.state
-                // One read back after the phone had ended the app waits for the wearer's word.
-                .map { it.active && !it.isInterrupted }
+                // One read back after the phone had ended the app waits for the wearer's word. Also for a workout that
+                // waits for the double tap: the location type is only granted while the app is on screen, and the start
+                // takes the running GPS over without a gap.
+                .map { (it.active && !it.isInterrupted) || it.standingBy }
                 .distinctUntilChanged()
                 .collect { active ->
                     gpsJob?.cancel()

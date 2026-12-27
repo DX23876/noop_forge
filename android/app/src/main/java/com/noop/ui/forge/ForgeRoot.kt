@@ -251,6 +251,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 ForgeSettings(viewModel, onClose = { covers.tappedPage = null }, initialPage = ForgeSettingsPage.Roadmap)
             }
         }
+        // A workout that waits for the strap's double tap, and the live one once the tap started it.
+        ForgeStrapWorkoutHost(viewModel, covers)
         // The summary of a recording that was just saved, wherever it was ended (iOS `WorkoutCompletionView`).
         val finished by viewModel.finishedWorkout.collectAsState()
         finished?.let { start ->
