@@ -290,7 +290,7 @@ enum CoreStudioSession {
                                        feeling: (a["feeling"] as? NSNumber)?.intValue,
                                        length: (a["length"] as? NSNumber)?.intValue,
                                        sore: Set((a["sore"] as? [String] ?? []).compactMap(BodyCare.Part.init(rawValue:))),
-                                       liked: liked)
+                                       liked: liked, runWalk: (a["runWalk"] as? String).flatMap(LadderProgress.Outcome.init(rawValue:)))
     }
 
     static func finishJSON(_ f: StudioGuidedFinish) -> [String: Any] {
@@ -328,13 +328,18 @@ enum CoreStudioSession {
         if case .strength(let strength) = session.content {
             exercises = strength.exercises.map { ["id": $0.exerciseId, "name": studio.exerciseName($0.exerciseId)] }
         }
-        return CoreStudio.object([
+        var out: [String: Any] = [
             "photo": StudioKind.photo(session.family), "eyebrow": StudioSessionText.title(session),
             "duration": StudioStrategyText.duration(minutes), "minutes": minutes,
             "tint": StudioKind.tint(session.family).token, "exercises": exercises,
             "parts": BodyCare.Part.allCases.map { ["raw": $0.rawValue, "name": TrainingFlagshipText.part($0)] },
             "feelings": StudioCompletionLogic.feelingValues,
-        ])
+        ]
+        // A run with walking breaks asks its own question: the next runs are written from the answer.
+        if StudioCompletionLogic.asksRunWalk(session) {
+            out["runWalk"] = ["text": CorePhrase.text(RunWalkText.askHow), "answers": CoreRunWalk.answers()] as [String: Any]
+        }
+        return CoreStudio.object(out)
     }
 
     // MARK: Your week

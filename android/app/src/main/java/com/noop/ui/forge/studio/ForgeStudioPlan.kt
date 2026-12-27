@@ -124,6 +124,11 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
     var showsAgeLessMinutes by remember { mutableStateOf(false) }
     var answeringAgeLess by remember { mutableStateOf(false) }
     var remindersOpen by remember { mutableStateOf(false) }
+    var walkBreaksOpen by remember { mutableStateOf(false) }
+    // A day of the plan on its way to another one, or one of its sessions.
+    var movingDay by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    val movesDays = com.noop.ui.forge.pageReady("moveSession")
+    val openDest = com.noop.ui.forge.LocalForgeOpenDest.current
     var menuOpen by remember { mutableStateOf(false) }
     var sub by remember { mutableStateOf<PlanPage?>(null) }
     var audit by remember { mutableStateOf<JSONObject?>(null) }
@@ -207,7 +212,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                                 save("studio.plan.move", JSONObject().put("week", week.optInt("index"))
                                     .put("sessionId", entry.optString("id")).put("day", day))
                             },
-                            today = p.optString("today"))
+                            today = p.optString("today"), onHoldDay = if (movesDays) ({ movingDay = it to null }) else null)
                     }
                     LearnedThresholdsView(shown.optJSONObject("setup"), offersOnly = true) { revision++ }
                     radar?.let { TrainingRadarCard(it) }
@@ -274,6 +279,15 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                         menuOpen = false; sub = PlanPage.Profile
                     }
                     MenuRow(StudioText.t("Reminders"), "bell") { menuOpen = false; remindersOpen = true }
+                    if (com.noop.ui.forge.pageReady("runWalk")) {
+                        p?.str("walkBreaksTitle")?.let { title -> MenuRow(title, "figure.walk") { menuOpen = false; walkBreaksOpen = true } }
+                        p?.str("runWalkTitle")?.let { title ->
+                            MenuRow(title, "figure.run") { menuOpen = false; onClose(); openDest?.invoke(com.noop.ui.forge.MoreDest.RunWalk) }
+                        }
+                    }
+                    if (com.noop.ui.forge.pageReady("planPause")) MenuRow(StudioText.t("Pause the plan"), "pause") {
+                        menuOpen = false; onClose(); openDest?.invoke(com.noop.ui.forge.MoreDest.PlanPause)
+                    }
                     HorizontalDivider()
                     MenuRow(StudioText.t("Put plan aside"), "pause.circle", destructive = true) {
                         menuOpen = false; confirmRest = true
@@ -332,6 +346,10 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                 scope.launch { planCall(context, "studio.plan.rate", JSONObject().put("plan", shown).put("exerciseId", id).put("likes", likes)) }
             },
             nutrition = item.nutrition,
+            onMoveDay = page?.optJSONObject("week")?.optJSONArray("days").objects()
+                .firstOrNull { d -> d.optJSONArray("sessions").objects().any { it.optString("id") == item.entry.optString("id") } }
+                ?.takeIf { movesDays && it.optBoolean("movesWhole") }
+                ?.let { d -> { movingDay = d.optString("day") to item.entry.optString("id") } },
             onDismiss = close)
     }
 
@@ -343,6 +361,16 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
         }
     }
 
+    movingDay?.let { (day, session) ->
+        StudioMoveDaySheet(plan = shown, from = day, sessionId = session, onChanged = { shown = it }) { movingDay = null }
+    }
+    if (walkBreaksOpen) StudioWalkBreaksSheet { changed ->
+        walkBreaksOpen = false
+        if (changed) scope.launch {
+            withContext(Dispatchers.IO) { CoreStudio.load(context) }?.optJSONObject("active")?.let { shown = it }
+            revision++
+        }
+    }
     if (remindersOpen) StudioRemindersSheet(plan = shown, onClose = { remindersOpen = false })
     if (answeringAgeLess) StudioAgeLessAnswersSheet(onClose = { answeringAgeLess = false; revision++ })
 
