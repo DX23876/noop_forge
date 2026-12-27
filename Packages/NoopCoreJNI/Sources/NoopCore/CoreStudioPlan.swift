@@ -36,6 +36,19 @@ enum CoreStudioPlan {
                 return CoreStudio.error("day")
             }
             return await store(moved, goals: plan.goals.goals, studio: studio, host: host)
+        case "studio.plan.moveDays":
+            // The days a planned day can go to. Without `plan` it is the followed one, which then comes back with them.
+            guard let plan = CoreStudio.plan(args) ?? studio.active, let from = args["from"] as? String else { return CoreStudio.error("plan") }
+            let id = args["sessionId"] as? String
+            return CoreStudio.object([
+                "plan": CoreStudio.encode(plan) as Any, "canMove": studio.canMoveDay(plan, from),
+                "title": CorePhrase.text(PlanMoveText.title), "note": CorePhrase.text(PlanMoveText.onlyThisWeek), "fits": CorePhrase.text(PlanMoveText.nothingFollows),
+                "names": plan.sessions(on: from).filter { id == nil || $0.id == id }.map(StudioSessionText.title).joined(separator: ", "),
+                "fromText": PlanPauseWords.day(from),
+                "days": studio.moveDays(plan, around: from).map { day in
+                    ["day": day, "text": StudioDateText.weekday(day), "name": PlanPauseWords.day(day), "open": day >= studio.today && day != from,
+                     "busy": !plan.sessions(on: day).isEmpty] as [String: Any]
+                }])
         case "studio.plan.moveDayPreview", "studio.plan.moveDay":
             // Every way to move a day, with what follows; then the chosen one, for its week alone.
             guard let plan = CoreStudio.plan(args), var r = CorePlanMove.Request(args, today: studio.today) else { return CoreStudio.error("args") }
@@ -43,7 +56,7 @@ enum CoreStudioPlan {
             r.done.formUnion(done)
             let request = r
             func make() throws -> [PlanMove.Option] { try CorePlanMove.options(plan, request, library: studio.exercises) }
-            guard op == "studio.plan.moveDay", let option = (try? make())?.first(where: { $0.way == request.way }) else { return CoreRead.json(CorePlanMove.wire(make)) }
+            guard op == "studio.plan.moveDay", let option = (try? make())?.first(where: { $0.way == request.way }) else { return CoreRead.json(CorePlanMove.wire(plan, make)) }
             return await store(PlanMove.apply(option, to: plan, now: now), goals: plan.goals.goals, studio: studio, host: host)
         case "studio.plan.sessionSave":
             guard let plan = CoreStudio.plan(args), let week = int(args["week"]),
@@ -156,6 +169,9 @@ enum CoreStudioPlan {
             "experience": studio.profile.experience.rawValue, "planId": plan.id,
             "auditTitle": StudioWarmText.auditTitle, "forecastTitle": StudioWarmText.forecastTitle,
         ]
+        // What the plan's menu offers beyond its fixed rows.
+        out["walkBreaksTitle"] = StudioController.takesWalkBreaks(plan) ? CorePhrase.text(RunWalkText.breaksTitle) : nil
+        out["runWalkTitle"] = plan.runWalk == nil ? nil : CorePhrase.text(RunWalkText.title)
         out["current"] = current
         out["eventWeek"] = StudioPlanLogic.eventWeek(plan, today: studio.today)
         out["profile"] = CoreStudio.encode(plan.setup.effectiveProfile(studio.profile))
@@ -199,7 +215,7 @@ enum CoreStudioPlan {
     static func boardDays(_ plan: StudioPlan, week: Int, studio: StudioController) -> [[String: Any]] {
         StudioPlanLogic.days(plan, week: week).map { entry in
             ["day": entry.day, "weekday": StudioDateText.weekday(entry.day),
-             "numericDay": StudioDateText.numericDay(entry.day), "movable": entry.day >= studio.today,
+             "numericDay": StudioDateText.numericDay(entry.day), "movable": entry.day >= studio.today, "movesWhole": studio.canMoveDay(plan, entry.day),
              "sessions": entry.sessions.map { session -> [String: Any] in
                  var s: [String: Any] = ["id": session.id, "title": StudioSessionText.title(session),
                                          "card": CoreStudioKit.sessionCard(session, studio: studio)]

@@ -113,6 +113,29 @@ final class IntervalLibraryTests: XCTestCase {
         XCTAssertEqual(laps[2].seconds, 20)
     }
 
+    func testTrackLapsAreStoredButNeverOverThePhasesOfAGuidedWorkout() async throws {
+        let store = try await store()
+        var t = TrackLaps(TrackLane(lane: 1))
+        t.begin(at: 1_000)
+        _ = t.tap(at: 1_100); _ = t.tap(at: 1_195)
+        let free = WorkoutKey(deviceId: "phone", startTs: 1_000, sport: "Running")
+        let first = await IntervalLibrary.recordTrackLaps(t.laps, key: free, store: store)
+        XCTAssertTrue(first)
+        let again = await IntervalLibrary.recordTrackLaps(t.laps, key: free, store: store)
+        XCTAssertTrue(again, "saving twice changes nothing")
+        let laps = try await store.workoutLaps(key: free)
+        XCTAssertEqual(laps.map(\.kind), ["lap", "lap"])
+        XCTAssertEqual(laps.map(\.seconds), [100, 95])
+        XCTAssertEqual(laps.map(\.meters), [400, 400])
+
+        let guided = WorkoutKey(deviceId: "phone", startTs: 5_000, sport: "Running")
+        try await store.replaceWorkoutLaps([StoredWorkoutLap(index: 0, kind: "work", seconds: 60, meters: 300, skipped: false, targetZone: nil)], key: guided)
+        let refused = await IntervalLibrary.recordTrackLaps(t.laps, key: guided, store: store)
+        XCTAssertFalse(refused)
+        let kept = try await store.workoutLaps(key: guided)
+        XCTAssertEqual(kept.map(\.kind), ["work"])
+    }
+
     func testAStudioSessionBecomesPhases() {
         let session = StudioSession(family: .running, effort: .hard, title: "Hill repeats", weekday: .monday, minutes: 40,
                                     content: .endurance(StudioEndurance(steps: [

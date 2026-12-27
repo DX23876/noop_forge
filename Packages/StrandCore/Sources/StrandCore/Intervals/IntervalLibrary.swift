@@ -146,4 +146,17 @@ public enum IntervalLibrary {
         }
         try? await store.replaceWorkoutLaps(laps, key: key)
     }
+
+    /// What a lap on a running track is called in the record both phones read, beside the phases of a guided workout.
+    public static let trackLap = "lap"
+
+    /// The laps of track mode, each as long as its lane. A guided workout has its phases there already and keeps them.
+    @discardableResult
+    public static func recordTrackLaps(_ laps: [TrackLaps.Lap], key: WorkoutKey, store: WhoopStore) async -> Bool {
+        guard !laps.isEmpty, let there = try? await store.workoutLaps(key: key), there.allSatisfy({ $0.kind == trackLap }) else { return false }
+        let rows = laps.enumerated().map { i, l in
+            StoredWorkoutLap(index: i, kind: trackLap, seconds: max(0, l.seconds), meters: l.meters, skipped: false, targetZone: nil)
+        }
+        return (try? await store.replaceWorkoutLaps(rows, key: key)) != nil
+    }
 }

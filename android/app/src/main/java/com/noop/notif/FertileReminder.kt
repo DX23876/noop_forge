@@ -15,6 +15,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.noop.R
+import com.noop.core.CoreCycle
 import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.appLaunchIntent
 import java.time.LocalDate
@@ -24,7 +25,8 @@ import java.util.concurrent.TimeUnit
 /**
  * Fork (DX23876), Forge parity 2026-11: the cycle page's switches and the fertile-days reminder, as iOS
  * `FertileReminder`: a notification at 20:00 the evening before and at 08:00 on the first likely fertile day, while
- * that day still lies ahead. Discreet (the default) says only "Cycle update". Local only. Analysis migration required:
+ * that day still lies ahead. The core is asked before every planning and again before every message
+ * (`FertileReminderRule`): nothing comes until the wearer confirmed that this is not their contraception. Discreet (the default) says only "Cycle update". Local only. Analysis migration required:
  * no.
  */
 object CyclePagePrefs {
@@ -47,12 +49,12 @@ object CyclePagePrefs {
 
     fun setReminder(c: Context, on: Boolean) {
         prefs(c).edit().putBoolean(REMINDER, on).apply()
-        FertileReminderWorker.reschedule(c, windowStart(c))
+        FertileReminderWorker.rescheduleSoon(c)
     }
 
     fun setDiscreet(c: Context, on: Boolean) {
         prefs(c).edit().putBoolean(DISCREET, on).apply()
-        FertileReminderWorker.reschedule(c, windowStart(c))
+        FertileReminderWorker.rescheduleSoon(c)
     }
 
     internal fun storeWindowStart(c: Context, day: LocalDate?) {
@@ -62,7 +64,7 @@ object CyclePagePrefs {
 
 class FertileReminderWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        if (!CyclePagePrefs.reminder(applicationContext)) return Result.success()
+        if (!allowed(applicationContext)) return Result.success()
         post(applicationContext, inputData.getBoolean(KEY_EVE, false))
         return Result.success()
     }
@@ -75,12 +77,22 @@ class FertileReminderWorker(context: Context, parameters: WorkerParameters) : Co
         private const val MORNING_MINUTES = 8 * 60
         private const val EVENING_MINUTES = 20 * 60
 
-        /** Arms (or clears) the two notifications for the first likely fertile day [windowStart]. */
+        /** The core's one gate; what cannot be asked is not allowed. Blocking. */
+        private fun allowed(context: Context): Boolean =
+            CyclePagePrefs.reminder(context) && CoreCycle.fertileReminder(context, true).json?.optString("verdict") == "allowed"
+
+        /** After a switch, off the main thread. */
+        fun rescheduleSoon(context: Context) {
+            val app = context.applicationContext
+            kotlin.concurrent.thread(name = "fertile-reminder", isDaemon = true) { runCatching { reschedule(app, CyclePagePrefs.windowStart(app)) } }
+        }
+
+        /** Arms (or clears) the two notifications for the first likely fertile day [windowStart]. Blocking: it asks the core. */
         fun reschedule(context: Context, windowStart: LocalDate?, nowMs: Long = System.currentTimeMillis()) {
             CyclePagePrefs.storeWindowStart(context, windowStart)
             val manager = runCatching { WorkManager.getInstance(context.applicationContext) }.getOrNull() ?: return
             manager.cancelUniqueWork(EVE); manager.cancelUniqueWork(START)
-            if (!CyclePagePrefs.reminder(context) || windowStart == null) return
+            if (windowStart == null || !allowed(context)) return
             val zone = ZoneId.systemDefault()
             fun at(day: LocalDate, minutes: Int) = day.atStartOfDay(zone).plusMinutes(minutes.toLong()).toInstant().toEpochMilli()
             listOf(Triple(EVE, at(windowStart.minusDays(1), EVENING_MINUTES), true),

@@ -1,4 +1,4 @@
-{"open_at_most": 164, "texts": [
+{"open_at_most": 163, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -106,7 +106,6 @@
   {"text": "Opens the rest page", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Rest is over.", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "of {} · next: {}", "file": "WorkoutLoggerComponents.swift", "why": "open"},
-  {"text": "Hold", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Rebuild", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Harder", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Light week", "file": "WorkoutLoggerComponents.swift", "why": "open"},
@@ -162,5 +161,6 @@
   {"text": "Add work and recovery", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
   {"text": "The phase changed while editing. Reload before applying your changes.", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
   {"text": "Reload upcoming phases", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
-  {"text": "Apply plan", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"}
+  {"text": "Apply plan", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
+  {"text": "Low Power Mode is on. Your position can come late, so a wrong turn may be noticed late.", "file": "LiveWorkoutFollowCard.swift", "why": "words: Android calls it Battery Saver: 'Battery Saver is on. Your position can come late, so a wrong turn may be noticed late.'"}
 ]}

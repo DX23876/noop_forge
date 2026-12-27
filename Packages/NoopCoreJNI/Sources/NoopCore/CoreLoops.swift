@@ -20,19 +20,30 @@ enum CoreLoops {
         var brokenTexts: [String]
         var shortestM: Double?, longestM: Double?
         var region: String?, date: String?
+        /// Set when the map data is more than a year old.
+        var oldText: String?
         var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method), careText = CorePhrase.text(LoopText.care), climbMethodText = CorePhrase.text(LoopText.climbMethod)
         var creditText = CorePhrase.text(RouteCredits.line), creditUrl = RouteCredits.copyright
     }
     struct Choice: Encodable { var id: String, text: String }
     struct Range: Encodable { var shortestM: Double, longestM: Double }
     struct ChoicesWire: Encodable {
+        /// The words above and below the choices, there before anything is searched.
+        var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method)
         var ground = LoopWish.Ground.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
         var hills = LoopWish.Hills.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
         var ranges = Dictionary(uniqueKeysWithValues: LoopWish.Sport.allCases.map { s in (s.rawValue, Range(shortestM: LoopWish.range(s).lowerBound, longestM: LoopWish.range(s).upperBound)) })
     }
-    struct RowWire: Encodable { var row: RouteRegions.Row; var name: String; var megabytes: Int; var stateText: String; var askText: String }
+    /// `address`: where the file lies; none while nothing is published.
+    struct RowWire: Encodable { var row: RouteRegions.Row; var name: String; var megabytes: Int; var stateText: String; var askText: String; var address: String? }
     struct RowsWire: Encodable { var title = CorePhrase.text(RouteRegionText.title), introText = CorePhrase.text(RouteRegionText.intro); var regions: [RowWire] }
     struct InstalledWire: Encodable { var region: RouteRegions.Installed; var problemText: String? }
+    /// Where the list of regions lies. Without an `address` nothing is published yet, and the page says `notYetText`.
+    struct HostWire: Encodable {
+        var address = RouteRegionHost.list?.absoluteString, name = RouteRegionHost.list?.host, mostListBytes = RouteRegionHost.mostListBytes
+        var notYetText = CorePhrase.text(RouteRegionHostText.notYet), nextText = CorePhrase.text(RouteRegionHostText.notYetNext), lookText = CorePhrase.text(RouteRegionHostText.look)
+        var servedByText = RouteRegionHost.list?.host.map { CorePhrase.text(RouteRegionHostText.servedBy($0)) }, noNetworkText = CorePhrase.text(RouteRegionHostText.noNetwork)
+    }
     struct CreditsWire: Encodable {
         var line = CorePhrase.text(RouteCredits.line), url = RouteCredits.copyright, sources = RouteCredits.sources, licenseText = CorePhrase.text(RouteCredits.license)
     }
@@ -46,6 +57,7 @@ enum CoreLoops {
         switch op {
         case "loops.choices": return CoreRead.json(ChoicesWire())
         case "regions.credits": return CoreRead.json(CreditsWire())
+        case "regions.host": return CoreRead.json(HostWire())
         default: break
         }
         guard let folder = path("folder") else { return ["loops.find", "regions.list", "regions.installed", "regions.install", "regions.remove"].contains(op) ? badArgs : #"{"error":"unknownOp"}"# }
@@ -58,6 +70,7 @@ enum CoreLoops {
                 let names = try list(args)?.regions ?? []
                 let clock = CoreClock(args), r = try await LoopRoutes.read(ask, from: here, search: search, folder: folder, store: store, now: clock.now, timeZone: clock.timeZone)
                 let sport = r.wish?.sport ?? .running
+                let isOld = RouteRegionHost.isOld(r.date, today: WallClock.reading(clock.now, timeZone: clock.timeZone).day)
                 return CoreRead.json(Wire(wish: r.wish, loops: r.loops.map { l in
                     var bare = l
                     bare.line = []
@@ -66,12 +79,14 @@ enum CoreLoops {
                 }, missing: r.missing, missingText: r.missing.map { CorePhrase.text(LoopText.missing($0, sport, longer: search.longer)) },
                                           isUnfinished: r.isUnfinished, unfinishedText: r.isUnfinished && !r.loops.isEmpty ? CorePhrase.text(LoopText.unfinished) : nil,
                                           offers: r.offers.map { OfferWire(id: $0, text: CorePhrase.text(LoopText.offer($0))) },
-                                          brokenTexts: r.brokenRegions.map { id in CorePhrase.text(LoopText.broken(names.first { $0.id == id }?.name(language) ?? id)) }, shortestM: r.shortestM, longestM: r.longestM, region: r.region, date: r.date))
+                                          brokenTexts: r.brokenRegions.map { id in CorePhrase.text(LoopText.broken(names.first { $0.id == id }?.name(language) ?? id)) }, shortestM: r.shortestM, longestM: r.longestM, region: r.region, date: r.date,
+                                          oldText: isOld ? CorePhrase.text(RouteRegionHostText.old) : nil))
             case "regions.list":
                 guard let list = try list(args) else { return badArgs }
                 return CoreRead.json(RowsWire(regions: RouteRegions.rows(list, folder: folder, here: place, language: language).map {
                     RowWire(row: $0, name: $0.entry.name(language), megabytes: RouteRegionText.megabytes($0.entry.bytes), stateText: CorePhrase.text(RouteRegionText.state($0.state)),
-                            askText: CorePhrase.text(RouteRegionText.ask($0.entry, language: language)))
+                            askText: CorePhrase.text(RouteRegionText.ask($0.entry, language: language)),
+                            address: rowAddress($0.entry))
                 }))
             case "regions.installed":
                 return CoreRead.json(RouteRegions.installed(in: folder).map { InstalledWire(region: $0, problemText: $0.problem.map { CorePhrase.text(RouteRegionText.refusal($0)) }) })
@@ -89,6 +104,8 @@ enum CoreLoops {
             return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(RouteRegionText.refusal(r))])
         } catch { return op == "loops.find" ? #"{"error":"read"}"# : #"{"error":"write"}"# }
     }
+
+    private static func rowAddress(_ entry: RouteRegions.Entry) -> String? { RouteRegionHost.list.map { RouteRegionHost.file(entry, list: $0).absoluteString } }
 
     /// `list` is the text of the list of regions as it was loaded.
     private static func list(_ args: [String: Any]) throws -> RouteRegions.List? { try (args["list"] as? String).map { try RouteRegions.list(Data($0.utf8)) } }

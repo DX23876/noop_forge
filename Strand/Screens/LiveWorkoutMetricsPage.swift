@@ -9,6 +9,7 @@ struct LiveWorkoutMetricsPage: View {
         ScrollView {
             VStack(spacing: NoopMetrics.space4) {
                 if let workout = model.activeWorkout { LiveWorkoutClock(workout: workout) }
+                LiveWorkoutExtraLine()
                 LiveWorkoutGuidanceView()
                 LiveWorkoutPacerView()
                 VStack(spacing: 0) {
@@ -22,6 +23,9 @@ struct LiveWorkoutMetricsPage: View {
                     LiveWorkoutRouteCard(recorder: model.gpsRecorder, isEnabled: model.activeWorkoutUsesGPS)
                     LiveWorkoutSensorCard()
                 }
+                #if os(iOS)
+                LiveWorkoutFollowCard(recorder: model.gpsRecorder)
+                #endif
                 if model.workoutSaveFailed {
                     Text("Could not secure the recording. It is still open. Try ending it again.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarningForeground)

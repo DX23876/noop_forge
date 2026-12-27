@@ -722,6 +722,7 @@ final class AppModel: ObservableObject {
             self?.maintainWorkoutAutoPause(at: date)
             self?.advanceWorkoutGuidance(at: date)
             self?.advanceRawDonation(at: date)
+            if let self { LiveWorkoutExtras.shared.tick(self, at: date) }
         }
         wireRawDonationRecorder()
         gpsRecorder.onAcceptedPoint = { [weak self] point, meters in
@@ -1743,6 +1744,7 @@ final class AppModel: ObservableObject {
             return
         }
         workoutSaveFailed = false
+        LiveWorkoutExtras.shared.finishLaps(startTs: startTs, endTs: end.timeIntervalSince1970)
         // What the sensors say from here on belongs to no workout.
         SensorRecording.shared.setPaused(true, at: end.timeIntervalSince1970)
         TrainingSensorHub.shared.done(.workout)
@@ -1803,6 +1805,9 @@ final class AppModel: ObservableObject {
                                                                      startTs: recording.row.startTs,
                                                                      sport: recording.row.sport),
                                                      store: store)
+                } else {
+                    await LiveWorkoutExtras.shared.storeLaps(startTs: recording.row.startTs,
+                                                             key: WorkoutKey(deviceId: recording.deviceId, startTs: recording.row.startTs, sport: recording.row.sport), store: store)
                 }
                 if let elevation = Repository.recordedElevation([recording], row: recording.row,
                                                                  deviceId: recording.deviceId) {
@@ -3833,6 +3838,8 @@ final class AppModel: ObservableObject {
         // One gate (phase 3, Q59, Q60): tracking on, the audience rule, and no hormonal contraception, menopause or
         // irregular cycle in the profile.
         guard cycleAwarenessEnabled, CycleAwarenessPrefs.phaseApplies() else {
+            // What was planned for the fertile days goes with it.
+            FertileReminder.replan()
             cyclePhase = nil; cycleCurve = []; cycleCurrent = nil; return
         }
         // The nights, the logged starts and the day log go through the reading the Android core shares

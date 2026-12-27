@@ -387,6 +387,12 @@ Errors: `args`, `read`.
 start, the end and the private places by the one rule for every line ([sharing, 1](core-sharing-and-voice.md)); ask `share.workout.place` with the
 `polyline` before. The same holds for a loop from a region.
 
+### All own routes
+
+`routes.own` (`OwnRouteBook.page`) gives every way once, by the same rule: `routes` with the often used first, each `route` with `sessionId`, `family`,
+`distanceM`, `climbM`, `lastDay`, `times`, `isLoop`, beside it `polyline`, `usesText`, `climbUnknownText`; `courses`, the files of races in the wearer's
+plans, with the `id` that `studio.running.follow.open` takes as `courseId`; `families` with their words. The polylines are simplified for drawing.
+
 ### How it chooses
 
 - **Length** from the plan's own steps. Minutes become metres through the wearer's pace: the middle of their last twenty sessions with a route, for
@@ -419,7 +425,8 @@ of a region. No network, no library, no server. Texts: "Loops from a region" in
 | Search and file format | `LoopFinder`, `LoopWish`, `WayRegion`, `WayRegionFile` (StrandTraining, `Loops`) | through the above |
 | Making the files | `Tools/RouteRegions`, on a computer | |
 
-Android goes through `CoreLoops`. **Not decided and not done: where the files lie.** Nothing was published or uploaded, no address is in the code.
+Android goes through `CoreLoops`. **Not decided and not done: where the files lie.** Nothing was published or uploaded, no address is in the code. `RouteRegionHost.list`
+is that address, for both phones (`regions.host` on Android). While it is nil the pages say that there is nothing to load yet.
 
 ### Finding loops
 
@@ -431,7 +438,7 @@ Android goes through `CoreLoops`. **Not decided and not done: where the files li
 | A plan without steps | `kind` and `family`, with `meters` or `minutes` |
 | The wearer | `sport` (`running`, `cycling`), `meters` or `minutes`, `ground` (`any`, `firm`, `soft`), `hills` (`any`, `flat`, `hilly`) |
 
-Minutes become metres through the wearer's own pace, as for their recorded routes. `loops.choices` gives the choices with their words and the possible
+Minutes become metres through the wearer's own pace, as for their recorded routes. `loops.choices` gives the title, the method and the choices with their words and the possible
 lengths (running 3 to 25 km, cycling 10 to 100 km). `longer` and `looser` (both off) are for the second try, see "When the time is up".
 
 | Answer | Meaning |
@@ -444,7 +451,7 @@ lengths (running 3 to 25 km, cycling 10 to 100 km). `longer` and `looser` (both 
 | `climbMethodText` | that the climb is approximate. Once under the loops |
 | `creditText`, `creditUrl` | see "Who has to be named" |
 | `methodText`, `careText` | how it was found, and to look out for oneself. Show `careText` with every loop |
-| `region`, `date` | which file, and the day of its map data |
+| `region`, `date`, `oldText` | which file, the day of its map data, and a sentence once that is more than a year ago |
 
 **Always show `climbText` and `terrainText`** as they come ("About 60 m of climb", "Flat"). It is what the loop has, not what was wished. The exact sum is not handed out on purpose:
 on flat land it was measured up to 39% too high (see "Numbers"). `climbAboutM` is rounded to 10 metres, from 200 on to 50. `terrain` is `flat` up to 6 m per km, `hilly` from 15 on, and

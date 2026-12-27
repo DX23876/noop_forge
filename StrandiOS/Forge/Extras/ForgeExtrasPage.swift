@@ -25,6 +25,8 @@ struct ForgeExtrasPage: View {
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForgeGroup { rows }
+                // Off, nothing is reminded of and the journal asks for its medicines again.
+                .onChange(of: medication) { _, _ in Task { await MedicationReminder.refresh() } }
             if !lockable.isEmpty {
                 ForgeSectionTitle(title: "Lock")
                 ForgeGroup { locks }

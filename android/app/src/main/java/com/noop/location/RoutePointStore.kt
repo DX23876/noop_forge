@@ -9,7 +9,9 @@ import java.io.File
  * only latitude and longitude; these points are what lets an export or Health Connect carry real pace and
  * height instead of times spread evenly across the session.
  */
-data class RoutePoint(val lat: Double, val lon: Double, val tMs: Long, val altitudeM: Double? = null)
+data class RoutePoint(val lat: Double, val lon: Double, val tMs: Long, val altitudeM: Double? = null,
+                      /** How exact the phone called it, metres; for following a way and counting laps, not kept with the finished route. */
+                      val accuracyM: Double? = null)
 
 /**
  * The measured points of each recorded route, one small file per workout under `filesDir/route-points`,

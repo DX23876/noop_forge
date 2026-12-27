@@ -25,6 +25,9 @@ object CoreRoutes {
         CoreAsk.ask(context, "routes.markStretch", workout.into(args("fromM" to fromM, "toM" to toM, "name" to name)))
     suspend fun forgetStretch(context: Context, id: String): CoreAnswer = CoreAsk.ask(context, "routes.forgetStretch", args("id" to id))
 
+    /** Every own way once and the courses of the wearer's races, with the words of their sports. */
+    suspend fun own(context: Context): CoreAnswer = CoreAsk.ask(context, "routes.own")
+
     /** Own ways that fit a session of the plan (`StudioSession` as it came). */
     suspend fun suggest(context: Context, session: JSONObject, nearLat: Double? = null, nearLon: Double? = null): CoreAnswer =
         CoreAsk.ask(context, "routes.suggest", args("session" to session, "near" to near(nearLat, nearLon)))

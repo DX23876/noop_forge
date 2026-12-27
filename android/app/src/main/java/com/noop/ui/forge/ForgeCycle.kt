@@ -4,8 +4,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
 import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +73,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import com.noop.R
 import com.noop.core.StudioText
 import com.noop.core.CoreCycle
@@ -212,6 +210,9 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
             return@SettingsColumn
         }
         ForgeCard(Modifier.fillMaxWidth()) {
+            snap.forecast?.let {
+                Text(it.text, Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3), style = Forge.type.headline, color = colors.text)
+            }
             CycleDial(snap)
             snap.fertileLine?.let { (title, detail) ->
                 Spacer(Modifier.height(ForgeMetrics.space3))
@@ -324,21 +325,53 @@ private fun CycleFooter(showFertile: Boolean) {
          style = Forge.type.caption, color = Forge.colors.textTertiary)
 }
 
-/** iOS `ForgeFertileReminderToggles`; Android 13 and later ask for the notification permission when it is turned on. */
+/**
+ * iOS `ForgeFertileReminderToggles`; Android 13 and later ask for the notification permission when it is turned on. The reminder waits
+ * for the answer that this is not the wearer's contraception; the core is asked for it before every message as well.
+ */
 @Composable
 internal fun FertileReminderToggles() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var enabled by remember { mutableStateOf(CyclePagePrefs.reminder(context)) }
     var discreet by remember { mutableStateOf(CyclePagePrefs.discreet(context)) }
+    var gate by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    var asks by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { CoreCycle.fertileReminder(context, enabled).json }?.let { gate = it } }
+    val confirmed = gate?.let { !it.isNull("confirmedAt") && it.has("confirmedAt") }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         enabled = granted; CyclePagePrefs.setReminder(context, granted)
     }
-    ToggleRow(stringResource(R.string.forge_cy_remind_me_of_my_fertile), stringResource(R.string.forge_cy_a_notification_the_evening_before), enabled) { on ->
-        if (on && Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else { enabled = on; CyclePagePrefs.setReminder(context, on) }
+    fun switchReminder(on: Boolean) {
+        if (on && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else { enabled = on; CyclePagePrefs.setReminder(context, on) }
     }
+    fun confirmReminder(yes: Boolean) {
+        scope.launch {
+            val said = CoreCycle.confirmFertileReminder(context, yes, yes)
+            problem = said.problem()
+            // Without the answer there is no reminder, so taking it back turns the switch off with it.
+            said.json?.let { gate = it; switchReminder(yes) }
+        }
+    }
+    ToggleRow(stringResource(R.string.forge_cy_remind_me_of_my_fertile), stringResource(R.string.forge_cy_a_notification_the_evening_before), enabled) { on ->
+        if (on && confirmed != true) asks = gate != null else switchReminder(on)
+    }
+    val words = gate
+    if (enabled && confirmed == false && words != null) {
+        // Somebody who had the reminder before the question was asked.
+        PrivatePart(words.getString("confirmTitle")) {
+            ForgeQuietText(words.getString("confirmBody"))
+            ForgeQuietText(StudioText.t("Until you confirm this, no reminder comes."))
+            ForgeTextAction(words.getString("confirmButton")) { confirmReminder(true) }
+        }
+    } else if (enabled && confirmed == true) {
+        ForgeQuietText(StudioText.t("You confirmed that you do not use this for contraception."))
+        ForgeTextAction(StudioText.t("Take it back")) { confirmReminder(false) }
+    }
+    problem?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.text) }
+    if (asks && words != null) PrivateQuestion(words.getString("confirmTitle"), words.getString("confirmBody"), words.getString("confirmButton"), onDismiss = { asks = false }) { confirmReminder(true) }
     if (enabled) {
         WristChannelShortcut(FertileReminderWorker.CHANNEL)
         ToggleRow(stringResource(R.string.forge_cy_discreet_on_the_lock_screen), stringResource(R.string.forge_cy_shows_only_cycle_update_so), discreet) { on ->
@@ -375,7 +408,7 @@ private fun CycleLogRow(onLog: () -> Unit) {
 private fun CycleDial(snap: CycleSnapshot) {
     val colors = Forge.colors
     val phaseColors = CyclePhase.entries.associateWith { it.color() }
-    val summary = listOfNotNull(snap.cycleDayText.text(), snap.phase?.let { stringResource(it.title) }, snap.nextLine?.text()).joinToString(", ")
+    val summary = listOfNotNull(snap.cycleDayText.text(), snap.phase?.let { stringResource(it.title) }).joinToString(", ")
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(280.dp).semantics { contentDescription = summary }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(280.dp)) {
@@ -417,10 +450,6 @@ private fun CycleDial(snap: CycleSnapshot) {
                 else Text(stringResource(if (snap.engineConfidence == com.noop.core.CycleTypes.Confidence.LEARNING)
                               R.string.forge_cy_learning_your_pattern else R.string.forge_cy_no_clear_pattern_yet),
                           style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary, textAlign = TextAlign.Center)
-                snap.nextLine?.let {
-                    Text(it.text(), style = Forge.type.caption, color = colors.textSecondary, textAlign = TextAlign.Center,
-                         modifier = Modifier.widthIn(max = 160.dp).padding(top = 4.dp))
-                }
             }
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
@@ -903,7 +932,7 @@ internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, 
             }
             val parts = mutableListOf<String>()
             if (snap.fertile?.status == "during") snap.fertileLine?.second?.text()?.let { d -> parts += d.replaceFirstChar { it.uppercase() } + "." }
-            snap.nextLine?.text()?.let { parts += "$it." }
+            snap.forecast?.takeIf { it.predicts }?.let { parts += if (it.text.endsWith(".")) it.text else it.text + "." }
             if (snap.fertile != null) parts += stringResource(R.string.forge_cy_rough_estimate_not_birth_control)
             if (snap.fertileLine != null || parts.isNotEmpty()) Spacer(Modifier.height(ForgeMetrics.space3))
             snap.fertileLine?.first?.text()?.let {

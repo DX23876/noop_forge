@@ -232,6 +232,12 @@ Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, 
 | `regions.state.update` | Newer map data available | Neuere Kartendaten verfügbar |  |
 | `regions.state.needsNewerApp` | Needs a newer version of the app | Braucht eine neuere Version der App |  |
 | `regions.state.broken` | Cannot be read. Load it again. | Nicht lesbar. Lade sie neu. |  |
+| `regions.notYet` | Forge has no map data to load yet. Until there is some, no new routes can be worked out here. | Forge hat noch keine Kartendaten zum Laden. Bis es welche gibt, lassen sich hier keine neuen Routen finden. | page "New routes" while nothing is published |
+| `regions.notYet.next` | Your own routes need none. Those that fit stand in every planned run and ride. | Deine eigenen Routen brauchen keine. Die passenden stehen bei jedem geplanten Lauf und jeder geplanten Fahrt. | under it |
+| `regions.servedBy` | It comes from %@. | Sie kommt von %@. | under the question before the list and before a file; the name of the server |
+| `regions.look` | Loading the list tells the server your internet address. It is not told where you are. | Beim Laden der Liste sieht der Server deine Internetadresse. Wo du bist, erfährt er nicht. | above the button that loads the list |
+| `regions.old` | This map data is more than a year old. Ways may have changed since. | Diese Kartendaten sind mehr als ein Jahr alt. Wege können sich seitdem geändert haben. | above the loops |
+| `regions.noNetwork` | That did not load. Check your internet connection and try again. | Das wurde nicht geladen. Prüfe deine Internetverbindung und versuche es noch einmal. |  |
 | `regions.refusal.notAList` | The list of regions could not be read. Try again later. | Die Liste der Regionen ließ sich nicht lesen. Versuche es später noch einmal. |  |
 | `regions.refusal.listTooNew` | The list of regions needs a newer version of the app. | Die Liste der Regionen braucht eine neuere Version der App. |  |
 | `regions.refusal.damaged` | The file did not arrive complete. Load it again. | Die Datei ist nicht vollständig angekommen. Lade sie noch einmal. |  |

@@ -38,6 +38,25 @@ final class CoreMedalsTests: XCTestCase {
         XCTAssertEqual((record["medal"] as? [String: Any])?["value"] as? Double, 9)
         XCTAssertEqual(record["subjectText"] as? String, "Running")
 
+        let shelf = try XCTUnwrap(read["shelf"] as? [String: Any])
+        XCTAssertEqual(shelf["count"] as? Int, 2)
+        let shelves = try XCTUnwrap(shelf["shelves"] as? [[String: Any]])
+        XCTAssertEqual(shelves.map { $0["id"] as? String }, ["records", "goals", "weeks"])
+        XCTAssertTrue(shelves.allSatisfy { ($0["empty"] as? String)?.isEmpty == false }, "every group says what it is for while it is empty")
+        let best = try XCTUnwrap((shelves[0]["medals"] as? [[String: Any]])?.first)
+        XCTAssertEqual(best["title"] as? String, "Running")
+        XCTAssertEqual(best["value"] as? String, "9.0 km")
+        XCTAssertEqual(best["isNew"] as? Bool, true)
+        XCTAssertFalse((shelves[2]["ahead"] as? [Any])?.isEmpty ?? true)
+
+        let news = try await dict { await CoreAfterWorkout.read((["deviceId": "my-whoop", "startTs": rows[4].startTs, "sport": "Running", "source": "manual"] as [String: Any])
+            .merging(args) { $1 }, store: store, reader: reader) }
+        XCTAssertNotNil((news["news"] as? [String: Any])?["title"] as? String, "\(news)")
+
+        let bare = try await dict { await CoreAfterWorkout.read((["startTs": rows[4].startTs] as [String: Any]).merging(args) { $1 }, store: store, reader: reader) }
+        XCTAssertEqual((bare["news"] as? [String: Any])?["title"] as? String, (news["news"] as? [String: Any])?["title"] as? String,
+                       "a page that knows only the start finds the same workout")
+
         let seen = await CoreMedals.run("medals.seen", ["ids": ids], store: store, reader: reader)
         XCTAssertEqual(seen, #"{"ok":true}"#)
         let again = try await dict { await CoreMedals.run("medals.read", args, store: store, reader: reader) }

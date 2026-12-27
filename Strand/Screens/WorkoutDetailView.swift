@@ -71,6 +71,8 @@ struct WorkoutDetailView: View {
     @State private var route: [RouteMath.LatLng] = []
     @State private var routeSegments: [[RouteMath.LatLng]]? = nil
     @State private var recordings: [CompletedWorkoutRecording] = []
+    /// Laps counted on a running track (`IntervalLibrary.trackLap`).
+    @State private var trackLaps: [StoredWorkoutLap] = []
     /// The route's heights (recorded barometer or Apple Health altitude) and the workout's resolved climb.
     @State private var elevationSeries: WorkoutElevationSeries?
     @State private var elevation: WorkoutElevationRow?
@@ -137,6 +139,7 @@ struct WorkoutDetailView: View {
                                              sport: recording.row.sport,
                                              elevation: elevationSeries)
             }
+            WorkoutTrackLapsView(laps: trackLaps)
             hrCurveCard
             WorkoutMeasuresView(card: measures)
             workoutExportCard
@@ -178,6 +181,7 @@ struct WorkoutDetailView: View {
         // by the row's natural key (startTs + sport); decoded to points only when ≥2 were captured so the
         // map only ever draws a real route.
         let recordings = (try? await repo.workoutRecordings(for: row)) ?? []
+        trackLaps = await repo.trackLaps(of: recordings, row: row)
         let way = WorkoutRouteWindow.way(of: row, recordings: recordings)
         let analytics = Repository.analyticsProfile(profile)
         let recorded = (row.energyKcal ?? 0) > 0
@@ -850,6 +854,7 @@ extension WorkoutDetailView {
                                              sport: recording.row.sport,
                                              elevation: elevationSeries)
             }
+            WorkoutTrackLapsView(laps: trackLaps)
             WorkoutMeasuresView(card: measures)
             #if os(iOS)
             ReserveRideCard(row: row)

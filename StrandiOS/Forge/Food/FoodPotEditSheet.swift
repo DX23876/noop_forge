@@ -16,6 +16,7 @@ struct FoodPotEditSheet: View {
     @State private var servings = 1.0
     @State private var grams: [String] = []
     @State private var removed: Set<Int> = []
+    @State private var cooked = ""
     @State private var logged = 0
     @State private var asking = false
 
@@ -42,6 +43,7 @@ struct FoodPotEditSheet: View {
                         }
                     }
                 }
+                FoodCookedWeightSection(cooked: $cooked)
             }
             .forgeListBackground()
             .navigationTitle("Change pot")
@@ -63,6 +65,7 @@ struct FoodPotEditSheet: View {
                 name = pot.name
                 servings = pot.servings
                 grams = pot.items.map { FoodPortionText.number($0.grams) }
+                cooked = pot.cookedGrams.map(FoodPortionText.input) ?? ""
                 logged = await model.loggedPortions(of: pot, repo: repo)
             }
         }
@@ -81,7 +84,11 @@ struct FoodPotEditSheet: View {
             items.append(next)
         }
         guard !items.isEmpty else { return nil }
+        let weighed = FoodPortionText.amount(cooked)
+        // Text that is no weight is a slip to correct, not a pot without one.
+        guard weighed != nil || cooked.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
         var next = pot
+        next.cookedGrams = weighed
         next.name = trimmed
         next.servings = servings
         next.items = items

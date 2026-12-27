@@ -35,7 +35,7 @@ A single name under "Stored in", such as `heatAnswer`, is a kind of record in th
 | Why a value is missing, gaps in curves | `MetricStates`, `CurveReasons` | `values.states`, `values.curve` | nothing | [care, 5 and 6](core-training-care.md) |
 | Setup: order of Today | `TodayStart` | `onboarding.today` | nothing; the page saves the order it gets | [care, 7](core-training-care.md) |
 | The strap does not connect | `StrapHelp` | `strap.help`, `strap.helpTick` | ticks in the settings, for a day | [care, 8](core-training-care.md), while pairing [gaps, 5](core-gaps.md) |
-| Own routes for the session of today | `RouteSuggestions` | `routes.refresh` first, `routes.suggest` | v138, read only | [care, own routes](core-training-care.md) |
+| Own routes for the session of today, all own routes and race courses | `RouteSuggestions`, `OwnRouteBook` | `routes.refresh` first, `routes.suggest`, `routes.own` | v138, read only | [care, own routes](core-training-care.md) |
 | Year in sport | `YearInSport` | `routes.refresh` first, `year.read`, a map only from `ways.map` | nothing | [year](core-year-routes.md) |
 | Share a workout as a picture | `ShareBook` | `share.workout.place` first, then `share.workout.picture` | `noPrivatePlace`, and the places of the map | [sharing, 1](core-sharing-and-voice.md) |
 | Picture beside the morning or the weekly notification | `NotificationPicture` | `picture.night`, `picture.week`, then `picture.shown` | a cursor with the last day | [sharing, 2](core-sharing-and-voice.md) |
@@ -45,7 +45,7 @@ A single name under "Stored in", such as `heatAnswer`, is a kind of record in th
 | After a workout | `AfterWorkout` | `afterWorkout.read`, with its `voiceId` into `conversation.ask` | nothing of its own | [gaps, 2](core-gaps.md) |
 | During a workout, the one extra line | `LiveLine` | `liveLine.pick` once a second | nothing | [gaps, 3](core-gaps.md) |
 | Weather of past workouts, asked once for the heat form and the fitness reading | `PastWeather` | `weather.past.read`, `weather.past.set`; `askWeather` on both pages | `weather`, the yes in the core settings | [gaps, 6](core-gaps.md) |
-| New loops from here, and the regions of map data for them | `LoopRoutes`, `RouteRegions` | `loops.find`, `loops.choices`, `regions.*` | region files in the app folder, not in a backup | [care, loops](core-training-care.md) |
+| New loops from here, and the regions of map data for them | `LoopRoutes`, `RouteRegions`, `RouteRegionHost` | `loops.find`, `loops.choices`, `regions.*` | region files in the app folder, not in a backup | [care, loops](core-training-care.md) |
 | Say a set | `SpokenSet` | `input.set` | nothing, the page saves | [input, 1](core-input.md) |
 | One line for anything | `QuickLine`, `QuickLineFood` | `input.line` | nothing, the page saves | [input, 2](core-input.md) |
 | Lab reports, from text, a photo or a scan | `LabReport.read(_:)`, `LabReport.read(scans:)` with `LabScanWord` | `input.lab` with `text` or `readings` | nothing, the page saves into the lab book | [input, 3](core-input.md) |
@@ -78,9 +78,9 @@ A single name under "Stored in", such as `heatAnswer`, is a kind of record in th
 - `plan.day.`: `move`, `movePreview`
 - `plan.pause.`: `end`, `preview`, `read`, `set`, `undo`
 - `quests.`: `choose`, `read`
-- `regions.`: `credits`, `install`, `installed`, `list`, `remove`
+- `regions.`: `credits`, `host`, `install`, `installed`, `list`, `remove`
 - `reserve.`: `live`, `read`, `ride`
-- `routes.`: `best`, `forgetStretch`, `markStretch`, `nameStretch`, `put`, `refresh`, `session`, `stretches`, `suggest`
+- `routes.`: `best`, `forgetStretch`, `markStretch`, `nameStretch`, `own`, `put`, `refresh`, `session`, `stretches`, `suggest`
 - `share.workout.`: `notPrivate`, `picture`, `place`
 - `sober.`: `choices`, `delete`, `detail`, `edit`, `end`, `outside`, `pause`, `relapse`, `removeEntry`, `resume`, `setSince`, `start`, `state`, `undoRelapse`, `urge`, `use`
 - `span.`: `keepEnd`, `preview`, `read`, `restore`, `stop`
@@ -108,11 +108,16 @@ Older operations that answer more now: `cycle.phase`, `journal.quickBoard` (leav
 | v136 | `mealPlanItem`, `mealPlanExclusion`, `mealPlanTick` | planned meals, what somebody does not eat, ticks of the shopping list |
 | v137 | `medal`, `quest` | medals with their day, chosen suggestions |
 | v138 | `routeDigest` | a short form of every recorded way, worked out from the points |
+| v140 | `removedEntry` | what was deleted, so an older backup does not bring it back |
+| v141 | `foodRecipe.cookedGrams` | what a pot weighed once cooked |
+| v142 | `foodChoice` | the food meant by a word in a typed meal |
+| v143 | `supplement`, `supplementIntake` | supplements with the nutrients on their label, what was taken |
+| v144 | `foodPlan` | food planned for a day and not eaten yet |
 
 `raceRecord` is older (v131). It got new kinds without a migration: `stretch`, `privacyPlace`, `formerPrivacyMiddle`, `strengthTest`, `heatAnswer`,
 `workoutSpan`, `stopAnswer`, `planPause`, `medicationLink`, `offerAnswer`, `noPrivatePlace`.
 
-All tables are part of a backup. A backup from before them opens, and the tables are then empty. The schema ends at v138, and no part of the round
+All tables are part of a backup. A backup from before them opens, and the tables are then empty. The schema ends at v144, and no part of the round
 changes a stored score: `Analysis migration required: no` for all of it.
 
 ## What the coach never gets

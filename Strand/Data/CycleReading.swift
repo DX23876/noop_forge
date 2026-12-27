@@ -230,6 +230,9 @@ struct CycleSnapshot: Sendable {
     var periodLength: Int
     /// The likely next-period window, in days from today.
     var nextWindow: ClosedRange<Int>?
+    /// The next period from the logged starts, the ONE prediction of the page, the card and the dial (`nextWindow` is its window);
+    /// nil when the profile state switches the readings off.
+    var forecast: CyclePhaseEngine.Forecast?
     var temps: [(day: Int, value: Double)] = []
     /// The first day of this cycle.
     var startDay: String?
@@ -294,7 +297,7 @@ struct CycleSnapshot: Sendable {
         guard context.allowsPhase else {
             var snap = make(result: nil, starts: starts, log: log, days: days, today: today, showFertile: false,
                             context: .none)
-            snap.phase = nil; snap.phaseSource = nil; snap.shiftDay = nil; snap.nextWindow = nil; snap.dayRange = nil
+            snap.phase = nil; snap.phaseSource = nil; snap.shiftDay = nil; snap.nextWindow = nil; snap.forecast = nil; snap.dayRange = nil
             snap.compare = nil; snap.moodsThisPhase = [:]; snap.engineConfidence = nil
             return snap
         }
@@ -343,10 +346,10 @@ struct CycleSnapshot: Sendable {
                                                   engine: result)
         let phase: CyclePagePhase? = resolved.flatMap { CyclePagePhase(rawValue: $0.phase.rawValue) }
 
-        let nextWindow: ClosedRange<Int>? = result?.nextPeriodWindow.flatMap { w in
-            guard let lo = diff(today, w.earliestDay), let hi = diff(today, w.latestDay), hi >= lo else { return nil }
-            return lo...hi
-        }
+        // From the logged starts alone, so it stands before the nights have taught the engine anything.
+        let forecast = CyclePhaseEngine.forecast(loggedPeriodStarts: starts, today: today)
+        var nextWindow: ClosedRange<Int>?
+        if case .expected(let w) = forecast, let lo = diff(today, w.earliestDay), let hi = diff(today, w.latestDay), hi >= lo { nextWindow = lo...hi }
 
         var snap = CycleSnapshot(cycleDay: cycleDay,
                                  dayRange: (result?.cycleDayLow).flatMap { lo in result?.cycleDayHigh.map { lo...max(lo, $0) } },
@@ -354,6 +357,7 @@ struct CycleSnapshot: Sendable {
                                  nextWindow: nextWindow, startDay: current, periodDays: periodDays,
                                  cyclesSeen: starts.count, engineConfidence: result?.confidence)
         snap.phaseSource = resolved?.source
+        snap.forecast = forecast
 
         // The nights of this cycle, by cycle day.
         if let current {

@@ -71,6 +71,10 @@ enum CoreStudioStart {
             rows.append(["choice": "run", "symbol": "figure.run", "tint": StudioKind.tint(.running).token,
                          "title": TrainingFlagshipText.planName(.run), "subtitle": TrainingFlagshipText.runPlanPitch])
         }
+        if PageReady.runWalk {
+            rows.append(["choice": "runWalk", "symbol": StudioKind.symbol(.walking), "tint": StudioKind.tint(.running).token,
+                         "title": CorePhrase.text(RunWalkText.title), "subtitle": CorePhrase.text(RunWalkText.pitch)])
+        }
         return ["systemsTitle": StudioWarmText.systemsTitle, "rows": rows]
     }
 

@@ -45,6 +45,9 @@ final class CoreRunWalkTests: XCTestCase {
         XCTAssertEqual(again["managed"] as? Int, 0, "the answer can be changed")
         XCTAssertEqual(again["done"] as? Int, 1)
 
+        let nothing = try await call("studio.runWalk.ask", ["startTs": 5], r)
+        XCTAssertNil(nothing["ask"], "a workout nobody knows asks nothing")
+
         let harder = try await call("studio.runWalk.change", ["change": "harder"], r)
         XCTAssertEqual(harder["step"] as? Int, 1)
         let plan = try await r.store.activeStudioPlan()?.plan

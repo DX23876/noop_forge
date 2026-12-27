@@ -53,6 +53,18 @@ final class RouteFollowerTests: XCTestCase {
 
     let square: [(Double, Double)] = [(0, 0), (600, 0), (600, 500), (0, 500), (0, 0)]
 
+    func testTheArrowPointsBackToTheRoute() throws {
+        // East along the route, then off to the north: the route lies behind; turning west, it lies to the left.
+        var f = RouteFollower(try XCTUnwrap(RouteToFollow(Self.line([(0, 0), (1_500, 0)]))))
+        follow(&f, Self.run([(0, 0), (600, 0)], noise: 0, drift: 0, seed: 1))
+        XCTAssertNil(f.reading.turn, "nothing to point at while on the route")
+        follow(&f, Self.run([(600, 0), (600, 150)], noise: 0, drift: 0, seed: 1, from: 1_000_200))
+        XCTAssertEqual(f.state, .off)
+        XCTAssertEqual(abs(try XCTUnwrap(f.reading.turn)), 180, accuracy: 12)
+        follow(&f, Self.run([(600, 150), (500, 150)], noise: 0, drift: 0, seed: 1, from: 1_000_300))
+        XCTAssertEqual(try XCTUnwrap(f.reading.turn), -90, accuracy: 12)
+    }
+
     func testANoisyRunAlongARouteNeverAlarms() throws {
         for seed in 1...40 {
             var f = RouteFollower(try XCTUnwrap(RouteToFollow(Self.line(square))))

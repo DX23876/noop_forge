@@ -30,6 +30,9 @@ struct ForgeWeekPlanView: View {
     @State private var routineTitles: [String: [String]] = ForgeWeekPlanView.kept?.routineTitles ?? [:]
     /// The followed Studio plan's open sessions by day, named as the plan names them: it lives beside the schedule.
     @State private var studioTitles: [String: [String]] = [:]
+    /// The followed plan, read once a day of it is held to be moved.
+    @StateObject private var studio = StudioController()
+    @State private var movingDay: StudioMoveDaySheet.Item?
 
     private struct Kept {
         let rows: [WorkoutRow]
@@ -106,6 +109,7 @@ struct ForgeWeekPlanView: View {
                     ForEach(Array(week.enumerated()), id: \.element.id) { index, day in
                         if index > 0 { ForgeRowDivider() }
                         dayRow(day, isNext: day.id == next)
+                            .contextMenu { moveMenu(day) }
                     }
                 }
                 if week.contains(where: { ($0.effort ?? 0) > 0 || ($0.plannedEffort ?? 0) > 0 }) {
@@ -129,6 +133,9 @@ struct ForgeWeekPlanView: View {
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "This week's plan"), showsTitle: scrolledPast)
+        .sheet(item: $movingDay, onDismiss: { Task { await readStudio() } }) {
+            StudioMoveDaySheet(studio: studio, item: $0, limits: PlanSafety.limits(repo.trainingGuidance?.safety ?? TrainingSafety.Constraints()))
+        }
         .task(id: repo.refreshSeq) {
             // The plan library and the sessions read side by side; the conflicts need the library.
             let repo = repo, hub = hub, session = session, weekStart = weekStart
@@ -136,11 +143,7 @@ struct ForgeWeekPlanView: View {
             let sessions = await repo.workoutRows(days: 8, reconcileHrCap: 0)
             if !Task.isCancelled { rows = sessions }
             await hubRead
-            if let store = await repo.storeHandle(), let first = days.first, let last = days.last {
-                let titles = await StudioWeekSessions.titles(store: store, from: Repository.localDayKey(first),
-                                                             to: Repository.localDayKey(last))
-                if !Task.isCancelled { studioTitles = titles }
-            }
+            await readStudio()
             if !Task.isCancelled { read = true }
             await loadConflicts()
             guard !Task.isCancelled, hub.loaded else { return }
@@ -149,6 +152,26 @@ struct ForgeWeekPlanView: View {
             ForgeLastValues.keep(Kept(rows: rows, conflicts: conflicts, routineTitles: routineTitles),
                                  ForgeLastValues.dayKey("weekPlan.page"))
         }
+    }
+
+    private func readStudio() async {
+        guard let store = await repo.storeHandle(), let first = days.first, let last = days.last else { return }
+        let titles = await StudioWeekSessions.titles(store: store, from: Repository.localDayKey(first), to: Repository.localDayKey(last))
+        if !Task.isCancelled { studioTitles = titles }
+    }
+
+    /// Holding a day of the followed plan moves it. Days gone by and days without a session of that plan have no menu.
+    @ViewBuilder private func moveMenu(_ day: Day) -> some View {
+        let key = Repository.localDayKey(day.date)
+        if PageReady.moveSession, key >= Repository.localDayKey(Date()), studioTitles[key]?.isEmpty == false {
+            Button { Task { await openMove(key) } } label: { Label("Move to another day", systemImage: "calendar") }
+        }
+    }
+
+    private func openMove(_ day: String) async {
+        await studio.load(repo: repo)
+        guard let plan = studio.active, studio.canMoveDay(plan, day) else { return }
+        movingDay = StudioMoveDaySheet.Item(plan: plan, from: day)
     }
 
     /// Strength and running together (Q73): the week's routines and running-plan days through `HybridWeek`.

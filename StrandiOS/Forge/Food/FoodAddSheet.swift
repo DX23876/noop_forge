@@ -36,6 +36,14 @@ struct FoodAddSheet: View {
     @State private var pastedBlock: PastedText?
     @State private var copiedTemplate = 0
     @State private var editingPot: FoodRecipe?
+    @State private var weighingPot: FoodRecipe?
+    @State private var plateGrams = ""
+    @State private var showRecipeText = false
+    /// What usually comes with the foods in the cart (`FoodCompanions`).
+    @State private var companions: [FoodCompanions.Suggestion] = []
+    /// What is usually eaten at this meal (`FoodUsual`).
+    @State private var usual: [FoodUsual.Food] = []
+    @State private var planningCart = false
     /// Asked when the sheet is closed with foods still in the cart, so a filled cart is never lost by one tap.
     @State private var confirmingDiscard = false
 
@@ -50,10 +58,14 @@ struct FoodAddSheet: View {
                         .listRowInsets(EdgeInsets())
                 }
                 if search.query.isEmpty {
+                    FoodCompanionSection(offers: companions, add: addCompanion)
+                    // At breakfast the breakfast foods, above everything that is only recent.
+                    FoodUsualSection(kind: mealKind, foods: usualLeft, pick: pick, add: quickAdd, addAll: addUsual)
                     chatSection
+                    recipeTextSection
                     if !model.pots.isEmpty { potsSection }
                     favouritesSection
-                    FoodListSection(title: String(localized: "Recent"), items: search.recents.filter { !model.favouriteIds.contains($0.id) },
+                    FoodListSection(title: String(localized: "Recent"), items: recentLeft,
                                     empty: String(localized: "What you log shows up here."), loading: !search.listsLoaded, lastGrams: search.lastGrams,
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                     if !search.mine.isEmpty {
@@ -80,6 +92,7 @@ struct FoodAddSheet: View {
                         }
                     }
                 } else {
+                    if let phrase = search.phrase { FoodPhraseSection(reading: phrase, swap: swapPhrase, add: addPhrase) }
                     FoodListSection(items: search.local, empty: nil, lastGrams: search.lastGrams,
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                     if mode == .online {
@@ -97,7 +110,7 @@ struct FoodAddSheet: View {
             }
             .forgeListBackground()
             .overlay {
-                if !search.query.isEmpty && search.searched && search.local.isEmpty && search.online.isEmpty {
+                if !search.query.isEmpty && search.searched && search.phrase == nil && search.local.isEmpty && search.online.isEmpty {
                     ContentUnavailableView.search
                 }
             }
@@ -107,8 +120,9 @@ struct FoodAddSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", action: close) } }
             .safeAreaInset(edge: .bottom) {
                 if !cart.isEmpty {
-                    FoodCartBar(cart: $cart, meal: $meal, time: $time, saving: saving, add: addCart, saveAsMeal: nameCart,
-                                overGoal: overGoal)
+                    FoodCartBar(cart: $cart, meal: $meal, time: $time, saving: saving, add: model.isAhead ? planShownDay : addCart,
+                                saveAsMeal: nameCart, planLater: model.isAhead ? nil : { planningCart = true }, planning: model.isAhead,
+                                overGoal: model.isAhead ? nil : overGoal)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -146,6 +160,19 @@ struct FoodAddSheet: View {
                 FoodBlockPreviewSheet(model: model, text: pasted.text).environmentObject(repo)
             }
             .strandHaptic(.success, trigger: copiedTemplate)
+            .sheet(isPresented: $showRecipeText) { FoodRecipeTextSheet(model: model).environmentObject(repo) }
+            .task(id: cart.map(\.item.id)) { await findCompanions() }
+            .task(id: mealKind) { await findUsual() }
+            .sheet(isPresented: $planningCart) { FoodPlanSheet(kind: mealKind, plan: planCart) }
+            .alert("Log by weight", isPresented: Binding(get: { weighingPot != nil }, set: { if !$0 { weighingPot = nil } }), presenting: weighingPot) { pot in
+                TextField("Grams", text: $plateGrams).keyboardType(.decimalPad)
+                Button("Cancel", role: .cancel) {}
+                Button("Log it") { logPlate(of: pot) }
+            } message: { pot in
+                Text(pot.cookedGrams == nil
+                     ? "The whole pot counts as \(FoodText.grams(FoodPot.weight(of: pot))) g, the weight of its raw ingredients. Enter the weight after cooking under Change pot for an exact portion."
+                     : "The whole pot weighs \(FoodText.grams(FoodPot.weight(of: pot))) g.")
+            }
             .sheet(item: $editingPot) { FoodPotEditSheet(pot: $0, model: model).environmentObject(repo) }
             .confirmationDialog(Text(discardTitle), isPresented: $confirmingDiscard, titleVisibility: .visible) {
                 Button("Discard", role: .destructive, action: discard)
@@ -191,12 +218,22 @@ struct FoodAddSheet: View {
         }
     }
 
+    /// A recipe from anywhere, pasted as its ingredient list.
+    private var recipeTextSection: some View {
+        Section {
+            Button("Recipe from a pasted ingredient list", systemImage: "list.clipboard") { showRecipeText = true }
+                .font(ForgeFont.body)
+                .foregroundStyle(ForgeColor.food)
+        }
+    }
+
     /// Pots of meal prep: one tap logs a portion (or half of one) as its share of every ingredient.
     @ViewBuilder private var potsSection: some View {
         Section {
             ForEach(model.pots, id: \.id) { pot in
                 FoodPotRow(pot: pot,
                            log: { servings in logPortion(pot, servings) },
+                           weigh: { plateGrams = ""; weighingPot = pot },
                            refill: { Task { await model.refill(pot, repo: repo) } },
                            edit: { editingPot = pot },
                            remove: { Task { await model.deletePot(pot, repo: repo) } })
@@ -256,6 +293,51 @@ struct FoodAddSheet: View {
             if cart.isEmpty { dismiss() }
         }
     }
+    private func logPlate(of pot: FoodRecipe) {
+        guard let grams = FoodPortionText.amount(plateGrams), let servings = FoodPot.servings(forGrams: grams, in: pot) else { return }
+        logPortion(pot, servings)
+    }
+    private func findCompanions() async {
+        guard !cart.isEmpty, let store = await repo.storeHandle() else { companions = []; return }
+        let found = await FoodCompanions.suggest(store: store, cart: cart.map(\.item.id), day: LogicalDay.key(loggedAt), meal: meal ?? slot?.kind)
+        if !Task.isCancelled { companions = found }
+    }
+    /// The meal this sheet adds to: the picked one, the one it was opened from, or the hour's.
+    private var mealKind: FoodLog.MealKind { meal ?? slot?.kind ?? .around(time) }
+    private func findUsual() async {
+        guard let store = await repo.storeHandle() else { return }
+        let found = await FoodUsual.foods(store: store, day: model.day, kind: mealKind)
+        if !Task.isCancelled { usual = found }
+    }
+    /// The usual foods that are not in the cart yet.
+    private var usualLeft: [FoodUsual.Food] {
+        let ids = Set(cart.map(\.item.id))
+        return usual.filter { !ids.contains($0.item.id) }
+    }
+    private func addUsual() { for food in usualLeft { quickAdd(food.item, food.grams) } }
+    /// The recent foods the list has not shown above already.
+    private var recentLeft: [FoodItem] {
+        let shown = model.favouriteIds.union(usualLeft.map(\.item.id))
+        return search.recents.filter { !shown.contains($0.id) }
+    }
+    private func planCart(day: String, meal: FoodLog.MealKind) async -> Bool {
+        guard await model.planFood(cart, day: day, meal: meal, repo: repo) else { return false }
+        cart.removeAll()
+        dismiss()
+        return true
+    }
+    /// On a day ahead the cart is planned for the shown day.
+    private func planShownDay() {
+        saving = true
+        Task {
+            let done = await model.planFood(cart, day: model.day, meal: mealKind, repo: repo)
+            saving = false
+            if done { dismiss() }
+        }
+    }
+    private func addCompanion(_ offer: FoodCompanions.Suggestion) {
+        quickAdd(offer.item, offer.grams)
+    }
     private func close() {
         if cart.isEmpty { dismiss() } else { confirmingDiscard = true }
     }
@@ -273,6 +355,13 @@ struct FoodAddSheet: View {
     private func pick(_ item: FoodItem) { portionFor = item }
     private func addLine(_ line: FoodCartLine) { cart.append(line) }
     private func addLines(_ lines: [FoodCartLine]) { cart.append(contentsOf: lines) }
+    /// A typed meal goes into the cart, where every amount is still open to change, and the field is free again.
+    private func swapPhrase(at index: Int, to food: FoodItem) { search.swapPhrase(at: index, to: food, repo: repo) }
+    private func addPhrase(_ reading: FoodPhrase.Reading) {
+        cart.append(contentsOf: reading.lines.map { FoodCartLine(item: $0.item, grams: $0.grams, portionLabel: $0.portionLabel) })
+        search.query = ""
+        quickAdded += 1
+    }
     private func quickAdd(_ item: FoodItem, _ grams: Double) {
         cart.append(FoodItemRow.quickLine(item, grams))
         quickAdded += 1
@@ -281,7 +370,9 @@ struct FoodAddSheet: View {
     /// A kept meal is logged at once; the sheet closes unless the cart still holds something to add.
     private func logMeal(_ meal: FoodSavedMeal) {
         Task {
-            guard await model.logSavedMeal(meal, slot: slot, repo: repo) else { return }
+            let done = model.isAhead ? await model.planFood(meal, day: model.day, meal: mealKind, repo: repo)
+                                     : await model.logSavedMeal(meal, slot: slot, repo: repo)
+            guard done else { return }
             if cart.isEmpty { dismiss() }
         }
     }
@@ -349,6 +440,8 @@ struct PastedText: Identifiable {
 struct FoodPotRow: View {
     let pot: FoodRecipe
     let log: (Double) -> Void
+    /// Asks for the plate's weight and logs that share.
+    let weigh: () -> Void
     let refill: () -> Void
     let edit: () -> Void
     let remove: () -> Void
@@ -361,6 +454,7 @@ struct FoodPotRow: View {
             Menu {
                 Button("Log one portion", systemImage: "plus") { log(1) }
                 Button("Log half a portion", systemImage: "circle.lefthalf.filled") { log(0.5) }
+                Button("Log by weight", systemImage: "scalemass", action: weigh)
                 Button("Cooked again", systemImage: "arrow.counterclockwise", action: refill)
                 Button("Change pot", systemImage: "pencil", action: edit)
                 Button("Delete pot", systemImage: "trash", role: .destructive, action: remove)

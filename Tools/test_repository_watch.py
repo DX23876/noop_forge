@@ -165,6 +165,9 @@ class RepositoryWatchTests(unittest.TestCase):
 
 # Views without `.refresh` that hand the repository on, and why nothing they draw can go stale.
 HANDS_ON = {
+    "ActivityStatusQuickSheet": "read once after the status was set, to ask about the plan; the last step reads for itself",
+    "StudioMoveDaySheet": "read in tasks and buttons; the plan it moves is the one it was opened with",
+    "StudioWalkBreaksSheet": "read in a task and its buttons; the sheet reads itself anew when it opens",
     "SleepHRChart": "read in the task that loads a night's second curve, keyed by the night and its readings",
     "ForgeStageLanes": "read in the task that loads a night's second curve, keyed by the night",
     "FoodFastingCard": "read in a task or a button, or handed to a child view that follows it itself",
@@ -182,6 +185,12 @@ HANDS_ON = {
     "ForgeStrapClockTicker": "read in its minute loop",
     "StrengthOffersCard": "read in a task or a button, or handed to a child view that follows it itself",
     "StudioActiveCard": "read in a task or a button, or handed to a child view that follows it itself",
+    "ForgeYearInSportPage": "read in a task that runs again with new workouts and sets",
+    "MedalShelvesView": "read in a task that runs again with new workouts and sets",
+    "WeekSuggestionCard": "read in a task that runs again with new workouts and sets",
+    "YearInSportRow": "read in a task that runs again with new workouts and sets",
+    "MedalLine": "read in a task that runs when the workout is saved",
+    "YearSportLetterLink": "read in a task when the letter opens",
     "ForgeAgeLessPlanButton": "read in a task or a button, or handed to a child view that follows it itself",
     "StudioWeightCard": "read in a task or a button, or handed to a child view that follows it itself",
     "StudioFirstCard": "read in a task or a button, or handed to a child view that follows it itself",

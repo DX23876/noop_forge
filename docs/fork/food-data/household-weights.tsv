@@ -1,0 +1,490 @@
+food_id	unit	grams	basis	usda_ndb	usda_food	usda_measure	usda_grams
+E111100	piece	55	usda	1123	Egg, whole, raw, fresh	1 large	50
+E111132	piece	55	usda	1129	Egg, whole, cooked, hard-boiled	1 large	50
+E111182	piece	55	usda	1128	Egg, whole, cooked, fried	1 large	46
+E113100	piece	33	usda	1124	Egg, white, raw, fresh	1 large	33
+E112100	piece	19	usda	1125	Egg, yolk, raw, fresh	1 large	17
+F503100	piece	120	usda	9040	Bananas, raw	1 medium (7" to 7-7/8" long)	118
+F110100	piece	150	usda	9003	Apples, raw, with skin	1 small (2-3/4" dia)	149
+F130100	piece	150	usda	9252	Pears, raw	1 small	148
+F603100	piece	150	usda	9200	Oranges, raw, all commercial varieties	1 fruit (2-5/8" dia)	131
+F301100	bowl	150	typical				
+F301100	piece	12	usda	9316	Strawberries, raw	1 medium (1-1/4" dia)	12
+F302100	handful	60	typical				
+F304100	handful	60	typical				
+F310100	handful	100	typical				
+G561100	piece	80	usda	11529	Tomatoes, red, ripe, raw, year round average	1 small whole (2-2/5" dia)	91
+G620100	piece	80	usda	11124	Carrots, raw	1 large (7-1/4" to 8-/1/2" long)	72
+G543100	piece	150	usda	11821	Peppers, sweet, red, raw	1 large (2-1/4 per pound, approx 3-3/4" long, 3" dia.)	164
+G541100	piece	150	usda	11333	Peppers, sweet, green, raw	1 large (2-1/4 per lb, approx 3-3/4" long, 3" dia)	164
+G542100	piece	150	usda	11951	Peppers, sweet, yellow, raw	1 pepper, large (3-3/4" long, 3" dia)	186
+G480100	piece	80	usda	11282	Onions, raw	1 small	70
+G490100	clove	3	usda	11215	Garlic, raw	1 clove	3
+G312100	portion	150	typical				
+G312132	portion	150	typical				
+K110132	piece	80	typical				
+K110132	portion	200	typical				
+K110100	piece	80	typical				
+K420100	piece	200	typical				
+M111300	glass	200	volume				
+M111300	cup	150	volume				
+M111300	tbsp	15	usda	1077	Milk, whole, 3.25% milkfat, with added vitamin D	1 tbsp	15
+M113300	glass	200	volume				
+M113300	cup	150	volume				
+M113300	tbsp	15	usda	1077	Milk, whole, 3.25% milkfat, with added vitamin D	1 tbsp	15
+C660000	glass	200	volume				
+C660000	cup	150	volume				
+H841100	glass	200	volume				
+H841100	cup	150	volume				
+H800000	glass	200	volume				
+H800000	cup	150	volume				
+Q611000	tsp	5	usda	1001	Butter, salted	1 pat (1" sq, 1/3" high)	5
+Q611000	portion	10	typical				
+Q611000	tbsp	14	usda	1001	Butter, salted	1 tbsp	14.2
+M141300	cup	150	typical				
+M141300	tbsp	15	usda	1116	Yogurt, plain, whole milk	1 cup (8 fl oz) x 0.0625	15.3
+M141200	cup	150	typical				
+M141200	tbsp	15	usda	1116	Yogurt, plain, whole milk	1 cup (8 fl oz) x 0.0625	15.3
+M710100	cup	150	typical				
+M710100	tbsp	25	typical				
+M713100	pack	250	typical				
+M713100	tbsp	30	typical				
+M713300	pack	250	typical				
+M713300	tbsp	30	typical				
+M711100	cup	200	typical				
+M711100	tbsp	15	usda	1012	Cheese, cottage, creamed, large or small curd	1 cup, small curd (not packed) x 0.0625	14.1
+M400600	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M402600	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M401600	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M304600	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+V416182	piece	120	typical				
+V416100	piece	150	typical				
+V486100	piece	150	typical				
+U010100	portion	125	typical				
+U040100	portion	125	typical				
+W211200	piece	50	typical				
+W140000	slice	8	typical				
+X820162	portion	180	typical				
+X820162	tbsp	20	typical				
+C352000	portion	60	typical				
+E401032	portion	220	typical				
+E401000	portion	90	typical				
+C133000	tbsp	10	typical				
+C133000	portion	50	typical				
+C119232	portion	180	typical				
+B271000	slice	45	typical				
+B101000	slice	50	typical				
+B311000	slice	30	usda	18069	Bread, white, commercially prepared (includes soft bread crumbs)	1 slice, large	30
+B314000	slice	25	usda	18076	Bread, whole-wheat, commercially prepared, toasted	1 slice	25
+B254000	slice	25	usda	18076	Bread, whole-wheat, commercially prepared, toasted	1 slice	25
+B111200	slice	25	usda	18076	Bread, whole-wheat, commercially prepared, toasted	1 slice	25
+B511000	piece	50	usda	18353	Rolls, hard (includes kaiser)	1 roll (3-1/2" dia)	57
+B401000	piece	60	usda	18353	Rolls, hard (includes kaiser)	1 roll (3-1/2" dia)	57
+D771600	piece	60	usda	18239	Croissants, butter	1 croissant, medium	57
+Q120000	tbsp	13	usda	4053	Oil, olive, salad or cooking	1 tablespoon	13.5
+Q120000	tsp	4	usda	4053	Oil, olive, salad or cooking	1 tsp	4.5
+Q180000	tbsp	13	usda	4582	Oil, canola	1 tbsp	14
+Q180000	tsp	4	usda	4582	Oil, canola	1 tsp	4.5
+Q320000	tbsp	13	usda	4060	Oil, sunflower, linoleic (less than 60%)	1 tbsp	13.6
+Q320000	tsp	4	usda	4060	Oil, sunflower, linoleic (less than 60%)	1 tsp	4.5
+H120100	handful	30	typical				
+H120100	piece	4	usda	12155	Nuts, walnuts, english	1 cup, in shell, edible yield (7 nuts) x 0.1429	4
+H210100	handful	30	typical				
+H130100	handful	30	typical				
+H170100	handful	30	typical				
+H250100	handful	30	typical				
+H880200	tbsp	16	usda	16098	Peanut butter, smooth style, with salt	2 tbsp x 0.5	16
+H880200	tsp	8	typical				
+H110800	tbsp	16	usda	16098	Peanut butter, smooth style, with salt	2 tbsp x 0.5	16
+H110800	tsp	8	typical				
+S145000	tbsp	20	usda	19125	Chocolate-flavored hazelnut spread	1 serving 2 TBSP x 0.5	18.5
+S145000	tsp	10	typical				
+S120000	tsp	8	typical				
+S120000	tbsp	20	usda	19296	Honey	1 tbsp	21
+S132000	tsp	10	typical				
+S132000	tbsp	20	usda	19297	Jams and preserves	1 tbsp	20
+S111000	tsp	4	usda	19335	Sugars, granulated	1 tsp	4.2
+S111000	tbsp	12	typical				
+S530000	piece	4	typical				
+S530000	bar	100	typical				
+S560000	piece	4	typical				
+S560000	bar	100	usda	19904	Chocolate, dark, 70-85% cacao solids	1 bar	101
+S361000	handful	30	typical				
+K280100	handful	25	typical				
+K280100	pack	175	typical				
+N410100	cup	150	volume				
+N410100	mug	250	volume				
+N414000	cup	180	volume				
+N720100	cup	200	volume				
+N720100	mug	300	volume				
+N110000	glass	200	volume				
+N110000	bottle	500	volume				
+N120000	glass	200	volume				
+N120000	bottle	500	volume				
+N330000	glass	200	volume				
+N330000	can	330	volume				
+N330000	bottle	500	volume				
+N331000	glass	200	volume				
+N331000	can	330	volume				
+N331000	bottle	500	volume				
+F603600	glass	200	volume				
+F110600	glass	200	volume				
+P163000	glass	300	volume				
+P163000	bottle	500	volume				
+P163000	can	330	volume				
+P151100	glass	500	volume				
+P2A3000	glass	150	usda	14096	Alcoholic beverage, wine, table, red	1 serving (5 fl oz)	147
+P210000	glass	150	usda	14106	Alcoholic beverage, wine, table, white	1 serving (5 fl oz)	147
+R141100	tbsp	17	usda	11935	Catsup	1 tbsp	17
+Q991000	tbsp	15	usda	4025	Salad dressing, mayonnaise, regular	1 tbsp	13.8
+Q991000	tsp	5	typical				
+R132000	tsp	5	usda	2046	Mustard, prepared, yellow	1 tsp or 1 packet	5
+G770432	portion	120	typical				
+H742132	portion	120	typical				
+H960000	tbsp	15	usda	16158	Hummus, commercial	1 tbsp	15
+C515000	portion	30	typical				
+C512300	portion	50	typical				
+C512300	tbsp	10	typical				
+T207100	piece	150	typical				
+T410100	piece	150	typical				
+T121100	piece	150	typical				
+F502100	piece	150	usda	9038	Avocados, raw, California	1 fruit, without skin and seed	136
+G520100	piece	400	typical				
+G520100	slice	7	typical				
+F606100	piece	65	usda	9218	Tangerines, (mandarin oranges), raw	1 small (2-1/4" dia)	76
+F514100	piece	75	usda	9148	Kiwifruit, green, raw	1 fruit (2" dia)	69
+F203100	piece	130	usda	9236	Peaches, yellow, raw	1 small (2-1/2" dia)	130
+F220100	piece	35	typical				
+F501100	slice	80	usda	9266	Pineapple, raw, all varieties	1 slice (3-1/2" dia x 3/4" thick)	84
+F516100	piece	280	usda	9176	Mangos, raw	1 fruit without refuse	336
+F535100	slice	250	usda	9326	Watermelon, raw	1 wedge (approx 1/16 of melon)	286
+G582100	piece	200	usda	11477	Squash, summer, zucchini, includes skin, raw	1 medium	196
+K701100	piece	15	usda	11260	Mushrooms, white, raw	1 medium	18
+G211100	portion	150	typical				
+G311100	portion	150	typical				
+G570902	tbsp	10	usda	11172	Corn, sweet, yellow, canned, whole kernel, drained solids	1 cup x 0.0625	10.2
+H730132	portion	180	typical				
+M032100	ball	125	typical				
+M032100	slice	20	typical				
+M012200	pack	200	typical				
+M012200	portion	50	typical				
+X654042	portion	150	typical				
+X912033	piece	350	typical				
+H861000	portion	125	typical				
+F201100	piece	35	usda	9021	Apricots, raw	1 apricot	35
+F202100	piece	130	usda	9191	Nectarines, raw	1 small (2-1/3" dia)	129
+F211100	handful	80	typical				
+F211100	piece	8	usda	9070	Cherries, sweet, raw	1 cherry	8.2
+F601100	piece	60	usda	9150	Lemons, raw, without peel	1 fruit (2-1/8" dia)	58
+F601100	slice	7	usda	9150	Lemons, raw, without peel	1 wedge or slice (1/8 of one 2-1/8" dia lemon)	7
+F602100	piece	65	usda	9159	Limes, raw	1 fruit (2" dia)	67
+F604100	piece	250	usda	9112	Grapefruit, raw, pink and red, all areas	0.5 fruit (3-3/4" dia) x 2	246
+F505100	piece	50	usda	9089	Figs, raw	1 medium (2-1/4" dia)	50
+F533100	slice	150	usda	9184	Melons, honeydew, raw	1 wedge (1/8 of 6" to 7" dia melon)	160
+F532100	slice	100	usda	9181	Melons, cantaloupe, raw	1 wedge, large (1/8 of large melon)	102
+F506100	piece	150	typical				
+F506100	tbsp	12	usda	9286	Pomegranates, raw	0.5 cup arils (seed/juice sacs) x 0.125	10.9
+F517100	piece	300	typical				
+F507100	piece	170	usda	9263	Persimmons, japanese, raw	1 fruit (2-1/2" dia)	168
+F515100	piece	10	usda	9164	Litchis, raw	1 fruit without refuse	9.6
+F508100	piece	18	usda	9231	Passion-fruit, (granadilla), purple, raw	1 fruit without refuse	18
+F321100	handful	60	typical				
+F303100	handful	60	typical				
+F305100	handful	60	typical				
+F414400	handful	30	typical				
+F414400	tbsp	10	usda	9079	Cranberries, dried, sweetened	0.25 cup x 0.25	10
+F840100	handful	30	typical				
+F840100	tbsp	10	usda	9298	Raisins, dark, seedless	1 cup (not packed) x 0.0625	9.06
+F504400	piece	7	usda	9087	Dates, deglet noor	1 date, pitted	7.1
+F201400	piece	8	usda	9032	Apricots, dried, sulfured, uncooked	1 half x 2	7
+F505400	piece	15	typical				
+F220400	piece	9	usda	9291	Plums, dried (prunes), uncooked	1 prune, pitted	9.5
+Y843143	bowl	150	typical				
+Y843143	tbsp	15	usda	9020	Applesauce, canned, sweetened, without salt	1 cup x 0.0625	15.4
+G691100	piece	10	usda	11429	Radishes, raw	1 large (1" to 1-1/4" dia)	9
+G220100	piece	40	usda	11143	Celery, raw	1 stalk, medium (7-1/2" - 8" long)	40
+G103100	portion	80	typical				
+G105100	portion	50	typical				
+G107100	portion	80	typical				
+G104100	portion	50	typical				
+G130100	handful	20	typical				
+G450100	piece	40	typical				
+G450100	portion	250	typical				
+G613100	piece	120	typical				
+G510100	piece	300	typical				
+G482100	piece	15	usda	11291	Onions, spring or scallions (includes tops and bulb), raw	1 medium (4-1/8" long)	15
+G470100	piece	150	typical				
+G485100	piece	25	typical				
+G570132	piece	120	usda	11168	Corn, sweet, yellow, cooked, boiled, drained, without salt	1 ear large (7-3/4" to 9" long)	118
+G342100	portion	150	typical				
+G341100	portion	150	typical				
+G343100	portion	150	typical				
+G322100	portion	150	typical				
+G321100	portion	150	typical				
+G324100	portion	150	typical				
+G331100	piece	200	typical				
+G332100	piece	19	usda	11098	Brussels sprouts, raw	1 sprout	19
+G332100	portion	150	typical				
+G430100	piece	230	usda	11957	Fennel, bulb, raw	1 bulb	234
+G760132	portion	150	typical				
+G760132	tbsp	10	usda	11305	Peas, green, cooked, boiled, drained, without salt	1 cup x 0.0625	10
+G710132	portion	150	typical				
+G581000	portion	200	typical				
+R211200	slice	2	usda	11216	Ginger root, raw	5 slices (1" dia) x 0.2	2.2
+G520802	piece	35	usda	11937	Pickles, cucumber, dill or kosher dill	1 spear, small	35
+H520800	piece	4	usda	9193	Olives, ripe, canned (small-extra large)	1 large	4.4
+H510802	piece	3	usda	9195	Olives, pickled, canned or bottled, green	1 olive	2.7
+G568900	can	400	typical				
+G567702	piece	3	usda	11956	Tomatoes, sun-dried, packed in oil, drained	1 piece	3
+R160000	tbsp	16	usda	11546	Tomato products, canned, paste, without salt added	1 tbsp	16
+R160000	tsp	5	typical				
+H740132	portion	120	typical				
+H900900	portion	200	typical				
+M111200	glass	200	volume				
+M111200	cup	150	volume				
+M111200	tbsp	15	usda	1077	Milk, whole, 3.25% milkfat, with added vitamin D	1 tbsp	15
+M150000	glass	200	volume				
+M130300	glass	200	volume				
+M2S8300	glass	200	volume				
+M2S8300	cup	250	volume				
+M206200	cup	200	volume				
+M206200	glass	200	volume				
+M241300	cup	150	typical				
+M2R8300	cup	150	typical				
+M141500	cup	150	typical				
+M141500	tbsp	15	usda	1116	Yogurt, plain, whole milk	1 cup (8 fl oz) x 0.0625	15.3
+M173800	tbsp	15	usda	1053	Cream, fluid, heavy whipping	1 tbsp	15
+M173800	pack	200	typical				
+M171500	tsp	5	usda	1050	Cream, fluid, light (coffee cream or table cream)	1 tbsp x 0.3333	5
+M182400	tsp	6	typical				
+M172500	tbsp	15	usda	1056	Cream, sour, cultured	1 tbsp	12
+M172500	pack	200	typical				
+M172700	tbsp	15	usda	1056	Cream, sour, cultured	1 tbsp	12
+M172700	pack	200	typical				
+M176800	tbsp	15	usda	1056	Cream, sour, cultured	1 tbsp	12
+M176800	pack	150	typical				
+M7A6800	tbsp	15	typical				
+M7A6800	pack	250	typical				
+M710800	tbsp	15	usda	1017	Cheese, cream	1 tbsp	14.5
+M710800	portion	30	typical				
+M741600	tbsp	15	usda	1036	Cheese, ricotta, whole milk	1 cup x 0.0625	15.4
+M741600	pack	250	typical				
+M306400	tbsp	5	usda	1032	Cheese, parmesan, grated	1 tbsp	5
+M602600	portion	30	typical				
+M602600	piece	250	typical				
+M601700	portion	30	typical				
+M302600	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M501700	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M403600	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M303700	slice	25	usda	1040	Cheese, swiss	1 slice (1 oz)	28
+M5B1600	portion	30	typical				
+M502700	portion	30	typical				
+M730100	piece	30	typical				
+M771600	slice	20	usda	1042	Cheese, pasteurized process, American, fortified with vitamin D	1 slice (3/4 oz)	21
+M524500	slice	25	typical				
+M524500	pack	225	typical				
+Y710142	piece	50	usda	1128	Egg, whole, cooked, fried	1 large	46
+Y720143	portion	120	usda	1132	Egg, whole, cooked, scrambled	1 large x 2	122
+Y730163	piece	150	typical				
+W424000	slice	25	usda	7029	Ham, sliced, regular (approximately 11% fat)	1 slice	28
+W441000	slice	15	typical				
+U642700	slice	10	usda	43378	Pork, cured, bacon, cooked, broiled, pan-fried or roasted, reduced sodium	1 slice cooked	8
+U642700	portion	30	typical				
+W231100	slice	20	typical				
+W234000	slice	20	typical				
+W234000	portion	100	typical				
+W231200	slice	15	usda	7050	Mortadella, beef, pork	1 slice (15 per 8 oz package)	15
+W254000	slice	20	typical				
+W327000	portion	30	typical				
+W327000	tbsp	20	typical				
+W121100	portion	30	typical				
+W256100	slice	100	typical				
+W211100	piece	100	typical				
+W222172	piece	100	usda	7013	Bratwurst, pork, cooked	1 link cooked	85
+W520000	slice	25	typical				
+U131182	piece	180	typical				
+U131100	piece	220	typical				
+U541082	piece	130	typical				
+U522182	piece	150	typical				
+U642162	portion	150	typical				
+V4B5172	piece	100	usda	5069	Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted	1 drumstick with skin (yield from 1 lb ready-to-cook chicken)	105
+Y560312	portion	250	typical				
+Y231322	piece	180	typical				
+Y036122	piece	100	typical				
+Y182912	portion	300	typical				
+X469743	portion	350	typical				
+Y038213	portion	200	typical				
+X740433	portion	400	typical				
+X740733	portion	400	typical				
+X730033	portion	350	typical				
+E609232	portion	250	typical				
+E603032	portion	250	typical				
+K270032	portion	250	typical				
+X711412	portion	300	typical				
+X711512	portion	200	typical				
+Y911060	piece	110	usda	21108	Fast foods, hamburger; single, regular patty; with condiments	1 sandwich	97
+Y911160	piece	120	typical				
+Y921062	piece	350	typical				
+Y9A1040	piece	350	typical				
+Y384112	portion	150	typical				
+Y599112	piece	220	typical				
+X9A4000	piece	250	typical				
+Y021512	piece	120	typical				
+X914133	piece	350	typical				
+X912412	piece	350	typical				
+X915233	piece	400	typical				
+X9A5010	piece	400	typical				
+Y627112	piece	30	typical				
+Y9A1050	piece	20	usda	16138	Falafel, home-prepared	1 patty (approx 2-1/4" dia)	17
+Y695112	piece	30	usda	15027	Fish, fish sticks, frozen, prepared	1 stick (4" x 1" x 1/2")	28
+T121902	can	130	typical				
+T410600	slice	25	typical				
+T103100	piece	80	typical				
+T422100	piece	80	usda	15240	Fish, trout, rainbow, farmed, raw	1 fillet	79
+T204100	piece	150	typical				
+T753132	piece	8	typical				
+T753132	portion	100	typical				
+X640053	portion	250	typical				
+X634012	portion	200	typical				
+X651063	portion	200	typical				
+X655022	piece	70	typical				
+X1A2010	portion	200	typical				
+X208312	portion	200	typical				
+X203850	portion	250	typical				
+X929212	piece	80	usda	18293	Pancakes, plain, prepared from recipe	1 pancake (6" dia)	77
+Y890342	portion	250	typical				
+X810033	portion	250	typical				
+X446643	bowl	250	typical				
+X4A1020	bowl	250	typical				
+X416713	bowl	250	typical				
+X462513	bowl	350	typical				
+X449023	bowl	300	typical				
+X445863	bowl	250	typical				
+X476512	tbsp	20	typical				
+X372012	tbsp	15	usda	6626	Sauce, pesto, ready-to-serve, refrigerated	0.25 cup x 0.25	15.8
+X389000	tbsp	15	typical				
+Y771510	tbsp	30	typical				
+Q656000	slice	10	typical				
+Q999000	tbsp	15	typical				
+R143000	tbsp	16	usda	16123	Soy sauce made from soy and wheat (shoyu)	1 tbsp	16
+R143000	tsp	5	usda	16123	Soy sauce made from soy and wheat (shoyu)	1 tsp	5.3
+R121000	tbsp	15	typical				
+R123100	tbsp	15	usda	2048	Vinegar, cider	1 tbsp	14.9
+R125000	tbsp	16	usda	2069	Vinegar, balsamic	1 tbsp	16
+R111000	tsp	6	usda	2047	Salt, table	1 tsp	6
+R258100	tsp	2	usda	2030	Spices, pepper, black	1 tsp, ground	2.3
+R421100	tsp	4	usda	18369	Leavening agents, baking powder, double-acting, sodium aluminum sulfate	1 tsp	4.6
+R421100	pack	15	typical				
+S114000	pack	8	typical				
+S114000	tsp	4	typical				
+S111100	tbsp	8	usda	19336	Sugars, powdered	1 tbsp unsifted	8
+S151100	tbsp	20	usda	19353	Syrups, maple	1 tbsp	20
+S151100	tsp	7	typical				
+S161000	tsp	10	typical				
+S161000	tbsp	20	usda	19297	Jams and preserves	1 tbsp	20
+S711000	tbsp	5	usda	19165	Cocoa, dry powder, unsweetened	1 tbsp	5.4
+S711000	tsp	2	typical				
+C214100	tbsp	10	typical				
+C214100	cup	125	usda	20081	Wheat flour, white, all-purpose, enriched, bleached	1 cup	125
+C234000	tbsp	10	typical				
+C234000	cup	125	typical				
+C446000	tbsp	8	usda	20027	Cornstarch	1 cup x 0.0625	8
+C446000	tsp	3	typical				
+C138000	tbsp	6	usda	20033	Oat bran, raw	1 cup x 0.0625	5.88
+C118032	portion	180	typical				
+C119132	portion	180	typical				
+C334032	portion	180	typical				
+H310100	tbsp	8	usda	12014	Seeds, pumpkin and squash seed kernels, dried	1 cup x 0.0625	8.06
+H310100	handful	30	typical				
+H430100	tbsp	9	usda	12036	Seeds, sunflower seed kernels, dried	1 cup x 0.0625	8.75
+H430100	handful	30	typical				
+H420100	tbsp	9	usda	12023	Seeds, sesame seeds, whole, dried	1 tbsp	9
+H420100	tsp	3	typical				
+H480100	tbsp	12	typical				
+H480100	tsp	4	typical				
+H320100	tbsp	8	usda	12147	Nuts, pine nuts, dried	1 cup x 0.0625	8.44
+H410100	tbsp	10	usda	12220	Seeds, flaxseed	1 tbsp, whole	10.3
+H410100	tsp	3	usda	12220	Seeds, flaxseed	1 tsp, whole	3.4
+Q901000	tbsp	15	usda	12166	Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)	1 tbsp	15
+Q901000	tsp	5	typical				
+H110600	handful	30	typical				
+H110700	handful	30	typical				
+H810000	handful	30	typical				
+H160100	handful	30	typical				
+H180100	piece	5	usda	12078	Nuts, brazilnuts, dried, unblanched	1 kernel	5
+H180100	handful	30	typical				
+H190100	handful	30	typical				
+H154000	tbsp	15	usda	12118	Nuts, coconut milk, canned (liquid expressed from grated meat and water)	1 tbsp	15
+H154000	can	400	typical				
+H150400	tbsp	6	typical				
+Q160000	tbsp	13	usda	42231	Oil, flaxseed, cold pressed	1 tbsp	13.6
+Q160000	tsp	4	typical				
+Q550000	tbsp	13	usda	4047	Oil, coconut	1 tbsp	13.6
+Q550000	tsp	4	usda	4047	Oil, coconut	1 tsp	4.5
+Q683000	tbsp	13	usda	1003	Butter oil, anhydrous	1 tbsp	12.8
+Q683000	tsp	4	typical				
+C558000	portion	125	typical				
+H910400	piece	100	typical				
+B781200	slice	20	typical				
+B781200	piece	250	typical				
+B723000	piece	80	typical				
+B780500	slice	40	usda	18044	Bread, pumpernickel	1 slice (5" x 4" x 3/8")	32
+B6A2000	slice	10	usda	18216	Crackers, crispbread, rye	1 crispbread	10
+B881100	slice	45	typical				
+B783012	piece	50	usda	18364	Tortillas, ready-to-bake or -fry, flour, refrigerated	1 tortilla	48
+B782100	piece	60	usda	18041	Bread, pita, white, enriched	1 pita, large (6-1/2" dia)	60
+D036000	slice	10	usda	18224	Crackers, rusk toast	1 rusk	10
+C532700	piece	8	typical				
+C518000	handful	8	typical				
+C518000	bowl	30	typical				
+C546000	handful	25	typical				
+D050000	piece	4	usda	18229	Crackers, standard snack-type, regular	1 cracker, rectangular	4
+D064000	handful	15	typical				
+D064000	piece	2	typical				
+D041000	handful	15	typical				
+S830000	bar	25	usda	19015	Snacks, granola bars, hard, plain	1 bar	21
+D630400	piece	5	usda	18155	Cookies, butter, commercially prepared, enriched	1 cookie	5
+D4A2000	piece	55	usda	18151	Cookies, brownies, commercially prepared	1 square, large (2-3/4" sq x 7/8")	56
+D741600	piece	60	usda	18255	Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)	1 doughnut, large (approx 4-1/4" dia)	75
+D7A6000	piece	70	usda	18256	Doughnuts, yeast-leavened, with jelly filling	1 doughnut oval (3-1/2" x 2-1/2")	85
+D400400	piece	80	usda	18274	Muffins, blueberry, commercially prepared	1 small (2-3/4" dia x 2")	66
+D7A5300	piece	80	usda	18356	Sweet rolls, cinnamon, commercially prepared with raisins	1 large	83
+D131200	piece	120	typical				
+D431100	piece	70	typical				
+D480200	piece	120	typical				
+D540200	piece	150	typical				
+S241000	ball	50	typical				
+S241000	portion	100	typical				
+S220000	ball	50	typical				
+R481132	bowl	150	typical				
+R481232	bowl	150	typical				
+S580000	piece	4	typical				
+S580000	bar	100	typical				
+S610000	piece	12	typical				
+S420000	piece	12	typical				
+S410000	handful	30	typical				
+S311000	piece	5	usda	19107	Candies, hard	1 piece	6
+N411100	cup	30	volume				
+N418000	glass	250	volume				
+N491000	cup	200	volume				
+N491000	mug	300	volume				
+N415000	cup	150	volume				
+N415000	mug	250	volume				
+N630000	cup	200	volume				
+N630000	mug	300	volume				
+N610100	cup	200	volume				
+N610100	mug	300	volume				
+N611000	glass	200	volume				
+N611000	bottle	500	volume				
+N019000	glass	200	volume				
+N019000	bottle	500	volume				
+N312000	glass	200	volume				
+N312000	can	330	volume				
+N312000	bottle	500	volume				
+N256000	glass	200	volume				
+N256000	bottle	500	volume				
+P163100	glass	300	volume				
+P163100	bottle	500	volume				
+P192000	glass	300	volume				
+P192000	bottle	500	volume				
+P2A6110	glass	100	volume				

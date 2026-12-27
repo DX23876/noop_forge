@@ -80,6 +80,8 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
     // As iOS, the start panel shows once an activity is picked, not for a preselected default.
     var picked by remember { mutableStateOf(false) }
     var gpsOn by remember(selected) { mutableStateOf(selected.isDistanceSport) }
+    // A route or a lane belongs to the sport it was chosen for.
+    var extras by remember(selected) { mutableStateOf(LiveExtras.Choice()) }
     var feedbackOpen by remember { mutableStateOf(false) }
     if (feedbackOpen) WorkoutFeedbackDialog(selected, gpsOn) { feedbackOpen = false }
     val filtered = WorkoutSport.all.filter { WorkoutEditing.sportMatches(it.name, query) }
@@ -116,6 +118,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
         // #297: a confirmed start is a real selection — fold it into the recents (recorded even if the GPS
         // permission is then denied; the workout still starts route-less, #101).
         RecentSportsPrefs.record(context, selected.name)
+        LiveExtras.arm(if (gpsOn) extras else extras.copy(follow = null), selected.name)
         if (gpsOn) {
             startWithGps() // requests location, then starts + opens live workout in the callback (#101)
         } else {
@@ -192,7 +195,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
             }
             // The start panel (iOS `WorkoutStartConfigurationPanel`): route, intervals, voice and the start button.
             if (picked) Column(
-                Modifier.fillMaxWidth().background(Palette.surfaceRaised).padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
+                Modifier.fillMaxWidth().heightIn(max = 420.dp).background(Palette.surfaceRaised).verticalScroll(rememberScrollState()).padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
             ) {
                 if (selected.isDistanceSport) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -205,6 +208,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                     value = withContext(Dispatchers.IO) { IntervalCore.offered(selected.name) }
                 }
                 if (offersIntervals) IntervalStartPicker(gpsOn)
+                WorkoutStartExtras(selected.name, isOutdoor = selected.isDistanceSport, gpsEnabled = gpsOn, choice = extras) { extras = it }
                 NotificationShortcut(NotificationTarget.TargetZone, R.string.target_zone_wrist_alerts)
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {
                     Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.accent)

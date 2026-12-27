@@ -28,7 +28,11 @@ struct StudioActiveCard: View {
 
     private var current: Int? { studio.currentWeekIndex(of: plan) }
     /// Today's sessions through the one reader the watch pack uses too (`StudioPlan.sessions(on:)`).
-    private var today: [StudioSession] { plan.sessions(on: studio.today) }
+    private var today: [StudioSession] { pause?.trains == false ? [] : plan.sessions(on: studio.today) }
+    /// While a pause holds the plan the card says since when, what follows and the way out.
+    private var pause: PlanPauseWords.CardNote? { PlanPauseWords.card(plan, today: studio.today) }
+    /// Somebody who is ill or away is offered no other session.
+    private var offers: Bool { pause?.trains != false }
 
     var body: some View {
         // One card for the plan (its photo edge to edge, the season, today), then "Your week" and any offer as
@@ -36,7 +40,7 @@ struct StudioActiveCard: View {
         VStack(alignment: .leading, spacing: 12) {
             planCard
             if let behind = studio.weekBehind { yourWeek(behind) }
-            if let lighter = studio.lighterWeek {
+            if offers, let lighter = studio.lighterWeek {
                 StudioOfferCard(offer: lighter.offer, before: nil, exerciseName: studio.exerciseName,
                                 onTake: { Task { await studio.answerLighter(lighter, take: true, plan: plan, limits: limits,
                                                                             repo: repo) } },
@@ -44,7 +48,7 @@ struct StudioActiveCard: View {
                                                                             limits: limits, repo: repo) } })
                     .transition(.opacity)
             }
-            if let offer = studio.morningOffer(for: plan, advice: advice,
+            if offers, let offer = studio.morningOffer(for: plan, advice: advice,
                                                illness: TrainingGuidancePrefs.illnessRaised) {
                 StudioOfferCard(offer: offer, before: today.first { offer.changes[offer.day]?.contains($0) != true },
                                 exerciseName: studio.exerciseName,
@@ -52,13 +56,13 @@ struct StudioActiveCard: View {
                                 onKeep: { studio.keep(offer) })
                     .transition(.opacity)
             }
-            if let offer = studio.missedOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
+            if offers, let offer = studio.missedOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
                 StudioOfferCard(offer: offer, before: nil, exerciseName: studio.exerciseName,
                                 onTake: { Task { await studio.take(offer, plan: plan, limits: limits, repo: repo) } },
                                 onKeep: { studio.keep(offer) })
                     .transition(.opacity)
             }
-            ForEach(studio.answerOffers(for: plan)) { offer in
+            ForEach(offers ? studio.answerOffers(for: plan) : []) { offer in
                 StudioOfferCard(offer: offer, before: offer.changes[offer.day] == nil ? nil
                                     : today.first { offer.changes[offer.day]?.contains($0) != true },
                                 exerciseName: studio.exerciseName,
@@ -110,7 +114,8 @@ struct StudioActiveCard: View {
                                  eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
                                  selected: $selected, compact: true)
                     .forgeKeepsSideSwipe()
-                if today.isEmpty {
+                if let pause { pauseNote(pause) }
+                if today.isEmpty, offers {
                     Label {
                         Text(nextLine).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                             .fixedSize(horizontal: false, vertical: true)
@@ -127,6 +132,18 @@ struct StudioActiveCard: View {
             .padding(16)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 0)
+    }
+
+    @ViewBuilder private func pauseNote(_ note: PlanPauseWords.CardNote) -> some View {
+        Text(verbatim: note.text).font(ForgeFont.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+        if let button = note.button, PageReady.planPause {
+            // The page behind it ends the pause and shows how the plan comes back.
+            NavigationLink(value: ForgeRoute.planPause) {
+                Text(verbatim: button).font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.onTrainingAccent)
+                    .padding(.horizontal, 20).frame(minHeight: 46).background(Capsule().fill(ForgeColor.trainingAccent)).contentShape(Capsule())
+            }
+            .buttonStyle(StudioPressStyle())
+        }
     }
 
     /// "Your week", with the weekly question and the review's smaller week (`StudioYourWeekCard`).
@@ -162,7 +179,7 @@ struct StudioActiveCard: View {
                         .font(ForgeFont.roundedText(.title2, .bold))
                         .foregroundStyle(ForgeColor.onDarkPhoto)
                         .lineLimit(2)
-                    Text(current.map(weekLine) ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))
+                    Text(pause?.head ?? current.map(weekLine) ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))
                         .font(ForgeFont.overDate)
                         .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }

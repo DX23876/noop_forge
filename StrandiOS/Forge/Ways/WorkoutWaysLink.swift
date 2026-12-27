@@ -2,16 +2,23 @@
 import SwiftUI
 import WhoopStore
 
-/// The way from a workout to the other times on the same way. Package W6, shown under the map of the workout page (W1).
-///
-/// Empty until its package fills it; an empty view takes no room on the page that holds it.
+/// From a workout's map to the map of all ways. Shown under the map of the workout page (W1), and only for a workout that has a way.
 ///
 /// Analysis migration required: no.
 struct WorkoutWaysLink: View {
     let row: WorkoutRow
+    @State private var route = RouteCheck()
 
     var body: some View {
-        EmptyView()
+        let _ = route.request(row)
+        if route.exists {
+            ForgeGroup {
+                NavigationLink(destination: ForgeWaysPage()) {
+                    ForgeRow(systemImage: "map", tint: ForgeColor.trainingAccent, title: String(localized: "All your ways"), plainMark: true)
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }
 #endif

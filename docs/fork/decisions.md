@@ -4113,3 +4113,77 @@ port stays for the tool only. What would reopen it is Wearanize+ converted again
 kept (about 35 GB to stream), then the same guard.
 
 Analysis migration required: no (measurement only; the app is unchanged)
+### 2026-12-26 — Food logging: everyday words, household amounts, typed meals without the coach
+
+Asked for by the owner: logging food should be as quick as in FDDB, MyFitnessPal or MacroFactor. Plan, checks still open
+and what could follow: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPEED_PLAN.md).
+
+- An everyday word leads with the food it means (`FoodEveryday`), plurals and synonyms find, typing errors are tried only
+  when nothing was found, and what the wearer logs often rises.
+- About 120 BLS foods have household amounts. The weights are rounded typical values, not from a cited table.
+- A meal typed as one line is read on the phone (`FoodPhrase`) and only fills the cart; assumed amounts say so.
+
+Unverified: the apps were not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no
+
+### 2026-12-26 — Nine food additions after the comparison with Cronometer
+
+The owner asked for all nine: foods by nutrient, own nutrient targets, ratios, net carbs, a recipe from pasted text, pots
+weighed after cooking, "Had this too?", own charts, and a report as PDF. Rules, places and checks:
+[`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
+
+- "Foods by nutrient" is a sorted table and stays one. It does not look at what the day lacks, so the earlier decision
+  against advice on what to eat stands.
+- Ratios and net carbs are shown without a verdict: no agreed reference exists.
+- A glucose sensor and ketones were left out: they need a device NOOP does not read.
+- Only ideas for functions came from the comparison. No code, data, wording or picture was taken.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no
+
+### 2026-12-27 — Food logging: checked weights, typical caffeine, every app language
+
+Asked for by the owner after the nine additions. Details, limits and checks:
+[`food-data/ACCURACY_AND_LANGUAGES.md`](food-data/ACCURACY_AND_LANGUAGES.md).
+
+- Household weights are checked against USDA SR Legacy (public domain) where it has the measure; the rest say "typical".
+- Caffeine for coffee, tea, cola and chocolate is a typical value with a mark of its own (`typical:`), shown as such. It fills
+  a gap only; entries already logged keep what they hold.
+- The journal drops a typical caffeine amount beside another source's caffeine within 30 minutes, and ignores one of 15 mg
+  or less, so chocolate in the evening is no late caffeine.
+- A food swapped in a typed meal or a pasted recipe is remembered for that word.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no
+
+### 2026-12-27 — Food: supplements in the nutrients, usual foods, planning ahead
+
+Asked for by the owner from a list of what other nutrition apps do. Rules, places and checks:
+[`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md).
+
+- Supplements count in the nutrient report, shown apart from food, and nowhere else. The score and the ratios stay about food.
+- An upper level is named only when a supplement has a part in passing it; it is a fact, not advice.
+- Usual foods come from the wearer's own log at that meal, never from what the day lacks.
+- Planned food lives in its own table and reaches the log only when the wearer says it was eaten.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no
+
+### 2026-12-27 — Food: supplements to Health, a shorter Day view
+
+Agreed with the owner after the round above; details in
+[`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md).
+
+- Supplements can be written to Apple Health and Health Connect, off by default, since another app may write the same vitamins.
+- Medicines are not written: Apple's medication data is read-only for other apps. Reading it is open, and would show doses only,
+  without interactions or advice.
+- What is not needed every day (ideas, the idle fasting timer, the first supplement) stands behind "More" in the Day view. What is
+  in use stays on the page.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no

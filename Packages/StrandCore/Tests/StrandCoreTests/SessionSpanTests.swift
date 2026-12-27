@@ -70,6 +70,26 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(documents, [])
     }
 
+    /// Laps of a running track that lie in the shorter workout stay, the one the cut goes through is none, and the way back brings all.
+    func testTheLapsOfATrackFollowTheShorterWorkout() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store)
+        var t = TrackLaps(TrackLane(lane: 1))
+        t.begin(at: Double(t0))
+        for i in 1...24 { _ = t.tap(at: Double(t0 + i * 100)) }
+        try await store.replaceWorkoutLaps([], key: key)
+        let saved = await IntervalLibrary.recordTrackLaps(t.laps, key: key, store: store)
+        XCTAssertTrue(saved)
+
+        _ = try await SessionSpan.set(startTs: t0, sport: "Running", source: "manual", from: t0, to: t0 + 1_250, profile: profile, reader: r, now: 5)
+        let kept = try await store.workoutLaps(key: key)
+        XCTAssertEqual(kept.map(\.index), Array(0..<12))
+        XCTAssertEqual(Set(kept.map(\.meters)), [400]); XCTAssertEqual(Set(kept.map(\.seconds)), [100])
+
+        _ = try await SessionSpan.restore(startTs: t0, sport: "Running", source: "manual", reader: r, now: 6)
+        let back = try await store.workoutLaps(key: key)
+        XCTAssertEqual(back.count, 24)
+    }
+
     /// "Keep these apart" and "it was hot" hang on the start. Both hold for the new one, and after the way back.
     func testWhatTheWearerAnsweredMovesWithTheStart() async throws {
         let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store), from = t0 + 1_200

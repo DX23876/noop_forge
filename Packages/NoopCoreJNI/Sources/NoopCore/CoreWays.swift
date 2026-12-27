@@ -6,7 +6,16 @@ import WhoopStore
 /// The map of all ways and the private places on Android: every `ways.*` operation over the shared `WayBook`.
 @MainActor
 enum CoreWays {
-    struct PageWire: Encodable { var page: WayBook.Page; var emptyText: String? }
+    struct PageWire: Encodable {
+        var page: WayBook.Page
+        /// Where most of the ways lie: what the map opens on.
+        var usualBounds: [Double]?
+        /// `page.families` with their words.
+        var families: [CoreOwnRoutes.FamilyWire]
+        var emptyText: String?
+        /// What the thinnest and the thickest line of the legend stand for.
+        var onceText = CorePhrase.text(WayText.uses(1)), mostText: String
+    }
     /// A place as the screen needs it; the hidden shift stays in the store.
     struct PlaceWire: Encodable {
         var id: String, name: String, lat: Double, lon: Double, radiusM: Double
@@ -37,7 +46,7 @@ enum CoreWays {
                 let page = try await WayBook.page(store: store, families: families, year: (args["year"] as? NSNumber)?.intValue,
                                                   detailM: number("detailM") ?? 5, forSharing: args["forSharing"] as? Bool ?? false, now: clock.now, timeZone: clock.timeZone)
                 let empty = page.map.lines.isEmpty ? (page.years.isEmpty ? WayText.empty : WayText.emptyFilter) : nil
-                return CoreRead.json(PageWire(page: page, emptyText: empty.map(CorePhrase.text)))
+                return CoreRead.json(PageWire(page: page, usualBounds: page.map.usualBounds, families: page.families.map(CoreOwnRoutes.FamilyWire.init), emptyText: empty.map(CorePhrase.text), mostText: CorePhrase.text(WayText.uses(page.map.maxUses))))
             case "ways.places":
                 let unreadable = try await WayBook.unreadablePlaces(store: store)
                 return CoreRead.json(PlacesWire(places: try await WayBook.readablePlaces(store: store).map(PlaceWire.init), unreadableIds: unreadable,

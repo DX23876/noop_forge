@@ -144,6 +144,10 @@ struct ForgeCycleView: View {
 
     @ViewBuilder private func content(_ snap: ForgeCycleSnapshot) -> some View {
         VStack(spacing: 14) {
+            if let next = snap.nextLine {
+                Text(verbatim: next).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            }
             ForgeCycleDial(snap: snap)
             if let line = snap.fertileLine {
                 NavigationLink {
@@ -404,11 +408,13 @@ extension CycleSnapshot {
         return String(localized: "Day unknown")
     }
 
+    /// The next period in the core's words; nil when the profile state switches the readings off.
     var nextLine: String? {
-        guard let w = nextWindow else { return nil }
-        if w.upperBound <= 0 { return String(localized: "Period likely any day now") }
-        if w.lowerBound <= 0 { return String(localized: "Period likely within \(w.upperBound) days") }
-        return String(localized: "Period likely in \(w.lowerBound) to \(w.upperBound) days")
+        forecast.map { f in
+            CycleForecastText.line(f) { key in
+                Self.dayFormatter.date(from: key)?.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)) ?? key
+            }.words
+        }
     }
 
     var historyLine: String {
@@ -448,11 +454,6 @@ struct ForgeCycleDial: View {
                             .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                             .multilineTextAlignment(.center)
                     }
-                    if let next = snap.nextLine {
-                        Text(next).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .multilineTextAlignment(.center).frame(maxWidth: 160)
-                            .padding(.top, 4)
-                    }
                 }
                 .padding(.horizontal, 60)
             }
@@ -471,7 +472,7 @@ struct ForgeCycleDial: View {
     }
 
     private var accessibilitySummary: String {
-        [snap.cycleDayText, snap.phase?.title, snap.nextLine].compactMap { $0 }.joined(separator: ", ")
+        [snap.cycleDayText, snap.phase?.title].compactMap { $0 }.joined(separator: ", ")
     }
 
     private var legend: some View {

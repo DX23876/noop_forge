@@ -20,7 +20,8 @@ class PendingWorkoutStoreTest {
         WorkoutRow(deviceId = "my-whoop", startTs = start, endTs = start + 600, sport = "Running", source = "manual", durationS = 590.5, avgHr = 141, maxHr = 160,
                    distanceM = 1_800.25, routePolyline = "_p~iF~ps|U"),
         samples = listOf(HrSample("my-whoop", start, 120), HrSample("my-whoop", start + 1, 121)),
-        points = listOf(RoutePoint(50.123456789, 8.5, start * 1_000, 401.25), RoutePoint(50.2, 8.5, start * 1_000 + 2_000, null)), guidance = "plan")
+        points = listOf(RoutePoint(50.123456789, 8.5, start * 1_000, 401.25, 4.5), RoutePoint(50.2, 8.5, start * 1_000 + 2_000, null)), guidance = "plan",
+        track = """{"startTs":$start,"lane":3}""")
 
     @Test fun nothingOfARecordingIsLostOnTheWay() {
         val a = workout(1_723_000_000)

@@ -37,7 +37,9 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
 
     public static var ladder: [LadderStep] { LadderCatalog.runWalkToFiveK }
     public static let goalMeters = 5_000.0
-    static let idPrefix = "runwalk-"
+    static let idPrefix = sessionPrefix
+    /// What the ids of the programme's sessions begin with, in the plan and in its rows.
+    public static let sessionPrefix = "runwalk-"
     /// The plan never writes more weeks than this ahead of its start.
     static let maxWeeks = 52
     /// Weekdays the plan can be built on; the published programmes use three with a day between.
@@ -283,6 +285,17 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
             if step.role == .work || step.role == .steady { planned += n; ran += here }
         }
         return planned > 0 && Double(ran) >= Double(planned) * managedShare ? .managed : .again
+    }
+
+    /// Share of the five kilometres a measured distance has to show, so that a satellite signal running short costs nobody
+    /// the goal (assumption).
+    static let goalShare = 0.97
+
+    /// The same for a run that was recorded or is told afterwards. What nobody measured is nil and then believed: the
+    /// wearer was there.
+    public static func outcome(session: StudioSession, seconds: Int?, distanceM: Double?, answer: LadderProgress.Outcome?) -> LadderProgress.Outcome {
+        let finished = runsGoal(session) ? distanceM.map { $0 >= goalMeters * goalShare } ?? true : seconds == nil
+        return outcome(session: session, activeSeconds: seconds ?? 0, finished: finished, tooHard: answer == .again, painful: answer == .painful)
     }
 }
 

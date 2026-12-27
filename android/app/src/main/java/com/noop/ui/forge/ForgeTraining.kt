@@ -246,6 +246,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             "routines" -> TrainingPage.PlanLibrary
             "exercises" -> TrainingPage.Library
             "muscles" -> TrainingPage.Muscles
+            "session" -> TrainingPage.Session
             else -> TrainingPage.Fitness
         }
     }
@@ -349,13 +350,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         Column(Modifier.fillMaxWidth().graphicsLayer { translationX = pageShift.floatValue },
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
         val showW = !ForgeDesign.preview || tab == 0
+        val daySession = rememberDaySession()
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
         // The week leads the page; a wearer who hid "Your week" keeps it hidden (iOS `weekHead`).
         if (showW && ForgeDesign.preview && com.noop.core.CorePageLayout.WEEK in arrange.layout.visible) TrainingWeekHead(s.week, viewModel)
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
-            TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
+            TrainingStartHero(daySession, onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
         }
         // The way to every exercise, right under the start button, as iOS's `exercisesRow` (owner 2026-12-26).
@@ -404,7 +406,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             onNewStrength = if (ForgeDesign.preview) { { page = TrainingPage.PlanBuilderFromHub } } else null,
             onOpenStrength = { page = TrainingPage.PlanDetail(it) },
             onWeek = if (ForgeDesign.preview) { { page = TrainingPage.WeekPlan } } else null,
-            onAsk = if (hubbed) askCoach else null,
+            onAsk = if (hubbed) askCoach else null, daySuggested = daySession?.isNull("line") == false && !s.hasDraft && runningSport == null,
             onStartRoutine = { id -> start(listOf(id)) },
             heartRate = { viewModel.bpm.value },
             showPlans = showPlans, showBody = showBody, showSafety = showSafety) }
@@ -856,7 +858,7 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
  * single quiet chip whose menu holds adding a session that already happened, live heart rate and the interval timer.
  */
 @Composable
-private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported: () -> Unit) {
+private fun TrainingStartHero(day: org.json.JSONObject?, onStart: () -> Unit, onAdd: () -> Unit, onImported: () -> Unit) {
     val fill = Forge.colors.trainingAccent
     val ink = Forge.colors.onTrainingAccent
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -900,6 +902,8 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
                  color = ink.legibleOnWash(0.18f), modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
+        // On a day without a plan one line says what would do today; it takes the place of the coach's chip.
+        ForgeDaySessionLine(day)
         // Two buttons with one job each (owner 2026-12-12), as iOS: workout files, and a session that was not recorded.
         ForgeEqualPair(Modifier.fillMaxWidth()) {
             StartChip(stringResource(if (importing) R.string.forge_tr_importing else R.string.forge_tr_import),

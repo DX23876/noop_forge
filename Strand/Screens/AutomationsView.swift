@@ -51,6 +51,7 @@ struct AutomationsView: View {
     @State private var napReviewNote: String?
     @AppStorage(FertileReminder.enabledKey) private var fertileReminder = false
     @AppStorage(FertileReminder.discreetKey) private var fertileDiscreet = true
+    @StateObject private var fertileConsent = FertileReminderConsentModel()
     /// Inactivity reminder (#419) — UI-local store, persisted in UserDefaults. The buzz itself fires
     /// from the BLE offload path (BLEManager.maybeBuzzInactivity → the shipped SedentaryDetector); this
     /// screen only edits the prefs the engine reads.
@@ -952,7 +953,11 @@ struct AutomationsView: View {
         ToggleRow(symbol: "calendar", topic: .body, label: String(localized: "Remind me of my fertile days"),
                   line: String(localized: "A notification the evening before and on the morning of the first likely fertile day. A rough estimate, not birth control."),
                   isOn: Binding(get: { fertileReminder },
-                                set: { on in FertileReminder.setEnabled(on) { fertileReminder = $0 == .scheduled } }))
+                                set: { on in fertileConsent.turn(on) { fertileReminder = $0 == .scheduled } }))
+            .fertileReminderQuestion(fertileConsent) { fertileReminder = $0 == .scheduled }
+        if fertileConsent.says(fertileReminder) {
+            FertileReminderConsentRow(model: fertileConsent, enabled: fertileReminder) { fertileReminder = $0 == .scheduled }
+        }
         if fertileReminder {
             rowDivider
             ToggleRow(symbol: "eye.fill", label: String(localized: "Discreet on the Lock Screen"),

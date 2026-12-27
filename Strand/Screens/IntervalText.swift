@@ -70,7 +70,9 @@ enum IntervalText {
 
     static var lapsTitle: String { String(localized: "Intervals") }
     static func lapTitle(_ kind: String) -> String {
-        WorkoutGuidance.Phase.Kind(rawValue: kind).map(GuidedWorkoutText.title) ?? kind
+        // The laps of track mode stand in the same record (`IntervalLibrary.trackLap`).
+        if kind == "lap" { return String(localized: "Lap") }
+        return WorkoutGuidance.Phase.Kind(rawValue: kind).map(GuidedWorkoutText.title) ?? kind
     }
 
     /// "3:00 · 650 m", or "Skipped" for a phase ended before it began.

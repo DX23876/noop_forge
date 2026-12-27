@@ -26,6 +26,19 @@ final class HealthspanSlidersTests: XCTestCase {
         }
     }
 
+    func testAStopIsTodaysValueAStepOrAnEnd() throws {
+        for s in people.flatMap(S.sliders) {
+            XCTAssertEqual(s.stops.filter { $0 == s.value }.count, 1, "the slider can return to today: \(s)")
+            XCTAssertEqual(s.stops.first ?? 0, s.low, accuracy: 1e-6); XCTAssertEqual(s.stops.last ?? 0, s.high, accuracy: 1e-6)
+            for (a, b) in zip(s.stops, s.stops.dropFirst()) { XCTAssertGreaterThan(b, a); XCTAssertLessThanOrEqual(b - a, s.step + 1e-9) }
+        }
+        for today in [38.04, 38.5, 38.55, 40.0] {
+            let wishes = S.wishes(below: today)
+            XCTAssertLessThan(try XCTUnwrap(wishes.first), today - 0.09); XCTAssertGreaterThan(try XCTUnwrap(wishes.first), today - 0.7)
+            for (a, b) in zip(wishes, wishes.dropFirst()) { XCTAssertEqual(a - b, 0.5) }
+        }
+    }
+
     func testMovedSlidersAreTheEnginesNumber() throws {
         for x in people {
             for s in S.sliders(x) {

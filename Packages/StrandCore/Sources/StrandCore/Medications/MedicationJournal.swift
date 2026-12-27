@@ -100,10 +100,10 @@ public enum MedicationJournal {
     }
 
     /// The journal entries the list asks for on `day`: leave them out of the quick log and the journal page. One whose medication has not
-    /// begun or has ended is logged in the journal again.
+    /// begun or has ended is logged in the journal again, and so is every one while the plan is switched off.
     public static func covered(on day: String, store: WhoopStore) async throws -> Set<String> {
         let links = try await links(store)
-        guard !links.isEmpty else { return [] }
+        guard !links.isEmpty, await MedicationPlan.isOn(store: store) else { return [] }
         return Set(try await store.medications().filter { $0.startDay <= day && ($0.endDay.map { $0 >= day } ?? true) }.compactMap { links[$0.id]?.behaviourId })
     }
 
@@ -116,13 +116,20 @@ public enum MedicationJournal {
 
     /// The journal entry of one taken dose.
     static func mark(_ dose: MedicationDose, _ link: Link, timeZone: TimeZone) -> JournalEvent? {
-        guard dose.state == MedicationPlan.Answer.taken.rawValue, let due = WallClock.moment(day: dose.day, minute: dose.minute, timeZone: timeZone) else { return nil }
-        let ts = abs(dose.answeredTs - due) <= tickedAtOnceSeconds ? dose.answeredTs : due
-        // The journal's day turns at four in the morning.
-        let at = WallClock.reading(ts, timeZone: timeZone), id = eventId(dose.medicationId, day: dose.day, minute: dose.minute)
-        return JournalEvent(id: id, behaviourId: link.behaviourId, day: at.minute < LogicalDay.rolloverHour * 60 ? WallClock.shift(at.day, by: -1) : at.day, ts: ts,
+        guard let at = taken(dose, timeZone: timeZone) else { return nil }
+        let id = eventId(dose.medicationId, day: dose.day, minute: dose.minute)
+        return JournalEvent(id: id, behaviourId: link.behaviourId, day: at.day, ts: at.ts,
                             amount: link.amount, unit: link.amount == nil ? nil : link.unit, answer: true, source: JournalEvent.Source.medicationPlan, externalId: id,
                             prefillOrigin: .new, createdTs: dose.answeredTs, updatedTs: dose.answeredTs)
+    }
+
+    /// When a taken dose counts and on which day; nil for one that was not taken.
+    static func taken(_ dose: MedicationDose, timeZone: TimeZone) -> (ts: Int, day: String)? {
+        guard dose.state == MedicationPlan.Answer.taken.rawValue, let due = WallClock.moment(day: dose.day, minute: dose.minute, timeZone: timeZone) else { return nil }
+        let ts = abs(dose.answeredTs - due) <= tickedAtOnceSeconds ? dose.answeredTs : due
+        // The journal's day turns at four in the morning, and so does the food log's.
+        let at = WallClock.reading(ts, timeZone: timeZone)
+        return (ts, at.minute < LogicalDay.rolloverHour * 60 ? WallClock.shift(at.day, by: -1) : at.day)
     }
 
     /// One dose and what to say about it; nil takes the answer back.
@@ -135,22 +142,33 @@ public enum MedicationJournal {
     /// - Returns: how many were answered; what is not planned is left out.
     public static func answer(_ word: MedicationPlan.Answer?, _ ticks: [Tick], store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Int {
         let links = try await links(store)
+        let products = (try? await store.supplements()) ?? []
+        var intakes: [SupplementIntake] = [], untaken: [String] = []
         var rows: [MedicationDose] = [], count = 0, marks: [JournalEvent] = [], gone: [String] = []
         for t in ticks {
             if let word {
                 guard let m = try await store.medication(id: t.medicationId), case .success(let dose) = MedicationPlan.answer(
                     word, medication: m, day: t.day, minute: t.minute, answers: try await store.medicationDoses(from: t.day, to: t.day), now: now, timeZone: timeZone) else { continue }
                 rows.append(dose)
+                // The same thing kept as a supplement: its nutrients count with this tick, and the Nutrition page asks for nothing.
+                let id = eventId(t.medicationId, day: t.day, minute: t.minute)
+                if let at = taken(dose, timeZone: timeZone),
+                   let intake = await FoodSupplements.intake(ticked: id, medication: m, day: at.day, at: at.ts, products: products, store: store) {
+                    intakes.append(intake)
+                } else { untaken.append(id) }
                 if let mark = links[t.medicationId].flatMap({ mark(dose, $0, timeZone: timeZone) }) { marks.append(mark) } else { gone.append(eventId(t.medicationId, day: t.day, minute: t.minute)) }
             } else {
                 try await MedicationPlan.reopen(medicationId: t.medicationId, day: t.day, minute: t.minute, store: store, now: now)
                 gone.append(eventId(t.medicationId, day: t.day, minute: t.minute))
+                untaken.append(eventId(t.medicationId, day: t.day, minute: t.minute))
             }
             count += 1
         }
         try await store.saveMedicationDoses(rows)
         try await store.upsertJournalEvents(marks)
         try await store.deleteJournalEvents(ids: gone)
+        try await store.deleteSupplementIntakes(ids: untaken)
+        for intake in intakes { try await store.saveSupplementIntake(intake) }
         return count
     }
 

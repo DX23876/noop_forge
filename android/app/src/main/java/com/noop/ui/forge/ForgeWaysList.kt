@@ -1,0 +1,170 @@
+package com.noop.ui.forge
+
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noop.core.StudioText
+import com.noop.ui.AppViewModel
+
+/*
+ * A way in a list, its page, and the list of all own routes. The iPhone's `WayRow`, `WayPage` and `OwnRoutesPage`.
+ * Analysis migration required: no. Presentation only.
+ */
+
+/**
+ * A page above a sheet or a dialog. Those have a window of their own, and [ForgeOverlayPage] draws below it; this one brings its own
+ * place for further pages, so what is opened from it lies above it again.
+ */
+@Composable
+internal fun WaysWindow(onDismiss: () -> Unit, content: @Composable () -> Unit) =
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        ForgeOverlayHost { ForgeSceneBackdrop(ForgeBackdrop.Canvas) { content() } }
+    }
+
+/** Where the title of a [WayRow] starts, for the line between two. */
+internal val WayRowInset = 76.dp
+
+/** One way in a list: its outline, what it is, for a session why it fits, and the way to its page. */
+@Composable
+internal fun WayRow(way: ShownWay, onOpen: (ShownWay) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button) { onOpen(way) }.semantics(mergeDescendants = true) {}
+            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+        WayShape(way.line, Modifier.size(48.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(way.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+            (listOf(way.summary, way.taken) + way.fits).forEach { line ->
+                if (!line.isNullOrEmpty()) Text(line, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+        }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Ways under each other on one card. */
+@Composable
+internal fun WayRows(ways: List<ShownWay>, onOpen: (ShownWay) -> Unit, after: (@Composable () -> Unit)? = null) {
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        ways.forEachIndexed { i, way ->
+            if (i > 0) HubDivider(WayRowInset)
+            WayRow(way, onOpen)
+        }
+        after?.invoke()
+    }
+}
+
+/** One choice out of a few, on one line that scrolls sideways. [label] says for TalkBack what is chosen here. */
+@Composable
+internal fun WaysChips(label: String, items: List<Pair<String, String>>, chosen: String, onChoose: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().semantics { contentDescription = label }.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+        items.forEach { (id, title) ->
+            Box(Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { selected = id == chosen }, contentAlignment = Alignment.Center) {
+                ForgeCapsuleChip(title, prominent = id == chosen) { onChoose(id) }
+            }
+        }
+    }
+}
+
+/** One way over the page it was opened from: the lines, its figures, what to look out for, and what can be done with it. */
+@Composable
+internal fun WayOverlay(way: ShownWay, onDismiss: () -> Unit) = ForgeOverlayPage(onDismiss) {
+    ForgeSceneBackdrop(ForgeBackdrop.Canvas) { WayPage(way, onDismiss) }
+}
+
+@Composable
+private fun WayPage(way: ShownWay, onBack: () -> Unit) {
+    val vm = activityViewModel()
+    var shares by rememberSaveable { mutableStateOf(false) }
+    ForgePlainPage(way.title, onBack) {
+        ForgeWayMap(listOf(ForgeWay(listOf(way.line))), StudioText.t("Map of the route: %@", way.title), height = 320.dp, credit = way.credit)
+        FollowRouteButton(way.id, way.title)
+        way.notes.forEach { ForgeQuietText(it) }
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            way.facts.forEachIndexed { i, fact ->
+                if (i > 0) HubDivider(ForgeMetrics.space4)
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+                    horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+                    Text(fact.label, Modifier.weight(1f), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                    Text(fact.value, Modifier.weight(1f, fill = false), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+                }
+            }
+        }
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            if (vm != null && way.workout != null) LastWorkoutRow(vm, way.workout)
+            HubRow(Icons.Rounded.Share, Forge.colors.trainingAccent, StudioText.t("Share a picture"), "") { shares = true }
+        }
+    }
+    if (shares) WayShareFlow(ShareSubject.Line(way.polyline, way.credit)) { shares = false }
+}
+
+/** Nothing when the workout is not among the ones the app holds any more. */
+@Composable
+private fun LastWorkoutRow(vm: AppViewModel, workout: ShownWay.Workout) {
+    val open = rememberWorkoutOpener(vm)
+    val rows by vm.workouts.collectAsState()
+    val row = remember(rows, workout) { rows.firstOrNull { it.startTs == workout.startTs && it.sport == workout.sport } } ?: return
+    HubRow(Icons.Rounded.History, Forge.colors.trainingAccent, StudioText.t("Open the last workout"), "") { open(row) }
+    HubDivider(MenuRowLabelInset)
+}
+
+/** Every route the wearer took, by sport. */
+@Composable
+internal fun OwnRoutesOverlay(own: OwnWays, onOpen: (ShownWay) -> Unit, onDismiss: () -> Unit) = ForgeOverlayPage(onDismiss) {
+    ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
+        var family by rememberSaveable { mutableStateOf("") }
+        val shown = remember(own, family) { own.routes.filter { family.isEmpty() || it.first == family }.map { it.second } }
+        ForgePlainPage(StudioText.t("All your routes"), onDismiss) {
+            if (own.families.size > 1) WaysChips(StudioText.t("Sport"), listOf("" to StudioText.t("All sports")) + own.families, family) { family = it }
+            WayRows(shown, onOpen)
+        }
+    }
+}
+
+/**
+ * The app's own model, also from inside a sheet or a page above another one. Asked of the activity and not of the nearest owner: a
+ * page of the navigation would make a second one.
+ */
+@Composable
+internal fun activityViewModel(): AppViewModel? {
+    var context: Context = LocalContext.current
+    while (context is ContextWrapper && context !is ComponentActivity) context = context.baseContext
+    val owner = context as? ComponentActivity ?: return null
+    return viewModel<AppViewModel>(viewModelStoreOwner = owner)
+}

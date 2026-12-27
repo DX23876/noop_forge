@@ -78,6 +78,33 @@ final class DemoExtrasSeedTests: XCTestCase {
         XCTAssertTrue(ids.contains("activity.notTraining"), "\(ids.sorted())")
     }
 
+    /// The private pages show every part: a look back, two stretches, a week with room left, a taken, a skipped and an open dose.
+    func testThePrivatePagesAreFilled() async throws {
+        let store = try await store()
+        _ = await DemoExtrasSeed.seedIfNeeded(store: store, now: now)
+        let nowTs = Int(now.timeIntervalSince1970)
+        let records = try await SoberCounter.records(store: store)
+        XCTAssertEqual(Set(records.map(\.habit.kind)), ["alcohol", "caffeine"])
+        let alcohol = try XCTUnwrap(records.first { $0.habit.kind == "alcohol" })
+        let status = SoberCounter.status(alcohol, now: nowTs, timeZone: .current, firstWeekday: 2)
+        XCTAssertEqual(status.days, 39)
+        XCTAssertEqual(status.relapses, 1)
+        XCTAssertEqual(alcohol.stretches.count, 2)
+        let patterns = SoberLookBack.patterns(alcohol.entries)
+        XCTAssertEqual(patterns.missing, 0)
+        XCTAssertFalse(patterns.triggers.isEmpty)
+        XCTAssertFalse(patterns.helped.isEmpty)
+        let caffeine = try XCTUnwrap(records.first { $0.habit.kind == "caffeine" })
+        XCTAssertNotNil(SoberCounter.status(caffeine, now: nowTs, timeZone: .current, firstWeekday: 2).less?.left)
+
+        let medications = try await store.medications()
+        XCTAssertEqual(medications.count, 3)
+        let today = StoreReader.localDayKey(now)
+        let answers = try await store.medicationDoses(from: WallClock.shift(today, by: -7), to: today)
+        let week = (0...6).flatMap { MedicationPlan.doses(on: WallClock.shift(today, by: -$0), medications: medications, answers: answers, now: nowTs, timeZone: .current) }
+        XCTAssertEqual(Set(week.map(\.state)), [.taken, .skipped, .open])
+    }
+
     func testRefusesAStoreWithoutTheDemoMornings() async throws {
         let store = try await WhoopStore.inMemory()
         let wrote = await DemoExtrasSeed.seedIfNeeded(store: store, now: now)

@@ -103,19 +103,19 @@ object CoreAgeLess {
         )
     }
 
+    /** One `CoreAgeLess.Lever`; the sliders' answers carry the same shape. */
+    internal fun lever(l: JSONObject) = Lever(l.getString("component"), l.optString("currentText"), l.optString("nextText"), l.getDouble("years"),
+        l.str("goalId"), l.str("goalTemplate")?.let {
+            Goal(it, CoreLongTermGoals.Step(l.optDouble("goalValue", 0.0), l.optDouble("goalStep", 0.0), l.optBoolean("goalHigher")))
+        })
+
     private fun week(w: JSONObject) = Week(
         day = w.getString("day"), label = w.optString("label"), provisional = w.optBoolean("provisional"),
         coveredDays = w.optInt("coveredDays"), age = w.getDouble("age"), actualAge = w.getDouble("actualAge"),
         delta = w.getDouble("delta"), pace = w.dbl("pace"), paceClass = w.str("paceClass"),
         projectedAge = w.dbl("projectedAge"), narrative = w.optString("narrative"), helper = w.str("helper"),
         lever = w.str("lever"),
-        levers = w.optJSONArray("levers").objects().map { l ->
-            Lever(l.getString("component"), l.optString("currentText"), l.optString("nextText"), l.getDouble("years"),
-                  l.str("goalId"), l.str("goalTemplate")?.let {
-                      Goal(it, CoreLongTermGoals.Step(l.optDouble("goalValue", 0.0), l.optDouble("goalStep", 0.0),
-                                                      l.optBoolean("goalHigher")))
-                  })
-        },
+        levers = w.optJSONArray("levers").objects().map(::lever),
         leversYears = w.dbl("leversYears"),
         details = w.optJSONArray("details").objects().map {
             Detail(it.getString("component"), it.str("valueText"), it.dbl("years"),

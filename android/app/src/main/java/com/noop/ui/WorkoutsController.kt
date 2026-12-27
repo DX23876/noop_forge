@@ -252,6 +252,9 @@ internal class WorkoutsController(
                                      w.sport.name, w.gpsEnabled, zone, w.targetZone)
     }
 
+    /** What [LiveExtras] may use of this workout: its voice, the strap under the same choice as the zone cues, a tap of the phone. */
+    private val extrasOut by lazy { LiveExtras.Out(workoutVoice, buzz = { buzz(it, HapticPrefs.WORKOUT) }, tap = ::phoneTap) }
+
     /** Runs the voice each second while a workout is active; it primes first so nothing old is spoken. */
     private fun startWorkoutVoice() {
         voiceJob?.cancel()
@@ -264,6 +267,7 @@ internal class WorkoutsController(
                 workoutVoice.tick(workoutVoiceSnapshot(w, System.currentTimeMillis()))
                 runCatching { guideTick(w, skip = false) }
                 runCatching { zoneTrainingTick(w) }
+                runCatching { LiveExtras.tick(appContext, w, extrasOut) }
                 runCatching {
                     RawDonationRecorder.tick((System.currentTimeMillis() - w.startMs) / 1000.0,
                                              ble, live.value.connected)
@@ -331,7 +335,8 @@ internal class WorkoutsController(
                       pacerLine = pacerLine,
                       pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null,
                       untilBpm = if (o.has("untilBpm") && !o.isNull("untilBpm")) o.optInt("untilBpm") else null,
-                      untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null)
+                      untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null,
+                      isWork = o.optBoolean("isWork"), phaseSeconds = o.optDouble("phaseSeconds", 0.0))
         val changed = o.optBoolean("changed")
         val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
         _activeWorkout.update { cur ->
@@ -536,6 +541,7 @@ internal class WorkoutsController(
         _activeWorkout.value = null
         com.noop.ble.TrainingSensorHub.discardRecording()
         voiceJob?.cancel(); voiceJob = null; workoutVoice.stop(); workoutVoice.clearWarning()
+        LiveExtras.over(appContext, w.startMs / 1000)
         gpsJob?.cancel(); gpsJob = null
         activeWorkoutStore.clear()
         if (w.gpsEnabled) {
@@ -596,6 +602,7 @@ internal class WorkoutsController(
         val elapsedSeconds = (endMs - w.startMs) / 1000L
         if (elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
             activeWorkoutStore.clear()
+            LiveExtras.over(appContext, w.startMs / 1000)
             com.noop.ble.TrainingSensorHub.discardRecording()
             emitWorkoutsTrace {
                 com.noop.analytics.WorkoutsTrace.sessionLine(
@@ -632,11 +639,13 @@ internal class WorkoutsController(
                 routePolyline = if (track.size >= 2) RouteMath.encode(track) else null,
             ),
             samples = samples, points = routePoints, guidance = w.guidance,
+            track = if (w.guidance == null) LiveExtras.track(appContext, w.startMs / 1000) else null,
         )
         // On disk before the running one is let go, and gone again only once the database holds it: a save that fails or a
         // phone that kills the app in between loses nothing (iOS `PendingWorkoutCompletionStore`). When it cannot be
         // written, the journal of a workout without a route stays instead.
         if (pendingWorkouts.save(finished)) activeWorkoutStore.clear()
+        LiveExtras.over(appContext, finished.row.startTs)
         // Scored and saved off the main thread; leaving the app in that moment must not lose the session.
         scope.launch { withContext(NonCancellable) { saveFinished(finished, justEnded = true) } }
     }
@@ -713,6 +722,10 @@ internal class WorkoutsController(
         // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
         if (finished.guidance != null) withContext(Dispatchers.Default) {
             IntervalCore.saveLaps(finished.guidance, row, row.durationS ?: 0.0, row.distanceM ?: 0.0)
+        }
+        // On a running track the laps counted there, never beside the phases of a plan.
+        finished.track?.let { track ->
+            runCatching { LiveExtras.saveLaps(appContext, track, com.noop.core.CoreWorkoutKey(row.deviceId, row.startTs, row.sport), finished.points, row.endTs.toDouble()) }
         }
         // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
         if (row.routePolyline != null) {

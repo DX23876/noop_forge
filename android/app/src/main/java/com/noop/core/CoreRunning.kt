@@ -49,6 +49,12 @@ object CoreRunning {
         /** Hands over the laps; the page saves them with the workout. */
         suspend fun finish(context: Context, token: String, ts: Double): CoreAnswer = CoreAsk.ask(context, "studio.running.track.finish", args("token" to token, "ts" to ts))
         suspend fun undo(context: Context, token: String): CoreAnswer = CoreAsk.ask(context, "studio.running.track.undo", args("token" to token))
+        /** Another lane: counting begins again with its length, the laps before it stay. */
+        suspend fun lane(context: Context, token: String, lane: Int, ts: Double): CoreAnswer =
+            CoreAsk.ask(context, "studio.running.track.lane", args("token" to token, "lane" to lane, "ts" to ts))
+        /** The workout is stored: its laps go beside it, never over the phases of a guided one. */
+        suspend fun save(context: Context, token: String, workout: CoreWorkoutKey, endTs: Double): CoreAnswer =
+            CoreAsk.ask(context, "studio.running.track.save", workout.into(args("token" to token, "ts" to endTs)))
         suspend fun close(context: Context, token: String): CoreAnswer = CoreAsk.ask(context, "studio.running.track.close", args("token" to token))
     }
 }

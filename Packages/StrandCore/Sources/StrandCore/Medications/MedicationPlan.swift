@@ -252,9 +252,23 @@ public enum MedicationPlan {
                                                to: WallClock.shift(today, by: horizonDays))
     }
 
+    /// The cursor of the plan's switch: 0 while the wearer has it off.
+    static let onCursor = "medications.on"
+
+    /// Whether the wearer has the plan on. A phone that never said so counts as on: the list is only filled while it is.
+    public static func isOn(store: WhoopStore) async -> Bool { (try? await store.cursor(onCursor)) != 0 }
+
+    /// Tells the core what the switch says. Off, nothing is reminded of and the journal asks for its medicines again;
+    /// the list and its answers stay.
+    public static func setOn(_ on: Bool, store: WhoopStore) async throws {
+        guard await isOn(store: store) != on else { return }
+        try await store.setCursor(onCursor, on ? 1 : 0)
+    }
+
     /// The reminders from the store: the ONE list both phones set.
     public static func reminders(store: WhoopStore, now: Int, timeZone: TimeZone, days: Int = horizonDays) async throws -> [Reminder] {
-        reminders(medications: try await store.medications(),
+        guard await isOn(store: store) else { return [] }
+        return reminders(medications: try await store.medications(),
                   answers: try await answers(store: store, now: now, timeZone: timeZone), now: now, timeZone: timeZone, days: days)
     }
 }

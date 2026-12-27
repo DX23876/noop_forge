@@ -356,12 +356,26 @@ final class SoberCounterTests: XCTestCase {
         XCTAssertFalse(SoberSafety.facts(for: fresh).contains { $0.id == "nicotine.year" }, "not promised ahead of its day")
     }
 
+    /// What the head of the page says: hours on the first day, days after it, and the way with what is behind and ahead.
+    func testTheHeadOfThePage() throws {
+        let record = try started(.init(kind: .nicotine), at: 0)
+        func status(_ now: Int) -> SoberCounter.Status { SoberCounter.status(record, now: now, timeZone: utc) }
+        XCTAssertEqual(SoberText.counted(status(60)).english, "Just started")
+        XCTAssertEqual(SoberText.counted(status(5 * 3_600)).english, "5 hours")
+        XCTAssertEqual(SoberText.counted(status(8 * 86_400)).english, "8 days")
+        let path = SoberCounter.path(status(8 * 86_400).milestones)
+        XCTAssertEqual(path.count, 5)
+        XCTAssertEqual(path.map { $0.reached && $0.inThisStretch }, [true, true, false, false, false])
+        XCTAssertEqual(SoberCounter.path(status(60).milestones).count, 3, "nothing is behind on the first day")
+        XCTAssertEqual(Set((1...5).map { SoberText.strength($0).id }).count, 5)
+    }
+
     /// Nothing outside the counter itself reads its rows: not the body age, not a score, not a baseline.
     func testNoOtherAnalysisReadsTheCounter() throws {
         let packages = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let allowed = ["SoberStore.swift", "SoberCounter.swift", "SoberLookBack.swift", "SoberText.swift", "SoberSafety.swift",
-                       "ReadableExport.swift", "Database.swift", "CoreSober.swift", "CoreCall.swift"]
+                       "ReadableExport.swift", "Database.swift", "CoreSober.swift", "CoreCall.swift", "DemoPrivateSeed.swift"]
         for package in ["StrandAnalytics", "StrandCore", "WhoopStore", "NoopCoreJNI"] {
             let sources = packages.appendingPathComponent("\(package)/Sources")
             let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []

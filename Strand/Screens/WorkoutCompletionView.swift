@@ -1,6 +1,7 @@
 import SwiftUI
 import StrandDesign
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// The finished recording remains visible until its durable save has succeeded.
@@ -13,6 +14,8 @@ struct WorkoutCompletionView: View {
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceUnits = ""
     /// The shorter workout, once the wearer said that the stop was forgotten: the summary then shows its figures.
     @State private var cut: (row: WorkoutRow, recording: CompletedWorkoutRecording?)?
+    /// The laps of the track that lie in the shorter workout.
+    @State private var cutLaps: [StoredWorkoutLap] = []
     #if os(iOS)
     @EnvironmentObject private var repo: Repository
     @State private var after: AfterWorkout.Answer?
@@ -24,6 +27,11 @@ struct WorkoutCompletionView: View {
     private var row: WorkoutRow { cut?.row ?? completion.recording.row }
     /// nil when the shorter workout has no recording of its own.
     private var timeline: WorkoutRecordingTimeline? { cut.map { $0.recording?.timeline } ?? completion.recording.timeline }
+
+    /// What was counted on a running track. A guided workout shows its phases instead.
+    private var laps: [TrackLaps.Lap] {
+        completion.recording.timeline.guidance == nil ? LiveWorkoutExtras.shared.laps(startTs: completion.recording.row.startTs) : []
+    }
 
     var body: some View {
         NavigationStack {
@@ -48,6 +56,14 @@ struct WorkoutCompletionView: View {
                     #endif
                     if let timeline {
                         WorkoutRecordingSectionsView(timeline: timeline, seconds: row.durationS ?? 0, sport: row.sport)
+                    }
+                    if cut != nil {
+                        WorkoutTrackLapsView(laps: cutLaps)
+                    } else if !laps.isEmpty {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                            Text(verbatim: RunningText.Track.title.words).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                            ForEach(laps, id: \.number) { LiveTrackLapRow(lap: $0) }
+                        }
                     }
                     zones
                 }
@@ -80,7 +96,11 @@ struct WorkoutCompletionView: View {
     #if os(iOS)
     /// After an answer to the question: the shorter workout with its own recording, then what it brought.
     private func take(_ now: WorkoutRow) async {
-        if now != row { cut = (now, (try? await repo.workoutRecordings(for: now))?.first) }
+        if now != row {
+            let recordings = (try? await repo.workoutRecordings(for: now)) ?? []
+            cutLaps = await repo.trackLaps(of: recordings, row: now)
+            cut = (now, recordings.first)
+        }
         after = await WorkoutAfterCard.read(now, repo: repo)
     }
     #endif

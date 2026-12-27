@@ -26,6 +26,8 @@ struct ForgeTrainingView: View {
 
     @WatchedRepository(.refresh, .guidance, .titles, .data(.strength), .data(.workouts), .data(.soreness), .data(.profile), .data(.daily)) private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
+    @EnvironmentObject private var profileStore: ProfileStore
+    @StateObject private var daySession = DaySessionModel()
     @StateObject private var hub = TrainingHubModel()
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
@@ -189,6 +191,9 @@ struct ForgeTrainingView: View {
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .task(id: "\(repo.reloadKey(.strength, .workouts, .soreness, .profile, .daily))|\(weekStartRaw)") { await load() }
+        .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(repo.trainingGuidance?.today ?? "")") {
+            if PageReady.daySession { await daySession.load(repo: repo, hrMax: profileStore.hrMax) }
+        }
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
         .alert(item: $importSummary) { summary in
             Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))
@@ -355,6 +360,8 @@ struct ForgeTrainingView: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(LiquidPressStyle())
+            // On a day without a plan one line says what would do today; it takes the place of the coach's chip.
+            if PageReady.daySession { ForgeDaySessionLine(model: daySession) }
             // Two buttons with one job each (owner 2026-12-12): workout files from a watch or another app, and a
             // session that already happened but was not recorded. Live readings moved to Health; intervals are
             // part of starting a workout.
@@ -475,7 +482,8 @@ struct ForgeTrainingView: View {
             ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
                                   onStartRoutine: { session.requestStrength(routines: [$0]) },
                                   onStartRoutineFromSheet: { session.requestStrength(routines: [$0], closingSheet: true) },
-                                  onAsk: coachFeatureEnabled ? onAsk : nil)
+                                  onAsk: coachFeatureEnabled ? onAsk : nil,
+                                  daySuggested: PageReady.daySession && daySession.line != nil)
         case "library": routines
         case "muscles": bodyCard
         case "body": ForgeTrainingBodySection(guidance: repo.trainingGuidance)

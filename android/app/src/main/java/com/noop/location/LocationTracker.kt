@@ -109,7 +109,8 @@ class LocationTracker(private val context: Context) {
                                          moving = speed != null && speed - acc >= 0.8, tMs = loc.time))
             }
             filter.accept(RawFix(loc.latitude, loc.longitude, if (loc.hasAccuracy()) loc.accuracy else 0f, loc.time))
-                ?.let { trySend(RoutePoint(it.lat, it.lon, loc.time, altimeter.altitudeFor(loc, onSeaLevel))) }
+                ?.let { trySend(RoutePoint(it.lat, it.lon, loc.time, altimeter.altitudeFor(loc, onSeaLevel),
+                                                if (loc.hasAccuracy()) loc.accuracy.toDouble() else null)) }
         }
         try {
             lm.requestLocationUpdates(
