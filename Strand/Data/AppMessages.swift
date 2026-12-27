@@ -282,16 +282,17 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     /// What it says is no longer so: the strap was charged, the signals are gone. It stays here as something that was.
     var over: Bool?
 
-    /// Whether the bell counts it.
+    /// Whether it is counted as unread: by the bell, the page's own line, its dot and its place under "New", all from
+    /// here (photo round, 2026-12-27: the header said four, the dots five).
     var countsOnBell: Bool { isNew && quiet != true && kind != .dailyAdvice && kind != .todayNote }
 
     var isRead: Bool { readAt != nil }
-    /// Unread and still so: what the page marks and heads with "New".
+    /// Unread and still so.
     var isNew: Bool { !isRead && over != true }
 
     /// Its place on the page at `now`.
     func group(now: Int) -> AppMessageGroup {
-        if isNew { return .new }
+        if countsOnBell { return .new }
         return updatedAt >= now - 7 * 86_400 ? .week : .older
     }
 

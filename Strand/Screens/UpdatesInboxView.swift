@@ -178,20 +178,18 @@ struct UpdatesInboxView: View {
                 ForEach(letters) { message in messageRow(message) }
             }
             if !others.isEmpty {
-                if showsSectionLabels {
-                    InboxSectionLabel(text: "Your messages")
-                        .padding(.top, letters.isEmpty ? 0 : 4)
-                }
                 let now = Int(Date().timeIntervalSince1970)
                 let groups = AppMessageGroup.allCases.map { group in
                     (group, others.filter { $0.group(now: now) == group })
                 }.filter { !$0.1.isEmpty }
+                // One label over a group, never two: the group's own where there are several, else "Your messages".
+                if showsSectionLabels, groups.count == 1 {
+                    InboxSectionLabel(text: "Your messages")
+                        .padding(.top, letters.isEmpty ? 0 : 4)
+                }
                 ForEach(groups, id: \.0) { group, messages in
-                    // A heading only where the page holds more than one group.
                     if groups.count > 1 {
-                        Text(group.title).font(StrandFont.footnote.weight(.semibold))
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .padding(.top, 4)
+                        InboxSectionLabel(text: LocalizedStringKey(group.title)).padding(.top, 4)
                     }
                     ForEach(messages) { message in messageRow(message) }
                 }
@@ -213,9 +211,18 @@ struct UpdatesInboxView: View {
                 if let letter { openLetter = letter } else { yearLetterMissing = true }
             }
         } label: {
-            Label("Your year in a letter", systemImage: "envelope")
+            // A card like the messages above it, so it reads as something to open and not as a heading.
+            NoopCard {
+                HStack(spacing: 12) {
+                    Image(systemName: "envelope").foregroundStyle(StrandPalette.accent).frame(width: 24)
+                        .accessibilityHidden(true)
+                    Text("Your year in a letter").foregroundStyle(StrandPalette.textPrimary)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(StrandFont.caption.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
+                }
                 .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.accent)
+            }
         }
         .buttonStyle(.plain)
         .disabled(yearLetterLoading)
@@ -395,6 +402,10 @@ private struct MessageTopicSwitches: View {
     })
 
     var body: some View {
+        NoopCard { fold }
+    }
+
+    private var fold: some View {
         DisclosureGroup(isExpanded: $open) {
             VStack(spacing: 8) {
                 ForEach(AppMessageTopics.all, id: \.self) { topic in
@@ -431,10 +442,9 @@ private struct MessageTopicSwitches: View {
         } label: {
             // What the fold holds, named in full: one switch per topic for its notifications.
             Text("Notifications").font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.textSecondary)
+                .foregroundStyle(StrandPalette.textPrimary)
         }
-        .tint(StrandPalette.textSecondary)
-        .padding(.top, 8)
+        .tint(StrandPalette.textTertiary)
     }
 }
 
@@ -485,7 +495,7 @@ private struct AppMessageRow: View {
     }
 
     var body: some View {
-        NoopCard(tint: message.isNew ? tint : nil) {
+        NoopCard(tint: message.countsOnBell ? tint : nil) {
             HStack(alignment: .top, spacing: 12) {
                 mark
                 VStack(alignment: .leading, spacing: 3) {
@@ -526,7 +536,7 @@ private struct AppMessageRow: View {
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 10) {
-                    if message.isNew {
+                    if message.countsOnBell {
                         Circle().fill(StrandPalette.statusCritical)
                             .frame(width: 8, height: 8)
                             .accessibilityHidden(true)
@@ -536,7 +546,7 @@ private struct AppMessageRow: View {
                             .font(StrandFont.footnote.weight(.semibold))
                             .foregroundStyle(StrandPalette.textTertiary)
                             .frame(width: 28, height: 28)
-                            .contentShape(Rectangle())
+                            .contentShape(Rectangle().inset(by: -8))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Put away")
@@ -550,7 +560,7 @@ private struct AppMessageRow: View {
         .onTapGesture { onTap() }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(message.isNew ? "Unread. \(message.shownTitle). \(message.shownBody)"
+        .accessibilityLabel(message.countsOnBell ? "Unread. \(message.shownTitle). \(message.shownBody)"
                                           : "\(message.shownTitle). \(message.shownBody)")
     }
 }
@@ -585,7 +595,7 @@ extension AppMessageRow {
                     .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
                     .frame(width: 28, height: 28)
-                    .contentShape(Rectangle())
+                    .contentShape(Rectangle().inset(by: -8))
             }
             .accessibilityLabel("Not helpful")
     }

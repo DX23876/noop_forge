@@ -50,7 +50,7 @@ enum CoreMessages {
             }
             let rows = inbox.visible(now: now).map {
                 Row(id: $0.id, kind: $0.kind.rawValue, title: $0.shownTitle, body: $0.shownBody, topic: $0.kind.topic,
-                    priority: $0.kind.priority.rawValue, destination: $0.kind.destination, read: !$0.isNew,
+                    priority: $0.kind.priority.rawValue, destination: $0.kind.destination, read: !$0.countsOnBell,
                     updatedAt: $0.updatedAt, group: $0.group(now: now).rawValue, coach: $0.kind.fromCoach,
                     letter: $0.kind.isLetter, helpTarget: HelpTips.topic(ofMessage: $0)?.target?.rawValue,
                     picture: $0.picture, page: $0.page,

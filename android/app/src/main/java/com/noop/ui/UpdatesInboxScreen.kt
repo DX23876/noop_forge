@@ -2,6 +2,8 @@
 
 package com.noop.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.noop.notif.AppMessageNotifier
 import com.noop.R
 import androidx.compose.ui.res.stringResource
@@ -480,17 +482,17 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
             if (group == "letters") {
                 if (showLabels) InboxSectionLabel(stringResource(R.string.letters_section_title))
             } else {
-                if (showLabels && (index == 0 || groups[index - 1].first == "letters")) {
+                // One label over a group, never two: the group's own where there are several, else "Your messages".
+                if (showLabels && timeGroups == 1 && (index == 0 || groups[index - 1].first == "letters")) {
                     InboxSectionLabel(stringResource(R.string.messages_section_title),
                         modifier = if (letters.isEmpty()) Modifier else Modifier.padding(top = 4.dp))
                 }
-                // A heading only where the page holds more than one group.
                 if (timeGroups > 1) {
-                    Text(stringResource(when (group) {
+                    InboxSectionLabel(stringResource(when (group) {
                         "new" -> R.string.messages_group_new
                         "week" -> R.string.messages_group_week
                         else -> R.string.messages_group_older
-                    }), style = NoopType.footnote, color = Palette.textSecondary, modifier = Modifier.padding(top = 4.dp))
+                    }), modifier = Modifier.padding(top = 4.dp))
                 }
             }
             messages.forEach { message ->
@@ -544,17 +546,18 @@ private fun YearLetterRow(onOpenLetter: (String) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     var missing by remember { androidx.compose.runtime.mutableStateOf(false) }
-    // An envelope before it, as iOS labels it: the row opens a letter.
-    Row(modifier = Modifier.padding(top = 4.dp).clickable {
+    // A card like the messages above it, so it reads as something to open and not as a heading (iOS `yearLetterRow`).
+    NoopCard(modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(Metrics.cardRadius)).clickable {
              scope.launch {
                  val id = withContext(Dispatchers.IO) { com.noop.ui.forge.openYearLetter(context) }
                  if (id != null) onOpenLetter(id) else missing = true
              }
-         }.padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Email, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(Metrics.iconSmall))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.forge_lv_your_year_inbox), style = NoopType.subhead, color = Palette.accent)
+         }) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Email, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(Metrics.iconSmall))
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.forge_lv_your_year_inbox), style = NoopType.subhead, color = Palette.textPrimary)
+        }
     }
     if (missing) {
         androidx.compose.material3.AlertDialog(
@@ -582,13 +585,13 @@ private fun MessageTopicSwitches() {
             com.noop.core.CoreMessages.topics.forEach { put(it, prefs.getBoolean(com.noop.core.CoreMessages.topicOffKey(it), false)) }
         }
     }
-    Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NoopCard { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Metrics.cardRadius)).clickable { open = !open },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Metrics.cardRadius)).clickable { open = !open },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // What the fold holds, named in full (iOS "Notifications"): one switch per topic for its notifications.
-            Text(stringResource(R.string.forge_settings_notifications), style = NoopType.subhead, color = Palette.textSecondary,
+            Text(stringResource(R.string.forge_settings_notifications), style = NoopType.subhead, color = Palette.textPrimary,
                  modifier = Modifier.weight(1f))
             Text(if (open) "−" else "+", style = NoopType.subhead, color = Palette.textSecondary)
         }
@@ -670,7 +673,7 @@ private fun MessageTopicSwitches() {
             Text(stringResource(R.string.letter_mode_note), style = NoopType.footnote, color = Palette.textTertiary)
             Text(stringResource(R.string.messages_topics_note), style = NoopType.footnote, color = Palette.textTertiary)
         }
-    }
+    } }
 }
 
 @Composable
@@ -736,7 +739,7 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
                 }
                 val putAway = stringResource(R.string.messages_put_away)
                 Box(
-                    modifier = Modifier.size(28.dp).clip(CircleShape)
+                    modifier = Modifier.minimumInteractiveComponentSize().size(28.dp).clip(CircleShape)
                         .clickable(onClick = onDismiss)
                         .semantics { contentDescription = putAway },
                     contentAlignment = Alignment.Center,
@@ -771,7 +774,7 @@ private fun CoachNotHelpfulMenu(onAnswer: (String) -> Unit) {
     val notHelpful = stringResource(R.string.messages_coach_not_helpful)
     Box {
         Box(
-            modifier = Modifier.size(28.dp).clip(CircleShape).clickable { menu = true }
+            modifier = Modifier.minimumInteractiveComponentSize().size(28.dp).clip(CircleShape).clickable { menu = true }
                 .semantics { contentDescription = notHelpful },
             contentAlignment = Alignment.Center,
         ) {

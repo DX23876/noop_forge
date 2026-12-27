@@ -147,6 +147,8 @@ final class CoachNotifierTests: XCTestCase {
         XCTAssertEqual(UpdateStore.shared.items.count, 1)
         XCTAssertEqual(UpdateStore.shared.items.first?.category, .statusReminder)
         XCTAssertTrue(UpdateStore.shared.items.first?.showOnToday ?? false)
+        // Two goals behind at once are told apart by name.
+        XCTAssertTrue(UpdateStore.shared.items.first?.title.contains("10k") ?? false)
     }
 
     func testRecoveredGoalRemovesMonitoringReminder() {
