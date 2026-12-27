@@ -6,6 +6,8 @@ import UserNotifications
 @main
 struct StrandApp: App {
     init() {
+        // Units, clock and the like: a change reaches every open page, also one that reads them through a helper.
+        AppWideSettings.followEverywhere()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
         ScoreNamesBundle.installIfChosen()
         #if os(iOS)

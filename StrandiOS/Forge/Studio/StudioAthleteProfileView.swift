@@ -11,6 +11,7 @@ import StrandTraining
 // Analysis migration required: no.
 
 struct StudioAthleteProfileView: View {
+    @FollowsSettings private var followed
     let profile: AthleteProfile
     let detailed: Bool
     var exerciseName: (String) -> String = { $0 }

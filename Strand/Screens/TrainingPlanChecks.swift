@@ -93,6 +93,7 @@ struct PlanChecks: Equatable {
 
 /// The checks as cards, each answered in place. `onAnswered` lets the host read its plan again.
 struct PlanChecksView: View {
+    @FollowsSettings private var followed
     let checks: PlanChecks
     var onAnswered: () async -> Void = {}
     @EnvironmentObject private var repo: Repository

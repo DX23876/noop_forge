@@ -360,6 +360,7 @@ struct ProtoPalette {
 }
 
 struct ProtoTodayForgeList: View {
+    @FollowsSettings private var followed
     /// The figure list's column widths, shared by its header and its rows.
     private enum Col {
         static let value: CGFloat = 80

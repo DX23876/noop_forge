@@ -72,7 +72,7 @@ enum MeasureTileReading {
 
     /// The latest value and the median of the 30 before it: the one reading both the figure and its colour come from.
     private static func lastAndUsual(key: String, values: [Double]) -> (last: Double, usual: Double)? {
-        guard !["stress", "steps", "active_kcal", "calories_in"].contains(key), !clockKeys.contains(key),
+        guard !["stress", "steps", "active_kcal", "energy_kcal", "calories_in"].contains(key), !clockKeys.contains(key),
               let last = values.last, values.count >= 8 else { return nil }
         let before = values.dropLast().suffix(30).sorted()
         return (last, before[before.count / 2])

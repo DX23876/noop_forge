@@ -1432,6 +1432,7 @@ struct ForgeMomentumWidget: View {
 
 /// A measure as the Health focus tiles draw it: its name, the latest value, the last 30 days.
 struct ForgeMeasureWidget: View {
+    @FollowsSettings(DashboardMomentum.Keys.stepGoal) private var followed
     let key: String
     let source: String?
     /// Over two columns (owner, 2026-11-11): the usual and the last 30 days' range under the figure.
@@ -1835,7 +1836,7 @@ struct ForgeMeasureWidget: View {
         }
         switch key {
         // Day totals: the week and its daily average. Steps, the energy burned, the calories eaten.
-        case "steps", "active_kcal", "calories_in", "hr_zones13_min", "hr_zones45_min":
+        case "steps", "active_kcal", "energy_kcal", "calories_in", "hr_zones13_min", "hr_zones45_min":
             guard let total = figure(facts.weekTotal), let average = figure(facts.weekAverage) else { return nil }
             return String(localized: "This week \(total) · \(average) a day")
         // Protein, the one macro with a goal of its own in the core: today against that goal, and how many

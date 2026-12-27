@@ -43,6 +43,8 @@ func stressActivityMaskedHoursCaption(_ count: Int) -> String? {
 private func stressLevelText(_ value: Double) -> String { UnitFormatter.localizedMark(StressTrace.formatLevel(value)) }
 
 struct StressView: View {
+    @FollowsSettings(
+        HealthWearableSourceSettings.candidatesKey, HealthWearableSourceSettings.readKey) private var followed
     @EnvironmentObject var repo: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.

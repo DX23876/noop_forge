@@ -201,6 +201,12 @@ extension CoreCall {
         case "energy.detail":
             return CoreRead.json(await CoreEnergyDetail.read(reader: reader, settings: CoreGoalEnergy.settings(args),
                                                              day: string("day"), comparison: string("comparison")))
+        case "energy.activeHistory":
+            let today = args["today"] as? String ?? LogicalDay.key(Date())
+            let from = args["from"] as? String
+                ?? MeasureFacts.dayKey(today, minusDays: TileMeasures.windowDays(forKey: "active_kcal") - 1)
+            return CoreRead.json(await CoreEnergyDetail.activeHistory(reader: reader, settings: CoreGoalEnergy.settings(args),
+                                                                      from: from, today: today))
         case "energy.measuredBasal":
             // iOS `EnergyPlanModel.measuredRate`: a measured resting rate for the body on its day, kept as its ratio
             // to Mifflin–St Jeor (`MeasuredRestingRate`), with whether it is within 40 % of the equation.

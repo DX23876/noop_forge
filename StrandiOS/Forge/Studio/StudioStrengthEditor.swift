@@ -11,6 +11,7 @@ import StrandTraining
 // Analysis migration required: no.
 
 struct StudioStrengthEditor: View {
+    @FollowsSettings("training.jointPainReports") private var followed
     @Binding var session: StudioSession
     let detailed: Bool
     let exercises: [TrainingExercise]

@@ -7,6 +7,7 @@ import StrandCore
 /// the full start screen for anything else. Each activity states the route and zone-coach choice it
 /// will start with and offers a visible button to change them first, so nothing hides behind a gesture.
 struct TrainingQuickStartCard: View {
+    @FollowsSettings(RecentSportsPrefs.key, WorkoutStartSettings.key) private var followed
     /// The strength entry: today's plan when one is scheduled, otherwise freestyle.
     enum StrengthEntry {
         case today([TrainingRoutine])

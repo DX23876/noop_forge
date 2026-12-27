@@ -972,6 +972,7 @@ struct JournalCatalogSheet: View {
 /// The assistant for an own entry: name, category, what to record, when to ask. With the coach on, one sentence
 /// fills the fields.
 struct JournalOwnEntrySheet: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var coach: AICoachEngine
     @ObservedObject var model: JournalBookModel
     var startName = ""
@@ -1077,6 +1078,7 @@ struct JournalOwnEntrySheet: View {
 /// Imported wordings the journal does not know yet: sort each once, to an entry, as a new one, or leave it out.
 /// With the coach on it proposes all of them at once; nothing changes before the wearer confirms.
 struct JournalTidyUpSheet: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var coach: AICoachEngine
     @ObservedObject var model: JournalBookModel
     @State private var suggestions: [JournalCleanup.Suggestion] = []

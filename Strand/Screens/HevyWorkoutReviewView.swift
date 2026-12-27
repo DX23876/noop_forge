@@ -3,6 +3,7 @@ import WhoopStore
 import StrandDesign
 
 struct HevyWorkoutReviewView: View {
+    @FollowsSettings private var followed
     let proposalId: UUID
     let onDone: () -> Void
     @EnvironmentObject private var repo: Repository

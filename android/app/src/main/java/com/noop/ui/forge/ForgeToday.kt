@@ -797,8 +797,8 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
             }
         }
         else -> Unit
-    } else ForgeMetricDetail(open, viewModel) { open = null }
-    ForgeMetricDetail(history, viewModel) { history = null }
+    } else if (viewModel != null) ForgeMetricDetail(open, viewModel) { open = null }
+    if (viewModel != null) ForgeMetricDetail(history, viewModel) { history = null }
 }
 
 /** The hero's source caption: the names joined with " + ", the translated words resolved; null without any. */

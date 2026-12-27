@@ -2751,7 +2751,6 @@
     <string name="forge_gx_t4">Les pauses sont prévues</string>
     <string name="forge_gx_t5">Cinq types d\'objectifs</string>
     <string name="forge_gym_use_it">L\'utiliser</string>
-    <string name="forge_h_badge_estimated">Estimé</string>
     <string name="forge_h_badge_in_range">Dans votre plage</string>
     <string name="forge_h_hr_asleep">Endormi</string>
     <string name="forge_h_hr_before_sleep">Avant le sommeil</string>
@@ -5134,7 +5133,6 @@
     <string name="fsp3_dt_buzz_back">Vibration de retour (confirmer)</string>
     <string name="fsp3_dt_haptic_clock">Vibrer l\'heure</string>
     <string name="fsp3_dt_mark_moment">Marquer un moment</string>
-    <string name="fsp3_dt_moments">Moments récents</string>
     <string name="fsp3_dt_none">Rien</string>
     <string name="fsp3_dt_sleep_mark">Enregistrer une marque de sommeil</string>
     <string name="fsp3_haptics_blurb">Choisissez quels signaux en séance font vibrer votre poignet pendant une séance de respiration, un minuteur ou un entraînement.</string>
@@ -7321,7 +7319,6 @@
     <string name="smart_alarm_check_strap_alarm_help">La réponse du bracelet apparaît dans le journal et l’export de diagnostic, avec les octets bruts reçus.</string>
     <string name="smart_alarm_title">Bonjour</string>
     <string name="spo2_strap_estimate_caption">du bracelet</string>
-    <string name="spo2_toggle_on_no_data">activé · aucune estimation pour le moment</string>
     <string name="spo2_whoop4_unconfirmed_caption">non confirmé</string>
     <string name="steps_average_30">Moyenne des pas sur 30 jours</string>
     <string name="steps_average_subtitle">Moyenne glissante sur les 30 derniers jours</string>

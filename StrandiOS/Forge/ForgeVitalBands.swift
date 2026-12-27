@@ -79,6 +79,7 @@ struct ForgeVitalBandsSection: View {
 /// One vital on its band: the name quiet, the value large, how far it sits from the usual, and the dot on the
 /// shaded band with the usual marked.
 struct ForgeVitalBandRow: View {
+    @FollowsSettings private var followed
     let reading: BodyVitalReading
     let band: VitalReadout.UsualBand?
     /// "from 3 Dec" when the value is not from last night.

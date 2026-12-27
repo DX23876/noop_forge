@@ -43,8 +43,7 @@ class TileTargetsTest {
 
     @Test fun everyTileLeadsWhereTheIPhonesLeads() {
         android.toSortedMap().forEach { (tile, target) -> assertEquals("the tile $tile leads elsewhere than on the iPhone", shared[tile], target) }
-        // The iPhone's active-energy tile is Android's whole burn, which has its own line in the table.
-        assertEquals("tiles only the iPhone names", setOf("measure.active_kcal"), shared.keys - android.keys)
+        assertEquals("tiles only the iPhone names", emptySet<String>(), shared.keys - android.keys)
     }
 
     @Test fun everyMeasuresTileLeadsToThatMeasure() {
@@ -60,7 +59,7 @@ class TileTargetsTest {
     /** The page a measure opens on this phone is the one of that measure, never the Health page as a whole. */
     @Test fun everyMeasureHasItsPage() {
         val pages = mapOf("hrv" to "hrv", "rhr" to "rhr", "resp_rate" to "resp", "skin_temp" to "skin", "spo2" to "spo2", "steps" to "steps_est",
-                          "sleep_total_min" to "sleep", "vo2max" to "vo2max_est", "fitness_age" to "fitness_age", "vitality" to "vitality")
+                          "sleep_total_min" to "sleep", "vo2max" to "vo2max_est", "active_kcal" to "active_kcal", "fitness_age" to "fitness_age", "vitality" to "vitality")
         pages.forEach { (key, page) -> assertEquals(key, MeasurePlace.Vital(page), measurePlace(key)) }
         for (key in listOf("recovery", "strain", "sleep_performance")) assertTrue(key, measurePlace(key) is MeasurePlace.Trend)
         val rest = (measures + "fitness_age").filter { TileTargets.measure(it) is TileTarget.Measure } - pages.keys -
@@ -81,8 +80,7 @@ class TileTargetsTest {
         for (card in DashboardCard.offered) {
             val key = dashboardCardKey(card)?.let(TileTargets::shownMeasure) ?: continue
             if (card == DashboardCard.SLEEP) { assertEquals(TodayWidget.SLEEP_KEY, key); continue }
-            val shown = if (card == DashboardCard.CALORIES) "energy_kcal" else key
-            assertEquals("the card ${card.raw}", TileTargets.dashboard(card), TileTargets.measure(shown))
+            assertEquals("the card ${card.raw}", TileTargets.dashboard(card), TileTargets.measure(key))
         }
     }
 

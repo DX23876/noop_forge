@@ -7,6 +7,7 @@ import StrandDesign
 /// The words are the coach's own when it wrote them (`AppMessage.letter`), the app's otherwise. Twin of the Android
 /// `CoachLetterPage`.
 struct CoachLetterView: View {
+    @FollowsSettings private var followed
     let message: AppMessage
     /// "Talk about it", nil while the coach is off or not connected: then nobody would answer.
     var onTalk: (() -> Void)? = nil

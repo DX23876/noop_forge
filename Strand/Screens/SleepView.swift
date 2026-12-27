@@ -2379,6 +2379,7 @@ enum SleepEditorActionOutcome: Equatable {
 }
 
 struct SleepTimeEditor: View {
+    @FollowsSettings private var followed
     /// `(bedTs, wakeTs, relocating)`. `relocating` is the user's explicit "Move anyway" consent for a
     /// window that touches none of the night's recorded data — without it the repository refuses such a
     /// window, which is why confirming the move used to do nothing at all.

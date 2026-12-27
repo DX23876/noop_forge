@@ -212,6 +212,7 @@ struct ForgeMessageRings: Equatable {
 /// Today's one message card with what the app itself has to say beside `found`, the page's own part. A leaf of its own,
 /// so a tick of the strap or a change in the inbox never builds the page again.
 struct ForgeTodayMessages: View {
+    @FollowsSettings("moved.2026-12.seen", "moved.2026-12.usedBefore", FirstWeekLine.startDayKey) private var followed
     let found: [TodayMessages.Item]
     let bedtimeMinute: Int?
     /// The page has read its day; before that nothing is said.

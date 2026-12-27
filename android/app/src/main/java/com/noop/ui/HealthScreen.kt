@@ -702,7 +702,7 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         )
     }
     "active_kcal" -> {
-        // The core's own read of the active part (`CoreTile.history`); the stores below only name each day's source.
+        // The Today tile's own read (`measureHistory`); the stores below only name each day's source.
         val realResolved = vm.repo.resolvedSeries("active_kcal", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
         val realNamed = daySources("active_kcal", realResolved.points)
@@ -718,7 +718,8 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
             title = uiString(R.string.l10n_health_screen_active_energy_2d3288f9),
             unit = "kcal",
             color = Palette.metricAmber,
-            readings = coreReadings(com.noop.core.CoreTile.history("active_kcal", from = "0000-01-01"), imported, real),
+            readings = coreReadings(com.noop.ui.forge.measureHistory(vm.getApplication<android.app.Application>(), "active_kcal", from = "0000-01-01"),
+                                    imported, real),
             format = { it.roundToInt().toString() },
         )
     }

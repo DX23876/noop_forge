@@ -2734,7 +2734,6 @@
     <string name="forge_gx_t4">Time off is planned in</string>
     <string name="forge_gx_t5">Five kinds of goals</string>
     <string name="forge_gym_use_it">Use it</string>
-    <string name="forge_h_badge_estimated">Estimated</string>
     <string name="forge_h_badge_in_range">In your range</string>
     <string name="forge_h_hr_asleep">Asleep</string>
     <string name="forge_h_hr_before_sleep">Before sleep</string>
@@ -5105,7 +5104,6 @@
     <string name="fsp3_dt_buzz_back">Buzz back (confirm)</string>
     <string name="fsp3_dt_haptic_clock">Buzz the time</string>
     <string name="fsp3_dt_mark_moment">Mark a moment</string>
-    <string name="fsp3_dt_moments">Recent moments</string>
     <string name="fsp3_dt_none">Nothing</string>
     <string name="fsp3_dt_sleep_mark">Log a sleep mark</string>
     <string name="fsp3_haptics_blurb">Choose which in-session cues buzz your wrist during a breathing session, timer, or workout.</string>
@@ -7279,7 +7277,6 @@
     <string name="smart_alarm_check_strap_alarm_help">The answer from the strap appears in your strap log and debug export, with the raw bytes it replied with.</string>
     <string name="smart_alarm_title">Good morning</string>
     <string name="spo2_strap_estimate_caption">from the strap</string>
-    <string name="spo2_toggle_on_no_data">toggle ON · no estimate yet</string>
     <string name="spo2_whoop4_unconfirmed_caption">unconfirmed</string>
     <string name="steps_average_30">30-day step average</string>
     <string name="steps_average_subtitle">Rolling average over the last 30 days</string>

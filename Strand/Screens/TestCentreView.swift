@@ -1231,6 +1231,7 @@ private struct BatteryReadoutPanel: View {
 /// Recovery / HRV panels, so the BLE layer needs no new published properties. No hardcoded colours; uses the
 /// same ReadoutRow tokens as the other panels. No em-dash in any string here.
 private struct ConnectionReadoutPanel: View {
+    @FollowsSettings("testcentre.cumulativeDrainedRows") private var followed
     let live: LiveState
     /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
     var revision: UInt64 = 0

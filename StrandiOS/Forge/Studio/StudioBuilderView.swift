@@ -12,6 +12,7 @@ import StrandCore
 // Analysis migration required: no.
 
 struct StudioBuilderView: View {
+    @FollowsSettings(EquipmentProfiles.settingsKey, ExerciseSwap.settingsKey) private var followed
     @ObservedObject var studio: StudioController
     let limits: PlanLimits
     /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.

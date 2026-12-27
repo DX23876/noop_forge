@@ -1,21 +1,28 @@
 {
+  "bestLately" : false,
   "collectedSoFar" : 0,
   "hasMeasuredStart" : false,
   "levelHigh" : 10000,
   "levelLow" : 0,
   "levelStep" : 1,
   "metric" : "workoutsTotal",
+  "noDateFact" : "Without a date the page shows your pace and when you reach the next mark.",
   "perWeekHigh" : 7,
   "perWeekLow" : 1,
   "perWeekStep" : 1,
+  "previewCaption" : "by 27. Jun",
+  "previewValue" : "5",
   "requiresReason" : false,
+  "rhythmFacts" : [
+
+  ],
   "risky" : false,
   "shape" : "sum",
   "state" : {
     "band" : 1,
     "baseline" : 0,
     "countFromYearStart" : true,
-    "endDate" : 1811871353.361351,
+    "endDate" : 1814093426.127235,
     "fixedWeeks" : 12,
     "habitWantsYes" : true,
     "hasDate" : false,
@@ -23,7 +30,7 @@
     "openEnded" : true,
     "sportIndex" : 0,
     "target" : 5,
-    "targetDate" : 1796150153.361351,
+    "targetDate" : 1798372226.127235,
     "template" : "endurance.workoutsTotal",
     "threshold" : 0,
     "title" : "Collect workouts",
@@ -32,5 +39,18 @@
     "weeklyTarget" : 1
   },
   "sumStep" : 5,
+  "valueFacts" : [
+    "So far: 0",
+    "Your average: 0\/week",
+    "Needed: 0\/week"
+  ],
+  "weeklyControl" : {
+    "high" : 5000,
+    "low" : 1,
+    "step" : 1,
+    "text" : "1× \/ week",
+    "title" : "This week"
+  },
+  "weeklyFact" : "It follows the long-term goal: each new week gets what is still needed, never more than 10 % above your recent running weeks (20 % for other sports).",
   "weeklyMetricOfGoal" : "workouts"
 }

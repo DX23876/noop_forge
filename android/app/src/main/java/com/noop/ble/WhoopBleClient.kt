@@ -230,6 +230,9 @@ data class LiveState(
      *  which survives a disconnect, only this may say "Off the wrist" (iOS `LiveState.wristEventThisLink`). */
     val wristThisLink: Boolean? = null,
     val lastEvent: String? = null,
+    /** How many double taps the strap reported and no wrist alert used up, since the app started. A count and not
+     *  [lastEvent], which reads the same after a second tap. */
+    val doubleTaps: Long = 0,
     /** The strap's current BLE advertising name (the WHOOP 4.0 device name from the OS), captured on
      *  connect. Drives the "Rename strap" card in Settings → Strap. Null until connected. */
     val advertisingName: String? = null,
@@ -1267,7 +1270,7 @@ class WhoopBleClient(
         /** Live-gesture freshness window (seconds). A DOUBLE_TAP / WRIST_* event only updates live state
          *  if its event_timestamp is within this of wall-now, so a *replayed historical* gesture during a
          *  backfill offload is ignored. Port of Swift FrameRouter.liveGestureWindowSeconds (#69). */
-        private const val LIVE_GESTURE_WINDOW_SECONDS = 45L
+        private const val LIVE_GESTURE_WINDOW_SECONDS = DoubleTapGate.WINDOW_SECONDS
 
         // MARK: Live-stream keep-alive (port of BLEManager.keepAlive*). The WHOOP firmware lets the
         // realtime HR stream lapse if it isn't re-armed, so a stuck-on-stale HR that only a manual
@@ -1703,7 +1706,8 @@ class WhoopBleClient(
          *  full banked SPAN (oldest…newest) = the backlog DEPTH a deep oldest-first drain must cover before
          *  recent nights land (#364). Mirrors Swift `BLEManager.dataRangeOldestUnix`. */
         // #286 follow-up: delegate to the pure, twin-tested com.noop.protocol.DataRange (byte-identical Swift).
-        fun dataRangeOldestUnix(frame: ByteArray): Long? = com.noop.protocol.DataRange.oldestUnix(frame)
+        fun dataRangeOldestUnix(frame: ByteArray, cmdOff: Int? = null): Long? =
+            com.noop.protocol.DataRange.oldestUnix(frame, cmdOff)
 
         /** #364 auto-continue cap: consecutive immediate re-kicks per connection before falling back to
          *  the 900s periodic timer. Guards 1-3 in [shouldAutoContinue] (healthy link, genuine backlog,
@@ -3255,6 +3259,31 @@ class WhoopBleClient(
 
     /** All BLE work hops onto the main looper, matching CBCentralManager(queue: .main). */
     private val handler = Handler(Looper.getMainLooper())
+    private val doubleTapGate = DoubleTapGate()
+    /** Taps published in [LiveState.doubleTaps]; kept here, since the state is rebuilt between links. */
+    private var doubleTapCount = 0L
+
+    /**
+     * A live double tap: the same event twice is one tap, a running wrist alert takes the tap first (as on the iPhone),
+     * and only then does the app get it, for a strength session or the wearer's chosen action.
+     */
+    private fun onDoubleTapEvent(event: String, eventTs: Long?) {
+        when (val answer = doubleTapGate.answer(eventTs, android.os.SystemClock.elapsedRealtime())) {
+            is DoubleTapGate.Answer.Replayed ->
+                log("Double-tap (strap time ${answer.eventTs}) not dispatched: that event was already handled")
+            is DoubleTapGate.Answer.TooSoon ->
+                log("Double-tap ignored: ${answer.afterMs} ms after the previous one (debounce ${DoubleTapGate.PAUSE_MS} ms)")
+            DoubleTapGate.Answer.Take -> {
+                if (wristAlerts.onDoubleTap()) {
+                    log("Double-tap -> taken by the running wrist alert")
+                    return
+                }
+                val count = ++doubleTapCount
+                _state.update { it.copy(lastEvent = event, doubleTaps = count) }
+            }
+        }
+    }
+
     internal val wristAlerts = WristAlertRepeater(handler, ::buzzWristAlert, watch = { invalidate ->
         WristAlertPolicy.observeEligibility(context, invalidate)
     })
@@ -9242,7 +9271,14 @@ class WhoopBleClient(
                             // outside THIS strap's own [oldest, newest] (wandering-clock pollution that
                             // clears the absolute 2023-11 floor). The gate ignores a half/malformed window,
                             // so setting newest before oldest is decoded is safe.
-                            backfiller.sessionNewestUnix = it
+                            // Only for the 4.0, as on Apple: the 5.0/MG range is not confirmed.
+                            // #547: the ring's own start closes the session window; the backlog starts at the first
+                            // record still waiting.
+                            com.noop.protocol.DataRange.sessionWindow(connectedFamily, it, dataRangeOldestUnix(frame, cmdOff))
+                                ?.let { window ->
+                                    backfiller.sessionNewestUnix = window.newest
+                                    window.oldest?.let { start -> backfiller.sessionOldestUnix = start }
+                                }
                             // Observability for "last night didn't sync" (#364): log the NEWEST record the
                             // strap actually holds. With the persisted-N line, one connect distinguishes a
                             // banked-but-not-yet-reached backlog (newest == last night, cursor grinding) from
@@ -9251,9 +9287,8 @@ class WhoopBleClient(
                             log("Strap newest banked record: ${fmt.format(java.util.Date(it * 1000L))} (from data range)")
                             // Also surface the OLDEST banked record → the full backlog SPAN, i.e. the depth a
                             // deep oldest-first drain must cover before recent nights land (#364). Mirrors Swift.
-                            val oldestUnix = dataRangeOldestUnix(frame)
+                            val oldestUnix = com.noop.protocol.DataRange.firstWaitingUnix(frame, cmdOff)
                             if (oldestUnix != null && oldestUnix < it) {
-                                backfiller.sessionOldestUnix = oldestUnix   // #547: closes the session window
                                 val spanDays = (it - oldestUnix) / 86_400L
                                 log("Strap banked history span: ${fmt.format(java.util.Date(oldestUnix * 1000L))} → newest " +
                                     "(~$spanDays day${if (spanDays == 1L) "" else "s"} of backlog, drained oldest-first)")
@@ -10043,11 +10078,8 @@ class WhoopBleClient(
                         val fresh = !backfilling || (ts != null && ts > 0 &&
                             kotlin.math.abs(nowSec - ts) <= LIVE_GESTURE_WINDOW_SECONDS)
                         if (fresh) {
-                            // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
-                            val handledTap = if (ev.startsWith("DOUBLE_TAP")) {
-                                wristAlerts.onDoubleTap()
-                            } else false
-                            if (!handledTap) _state.update { it.copy(lastEvent = ev) }
+                            if (ev.startsWith("DOUBLE_TAP")) onDoubleTapEvent(ev, ts)
+                            else _state.update { it.copy(lastEvent = ev) }
                             when {
                                 ev.startsWith("WRIST_ON") -> {
                                     wristEventThisLink = true

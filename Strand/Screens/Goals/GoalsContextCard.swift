@@ -72,6 +72,7 @@ struct GoalsContextCard: View {
 /// Reads the same snapshots as every goal surface; a workout the current period has not seen yet (just
 /// saved, not refreshed) is matched by the goal's own sport rule.
 struct GoalContributionNote: View {
+    @FollowsSettings private var followed
     let row: WorkoutRow
     @ObservedObject private var tracking = GoalTrackingStore.shared
 
@@ -98,6 +99,7 @@ struct GoalContributionNote: View {
 /// ("With this session: Workouts 4/4"). The snapshots have not seen the session yet, so its share is
 /// added here by the goal's own rules: one workout, its minutes, its working sets.
 struct GoalSessionPreviewNote: View {
+    @FollowsSettings private var followed
     let row: WorkoutRow
     var workingSets = 0
     @ObservedObject private var tracking = GoalTrackingStore.shared
@@ -129,6 +131,7 @@ struct GoalSessionPreviewNote: View {
 /// week" when it counted, the shortfall when it did not, the running average for an average goal.
 /// Silent when the night has no sleep reading or no weekly sleep goal covers it.
 struct SleepGoalNightLine: View {
+    @FollowsSettings private var followed
     /// The night's day key (the day it ended on), as the sleep model reports it.
     let day: String
     @ObservedObject private var tracking = GoalTrackingStore.shared
@@ -196,6 +199,7 @@ struct WeightGoalRateHint: View {
 /// The optional week bar above the tab bar (iOS 26.1+): two or three weekly goals as mini tracks. Taps
 /// open the goals overview. Off by default, switched on in goal settings.
 struct GoalsWeekAccessory: View {
+    @FollowsSettings private var followed
     static let enabledKey = "goals.weekAccessory"
     let onOpen: () -> Void
     @ObservedObject private var tracking = GoalTrackingStore.shared

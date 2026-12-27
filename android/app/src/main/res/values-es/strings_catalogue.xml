@@ -2751,7 +2751,6 @@
     <string name="forge_gx_t4">El descanso está previsto</string>
     <string name="forge_gx_t5">Cinco tipos de objetivos</string>
     <string name="forge_gym_use_it">Usarlo</string>
-    <string name="forge_h_badge_estimated">Estimado</string>
     <string name="forge_h_badge_in_range">En tu rango</string>
     <string name="forge_h_hr_asleep">Dormido</string>
     <string name="forge_h_hr_before_sleep">Antes de dormir</string>
@@ -5134,7 +5133,6 @@
     <string name="fsp3_dt_buzz_back">Vibración de respuesta (confirmar)</string>
     <string name="fsp3_dt_haptic_clock">Vibrar la hora</string>
     <string name="fsp3_dt_mark_moment">Marcar un momento</string>
-    <string name="fsp3_dt_moments">Momentos recientes</string>
     <string name="fsp3_dt_none">Nada</string>
     <string name="fsp3_dt_sleep_mark">Registrar una marca de sueño</string>
     <string name="fsp3_haptics_blurb">Elige qué avisos durante la sesión hacen vibrar tu muñeca en una sesión de respiración, un temporizador o un entrenamiento.</string>
@@ -7321,7 +7319,6 @@
     <string name="smart_alarm_check_strap_alarm_help">La respuesta de la correa aparece en el registro y en la exportación de diagnóstico, con los bytes recibidos.</string>
     <string name="smart_alarm_title">Buenos días</string>
     <string name="spo2_strap_estimate_caption">de la correa</string>
-    <string name="spo2_toggle_on_no_data">activado · aún sin estimación</string>
     <string name="spo2_whoop4_unconfirmed_caption">sin confirmar</string>
     <string name="steps_average_30">Promedio de pasos de 30 días</string>
     <string name="steps_average_subtitle">Promedio móvil de los últimos 30 días</string>

@@ -17,6 +17,7 @@ import StrandAnalytics
 /// Every row pushes into the goals overview or a goal's detail on the tab's own navigation stack, so
 /// there is one place for goals and Back works the same everywhere.
 struct GoalsTodaySection: View {
+    @FollowsSettings(GoalPrefs.pinnedKey) private var followed
     /// True draws the "GOALS · All ›" head above the card (Liquid Today); false keeps it
     /// inside the card (classic, Trends, Overview).
     var headerOutside: Bool = false
@@ -421,6 +422,7 @@ struct GoalsTodaySection: View {
 /// Shown on Today while no goal exists: one concrete weekly goal from the wearer's own data, created
 /// with one tap, plus the way into the overview. Dismissable once (design §4.3).
 struct GoalsInviteCard: View {
+    @FollowsSettings private var followed
     let onDismiss: () -> Void
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var tracking = GoalTrackingStore.shared

@@ -200,6 +200,7 @@ private struct MacActiveSessionIndicator: View {
 #endif
 
 struct TodayView: View {
+    @FollowsSettings("training.moments", MomentumWords.wordsKey, TrainingGuidanceAdviceStore.key) private var followed
     // Matches NoopMetrics.sectionGap, the same rhythm this file's own card-internal sub-sections already
     // use (e.g. the charge-breakdown and hosted-cards VStacks below) — the top-level gap between cards used
     // to be tighter than the gap between sections inside one card, which read backwards. This is

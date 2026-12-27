@@ -16,7 +16,7 @@ enum WindDownNudge {
 
     // MARK: - Persisted settings (own keys; default OFF, opt-in like every automation)
 
-    private enum K {
+    enum Key {
         static let enabled = "windDown.enabled"
         static let sleepNeed = "windDown.sleepNeedMinutes"   // the Sleep tab's need, kept in step; 8h until then
         static let lead = "windDown.leadMinutes"             // default 30m
@@ -27,15 +27,15 @@ enum WindDownNudge {
         static let perDayWake = "windDown.perDayWakeMinutes"
     }
 
-    static var isEnabled: Bool { UserDefaults.standard.bool(forKey: K.enabled) }
+    static var isEnabled: Bool { UserDefaults.standard.bool(forKey: Key.enabled) }
 
     /// Whether a need learned from the nights is stored (until then `sleepNeedMinutes` is the 8 h start).
-    nonisolated static var hasLearnedSleepNeed: Bool { UserDefaults.standard.object(forKey: K.sleepNeed) != nil }
+    nonisolated static var hasLearnedSleepNeed: Bool { UserDefaults.standard.object(forKey: Key.sleepNeed) != nil }
 
     /// Whether the wearer set a wake time in Alarms, as one time or per weekday.
     nonisolated static var hasSetWakeTime: Bool {
         let d = UserDefaults.standard
-        return d.object(forKey: K.wake) != nil || d.object(forKey: K.perDayWake) != nil
+        return d.object(forKey: Key.wake) != nil || d.object(forKey: Key.perDayWake) != nil
     }
 
     /// The sleep need the nudge is timed from, in minutes: the SAME need the Sleep tab states and measures
@@ -49,7 +49,7 @@ enum WindDownNudge {
     /// Sleep tab said "8h 40m needed" was reminded as if they needed 8 h, and this screen's own copy named
     /// a need no other screen stated.
     nonisolated static var sleepNeedMinutes: Int {
-        let v = UserDefaults.standard.object(forKey: K.sleepNeed) as? Int ?? 8 * 60
+        let v = UserDefaults.standard.object(forKey: Key.sleepNeed) as? Int ?? 8 * 60
         return min(max(v, 5 * 60), 11 * 60)
     }
 
@@ -67,8 +67,8 @@ enum WindDownNudge {
     @discardableResult
     static func adoptSleepNeed(normativeNeedMin: Double) -> Bool {
         let minutes = needMinutes(fromNormativeNeedMin: normativeNeedMin)
-        guard UserDefaults.standard.object(forKey: K.sleepNeed) as? Int != minutes else { return false }
-        UserDefaults.standard.set(minutes, forKey: K.sleepNeed)
+        guard UserDefaults.standard.object(forKey: Key.sleepNeed) as? Int != minutes else { return false }
+        UserDefaults.standard.set(minutes, forKey: Key.sleepNeed)
         if isEnabled { schedule() }
         return true
     }
@@ -82,12 +82,12 @@ enum WindDownNudge {
     }
 
     static var leadMinutes: Int {
-        let v = UserDefaults.standard.object(forKey: K.lead) as? Int ?? 30
+        let v = UserDefaults.standard.object(forKey: Key.lead) as? Int ?? 30
         return min(max(v, 0), 120)
     }
 
     nonisolated static var wakeMinutes: Int {
-        let v = UserDefaults.standard.object(forKey: K.wake) as? Int ?? 7 * 60   // 07:00
+        let v = UserDefaults.standard.object(forKey: Key.wake) as? Int ?? 7 * 60   // 07:00
         return min(max(v, 0), 24 * 60 - 1)
     }
 
@@ -97,7 +97,7 @@ enum WindDownNudge {
     /// hasn't set any (the common case), so every day falls back to the single `wakeMinutes`. Values are
     /// clamped to a valid minute-of-day on read so a corrupt blob can't schedule at a nonsense time.
     nonisolated static var perDayWakeOverrides: [Int: Int] {
-        guard let data = UserDefaults.standard.data(forKey: K.perDayWake),
+        guard let data = UserDefaults.standard.data(forKey: Key.perDayWake),
               let raw = try? JSONDecoder().decode([String: Int].self, from: data) else { return [:] }
         var out: [Int: Int] = [:]
         for (k, v) in raw {
@@ -129,7 +129,7 @@ enum WindDownNudge {
         }
         let encodable = Dictionary(uniqueKeysWithValues: map.map { (String($0.key), $0.value) })
         if let data = try? JSONEncoder().encode(encodable) {
-            UserDefaults.standard.set(data, forKey: K.perDayWake)
+            UserDefaults.standard.set(data, forKey: Key.perDayWake)
         }
         if isEnabled { schedule() }
     }
@@ -181,7 +181,7 @@ enum WindDownNudge {
     /// `completion` always runs on the main actor (the settings/authorization callbacks fire off-main).
     static func setEnabled(_ on: Bool, completion: (@MainActor (EnableOutcome) -> Void)? = nil) {
         guard on else {
-            UserDefaults.standard.set(false, forKey: K.enabled)
+            UserDefaults.standard.set(false, forKey: Key.enabled)
             // Clear the single trigger AND any per-day triggers (PR#554) so disabling leaves nothing behind.
             NotificationQueue.removePending([requestId] + perDayRequestIds)
             completion?(.off)
@@ -192,7 +192,7 @@ enum WindDownNudge {
             Task { @MainActor in
                 switch settings.authorizationStatus {
                 case .authorized, .provisional, .ephemeral:
-                    UserDefaults.standard.set(true, forKey: K.enabled)
+                    UserDefaults.standard.set(true, forKey: Key.enabled)
                     schedule()
                     completion?(.scheduled)
                 case .notDetermined:
@@ -201,11 +201,11 @@ enum WindDownNudge {
                     UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
                         Task { @MainActor in
                             if granted {
-                                UserDefaults.standard.set(true, forKey: K.enabled)
+                                UserDefaults.standard.set(true, forKey: Key.enabled)
                                 schedule()
                                 completion?(.scheduled)
                             } else {
-                                UserDefaults.standard.set(false, forKey: K.enabled)
+                                UserDefaults.standard.set(false, forKey: Key.enabled)
                                 completion?(.denied)
                             }
                         }
@@ -213,7 +213,7 @@ enum WindDownNudge {
                 default:
                     // .denied (or any future non-authorized case) — don't fake an enabled toggle. The caller
                     // surfaces a "notifications are off" prompt with a jump to Settings.
-                    UserDefaults.standard.set(false, forKey: K.enabled)
+                    UserDefaults.standard.set(false, forKey: Key.enabled)
                     completion?(.denied)
                 }
             }
@@ -223,13 +223,13 @@ enum WindDownNudge {
     /// Re-arms the reminder with its current wording, when it is on. Goals call this when a sleep goal
     /// appears or ends, so the repeating reminder never keeps a stale sentence.
     static func refreshContentIfEnabled() {
-        guard UserDefaults.standard.bool(forKey: K.enabled) else { return }
+        guard UserDefaults.standard.bool(forKey: Key.enabled) else { return }
         schedule()
     }
 
     /// Update the earliest wake time the nudge is derived from, rescheduling if enabled.
     static func setWakeMinutes(_ minutes: Int) {
-        UserDefaults.standard.set(min(max(minutes, 0), 24 * 60 - 1), forKey: K.wake)
+        UserDefaults.standard.set(min(max(minutes, 0), 24 * 60 - 1), forKey: Key.wake)
         if isEnabled { schedule() }
     }
 

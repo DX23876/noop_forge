@@ -99,6 +99,7 @@ struct LongTermStartPack: Identifiable {
 
 /// The packs as a row of cards above the areas.
 struct LongTermStartPacksRow: View {
+    @FollowsSettings private var followed
     let packs: [LongTermStartPack]
     var onAdded: () -> Void = {}
     @State private var open: LongTermStartPack?
@@ -143,6 +144,7 @@ struct LongTermStartPacksRow: View {
 }
 
 struct LongTermStartPackSheet: View {
+    @FollowsSettings private var followed
     let pack: LongTermStartPack
     var onAdded: () -> Void = {}
 

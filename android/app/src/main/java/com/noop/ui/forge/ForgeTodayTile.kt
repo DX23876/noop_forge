@@ -211,7 +211,8 @@ internal fun KeyMetric.catalogKey(): String = when (this) {
     KeyMetric.BLOOD_OXYGEN -> "spo2"
     KeyMetric.RESPIRATORY -> "resp_rate"
     KeyMetric.SKIN_TEMP -> "skin_temp"
-    KeyMetric.CALORIES -> "active_kcal"
+    // The day's whole burn; the active part is a measure of its own ("active_kcal").
+    KeyMetric.CALORIES -> "energy_kcal"
     else -> raw
 }
 

@@ -70,9 +70,9 @@ final class TileProofTests: XCTestCase {
         case "sleep_debt_min": return [series(strap, key, 65, name: "imported series only"),
                                        series(computed, key, 40, name: "series worked out here only")]
         case "steps": return rows(6_400, row(steps: 6_400)) + appleDaily(5_200, steps: 5_200)
-        case "active_kcal": return [Source(name: "row worked out here only", value: 512) {
-                _ = try await $0.upsertDailyMetrics([row(kcal: 512)], deviceId: computed)
-            }] + appleDaily(480, kcal: 480)
+        // Health Connect's import keeps active energy in its daily row alone; Apple's import writes both. The strap's
+        // daily row is no source of it (`testTheStrapsWholeDayBurnIsNeverActiveEnergy`).
+        case "active_kcal": return health(key, 505) + appleDaily(480, kcal: 480)
         case "hr_zones13_min", "hr_zones45_min": return [series(strap, key, 34, name: "imported series only")]
         case "hrv": return rows(58, row(hrv: 58)) + [series(NightVitals.bandSource, key, 51, name: "another band only")]
         case "rhr": return rows(52, row(restingHr: 52)) + [series(NightVitals.bandSource, key, 57, name: "another band only")]
@@ -129,6 +129,28 @@ final class TileProofTests: XCTestCase {
                 XCTAssertEqual(page.values.last, shown.value, "the page of \(key) has another value with \(source.name)")
             }
         }
+    }
+
+    /// `activeKcalEst` holds the whole burn of the worn day, resting part included, whatever its name says. As active
+    /// energy it would count the resting part twice, so the tile stays without a value until the energy model has one.
+    func testTheStrapsWholeDayBurnIsNeverActiveEnergy() async throws {
+        for id in [Self.strap, Self.computed] {
+            let store = try await WhoopStore.inMemory()
+            _ = try await store.upsertDailyMetrics([Self.row(kcal: 2_310)], deviceId: id)
+            let shown = await tile("active_kcal", store)
+            XCTAssertEqual(shown, .nothing, id)
+        }
+    }
+
+    /// Apple Health's figure stands before Health Connect's, and a store's series before its daily row.
+    func testActiveEnergyTakesOneSourceADay() async throws {
+        let store = try await WhoopStore.inMemory()
+        for source in Self.appleDaily(480, kcal: 480) + Self.health("active_kcal", 505).suffix(1) { try await source.write(store) }
+        let fromAppleRow = await tile("active_kcal", store)
+        XCTAssertEqual(fromAppleRow.value, 480)
+        try await Self.health("active_kcal", 520)[0].write(store)
+        let fromAppleSeries = await tile("active_kcal", store)
+        XCTAssertEqual(fromAppleSeries.value, 520)
     }
 
     func testEveryTileSaysWhyItIsEmpty() async throws {

@@ -8,6 +8,10 @@ import StrandAnalytics
 /// that drives it, a preview. Every number on the way is read from the wearer's own data and can be
 /// changed. "Own goal" leads to the older flow, which holds a goal without measuring it.
 struct LongTermGoalSetupView: View {
+    @FollowsSettings(
+        "noopai:maxHeartRateMeasured", "profile.age", "profile.dateOfBirth", "profile.heightCm",
+        "profile.hrMaxOverride", "profile.sex", "profile.weightKg", EnergyPlanStore.formulaLogKey,
+        EnergyPlanStore.measuredRateKey, TrainingSafety.settingsKey) private var followed
     var onDone: () -> Void = {}
     /// False when `onDone` closes the screen this one was pushed from: that pop takes this page with
     /// it, and a second pop in the same moment is dropped, leaving the wearer on the screen before.
@@ -850,6 +854,7 @@ private struct ReplaceGoalSheet: View {
 /// Where a weight goal starts: at a typed weight or on an earlier day. Shared by the setup and the editor so both show
 /// which weigh-in the day supplies; a start that cannot be saved is said by the screen around it.
 struct WeightGoalStartPicker: View {
+    @FollowsSettings private var followed
     /// `yyyy-MM-dd`, the form the goal keeps.
     @Binding var day: String?
     let entry: WeightEntry?

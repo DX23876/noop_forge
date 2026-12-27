@@ -329,6 +329,7 @@ struct TrainingPlanBuilderView: View {
 /// The ready-made plans. Picking one writes it as a resting plan, so nothing changes in the week
 /// until the wearer takes it up on its page.
 struct TrainingTemplateListView: View {
+    @FollowsSettings("training.equipmentProfiles", TrainingPreferences.equipmentKey) private var followed
     @ObservedObject var model: TrainingHubModel
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
