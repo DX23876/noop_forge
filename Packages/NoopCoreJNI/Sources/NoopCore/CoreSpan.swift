@@ -3,7 +3,7 @@ import StrandAnalytics
 import StrandCore
 import WhoopStore
 
-/// A shortened workout on Android: `span.read`, `span.preview`, `span.set` and `span.restore` over `SessionSpan`, and the question
+/// A shortened workout on Android: `span.read`, `span.preview`, `span.set` `span.restore` and `span.edit` over `SessionSpan`, and the question
 /// whether the stop was forgotten: `span.stop` and `span.keepEnd` over `StopCheck`.
 @MainActor
 enum CoreSpan {
@@ -14,6 +14,8 @@ enum CoreSpan {
         var title = CorePhrase.text(SpanText.title), explainText = CorePhrase.text(SpanText.explain), restoreText = CorePhrase.text(SpanText.restore)
     }
     struct ValuesWire: Encodable { var values: SessionSpan.Values; var unknownTexts: [String]; var typedTexts: [String] }
+    /// `edited` false: the times stand as they were, the phone saves the edit as ever.
+    struct EditWire: Encodable { var edited: Bool; var edit: SessionSpan.Edit? }
     struct RefusalWire: Encodable { var error = "refused"; var refusal: SessionSpan.Refusal; var refusalText: String }
 
     struct StopWire: Encodable {
@@ -27,7 +29,7 @@ enum CoreSpan {
 
     /// `startTs`, `sport` and `source` of the shown row; `from` and `to` for a preview or a cut; `energyProfile` as elsewhere.
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
-        let ops = ["span.read", "span.preview", "span.set", "span.restore", "span.stop", "span.keepEnd"]
+        let ops = ["span.read", "span.preview", "span.set", "span.restore", "span.stop", "span.keepEnd", "span.edit"]
         guard ops.contains(op) else { return #"{"error":"unknownOp"}"# }
         guard let start = (args["startTs"] as? NSNumber)?.intValue, let sport = args["sport"] as? String, let source = args["source"] as? String else {
             return #"{"error":"args"}"#
@@ -51,6 +53,13 @@ enum CoreSpan {
             }
             if op == "span.restore" {
                 return CoreRead.json(try await SessionSpan.restore(startTs: start, sport: sport, source: source, reader: reader, dismissed: dismissed, now: now))
+            }
+            // `edited` and `old` are whole rows, as `read.workouts` gives them.
+            if op == "span.edit" {
+                func row(_ k: String) -> WorkoutRow? { (args[k] as? [String: Any]).flatMap { try? JSONDecoder().decode(WorkoutRow.self, from: JSONSerialization.data(withJSONObject: $0)) } }
+                guard let edited = row("edited"), let old = row("old"), let profile = CoreGoalEnergy.settings(args).energyProfile else { return #"{"error":"args"}"# }
+                let done = try await SessionSpan.edit(edited, of: old, profile: profile, reader: reader, dismissed: dismissed, now: now)
+                return CoreRead.json(EditWire(edited: done != nil, edit: done))
             }
             guard let from = (args["from"] as? NSNumber)?.intValue, let to = (args["to"] as? NSNumber)?.intValue,
                   let profile = CoreGoalEnergy.settings(args).energyProfile else { return #"{"error":"args"}"# }

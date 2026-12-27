@@ -33,6 +33,7 @@ Preview and set also take `from` and `to` (unix seconds) and the wearer's profil
 | `span.read` | `SessionSpan.state` | `state` (`startTs`, `endTs`, `originalStartTs`, `originalEndTs`, `isShortened`, `refusal`), `refusalText` |
 | `span.preview` | `SessionSpan.preview` | `values` for that span, `unknownTexts`, `typedTexts`. Writes nothing |
 | `span.set` | `SessionSpan.set` | the change, see below |
+| `span.edit` | `SessionSpan.edit` | for the edit form (`edited`, `old`: whole rows): `edited` false when the times stand; else `edit` with the `change` already written, `save` (the row still to store, absent when the times were all), `over` (the row in force) and `overIsImport` |
 | `span.restore` | `SessionSpan.restore` | the change |
 
 Errors: `args`, `read`, `write`, and `refused` with `refusal` and `refusalText`. After an error nothing was changed: every change is one

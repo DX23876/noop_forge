@@ -68,14 +68,17 @@ public enum SessionSpan {
         public var originalEndTs: Int
         /// Why the span cannot be changed here.
         public var refusal: Refusal?
+        /// The recorded session came from Apple Health or Health Connect and is still there: the shorter one is never written beside it.
+        public var isFromHealth = false
         public var isShortened: Bool { startTs != originalStartTs || endTs != originalEndTs }
 
-        enum CodingKeys: String, CodingKey { case startTs, endTs, originalStartTs, originalEndTs, refusal, isShortened }
+        enum CodingKeys: String, CodingKey { case startTs, endTs, originalStartTs, originalEndTs, refusal, isFromHealth, isShortened }
         public func encode(to encoder: Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(startTs, forKey: .startTs); try c.encode(endTs, forKey: .endTs)
             try c.encode(originalStartTs, forKey: .originalStartTs); try c.encode(originalEndTs, forKey: .originalEndTs)
             try c.encodeIfPresent(refusal, forKey: .refusal); try c.encode(isShortened, forKey: .isShortened)
+            try c.encode(isFromHealth, forKey: .isFromHealth)
         }
     }
 
@@ -181,7 +184,26 @@ public enum SessionSpan {
     static func state(_ s: Subject) -> State {
         let row = s.session.row, now = s.original?.now ?? []
         return State(startTs: now.first ?? row.startTs, endTs: now.last ?? row.endTs, originalStartTs: s.original?.startTs ?? row.startTs,
-                     originalEndTs: s.original?.endTs ?? row.endTs, refusal: s.refusal)
+                     originalEndTs: s.original?.endTs ?? row.endTs, refusal: s.refusal, isFromHealth: s.original.map(isFromHealth) ?? s.stored.contains { isHealth($0.row.source) })
+    }
+
+    private static func isHealth(_ source: String) -> Bool {
+        [WorkoutSource.appleHealthSource, WorkoutSource.healthConnectSource].contains(WorkoutSource.removableImport(source) ?? "")
+    }
+    private static func isFromHealth(_ o: Original) -> Bool { o.copies.contains { isHealth($0.cell("source")?.text ?? "") } }
+
+    /// The starts of those among `rows` that are the shorter part of a session from a health store. An export leaves them out: the full
+    /// session is there already, and the wearer would have it twice.
+    public static func shortenedFromHealth(_ rows: [WorkoutRow], store: WhoopStore) async throws -> Set<Int> {
+        let ids = try await store.raceRecordIds(.workoutSpan)
+        guard !ids.isEmpty else { return [] }
+        var out: Set<Int> = []
+        for start in Set(rows.map(\.startTs)) {
+            for id in ids where id.hasPrefix("row|\(start)|") {
+                if let r = try await store.raceRecord(.workoutSpan, id: id), let o: Original = RaceLibrary.read(r), isFromHealth(o) { out.insert(start) }
+            }
+        }
+        return out
     }
 
     /// Whether a session is shortened, from when to when it once went, and whether its span can be changed here.
@@ -239,7 +261,7 @@ public enum SessionSpan {
         try await store.writeWorkoutSpan(w)
 
         let shown = made.row ?? parts[0]
-        return Change(state: State(startTs: from, endTs: to, originalStartTs: o.startTs, originalEndTs: o.endTs), startTs: shown.startTs, sport: shown.sport,
+        return Change(state: State(startTs: from, endTs: to, originalStartTs: o.startTs, originalEndTs: o.endTs, isFromHealth: isFromHealth(o)), startTs: shown.startTs, sport: shown.sport,
                       source: shown.source, filesFromStartTs: s.session.row.startTs,
                       analyse: spans([(o.startTs, o.endTs), (s.session.row.startTs, s.session.row.endTs), (from, to)]))
     }
