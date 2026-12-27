@@ -76,6 +76,7 @@ struct StudioStartSheet: View {
     let pick: (StudioStartChoice) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var pageTop = PageTop()
 
     /// Two picture tiles a row; one at the accessibility text sizes, where two would cut their titles off.
     private var columns: [GridItem] {
@@ -182,9 +183,11 @@ struct StudioStartSheet: View {
                     }
                 }
                 .padding(16)
+                .pageTopColumn(pageTop)
             }
             .background(ForgeBackground(tab: .training))
             .navigationBarTitleDisplayMode(.inline)
+            .pageTopBar(Text(String(localized: "New plan")), pageTop)
         }
         .noopTint(ForgeColor.trainingAccent)
     }
@@ -290,6 +293,7 @@ struct StudioSystemDetail: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
     var weekStart: TrainingWeekStart = .stored()
+    @State private var pageTop = PageTop()
 
     var body: some View {
         ScrollView {
@@ -318,6 +322,7 @@ struct StudioSystemDetail: View {
                 }
             }
             .padding(16)
+            .pageTopColumn(pageTop)
         }
         .safeAreaInset(edge: .bottom) {
             Button { pick(.system(system)) } label: {
@@ -332,8 +337,9 @@ struct StudioSystemDetail: View {
             .background(.bar)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        // The picture carries the name; the bar keeps only the way back.
+        // The picture carries the name; the bar takes it once the picture has scrolled away.
         .navigationBarTitleDisplayMode(.inline)
+        .pageTopBar(Text(verbatim: StudioSystemText.name(system)), pageTop)
     }
 
     /// Three figures in a row; under each other at the accessibility sizes, where their labels would break.

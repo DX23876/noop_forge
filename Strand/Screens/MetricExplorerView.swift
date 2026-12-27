@@ -1477,6 +1477,8 @@ struct MetricDetailView: View {
 
     // MARK: Body
 
+    @State private var pageTop = PageTop()
+
     var body: some View {
         // Compute the heavy window derivations ONCE per body eval, then hand them to
         // the subviews — instead of every subview re-deriving `effectiveRange` /
@@ -1620,6 +1622,7 @@ struct MetricDetailView: View {
             }
             .padding(NoopMetrics.screenPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .pageTopColumn(pageTop)
         }
         // #697 parity: this screen builds its OWN ScrollView rather than going through
         // ScreenScaffold, so it never inherited the scaffold's horizontal-bounce suppression and
@@ -1628,6 +1631,8 @@ struct MetricDetailView: View {
         // the width, so nothing that is meant to scroll sideways is affected. (#1532 follow-up)
         #if os(iOS)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        // Readings fade out under the bar, as on every page; the backdrop below stays edge to edge.
+        .modifier(StatusBarContentFade())
         #endif
         // Day-cycle-aware backdrop (#430 parity): the top sky band every liquid screen uses when the
         // setting is on — or the FULL-viewport sky with the softer settle when "Sky behind cards" is also
@@ -1640,13 +1645,7 @@ struct MetricDetailView: View {
             metricBackdrop
             #endif
         }
-        #if os(iOS)
-        // This screen builds its own ScrollView, so it lacks the scaffold's edge: under the new design the
-        // backdrop's top covers the status bar, as on the tabs, and readings stop short of the clock.
-        .overlay {
-            if NoopVisualStyle.skin == .forge { ForgeSharedStatusBarScrim() }
-        }
-        #endif
+        .pageTopBar(Text(verbatim: metric.title), pageTop)
         // The new design prints the title once, as the page's large title.
         .navigationTitle(NoopVisualStyle.skin == .forge ? "" : metric.title)
         .task(id: loadTaskID) { await load() }

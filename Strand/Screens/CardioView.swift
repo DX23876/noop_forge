@@ -42,6 +42,7 @@ struct CardioView: View {
     /// The measured VO₂max (`MeasuredVO2`), the running anchor's last resort (Q35).
     @State private var measuredVO2: MeasuredVO2Point?
     @State private var testing = false
+    @State private var pageTop = PageTop()
     /// Bumped when a test is saved, so the page reads the stored tests again.
     @State private var testsSeq = 0
 
@@ -83,6 +84,7 @@ struct CardioView: View {
                 }
             }
             .padding(NoopMetrics.screenPadding)
+            .pageTopColumn(pageTop)
             DemoScrollBottomAnchor()
         }
         #if os(iOS)
@@ -92,6 +94,7 @@ struct CardioView: View {
         // Plain symbols without a tile, as on Training Load (design round 2026-12-05).
         .environment(\.forgeQuietSymbols, true)
         .navigationTitle("")
+        .pageTopBar(Text("Cardio"), pageTop)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if let context = coachContext { CoachCardButton(context: context) }

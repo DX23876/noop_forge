@@ -303,12 +303,6 @@ struct ForgeSharedScreenBackground: View {
     var body: some View { ForgeBackground(tab: tab) }
 }
 
-/// `ForgeStatusBarScrim` in the colour of the area a shared screen was opened from.
-struct ForgeSharedStatusBarScrim: View {
-    @Environment(\.forgeTab) private var tab
-    var body: some View { ForgeStatusBarScrim(tab: tab) }
-}
-
 /// The page backdrop. Precedence follows the shipped app: the custom photo, then the day-cycle sky, then
 /// the plain canvas with a faint per-tab wash. The sky reads the SAME switch the shipped design uses, but
 /// defaults it off here (see `ForgeDesignPrefs.skyDefaultInNewDesign`).
