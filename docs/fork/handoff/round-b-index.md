@@ -204,16 +204,16 @@ Where two packages touched the same fact, this one decides. Do not work it out a
 
 ## Tested on the joined state
 
-On 2026-12-27, on Linux, after the coach check was merged in:
+On 2026-12-27, on Linux, after the finished lab reader was merged in. The packages it did not touch (WhoopStore, StrandAnalytics, RouteRegions) are from the merge before it:
 
 | Package | Tests | Failed |
 |---|---|---|
-| StrandTraining | 1,213 | 0 |
+| StrandTraining | 1,215 | 0 |
 | WhoopStore | 1,255 | 0 |
 | StrandAnalytics | 4,109 | 0 |
-| StrandCore | 2,359 | 0 |
-| NoopCoreJNI | 1,155 | 1, see below |
-| StrandImport | 531 | 0 |
+| StrandCore | 2,360 | 0 |
+| NoopCoreJNI | 1,157 | 0 |
+| StrandImport | 542 | 0 |
 | Tools/RouteRegions | 3 | 0 |
 | Tools (Python) | 896 | 4, the missing translations above |
 
