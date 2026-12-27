@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import com.noop.ui.LiquidThread
 import com.noop.ui.LiveConsoleReadout
 import com.noop.ui.StrandTone
 import com.noop.ui.relativeAgoShown
+import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
 
 /**
@@ -222,7 +224,7 @@ internal fun ForgeHrvReadingRow(enabled: Boolean, onClick: () -> Unit) {
  * the housekeeping stands on iOS's Devices page).
  */
 @Composable
-internal fun ForgeLiveDetails(live: LiveState, words: StrapReadingWords?, deviceName: String, activeIsWhoop: Boolean,
+internal fun ForgeLiveDetails(live: LiveState, packets: StateFlow<String?>, words: StrapReadingWords?, deviceName: String, activeIsWhoop: Boolean,
                               ouraBatteryPct: Int?, rmssd: Double?, maxHr: Int, zone5Bpm: Int, canSync: Boolean,
                               onSync: () -> Unit, onBuzz: (() -> Unit)?, onRefresh: () -> Unit, onManageDevices: () -> Unit) {
     val colors = Forge.colors
@@ -274,7 +276,11 @@ internal fun ForgeLiveDetails(live: LiveState, words: StrapReadingWords?, device
                 val beats = live.rrRecent.takeLast(18)
                 if (beats.size >= 2) {
                     LiquidThread(beats.map { it.toDouble() }, tint = colors.charge, height = 44.dp, modifier = Modifier.fillMaxWidth())
+                    Text(StudioText.t("Recent intervals: %@ ms", beats.takeLast(5).joinToString(" · ")), style = Forge.type.caption,
+                         color = colors.textTertiary)
                 }
+                val packet by packets.collectAsState()
+                DetailRow(StudioText.t("Last packet"), if (full) packet ?: none else none)
                 DetailRow(StudioText.t("Last event"), if (full) live.lastEvent ?: none else none)
                 HorizontalDivider(color = colors.divider)
                 Column {

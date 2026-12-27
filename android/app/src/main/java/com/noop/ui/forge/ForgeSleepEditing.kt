@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -143,6 +145,9 @@ private fun readChange(context: android.content.Context, answer: com.noop.core.C
         answer.outcome == com.noop.core.CoreSleepEdit.Outcome.PARTIAL ->
             SleepChange(context.getString(R.string.forge_sl_edit_partial), undo)
         answer.ok -> SleepChange(null, undo)
+        // A deletion never saved any times, so it does not say so.
+        !fromEdit && answer.outcome == com.noop.core.CoreSleepEdit.Outcome.WRITE_FAILED ->
+            SleepChange(StudioText.t("Deleting this sleep failed. Nothing was changed."))
         else -> SleepChange(context.getString(sleepChangeMessage(answer.outcome)))
     }
 }
@@ -440,7 +445,11 @@ internal fun SleepAddDialog(seedStart: Long, seedEnd: Long, viewModel: AppViewMo
     }
 
     fun commit(start: Long, end: Long) {
-        scope.launch { viewModel.addManualNap(start, end); onDismiss() }
+        // A refused write must not close the sheet as if the night had been added (iOS `commitAdded`).
+        scope.launch {
+            if (viewModel.addManualNap(start, end)) onDismiss()
+            else problem = StudioText.t("Adding this sleep failed. Nothing was changed; try again.")
+        }
     }
 
     if (pickingDate) {
@@ -562,13 +571,18 @@ internal fun SleepUndoStrip(offer: SleepUndoOffer, onUndo: () -> Unit, onExpire:
     Row(Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(message, style = Forge.type.subhead, color = colors.text, modifier = Modifier.weight(1f))
+        val undoSpoken = StudioText.t("Undo sleep deletion")
         Text(stringResource(R.string.forge_se_undo), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-             modifier = Modifier.clickable(role = Role.Button, onClick = onUndo).padding(4.dp))
+             modifier = Modifier.clickable(role = Role.Button, onClick = onUndo).padding(4.dp)
+                 .semantics { contentDescription = undoSpoken })
     }
 }
 
 /** How long the undo strip stays, as iOS's banner (`SleepNightEditing.presentUndo`). */
 private const val UNDO_VISIBLE_MILLIS = 7_000L
+
+/** How long the deleted list says what its last action did, as iOS's `DeletedSleepNightsSection`. */
+private const val DELETED_NOTE_MILLIS = 6_000L
 
 /**
  * "Edit sleep periods" (iOS `ForgeSleepPeriodsLink`): one quiet link at the foot of the Sleep page, only while there is
@@ -611,7 +625,11 @@ internal fun SleepPeriodsLink(viewModel: AppViewModel) {
     }
 }
 
-/** The deleted sleep windows with Recompute and Hide, as iOS's `DeletedSleepNightsSection`; nothing without one. */
+/**
+ * The deleted sleep windows with Recompute and Hide, as iOS's `DeletedSleepNightsSection`; nothing without one. What the
+ * last action did is said for a few seconds, outside the card, so it still shows when hiding the last row takes the
+ * card away.
+ */
 @Composable
 internal fun DeletedSleepWindows(viewModel: AppViewModel) {
     val colors = Forge.colors
@@ -623,7 +641,18 @@ internal fun DeletedSleepWindows(viewModel: AppViewModel) {
             runCatching { viewModel.repo.dismissedSleepsUnion(viewModel.activeStrapId) }.getOrDefault(emptyList())
         }
     }
+    // Text and count: the same action twice in a row counts its seconds anew.
+    var note by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    fun say(text: String) { note = ((note?.first ?: 0) + 1) to text }
+    LaunchedEffect(note) {
+        if (note != null) { kotlinx.coroutines.delay(DELETED_NOTE_MILLIS); note = null }
+    }
+    note?.let { (_, text) ->
+        ForgeCard(Modifier.fillMaxWidth()) { Text(text, style = Forge.type.caption, color = colors.textSecondary) }
+    }
     if (windows.isEmpty()) return
+    val recomputeSpoken = StudioText.t("Recompute this deleted sleep night")
+    val hideSpoken = StudioText.t("Hide this deleted sleep window")
     val zone = ZoneId.systemDefault()
     val locale = java.util.Locale.getDefault()
     val stamp = java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMMjmm"), locale)
@@ -642,12 +671,20 @@ internal fun DeletedSleepWindows(viewModel: AppViewModel) {
                          style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
                          modifier = Modifier.clickable(enabled = busy == null, role = Role.Button) {
                              busy = w
-                             scope.launch { viewModel.recomputeDeletedSleep(w); busy = null; revision++ }
-                         })
+                             scope.launch {
+                                 if (viewModel.recomputeDeletedSleep(w)) say(StudioText.t("Deletion marker cleared."))
+                                 busy = null; revision++
+                             }
+                         }.semantics { contentDescription = recomputeSpoken })
                     Text(stringResource(R.string.forge_se_hide), style = Forge.type.subhead, color = colors.textSecondary,
                          modifier = Modifier.clickable(enabled = busy == null, role = Role.Button) {
-                             scope.launch { viewModel.hideDeletedSleepWindow(w); revision++ }
-                         })
+                             scope.launch {
+                                 if (viewModel.hideDeletedSleepWindow(w)) {
+                                     say(StudioText.t("Deleted sleep window hidden. It will stay deleted."))
+                                 }
+                                 revision++
+                             }
+                         }.semantics { contentDescription = hideSpoken })
                 }
             }
             Text(stringResource(R.string.forge_se_import_note), style = Forge.type.caption, color = colors.textTertiary,

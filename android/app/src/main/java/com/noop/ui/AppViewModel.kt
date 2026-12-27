@@ -1834,10 +1834,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  source with userEdited=true so the recompute guard keeps it and it's never folded into main sleep —
      *  then re-score the affected day immediately so the day's aggregates pick up the new session, matching
      *  Swift SleepView's analyzeRecent() after addManualNap. Swallows persist failures; the Sleep screen
-     *  recomputes from the persisted rows on its next reload. */
-    suspend fun addManualNap(startTs: Long, endTs: Long) {
-        runCatching { repository.addManualNap(deviceId, startTs, endTs) }
+     *  recomputes from the persisted rows on its next reload.
+     *  @return whether the store took it, so the page never closes over a night that was not kept. */
+    suspend fun addManualNap(startTs: Long, endTs: Long): Boolean {
+        val kept = runCatching { repository.addManualNap(deviceId, startTs, endTs) }.isSuccess
         launchRescoreAfterEdit(listOf(wakeDay(endTs)))
+        return kept
     }
 
     // --- On-device short-nap detection (PR #569 reimpl under NoopApp). Candidates are detected on the
