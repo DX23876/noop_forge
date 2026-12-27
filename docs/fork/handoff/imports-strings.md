@@ -31,7 +31,7 @@ A count follows each name after a colon ("Nights: 12").
 | Entries Forge doesn't know and left out | Einträge, die Forge nicht kennt und ausgelassen hat |
 | Entries that could not be read | Einträge, die nicht gelesen werden konnten |
 | Minutes of heart rate | Minuten mit Herzfrequenz |
-| Strap readings | Messwerte vom Band |
+| Strap readings | Messwerte vom Strap |
 | Nights you corrected | Von dir korrigierte Nächte |
 | Nights here with the times you corrected in Aura | Nächte hier mit den Zeiten, die du in Aura korrigiert hast |
 | Strength workouts | Krafttrainings |

@@ -490,8 +490,8 @@ struct LabBookView: View {
             LabMarkerRow(id: "\(candidate.markerKey)-\(epoch)-\(UUID().uuidString.prefix(8))",
                          deviceId: repo.deviceId, markerKey: candidate.markerKey,
                          category: candidate.category.rawValue, day: day, takenAt: epoch,
-                         value: candidate.value, valueText: nil, unit: candidate.unit,
-                         source: LabReportTextImport.sourceId, note: nil, referenceText: nil)
+                         value: candidate.value, valueText: candidate.printed, unit: candidate.unit,
+                         source: LabReportTextImport.sourceId, note: nil, referenceText: candidate.referenceText)
         }
         do {
             try await store.upsertLabMarkers(rows)
