@@ -562,6 +562,8 @@ public enum CoreCall {
         if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
         // How old a widget's scores are, by the watch's and the iPhone widgets' rule (`ScoreFreshness`), pure.
         if op == "widgets.scoreAge" { return CoreWidgetAge.run(args) }
+        // Starting and finishing a workout with a double tap on the strap (`StrapWorkoutTap`), pure.
+        if op.hasPrefix("strapWorkout.") { return CoreStrapWorkout.run(op, args) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }
