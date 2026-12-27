@@ -81,7 +81,6 @@
   {"text": "Your live heart rate is working from the strap, and charge, effort and rest build from it over your next few nights of wear, sharpening as it learns your baseline. Want your full history instantly? Import your WHOOP export in Data Sources and it backfills in about a minute.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "Charge, Effort and Rest build over your next few nights of wear.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "Move to Inbox", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
-  {"text": "Not enough data", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "Building your baseline", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "Charge, Effort and Rest become personal after a few nights of wear.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
   {"text": "No new nights from your strap for {} days. Check it's connected and saving data.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
