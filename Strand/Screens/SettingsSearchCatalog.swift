@@ -371,7 +371,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .coach,
             title: "AI Coach",
-            keywords: ["Svea", "chat", "API key", "provider", "model", "memory"]
+            keywords: ["Svea", "chat", "API key", "forget saved key", "sign out", "provider", "model", "memory"]
         ),
         SettingsSearchEntry(
             id: .siri,
