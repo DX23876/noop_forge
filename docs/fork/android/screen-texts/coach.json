@@ -1,4 +1,4 @@
-{"open_at_most": 271, "texts": [
+{"open_at_most": 269, "texts": [
   {"text": "Understood on this device", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Understood by your provider", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Ask coach", "file": "CoachEntry.swift", "why": "open"},
@@ -43,9 +43,7 @@
   {"text": "With a target and a date I can tell you where you stand, not just how you slept. Entirely optional — everything else works without it.", "file": "CoachGoalView.swift", "why": "open"},
   {"text": "Share as text", "file": "CoachHistoryView.swift", "why": "open"},
   {"text": "Coach tone", "file": "CoachIdentityEditor.swift", "why": "open"},
-  {"text": "To answer well, it sends a short summary of your relevant metrics to the provider you chose, using your own key. That happens when you ask, and for its short notes after a workout and in the evening: at most three a day, never between 22:00 and 07:00, and each kind can be turned off. Nothing is sent otherwise.", "file": "CoachInfoView.swift", "why": "open"},
   {"text": "On iPhone, Nomic can also find related text in your approved memories, your own chat messages and journal notes. This semantic search runs entirely on the iPhone. It does not embed raw sensor streams or numerical health histories, and it falls back to keyword search if the local model is not ready.", "file": "CoachInfoView.swift", "why": "open"},
-  {"text": "In the new design the coach also writes short notes on its own: one after a workout and an evening recap. Each sends the same kind of short summary, at most three coach notes a day, never between 22:00 and 07:00, and only with data sharing on. They use the cheaper model for card reads, or your provider's own cheaper model. Each kind can be turned off from the note itself.", "file": "CoachInfoView.swift", "why": "open"},
   {"text": "Nomic is not the coaching model. It only retrieves relevant local text and is loaded on demand, then released after inactivity, a memory warning or a privacy change. The selected provider model still reasons over the compact context and writes the reply.", "file": "CoachInfoView.swift", "why": "open"},
   {"text": "Coach uses your own API key. Pick a provider, paste a key, and choose a model. Your key is stored securely in the Keychain and never leaves {} except as the request you make.", "file": "CoachLauncherSheet.swift", "why": "open"},
   {"text": "Tells {} this letter did not match how it was for you.", "file": "CoachLetterView.swift", "why": "open"},
@@ -270,5 +268,6 @@
   {"text": "Morning note", "file": "ForgeCoachWhySheet.swift", "why": "open"},
   {"text": "Notes after workouts", "file": "ForgeCoachWhySheet.swift", "why": "open"},
   {"text": "Coach settings, memory and usage", "file": "ForgeCoachWhySheet.swift", "why": "open"},
-  {"text": "Why am I seeing this?", "file": "ForgeCoachWhySheet.swift", "why": "open"}
+  {"text": "Why am I seeing this?", "file": "ForgeCoachWhySheet.swift", "why": "open"},
+  {"text": "To answer well, it sends a short summary of your relevant metrics to the provider you chose — using your own key, and only when you ask. Nothing is sent otherwise.", "file": "CoachInfoView.swift", "why": "unshown: only in the classic design, whose coach writes no notes; Android says the sentence that names them"}
 ]}

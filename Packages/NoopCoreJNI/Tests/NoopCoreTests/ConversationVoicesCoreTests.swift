@@ -22,7 +22,7 @@ final class ConversationVoicesCoreTests: XCTestCase {
         XCTAssertEqual(page["level"] as? String, "companion")
         XCTAssertNil(page["pausedUntil"] as? Int)
         let voices = try XCTUnwrap(page["voices"] as? [[String: Any]])
-        XCTAssertEqual(voices.map { $0["kind"] as? String }, ConversationVoices.catalogue.map(\.kind).filter { !["coach-note", "sync-reminder"].contains($0) },
+        XCTAssertEqual(voices.map { $0["kind"] as? String }, ConversationVoices.catalogue.map(\.kind).filter { !["sync-reminder"].contains($0) },
                        "a voice Android has no sender for is not on its page")
         let talk = try XCTUnwrap(voices.first)
         XCTAssertEqual(talk["name"] as? String, "Morning talk")

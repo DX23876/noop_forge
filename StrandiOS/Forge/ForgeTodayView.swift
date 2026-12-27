@@ -97,14 +97,14 @@ struct ForgeTodayView: View {
     @AppStorage("forge.timeline.seenAt") private var seenAt: Double = 0
     @State private var seenBefore: Double = 0
     /// Entries the reader hid, newline-separated ids.
-    @AppStorage("forge.timeline.hidden") private var hiddenRaw = ""
+    @AppStorage(ForgeTimelineChoices.hiddenKey) private var hiddenRaw = ""
     @AppStorage(MomentumDoneToday.key) private var momentumDoneRaw = ""
     /// The why sheet asked for the coach settings: they open when the sheet has closed.
     @State private var openCoachSettingsAfterWhy = false
     /// The day widget shows every entry and the days before, not only today's latest three.
     @State private var dayOpen = false
     /// Ratings the reader gave coach notes: "messageId:origin:+1" lines.
-    @AppStorage("forge.coach.ratings") private var ratingsRaw = ""
+    @AppStorage(ForgeTimelineChoices.ratingsKey) private var ratingsRaw = ""
     /// The note under which "less often?" is asked after a second thumbs down for its kind.
     @State private var askLessOften: String?
     /// Entries whose "explain this" or inline answer is being written.
@@ -551,7 +551,7 @@ struct ForgeTodayView: View {
             // One `now`, calendar-day steps: "now minus 86,400 s" is the wrong logical day around a DST change.
             let recentKeys = LogicalDay.keys(endingAt: Date(), count: 2, rolloverHour: Repository.logicalDayRolloverHour)
             let todayKey = recentKeys[1], yesterdayKey = recentKeys[0]
-            let hidden = Set(hiddenRaw.split(separator: "\n").map(String.init))
+            let hidden = ForgeTimelineChoices.hidden(hiddenRaw)
                 .union(markedMoments.hidden.map { "moment-\($0)" })
             // Today with nothing to show is never a blank stretch of page: one line says why, in the words of the
             // other empty states here. Not while the calm-day line already speaks for the day.
@@ -771,7 +771,7 @@ struct ForgeTodayView: View {
         switch entry.kind {
         case .coach(let origin):
             Button { whyEntry = entry } label: { Label("Why am I seeing this?", systemImage: "info.circle") }
-            if let kind = Self.noteKind(origin) {
+            if let kind = origin.noteKind {
                 Button { ForgeNotices.add(kind.rawValue, to: ForgeNotices.lessOftenKey) } label: {
                     Label("Less often", systemImage: "tortoise")
                 }
@@ -793,39 +793,18 @@ struct ForgeTodayView: View {
         }
     }
 
-    private func hide(_ id: String) {
-        var ids = hiddenRaw.split(separator: "\n").map(String.init)
-        ids.append(id)
-        hiddenRaw = ids.suffix(200).joined(separator: "\n")
-    }
-
-    static func noteKind(_ origin: ForgeTimeline.CoachNote.Origin) -> ForgeCoachNotes.Kind? {
-        switch origin {
-        case .brief: return .morning
-        case .afterWorkout: return .afterWorkout
-        case .evening: return .evening
-        default: return nil
-        }
-    }
+    private func hide(_ id: String) { hiddenRaw = ForgeTimelineChoices.hiding(id, in: hiddenRaw) }
 
     // MARK: Ratings
 
-    private func rating(_ id: String) -> Int {
-        ratingsRaw.split(separator: "\n").first { $0.hasPrefix(id + ":") }
-            .flatMap { $0.split(separator: ":").last.flatMap { Int($0) } } ?? 0
-    }
+    private func rating(_ id: String) -> Int { ForgeTimelineChoices.rating(id, in: ratingsRaw) }
 
     private func rate(_ entry: ForgeTimeline.Entry, origin: ForgeTimeline.CoachNote.Origin, _ value: Int) {
         guard let id = entry.sourceId else { return }
-        var lines = ratingsRaw.split(separator: "\n").map(String.init).filter { !$0.hasPrefix(id + ":") }
-        if rating(id) != value { lines.append("\(id):\(origin.rawValue):\(value)") }
-        ratingsRaw = lines.suffix(300).joined(separator: "\n")
-        // A second thumbs down for a kind asks, once, whether to hear it less often. Nothing changes by itself.
-        let downs = lines.filter { $0.hasSuffix(":\(origin.rawValue):-1") }.count
-        if value < 0, downs >= 2, let kind = Self.noteKind(origin),
-           !ForgeNotices.list(ForgeNotices.lessOftenKey).contains(kind.rawValue) {
-            askLessOften = entry.id
-        }
+        let rated = ForgeTimelineChoices.rated(id, origin: origin, value, in: ratingsRaw,
+                                               lessOften: ForgeNotices.list(ForgeNotices.lessOftenKey))
+        ratingsRaw = rated.raw
+        if rated.asksLessOften { askLessOften = entry.id }
     }
 
     @ViewBuilder private func entryCard(_ entry: ForgeTimeline.Entry) -> some View {
@@ -893,7 +872,7 @@ struct ForgeTodayView: View {
             if ForgeNoteBasis.isOutdated(stored: entry.basis, current: snapshot.basis) {
                 outdatedLine(origin: origin)
             }
-            if askLessOften == entry.id, let kind = Self.noteKind(origin) {
+            if askLessOften == entry.id, let kind = origin.noteKind {
                 HStack(spacing: 8) {
                     Text("Hear notes like this less often?").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.text)
@@ -1034,7 +1013,7 @@ struct ForgeTodayView: View {
                 ForEach(Array(entry.followUps.suffix(2).enumerated()), id: \.offset) { _, item in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.question).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
-                        Text(Self.markdown(Self.firstSentences(item.answer, 2)))
+                        Text(Self.markdown(ForgeTimeline.firstSentences(item.answer, 2)))
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondaryOnPicture)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1055,18 +1034,9 @@ struct ForgeTodayView: View {
         }
     }
 
-    /// The first sentences of an answer on one line: the rest is in the chat.
-    static func firstSentences(_ text: String, _ count: Int) -> String {
-        ForgeNoteFigures.sentences(text.split(whereSeparator: \.isNewline).joined(separator: " "))
-            .prefix(count).joined(separator: " ")
-    }
-
     /// Whether the coach drew on what it remembers about the reader for this note.
     private func usedMemory(_ entry: ForgeTimeline.Entry) -> Bool {
-        guard let message = entry.sourceId.flatMap({ snapshot.notes[$0] }) else { return false }
-        let memory: Set<ChatMessage.LocalContextCategory> = [.conversationMemory, .semanticMemory, .keywordMemory]
-        return !message.memoryWrites.isEmpty || message.localContextUsed.contains(where: memory.contains)
-            || message.toolsUsed.contains { $0.contains("fact") || $0.contains("memory") }
+        entry.sourceId.flatMap { snapshot.notes[$0] }?.usedMemory ?? false
     }
 
     /// "Explain this" on an entry, and the coach's two sentences once written. Nothing without a coach.
@@ -1100,12 +1070,7 @@ struct ForgeTodayView: View {
     /// three to compare with; close to usual says so instead of a small number.
     private func versusUsual(_ row: WorkoutRow) -> String? {
         guard let strain = row.strain, let usual = snapshot.usualEffort[row.sport] else { return nil }
-        let delta = UnitFormatter.effortValue(strain, scale: effortScale) - UnitFormatter.effortValue(usual, scale: effortScale)
-        let step = effortScale == .whoop ? 0.6 : 3
-        guard abs(delta) >= step else { return String(localized: "as usual") }
-        let amount = effortScale == .whoop
-            ? String(format: "%.1f", locale: AppLanguage.activeLocale, abs(delta)) : String(Int(abs(delta).rounded()))
-        return delta > 0 ? String(localized: "\(amount) above usual") : String(localized: "\(amount) below usual")
+        return ForgeTimeline.versusUsual(strain: strain, usual: usual, scale: effortScale)
     }
 
     /// What tomorrow needs most, from the same rules as the rest of the report: a growing sleep debt first,
@@ -1800,81 +1765,30 @@ struct ForgeTodayView: View {
     }
     #endif
 
-    /// A walk the wearer did not start: detected by the strap or the app, or imported. Those of a day share
-    /// one entry; a walk started here, logged by hand or from a file stays an entry of its own.
-    static func bundlesAsWalk(_ row: WorkoutRow) -> Bool {
-        guard row.sport.localizedCaseInsensitiveContains("walk") else { return false }
-        switch WorkoutSource.classify(row.source) {
-        case .whoop, .apple, .detected, .confirmed, .oura: return true
-        case .manual, .lifting, .activityFile, .hevy: return false
-        }
-    }
-
     /// "7:21", for the inside of a chart; words everywhere else (`DurationText.words`).
     static func hoursMinutes(_ minutes: Double) -> String { DurationText.clock(minutes) }
 
     // MARK: - Load
 
-    /// How far back the timeline reaches: today and yesterday (`TimelineFeed.isShown`).
-    private static let timelineDays = 2
-
-    /// Where a figure that only knows its day sits: the start of that logical day, below what has a time.
-    private static func endOfTimelineDay(_ day: String) -> Date? {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: day).flatMap { Calendar.current.date(byAdding: .hour, value: 4, to: $0) }
-    }
-
     /// The food log's meals of the shown days, each at the time it was eaten, and the days they cover.
     private static func meals(repo: Repository, now: Date) async -> (meals: [ForgeTimeline.Meal], days: Set<String>) {
         guard let store = await repo.storeHandle(),
-              let first = Calendar.current.date(byAdding: .day, value: -(timelineDays - 1), to: now) else { return ([], []) }
+              let first = Calendar.current.date(byAdding: .day, value: -(ForgeTimeline.shownDays - 1), to: now) else { return ([], []) }
         let entries = (try? await store.foodLogEntries(from: Repository.localDayKey(first), to: Repository.localDayKey(now))) ?? []
-        var out: [ForgeTimeline.Meal] = []
-        for (_, dayEntries) in Dictionary(grouping: entries, by: \.day) {
-            for meal in FoodLog.meals(dayEntries) {
-                let picture = meal.entries.lazy.compactMap(\.photoId).first.map { "photo:\($0)" }
-                    ?? FoodGroupMotif.forMeal(meal.entries).map { "motif:\($0.rawValue)" }
-                let foods = meal.entries.map { $0.name.components(separatedBy: ", ").first ?? $0.name }.joined(separator: ", ")
-                out.append(.init(id: meal.id, date: meal.start, title: FoodText.meal(meal.kind), foods: foods,
-                                 kcal: meal.totals[.energyKcal] ?? 0, picture: picture))
-            }
-        }
-        return (out, Set(entries.map(\.day)))
+        return (ForgeTimeline.meals(entries, title: FoodText.meal), Set(entries.map(\.day)))
     }
 
     /// Per day, one line each for drinks, food (on days without logged meals) and the journal, so a day of small entries stays one row.
     private static func dayLogs(repo: Repository, now: Date, foodLogDays: Set<String> = []) async -> [ForgeTimeline.DayLog] {
-        var logs: [ForgeTimeline.DayLog] = []
-        let cal = Calendar.current
-        // Logical days (04:00 roll), the days drinks are stored under: at 01:00 the newest is the evening before.
-        let keys = (0..<timelineDays).compactMap { cal.date(byAdding: .day, value: -$0, to: Repository.logicalDay(now)) }
-            .map(Repository.localDayKey)
+        let keys = ForgeTimeline.dayLogKeys(now: now)
+        guard let from = keys.last, let to = keys.first else { return [] }
+        var drinks: [String: (ml: Double, last: Date?)] = [:]
         for day in keys {
-            let total = await repo.hydrationTotal(day: day)
-            guard total > 0 else { continue }
-            if let last = repo.hydrationEntries(day: day).map(\.loggedAt).max() {
-                logs.append(.init(kind: .drink, date: last, value: total))
-            } else if let at = endOfTimelineDay(day) {
-                logs.append(.init(kind: .drink, date: at, value: total, timed: false))
-            }
+            drinks[day] = (await repo.hydrationTotal(day: day), repo.hydrationEntries(day: day).map(\.loggedAt).max())
         }
-        if let from = keys.last, let to = keys.first {
-            // A day with logged meals shows the meals instead of one food line.
-            for (day, nutrition) in await repo.nutritionByDay(from: from, to: to) where !foodLogDays.contains(day) {
-                if let kcal = nutrition.calories, kcal > 0, let at = endOfTimelineDay(day) {
-                    logs.append(.init(kind: .food, date: at, value: kcal, timed: false))
-                }
-            }
-        }
-        let journal = Dictionary(grouping: await repo.journalEntries(days: timelineDays + 1), by: \.day)
-        for (day, entries) in journal where keys.contains(day) {
-            if let at = endOfTimelineDay(day) {
-                logs.append(.init(kind: .journal, date: at, value: Double(entries.count), timed: false))
-            }
-        }
-        return logs
+        let food = await repo.nutritionByDay(from: from, to: to).compactMapValues(\.calories)
+        let journal = Dictionary(grouping: await repo.journalEntries(days: ForgeTimeline.shownDays + 1), by: \.day).mapValues(\.count)
+        return ForgeTimeline.dayLogs(days: keys, drinks: drinks, foodKcal: food, mealDays: foodLogDays, journal: journal)
     }
 
     private func load() async {
@@ -1939,15 +1853,15 @@ struct ForgeTodayView: View {
         // One read per kind, the timeline's days cut from it (`ForgeTodayReads`): four months of workouts for each
         // sport's usual Effort, two months of weigh-ins for the last weigh-in day.
         let longer = await repo.workoutRows(days: ForgeTodayReads.workoutDays, reconcileHrCap: 0)
-        let workouts = ForgeTodayReads.workouts(longer, lastDays: Self.timelineDays + 1, now: now)
+        let workouts = ForgeTodayReads.workouts(longer, lastDays: ForgeTimeline.shownDays + 1, now: now)
         let weighIns = await repo.weightEntries(days: ForgeTodayReads.weightDays)
         next.lastWeighDay = ForgeTodayReads.lastWeighDay(weighIns)
         var input = ForgeTimeline.Input()
         // Weigh-ins that carry their own time (NOOP's own entries; Apple's daily cells have none).
-        for w in ForgeTodayReads.weights(weighIns, lastDays: Self.timelineDays + 1, now: now) {
+        for w in ForgeTodayReads.weights(weighIns, lastDays: ForgeTimeline.shownDays + 1, now: now) {
             if let at = w.takenAt {
                 input.weights.append(.init(date: at, kg: w.value))
-            } else if let at = Self.endOfTimelineDay(w.day) {
+            } else if let at = ForgeTimeline.untimedMoment(ofDay: w.day) {
                 input.weights.append(.init(date: at, kg: w.value, timed: false))
             }
         }
@@ -1960,10 +1874,10 @@ struct ForgeTodayView: View {
             input.workouts.append(.init(id: id, start: Date(timeIntervalSince1970: TimeInterval(w.startTs)),
                                         end: Date(timeIntervalSince1970: TimeInterval(w.endTs)), sport: w.sport,
                                         effort: w.strain, distanceM: w.distanceM, energyKcal: w.energyKcal,
-                                        bundles: Self.bundlesAsWalk(w)))
+                                        bundles: ForgeTimeline.bundlesAsWalk(sport: w.sport, source: w.source)))
         }
         // The same nights the Sleep tab shows, a short one included: a bad night is the one that matters.
-        let recent = await ForgeRecentSleep.load(repo: repo, days: Self.timelineDays + 1)
+        let recent = await ForgeRecentSleep.load(repo: repo, days: ForgeTimeline.shownDays + 1)
         for night in recent.nights {
             next.nights[Int(night.end.timeIntervalSince1970)] = night
             input.sleeps.append(.init(start: night.start, end: night.end, minutesAsleep: night.asleepMinutes, rest: nil))
@@ -1983,7 +1897,7 @@ struct ForgeTodayView: View {
         input.meals = meals.meals
         input.dayLogs = await Self.dayLogs(repo: repo, now: now, foodLogDays: meals.days)
         // Only the readings of the timeline's days, bounded in the query rather than filtered after reading all.
-        let ecgFrom = ForgeTodayReads.ecgEndLowerBound(lastDays: Self.timelineDays + 1, now: now)
+        let ecgFrom = ForgeTodayReads.ecgEndLowerBound(lastDays: ForgeTimeline.shownDays + 1, now: now)
         if let store = await repo.storeHandle(), let readings = try? await store.ecgReadings(endingFrom: ecgFrom) {
             input.ecgs = readings.map { .init(id: $0.id, date: Date(timeIntervalSince1970: TimeInterval($0.endTs)), averageHr: $0.averageHr) }
         }
@@ -1991,62 +1905,21 @@ struct ForgeTodayView: View {
         // model here too keeps a running fast's Live Activity in step after a launch.
         await fasting.load(repo: repo)
         if let store = await repo.storeHandle() {
-            let fasts = await FastingTimer.ended(store: store, now: Int(now.timeIntervalSince1970), days: Self.timelineDays + 1)
+            let fasts = await FastingTimer.ended(store: store, now: Int(now.timeIntervalSince1970), days: ForgeTimeline.shownDays + 1)
             input.fasts = fasts.compactMap(FastingTimer.line).map {
                 .init(id: $0.id, start: Date(timeIntervalSince1970: TimeInterval($0.startTs)),
                       end: Date(timeIntervalSince1970: TimeInterval($0.endTs)), durationText: $0.durationText)
             }
         }
         input.moments = await markedMoments
-            .lines(from: now.addingTimeInterval(-Double(Self.timelineDays + 1) * 86_400), to: now, repo: repo)
+            .lines(from: now.addingTimeInterval(-Double(ForgeTimeline.shownDays + 1) * 86_400), to: now, repo: repo)
             .map { .init(ts: $0.ts, note: $0.note, pulse: $0.pulse) }
-        // Answers to "explain this" written today, by entry key; they are not follow-ups of a note.
-        let explainPrefix = ForgeCoachNotes.explanationKey("", day: todayKey)
-        var explanationIds = Set<String>()
-        for (key, value) in UserDefaults.standard.dictionaryRepresentation() where key.hasPrefix(explainPrefix) {
-            if let id = value as? String { explanationIds.insert(id); next.explanations[String(key.dropFirst(explainPrefix.count))] = id }
-        }
         if coachFeatureEnabled {
-            let cutoff = now.addingTimeInterval(-Double(Self.timelineDays + 1) * 86_400)
-            for conversation in coach.conversations {
-                for m in conversation.messages where explanationIds.contains(m.id.uuidString) {
-                    if let key = next.explanations.first(where: { $0.value == m.id.uuidString })?.key {
-                        next.explanations[key] = m.text
-                    }
-                }
-                for (index, m) in conversation.messages.enumerated() where m.role == .assistant && m.date >= cutoff {
-                    let origin: ForgeTimeline.CoachNote.Origin
-                    switch m.origin {
-                    case .brief: origin = .brief
-                    case .checkIn: origin = .checkIn
-                    case .nudge: origin = ForgeTimeline.CoachNote.Origin.legacy(nudgeText: m.text)
-                    case .afterWorkout: origin = .afterWorkout
-                    case .evening: origin = .evening
-                    case .weeklyReview: origin = .weeklyReview
-                    case .reply: continue
-                    }
-                    // What the reader asked after this note and what the coach answered, until the coach
-                    // speaks up on its own again.
-                    var followUps: [ForgeTimeline.FollowUp] = []
-                    var j = index + 1
-                    let thread = conversation.messages
-                    while j < thread.count, !(thread[j].role == .assistant && thread[j].origin.isCoachInitiated) {
-                        if thread[j].role == .user, j + 1 < thread.count, thread[j + 1].role == .assistant,
-                           !explanationIds.contains(thread[j + 1].id.uuidString) {
-                            followUps.append(.init(question: thread[j].text, answer: thread[j + 1].text))
-                            j += 2
-                        } else {
-                            j += 1
-                        }
-                    }
-                    // Today's morning note is the advice on the message card; the timeline does not repeat it.
-                    if m.id.uuidString == adviceWords?.messageId { continue }
-                    input.coach.append(.init(id: m.id.uuidString, date: m.date, text: m.text, origin: origin,
-                                             workoutId: m.workoutId, replies: m.replies, basis: m.basis,
-                                             followUps: followUps))
-                    next.notes[m.id.uuidString] = m
-                }
-            }
+            // Today's morning note is the advice on the message card; the timeline does not repeat it.
+            let written = coach.timelineNotes(days: ForgeTimeline.shownDays + 1, now: now, leavingOut: adviceWords?.messageId)
+            input.coach = written.notes
+            next.notes = written.messages
+            next.explanations = written.explanations
         }
         #if DEBUG
         // `--demo-coach`: canned notes so screenshots show coach cards without a provider key. Shown only,
@@ -2055,7 +1928,6 @@ struct ForgeTodayView: View {
             input.coach += Self.demoCoachNotes(now: now)
         }
         #endif
-        next.explanations = next.explanations.filter { !explanationIds.contains($0.value) }
         // The data's own notices: the Momentum signals worth an entry and a night still on the strap, each
         // through the week-long cooldown of its topic.
         let momentumContext = await DashboardMomentum.todayContext(repo: repo, model: model, displayDay: displayDay,
@@ -2088,22 +1960,16 @@ struct ForgeTodayView: View {
         next.bedtimeMinute = bedtime.map {
             Calendar.current.component(.hour, from: $0) * 60 + Calendar.current.component(.minute, from: $0)
         }
-        let eveningStart = ForgeToday.eveningStart(now: now, bedtime: bedtime)
-        if now >= eveningStart, !ForgeCoachNotes.isQuiet(eveningStart) {
-            let tomorrowKey = Calendar.current.date(byAdding: .day, value: 1, to: now).map(Repository.localDayKey)
-            let planned = planStore.proposals.first { $0.day == tomorrowKey && $0.status.isCommitment }
-            let tomorrow = planned.map { p in
-                p.durationMin.map { String(localized: "Tomorrow: \(WorkoutSource.localizedDisplaySport(p.sport)), \($0) min.") }
-                    ?? String(localized: "Tomorrow: \(WorkoutSource.localizedDisplaySport(p.sport)).")
-            }
-            let sessions = workouts.filter { Repository.logicalDayKey(Date(timeIntervalSince1970: TimeInterval($0.endTs))) == todayKey }.count
-            input.dayEnd = .init(date: eveningStart, sessions: sessions, tomorrow: tomorrow,
-                                 bedtime: momentum.contains { $0.kind == .sleepCatchUp } ? bedtime : nil)
-        }
-        next.timeline = ForgeTimeline.build(input, now: now, days: Self.timelineDays, dayKey: { Repository.logicalDayKey($0) })
+        let tomorrowKey = Calendar.current.date(byAdding: .day, value: 1, to: now).map(Repository.localDayKey)
+        let planned = planStore.proposals.first { $0.day == tomorrowKey && $0.status.isCommitment }
+        input.dayEnd = ForgeTimeline.dayEnd(
+            now: now, bedtime: bedtime, sleepDebtGrows: momentum.contains { $0.kind == .sleepCatchUp },
+            sessions: workouts.filter { Repository.logicalDayKey(Date(timeIntervalSince1970: TimeInterval($0.endTs))) == todayKey }.count,
+            tomorrow: planned.map { ($0.sport, $0.durationMin) })
+        next.timeline = ForgeTimeline.build(input, now: now, days: ForgeTimeline.shownDays, dayKey: { Repository.logicalDayKey($0) })
         // Today's empty line says whether the strap has sent anything yet. Hourly buckets of today only, and only
         // asked while today has nothing to show.
-        let hiddenIds = Set(hiddenRaw.split(separator: "\n").map(String.init))
+        let hiddenIds = ForgeTimelineChoices.hidden(hiddenRaw)
         let todayShows = next.timeline.first(where: { $0.id == todayKey })?.entries.contains(where: { !hiddenIds.contains($0.id) }) ?? false
         if !todayShows {
             let start = Calendar.current.startOfDay(for: now)

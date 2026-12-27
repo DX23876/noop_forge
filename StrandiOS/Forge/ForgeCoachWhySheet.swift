@@ -21,14 +21,7 @@ struct ForgeCoachWhySheet: View {
     }
 
     /// The note kinds the new design writes on its own, each with its switch.
-    private var noteKind: ForgeCoachNotes.Kind? {
-        switch origin {
-        case .brief: return .morning
-        case .afterWorkout: return .afterWorkout
-        case .evening: return .evening
-        default: return nil
-        }
-    }
+    private var noteKind: ForgeCoachNotes.Kind? { origin?.noteKind }
 
     private var noteSwitch: Binding<Bool>? {
         switch noteKind {

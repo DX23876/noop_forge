@@ -90,7 +90,10 @@ internal object TodayNotices {
 /** What the Momentum engine and the weight goal have for Today's message card, read once per pass. */
 internal object TodayHints {
     /** The coach note that explains the advice on the card, so the timeline leaves it out. */
-    @Volatile var lastCoachHintId: String? = null
+    val coachHintId = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** Whether the last [load] let a notice speak: the timeline then calls no day calm (iOS `Snapshot.hasNotice`). */
+    val hasNotice = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     /** The Momentum kinds of the last [load], for the evening report's bedtime line (iOS reads `.sleepCatchUp`). */
     val momentumKinds = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
@@ -102,6 +105,7 @@ internal object TodayHints {
         val momentum = CoreMomentum.feed(context, dismissedWorkouts, live).orEmpty()
         momentumKinds.value = momentum.map { it.kind }.toSet()
         val notices = TodayNotices.notices(context, momentum, day, System.currentTimeMillis() / 1000)
+        hasNotice.value = notices.isNotEmpty()
         val weightGoal = com.noop.core.CoreGoals.snapshot(context, dismissedWorkouts)?.longTerm.orEmpty()
             .any { it.kind == "weight" && (it.status == "active" || it.status == "paused") }
         val weighIn = weightGoal && run {
