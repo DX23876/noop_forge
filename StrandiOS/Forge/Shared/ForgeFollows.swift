@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 
 /// "What follows from this": what a change would do, before it is done. Lines with what is there now and what would be,
 /// warnings that are told and never forbid, the button that does it, and the way back once it is done.
@@ -57,7 +58,7 @@ struct ForgeFollows: View {
                 HStack(spacing: 12) {
                     Label("Done", systemImage: "checkmark").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Spacer(minLength: 8)
-                    Button("Undo", action: undo).font(ForgeFont.rowLabel).foregroundStyle(tint)
+                    Button("Undo", action: undo).font(ForgeFont.rowLabel).foregroundStyle(tint.legibleText)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).buttonStyle(.plain)
                 }
             } else {

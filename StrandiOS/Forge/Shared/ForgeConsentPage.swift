@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 
 /// The page before something is switched on that a person should know about first: what happens, who gets what, how to take
 /// it back, and one yes. Who shows it keeps the answer where the matter itself lives (`PastWeather`, the sober counter's
@@ -37,7 +38,7 @@ struct ForgeConsentPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(points) { point in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Image(systemName: point.symbol).font(ForgeFont.rowLabel).foregroundStyle(tint)
+                        Image(systemName: point.symbol).font(ForgeFont.rowLabel).foregroundStyle(tint.legibleText)
                             .frame(minWidth: 24).accessibilityHidden(true)
                         Text(verbatim: point.text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)

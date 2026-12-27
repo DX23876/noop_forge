@@ -56,6 +56,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreOffers
 import com.noop.core.StudioText
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -100,7 +102,7 @@ private fun CardButton(title: String, modifier: Modifier, tint: Color, strong: B
             .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
         contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.subhead.copy(fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Normal), textAlign = TextAlign.Center,
-             color = if (!enabled) Forge.colors.textTertiary else if (strong) tint else Forge.colors.text)
+             color = if (!enabled) Forge.colors.textTertiary else if (strong) tint.legibleOnWash(0.14f) else Forge.colors.text)
     }
 }
 
@@ -108,7 +110,7 @@ private fun CardButton(title: String, modifier: Modifier, tint: Color, strong: B
 @Composable
 internal fun ForgeTextAction(label: String, tint: Color = Forge.colors.accent, onClick: () -> Unit) {
     Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.CenterStart) {
-        Text(label, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        Text(label, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText())
     }
 }
 
@@ -226,7 +228,7 @@ internal fun ForgeConsentPage(title: String, text: String, points: List<ForgePoi
             Text(text, style = Forge.type.body, color = Forge.colors.text)
             points.forEach { point ->
                 Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                    Icon(point.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    Icon(point.icon, contentDescription = null, tint = tint.legibleText(), modifier = Modifier.size(22.dp))
                     ForgeQuietText(point.text)
                 }
             }
@@ -334,7 +336,7 @@ internal fun ForgeBoardRow(place: Int?, title: String, value: String, detail: St
             .semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
         Text(place?.toString().orEmpty(), Modifier.widthIn(min = 24.dp).then(if (spoken == null) Modifier else Modifier.semantics { contentDescription = spoken }),
-             style = Forge.type.bodyNumber, color = if (place == 1) Forge.colors.trainingAccent else Forge.colors.textSecondary)
+             style = Forge.type.bodyNumber, color = if (place == 1) Forge.colors.trainingAccent.legibleText() else Forge.colors.textSecondary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
             detail?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
@@ -376,7 +378,7 @@ internal fun ForgeExtraRow(icon: ImageVector, hue: MenuHue, title: String, text:
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen)
                     .clearAndSetSemantics { contentDescription = spoken }.padding(start = MenuRowLabelInset, end = ForgeMetrics.space4),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(StudioText.t("Open"), Modifier.weight(1f), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent)
+                Text(StudioText.t("Open"), Modifier.weight(1f), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent.legibleText())
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
             }
         }

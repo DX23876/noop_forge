@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 
 /// One place on a board of bests: its place, what it is, the value and the day, and the workout behind it. Goes into a
 /// `ForgeGroup`, with `ForgeRowDivider(inset: 56)` between two.
@@ -25,7 +26,7 @@ struct ForgeBoardRow: View {
     private var row: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(verbatim: place.map(String.init) ?? " ").font(ForgeFont.rowLabel).monospacedDigit()
-                .foregroundStyle(place == 1 ? ForgeColor.trainingAccent : ForgeColor.secondary)
+                .foregroundStyle(place == 1 ? ForgeColor.trainingAccent.legibleText : ForgeColor.secondary)
                 .frame(minWidth: 28)
                 .accessibilityLabel(place.map { Text("Place \($0)") } ?? Text(verbatim: ""))
             VStack(alignment: .leading, spacing: 1) {

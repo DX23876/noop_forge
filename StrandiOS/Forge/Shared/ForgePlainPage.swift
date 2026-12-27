@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 
 /// A pushed page: the large title, the cards under it, and the title in the bar once it has scrolled away. The frame of
 /// every page of round B, so that none of them brings its own margins.
@@ -61,13 +62,13 @@ struct ForgeCardButtons: View {
         Button(action: onFirst) {
             Text(verbatim: first).font(ForgeFont.calloutStrong).frame(maxWidth: .infinity, minHeight: 32)
         }
-        .buttonStyle(.bordered).tint(tint)
+        .buttonStyle(.noopBordered).noopTint(tint)
         if let second {
             Button(action: onSecond) {
                 Text(verbatim: second).font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text)
                     .frame(maxWidth: .infinity, minHeight: 32)
             }
-            .buttonStyle(.bordered).tint(ForgeColor.secondary)
+            .buttonStyle(.noopBordered).noopTint(ForgeColor.secondary)
         }
     }
 }

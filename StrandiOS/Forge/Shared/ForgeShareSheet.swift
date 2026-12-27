@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 
 /// Something that may stand on a shared picture, with its switch. Heart values and names start off.
 struct ForgePictureOption: Identifiable {
@@ -91,7 +92,7 @@ struct ForgeShareSheet<Picture: View>: View {
                     Label("Share", systemImage: "square.and.arrow.up").font(ForgeFont.calloutStrong)
                         .frame(maxWidth: .infinity, minHeight: 32)
                 }
-                .buttonStyle(.bordered).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
                 .disabled(!allowed)
                 .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.vertical, 12)
                 .background(ForgeColor.canvas)

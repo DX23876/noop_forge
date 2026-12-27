@@ -32,7 +32,7 @@ struct ForgeExtraRow: View {
             if isOn, let opens {
                 NavigationLink(value: opens) {
                     HStack(spacing: 8) {
-                        Text("Open").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
+                        Text("Open").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent.legibleText)
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
                             .accessibilityHidden(true)

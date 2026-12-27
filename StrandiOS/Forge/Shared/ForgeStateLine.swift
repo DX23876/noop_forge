@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 
 /// What a card or a page says while it has nothing to show. Reading, not readable and nothing yet are three different
 /// things, and none of them may look like one of the others.
@@ -58,7 +59,7 @@ struct ForgeStateLine: View {
 
     private func step(_ label: String, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Text(verbatim: label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
+            Text(verbatim: label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent.legibleText)
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
