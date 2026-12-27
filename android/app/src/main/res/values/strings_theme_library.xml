@@ -35,7 +35,6 @@
     <string name="tl_copy_name">%1$s copy</string>
     <string name="tl_not_saved">The theme could not be saved.</string>
     <string name="tl_no_folder">The theme could not be saved because the app has no folder for themes on this phone.</string>
-    <string name="tl_entry_detail">Make your own theme from any theme, or import and export theme files.</string>
     <string name="tl_new_theme">New theme</string>
     <string name="tl_edit_theme">Edit theme</string>
     <string name="tl_discard_question">Discard your changes?</string>

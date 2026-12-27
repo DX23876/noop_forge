@@ -300,7 +300,6 @@
     <string name="l10n_automations_screen_from_3f66052a">Da</string>
     <string name="l10n_automations_screen_haptic_coaching_e2fab286">Coaching aptico</string>
     <string name="l10n_automations_screen_hr_zone_coaching_9306e6e1">Coaching per zone FC</string>
-    <string name="l10n_automations_screen_illness_early_warning_453ab477">Allerta precoce di malattia</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">Promemoria di inattività</string>
     <string name="l10n_automations_screen_nap_detection_ca2dedf5">Rilevamento sonnellini</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">Nessun sonnellino da rivedere. I sonnellini rilevati compaiono qui dopo una sincronizzazione della cronologia.</string>
@@ -308,8 +307,6 @@
     <string name="l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8">Avvisa con batteria scarica e carica</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">Solo durante le ore attive</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Orario di sveglia per giorno</string>
-    <string name="l10n_automations_screen_predictive_runtime_warning_4d85f5a6">Avviso predittivo di autonomia</string>
-    <string name="l10n_automations_screen_re_nudge_every_646023cd">Ripeti il promemoria ogni</string>
     <string name="l10n_automations_screen_recovery_buzz_1abc9a51">Vibrazione di recupero</string>
     <string name="l10n_automations_screen_reset_44c57abd">Reimposta</string>
     <string name="l10n_automations_screen_sitting_for_e464c472">Seduto da</string>
@@ -777,7 +774,6 @@
     <string name="l10n_notifications_settings_screen_morning_recap_45ec05c5">Riepilogo mattutino</string>
     <string name="l10n_notifications_settings_screen_notifications_753a22b2">Notifiche</string>
     <string name="l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3">Vibra solo quando indossato</string>
-    <string name="l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b">Carico ottimale raggiunto</string>
     <string name="l10n_notifications_settings_screen_post_workout_summary_13e488f5">Riepilogo post-allenamento</string>
     <string name="l10n_notifications_settings_screen_quiet_hours_706b24d0">Ore di silenzio</string>
     <string name="l10n_notifications_settings_screen_set_448ab73b">Imposta</string>
@@ -840,11 +836,8 @@
     <string name="l10n_scoring_guide_screen_close_bbfa773e">Chiudi</string>
     <string name="l10n_scoring_guide_screen_every_score_carries_a_small_honesty_e5b722eb">Ogni punteggio riporta una piccola etichetta di onestà. In calibrazione significa che Forge sta ancora</string>
     <string name="l10n_scoring_guide_screen_got_it_5b8027fa">Capito</string>
-    <string name="l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7">Quanto è sicuro Forge?  ·  Stabile · Creazione in corso · Calibrazione</string>
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">Come funzionano i tuoi punteggi</string>
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">Forge ti dà tre punteggi giornalieri (Recovery, Strain e Sleep), ciascuno su una scala 0-100</string>
-    <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">Queste sono approssimazioni indipendenti da una fascia di consumo, basate sulla scienza aperta, non sono consulenza medica, né i punteggi ufficiali di WHOOP.</string>
-    <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">VS WHOOP</string>
     <string name="l10n_settings_screen_12_hour_41c18ba0">12 ore</string>
     <string name="l10n_settings_screen_24_hour_18e86819">24 ore</string>
     <string name="l10n_settings_screen_clock_04f6b3ea">Orologio</string>
@@ -1484,7 +1477,6 @@
     <string name="l10n_settings_screen_buzz_the_time_on_your_strap_06fc879d">Fai vibrare l\'ora sulla fascia</string>
     <string name="l10n_settings_screen_cancel_77dfd213">Annulla</string>
     <string name="l10n_settings_screen_charge_d4e1aee4">Recovery</string>
-    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4">Recovery, Strain e Sleep, e in cosa differiscono da WHOOP</string>
     <string name="l10n_settings_screen_check_for_updates_736b9062">Verifica aggiornamenti</string>
     <string name="l10n_settings_screen_checking_820d6004">Verifica in corso…</string>
     <string name="l10n_settings_screen_couldn_t_check_try_again_b3c885d9">Impossibile verificare. Riprova.</string>
@@ -1513,9 +1505,7 @@
     <string name="l10n_settings_screen_max_heart_rate_3d4ed858">Frequenza cardiaca massima</string>
     <string name="l10n_settings_screen_measurement_system_701d765d">Sistema di misura</string>
     <string name="l10n_settings_screen_motion_aware_wake_refinement_67a91e47">Affinamento del risveglio basato sul movimento</string>
-    <string name="l10n_settings_screen_noop_is_not_a_medical_device_ab32ef7e">Forge non è un dispositivo medico. Ha solo finalità informative e di conoscenza personale e non è destinato a diagnosticare, trattare, curare o prevenire alcuna condizione. Per consigli medici rivolgiti a un medico.</string>
     <string name="l10n_settings_screen_offer_a_breath_automatically_6c709dee">Proponi un respiro automaticamente</string>
-    <string name="l10n_settings_screen_open_source_ble_reverse_engineering_work_40062271">Lavoro open-source di reverse engineering BLE. Grazie.</string>
     <string name="l10n_settings_screen_profile_ff4fc027">Profilo</string>
     <string name="l10n_settings_screen_project_home_source_994627c1">Home del progetto e sorgente</string>
     <string name="l10n_settings_screen_recalibrate_aaa989ea">Ricalibra</string>
@@ -2248,19 +2238,11 @@
     <string name="today_driver_a11y">%1$s, %2$s, %3$s, %4$s punti, %5$s</string>
     <string name="scoring_guide_daily_scores">I tuoi punteggi giornalieri</string>
     <string name="scoring_guide_three_scores">I tre punteggi</string>
-    <string name="scoring_guide_intro_body">Forge ti fornisce tre punteggi giornalieri: Recovery, Strain e Sleep, ciascuno da 0 a 100. Sono calcolati sul tuo dispositivo dai segnali della fascia e dalla letteratura di scienze dello sport pubblicata. Sono approssimazioni indipendenti, non i punteggi privati di WHOOP, quindi la direzione può essere simile anche se i numeri differiscono.</string>
     <string name="scoring_guide_charge_headline">Recovery: quanto sei recuperato?</string>
-    <string name="scoring_guide_charge_body">Recovery è guidata dall\'HRV rispetto alla tua linea di base personale, più frequenza cardiaca a riposo, Sleep della notte scorsa, frequenza respiratoria e temperatura della pelle. Un HRV più alto significa più Recovery. Forge ha bisogno di qualche notte per apprendere la tua linea di base; fino ad allora mostra “Calibrazione”.</string>
-    <string name="scoring_guide_charge_vs_whoop" formatted="false">L\'idea è simile al Recovery % di WHOOP, ma i nostri pesi e il calcolo della linea di base sono indipendenti e documentati apertamente.</string>
     <string name="scoring_guide_effort_headline">Strain: quanto ha lavorato il tuo cuore?</string>
-    <string name="scoring_guide_effort_body">Il tuo carico cardiovascolare. Ogni minuto di frequenza cardiaca conta di più quanto più è vicino al tuo massimo, misurato sulla tua riserva di frequenza cardiaca (Karvonen) tra la tua frequenza cardiaca a riposo notturna e il massimo che Forge impara dai tuoi allenamenti (o quello che inserisci tu). Il carico della giornata finisce su una curva 0-100 adattata su 3.760 allenamenti, con un tetto morbido, così i giorni facili restano bassi e 100 resta irraggiungibile. La frequenza cardiaca sotto metà della tua riserva non conta per la giornata, quindi ore in piedi o a camminare non diventano una giornata dura. Un allenamento conta comunque i suoi minuti più leggeri; la giornata non scende mai sotto il suo allenamento più intenso.</string>
-    <string name="scoring_guide_effort_vs_whoop">La stessa idea di carico cardiovascolare del Day Strain di WHOOP (0–21). La curva è adattata sullo Strain di WHOOP per 3.760 allenamenti condivisi, e il suo vertice è riscalato da 21 a 100 perché i tre punteggi condividano una scala.</string>
     <string name="scoring_guide_rest_headline">Sleep: quanto è stato rigenerante il tuo sonno?</string>
-    <string name="scoring_guide_rest_body">Il riposo combina la durata del sonno rispetto al tuo fabbisogno, l\'efficienza del sonno, il sonno profondo e REM rigenerante e la regolarità degli orari di sonno e risveglio.</string>
-    <string name="scoring_guide_rest_vs_whoop" formatted="false">L\'idea è simile allo Sleep Performance % di WHOOP, ma il nostro calcolo è indipendente.</string>
     <string name="scoring_guide_solid">Stabile</string>
     <string name="scoring_guide_building">Creazione in corso</string>
-    <string name="scoring_guide_confidence_body">Ogni punteggio mostra la sua affidabilità. Calibrazione significa che Forge sta apprendendo la tua linea di base o ha bisogno di più dati. Creazione in corso significa che ci sono dati sufficienti per un punteggio, ma ancora limitati. Stabile significa che tutti gli input sono presenti. Se Forge non può calcolare un punteggio in modo affidabile, non mostra alcun punteggio invece di tirare a indovinare.</string>
     <string name="sleep_delete_user_edited_body">Rimuove questo sonno e ricalcola la giornata senza di esso. Puoi annullare per qualche secondo dopo.</string>
     <string name="sleep_delete_recorded_body">Rimuove questo sonno registrato e ricalcola la giornata senza di esso. Forge non rileverà più il sonno in questa finestra. Puoi annullare per qualche secondo dopo.</string>
     <string name="settings_waist_footnote_unset">Facoltativo · Il VO₂max si costruisce da ~4 notti di frequenza cardiaca; la circonferenza vita lo rende più preciso. L\'Età fitness in sé non ne ha bisogno. Misura intorno alla vita, all\'altezza dell\'ombelico.</string>
@@ -2360,7 +2342,6 @@
     <string name="raw_diag_share">Condividi la traccia grezza passiva</string>
     <string name="raw_diag_export_log">Esporta traccia passiva + registro della fascia</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Controlla automaticamente</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Una volta al giorno, Forge chiede a GitHub il numero dell\'ultima versione e lascia una nota nella tua posta in arrivo se ne esiste una più recente. Non viene inviato nulla su di te e non installa mai nulla.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">Forge %1$s è disponibile</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">Stai usando la versione %1$s. Apri Impostazioni e usa Controlla aggiornamenti per vedere le novità e scaricare la %2$s.</string>
     <string name="crash_recovery_title">Forge si è chiuso inaspettatamente</string>
@@ -2648,19 +2629,13 @@
     <string name="forge_settings_imports">Importazioni</string>
     <string name="forge_settings_data_sources_detail">Cronologia WHOOP, Apple Health e Health Connect</string>
     <string name="forge_settings_guides">Guide</string>
-    <string name="forge_settings_diagnostics">Diagnostica</string>
     <string name="forge_settings_test_centre_detail">Test, registro della fascia e report</string>
     <string name="forge_settings_wellness_detail">Segnali di benessere facoltativi, disattivati per impostazione predefinita</string>
     <string name="forge_settings_advanced_detail">Sonde, diagnostica, esportazione dei sensori grezzi e report Tendenze</string>
     <string name="forge_settings_background">Sfondo</string>
     <string name="forge_settings_day_sky">Cielo dell\'ora del giorno</string>
-    <string name="forge_settings_day_sky_detail">Un cielo che segue l\'ora del giorno, dietro Oggi, Sonno e altre schermate. Disattivato dà uno sfondo scuro semplice.</string>
     <string name="forge_settings_sky_behind_cards">Cielo dietro le schede</string>
-    <string name="forge_settings_sky_behind_cards_detail">Estende il cielo dietro ogni scheda, così le schede trasparenti lo lasciano vedere. Richiede il cielo dell\'ora del giorno.</string>
-    <string name="forge_settings_transparent_cards">Schede trasparenti</string>
-    <string name="forge_settings_transparent_cards_detail">Lascia trasparire lo sfondo attraverso ogni scheda. Regola quanto proprio qui sotto.</string>
     <string name="forge_settings_card_transparency">Trasparenza delle schede</string>
-    <string name="forge_settings_card_transparency_detail">Quanto sono trasparenti le schede (Frequenza cardiaca, Metriche chiave, Dati Recovery, …). Sinistra = opaco, destra = trasparente.</string>
     <string name="forge_sp_on">Attivo</string>
     <string name="forge_lab_rhythm">Ritmo giornaliero</string>
     <string name="forge_lab_rhythm_detail">WHOOP 5.0 e MG. Come si muove la tua giornata in una settimana, confrontata con un grande studio, come età del ritmo. Servono tre giorni indossato giorno e notte. Beta, non un’età medica.</string>
@@ -4344,7 +4319,6 @@
     <string name="forge_st_weight_unit">Unità di peso</string>
     <string name="forge_st_kg">Chilogrammi (kg)</string>
     <string name="forge_st_lb">Libbre (lb)</string>
-    <string name="forge_st_weight_unit_note">Cambia solo l\'inserimento e la visualizzazione nell\'allenamento. I pesi salvati restano in chilogrammi, quindi cambiare unità non riscrive mai un allenamento.</string>
     <string name="forge_st_new_sets">Serie per un nuovo esercizio: %1$d</string>
     <string name="forge_st_rest_times">Tempi di recupero</string>
     <string name="forge_st_default_rest">Recupero predefinito: %1$d s</string>
@@ -4367,7 +4341,6 @@
     <string name="forge_st_level_clear">Solo quelle chiare</string>
     <string name="forge_st_notify">Avvisami</string>
     <string name="forge_st_notify_note">Al massimo due al giorno, mai di notte.</string>
-    <string name="forge_st_units_note">Le unità di peso corporeo, distanza e temperatura sono in Lingua e unità.</string>
     <string name="forge_tr_this_week">Questa settimana</string>
     <string name="forge_tr_last_week">La settimana scorsa</string>
     <string name="forge_tr_days_of_7">%1$d/7 giorni</string>
@@ -4494,7 +4467,6 @@
     <string name="forge_ef_rpe_note">Sforzo percepito: 10 significa che non restava nulla.</string>
     <string name="forge_st_set_effort">Sforzo per serie</string>
     <string name="forge_st_off">Off</string>
-    <string name="forge_st_set_effort_note">RIR conta le ripetizioni di riserva; RPE valuta la serie da 1 a 10. «Off» nasconde l\'inserimento per serie e mantiene le valutazioni già registrate.</string>
     <string name="forge_ef_use">Usa %1$s</string>
     <string name="forge_ef_exact">Valore esatto</string>
     <string name="forge_ef_not_rated">Non valutato</string>
@@ -4809,14 +4781,12 @@
     <string name="forge_h_off_label">Fuori dal tuo intervallo abituale</string>
     <string name="forge_h_off_title">%1$s è fuori dal tuo intervallo abituale</string>
     <string name="forge_h_off_last_night">%1$s %2$s la scorsa notte. %3$s.</string>
-    <string name="forge_h_off_baseline">Fuori dalla linea di base</string>
     <string name="forge_h_off_typical">Fuori range</string>
     <string name="forge_health_trends_sub">Recovery, Strain e Sleep nei mesi</string>
     <string name="forge_health_all_metrics_sub">Ogni metrica, confronta liberamente</string>
     <string name="forge_h_badge_in_range">Nel tuo intervallo</string>
     <string name="forge_range_above">Sopra il tuo intervallo</string>
     <string name="forge_range_below">Sotto il tuo intervallo</string>
-    <string name="forge_h_badge_typical">Intervallo tipico</string>
     <string name="forge_h_badge_estimated">Stima</string>
     <string name="forge_sleep_nav">%1$s · dalle %2$s alle %3$s</string>
     <string name="forge_sleep_days">dal %1$s al %2$s</string>
@@ -5492,7 +5462,6 @@
     <string name="forge_hv_weekly_sub">La tua settimana in sintesi</string>
     <string name="forge_hh_rhythm_sub">La tua età del ritmo dal movimento nella giornata</string>
     <string name="forge_hh_daily_rhythm">Ritmo quotidiano</string>
-    <string name="forge_hh_trends_sub">Recovery, Strain e Sleep nei mesi</string>
     <string name="forge_hh_last7">Ultimi 7 giorni</string>
     <string name="forge_hh_areas">Aree</string>
     <string name="forge_you_achievements">Traguardi</string>
@@ -6114,9 +6083,6 @@
     <string name="forge_so_volume">Volume</string>
     <string name="forge_so_tonnes_week">tonnellate sollevate a settimana</string>
     <string name="forge_so_volume_spoken">Volume per settimana</string>
-    <string name="forge_so_change_same">Più o meno come le quattro settimane precedenti.</string>
-    <string name="forge_so_change_up">%1$d %% in più rispetto alle quattro settimane precedenti.</string>
-    <string name="forge_so_change_down">%1$d %% in meno rispetto alle quattro settimane precedenti.</string>
     <string name="forge_so_minutes">%1$d min</string>
     <string name="forge_more_what_works">Cosa funziona</string>
     <string name="forge_more_heart_rhythm">Ritmo cardiaco</string>
@@ -6353,12 +6319,10 @@ Il riepilogo conta solo i punti che superano la propria variabilità. Ogni riga 
 Tracciare ogni serie come variazione rispetto alla propria prima misurazione le mette onestamente sulla stessa scala, e risponde alla domanda che la gente si pone davvero: se la vita si muove mentre il peso tiene, che è ciò che separa la perdita di grasso dall\'acqua.</string>
     <string name="forge_lab_stress_baseline">Linea di base dello stress personale</string>
     <string name="forge_lab_stress_baseline_note">Confronta lo stress orario con come vanno di solito le tue giornate, invece che con le ore tranquille dello stesso giorno. Servono alcuni giorni indossata. Tarato finora su una sola persona. Non influisce mai su recupero o malattia.</string>
-    <string name="forge_ap_color_profile">Profilo colore</string>
     <string name="forge_ap_colorful">Colorato</string>
     <string name="forge_ap_lumen">Lumen</string>
     <string name="forge_ap_anvil">Incudine</string>
     <string name="forge_ap_reduce_motion">Riduci movimento</string>
-    <string name="forge_ap_reduce_motion_note">Blocca gli indicatori liquidi, il cielo e la risposta all’inclinazione e spegne il sensore di movimento che li anima. Risparmia batteria. La modalità Risparmio energetico e l’impostazione di sistema «Riduci movimento» lo fanno già.</string>
     <string name="forge_ap_score_rings">Anelli dei punteggi</string>
     <string name="forge_ap_living">Vivi</string>
     <string name="forge_ap_classic">Classico</string>
@@ -6370,12 +6334,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_ap_gauge">Tachimetro</string>
     <string name="forge_ap_level">Riempimento</string>
     <string name="forge_ap_no_ring">Senza anello</string>
-    <string name="forge_ap_rings_living_detail">Gli anelli vivi si muovono e respirano.</string>
-    <string name="forge_ap_rings_classic_detail">Anelli fermi con una leggera sfumatura. Consumano meno batteria.</string>
-    <string name="forge_ap_rings_colored_detail">Anelli piatti in colori netti: Recovery dal rosso al verde secondo il valore, Strain blu, Sleep azzurro. Restano fermi e consumano meno batteria.</string>
-    <string name="forge_ap_rings_from_theme_detail">Gli anelli seguono il tema scelto. Se scegli un tema con anelli propri, torna a valere questa impostazione.</string>
-    <string name="forge_ap_rings_still_detail">Anelli fermi. Consumano meno batteria.</string>
-    <string name="forge_ap_rings_figure_detail">Solo il numero con il suo simbolo, senza anello.</string>
     <string name="forge_ap_motion">Movimento</string>
     <string name="forge_log_photo">Foto</string>
     <string name="forge_log_photo_question">Ecco una foto che voglio registrare, come un pasto o una schermata di allenamento. Dimmi cosa vedi e cosa potrei registrare. Indica le stime come stime e non registrare nulla tu.</string>
@@ -7264,7 +7222,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsw4_wake_check">Verifica dei risvegli</string>
     <string name="fsw4_wake_note">Conta un risveglio solo se hai camminato o cambiato posizione. Un aumento del battito da solo resta sonno leggero. Saltato nelle notti con pochi dati di movimento. Vale dalla prossima notte.</string>
     <string name="fsw4_style">Stile</string>
-    <string name="fsw4_style_blurb">Chiaro, scuro o come il sistema, più colore di accento, anelli e icone.</string>
     <string name="fsw4_system">Sistema</string>
     <string name="fsw4_backup_group">Backup e ripristino</string>
     <string name="fsw4_imports_blurb">Altre fonti che Forge legge e lo spazio che occupa.</string>
@@ -7319,7 +7276,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsw2_lim_no">no</string>
     <string name="fsw2_lim_a11y_mg">%1$s: WHOOP 4.0 %2$s, 5.0 %3$s, MG %4$s</string>
     <string name="fsw2_lim_col_mg">MG</string>
-    <string name="fsp1_profile_blurb">Questi alimentano le tue zone di frequenza cardiaca, le stime caloriche e le linee di base del recupero. Mantienili accurati.</string>
     <string name="fsp1_sex_nonbinary">Non binario</string>
     <string name="fsp1_body_formula">Formula di composizione corporea</string>
     <string name="fsp1_formula_male">Equazione maschile</string>
@@ -7341,7 +7297,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp1_zones_row">Zone di frequenza cardiaca</string>
     <string name="fsp1_zones_standard">Fasce standard</string>
     <string name="fsp1_zones_custom">Personalizzate · %1$s</string>
-    <string name="fsp1_zones_note">Dove inizia ogni zona, come quota della tua frequenza cardiaca massima. Cambia le zone che vedi e quelle in cui il coach programma, non il tuo punteggio Strain.</string>
     <string name="fsp1_hz_title">Imposta le tue fasce</string>
     <string name="fsp1_hz_max">Frequenza cardiaca massima %1$d bpm</string>
     <string name="fsp1_hz_what">Che cosa sono</string>
@@ -7460,7 +7415,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_dt_moments">Momenti recenti</string>
     <string name="fsp3_hc_blurb">Allenati a sensazione. La fascia vibra così non devi guardare uno schermo.</string>
     <string name="fsp3_hc_ceiling">Limite di frequenza cardiaca</string>
-    <string name="fsp3_hc_ceiling_help">Vibra quando la frequenza cardiaca filtrata raggiunge il limite.</string>
     <string name="fsp3_hc_source">Origine del limite</string>
     <string name="fsp3_hc_source_help">Usa le zone del profilo o una frequenza cardiaca fissa indipendente.</string>
     <string name="fsp3_hc_source_zone">Zona del profilo</string>
@@ -7479,43 +7433,28 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_hc_disclaimer">Richiede una fascia connessa e indossata e dati attuali sulla frequenza cardiaca. È un aiuto per l’allenamento, non un monitoraggio medico, e può reagire in ritardo o perdere una lettura.</string>
     <string name="fsp3_hc_recovery">Conferma quando rientra</string>
     <string name="fsp3_hc_recovery_help">Una vibrazione quando la frequenza cardiaca torna sotto il limite.</string>
-    <string name="fsp3_hc_stress_help">Un calo della HRV a riposo può suggerire una pausa di respirazione di un minuto. Non è una diagnosi.</string>
-    <string name="fsp3_hc_nudge">Promemoria automatico</string>
-    <string name="fsp3_hc_nudge_help">Invia una notifica sul telefono e proponi una pausa di respirazione nell’app.</string>
     <string name="fsp3_hc_resonance">Usa il mio ritmo di risonanza</string>
-    <string name="fsp3_hc_resonance_help">Usa l’ultimo ritmo misurato o, se assente, 5,5 respiri/min.</string>
     <string name="fsp3_nap_detail">Rileva un probabile sonnellino diurno dai movimenti della fascia e ti chiede di confermarlo.</string>
     <string name="fsp3_wrist_blurb">Lascia che Forge ti tocchi il polso per le cose che attivi qui sotto, così puoi lasciare il telefono e sentire comunque ciò che conta.</string>
     <string name="fsp3_wrist_master_help">Gestisci le vibrazioni per le notifiche delle app, le sessioni e il coaching.</string>
     <string name="fsp3_wrist_apps">Notifiche delle app</string>
-    <string name="fsp3_in_blurb">Il movimento viene controllato a ogni sincronizzazione. Il promemoria può arrivare con una o due sincronizzazioni di ritardo. Per la vibrazione al polso, attiva il promemoria di inattività in Notifiche delle app → NOOP Forge.</string>
     <string name="fsp3_in_enable_help">Ricevi una notifica sul telefono dopo il tempo di inattività scelto.</string>
     <string name="fsp3_in_sitting_help">Minuti da seduto prima del primo promemoria.</string>
     <string name="fsp3_in_renudge_help">Ripeti il promemoria a questo intervallo finché resti seduto.</string>
-    <string name="fsp3_in_active_help">Promemoria solo durante le tue ore attive.</string>
     <string name="fsp3_in_to">a</string>
     <string name="fsp3_in_start_a11y">Inizio delle ore attive</string>
     <string name="fsp3_in_end_a11y">Fine delle ore attive</string>
-    <string name="fsp3_il_blurb">Monitora la tua FC a riposo, HRV, temperatura cutanea e respirazione rispetto alla tua linea di base di 28 giorni. Sul dispositivo e approssimativo: solo a scopo informativo, non è una diagnosi.</string>
-    <string name="fsp3_il_toggle_help">Dopo 14 giorni di dati, mostra un banner e invia una notifica al massimo una volta al giorno se due o più segnali cambiano insieme.</string>
     <string name="fsp3_hi_blurb">Le informazioni sulla salute usano i dati su questo dispositivo e sono solo indicative.</string>
     <string name="fsp3_hi_show_help">Mostra la scheda del ciclo in Oggi e in Salute. Disattivala per nasconderla del tutto: una scelta privata, mai basata sulla tua età. Puoi riattivarla qui in qualsiasi momento.</string>
     <string name="fsp3_hi_cycle_help">Legge una fase approssimativa del ciclo mestruale dalla temperatura cutanea notturna, interamente su questo telefono. Solo a scopo informativo: non è un contraccettivo, non predice la fertilità, non è un servizio medico. La scheda appare in Salute.</string>
-    <string name="fsp3_hi_rhythm">Visualizzazione del ritmo (sperimentale)</string>
     <string name="fsp3_hi_rhythm_help">Un quadro sperimentale del ritmo battito per battito del tuo cuore. Non è un ECG e non è una diagnosi. Leggerai e accetterai una nota sperimentale prima che mostri qualcosa.</string>
     <string name="fsp3_hi_open">Apri Rhythm</string>
     <string name="fsp3_ba_blurb">Ricevi una notifica quando la batteria della fascia è quasi scarica (15%) così puoi ricaricarla prima di stanotte, e quando finisce di caricarsi.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Avvisa al 15% e al 100%, una volta per soglia a ogni ciclo di carica.</string>
-    <string name="fsp3_ba_predictive_help">Avvisa una volta per ciclo quando resta circa un giorno di autonomia.</string>
     <string name="fsp3_st_title">Obiettivo di carico</string>
-    <string name="fsp3_st_blurb">Un avviso una volta al giorno quando il tuo Strain raggiunge il limite inferiore dell\'intervallo di carico ottimale di oggi, calcolato in base alla tua Recovery.</string>
     <string name="fsp3_st_toggle">Notifica quando viene raggiunto il carico ottimale</string>
     <string name="fsp3_st_toggle_help">Arriva dopo che la fascia si sincronizza e Forge calcola il punteggio della giornata — non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
     <string name="fsp3_st_toggle_help_watch">Arriva quando i dati del tuo orologio raggiungono Forge e Forge calcola il punteggio della giornata, non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
-    <string name="fsp3_tl_title">Avviso carico di allenamento</string>
-    <string name="fsp3_tl_blurb">Una notifica quando il tuo carico di forza o cardio degli ultimi sette giorni sale molto sopra il solito: la stessa fascia di Carico di allenamento.</string>
     <string name="fsp3_tl_toggle">Avvisa quando un carico è molto sopra il solito</string>
-    <string name="fsp3_tl_toggle_help">Una volta per fase alta: avvisa di nuovo solo dopo che il carico è tornato nel solito. Descrive solo il carico, mai se è buono o cattivo.</string>
     <string name="fsp3_tla_strength_title">Carico di forza molto sopra il solito</string>
     <string name="fsp3_tla_strength_body">Gli ultimi sette giorni di forza sono molto sopra il solito. Descrive solo il carico: Carico di allenamento mostra su cosa si basa.</string>
     <string name="fsp3_tla_cardio_title">Carico cardio molto sopra il solito</string>
@@ -7538,12 +7477,9 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp4_bg_fit_label">Adatta</string>
     <string name="fsp4_bg_custom_photo">Foto personale</string>
     <string name="fsp4_bg_problem">Forge non è riuscito a leggere l’immagine. Prova un’altra foto o un file JPEG o PNG.</string>
-    <string name="fsp4_bg_photo_note">La tua foto dietro ogni schermata, al posto del cielo. Resta su questo telefono e non viene mai caricata. Attiva Schede trasparenti per lasciarla vedere.</string>
     <string name="fsp4_coach_animation">Animazione del Coach</string>
-    <string name="fsp4_coach_animation_note">Il pulsante del Coach in Oggi pulsa leggermente. Disattivato, resta fermo.</string>
     <string name="fsp5_repair_title">Se i punteggi sembrano sbagliati</string>
     <string name="fsp5_repair_blurb">Forge aggiorna da solo i nuovi dati. Usa questi strumenti solo se un punteggio sembra vecchio o errato.</string>
-    <string name="fsp5_repair_ready">Pronto se un’analisi recente sembra non aggiornata.</string>
     <string name="fsp5_repair_last_completed">Ultimo completamento: %1$s</string>
     <string name="fsp5_repair_recalculating">Ricalcolo degli ultimi 21 giorni…</string>
     <string name="fsp5_repair_refreshing">Aggiornamento dell’attività di oggi…</string>
@@ -7612,10 +7548,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp6_about_check_note">Quando tocchi, verifica la pagina del progetto (GitHub) per l\'ultima versione, non viene inviato nient\'altro.</string>
     <string name="fsp6_about_support">Sostieni il progetto</string>
     <string name="fsp6_about_support_detail">Facoltativo: offri un caffè su Ko-fi. Forge resta gratuito in ogni caso.</string>
-    <string name="fsp6_about_intro">Un compagno autonomo per il tuo WHOOP. Tutto resta su questo dispositivo, la tua cronologia, il tuo stream in diretta, i tuoi numeri. Niente viene caricato. Forge è un progetto indipendente e sperimentale, non l\'app WHOOP.</string>
     <string name="fsp6_about_built_on">Basato su</string>
-    <string name="fsp6_about_proto4">johnmiddleton12/my-whoop · Protocollo WHOOP 4.0</string>
-    <string name="fsp6_about_proto5">b-nnett/goose · Protocollo WHOOP 5.0</string>
     <string name="fsp6_ack_intro">Forge utilizza i seguenti contenuti di terze parti secondo la loro licenza. Una licenza in un ambito (codice, dati, media) non vale automaticamente anche per un altro.</string>
     <string name="fsp6_ack_detail">Contenuti di terze parti che Forge utilizza secondo la loro licenza.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge si basa su NOOP di ryanbr e sui suoi contributori. Le correzioni e le funzioni di queste persone sono state integrate direttamente in NOOP Forge, dai loro fork o dalle loro pull request. ATTRIBUTION.md elenca le fonti.</string>
@@ -8116,11 +8049,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="diet_change_not_now">Non ora</string>
     <string name="diet_talk_coach">Parlane con il coach</string>
     <string name="diet_coach_opening">Guarda il mio piano e dimmi come sta andando e cosa cambieresti.</string>
-    <string name="forge_ap_motion_effect">Effetto movimento</string>
-    <string name="forge_ap_motion_effect_note">Gli anelli di Oggi si inclinano e ondeggiano quando muovi il telefono. Disattivato, mantengono il loro lento movimento.</string>
     <string name="forge_ap_coloured_icons">Icone colorate</string>
-    <string name="forge_ap_coloured_icons_note">Colora le icone di Impostazioni, Altro, Coach e Obiettivi come in Apple Health. Grafici e avvisi mantengono i loro colori. Disattivato, i controlli restano blu.</string>
-    <string name="forge_ch_blurb">L\'aspetto dei grafici. I dati restano gli stessi.</string>
     <string name="forge_ch_cards_title">Grafici</string>
     <string name="forge_ch_colours">Colori dei grafici</string>
     <string name="forge_ch_trend">Grafici degli andamenti</string>
@@ -8611,7 +8540,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="jb_remove_this_one">Rimuovi questa</string>
     <string name="jb_separate">Separa</string>
     <string name="jb_show_everything">Mostra tutto</string>
-    <string name="jb_show_least">Mostra ciò che dice meno</string>
     <string name="jb_show_them">Mostrale</string>
     <string name="jb_suggest_by_coach">Scelte dal coach in base ai tuoi obiettivi, alla chat e alle mattine che niente spiega.</string>
     <string name="jb_suggest_computed">Voci ben documentate, perché diverse mattine deboli non hanno ancora una spiegazione.</string>
@@ -8811,7 +8739,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_tw_planned_left">Restano %1$d di %2$d sessioni previste</string>
     <string name="forge_tw_all_planned_done">Tutte le sessioni previste completate</string>
     <string name="forge_tg_your_goal_short">Il tuo obiettivo</string>
-    <string name="forge_tg_recommended_short">Consigliato</string>
     <string name="forge_tr_card_today">Oggi</string>
     <plurals name="forge_tr_training_days_week">
         <item quantity="one">%1$d giorni di allenamento a settimana</item>
@@ -9008,7 +8935,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_sl_hyp_title">Dettaglio fasi</string>
     <string name="forge_sl_hyp_style">Stile</string>
     <string name="forge_sl_hyp_fill">Pieno</string>
-    <string name="forge_sl_hyp_garmin_fill">Riempimento Garmin</string>
     <string name="forge_sl_hyp_ribbon">Nastro</string>
     <string name="forge_sl_graph_hint">Tocca una fase per confrontarla con i tuoi valori abituali degli ultimi 30 giorni.</string>
     <string name="forge_sl_graph_typical">%1$s · di solito da %2$s a %3$s, %4$s.</string>

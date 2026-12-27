@@ -35,7 +35,6 @@
     <string name="tl_copy_name">Copia de %1$s</string>
     <string name="tl_not_saved">No se pudo guardar el tema.</string>
     <string name="tl_no_folder">No se pudo guardar el tema porque la app no tiene una carpeta para temas en este teléfono.</string>
-    <string name="tl_entry_detail">Crea tu propio tema a partir de cualquiera, o importa y exporta archivos de tema.</string>
     <string name="tl_new_theme">Tema nuevo</string>
     <string name="tl_edit_theme">Editar tema</string>
     <string name="tl_discard_question">¿Descartar los cambios?</string>

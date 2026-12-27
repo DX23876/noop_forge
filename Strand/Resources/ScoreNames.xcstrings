@@ -3346,17 +3346,6 @@
       },
       "extractionState" : "manual"
     },
-    "done · Effort %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "erledigt · Belastung %@"
-          }
-        }
-      },
-      "extractionState" : "manual"
-    },
     "no Effort recorded" : {
       "localizations" : {
         "de" : {
@@ -3712,6 +3701,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Breit · Erholung, Belastung und Schlaf als Ringe"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Effort target reached" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastungsziel erreicht"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "When your effort gets to the range that fits your recovery today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn deine Belastung den Bereich erreicht, der heute zu deiner Erholung passt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Where each zone starts. Does not change your Effort score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo jede Zone beginnt. Ändert deine Belastung nicht."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Effort, %lld of %lld workouts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastung, %lld von %lld Trainings"
           }
         }
       },
