@@ -68,7 +68,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.time.temporal.IsoFields
+import java.time.temporal.WeekFields
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.abs
@@ -98,7 +98,9 @@ internal object ForgeWeekly {
 
     fun change(value: Double, previous: Double, decimals: Int = 0): Change {
         val unit = if (decimals == 0) 1.0 else 10.0
-        val steps = kotlin.math.round((value - previous) * unit)
+        // Half away from zero, as Swift's `rounded()` and as `%.1f` prints: Kotlin's `round` takes 2.5 to 2.
+        val moved = (value - previous) * unit
+        val steps = kotlin.math.floor(abs(moved) + 0.5) * kotlin.math.sign(moved)
         return Change(abs(steps) / unit, if (steps > 0) 1 else if (steps < 0) -1 else 0)
     }
 
@@ -131,10 +133,12 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
     // The bar tapped in one of the three charts, opened as that day's score page.
     var scoreDay by remember { mutableStateOf<ForgeScoreDayTarget?>(null) }
     ForgeScoreDayOverlay(scoreDay, viewModel) { scoreDay = null }
+    // The week starts where Training's does, on the day chosen in Settings (iOS `calendar`).
+    val firstDay = if (WeekStartPrefs.sundayFirst(context)) DayOfWeek.SUNDAY else DayOfWeek.MONDAY
     data class Loaded(val weeks: Pair<ForgeWeekly.Week, ForgeWeekly.Week>?, val needMin: Double)
     // Opens on the weeks it held when the report was last shown in this process, for this strap and day
     // (`produceCachedState`); the five series are read side by side behind it.
-    val loaded by produceCachedState("weeklyReport.${viewModel.activeStrapId}.${LocalDate.now()}", Loaded(null, 480.0), coreRevision) {
+    val loaded by produceCachedState("weeklyReport.${viewModel.activeStrapId}.${LocalDate.now()}.$firstDay", Loaded(null, 480.0), coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val today = LocalDate.now()
@@ -146,8 +150,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             }
             val charge = read[0]; val effort = read[1]; val rest = read[2]
             val sleep = read[3]; val steps = read[4]
-            // The training week starts where Training's does: Monday (Android never stores another start).
-            val weeks = ForgeWeekly.weeks(today, DayOfWeek.MONDAY) { d ->
+            val weeks = ForgeWeekly.weeks(today, firstDay) { d ->
                 ForgeWeekly.DayValues(charge[d], effort[d], rest[d], sleep[d], steps[d])
             }
             val traits = runCatching { viewModel.repo.restTraits(viewModel.activeStrapId) }.getOrNull()
@@ -164,7 +167,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         Column {
             Text(stringResource(R.string.forge_wr_range, first.format(dayMonth), last.format(dayMonth)),
                  style = Forge.type.overline, color = Forge.sceneInk.secondary)
-            Text(stringResource(R.string.forge_wr_week, first.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)),
+            Text(stringResource(R.string.forge_wr_week, first.get(WeekFields.of(firstDay, WeekFields.of(locale).minimalDaysInFirstWeek).weekOfWeekBasedYear())),
                  style = Forge.type.title1, color = Forge.sceneInk.text)
         }
         ForgePagePhoto(R.drawable.weekly_report_photo, height = 96.dp)

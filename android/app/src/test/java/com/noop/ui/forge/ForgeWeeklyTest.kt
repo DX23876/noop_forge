@@ -34,5 +34,18 @@ class ForgeWeeklyTest {
         assertEquals(ForgeWeekly.Change(0.0, 0), ForgeWeekly.change(93.2, 92.9))
         assertEquals(ForgeWeekly.Change(1.0, -1), ForgeWeekly.change(41.6, 42.4))
         assertEquals(ForgeWeekly.Change(0.1, 1), ForgeWeekly.change(13.36, 13.24, 1))
+        // Half away from zero, as the core's `WeekInReview.change`: 2.5 moved is 3, down as up, and 0.5 is 1.
+        assertEquals(ForgeWeekly.Change(3.0, 1), ForgeWeekly.change(62.5, 60.0))
+        assertEquals(ForgeWeekly.Change(3.0, -1), ForgeWeekly.change(60.0, 62.5))
+        assertEquals(ForgeWeekly.Change(1.0, 1), ForgeWeekly.change(60.5, 60.0))
+        assertEquals(ForgeWeekly.Change(0.0, 0), ForgeWeekly.change(60.0, 60.0))
+    }
+
+    /** Wednesday 11 November 2026 lies in the week from Sunday the 8th; on a Sunday the report is about the week before. */
+    @Test fun aWeekThatStartsOnSundayStartsOnSunday() {
+        val (now, before) = ForgeWeekly.weeks(LocalDate.parse("2026-11-11"), DayOfWeek.SUNDAY) { ForgeWeekly.DayValues() }
+        assertEquals("2026-11-08", now.days.first()); assertEquals("2026-11-14", now.days.last())
+        assertEquals("2026-11-01", before.days.first())
+        assertEquals("2026-11-01", ForgeWeekly.weeks(LocalDate.parse("2026-11-08"), DayOfWeek.SUNDAY) { ForgeWeekly.DayValues() }.first.days.first())
     }
 }
