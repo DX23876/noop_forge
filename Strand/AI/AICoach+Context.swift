@@ -578,7 +578,9 @@ extension AICoachEngine {
     /// 1.5 rather than 1.0 because a genuine fraction can exceed 1.0 only by floating-point noise, while
     /// a genuine percentage is 30–100 and nowhere near the threshold. Android's two copies of this guard
     /// split at 1.0 instead, which is a pre-existing divergence and not this change's to settle.
-    func efficiencyPercentOrDash(_ raw: Double?) -> String {
+    func efficiencyPercentOrDash(_ raw: Double?) -> String { Self.efficiencyPercent(raw) }
+
+    static func efficiencyPercent(_ raw: Double?) -> String {
         guard var e = raw, e > 0 else { return "—" }
         if e > 1.5 { e /= 100 }
         guard e > 0, e <= 1 else { return "—" }
