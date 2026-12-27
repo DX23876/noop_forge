@@ -65,7 +65,7 @@ final class FigureStageView: UIView {
     private var act: FigureAct?
     private var clips: FigureClips?
     private var now: Running?
-    private var next: Running?
+    private var upcoming: Running?
     private var queue: [FigureClips.Clip] = []
     /// Where the clip that runs began, in points from the place the figure stands at.
     private var from: Double = 0
@@ -121,8 +121,8 @@ final class FigureStageView: UIView {
     func stop() {
         link?.invalidate()
         link = nil
-        now?.end(); next?.end()
-        now = nil; next = nil
+        now?.end(); upcoming?.end()
+        now = nil; upcoming = nil
         queue = []
     }
 
@@ -144,13 +144,13 @@ final class FigureStageView: UIView {
     }
 
     private func prepare() {
-        guard next == nil, let clips, let clip = queue.first else { return }
+        guard upcoming == nil, let clips, let clip = queue.first else { return }
         queue.removeFirst()
         let running = Running(clip, clips.url(clip))
         // A layer without a size may never have a first picture to show.
         running.layer.frame.size = CGSize(width: Double(clip.width) / clips.book.pixelsPerPoint, height: Double(clip.height) / clips.book.pixelsPerPoint)
         layer.addSublayer(running.layer)
-        next = running
+        upcoming = running
     }
 
     @objc private func tick() {
@@ -159,12 +159,12 @@ final class FigureStageView: UIView {
             if now.player.currentItem?.status == .failed { return finish(animated: true) }
             if played(now) < Double(now.clip.frames) - 0.5 {
                 if now.player.rate > 0 { alive = Date() }
-            } else if next == nil {
+            } else if upcoming == nil {
                 return finish(animated: false)
             }
         }
         let over = now.map { played($0) >= Double($0.clip.frames) - 0.5 } ?? true
-        if over, let next, next.layer.isReadyForDisplay { change(to: next) }
+        if over, let upcoming, upcoming.layer.isReadyForDisplay { change(to: upcoming) }
         if Date().timeIntervalSince(alive) > Self.patience { finish(animated: true) }
     }
 
@@ -173,7 +173,7 @@ final class FigureStageView: UIView {
         if let now { from += now.clip.way.last ?? 0 }
         let old = now
         now = next
-        self.next = nil
+        upcoming = nil
         alive = Date()
         place()
         CATransaction.begin()
@@ -228,6 +228,6 @@ final class FigureStageView: UIView {
     }
 
     /// Videos stop when the app leaves the screen and do not go on by themselves.
-    @objc private func leftScreen() { if now != nil || next != nil { finish(animated: false) } }
+    @objc private func leftScreen() { if now != nil || upcoming != nil { finish(animated: false) } }
 }
 #endif

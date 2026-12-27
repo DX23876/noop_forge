@@ -2,6 +2,7 @@
 import SwiftUI
 import UIKit
 import StrandCore
+import StrandDesign
 import WhoopStore
 
 /// The figure on Today: who was chosen, how they stand, and whether they are there. It speaks the advice of the day, or,

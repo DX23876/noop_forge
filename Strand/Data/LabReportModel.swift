@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import StrandCore
 import WhoopStore
 
 /// One report on its way from the picture to the health records, for the iPhone page and the Mac sheet. Nothing is stored before

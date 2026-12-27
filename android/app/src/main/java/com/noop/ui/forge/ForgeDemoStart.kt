@@ -190,7 +190,7 @@ object ForgeDemoStart {
 
 
     private val settingsSubs: Map<String, ForgeSettingsSub> = mapOf(
-        "settings-devices" to ForgeSettingsSub.DevicesSources, "settings-scores" to ForgeSettingsSub.HowScores,
+        "settings-devices" to ForgeSettingsSub.DevicesSources, "settings-scores" to ForgeSettingsSub.ScoringGuide,
         "applehealth" to ForgeSettingsSub.AppleHealth, "sub-applehealth" to ForgeSettingsSub.AppleHealth,
         "datasources" to ForgeSettingsSub.DataSources, "sub-datasources" to ForgeSettingsSub.DataSources,
         "backup" to ForgeSettingsSub.BackupSync, "backupsync" to ForgeSettingsSub.BackupSync,

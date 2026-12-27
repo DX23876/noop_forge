@@ -21,7 +21,7 @@ public struct TimedFix: Codable, Equatable, Hashable, Sendable {
     public init(lat: Double, lon: Double, ts: Double, accuracyM: Double? = nil, segment: Int? = nil) {
         self.lat = lat; self.lon = lon; self.ts = ts; self.accuracyM = accuracyM; self.segment = segment
     }
-    var fix: RouteFix { RouteFix(lat: lat, lon: lon) }
+    public var fix: RouteFix { RouteFix(lat: lat, lon: lon) }
 }
 
 public struct RouteTrack: Codable, Equatable, Sendable {

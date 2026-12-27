@@ -353,12 +353,20 @@ struct ForgeWorkoutEditor: View {
     }
 
     private var form: some View {
-        ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: target.isCopy ? nil : edit, onSave: { row, _ in
-            Task {
-                await repo.saveManualWorkout(row, replacing: nil)
-                await saw(row, replacing: nil)
-            }
-        })
+        ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: editing, onSave: { row, _ in saveNew(row) })
+    }
+
+    /// How the form saves an edit; nil for a copy, which is a new workout.
+    private var editing: ((WorkoutRow, WorkoutRow) async throws -> Void)? {
+        if target.isCopy { return nil }
+        return { row, old in try await edit(row, replacing: old) }
+    }
+
+    private func saveNew(_ row: WorkoutRow) {
+        Task {
+            await repo.saveManualWorkout(row, replacing: nil)
+            await saw(row, replacing: nil)
+        }
     }
 
     private func edit(_ row: WorkoutRow, replacing old: WorkoutRow) async throws {

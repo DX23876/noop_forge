@@ -364,12 +364,7 @@ struct WorkoutsView: View {
         }
         .sheet(item: $sheet) { target in
             // A copy pre-fills the form but replaces nothing — see `WorkoutSheetTarget.isCopy`.
-            ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: target.isCopy ? nil : saveEdit, onSave: { row, _ in
-                Task {
-                    await repo.saveManualWorkout(row, replacing: nil)
-                    await rescore([row])
-                }
-            })
+            ManualWorkoutSheet(editing: target.editing, hrSource: repo, onEdit: editing(target), onSave: { row, _ in saveNew(row) })
         }
         .sheet(item: $detail) { target in
             // These shared screens aren't hosted in a per-screen NavigationStack, so the read-only
@@ -507,6 +502,19 @@ struct WorkoutsView: View {
     }
 
     // MARK: - Post-log activity-cost note (#439)
+
+    private func saveNew(_ row: WorkoutRow) {
+        Task {
+            await repo.saveManualWorkout(row, replacing: nil)
+            await rescore([row])
+        }
+    }
+
+    /// How the form saves an edit; nil for a copy, which is a new workout.
+    private func editing(_ target: WorkoutSheetTarget) -> ((WorkoutRow, WorkoutRow) async throws -> Void)? {
+        if target.isCopy { return nil }
+        return { row, old in try await saveEdit(row, replacing: old) }
+    }
 
     private func saveEdit(_ row: WorkoutRow, replacing old: WorkoutRow) async throws {
         let saved = try await repo.saveEditedWorkout(row, replacing: old)

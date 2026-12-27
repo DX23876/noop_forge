@@ -304,7 +304,8 @@ struct ForgeFoodView: View {
     @ViewBuilder private var supplementsSection: some View {
         FoodSectionHeader(title: String(localized: "Supplements"))
             .padding(.top, 16)
-        FoodSupplementsCard(rows: model.supplements, takeAll: { Task { await model.takeAll(repo: repo) } }, toggle: { row in Task { await model.toggle(row, repo: repo) } },
+        FoodSupplementsCard(rows: model.supplements, toggle: { row in Task { await model.toggle(row, repo: repo) } },
+                            takeAll: { Task { await model.takeAll(repo: repo) } },
                             another: { row in Task { await model.takeAnother(row, repo: repo) } },
                             edit: { supplement = .init(row: $0) },
                             delete: { row in Task { await model.deleteSupplement(id: row.id, repo: repo) } },

@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 /// What was read from a lab report, before any of it is stored: the one review for a photo, a scan and a PDF, on the iPhone's page
 /// (`ForgeLabReportPage`) and in the Mac's sheet. The rows, the reasons and every word come from the core (`LabReportSheet`).
