@@ -9429,5 +9429,14 @@
   "About %.1f lb less body fat each week, with strength training so the muscle stays": "Примерно на %.1f lb меньше жира в неделю, с силовыми тренировками, чтобы сохранить мышцы",
   "About %.1f kg less body fat each week, with strength training so the muscle stays": "Примерно на %.1f kg меньше жира в неделю, с силовыми тренировками, чтобы сохранить мышцы",
   "A study reached this pace": "Исследование достигло такого темпа",
-  "This pace is an estimate": "Этот темп ориентировочный"
+  "This pace is an estimate": "Этот темп ориентировочный",
+  "Already in your journal": "Уже в твоём дневнике",
+  "You log these in your journal. In your list they get a time and a reminder, and a tick there also counts in the journal. What you logged so far stays.": "Эти пункты ты отмечаешь в дневнике. В твоём списке у них появляются время и напоминание, а галочка там тоже засчитывается в дневнике. Прежние записи остаются.",
+  "Add to my list": "Добавить в мой список",
+  "Logged on %lld days in the last three months": "Записано в течение %lld дн. за последние три месяца",
+  "Choose the time yourself": "Выбери время самостоятельно",
+  "Your strap and your phone are pairing. Keep them close together.": "Твой браслет и телефон сопрягаются. Держи их рядом.",
+  "How warm was it?": "Насколько тепло было?",
+  "Heat makes the same run harder. To take it into account, the app can ask Open-Meteo, a public weather service, about the hours of your workouts. It sends the day and the place rounded to about 10 km, and nothing about you.": "Жара делает ту же пробежку тяжелее. Чтобы это учесть, приложение может запросить у Open-Meteo, публичной службы погоды, данные за часы твоих тренировок. Оно отправляет день и место, округлённое примерно до 10 км, и ничего о тебе.",
+  "Without weather, heat is not taken into account.": "Без данных о погоде жара не учитывается."
 }

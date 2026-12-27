@@ -1056881,6 +1056881,528 @@
           }
         }
       }
+    },
+    "Already in your journal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon in deinem Journal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya en tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà dans ton journal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Già nel tuo diario"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już w twoim dzienniku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já no teu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже в твоём дневнике"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在你的日志中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在你的日誌中"
+          }
+        }
+      }
+    },
+    "You log these in your journal. In your list they get a time and a reminder, and a tick there also counts in the journal. What you logged so far stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese trägst du im Journal ein. In deiner Liste bekommen sie eine Uhrzeit und eine Erinnerung, und ein Haken dort zählt auch im Journal. Was du bisher eingetragen hast, bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos los registras en tu diario. En tu lista reciben una hora y un recordatorio, y una marca allí también cuenta en el diario. Lo que has registrado hasta ahora se mantiene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu les notes dans ton journal. Dans ta liste, ils reçoivent une heure et un rappel, et une coche là-bas compte aussi dans le journal. Ce que tu as déjà noté reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi li registri nel tuo diario. Nella tua lista ricevono un orario e un promemoria, e una spunta lì conta anche nel diario. Quello che hai registrato finora resta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te rzeczy zapisujesz w dzienniku. Na twojej liście dostają godzinę i przypomnienie, a ptaszek tam liczy się też w dzienniku. Dotychczasowe wpisy zostają."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes registas no teu diário. Na tua lista recebem uma hora e um lembrete, e um visto aí também conta no diário. O que registaste até agora mantém-se."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти пункты ты отмечаешь в дневнике. В твоём списке у них появляются время и напоминание, а галочка там тоже засчитывается в дневнике. Прежние записи остаются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些项目你在日志中记录。在你的清单里它们会有时间和提醒，在那里打勾也会计入日志。你之前的记录会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些項目你在日誌中記錄。在你的清單裡它們會有時間和提醒，在那裡打勾也會計入日誌。你之前的記錄會保留。"
+          }
+        }
+      }
+    },
+    "Add to my list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In meine Liste"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a mi lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à ma liste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi alla mia lista"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj do mojej listy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar à minha lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить в мой список"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入我的清单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入我的清單"
+          }
+        }
+      }
+    },
+    "Logged on %lld days in the last three months" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An %lld Tagen in den letzten drei Monaten eingetragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado en %lld días en los últimos tres meses"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté sur %lld jours au cours des trois derniers mois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrato in %lld giorni negli ultimi tre mesi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano w %lld dniach w ostatnich trzech miesiącach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registado em %lld dias nos últimos três meses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано в течение %lld дн. за последние три месяца"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近三个月中有 %lld 天有记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近三個月中有 %lld 天有記錄"
+          }
+        }
+      }
+    },
+    "Choose the time yourself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Uhrzeit selbst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tú la hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis l'heure toi-même"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli tu l'orario"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz godzinę samodzielnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe tu a hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери время самостоятельно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己选择时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己選擇時間"
+          }
+        }
+      }
+    },
+    "Your strap and your phone are pairing. Keep them close together." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap und dein Telefon werden gerade gekoppelt. Halte sie nah beieinander."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera y tu teléfono se están emparejando. Mantenlos cerca el uno del otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet et ton téléphone sont en cours d'appairage. Garde-les proches l'un de l'autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia e il tuo telefono si stanno associando. Tienili vicini."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek i telefon się parują. Trzymaj je blisko siebie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira e o teu telemóvel estão a emparelhar. Mantém-nos próximos um do outro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой браслет и телефон сопрягаются. Держи их рядом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环和手机正在配对。请让它们靠近。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環和手機正在配對。請讓它們靠近。"
+          }
+        }
+      }
+    },
+    "How warm was it?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie warm war es?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué calor hacía?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle chaleur faisait-il ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che caldo faceva?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak ciepło było?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que calor fazia?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько тепло было?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当时有多热？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當時有多熱？"
+          }
+        }
+      }
+    },
+    "Heat makes the same run harder. To take it into account, the app can ask Open-Meteo, a public weather service, about the hours of your workouts. It sends the day and the place rounded to about 10 km, and nothing about you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitze macht denselben Lauf schwerer. Um das zu berücksichtigen, kann die App Open-Meteo, einen öffentlichen Wetterdienst, nach den Stunden deiner Trainings fragen. Sie sendet den Tag und den auf etwa 10 km gerundeten Ort und nichts über dich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El calor hace más duro el mismo recorrido. Para tenerlo en cuenta, la app puede consultar a Open-Meteo, un servicio meteorológico público, sobre las horas de tus entrenamientos. Envía el día y el lugar redondeado a unos 10 km, y nada sobre ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chaleur rend la même course plus difficile. Pour en tenir compte, l'app peut interroger Open-Meteo, un service météo public, sur les heures de tes entraînements. Elle envoie le jour et le lieu arrondi à environ 10 km, et rien sur toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il caldo rende più dura la stessa corsa. Per tenerne conto, l'app può chiedere a Open-Meteo, un servizio meteo pubblico, le ore dei tuoi allenamenti. Invia il giorno e il luogo arrotondato a circa 10 km, e nulla su di te."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upał utrudnia ten sam bieg. Aby to uwzględnić, aplikacja może zapytać Open-Meteo, publiczny serwis pogodowy, o godziny twoich treningów. Wysyła dzień i miejsce zaokrąglone do około 10 km, i nic o tobie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O calor torna a mesma corrida mais difícil. Para ter isso em conta, a app pode perguntar ao Open-Meteo, um serviço meteorológico público, pelas horas dos teus treinos. Envia o dia e o local arredondado a cerca de 10 km, e nada sobre ti."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жара делает ту же пробежку тяжелее. Чтобы это учесть, приложение может запросить у Open-Meteo, публичной службы погоды, данные за часы твоих тренировок. Оно отправляет день и место, округлённое примерно до 10 км, и ничего о тебе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高温会让同样的跑步更吃力。为了把这一点考虑进去，应用可以向公共天气服务 Open-Meteo 查询你训练时段的天气。它只发送日期和四舍五入到约 10 km 的位置，不包含任何关于你的信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高溫會讓同樣的跑步更吃力。為了把這一點納入考量，App 可以向公共天氣服務 Open-Meteo 查詢你訓練時段的天氣。它只傳送日期和四捨五入到約 10 km 的位置，不包含任何關於你的資訊。"
+          }
+        }
+      }
+    },
+    "Without weather, heat is not taken into account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Wetter wird Hitze nicht berücksichtigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin datos del tiempo, el calor no se tiene en cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans la météo, la chaleur n'est pas prise en compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza il meteo, il caldo non viene considerato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez pogody upał nie jest uwzględniany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem meteorologia, o calor não é tido em conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без данных о погоде жара не учитывается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有天气数据时，不会考虑高温。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有天氣資料時，不會考慮高溫。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

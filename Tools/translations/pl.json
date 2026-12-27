@@ -10608,5 +10608,14 @@
   "About %.1f lb less body fat each week, with strength training so the muscle stays": "Około %.1f lb mniej tkanki tłuszczowej co tydzień, z treningiem siłowym, by mięśnie zostały",
   "About %.1f kg less body fat each week, with strength training so the muscle stays": "Około %.1f kg mniej tkanki tłuszczowej co tydzień, z treningiem siłowym, by mięśnie zostały",
   "A study reached this pace": "Badanie osiągnęło takie tempo",
-  "This pace is an estimate": "To tempo jest szacunkowe"
+  "This pace is an estimate": "To tempo jest szacunkowe",
+  "Already in your journal": "Już w twoim dzienniku",
+  "You log these in your journal. In your list they get a time and a reminder, and a tick there also counts in the journal. What you logged so far stays.": "Te rzeczy zapisujesz w dzienniku. Na twojej liście dostają godzinę i przypomnienie, a ptaszek tam liczy się też w dzienniku. Dotychczasowe wpisy zostają.",
+  "Add to my list": "Dodaj do mojej listy",
+  "Logged on %lld days in the last three months": "Zapisano w %lld dniach w ostatnich trzech miesiącach",
+  "Choose the time yourself": "Wybierz godzinę samodzielnie",
+  "Your strap and your phone are pairing. Keep them close together.": "Twój pasek i telefon się parują. Trzymaj je blisko siebie.",
+  "How warm was it?": "Jak ciepło było?",
+  "Heat makes the same run harder. To take it into account, the app can ask Open-Meteo, a public weather service, about the hours of your workouts. It sends the day and the place rounded to about 10 km, and nothing about you.": "Upał utrudnia ten sam bieg. Aby to uwzględnić, aplikacja może zapytać Open-Meteo, publiczny serwis pogodowy, o godziny twoich treningów. Wysyła dzień i miejsce zaokrąglone do około 10 km, i nic o tobie.",
+  "Without weather, heat is not taken into account.": "Bez pogody upał nie jest uwzględniany."
 }

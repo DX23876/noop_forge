@@ -9543,5 +9543,14 @@
   "About %.1f lb less body fat each week, with strength training so the muscle stays": "每周约减少 %.1f lb 体脂，配合力量训练以保住肌肉",
   "About %.1f kg less body fat each week, with strength training so the muscle stays": "每周约减少 %.1f kg 体脂，配合力量训练以保住肌肉",
   "A study reached this pace": "有研究达到过这个速度",
-  "This pace is an estimate": "这个速度是估算值"
+  "This pace is an estimate": "这个速度是估算值",
+  "Already in your journal": "已在你的日志中",
+  "You log these in your journal. In your list they get a time and a reminder, and a tick there also counts in the journal. What you logged so far stays.": "这些项目你在日志中记录。在你的清单里它们会有时间和提醒，在那里打勾也会计入日志。你之前的记录会保留。",
+  "Add to my list": "加入我的清单",
+  "Logged on %lld days in the last three months": "最近三个月中有 %lld 天有记录",
+  "Choose the time yourself": "自己选择时间",
+  "Your strap and your phone are pairing. Keep them close together.": "你的手环和手机正在配对。请让它们靠近。",
+  "How warm was it?": "当时有多热？",
+  "Heat makes the same run harder. To take it into account, the app can ask Open-Meteo, a public weather service, about the hours of your workouts. It sends the day and the place rounded to about 10 km, and nothing about you.": "高温会让同样的跑步更吃力。为了把这一点考虑进去，应用可以向公共天气服务 Open-Meteo 查询你训练时段的天气。它只发送日期和四舍五入到约 10 km 的位置，不包含任何关于你的信息。",
+  "Without weather, heat is not taken into account.": "没有天气数据时，不会考虑高温。"
 }
