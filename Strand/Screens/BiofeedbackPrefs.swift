@@ -86,6 +86,11 @@ enum BiofeedbackPrefs {
         set { d.set(newValue, forKey: K.quietEnd) }
     }
 
+    /// When a check-in stays silent, with the wearer's own times: the same night `stressConfig` hands the detector.
+    static func quietHoursLine(night: (start: Int, end: Int) = QuietHoursReader.times(), style: NextStrapAlarm.Style = .app) -> String {
+        String(localized: "Never asks between \(NextStrapAlarm.timeOfDay(minutes: night.start, style: style)) and \(NextStrapAlarm.timeOfDay(minutes: night.end, style: style)).")
+    }
+
     /// Build the engine config from the persisted toggles, so the central L3 hook (Wave 3, in BLEManager's
     /// existing evaluateStress call-site) reads one consistent config.
     /// The quiet times are the one night every reader resolves (`QuietHoursReader.times`: the sleep window's

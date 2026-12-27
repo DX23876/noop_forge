@@ -4669,7 +4669,7 @@ struct TodayView: View {
     /// without a live view. Returns nil once a coefficient exists (a blank day is just a quiet one,
     /// not a missing input). Returns "No motion synced yet" when the strap has banked no motion —
     /// the motion half is the blocker, not the phone half, and the countdown that names only the
-    /// phone half is a lie. Otherwise returns the engine's `needsMoreDays` headline. Twin of the
+    /// phone half is a lie. Otherwise returns the `needsMoreDays` headline. Twin of the
     /// Kotlin `stepsCalibrationPrompt` guard.
     static func stepsCalibrationCaption(coefficient: Double, manualCoefficient: Double,
                                         hasBankedMotion: Bool, sampleDays: Int) -> String? {
@@ -4678,14 +4678,13 @@ struct TodayView: View {
         let status = StepsEstimateEngine.CalibrationStatus.needsMoreDays(
             have: sampleDays,
             need: StepsEstimateEngine.minCalibrationDays)
-        return status.headline
+        return StepsCalibrationFormat.headline(status)
     }
 
-    /// #760/#792: the caption under an ESTIMATED Steps tile: "est. · <status detail>", where the detail is
-    /// the engine's own STATUS line (manual k, or k=… from N days + confidence tier) built from the SAME
-    /// persisted calibration the estimate used. So a WHOOP 4.0 user can see WHY the number reads as it does
-    /// (and why it may look frozen at low confidence) right where they notice the "est." flag, matching
-    /// Android. Falls back to a bare "est." if no coefficient is recorded yet.
+    /// #760/#792: the caption under an ESTIMATED Steps tile: "est. · 6 days your phone also counted", built from
+    /// the SAME persisted calibration the estimate used, so a WHOOP 4.0 user can see WHY the number reads as it
+    /// does right where they notice the "est." flag. The engine's own detail line ("k=12.3 …") is fixed English
+    /// for the logs. Falls back to a bare "est." if no coefficient is recorded yet.
     private var stepsEstimateCaption: String {
         let status: StepsEstimateEngine.CalibrationStatus = profile.stepsCalibrationManual
             ? .manual(coefficient: profile.stepsCalibrationCoefficient,
@@ -4694,7 +4693,7 @@ struct TodayView: View {
                           sampleDays: profile.stepsCalibrationSampleDays,
                           confidence: profile.stepsCalibrationConfidence)
         guard profile.stepsCalibrationCoefficient > 0 else { return String(localized: "est.") }
-        return String(localized: "est. · \(status.detail)")
+        return String(localized: "est. · \(StepsCalibrationFormat.reason(status))")
     }
 
     // MARK: - Loading

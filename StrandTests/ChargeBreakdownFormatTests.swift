@@ -37,13 +37,13 @@ final class ChargeBreakdownFormatTests: XCTestCase {
         XCTAssertEqual(ChargeBreakdownFormat.chipColor(deltaPoints: 0), StrandPalette.textTertiary)
     }
 
-    func testDriverAccessibilityLabelReadsRowVerbatim() {
+    func testDriverAccessibilityLabelReadsTheRowInTheReadersWords() {
         let d = ChargeDriver(label: "Resting heart rate", deltaPoints: 4,
                              valueText: "58 bpm", baselineText: "61 bpm baseline",
                              verdict: "below baseline, supporting recovery")
         XCTAssertEqual(
             ChargeBreakdownFormat.driverAccessibilityLabel(d),
-            "Resting heart rate: up 4 points. 58 bpm, 61 bpm baseline. below baseline, supporting recovery.")
+            "Resting heart rate: up 4 points. 58 bpm, usually 61 bpm. below baseline, supporting recovery.")
     }
 
     func testDriverAccessibilityLabelOmitsEmptyBaselineAndHandlesNegativeAndZero() {
@@ -52,14 +52,14 @@ final class ChargeBreakdownFormatTests: XCTestCase {
                                verdict: "warmer than baseline, limiting recovery")
         XCTAssertEqual(
             ChargeBreakdownFormat.driverAccessibilityLabel(neg),
-            "Skin temperature: down 2 points. +0.4 C vs baseline. warmer than baseline, limiting recovery.")
+            "Skin temperature: down 2 points. \(ForgeToday.driverValue("+0.4 C vs baseline")). warmer than baseline, limiting recovery.")
 
         let zero = ChargeDriver(label: "Respiratory rate", deltaPoints: 0,
                                 valueText: "14.0 br/min", baselineText: "14.0 br/min baseline",
                                 verdict: "at baseline")
         XCTAssertEqual(
             ChargeBreakdownFormat.driverAccessibilityLabel(zero),
-            "Respiratory rate: no change. 14.0 br/min, 14.0 br/min baseline. at your usual.")
+            "Respiratory rate: no change. 14.0 /min, usually 14.0 /min. at your usual.")
 
         // singular point reads "point", not "points"
         let one = ChargeDriver(label: "HRV", deltaPoints: 1, valueText: "70 ms",
@@ -69,18 +69,15 @@ final class ChargeBreakdownFormatTests: XCTestCase {
 
     /// The VoiceOver label now routes the engine's label + verdict (which are localization KEYS) through
     /// `String(localized:)` before interpolating, so a localized build reads them translated instead of
-    /// leaking English. In the base (en) locale each key resolves to itself, so the sentence is unchanged:
-    /// this pins that the localization wiring did not alter the en output (the parity fix must stay
-    /// behaviour-preserving at source). The real engine label/verdict strings are used, so the assertion
+    /// leaking English. The figures go through `ForgeToday`, as on the page itself. The real engine label/verdict strings are used, so the assertion
     /// also proves those exact keys exist to localize.
     func testDriverAccessibilityLabelResolvesLabelAndVerdictThroughLocalization() {
         let d = ChargeDriver(label: "Heart rate variability", deltaPoints: 7,
                              valueText: "72 ms", baselineText: "64 ms baseline",
                              verdict: "above baseline, supporting recovery")
-        // en: keys resolve to themselves -> identical to the pre-localization sentence.
         XCTAssertEqual(
             ChargeBreakdownFormat.driverAccessibilityLabel(d),
-            "Heart rate variability: up 7 points. 72 ms, 64 ms baseline. above baseline, supporting recovery.")
+            "Heart rate variability: up 7 points. 72 ms, usually 64 ms. above baseline, supporting recovery.")
     }
 
     // MARK: - A3: confidence tier chip (pure presentation of the EXISTING confidence)
