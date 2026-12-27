@@ -297,7 +297,7 @@
     <string name="coach_settings_length">Длина ответа</string>
     <string name="coach_settings_privacy_level">Уровень конфиденциальности</string>
     <string name="coach_settings_proactive">Проактивные сообщения</string>
-    <string name="coach_settings_style">Coachинг стиль</string>
+    <string name="coach_settings_style">Стиль коучинга</string>
     <string name="coach_settings_summarise">Подведите итоги прошлых чатов</string>
     <string name="coach_setup_key">API-ключ</string>
     <string name="coach_setup_key_optional">API-ключ (необязательно)</string>
@@ -5228,7 +5228,7 @@
     <string name="fsp6_ack_detail">Сторонний контент, который Forge использует на условиях его собственной лицензии.</string>
     <string name="fsp6_ack_intro">Forge использует следующий сторонний контент на условиях его собственной лицензии. Лицензия в одной области (код, данные, медиа) не считается лицензией в другой.</string>
     <string name="fsp6_ack_theme_based_on">Оформление %1$s основано на %2$s, автор %3$s.</string>
-    <string name="fsp6_coach_coaching">Coachинг</string>
+    <string name="fsp6_coach_coaching">Коучинг</string>
     <string name="fsp6_coach_coaching_detail">Стиль, то, как вы открываете Coach, и ежедневные проверки.</string>
     <string name="fsp6_coach_conn">Подключение и модель</string>
     <string name="fsp6_coach_conn_detail">Провайдер, ключ API и какая модель отвечает.</string>

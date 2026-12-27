@@ -216998,7 +216998,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coachинг"
+            "value" : "Коучинг"
           }
         },
         "zh-Hans" : {
@@ -217120,7 +217120,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coachинговая модель"
+            "value" : "Модель коучинга"
           }
         },
         "zh-Hans" : {
@@ -217184,7 +217184,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coachинг стиль"
+            "value" : "Стиль коучинга"
           }
         },
         "zh-Hans" : {
