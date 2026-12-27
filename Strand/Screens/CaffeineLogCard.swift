@@ -165,10 +165,11 @@ struct CaffeineLogCard: View {
     /// model's `isPastCutoff` so the UI and the cutoff math can't drift. Each intake's wall-clock minute is
     /// compared against the cutoff derived from the user's bedtime.
     private var latePastCutoffCount: Int {
-        store.allIntakes.filter { intake in
-            CaffeineDecay.isPastCutoff(intakeMinutes: minutesSinceMidnight(intake.at),
-                                       bedtimeMinutes: bedtimeMinutes)
-        }.count
+        store.allIntakes.filter(isLate).count
+    }
+
+    private func isLate(_ intake: CaffeineIntake) -> Bool {
+        CaffeineDecay.isPastCutoff(intakeMinutes: minutesSinceMidnight(intake.at), bedtimeMinutes: bedtimeMinutes)
     }
 
     private var lateNudgeText: String {
@@ -285,9 +286,17 @@ struct CaffeineLogCard: View {
             .foregroundStyle(StrandPalette.textTertiary)
         ForEach(store.allIntakes) { intake in
             HStack {
-                Text(intakeLabel(intake))
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textPrimary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(intakeLabel(intake))
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    // Which of them the hint above means.
+                    if cutoffEnabled, isLate(intake) {
+                        Text("After your cutoff at \(cutoffTimeLabel)")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.statusWarningForeground)
+                    }
+                }
                 Spacer()
                 // No remove control on an imported intake (#949): the next sync re-reads the same window
                 // from Apple Health and would bring it straight back, so offering the button would be

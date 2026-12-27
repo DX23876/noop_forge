@@ -199,8 +199,8 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
             var draft5 by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.padding(vertical = ForgeMetrics.space1)) {
                 Text(stringResource(R.string.l10n_settings_screen_strap_name_350de547), style = Forge.type.body, color = colors.text)
-                Text(stringResource(if (unlocked) R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341
-                                    else R.string.l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c),
+                Text(if (unlocked) stringResource(R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341)
+                     else com.noop.core.StudioText.t("Renaming is not supported on a WHOOP 5.0 or MG yet."),
                      style = Forge.type.footnote, color = colors.textSecondary)
                 if (unlocked) {
                     OutlinedTextField(value = draft5, onValueChange = { draft5 = it.take(24) }, singleLine = true,

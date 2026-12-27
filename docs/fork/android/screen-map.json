@@ -200,7 +200,7 @@
     },
     "devices": {
       "ios": ["Strand/Screens/DevicesView.swift", "Strand/Screens/AddDeviceWizard.swift", "Strand/Screens/StrapChoiceCard.swift", "Strand/Screens/StrapTapHint.swift", "Strand/Screens/BatteryDetailView.swift", "Strand/Screens/ReinstallReminderLine.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/DevicesScreen.kt", "android/app/src/main/java/com/noop/ui/AddDeviceWizard.kt", "android/app/src/main/java/com/noop/ui/StrapChoicePrompt.kt", "android/app/src/main/java/com/noop/ui/ConnectionHelp.kt", "android/app/src/main/java/com/noop/ui/WhoopModelComparisonScreen.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePairing.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeStrapBattery.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/DevicesScreen.kt", "android/app/src/main/java/com/noop/ui/AddDeviceWizard.kt", "android/app/src/main/java/com/noop/ui/StrapChoicePrompt.kt", "android/app/src/main/java/com/noop/ui/ConnectionHelp.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePairing.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeStrapBattery.kt"]
     },
     "breathe": {
       "ios": ["Strand/Screens/BreathingView.swift", "Strand/Screens/BiofeedbackController.swift", "Strand/Screens/BiofeedbackPrefs.swift"],
@@ -232,7 +232,7 @@
     },
     "how-forge-works": {
       "ios": ["Strand/Screens/HowNoopWorksView.swift", "Strand/Screens/IntelligenceView.swift", "Strand/Screens/ScoringGuideView.swift", "Strand/Screens/NoopLimitationsView.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/HowNoopWorksScreen.kt", "android/app/src/main/java/com/noop/ui/IntelligenceScreen.kt", "android/app/src/main/java/com/noop/ui/ScoringGuideScreen.kt", "android/app/src/main/java/com/noop/ui/NoopLimitationsScreen.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/HowNoopWorksScreen.kt", "android/app/src/main/java/com/noop/ui/IntelligenceScreen.kt", "android/app/src/main/java/com/noop/ui/ScoringGuideScreen.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsLimitations.kt"]
     },
     "updates": {
       "ios": ["Strand/Screens/UpdatesInboxView.swift", "Strand/Screens/WhatsNewView.swift"],

@@ -40,6 +40,14 @@ final class DevicePillStateTests: XCTestCase {
             "Active · Live")
     }
 
+    func testDisconnectingSaysSoWhileTheLinkCloses() {
+        XCTAssertEqual(
+            DevicePillState.resolve(isArchived: false, isActive: true, isReconnecting: false,
+                                     bondRefused: true, isLiveConnected: true, expectsLink: true,
+                                     isDisconnecting: true).label,
+            "Disconnecting…")
+    }
+
     func testNonActiveAndArchived() {
         XCTAssertEqual(
             DevicePillState.resolve(isArchived: false, isActive: false, isReconnecting: false,

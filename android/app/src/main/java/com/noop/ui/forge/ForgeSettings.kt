@@ -147,7 +147,6 @@ import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
 import com.noop.ui.LightTokens
 import com.noop.ui.LocalHostedChrome
-import com.noop.ui.NoopLimitationsScreen
 import com.noop.ui.LiveSessionRunner
 import com.noop.ui.NoopPrefs
 import com.noop.ui.NotificationsSettingsScreen
@@ -164,7 +163,6 @@ import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
 import com.noop.ui.WhatsNewSheet
-import com.noop.ui.WhoopModelComparisonScreen
 import com.noop.ui.waistCmStep
 import com.noop.ui.waistInchesStep
 import com.noop.ui.watchActive
@@ -257,7 +255,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
     HowScores(R.string.forge_set_how_scores),
     HowItWorks(R.string.forge_help_title),
-    ModelComparison(R.string.l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a, closes = true),
     Limitations(R.string.nav_noop_limitations),
     TestCentre(R.string.nav_test_centre),
     // Settings parity, wave 3: the pages the Test Centre index opens, and the classic screen (reached from All settings).
@@ -789,7 +786,6 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.ScoringGuide -> Hosted(stringResource(sub.titleRes), onBack) { ScoringGuideScreen(onClose = onBack) }
         ForgeSettingsSub.HowScores -> HowScoresPage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.HowItWorks -> ForgeHelpPage(stringResource(sub.titleRes), onBack)
-        ForgeSettingsSub.ModelComparison -> Hosted(stringResource(sub.titleRes), onBack) { WhoopModelComparisonScreen(onClose = onBack) }
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
         ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) {
@@ -798,7 +794,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage(onBack)
         ForgeSettingsSub.AppleHealth -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.AppleHealthScreen(viewModel) }
         ForgeSettingsSub.SelfHostedPush -> Hosted(stringResource(sub.titleRes), onBack) { SelfHostedPushScreen() }
-        ForgeSettingsSub.Limitations -> LimitationsSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.Limitations -> LimitationsSettingsPage(MoreDest.WhatIsRead.pageTitle(), onBack)
         ForgeSettingsSub.TestCentre -> TestCentreSettingsPage(viewModel, stringResource(sub.titleRes), onBack, onOpen)
         ForgeSettingsSub.TestCentreModes, ForgeSettingsSub.TestCentreProtocol, ForgeSettingsSub.TestCentreDiagnostics,
         ForgeSettingsSub.TestCentreExport, ForgeSettingsSub.TestCentreExperimental ->

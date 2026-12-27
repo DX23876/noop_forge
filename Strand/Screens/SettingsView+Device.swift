@@ -90,6 +90,13 @@ extension SettingsPageContent {
         if live.connected && selectedWhoopModelRaw == WhoopModel.whoop4.rawValue {
             rowDivider
             strapNameControl
+        } else if live.connected && live.activeIsWhoop {
+            rowDivider
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Strap name").strandOverline()
+                Text("Renaming is not supported on a WHOOP 5.0 or MG yet.")
+                    .settingsCaption()
+            }
         }
     }
 

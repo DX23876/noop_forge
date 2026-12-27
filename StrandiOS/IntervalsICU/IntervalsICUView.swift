@@ -97,7 +97,8 @@ struct IntervalsICUView: View {
 
     private var wellnessGroup: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            SettingsSubGroup(title: "Send values") {
+            SettingsSubGroup(title: "Send values",
+                             note: Text("One record per day. Only values Forge has and that are switched on go; nothing you typed in intervals.icu is overwritten.")) {
                 directionToggle(.wellness, title: "Send values")
                 if model.settings.isEnabled(.wellness) {
                     modeRow(.wellness, title: String(localized: "Send"))
@@ -130,6 +131,11 @@ struct IntervalsICUView: View {
                     modeRow(.upload, title: String(localized: "Upload"))
                 }
             }
+            if model.lastSuccess(.upload) != nil, let uploaded = model.status.upload.lastCount {
+                Text("\(uploaded) uploaded, \(model.lastSkipped(.upload)) skipped")
+                    .settingsCaption()
+                    .padding(.horizontal, 6)
+            }
             sentStatusLines(.upload)
         }
     }
@@ -150,7 +156,7 @@ struct IntervalsICUView: View {
                 }
             }
             if model.lastSuccess(.download) != nil, let fetched = model.status.download.lastCount {
-                Text("\(fetched) fetched, \(model.lastDownloadSkipped) skipped")
+                Text("\(fetched) fetched, \(model.lastSkipped(.download)) skipped")
                     .settingsCaption()
                     .padding(.horizontal, 6)
             }

@@ -136,6 +136,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
     var lastLoggedMl by remember { mutableStateOf<Int?>(null) }
     // The custom-amount dialog (the "custom container size" - log any ml the quick buttons don't cover).
     var showCustom by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
 
     val log: (Int) -> Unit = { amount ->
         scope.launch {
@@ -171,6 +172,20 @@ fun HydrationScreen(viewModel: AppViewModel) {
                 showCustom = false
                 log(ml)
             },
+        )
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(StudioText.t("Clear today's water?")) },
+            text = { Text(StudioText.t("Everything you logged by hand today is removed. Water from other apps stays.")) },
+            confirmButton = {
+                TextButton(onClick = { confirmClear = false; remove((totalMl - importedMl).toInt()) }) {
+                    Text(StudioText.t("Clear today"), color = Palette.statusCritical)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(StudioText.t("Cancel")) } },
         )
     }
 
@@ -391,11 +406,11 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             val manualMl = (totalMl - importedMl).toInt()
                             if (manualMl > 0) {
                                 NoopButton(
-                                    text = uiString(R.string.l10n_hydration_screen_clear_today_1be870ea),
+                                    text = StudioText.t("Clear today"),
                                     leadingIcon = Icons.Filled.Delete,
                                     kind = NoopButtonKind.Secondary,
                                     modifier = Modifier.weight(1f),
-                                ) { remove(manualMl) }
+                                ) { confirmClear = true }
                             }
                         }
                     }

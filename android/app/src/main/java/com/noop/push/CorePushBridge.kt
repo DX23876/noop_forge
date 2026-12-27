@@ -77,6 +77,11 @@ internal object CorePushBridge {
 
     private fun strings(a: JSONArray?): List<String> = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
 
+    /** The failure in words, or null without the core. */
+    fun failureText(failure: PushFailure): String? = call("push.failureText", JSONObject()
+        .put("code", failure.code.name).put("httpStatus", failure.httpStatus ?: JSONObject.NULL)
+        .put("receiverCode", failure.receiverCode ?: JSONObject.NULL))?.optString("text")?.ifEmpty { null }
+
     // MARK: endpoint
 
     /** The core's endpoint policy; without the core every destination is refused. */

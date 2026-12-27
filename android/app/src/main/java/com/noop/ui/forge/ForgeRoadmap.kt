@@ -513,9 +513,12 @@ internal fun WishesSection() {
                      color = Forge.colors.textSecondary)
             }
         }
-        Text(stringResource(R.string.forge_roadmap_suggest_note), style = Forge.type.caption,
-             color = Forge.colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
+        // Before sending only: afterwards the line in the card says what happens next.
+        if (!arrived && sendFailure == null) {
+            Text(stringResource(R.string.forge_roadmap_suggest_note), style = Forge.type.caption,
+                 color = Forge.colors.textSecondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
+        }
     }
 
     if (page.suggestions.isNotEmpty()) {

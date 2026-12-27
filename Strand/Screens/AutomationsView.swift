@@ -702,9 +702,14 @@ struct AutomationsView: View {
             Text("\(Night.clockString(nap.start)) to \(Night.clockString(nap.end))")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
-            HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("\(nap.durationMin) min")
-                if let bpm = nap.meanHr { Text("\(bpm) bpm") }
+                // Why it was found.
+                if let bpm = nap.meanHr {
+                    Text("Quiet and settled, mean HR ~\(bpm) bpm.")
+                } else {
+                    Text("Quiet and settled.")
+                }
             }
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
