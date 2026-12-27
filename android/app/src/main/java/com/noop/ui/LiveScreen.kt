@@ -399,7 +399,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                 )
                 Text(
                     if (live.syncChunksThisSession > 0)
-                        stringResource(R.string.live_sync_history_chunks, live.syncChunksThisSession)
+                        com.noop.core.StudioText.t("Syncing strap history…") + " " +
+                            com.noop.core.StudioText.t("%lld parts loaded", live.syncChunksThisSession)
                     else stringResource(R.string.live_sync_history),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,

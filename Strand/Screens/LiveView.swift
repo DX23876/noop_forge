@@ -1583,7 +1583,7 @@ private struct LiveSignalTrustRail: View {
                   tint: connectionModeColor,
                   frac: activeConnection && live.encryptedBond ? 1 : activeConnection ? 0.66 : ringStreaming ? 0.66 : live.connected ? 0.33 : nil),
             .init(title: String(localized: "History sync"),
-                  value: live.backfilling ? String(localized: "\(live.syncChunksThisSession) chunks") : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt),
+                  value: live.backfilling ? String(localized: "\(live.syncChunksThisSession) parts loaded") : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt),
                   detail: syncDetail,
                   icon: "clock.arrow.circlepath",
                   tint: live.backfilling ? StrandPalette.metricCyan : StrandPalette.textSecondary,

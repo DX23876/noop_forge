@@ -5837,7 +5837,7 @@ private struct RecordingStatusLight: View {
     private func accessibilityLabel(state: RecordingState?, syncing: Bool) -> Text {
         if syncing {
             let n = live.syncChunksThisSession
-            return Text(n > 0 ? String(localized: "Syncing strap history, chunk \(n)")
+            return Text(n > 0 ? String(localized: "Syncing strap history, \(n) parts")
                                : String(localized: "Syncing strap history"))
         }
         let base = state?.accessibilityText ?? String(localized: "Recording status, not shown for a past day")

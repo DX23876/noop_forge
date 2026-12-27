@@ -2022,14 +2022,9 @@ struct ForgeTodayView: View {
         next.explanations = next.explanations.filter { !explanationIds.contains($0.value) }
         // The data's own notices: the Momentum signals worth an entry and a night still on the strap, each
         // through the week-long cooldown of its topic.
-        var momentumContext = DashboardMomentum.context(
-            displayDay: displayDay, allDays: allDays, hrvBaseline: repo.chargeBaselines?.hrv, restTraits: repo.restTraits,
-            dayKey: todayKey, isToday: true,
-            steps: DailyStepsReading.resolve(strapSteps: displayDay?.steps, appleSteps: nil, estimatedSteps: nil),
-            stepGoal: momentumStepGoal, live: DashboardMomentum.LiveInput(model: model),
-            trainingGuidance: repo.trainingGuidance)
-        // The morning talk and an honoured workout (memory coach plan, package 7), the same rows Android's feed builds.
-        momentumContext.moments = await repo.livelyMoments(now: now)
+        let momentumContext = await DashboardMomentum.todayContext(repo: repo, model: model, displayDay: displayDay,
+                                                                   allDays: allDays, dayKey: todayKey,
+                                                                   stepGoal: momentumStepGoal, now: now)
         let momentum = MomentumResolver.feed(context: momentumContext, snoozedRaw: momentumSnoozedRaw,
                                              lastKind: momentumLastKind, lastAt: momentumLastAt, retrospective: false)
         // The wake of a night that is still being scored, if there is one, with whether an offload is
