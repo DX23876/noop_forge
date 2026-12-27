@@ -1,4 +1,5 @@
 import XCTest
+import StrandCore
 #if NOOP_CORE_TESTS
 @testable import NoopCore
 #else
@@ -228,6 +229,45 @@ final class GoalCatalogModelTests: XCTestCase {
         XCTAssertEqual(migrated.measure?.weeklyGoalId, weekly.id)
         XCTAssertEqual(migrated.measure?.adherenceWeeks, 12)
         XCTAssertEqual(migrated.history.filter { $0.what == "Linked to a goal template" }.count, 1)
+    }
+
+    /// A weekly goal an earlier release made on the day of the conversion gets its long-term goal's start, and the week
+    /// it was judged from the middle is judged again. One the wearer set keeps its start.
+    func testAWeeklyGoalOfAnEarlierConversionStartsWithItsGoal() throws {
+        let d = defaults()
+        let store = CoachGoalStore(defaults: d)
+        let periods = PeriodGoalStore(defaults: d)
+        let set = Date(timeIntervalSince1970: 1_790_000_000)
+        let converted = set.addingTimeInterval(30 * 86_400)
+        func goal(_ weekly: UUID) -> CoachGoal {
+            var g = CoachGoal(kind: .consistency, title: "Train", target: 3, createdAt: set)
+            g.templateId = GoalTemplateID.trainingWeekly.rawValue
+            var spec = GoalMeasureSpec(metric: .weeklyAdherence)
+            spec.weeklyGoalId = weekly
+            g.measure = spec
+            g.history = [.init(date: converted, what: "Linked to a goal template")]
+            return g
+        }
+        let made = UUID(), own = UUID()
+        let first = goal(made), second = goal(own)
+        store.goals = [first, second]
+        periods.goals = [
+            PeriodGoal(id: made, metric: .workouts, period: .week, target: 3, parentGoalId: first.id,
+                       createdAt: converted.addingTimeInterval(0.01)),
+            PeriodGoal(id: own, metric: .workouts, period: .week, target: 3, parentGoalId: second.id,
+                       createdAt: converted.addingTimeInterval(-5)),
+        ]
+        func result(_ start: Date) -> PeriodGoalResult {
+            .init(goalId: made, periodStart: StoreReader.localDayKey(start), target: 3, value: 1, outcome: .missed, frozenAt: start)
+        }
+        periods.freeze([result(converted.addingTimeInterval(-2 * 86_400)), result(converted.addingTimeInterval(5 * 86_400))])
+
+        store.assignTemplatesToLegacyGoals(periodStore: periods, today: "2026-11-01")
+
+        XCTAssertEqual(periods.goal(id: made)?.createdAt, set)
+        XCTAssertEqual(periods.goal(id: own)?.createdAt, converted.addingTimeInterval(-5))
+        XCTAssertEqual(periods.results(for: made).map(\.periodStart),
+                       [StoreReader.localDayKey(converted.addingTimeInterval(5 * 86_400))])
     }
 
     /// An open weekly workouts goal that serves nothing else is adopted rather than doubled.

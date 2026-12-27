@@ -281,7 +281,8 @@ struct PeriodGoal: Codable, Identifiable, Equatable {
     var oneOffPeriodStart: String?
     var pauseIntervals: [CoachGoal.PauseInterval]
     var targetHistory: [TargetChange]
-    let createdAt: Date
+    /// Set once; only `PeriodGoalStore.startWithParent` moves it, for a goal the app itself made.
+    fileprivate(set) var createdAt: Date
     var endedAt: Date?
     /// A suggested step-up the wearer already answered for a given period start, so it is asked once.
     var rampAnsweredPeriods: [String]
@@ -662,6 +663,16 @@ final class PeriodGoalStore: ObservableObject {
     func link(_ id: UUID, to parentId: UUID) {
         guard let index = goals.firstIndex(where: { $0.id == id }) else { return }
         goals[index].parentGoalId = parentId
+    }
+
+    /// A weekly goal the app made for a long-term goal runs from that goal's start. An earlier release began it on the
+    /// day it was made, so sessions of that same week stood in the list and not in the goal: that week is judged again.
+    func startWithParent(_ id: UUID, at start: Date) {
+        guard let index = goals.firstIndex(where: { $0.id == id }), goals[index].createdAt > start else { return }
+        let made = goals[index].createdAt
+        let from = StoreReader.localDayKey(made.addingTimeInterval(-7 * 86_400)), day = StoreReader.localDayKey(made)
+        goals[index].createdAt = start
+        results.removeAll { $0.goalId == id && $0.periodStart > from && $0.periodStart <= day }
     }
 
     /// The long-term goal deleted: only the link goes.
