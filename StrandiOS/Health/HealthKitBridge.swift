@@ -2883,7 +2883,7 @@ final class HealthKitBridge: ObservableObject {
             let start = Date(timeIntervalSince1970: recording?.timeline.startUnixSeconds ?? TimeInterval(row.startTs))
             let end = Date(timeIntervalSince1970: recording?.timeline.endUnixSeconds ?? TimeInterval(row.endTs))
             guard end > start else { throw CocoaError(.validationMissingMandatoryProperty) }
-            let route = recording?.route ?? RouteStore.loadWithPoints(startTs: row.startTs, sport: row.sport)
+            let route = (recording?.route ?? RouteStore.loadWithPoints(startTs: row.startTs, sport: row.sport)).map { WorkoutRouteWindow.route($0, from: row.startTs, to: row.endTs) }
             let heartRate = try await ownHeartRateSamples(start: start, end: end).filter { sample in
                 !(recording?.timeline.pauses ?? []).contains { pause in
                     sample.endDate.timeIntervalSince1970 > pause.startUnixSeconds && sample.startDate.timeIntervalSince1970 < (pause.endUnixSeconds ?? end.timeIntervalSince1970)

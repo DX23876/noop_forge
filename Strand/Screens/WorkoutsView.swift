@@ -365,7 +365,7 @@ struct WorkoutsView: View {
             ManualWorkoutSheet(editing: target.editing, hrSource: repo) { row, replacing in
                 Task {
                     // A copy pre-fills the form but replaces nothing — see `WorkoutSheetTarget.isCopy`.
-                    await repo.saveManualWorkout(row, replacing: target.isCopy ? nil : replacing)
+                    let saved = await repo.saveEditedWorkout(row, replacing: target.isCopy ? nil : replacing)
                     // An existing edit must reach the list without waiting for the full scoring pass (#1488).
                     if !target.isCopy && replacing != nil { await reload() }
                     // #598: rescore the just-added workout from the strap's HR for its window NOW, so its
@@ -377,7 +377,7 @@ struct WorkoutsView: View {
                     // because the analysis pass itself deletes and re-inserts DETECTED workouts in the window
                     // it just scored — marking there would have every pass invalidate its own output. So the
                     // days this edit touches have to be re-derived by naming it, not by the fingerprint noticing.
-                    await intelligence.analyzeRecent(editedWorkouts: [row] + (replacing.map { [$0] } ?? []))
+                    await intelligence.analyzeRecent(editedWorkouts: [saved] + (replacing.map { [$0] } ?? []))
                     await reload()
                     // Post-log note (#439): if this sport now has a solid/building recovery-cost
                     // entry, surface its personal-pattern sentence as a transient caption.

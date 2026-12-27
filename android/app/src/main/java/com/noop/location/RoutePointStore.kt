@@ -35,6 +35,16 @@ object RoutePointStore {
         if (file.exists()) decode(file.readText()).takeIf { it.size >= 2 } else null
     }.getOrNull()
 
+    /**
+     * The points that lie within the workout. The file keeps the whole way of a shortened one, for the way back; the pages and the
+     * exports show this part (iOS `WorkoutRouteWindow`). A few seconds around the ends belong to it: the first fix comes before
+     * the clock starts, the last after it stops.
+     */
+    fun within(points: List<RoutePoint>, startTs: Long, endTs: Long): List<RoutePoint> {
+        val window = (startTs - 30) * 1000..(maxOf(startTs, endTs) + 30) * 1000
+        return if (points.all { it.tMs in window }) points else points.filter { it.tMs in window }
+    }
+
     /** Hands the points of one workout to another start or sport, after an edit or a merge. Without a file nothing happens. */
     fun move(context: Context, fromTs: Long, fromSport: String, toTs: Long, toSport: String) =
         move(File(context.filesDir, DIR), fromTs, fromSport, toTs, toSport)

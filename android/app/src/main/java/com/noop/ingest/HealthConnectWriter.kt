@@ -646,7 +646,7 @@ object HealthConnectWriter {
         // The measured route, only where the wearer granted route writing; a session without it still goes.
         val route = RoutePointStore.load(context, row.startTs, row.sport)?.let { points ->
             val granted = runCatching { client.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())
-            if (granted.containsAll(EXERCISE_ROUTE_PERMISSIONS)) exerciseRoute(row, points) else null
+            if (granted.containsAll(EXERCISE_ROUTE_PERMISSIONS)) exerciseRoute(row, RoutePointStore.within(points, row.startTs, row.endTs)) else null
         }
         val recs = buildExerciseRecords(row, exerciseType, route)
         val result = runCatching { client.insertRecords(recs); recs.size }

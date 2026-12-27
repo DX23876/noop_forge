@@ -1,6 +1,7 @@
 import SwiftUI
 import StrandDesign
 import StrandCore
+import WhoopStore
 
 /// The finished recording remains visible until its durable save has succeeded.
 struct WorkoutCompletionView: View {
@@ -10,24 +11,44 @@ struct WorkoutCompletionView: View {
     @EnvironmentObject private var session: ActiveSessionController
     @AppStorage(UnitPrefs.systemKey) private var units = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceUnits = ""
+    /// The shorter workout, once the wearer said that the stop was forgotten: the summary then shows its figures.
+    @State private var cut: (row: WorkoutRow, recording: CompletedWorkoutRecording?)?
+    #if os(iOS)
+    @EnvironmentObject private var repo: Repository
+    @State private var after: AfterWorkout.Answer?
+    @State private var afterRead = false
+    /// Nothing is celebrated while the stop may have been forgotten, and nothing before that is known.
+    private var celebrates: Bool { afterRead && after?.stop == nil }
+    #endif
+
+    private var row: WorkoutRow { cut?.row ?? completion.recording.row }
+    /// nil when the shorter workout has no recording of its own.
+    private var timeline: WorkoutRecordingTimeline? { cut.map { $0.recording?.timeline } ?? completion.recording.timeline }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                    Text(WorkoutSource.localizedDisplaySport(completion.recording.row.sport))
+                    Text(WorkoutSource.localizedDisplaySport(row.sport))
                         .font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
                     saveStatus
+                    #if os(iOS)
+                    if let after { WorkoutAfterCard(row: row, answer: after, changed: { now in Task { await take(now) } }) }
+                    #endif
                     takeaway
                     #if os(iOS)
-                    MedalLine(row: completion.recording.row, saved: completion.status == .saved)
-                    RunWalkCheck(row: completion.recording.row, saved: completion.status == .saved)
+                    MedalLine(row: row, saved: celebrates)
+                    RunWalkCheck(row: row, saved: completion.status == .saved)
                     #endif
                     metrics
+                    #if os(iOS)
+                    if celebrates, after?.bests.isEmpty != false, cut == nil, let personalBest = completion.personalBest { WorkoutPersonalBestView(result: personalBest) }
+                    #else
                     if let personalBest = completion.personalBest { WorkoutPersonalBestView(result: personalBest) }
-                    WorkoutRecordingSectionsView(timeline: completion.recording.timeline,
-                                                 seconds: completion.recording.row.durationS ?? 0,
-                                                 sport: completion.recording.row.sport)
+                    #endif
+                    if let timeline {
+                        WorkoutRecordingSectionsView(timeline: timeline, seconds: row.durationS ?? 0, sport: row.sport)
+                    }
                     zones
                 }
                 .screenPadding()
@@ -47,7 +68,22 @@ struct WorkoutCompletionView: View {
             }
         }
         .interactiveDismissDisabled()
+        #if os(iOS)
+        .task(id: completion.status) {
+            guard completion.status == .saved, !afterRead else { return }
+            after = await WorkoutAfterCard.read(row, repo: repo)
+            afterRead = true
+        }
+        #endif
     }
+
+    #if os(iOS)
+    /// After an answer to the question: the shorter workout with its own recording, then what it brought.
+    private func take(_ now: WorkoutRow) async {
+        if now != row { cut = (now, (try? await repo.workoutRecordings(for: now))?.first) }
+        after = await WorkoutAfterCard.read(now, repo: repo)
+    }
+    #endif
 
     @ViewBuilder
     private var saveStatus: some View {
@@ -74,16 +110,15 @@ struct WorkoutCompletionView: View {
     /// The one sentence on what the recording brought (`SessionTakeawayText`).
     @ViewBuilder
     private var takeaway: some View {
-        let row = completion.recording.row, seconds = row.durationS ?? 0
-        if let line = SessionTakeawayText.cardio(sport: row.sport, seconds: seconds,
-                                                 zoneSeconds: completion.recording.timeline.zoneSeconds(at: seconds)) {
+        let seconds = row.durationS ?? 0
+        if let timeline, let line = SessionTakeawayText.cardio(sport: row.sport, seconds: seconds,
+                                                 zoneSeconds: timeline.zoneSeconds(at: seconds)) {
             Text(line).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var metrics: some View {
-        let row = completion.recording.row
         let system = UnitPrefs.resolveDistance(system: UnitSystem(rawValue: units) ?? .metric, override: distanceUnits)
         return VStack(spacing: 0) {
             LiveWorkoutMetricRow(value: ActiveWorkoutClock.clock(Int(row.durationS ?? 0)), unit: "",
@@ -109,7 +144,7 @@ struct WorkoutCompletionView: View {
 
     @ViewBuilder
     private var zones: some View {
-        let seconds = completion.recording.timeline.zoneSeconds(at: completion.recording.row.durationS ?? 0)
+        let seconds = timeline?.zoneSeconds(at: row.durationS ?? 0) ?? []
         if seconds.count == 5 {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("Heart rate zones").font(StrandFont.headline)

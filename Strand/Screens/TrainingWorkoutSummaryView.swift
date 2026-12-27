@@ -60,6 +60,10 @@ struct StrengthWorkoutSummaryView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: NoopMetrics.sectionGap) {
+                    #if os(iOS)
+                    // Its answer changes every figure below, so the summary closes and the workout's page shows the new ones.
+                    if let canonicalRow { WorkoutStopSlot(row: canonicalRow) { _ in dismiss() } }
+                    #endif
                     NoopCard(tint: StrandPalette.chargeColor) {
                         VStack(spacing: NoopMetrics.space3) {
                             Image(systemName: "checkmark.circle.fill")

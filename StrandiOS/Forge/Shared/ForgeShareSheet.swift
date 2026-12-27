@@ -31,6 +31,8 @@ struct ForgeShareSheet<Picture: View>: View {
     var note: String?
     /// False when nothing may leave the phone right now; `note` then says why.
     var allowed = true
+    /// Called with the options that are on, for a caller whose picture has to be made anew for them.
+    var changed: (Set<String>) -> Void = { _ in }
     /// The picture for the options that are on and the chosen format.
     @ViewBuilder let picture: (Set<String>, ForgePictureFormat) -> Picture
     @State private var on: Set<String>
@@ -38,13 +40,15 @@ struct ForgeShareSheet<Picture: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     init(title: String = String(localized: "Share a picture"), fileName: String, options: [ForgePictureOption], formats: [ForgePictureFormat] = ForgePictureFormat.allCases,
-         note: String? = nil, allowed: Bool = true, @ViewBuilder picture: @escaping (Set<String>, ForgePictureFormat) -> Picture) {
+         note: String? = nil, allowed: Bool = true, changed: @escaping (Set<String>) -> Void = { _ in },
+         @ViewBuilder picture: @escaping (Set<String>, ForgePictureFormat) -> Picture) {
         self.title = title
         self.fileName = fileName
         self.options = options
         self.formats = formats
         self.note = note
         self.allowed = allowed
+        self.changed = changed
         self.picture = picture
         _on = State(initialValue: Set(options.filter(\.startsOn).map(\.id)))
         _format = State(initialValue: formats.first ?? .tall)
@@ -71,7 +75,7 @@ struct ForgeShareSheet<Picture: View>: View {
                             ForEach(Array(options.enumerated()), id: \.element.id) { index, item in
                                 if index > 0 { ForgeRowDivider(inset: 16) }
                                 Toggle(isOn: Binding(get: { on.contains(item.id) },
-                                                     set: { if $0 { on.insert(item.id) } else { on.remove(item.id) } })) {
+                                                     set: { if $0 { on.insert(item.id) } else { on.remove(item.id) }; changed(on) })) {
                                     Text(verbatim: item.label).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                                 }
                                 .tint(ForgeColor.accent)

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,11 +21,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
@@ -46,7 +42,6 @@ import com.noop.core.CoreStrengthRound
 import com.noop.core.StudioText
 import com.noop.ui.forge.studio.StudioPhotoImage
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -59,31 +54,24 @@ import java.io.File
 @Composable
 internal fun StrengthPictureSheet(workoutId: String, startTs: Long, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var showsWeights by remember { mutableStateOf(true) }
-    var content by remember { mutableStateOf<CoreStrengthRound.Picture?>(null) }
+    var asked by remember { mutableStateOf(setOf(WEIGHTS)) }
+    var content by remember { mutableStateOf<Pair<Set<String>, CoreStrengthRound.Picture>?>(null) }
     var failed by remember { mutableStateOf(false) }
-    val recording = remember { Picture() }
-    LaunchedEffect(workoutId, showsWeights) {
-        val read = core(context) { CoreStrengthRound.picture(workoutId, showsWeights) }
+    LaunchedEffect(workoutId, asked) {
+        val read = core(context) { CoreStrengthRound.picture(workoutId, WEIGHTS in asked) }
         failed = read == null
-        if (read != null) content = read
+        if (read != null) content = asked to read
     }
-    StrengthSheet(StudioText.t("Share as a picture"), onDismiss, confirm = StudioText.t("Share"), canConfirm = content != null,
-                  onConfirm = {
-                      val app = context
-                      scope.launch(Dispatchers.Main.immediate + kotlinx.coroutines.NonCancellable) { sharePicture(app, recording,
-                          "forge-workout-" + java.time.Instant.ofEpochSecond(startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()) }
-                  }) {
-        val shown = content
-        when {
-            shown != null -> StrengthPictureCard(shown, Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(ForgeMetrics.featureRadius)).recordInto(recording))
-            failed -> ReportNote(StudioText.t("That could not be read. Try again."))
-            else -> ForgePageLoading(cards = 1)
-        }
-        ToggleRow(StudioText.t("Show weights"), null, showsWeights) { showsWeights = it }
+    val day = java.time.Instant.ofEpochSecond(startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    // Nothing leaves before the picture is the one for the switches as they stand.
+    ForgeShareSheet("forge-workout-$day", onDismiss, options = listOf(ForgePictureOption(WEIGHTS, StudioText.t("Show weights"), startsOn = true)),
+                    formats = listOf(ForgePictureFormat.tall), note = if (failed) StudioText.t("That could not be read. Try again.") else null,
+                    allowed = content?.first == asked, onOptions = { asked = it }) { _, _ ->
+        content?.second?.let { StrengthPictureCard(it, Modifier) } ?: Box(Modifier.fillMaxSize().background(Forge.colors.inset))
     }
 }
+
+private const val WEIGHTS = "weights"
 
 /** Draws as usual and keeps what was drawn, so that the file is exactly the picture on the screen. */
 internal fun Modifier.recordInto(picture: Picture): Modifier = drawWithContent {
@@ -139,7 +127,7 @@ private fun StrengthPictureCard(content: CoreStrengthRound.Picture, modifier: Mo
 }
 
 @Composable
-private fun PictureText(text: String, size: Int, weight: FontWeight = FontWeight.Normal, alpha: Float = 1f, lines: Int = 1,
+internal fun PictureText(text: String, size: Int, weight: FontWeight = FontWeight.Normal, alpha: Float = 1f, lines: Int = 1,
                         modifier: Modifier = Modifier) =
     Text(text, color = ForgePhoto.ink.copy(alpha = alpha), style = Forge.type.body.copy(fontSize = size.sp, fontWeight = weight),
          maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = modifier)

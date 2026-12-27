@@ -12,6 +12,8 @@ struct ForgeWorkoutActionsButton: View {
     let row: WorkoutRow
     /// Called after the workout was deleted or dismissed, so a page showing only this workout can close.
     var onRemoved: () -> Void = {}
+    /// Called with the row in force after its times or details were changed.
+    var onChanged: (WorkoutRow) -> Void = { _ in }
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
     @State private var editor: ForgeWorkoutEditor.Target?
@@ -27,7 +29,7 @@ struct ForgeWorkoutActionsButton: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text("Workout actions"))
-        .sheet(item: $editor) { ForgeWorkoutEditor(target: $0) }
+        .sheet(item: $editor) { ForgeWorkoutEditor(target: $0, changed: onChanged) }
     }
 }
 
@@ -55,6 +57,8 @@ struct ForgeWorkoutMenuItems: View {
     @EnvironmentObject private var intelligence: IntelligenceEngine
 
     var body: some View {
+        if PageReady.sharePicture { Button("Share a picture") { edit(.init(editing: row, page: .picture)) } }
+        if PageReady.restoreWorkout, Repository.spanCanMove(row) { Button("Change start or end") { edit(.init(editing: row, page: .span)) } }
         switch WorkoutSource.classify(row.source) {
         case .detected:
             Menu("Re-label as") {

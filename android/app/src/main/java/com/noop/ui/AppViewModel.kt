@@ -1761,6 +1761,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                          rowDeviceId: String = deviceId): com.noop.analytics.HeartRateRecovery.Result? =
         workoutsController.workoutHeartRateRecovery(from, to, source, rowDeviceId)
     suspend fun workoutSteps(from: Long, to: Long): Int? = workoutsController.workoutSteps(from, to)
+    internal suspend fun shortenWorkout(row: WorkoutRow, from: Long, to: Long) = workoutsController.shortenWorkout(row, from, to)
+    internal suspend fun restoreWorkout(row: WorkoutRow) = workoutsController.restoreWorkout(row)
+    suspend fun workoutStartingAt(startTs: Long): WorkoutRow? = workoutsController.workoutStartingAt(startTs)
+    /** Finished recordings the database did not take yet. */
+    val unsavedWorkouts: StateFlow<List<WorkoutRow>> get() = workoutsController.unsavedWorkouts
+    fun retryUnsavedWorkouts() = workoutsController.retryUnsavedWorkouts()
     fun saveManualWorkout(row: WorkoutRow, replacing: WorkoutRow? = null) =
         workoutsController.saveManualWorkout(row, replacing)
     fun relabelDetected(row: WorkoutRow, sport: String) = workoutsController.relabelDetected(row, sport)

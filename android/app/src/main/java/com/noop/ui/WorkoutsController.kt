@@ -476,12 +476,14 @@ internal class WorkoutsController(
      * workout is already live (a live session wins over a stale snapshot) or nothing is stored.
      */
     fun rehydrateActiveNonGpsWorkout() {
-        if (_activeWorkout.value != null) return
+        if (_activeWorkout.value != null) { retryUnsavedWorkouts(); return }
         // Read off the main thread: this runs while the app opens, and the core answers only once the work queued
         // before it is done. Waiting for it here froze the opening app until Android called it not responding.
         val reading = scope.async(Dispatchers.IO) { runCatching { activeWorkoutStore.load() }.getOrNull() }
         interrupted = reading
         scope.launch { reading.join(); restoreInterrupted() }
+        // A recording that ended without reaching the database, by the app's end or a failed write, is saved now.
+        retryUnsavedWorkouts()
     }
 
     /** The interrupted workout being read back, until [restoreInterrupted] took it. Main thread only. */
@@ -571,9 +573,6 @@ internal class WorkoutsController(
             }
         }
         gpsJob?.cancel(); gpsJob = null
-        // Drop the durable non-GPS snapshot the instant the session ends — whether it saves below or is
-        // discarded as too-short — so a relaunch never rehydrates an already-finished session (#529).
-        activeWorkoutStore.clear()
         // The process-level session is authoritative for the route: it kept accumulating even if this
         // ViewModel was cleared mid-ride (screen off), so [w.track] may be stale. Stop it and take its
         // final track. A non-GPS workout has nothing in the session, so fall back to the local track. (#215)
@@ -588,25 +587,15 @@ internal class WorkoutsController(
         }
         com.noop.ble.TrainingSensorHub.endRecording()
         val samples = w.samples
-        if (samples.size < 2 && track.size < 2) {
-            com.noop.ble.TrainingSensorHub.discardRecording()
-            // Workouts & GPS test mode: record WHY a session vanished (too short / no track), tagged .workouts.
-            emitWorkoutsTrace {
-                com.noop.analytics.WorkoutsTrace.sessionLine(
-                    event = "discarded", sportKey = WorkoutEditing.traceSportKey(w.sport.name),
-                    hrSamples = samples.size, gpsPoints = if (w.gpsEnabled) track.size else null,
-                )
-            }
-            _lastWorkout.value = null
-            return
-        }
         val endMs = System.currentTimeMillis()
         // A session under a minute is a start/stop nobody meant to keep. Twin of Swift
         // `AppModel.endWorkout`, and the same floor the manual doors enforce, so a workout is treated
         // identically whether it was tracked or typed in. Discarded at SAVE rather than pruned later:
-        // nothing that ever held training data is removed.
+        // nothing that ever held training data is removed. A longer one is kept without pulse or route too, as on
+        // the iPhone: how long it was is known, and the wearer did it.
         val elapsedSeconds = (endMs - w.startMs) / 1000L
         if (elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
+            activeWorkoutStore.clear()
             com.noop.ble.TrainingSensorHub.discardRecording()
             emitWorkoutsTrace {
                 com.noop.analytics.WorkoutsTrace.sessionLine(
@@ -623,17 +612,6 @@ internal class WorkoutsController(
         val avg = if (samples.isNotEmpty()) samples.sumOf { it.bpm } / samples.size else null
         // `w.peakHr` can exceed every sample: a repeated second's higher reading is folded into it, not recorded.
         val peak = if (samples.isNotEmpty()) maxOf(samples.maxOf { it.bpm }, w.peakHr) else null
-        // #983: score the SAVED workout with the wearer's measured resting HR, not the hardcoded
-        // default of 60. %HRR is (bpm - resting) / (max - resting), so the default moves every zone
-        // boundary — at 136 bpm with maxHR 190 it is the difference between zone 1 and zone 2. Today's
-        // Effort and the manual rescore (#972) already thread this, so the stored number used to
-        // disagree with its own re-score. Read once here, at save time; the live readout during the
-        // session is a transient running estimate and deliberately left alone.
-        // Null before today has one; the core takes the default then, as the iPhone's save does.
-        val restingHR = todayRestingHr()
-        val effortRestingHR = effortRestingHRToday()
-        val maxHR = profileStore.hrMax.toDouble()
-        val sex = profileStore.sex
         // Workouts & GPS test mode: one session-end summary tagged .workouts (the lastSessionSummary readout
         // source) carrying the captured HR window size, the duration, and the accepted GPS point count (the
         // final track), so the lifecycle of a saved session is visible end to end. Zero-cost when off.
@@ -645,77 +623,137 @@ internal class WorkoutsController(
             )
         }
         buzz(2, HapticPrefs.WORKOUT)
-        // Scored and saved off the main thread; leaving the app in that moment must not lose the session.
-        scope.launch { withContext(NonCancellable) {
-            // Effort on its day's Effort resting heart rate (core `EffortRestingHR`), so the day never shows less
-            // than this session; calories keep the day's shown resting HR.
-            val strain = if (samples.size < 2) null else withContext(Dispatchers.IO) {
-                StrainScorer.strain(samples, maxHR = maxHR, restingHR = effortRestingHR,
-                    method = NoopPrefs.effortMethod(appContext), sex = sex, workout = true)
-            }
-            // What the session cost, so a recorded workout shows energy too (#117): the core's price, the one the
-            // iPhone stores with the same session. The day's measured resting HR, not the default (#983), and the
-            // GPS distance, which prices a session on foot by its pace.
-            val energyKcal = if (samples.size < 2) null else withContext(Dispatchers.IO) {
-                CoreWorkouts.energy(appContext, profileStore, samples, w.sport.name, w.startMs / 1000, restingHR,
-                                    distanceM.takeIf { it > 0 })
-            }
-            val row = WorkoutRow(
+        val finished = PendingWorkout(
+            row = WorkoutRow(
                 deviceId = deviceId, startTs = w.startMs / 1000, endTs = endMs / 1000,
                 sport = w.sport.name, source = "manual", durationS = activeDurationMs / 1000.0,
-                energyKcal = energyKcal,
-                avgHr = avg, maxHr = peak, strain = strain,
+                avgHr = avg, maxHr = peak,
                 distanceM = distanceM.takeIf { it > 0 },
                 routePolyline = if (track.size >= 2) RouteMath.encode(track) else null,
-            )
-            // Not over a workout started in the meantime, which cleared the last one.
-            if (_activeWorkout.value == null) _lastWorkout.value = row
-            val saved = runCatching { repository.upsertWorkouts(listOf(row)) }.isSuccess
-            if (saved) com.noop.ble.TrainingSensorHub.saveRecording(row.deviceId, row.startTs, row.sport, row.endTs)
-            // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
-            if (saved && w.guidance != null) withContext(Dispatchers.Default) {
-                IntervalCore.saveLaps(w.guidance, row, activeDurationMs / 1000.0, distanceM)
-            }
-            // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
-            if (saved && row.routePolyline != null) {
-                withContext(Dispatchers.IO) {
-                    // The earlier routes are read before this one is written, so it never compares with itself.
-                    val previous = RoutePointStore.loadSportBefore(appContext, row.sport, row.startTs)
-                    RoutePointStore.save(appContext, row.startTs, row.sport, routePoints)
-                    com.noop.core.CoreRouteRefresh.start(appContext)
-                    // A best split beside the earlier recordings of this sport is a note on the messages page, as
-                    // the iPhone raises it when a recording is saved (`AppModel` personal best, plan B4).
-                    runCatching {
-                        com.noop.core.CoreTrainingSession.personalBest(
-                            row.sport, row.startTs, routePoints, previous,
-                            UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)?.let { best ->
-                            com.noop.notif.AppMessageNotifier.raise(appContext, best.kind, best.numbers, PERSONAL_BEST_NOTIF_ID, best.id)
-                        }
+            ),
+            samples = samples, points = routePoints, guidance = w.guidance,
+        )
+        // On disk before the running one is let go, and gone again only once the database holds it: a save that fails or a
+        // phone that kills the app in between loses nothing (iOS `PendingWorkoutCompletionStore`). When it cannot be
+        // written, the journal of a workout without a route stays instead.
+        if (pendingWorkouts.save(finished)) activeWorkoutStore.clear()
+        // Scored and saved off the main thread; leaving the app in that moment must not lose the session.
+        scope.launch { withContext(NonCancellable) { saveFinished(finished, justEnded = true) } }
+    }
+
+    private val pendingWorkouts = PendingWorkoutStore(java.io.File(appContext.noBackupFilesDir, "active-session/finished"))
+    private val _unsavedWorkouts = MutableStateFlow<List<WorkoutRow>>(emptyList())
+    /** Finished recordings the database did not take yet. They wait on this phone; the Workouts page offers to save them again. */
+    val unsavedWorkouts: StateFlow<List<WorkoutRow>> = _unsavedWorkouts.asStateFlow()
+    /** One at a time, so that the retry of a launch and a tap never save the same recording side by side. */
+    private val finishing = kotlinx.coroutines.sync.Mutex()
+
+    /** Saves the recordings that wait: at a launch, and when the wearer asks for it. */
+    fun retryUnsavedWorkouts() {
+        scope.launch { withContext(NonCancellable) {
+            withContext(Dispatchers.IO) { pendingWorkouts.all() }.forEach { saveFinished(it, justEnded = false) }
+        } }
+    }
+
+    /** Scores a finished recording and stores it with everything that belongs to it. [justEnded]: the wearer ended it now. */
+    private suspend fun saveFinished(finished: PendingWorkout, justEnded: Boolean) {
+        finishing.lock()
+        try {
+            if (!justEnded && !withContext(Dispatchers.IO) { pendingWorkouts.holds(finished) }) return
+            storeFinished(finished, justEnded)
+        } finally {
+            _unsavedWorkouts.value = withContext(Dispatchers.IO) { pendingWorkouts.all() }.map { it.row }
+            finishing.unlock()
+        }
+    }
+
+    private suspend fun storeFinished(finished: PendingWorkout, justEnded: Boolean) {
+        val samples = finished.samples
+        val sport = finished.row.sport
+        // #983: score the SAVED workout with the wearer's measured resting HR, not the hardcoded
+        // default of 60. %HRR is (bpm - resting) / (max - resting), so the default moves every zone
+        // boundary — at 136 bpm with maxHR 190 it is the difference between zone 1 and zone 2. Today's
+        // Effort and the manual rescore (#972) already thread this, so the stored number used to
+        // disagree with its own re-score. Read once here, at save time; the live readout during the
+        // session is a transient running estimate and deliberately left alone.
+        // Null before today has one; the core takes the default then, as the iPhone's save does.
+        val restingHR = todayRestingHr()
+        val effortRestingHR = effortRestingHRToday()
+        val maxHR = profileStore.hrMax.toDouble()
+        val sex = profileStore.sex
+        // Effort on its day's Effort resting heart rate (core `EffortRestingHR`), so the day never shows less
+        // than this session; calories keep the day's shown resting HR.
+        val strain = if (samples.size < 2) null else withContext(Dispatchers.IO) {
+            runCatching {
+                StrainScorer.strain(samples, maxHR = maxHR, restingHR = effortRestingHR,
+                    method = NoopPrefs.effortMethod(appContext), sex = sex, workout = true)
+            }.getOrNull()
+        }
+        // What the session cost, so a recorded workout shows energy too (#117): the core's price, the one the
+        // iPhone stores with the same session. The day's measured resting HR, not the default (#983), and the
+        // GPS distance, which prices a session on foot by its pace.
+        val energyKcal = if (samples.size < 2) null else withContext(Dispatchers.IO) {
+            runCatching {
+                CoreWorkouts.energy(appContext, profileStore, samples, sport, finished.row.startTs, restingHR, finished.row.distanceM)
+            }.getOrNull()
+        }
+        val row = finished.row.copy(strain = strain, energyKcal = energyKcal)
+        // Not over a workout started in the meantime, which cleared the last one.
+        if (justEnded && _activeWorkout.value == null) _lastWorkout.value = row
+        // #528: the live 1 Hz pulse goes into hrSample too, so it can export to Health Connect at full resolution NOW (the HR
+        // export keeps workout-window samples un-decimated), instead of only after the next strap offload sync.
+        // IGNORE-on-conflict makes a later sync of the same seconds a no-op. Before the row: a workout that stands in the list has
+        // its pulse, and one whose pulse was refused is tried again as a whole.
+        if (runCatching { if (samples.isNotEmpty()) repository.insertHr(samples); repository.upsertWorkouts(listOf(row)) }.isFailure) {
+            if (justEnded) android.widget.Toast.makeText(appContext,
+                com.noop.core.StudioText.t("Your recording is kept on this device. Try saving again."), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        com.noop.ble.TrainingSensorHub.saveRecording(row.deviceId, row.startTs, row.sport, row.endTs)
+        // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
+        if (finished.guidance != null) withContext(Dispatchers.Default) {
+            IntervalCore.saveLaps(finished.guidance, row, row.durationS ?: 0.0, row.distanceM ?: 0.0)
+        }
+        // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
+        if (row.routePolyline != null) {
+            withContext(Dispatchers.IO) {
+                // The earlier routes are read before this one is written, so it never compares with itself.
+                val previous = RoutePointStore.loadSportBefore(appContext, row.sport, row.startTs)
+                RoutePointStore.save(appContext, row.startTs, row.sport, finished.points)
+                com.noop.core.CoreRouteRefresh.start(appContext)
+                // A best split beside the earlier recordings of this sport is a note on the messages page, as
+                // the iPhone raises it when a recording is saved (`AppModel` personal best, plan B4). A workout whose stop
+                // was probably forgotten is asked about first, so nothing is celebrated for it.
+                runCatching {
+                    com.noop.core.CoreTrainingSession.personalBest(
+                        row.sport, row.startTs, finished.points, previous,
+                        UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)?.let { best ->
+                        val forgotten = com.noop.core.CoreSpan.stop(appContext, com.noop.core.CoreSpan.Shown(row.startTs, row.sport, row.source))
+                            .json?.optJSONObject("suggestion") != null
+                        if (!forgotten) com.noop.notif.AppMessageNotifier.raise(appContext, best.kind, best.numbers, PERSONAL_BEST_NOTIF_ID, best.id)
                     }
                 }
             }
-            // #528: persist the live 1 Hz workout HR into hrSample so it can export to Health Connect
-            // at full resolution NOW (the HR export keeps workout-window samples un-decimated), instead
-            // of only after the next strap offload sync. IGNORE-on-conflict makes a later sync of the
-            // same seconds a no-op.
-            runCatching { if (samples.isNotEmpty()) repository.insertHr(samples) }
-            // The summary, as the iPhone opens it after every recording: once the row, its route and its heart rate
-            // are stored, since the page reads all three back. Not over a workout started in the meantime.
-            if (saved && _activeWorkout.value == null) _finishedWorkout.value = row.startTs
-            // intervals.icu: the core uploads it now when uploads are on and automatic; otherwise nothing happens.
-            if (saved) IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
-            // The Workouts screen collects this list even while the live capture sheet is open. Refresh
-            // after the row and HR are persisted so its sessions, stats and first-workout empty state
-            // update without leaving and re-entering the screen.
-            if (saved) loadWorkouts()
-            if (hcWriteback()) {
-                runCatching { HealthConnectWriter.writeExercise(appContext, row, w.sport.exerciseType) }
-                // #528: export the just-captured HR series now (workout row already upserted above, so
-                // the export's window logic keeps these samples at full 1 Hz rather than ~1/30 s). Only what
-                // changed: a full write of the 60-day window after every workout is the churn the ledger removed.
-                writebackHealthConnectNow(/* everything = */ false)
-            }
-        } }
+        }
+        // Everything the recording holds is stored now.
+        withContext(Dispatchers.IO) { pendingWorkouts.remove(finished) }
+        if (justEnded && _activeWorkout.value == null) activeWorkoutStore.clear()
+        // The summary, as the iPhone opens it after every recording: once the row, its route and its heart rate
+        // are stored, since the page reads all three back. Not over a workout started in the meantime.
+        if (justEnded && _activeWorkout.value == null) _finishedWorkout.value = row.startTs
+        // intervals.icu: the core uploads it now when uploads are on and automatic; otherwise nothing happens.
+        IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
+        // The Workouts screen collects this list even while the live capture sheet is open. Refresh
+        // after the row and HR are persisted so its sessions, stats and first-workout empty state
+        // update without leaving and re-entering the screen.
+        loadWorkouts()
+        if (hcWriteback()) {
+            runCatching { HealthConnectWriter.writeExercise(appContext, row, WorkoutSport.exerciseTypeForName(row.sport)) }
+            // #528: export the just-captured HR series now (workout row already upserted above, so
+            // the export's window logic keeps these samples at full 1 Hz rather than ~1/30 s). Only what
+            // changed: a full write of the 60-day window after every workout is the churn the ledger removed.
+            writebackHealthConnectNow(/* everything = */ false)
+        }
     }
 
     /** The running Effort of the live workout being computed; the next second waits for it instead of queueing. */
@@ -800,7 +838,7 @@ internal class WorkoutsController(
             // Parity plan 1.3: with the Lab switch on, the list is the shared core's (`Repository.workoutRows`);
             // Room's own assembly, with its strap HR fill, runs only when the switch is off or the core cannot answer.
             val sorted = withContext(Dispatchers.IO) {
-                (if (coreReadsReady()) coreWorkouts() else null) ?: roomWorkouts()
+                shownWorkouts()
             }
             _workouts.value = sorted
             _workoutsRead.value = true
@@ -810,6 +848,96 @@ internal class WorkoutsController(
             // workout only surfaces on the next history offload, so the copy says "after your strap synced".
             sorted.firstOrNull()?.let { newest -> withContext(Dispatchers.IO) { maybeNotifyWorkout(newest) } }
         }
+    }
+
+    private suspend fun shownWorkouts(): List<WorkoutRow> = (if (coreReadsReady()) coreWorkouts() else null) ?: roomWorkouts()
+
+    /** A workout as the lists show it, read now. */
+    private suspend fun shownWorkout(startTs: Long, sport: String): WorkoutRow? = withContext(Dispatchers.IO) {
+        runCatching { shownWorkouts().firstOrNull { it.startTs == startTs && it.sport == sport } }.getOrNull()
+    }
+
+    /** The workout the lists show for a start, whatever its sport is called: the summary of a recording knows only its start. */
+    suspend fun workoutStartingAt(startTs: Long): WorkoutRow? = withContext(Dispatchers.IO) {
+        runCatching { shownWorkouts().firstOrNull { it.startTs == startTs } }.getOrNull()
+    }
+
+    // MARK: - A shorter workout and its way back (`CoreSpan`)
+
+    /** What became of a change of a workout's times: the [row] in force, or the [refusal] to show when nothing was written. */
+    class SpanDone(val row: WorkoutRow?, val refusal: String? = null)
+
+    /** Shortens a workout to [from]..[to]. The core keeps the full one, so that [restoreWorkout] brings it back. */
+    suspend fun shortenWorkout(row: WorkoutRow, from: Long, to: Long): SpanDone =
+        changeSpan(row) { com.noop.core.CoreSpan.set(appContext, it, from, to) }
+
+    suspend fun restoreWorkout(row: WorkoutRow): SpanDone = changeSpan(row) { com.noop.core.CoreSpan.restore(appContext, it) }
+
+    // Finishes even when the page that asked for it closes: a cut whose files stayed behind would show the wrong way.
+    private suspend fun changeSpan(row: WorkoutRow, write: suspend (com.noop.core.CoreSpan.Shown) -> com.noop.core.CoreAnswer): SpanDone =
+        withContext(NonCancellable) {
+            val answer = write(com.noop.core.CoreSpan.Shown(row.startTs, row.sport, row.source))
+            val change = answer.json ?: return@withContext SpanDone(null, answer.refusalText ?: com.noop.core.StudioText.t("Changes could not be saved."))
+            val touched = takeSpan(change)
+            val now = shownWorkout(change.getLong("startTs"), change.getString("sport"))
+            loadWorkouts()
+            launchRescoreAfterEdit(touched)
+            shareSpan(row, now, change)
+            SpanDone(now ?: row)
+        }
+
+    /**
+     * After the core changed a workout's times: the measured route is filed under the start, so it goes along. It stays whole, for the
+     * way back; the pages show the part within the row ([RoutePointStore.within]). Answers the spans whose days are scored again.
+     */
+    private suspend fun takeSpan(change: org.json.JSONObject): List<WorkoutRow> {
+        val start = change.getLong("startTs"); val sport = change.getString("sport")
+        withContext(Dispatchers.IO) { RoutePointStore.move(appContext, change.getLong("filesFromStartTs"), sport, start, sport) }
+        val spans = change.optJSONArray("analyse")
+        return (0 until (spans?.length() ?: 0)).mapNotNull { i ->
+            val ends = spans!!.getString(i).split(":").mapNotNull { it.toLongOrNull() }
+            if (ends.size == 2) WorkoutRow(deviceId = deviceId, startTs = ends[0], endTs = ends[1], sport = sport, source = change.getString("source")) else null
+        }
+    }
+
+    /**
+     * Health Connect after a change of the times: Forge's own copy of [old] goes and [now] is written in its place. The shorter part of
+     * a session that Health Connect itself holds in full stays here, or it would be there twice.
+     */
+    private suspend fun shareSpan(old: WorkoutRow, now: WorkoutRow?, change: org.json.JSONObject) {
+        if (!hcWriteback() || CoreHealthWrite.WORKOUTS !in CoreHealthWrite.enabled(appContext)) return
+        runCatching {
+            HealthConnectWriter.deleteExercise(appContext, old.startTs)
+            if (now != null && WorkoutEditing.classify(now.source) == WorkoutSource.MANUAL && change.optJSONObject("state")?.optBoolean("isFromHealth") != true) {
+                HealthConnectWriter.writeExercise(appContext, now, WorkoutSport.exerciseTypeForName(now.sport))
+            }
+        }
+    }
+
+    /**
+     * The edit form's save when it moved the times: they go through the core, so that the full workout is never written over. False: the
+     * times stand as they were and the form is saved as ever. When the original could not be read or kept, nothing is written.
+     */
+    private suspend fun saveEditedSpan(edited: WorkoutRow, old: WorkoutRow): Boolean = withContext(NonCancellable) {
+        val answer = com.noop.core.CoreSpan.edit(appContext, edited, old)
+        if (answer.refusal != null) { loadWorkouts(); return@withContext true }
+        val edit = answer.json?.takeIf { it.optBoolean("edited") }?.optJSONObject("edit") ?: return@withContext false
+        val change = edit.getJSONObject("change")
+        val touched = takeSpan(change)
+        val over = shownWorkout(change.getLong("startTs"), change.getString("sport"))
+        // Whatever the wearer changed besides the times, on top of the row the core wrote. An import that came back stays; the edit is
+        // then a row of the wearer's own beside it, and the list shows the two as one.
+        val beside = edit.optBoolean("overIsImport")
+        val save = edit.optJSONObject("save")?.let { com.noop.core.CoreWorkoutRows.parse(org.json.JSONArray().put(it).toString())?.firstOrNull() }
+            ?.copy(deviceId = (if (beside) null else over?.deviceId) ?: deviceId, routePolyline = over?.routePolyline ?: edited.routePolyline)
+        val stored = save != null && runCatching { repository.saveManualWorkout(save, if (beside) null else over) }.isSuccess
+        if (stored && !beside && over != null) withContext(Dispatchers.IO) {
+            RoutePointStore.move(appContext, over.startTs, over.sport, save!!.startTs, save.sport)
+        }
+        loadWorkouts()
+        launchRescoreAfterEdit(touched + listOfNotNull(over, save))
+        shareSpan(old, if (stored) save else over, change)
+        true
     }
 
     /** Room's and the core's workout lists side by side for the Lab check; null without a core. */
@@ -1030,6 +1158,7 @@ internal class WorkoutsController(
     /** Save a retroactive / edited manual workout, then reload. [replacing] is the original on edit. */
     fun saveManualWorkout(row: WorkoutRow, replacing: WorkoutRow? = null) {
         scope.launch {
+            if (replacing != null && saveEditedSpan(row, replacing)) return@launch
             val stored = runCatching { repository.saveManualWorkout(row, replacing) }.isSuccess
             // The measured route is a file named by start and sport: a corrected sport or start takes it along.
             if (stored && replacing != null) withContext(Dispatchers.IO) {
@@ -1120,6 +1249,8 @@ internal class WorkoutsController(
      */
     fun replaceImportedWorkout(edited: WorkoutRow, original: WorkoutRow) {
         scope.launch {
+            // New times shorten the import instead: the core keeps the original and puts the wearer's own row in its place.
+            if (saveEditedSpan(edited, original)) return@launch
             val saved = runCatching { repository.saveManualWorkout(edited) }
                 .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
                 .isSuccess
