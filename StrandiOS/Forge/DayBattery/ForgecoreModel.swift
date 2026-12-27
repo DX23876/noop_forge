@@ -20,7 +20,7 @@ final class ForgecoreModel: ObservableObject {
     }
 
     @Published private(set) var phase = Phase.loading
-    private var key: DataReloadKey?
+    private var key: Repository.DataReloadKey?
     private var readAt = Date.distantPast
     private var reading = false
 
