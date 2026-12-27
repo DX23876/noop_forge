@@ -23,6 +23,15 @@ final class ScreenCaptureTests: XCTestCase {
         }
         continueAfterFailure = true
         let plan = try JSONDecoder().decode(CapturePlan.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+        // The first launch after the tools install the app can come up without its launch arguments: the first page of a run
+        // was then the terms gate in the simulator's language. One launch nobody photographs takes that place.
+        if let run = plan.runs.first, let page = plan.pages.first {
+            let app = XCUIApplication()
+            app.launchArguments = run.args + page.args
+            app.launch()
+            Thread.sleep(forTimeInterval: plan.startWait)
+            app.terminate()
+        }
         for run in plan.runs {
             for page in plan.pages {
                 let started = Date()
