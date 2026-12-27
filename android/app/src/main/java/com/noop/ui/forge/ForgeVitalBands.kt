@@ -47,7 +47,7 @@ import kotlin.math.pow
 import kotlin.math.roundToLong
 
 /** The vitals the heart page bands, in the order the Health tab shows them (iOS `Snapshot.bandedKeys`). */
-private val BANDED_KEYS = listOf("hrv", "rhr", "spo2", "resp", "skin")
+internal val BANDED_KEYS = listOf("hrv", "rhr", "spo2", "resp", "skin")
 
 /**
  * The banded vitals judged against the wearer's own band, as (in range, of): the one count the headline below and the

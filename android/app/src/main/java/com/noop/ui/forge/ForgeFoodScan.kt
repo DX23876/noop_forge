@@ -229,13 +229,13 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.food_label_name)) }, singleLine = true)
                 OutlinedTextField(brand, { brand = it }, label = { Text(stringResource(R.string.food_label_brand)) }, singleLine = true)
-                barcode?.let { Text("${StudioText.t("Barcode")} $it", style = Forge.type.footnote, color = Forge.colors.textSecondary) }
+                barcode?.let { Text(StudioText.t("Barcode") + " " + it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                 fields.forEach { (key, label) ->
                     OutlinedTextField(values.value[key] ?: "", { values.value = values.value + (key to it) },
                                       label = { Text(label) }, singleLine = true,
                                       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 }
-                OutlinedTextField(serving, { serving = it }, label = { Text("${StudioText.t("Portion")} (g)") }, singleLine = true,
+                OutlinedTextField(serving, { serving = it }, label = { Text(StudioText.t("Portion") + " (g)") }, singleLine = true,
                                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             }
         }

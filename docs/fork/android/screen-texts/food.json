@@ -1,4 +1,4 @@
-{"open_at_most": 103, "texts": [
+{"open_at_most": 102, "texts": [
   {"text": "Foods you scan or type in, and your recipes.", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Find branded products too", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Log a portion of {}", "file": "FoodAddSheet.swift", "why": "open"},
@@ -48,7 +48,6 @@
   {"text": "Wk {}", "file": "DietForecastChart.swift", "why": "open"},
   {"text": "In {} weeks about {}, between {} and {}.", "file": "DietForecastChart.swift", "why": "open"},
   {"text": "Effort {} of 5", "file": "DietForecastChart.swift", "why": "open"},
-  {"text": "Show less", "file": "DietForecastChart.swift", "why": "open"},
   {"text": "Read more", "file": "DietForecastChart.swift", "why": "open"},
   {"text": "Foods that suit it", "file": "DietPlanView.swift", "why": "open"},
   {"text": "Training days {} kcal · rest days {} kcal", "file": "DietPlanView.swift", "why": "open"},

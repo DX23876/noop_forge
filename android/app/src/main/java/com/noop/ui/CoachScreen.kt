@@ -1364,7 +1364,7 @@ internal fun ModelPicker(
                 .liquidPress(triggerInteraction)
                 .clickable(interactionSource = triggerInteraction, indication = null) { expanded = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp)
-                .semantics(mergeDescendants = true) { contentDescription = "$modelLabel: $label"; role = androidx.compose.ui.semantics.Role.Button },
+                .semantics(mergeDescendants = true) { contentDescription = listOf(modelLabel, label).joinToString(": "); role = androidx.compose.ui.semantics.Role.Button },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))

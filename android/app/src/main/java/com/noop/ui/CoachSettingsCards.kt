@@ -159,6 +159,7 @@ private fun CoachDataLevelCards(vm: CoachViewModel, s: CoreCoach.CoachSettings) 
                 else when (s.accessMode) {
                     "essentials" -> StudioText.t("Core health, workouts, planning and memory.")
                     "personal" -> StudioText.t("Adds stress, ordinary logs and personal patterns.")
+                    // i18n: ignore the access mode's id in the core
                     "deepInsights" -> StudioText.t("Adds compact long-term trends; sensitive journal data stays off.")
                     else -> StudioText.t("Custom access choices. Sensitive journal data needs its own extra switch.")
                 },
