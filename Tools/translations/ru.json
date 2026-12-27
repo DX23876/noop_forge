@@ -8642,5 +8642,12 @@
   "It works again once you are calm.": "Снова заработает, как только ты успокоишься.",
   "Wear your strap tonight.": "Надень браслет сегодня ночью.",
   "Put your strap on.": "Надень браслет.",
-  "Keep your strap near your phone with the app open.": "Держи браслет рядом с телефоном при открытом приложении."
+  "Keep your strap near your phone with the app open.": "Держи браслет рядом с телефоном при открытом приложении.",
+  "Forged": "Кованый",
+  "Chrome": "Хром",
+  "Black": "Чёрный",
+  "Change the app icon?": "Сменить значок приложения?",
+  "Your phone may close Forge while it changes the icon and can take a moment to show the new one. Nothing is lost and your strap stays connected. If the icon is gone from your home screen, drag it there again from the app list.": "Телефон может ненадолго закрыть Forge, пока меняет значок, и показать новый не сразу. Ничего не потеряется, а браслет останется подключённым. Если значка нет на домашнем экране, снова перетащи его туда из списка приложений.",
+  "Change icon": "Сменить значок",
+  "A workout is running. Finish it first, then change the icon.": "Идёт тренировка. Сначала заверши её, потом смени значок."
 }

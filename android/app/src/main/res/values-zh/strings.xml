@@ -2636,8 +2636,6 @@
     <string name="forge_settings_hrv_deep">深睡</string>
     <string name="forge_settings_hrv_rescoring">正在重新评估最近几晚，完成后 Recovery 会更新。</string>
     <string name="forge_settings_charge_detail">重新校准 Recovery 基线</string>
-    <string name="forge_settings_icon_titanium">钛</string>
-    <string name="forge_settings_icon_blue">蓝钛</string>
     <string name="forge_settings_auto_backup_detail">每天将带日期的备份存入文件夹</string>
     <string name="forge_settings_imports">导入</string>
     <string name="forge_settings_data_sources_detail">WHOOP 历史、Apple 健康与 Health Connect</string>

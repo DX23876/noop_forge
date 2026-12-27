@@ -8757,5 +8757,12 @@
   "It works again once you are calm.": "等你平静下来就能再次测量。",
   "Wear your strap tonight.": "今晚请佩戴手环。",
   "Put your strap on.": "请戴上手环。",
-  "Keep your strap near your phone with the app open.": "请让手环靠近手机，并保持应用打开。"
+  "Keep your strap near your phone with the app open.": "请让手环靠近手机，并保持应用打开。",
+  "Forged": "锻造",
+  "Chrome": "铬色",
+  "Black": "黑色",
+  "Change the app icon?": "更改应用图标？",
+  "Your phone may close Forge while it changes the icon and can take a moment to show the new one. Nothing is lost and your strap stays connected. If the icon is gone from your home screen, drag it there again from the app list.": "更改图标时，手机可能会短暂关闭 Forge，并过一会儿才显示新图标。不会丢失任何内容，你的手环也会保持连接。如果主屏幕上的图标不见了，请从应用列表中把它重新拖到主屏幕。",
+  "Change icon": "更改图标",
+  "A workout is running. Finish it first, then change the icon.": "正在进行训练。请先结束训练，再更改图标。"
 }

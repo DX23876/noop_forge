@@ -8664,5 +8664,12 @@
   "It works again once you are calm.": "Vuelve a funcionar en cuanto te calmes.",
   "Wear your strap tonight.": "Lleva tu pulsera esta noche.",
   "Put your strap on.": "Ponte la pulsera.",
-  "Keep your strap near your phone with the app open.": "Mantén la pulsera cerca del teléfono con la app abierta."
+  "Keep your strap near your phone with the app open.": "Mantén la pulsera cerca del teléfono con la app abierta.",
+  "Forged": "Forjado",
+  "Chrome": "Cromo",
+  "Black": "Negro",
+  "Change the app icon?": "¿Cambiar el icono de la app?",
+  "Your phone may close Forge while it changes the icon and can take a moment to show the new one. Nothing is lost and your strap stays connected. If the icon is gone from your home screen, drag it there again from the app list.": "Tu teléfono puede cerrar Forge un momento mientras cambia el icono y tardar un poco en mostrar el nuevo. No se pierde nada y tu pulsera sigue conectada. Si el icono ya no está en tu pantalla de inicio, arrástralo de nuevo desde la lista de apps.",
+  "Change icon": "Cambiar icono",
+  "A workout is running. Finish it first, then change the icon.": "Hay un entrenamiento en curso. Termínalo primero y luego cambia el icono."
 }
