@@ -97,6 +97,19 @@ class DataRangeScanTest {
         assertEquals(1_750_000_000L, WhoopBleClient.dataRangeOldestUnix(frame))
     }
 
+    /** Twin of Swift `testAFullReplyIsReadOnItsOwnGridAndKeepsEveryWaitingRecord`: same invented reply. */
+    @Test
+    fun aFullReplyIsReadOnItsOwnGrid() {
+        val first = 1_794_300_000L
+        val second = (first + 300) and 0xFFL.inv() or 0x6B
+        val words = listOf(1L, 1L, 60_000L, 10_000L, 6L, 131_072L, 400_000L, 810_720L, first - 90 * 86_400, 4096L, first,
+            4096L, second, 4096L, 1_795_600_000L, 4096L, 0L)
+        val frame = ByteArray(10) + words.flatMap { v -> (0 until 4).map { (v shr (8 * it)).toByte() } }.toByteArray()
+        assertTrue(DataRange.oldestUnix(frame)!! > first + 9 * 86_400)
+        assertEquals(first - 90 * 86_400, DataRange.oldestUnix(frame, 6))
+        assertEquals(first, DataRange.firstWaitingUnix(frame, 6))
+    }
+
     // #689/#815 pagesBehind (ring backlog): byte-parity twin of the Swift DataRangeTests cases.
 
     private fun pagesFrame(cmdOff: Int, w: Long, u: Long, t: Long, size: Int = 40): ByteArray {

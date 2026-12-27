@@ -45,16 +45,31 @@ public enum DataRange {
     /// The aligned grid skips that straddle, so real frames with no distinct oldest word return nil here.
     /// Do NOT "make this consistent with `newestUnix`" by scanning every offset without anchoring — see
     /// `DataRangeTests.testOldestAlignedScanSkipsTheSpuriousOffset6Straddle`.
-    public static func oldestUnix(from frame: [UInt8]) -> Int? {
+    ///
+    /// A full reply has its words at `cmdOff + 4 + 4i`, the grid `pagesBehind` reads, and none on the grid from 7: a
+    /// value found there is made of two neighbouring fields. It can lie weeks after the first waiting record, and the
+    /// #547 window then drops real history. So a reply whose ring words check out is read on its own grid.
+    public static func oldestUnix(from frame: [UInt8], cmdOff: Int? = nil) -> Int? {
         guard frame.count > 7 else { return nil }
         var oldest: Int? = nil
-        var i = 7
+        var i = cmdOff.flatMap { pagesBehind(from: frame, cmdOff: $0) == nil ? nil : $0 + 4 } ?? 7
         while i + 4 <= frame.count {
             let w = Int(frame[i]) | Int(frame[i + 1]) << 8 | Int(frame[i + 2]) << 16 | Int(frame[i + 3]) << 24
             if w >= 1_700_000_000 && w <= 1_900_000_000 { oldest = min(oldest ?? .max, w) }
             i += 4
         }
         return oldest
+    }
+
+    /// The first record the strap still has to send: where a download starts, so what a progress display counts from.
+    /// `oldestUnix` is the start of the whole ring, most of which can be sent already. A full reply has the word at
+    /// `cmdOff + 44`; any other reply is read as `oldestUnix` reads it.
+    public static func firstWaitingUnix(from frame: [UInt8], cmdOff: Int) -> Int? {
+        guard pagesBehind(from: frame, cmdOff: cmdOff) != nil else { return oldestUnix(from: frame) }
+        let o = cmdOff + 44
+        guard o + 4 <= frame.count else { return nil }
+        let w = Int(frame[o]) | Int(frame[o + 1]) << 8 | Int(frame[o + 2]) << 16 | Int(frame[o + 3]) << 24
+        return w >= 1_700_000_000 && w <= 1_900_000_000 ? w : nil
     }
 
     /// #689: the ring-buffer page backlog ("pages behind") the strap reports in a GET_DATA_RANGE response —
