@@ -87,7 +87,6 @@ import com.noop.ui.DoubleTapAction
 import com.noop.ui.HapticPrefs
 import com.noop.ui.HrCeilingPrefs
 import com.noop.ui.InactivityPrefs
-import com.noop.ui.MomentsStore
 import com.noop.ui.NoopPrefs
 import com.noop.ui.NotificationAccessPrompt
 import com.noop.ui.Palette
@@ -102,8 +101,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.util.Date
-import java.util.Locale
 
 // Fork (DX23876), Android Settings parity, package 3: the two Settings pages iOS builds from `AutomationsView`, Strap
 // Actions and Notifications, as Forge pages made of the shared Settings blocks. Every control of the classic
@@ -174,7 +171,6 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
     val context = LocalContext.current
     val live = rememberLive(viewModel) { it.steady() }
     val action by viewModel.doubleTapAction.collectAsStateWithLifecycle()
-    var moments by remember { mutableStateOf(MomentsStore.all(context)) }
     SettingsCard(stringResource(R.string.l10n_automations_screen_double_tap_8d2f1646), stringResource(R.string.fsp3_dt_blurb)) {
         SettingRow(stringResource(R.string.l10n_automations_screen_when_i_double_tap_a1f1e04d)) {
             MenuPicker(doubleTapLabel(action), DoubleTapAction.entries.toList(), label = { doubleTapLabel(it) },
@@ -194,21 +190,7 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
             Text(if (bonded) com.noop.core.StudioText.t("Strap connected") else stringResource(R.string.forge_w_strap_not_connected),
                  style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
-        if (moments.isNotEmpty()) {
-            RowDivider()
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.fsp3_dt_moments), style = Forge.type.footnote, color = Forge.colors.textSecondary,
-                     modifier = Modifier.weight(1f))
-                TextButton(onClick = { MomentsStore.clear(context); moments = emptyList() }) {
-                    Text(stringResource(R.string.l10n_workouts_screen_clear_719ea396), color = Forge.colors.accent)
-                }
-            }
-            val pattern = "EEE d MMM · " + ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context))
-            val format = remember(pattern) { java.text.SimpleDateFormat(pattern, Locale.getDefault()) }
-            moments.takeLast(5).reversed().forEach {
-                Text(format.format(Date(it)), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            }
-        }
+        RecentMarkedMoments()
     }
 }
 

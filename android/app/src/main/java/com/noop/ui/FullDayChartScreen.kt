@@ -324,6 +324,9 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         )
     }
 
+    // The day's marked moments: a line on the heart lane and a list below it (iOS `dayMoments`).
+    val dayMoments = com.noop.ui.forge.rememberMarkedMoments(dayBounds.first, dayBounds.last - 1)
+
     ScreenScaffold(
         title = if (com.noop.ui.forge.ForgeDesign.preview) stringResource(R.string.forge_heart_rate) else stringResource(R.string.deep_timeline_title),
         subtitle = stringResource(R.string.timeline_subtitle),
@@ -344,9 +347,11 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                     heart = dayHeart,
                     sleeps = daySleeps,
                     sessions = dayWorkouts,
+                    moments = dayMoments.map { it.ts },
                 )
             }
         }
+        com.noop.ui.forge.MarkedMomentsCard(dayMoments)
         TimelineMetricPills(metric, isWhoop) { metric = it; window = null }
         TimelineSourceRow(sourceName, ownedOnly) { ownedOnly = it }
 
@@ -847,6 +852,7 @@ private fun WholeDayLanes(
     heart: List<TimelinePoint>,
     sleeps: List<LongRange>,
     sessions: List<TimelineWorkoutSpan>,
+    moments: List<Long> = emptyList(),
 ) {
     val span = (dayEnd - dayStart).coerceAtLeast(1L)
     fun fraction(ts: Long): Float = ((ts - dayStart).toFloat() / span).coerceIn(0f, 1f)
@@ -880,7 +886,14 @@ private fun WholeDayLanes(
         }
         WholeDayLane(stringResource(R.string.timeline_lane_heart), 58.dp) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 0f || heart.size < 2) return@Canvas
+                if (size.width <= 0f) return@Canvas
+                // Marked moments: a thin line with a dot on top, across the pulse they were marked at.
+                moments.forEach { ts ->
+                    val x = fraction(ts) * size.width
+                    drawLine(Palette.accent.copy(alpha = progress), Offset(x, 0f), Offset(x, size.height), 1.5.dp.toPx())
+                    drawCircle(Palette.accent.copy(alpha = progress), 3.dp.toPx(), Offset(x, 3.dp.toPx()))
+                }
+                if (heart.size < 2) return@Canvas
                 val values = heart.map { it.value }
                 val low = (values.min()) - 3.0
                 val high = kotlin.math.max(values.max() + 3.0, low + 1.0)

@@ -213,6 +213,12 @@ public enum ReadableExport {
                  Every fast you started. startTs and endTs are when it began and ended (empty while it runs). \
                  targetMinutes is the length you aimed for in minutes. mealAt is a meal you logged during it.
                  """),
+        FileSpec("moments.csv", table: "event",
+                 sql: """
+                 SELECT ts, json_extract(payloadJSON, '$.note') AS note FROM event \
+                 WHERE deviceId = '\(WhoopStore.markedMomentOwner)' AND kind = '\(WhoopStore.markedMomentKind)' ORDER BY ts
+                 """,
+                 about: "The moments you marked with a double tap, Siri or a shortcut. note is what you wrote beside one."),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """

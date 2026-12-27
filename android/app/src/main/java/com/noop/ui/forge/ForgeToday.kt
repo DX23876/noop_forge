@@ -387,6 +387,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val topScope = rememberCoroutineScope()
     // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
     var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
+    // A moment deleted on the timeline waits on this bar.
+    val undo = rememberForgeUndoState()
     Box(Modifier.fillMaxSize()) {
     androidx.compose.runtime.CompositionLocalProvider(LocalScoreRingsHeld provides remember(scrollState) { { scrollState.isScrollInProgress } }) {
     Column(
@@ -547,7 +549,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
             if (shown == today && timelineFirst) {
-                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                ForgeTodayTimeline(viewModel, undo, onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) })
             }
             if (shown == today && !timelineFirst) TodayGroupGap()
@@ -563,7 +565,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenDest = { more.push(MoreRoute.Dest(it)) })
             }
             if (shown == today && showsTimeline != false && !timelineFirst) {
-                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                ForgeTodayTimeline(viewModel, undo, onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) })
             }
         } else if (style != "liquid") {
@@ -612,6 +614,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     }
     if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = ringsGone,
                                                onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
+    ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter).padding(padding))
     }
 }
 
