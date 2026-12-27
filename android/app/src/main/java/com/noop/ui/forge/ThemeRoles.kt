@@ -108,10 +108,13 @@ data class ThemeSleepStages(val colors: ThemeStageColors? = null, val mark: Them
     }
 }
 
-/** One stage's block in a strip: its colour, at the height or under the pattern the active theme marks it with. */
+/**
+ * One stage's block in a strip: its colour, at the height or under the pattern the active theme marks it with, or another
+ * [mark] for a picture of one kind.
+ */
 @Composable
-internal fun ThemeStageBlock(stage: ThemeStage, color: Color, modifier: Modifier, radius: Dp = 3.dp) {
-    val mark = ThemeSleepStages.active.mark
+internal fun ThemeStageBlock(stage: ThemeStage, color: Color, modifier: Modifier, radius: Dp = 3.dp,
+                             mark: ThemeStageMark = ThemeSleepStages.active.mark) {
     val shape = RoundedCornerShape(radius)
     if (mark == ThemeStageMark.PLAIN) {
         Box(modifier.background(color, shape))

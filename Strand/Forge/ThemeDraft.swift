@@ -45,6 +45,13 @@ struct ThemeDraft: Equatable {
     var ringStyle: ScoreRingStyle?
     /// The rings' thickness against the standard one.
     var ringThickness: Double
+    /// How the charts' lines are drawn: their colour, thickness, the newest reading's dot and the grid.
+    var chartLine: ThemeLineInk
+    var chartLineWidth: Double
+    var chartDot: Bool
+    var chartGrid: Bool
+    /// What tells the sleep stages apart beside their colour.
+    var stageMark: ThemeStageMark
 
     /// The source's appearance when it follows the system setting; the draft then starts from `prefersDark`.
     let sourceScheme: ThemeScheme
@@ -84,6 +91,12 @@ struct ThemeDraft: Equatable {
                                              glassTop: card.glass?.top, glassBottom: card.glass?.bottom)
         ringStyle = theme.ring.style
         ringThickness = theme.ring.thickness
+        let charts = theme.charts ?? .standard
+        chartLine = charts.line
+        chartLineWidth = charts.lineWidth
+        chartDot = charts.endPoint
+        chartGrid = charts.gridWidth > 0
+        stageMark = (theme.sleepStages ?? .standard).mark
     }
 
     /// Whether any colour differs from `original`'s, so the editor's colour reset has something to do (the core's
@@ -113,7 +126,9 @@ struct ThemeDraft: Equatable {
                          figureFamily: figureFamily, textFamily: textFamily, cornerRadius: cornerRadius,
                          pageMargin: pageMargin, uppercaseLabels: uppercaseLabels, glowOn: glowOn,
                          glowColor: glowColor, sourceScheme: sourceScheme.rawValue, cardStyle: cardStyle?.rawValue,
-                         ringStyle: ringStyle?.rawValue, ringThickness: ringThickness)
+                         ringStyle: ringStyle?.rawValue, ringThickness: ringThickness,
+                         chartLine: chartLine.rawValue, chartLineWidth: chartLineWidth, chartDot: chartDot,
+                         chartGrid: chartGrid, stageMark: stageMark.rawValue)
     }
 
     /// Writes every value that differs from `original` into `json`, a theme file's object, and leaves every other key

@@ -188,18 +188,21 @@ public extension ThemeStageMark {
     }
 }
 
-/// One stage's block in a strip: its colour, at the height or under the pattern the active theme marks it with.
+/// One stage's block in a strip: its colour, at the height or under the pattern the active theme marks it with, or `mark`
+/// for a picture of one kind.
 public struct ThemeStageBlock: View {
     private let stage: SleepStage
     private let radius: CGFloat
+    private let pictured: ThemeStageMark?
 
-    public init(_ stage: SleepStage, radius: CGFloat = 3) {
+    public init(_ stage: SleepStage, radius: CGFloat = 3, mark: ThemeStageMark? = nil) {
         self.stage = stage
         self.radius = radius
+        pictured = mark
     }
 
     public var body: some View {
-        let mark = ThemeSleepStages.active.mark
+        let mark = pictured ?? ThemeSleepStages.active.mark
         let shape = RoundedRectangle(cornerRadius: radius)
         if mark == .plain {
             shape.fill(StrandPalette.sleepStageColor(stage))
