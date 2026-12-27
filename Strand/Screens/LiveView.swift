@@ -271,6 +271,7 @@ struct LiveView: View {
                 StrapChoiceCard(ble: model.ble,
                                 onPick: { model.pickHeardStrap($0) },
                                 onDismiss: { model.ble.clearStrapChoice() })
+                if activeIsWhoop { StrapConnectHelpCard() }
             } else {
                 ForgeLiveHero(zoneSet: model.profile.hrZoneSet)
                 if Self.shouldShowStandardHRNote(live.standardHRMode) {
@@ -689,7 +690,7 @@ struct LiveView: View {
     private var whoop5PairingNote: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle").foregroundStyle(StrandPalette.accent)
-            Text("WHOOP 5.0/MG pairs with one app at a time. If a scan finds nothing, unpair it in the official WHOOP app and fully close that app, then Scan again.")
+            Text("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for Forge.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1683,6 +1684,28 @@ enum LiveRingCopy {
             return streaming
                 ? String(localized: "Live heart rate is flowing from the ring.")
                 : String(localized: "Connected, waiting for live heart rate.")
+        }
+    }
+}
+
+/// What to check when the strap does not connect, in the words of the guide's own two topics, so Live, the guide and
+/// Android's `ConnectionHelp` give one answer.
+private struct StrapConnectHelpCard: View {
+    var body: some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach([HelpTopic.strapNotConnecting, .whoopApp], id: \.self) { topic in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: topic.title)
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text(verbatim: topic.body)
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

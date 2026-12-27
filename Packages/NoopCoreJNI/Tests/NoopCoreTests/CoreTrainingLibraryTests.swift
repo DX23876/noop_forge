@@ -52,6 +52,8 @@ final class CoreTrainingLibraryTests: XCTestCase {
         XCTAssertNotNil(detail.records.estimatedOneRepMaxKg)
         XCTAssertEqual(detail.recent.map(\.isNative), [true, false])
         XCTAssertEqual(detail.recent.map(\.workingSets), [1, 1])
+        XCTAssertEqual(detail.history.map(\.heaviestKg), [85, 80], "the chart reads every session, oldest first")
+        XCTAssertFalse(detail.hasMedia)
         XCTAssertFalse(detail.hasDraft)
         catalog.exercises = [row]
         catalog.availableExerciseIds = [row.id]

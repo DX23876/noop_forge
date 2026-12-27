@@ -799,12 +799,8 @@ private fun BluetoothStep() {
                 message = uiString(R.string.onboarding_bluetooth_local_body),
             )
             Checkline(uiString(R.string.onboarding_bluetooth_permission))
-            Checkline(uiString(R.string.onboarding_whoop_pairing_mode))
-            // Onboarding round 7: warn before anyone opens the official app, which can lock the strap for good.
-            val warning by produceState("") {
-                value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels["whoopWarning"].orEmpty() }
-            }
-            if (warning.isNotEmpty()) Checkline(warning)
+            // One app at a time, and why the official one stays closed: it can lock the strap for good.
+            Checkline(com.noop.core.StudioText.t("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for Forge."))
             // What the strap itself needs, on the page before it is searched for.
             NoopCard(padding = 18.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

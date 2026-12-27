@@ -648,7 +648,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             // nothing while it's still paired in the official WHOOP app. Shown the moment 5/MG is picked.
             if (selectedModel == WhoopModel.WHOOP5_MG) {
                 Text(
-                    uiString(R.string.l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2),
+                    com.noop.core.StudioText.t("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for Forge."),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -824,12 +824,11 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             }
         }
 
-        // Foolproof connection walkthrough — detects each blocker (WHOOP app, Bluetooth,
-        // permission) and offers a one-tap fix. Hidden once the strap is bonded.
+        // What to check when the strap does not connect, as on the iPhone. Hidden once the strap is bonded.
         // It speaks of the WHOOP app, so the new design keeps it off a ring's and a chest strap's page.
         if (!live.bonded && (activeIsWhoop || !forge)) {
             item {
-            ConnectionHelp(viewModel, modifier = Modifier.fillMaxWidth())
+            ConnectionHelp(modifier = Modifier.fillMaxWidth())
             }
         }
     }
