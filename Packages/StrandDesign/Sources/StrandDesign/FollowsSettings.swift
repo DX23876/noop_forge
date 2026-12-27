@@ -20,8 +20,8 @@ import SwiftUI
 public struct FollowsSettings: DynamicProperty {
     @ObservedObject private var watch: SettingsWatch
 
-    /// Nothing to read: declaring it is what counts.
-    public var wrappedValue: Void { () }
+    /// Nothing to read: declaring it is what counts. (A `Void` here draws a compiler warning at every use.)
+    public var wrappedValue: Bool { true }
 
     public init(_ keys: String..., store: UserDefaults? = nil) {
         _watch = ObservedObject(wrappedValue: StoredSettingHub.shared.watch(keys, store: store ?? .standard))
