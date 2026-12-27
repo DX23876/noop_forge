@@ -180,7 +180,7 @@ struct LiveView: View {
                 // still works — this is informational, not an error — so it sits right under the readout in
                 // a calm accent treatment rather than the amber warning banners above.
                 if Self.shouldShowStandardHRNote(live.standardHRMode) {
-                    standardHRNote(live.standardHRMode ?? "")
+                    standardHRNote
                 }
                 signalTrustRail
                 sessionConsole
@@ -254,9 +254,10 @@ struct LiveView: View {
 
     /// One question, how the heart is doing now: the figure and its trace first, then what can be done with
     /// the strap. Every control of the shipped console stays, in the same connection gates.
-    /// The live page in the new design, built from what the old console showed, in the order someone
-    /// actually reads it: what my body is doing now, what I can do about it, the proof the numbers are
-    /// live, what the link itself can be trusted with, and the strap's own actions last.
+    /// The live page in the new design, in the order someone actually reads it: the pulse now, whether the strap is
+    /// connected and the reading good and what helps if not, what can be done with it. What the old console proved it with
+    /// (the beats' spacing, the packets, the link's security, sync, battery, wear) stands folded under Details at the end
+    /// (photo round, 2026-12-27): six tiles of it contradicted the header and spoke to engineers.
     private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             if let guide = live.reconnectGuide { reconnectGuideBanner(guide) }
@@ -265,44 +266,29 @@ struct LiveView: View {
                 LiveWatchHeartCard(hub: model.liveHeartRate)
                 if let workout = model.activeWorkout { activeWorkoutCard(workout) }
             } else if needsConnection {
-                WearableConnectionStateCard(
-                    title: "No live connection",
-                    detail: "Choose a wearable in Devices to start the live stream. Connection logs and protocol details are available in Test Centre.",
-                    actionTitle: "Manage devices",
-                    action: { router.openDevices() }
-                )
-                // The connect affordance belongs HERE, where there is no link. It used to sit in the
-                // branch below, gated on `!live.connected` under a `needsConnection` that is exactly
-                // `!live.connected` for a WHOOP — so it could never appear, and an offline page offered
-                // nothing but words. The ring's own callout had the same shape with `ringPhase`.
-                if activeIsWhoop {
-                    offlineConnectCallout
-                } else if activeIsOura {
-                    ringConnectCallout
-                }
+                // One card that says how it is and what to do. Two said the same before, the second one "scan".
+                forgeConnectCard
                 StrapChoiceCard(ble: model.ble,
                                 onPick: { model.pickHeardStrap($0) },
                                 onDismiss: { model.ble.clearStrapChoice() })
             } else {
-                ForgeLiveHero(activeIsWhoop: activeIsWhoop, activeConnection: activeConnection,
-                              zoneSet: model.profile.hrZoneSet, detailLabel: forgeConnectionLabel,
-                              deviceName: activeDeviceName)
+                ForgeLiveHero(zoneSet: model.profile.hrZoneSet)
                 if Self.shouldShowStandardHRNote(live.standardHRMode) {
-                    standardHRNote(live.standardHRMode ?? "")
+                    standardHRNote
                 }
                 // A running session still belongs here, because it is the live stream being recorded.
                 // STARTING one does not: this page is what the body is doing, and the start lives with
                 // the workouts (owner, 2026-11-21).
                 if let workout = model.activeWorkout { activeWorkoutCard(workout) }
-                ForgeLiveProof(activeConnection: activeConnection)
                 hrvReadingRow
-                signalTrustRail
                 if activeIsWhoop, !activeConnection {
                     modelPicker
                     scanButton
                 } else if activeIsOura {
                     ringControls
                 }
+                ForgeLiveDetails(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop,
+                                 deviceName: activeDeviceName)
                 if activeIsWhoop {
                     disconnectButton
                 }
@@ -310,14 +296,35 @@ struct LiveView: View {
         }
     }
 
-    /// What the link can do right now, in a few words above the figure.
-    private var forgeConnectionLabel: String {
-        if activeConnection && live.encryptedBond { return String(localized: "\(activeDeviceName) · live") }
-        if activeConnection { return String(localized: "Live HR (not fully paired)") }
-        if ringStreaming { return String(localized: "\(activeDeviceName) · live") }
-        if live.connected { return String(localized: "Connected") }
-        if live.encryptedBond { return String(localized: "Paired · idle") }
-        return String(localized: "Disconnected")
+    /// No link yet: how it is, what helps, one button for it and the way to the devices.
+    private var forgeConnectCard: some View {
+        let words = StrapSignalText.words(live.signal(hasPulse: false))
+        return NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: activeIsOura ? LiveRingCopy.status(ringPhase, streaming: false) : words.title)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    if activeIsWhoop, let detail = words.detail {
+                        Text(verbatim: detail)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                if activeIsWhoop {
+                    scanButton
+                } else if activeIsOura {
+                    ringReconnectButton
+                }
+                NoopButton("Manage devices", systemImage: "badge.plus.radiowaves.right",
+                           kind: activeIsWhoop || activeIsOura ? .secondary : .primary, fullWidth: true) {
+                    router.openDevices()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     /// The one strap action that belongs on this page: a reading taken FROM the live R-R stream the card
@@ -329,7 +336,7 @@ struct LiveView: View {
             Button { showHRVSnapshot = true } label: {
                 ForgeTileRow(symbol: "waveform.path.ecg", tint: StrandPalette.chargeColor,
                              title: String(localized: "HRV reading"),
-                             subtitle: String(localized: "Take a 60-second seated HRV reading from the live R-R stream."),
+                             subtitle: String(localized: "Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies."),
                              showsChevron: true) { EmptyView() }
             }
             .buttonStyle(LiquidPressStyle())
@@ -660,18 +667,18 @@ struct LiveView: View {
     /// Calm inline note for the #80 low-bandwidth fallback. Unlike the amber pairing/reconnect banners this
     /// is NOT a warning — live HR is working — so it uses the accent (health-green) treatment with a signal
     /// glyph. Mirrors the banner layout (icon + headline + one-line explanation) for visual consistency.
-    private func standardHRNote(_ detail: String) -> some View {
+    private var standardHRNote: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "antenna.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Standard HR mode (low bandwidth)")
+                Text("Pulse only for now")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text(detail)
+                Text("Your Bluetooth could not carry the whole signal, so only the pulse arrives.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Other metrics (R-R, frames, battery, history) need a full sync.")
+                Text("HRV, battery and your history follow once the strap can sync fully.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -682,7 +689,6 @@ struct LiveView: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .strokeBorder(StrandPalette.accent.opacity(0.4), lineWidth: 1))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Standard HR mode, low bandwidth. \(detail)")
     }
 
     // MARK: - Strap picker
@@ -974,13 +980,7 @@ enum LiveDemo {
 /// The new design's hero: today's beat in one large figure, the last minutes as a trace and the zone rail.
 /// A leaf that owns LiveState, so the 1 Hz notify redraws this card and not the page.
 private struct ForgeLiveHero: View {
-    let activeIsWhoop: Bool
-    /// Resolved by the parent, so this leaf keeps owning only LiveState.
-    let activeConnection: Bool
     let zoneSet: HRZoneSet
-    let detailLabel: String
-    let deviceName: String
-    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var liveHR: LiveHeartRate
     @EnvironmentObject private var live: LiveState
 
@@ -1010,10 +1010,8 @@ private struct ForgeLiveHero: View {
         return (0..<100).map { HRSample(ts: now - (100 - $0) * 3, bpm: 94 + Int(6 * sin(Double($0) / 5))) }
     }()
     #endif
-    private var battery: Int? {
-        LiveConsoleReadout.batteryPercent(activeIsWhoop: activeIsWhoop, whoopPct: live.batteryPct,
-                                          ringPct: live.ouraBatteryPct)
-    }
+    /// The one answer to "is it connected and is the reading good", from the same pulse the figure shows.
+    private var words: StrapSignalText.Words { StrapSignalText.words(live.signal(hasPulse: bpm != nil)) }
 
     /// The vessel fill: the beat as a fraction of the wearer's own maximum (nil = nothing to pour).
     private var fill: Double? {
@@ -1025,11 +1023,8 @@ private struct ForgeLiveHero: View {
 
     var body: some View {
         NoopCard {
-            // Three things, in order of what matters: the beat, its shape over the last minutes, and the
-            // circumstances in one quiet line. No divider, no label-and-value rows, no grid — the figure
-            // carries the card and the data itself is the only decoration on it. Worn and the last
-            // offload are NOT repeated here; the trust rail below states both, and saying them twice is
-            // how a card turns into a form.
+            // Three things, in order of what matters: the beat, its shape over the last minutes, and whether it can
+            // be believed, with the step that helps when it cannot. Battery, wear and sync stand under Details.
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
                     if bpm != nil {
@@ -1063,22 +1058,29 @@ private struct ForgeLiveHero: View {
                         .frame(height: 60, alignment: .center)
                         .accessibilityHidden(true)
                 }
-                Label(footLine, systemImage: "antenna.radiowaves.left.and.right")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .lineLimit(2)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: words.signal == .good ? "checkmark.circle.fill" : "exclamationmark.circle")
+                        .foregroundStyle(words.signal == .good ? StrandPalette.statusPositive
+                                                               : StrandPalette.statusWarningForeground)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: words.title)
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        if let detail = words.detail {
+                            Text(verbatim: detail)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onAppear { rollTo(bpm) }
         .onChangeCompat(of: bpm) { rollTo($0) }
-    }
-
-    /// The line beside the figure: what the link is, and the charge when the device reports one. The
-    /// facts row below says neither a second time.
-    private var footLine: String {
-        guard let battery else { return detailLabel }
-        return detailLabel + " · " + String(localized: "Battery \(battery)%")
     }
 
     /// Roll the figure to the new beat, in step with the vessel's own fill.
@@ -1088,92 +1090,109 @@ private struct ForgeLiveHero: View {
     }
 }
 
-/// The proof that the console is genuinely live, carried over from the old page's physiology card: the
-/// recent R-R intervals as a moving thread, the rolling HRV beside them, and the three raw readouts the
-/// old page ended on.
-///
-/// A single heart-rate number can look frozen; a moving trace cannot, which is why the thread is here and
-/// why the empty state is a calm tube with a word rather than nothing at all. Owns LiveState so the ~1 Hz
-/// interval notify re-renders this card alone.
-private struct ForgeLiveProof: View {
+/// Everything the page used to prove itself with, folded: the device and its battery, wear, pairing and sync as plain
+/// rows, then the spacing of the last beats and the last packet for whoever looks for them. Closed on every visit.
+/// Owns LiveState so the ~1 Hz notify re-renders this card alone.
+private struct ForgeLiveDetails: View {
     /// Resolved by the parent, so this leaf keeps owning only LiveState.
     let activeConnection: Bool
+    let activeIsWhoop: Bool
+    let deviceName: String
     @EnvironmentObject private var live: LiveState
+    @EnvironmentObject private var liveHR: LiveHeartRate
+    @State private var open = false
 
     private var intervals: [Double] { live.rrRecent.suffix(18).map(Double.init) }
-    private var rmssd: Double? { LiveConsoleReadout.rollingRMSSD(live.rrRecent) }
-    private var lastInterval: String { live.rr.last.map { "\($0) ms" } ?? "—" }
+    private var none: String { String(localized: "Not yet") }
 
     var body: some View {
         NoopCard {
-            // Same restraint as the card above: no divider, no columns of label over value. The thread
-            // is the subject, the figure beside it is the one number worth stating, and the raw readouts
-            // close it as a single quiet line.
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .lastTextBaseline, spacing: 6) {
-                    if let rmssd {
-                        Text("\(Int(rmssd.rounded()))")
-                            .font(StrandFont.rounded(34, weight: .light))
-                            .foregroundStyle(StrandPalette.metricCyan)
-                        Text(verbatim: "ms")
-                            .font(StrandFont.caption)
+                Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
+                    ForgeTileRow(symbol: "list.bullet", tint: StrandPalette.textSecondary, title: String(localized: "Details"),
+                                 subtitle: String(localized: "Battery, last sync and the raw signal")) {
+                        Image(systemName: "chevron.down")
+                            .font(StrandFont.caption.weight(.semibold))
                             .foregroundStyle(StrandPalette.textTertiary)
-                        Text("HRV")
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textTertiary)
+                            .rotationEffect(.degrees(open ? 180 : 0))
+                            .accessibilityHidden(true)
                     }
-                    Spacer(minLength: 0)
                 }
-                .accessibilityElement(children: .combine)
-                if intervals.count >= 2 {
-                    LiquidThread(bpm: intervals, tint: StrandPalette.metricCyan, height: 44, animated: true)
-                        .accessibilityHidden(true)
-                } else {
-                    LiquidTube(frac: 0, tint: StrandPalette.metricCyan, height: 12, animated: false)
-                        .accessibilityHidden(true)
+                .buttonStyle(.plain)
+                .accessibilityValue(open ? Text("Expanded") : Text("Collapsed"))
+                if open {
+                    row(String(localized: "Device"), deviceName)
+                    row(String(localized: "Battery"), battery)
+                    row(String(localized: "Worn"), worn)
+                    row(String(localized: "Pairing"), pairing)
+                    row(String(localized: "Last sync"), sync)
+                    // The full sentence of a sync that failed, never cut.
+                    if let problem = live.lastSyncError, !live.backfilling {
+                        Text(verbatim: problem)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.statusWarningForeground)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Divider().overlay(StrandPalette.hairline)
+                    beats
+                    row(String(localized: "Last packet"), activeConnection ? live.lastFrameType ?? none : none)
+                    row(String(localized: "Last event"), activeConnection ? live.lastEvent ?? none : none)
                 }
-                Text(intervals.isEmpty
-                     ? String(localized: "Waiting for R-R intervals.")
-                     : String(localized: "Recent intervals: \(intervals.suffix(5).map { String(Int($0)) }.joined(separator: " · ")) ms"))
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                rawLine
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    /// The three raw readouts as one line. Offline they read as a word rather than three accent-coloured
-    /// em-dashes, which look like broken live numbers rather than an idle console.
-    private var rawLine: some View {
-        HStack(spacing: 4) {
-            readout("R-R", activeConnection ? lastInterval : String(localized: "Offline"))
-            Text(verbatim: "·").foregroundStyle(StrandPalette.textTertiary)
-            readout(String(localized: "Frame"),
-                    activeConnection ? (live.lastFrameType ?? "—") : String(localized: "Offline"))
-            Text(verbatim: "·").foregroundStyle(StrandPalette.textTertiary)
-            readout(String(localized: "Event"),
-                    activeConnection ? (live.lastEvent ?? "—") : String(localized: "Offline"))
-            Spacer(minLength: 0)
+    /// The time between the last beats as a thread, with the variation it makes.
+    @ViewBuilder private var beats: some View {
+        row(String(localized: "Time between beats"), live.rr.last.map { "\($0) ms" } ?? none)
+        if let rmssd = LiveConsoleReadout.rollingRMSSD(live.rrRecent) {
+            row(String(localized: "HRV right now"), "\(Int(rmssd.rounded())) ms")
         }
-        .font(StrandFont.caption)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-    }
-
-    private func readout(_ label: String, _ value: String) -> some View {
-        HStack(spacing: 3) {
-            Text(label)
+        if intervals.count >= 2 {
+            LiquidThread(bpm: intervals, tint: StrandPalette.metricCyan, height: 44, animated: true)
+                .accessibilityHidden(true)
+            Text("Recent intervals: \(intervals.suffix(5).map { String(Int($0)) }.joined(separator: " · ")) ms")
+                .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
-            Text(value)
-                .foregroundStyle(activeConnection ? StrandPalette.textSecondary : StrandPalette.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label): \(value)")
     }
 
+    private func row(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: label).foregroundStyle(StrandPalette.textSecondary)
+            Spacer(minLength: 0)
+            Text(verbatim: value).foregroundStyle(StrandPalette.textPrimary).multilineTextAlignment(.trailing)
+        }
+        .font(StrandFont.subhead)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The ACTIVE device's charge (#2075), never the strap's under a ring's name.
+    private var battery: String {
+        guard let pct = LiveConsoleReadout.batteryPercent(activeIsWhoop: activeIsWhoop, whoopPct: live.batteryPct,
+                                                          ringPct: live.ouraBatteryPct) else { return none }
+        let level = UnitFormatter.percentText("\(pct)")
+        return live.charging == true ? "\(level) · \(String(localized: "Charging"))" : level
+    }
+
+    private var worn: String {
+        switch live.signal(hasPulse: liveHR.liveBPM != nil) {
+        case .notConnected, .connecting: return none
+        case .offWrist: return String(localized: "No")
+        case .waiting, .pulseOnly, .good: return String(localized: "Yes")
+        }
+    }
+
+    private var pairing: String {
+        if !activeIsWhoop || live.encryptedBond { return String(localized: "Complete") }
+        return live.bonded ? String(localized: "Pulse only") : none
+    }
+
+    private var sync: String {
+        live.backfilling ? String(localized: "Fetching data") : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt)
+    }
 }
 
 private struct LiveHeaderStats: View {

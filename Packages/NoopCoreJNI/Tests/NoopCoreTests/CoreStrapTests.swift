@@ -78,6 +78,17 @@ final class CoreStrapTests: XCTestCase {
         }
     }
 
+    func testTheSignalIsResolvedAndWordedInTheCore() async {
+        let good = await CoreCall.run("strap.signal", #"{"connected":true,"trusted":true,"fullyPaired":true,"hasPulse":true}"#)
+        XCTAssertEqual(good, CoreRead.json(StrapSignalText.words(.good)))
+        let off = await CoreCall.run("strap.signal", #"{"connected":true,"trusted":true,"fullyPaired":true,"worn":false}"#)
+        XCTAssertEqual(off, CoreRead.json(StrapSignalText.words(.offWrist)))
+        // Whenever something is missing there is a step that helps, and only then.
+        for signal in StrapSignal.allCases {
+            XCTAssertEqual(StrapSignalText.words(signal).detail == nil, signal == .good)
+        }
+    }
+
     func testAndroidGetsTheWordsOrNothing() async {
         let off = await CoreCall.run("strap.radioText", #"{"radio":"off","host":"android"}"#)
         XCTAssertEqual(off, CoreRead.json(StrapRadioText.words(.off, host: .android)))
