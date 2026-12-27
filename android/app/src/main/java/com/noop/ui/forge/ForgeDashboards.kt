@@ -77,6 +77,7 @@ import com.noop.ui.DashboardCard
 import com.noop.ui.NoopPrefs
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -843,7 +844,7 @@ internal fun ForgeArrangeHint(dashboard: String) {
     if (!open) return
     val colors = Forge.colors
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = { open = false }, containerColor = colors.canvas) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space6),
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space6),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(36.dp).background(colors.accent.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
@@ -853,7 +854,7 @@ internal fun ForgeArrangeHint(dashboard: String) {
             }
             Text(stringResource(R.string.forge_db_hint_body), style = Forge.type.subhead, color = colors.textSecondary)
             Text(stringResource(R.string.forge_db_hint_settings), style = Forge.type.footnote, color = colors.textTertiary)
-            androidx.compose.material3.Button(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.material3.Button(colors = solidButtonColors(), onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_db_hint_ok))
             }
         }

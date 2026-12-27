@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_alarm_follow_next">Próxima vibração %1$s, pelo alarme do teu telemóvel.</string>
-    <string name="phone_alarm_follow_none">Não há nenhum alarme no teu telemóvel, por isso a pulseira fica parada.</string>
 </resources>

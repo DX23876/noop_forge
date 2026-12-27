@@ -2,7 +2,6 @@
 <!-- Forge wave 2, package 3: Quick Settings tiles and the fasting timer. English only; translations follow. -->
 <resources>
     <!-- Fasting timer on the Nutrition page -->
-    <string name="w23_left">Reste</string>
     <!-- The ongoing notification while a fast runs -->
     <string name="w23_notif_until">Durée choisie jusqu\'à %1$s</string>
     <!-- Quick Settings tiles -->

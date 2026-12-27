@@ -129,7 +129,6 @@ import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachViewModel
 import com.noop.ui.CompareScreen
 import com.noop.ui.FusedRecordRoute
-import com.noop.ui.HealthScreen
 import com.noop.ui.InsightsHubScreen
 import com.noop.ui.InsightsScreen
 import com.noop.ui.IntelligenceScreen
@@ -809,7 +808,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
         return
     }
     if (dest == MoreDest.AgeLess) {
-        ForgeAgeLessPage(onBack, onOpenRhythm = { onOpen(MoreDest.RhythmAge) })
+        ForgeAgeLessPage(viewModel, onBack, onOpenRhythm = { onOpen(MoreDest.RhythmAge) })
         return
     }
     if (dest == MoreDest.Momentum) {

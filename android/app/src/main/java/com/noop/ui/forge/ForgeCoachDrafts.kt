@@ -76,7 +76,7 @@ private fun DraftSection(title: String, overline: String? = null, content: @Comp
 @Composable
 private fun DraftButton(label: String, enabled: Boolean = true, primary: Boolean = true, onClick: () -> Unit) {
     Box(Modifier.alpha(if (enabled) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius))
-            .background(if (primary) Forge.colors.accent else Forge.colors.inset)
+            .background(if (primary) Forge.colors.accentFill else Forge.colors.inset)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp)) {
         Text(label, style = Forge.type.headline, color = if (primary) Forge.colors.onAccentFixed else Forge.colors.text)
     }

@@ -93,7 +93,7 @@ struct SensorTestView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     ShareLink(item: check.report) { Label("Share the log", systemImage: "square.and.arrow.up") }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.noopProminent)
                     Text("It holds what the sensor sent, not its name and nothing about you.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

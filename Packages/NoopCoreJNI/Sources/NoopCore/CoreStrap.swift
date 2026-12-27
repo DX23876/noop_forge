@@ -98,12 +98,14 @@ enum CoreStrap {
 
     /// The words that need nothing but their arguments; `CoreCall` answers them without the settings snapshot.
     static func words(_ op: String, _ args: [String: Any]) -> String {
-        if op == "strap.signal" {
+        if op == "strap.signal" || op == "strap.link" {
             // How the link and the reading are, resolved and worded once for both phones.
             func flag(_ key: String) -> Bool { args[key] as? Bool ?? false }
-            return CoreRead.json(StrapReadingText.words(.resolve(.init(
+            let facts = StrapReadingState.Facts(
                 connected: flag("connected"), trusted: flag("trusted"), fullyPaired: flag("fullyPaired"),
-                hasPulse: flag("hasPulse"), worn: args["worn"] as? Bool, searching: flag("searching")))))
+                hasPulse: flag("hasPulse"), worn: args["worn"] as? Bool, searching: flag("searching"))
+            if op == "strap.link" { return CoreRead.json(StrapReadingText.link(.resolve(facts), known: flag("known"))) }
+            return CoreRead.json(StrapReadingText.words(.resolve(facts)))
         }
         // "strap.radioText", the iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
         guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),

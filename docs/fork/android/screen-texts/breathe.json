@@ -1,10 +1,10 @@
-{"open_at_most": 13, "texts": [
+{"open_at_most": 12, "texts": [
+  {"text": "Fire a single haptic pulse on the strap (needs a connected strap)", "file": "BreathingView.swift", "why": "iphone: a Mac tooltip on the haptic test button, there is no hover on a phone"},
   {"text": "Couldn't start. Needs a connected strap and a resting heart rate.", "file": "BiofeedbackController.swift", "why": "open"},
   {"text": "Your own pace · {} breaths a minute", "file": "BreathingView.swift", "why": "open"},
   {"text": "Breathe mode", "file": "BreathingView.swift", "why": "open"},
   {"text": "Pick a rhythm", "file": "BreathingView.swift", "why": "open"},
   {"text": "Show less", "file": "BreathingView.swift", "why": "open"},
-  {"text": "Fire a single haptic pulse on the strap (requires a bonded connection)", "file": "BreathingView.swift", "why": "open"},
   {"text": "No HRV · not enough heartbeat data", "file": "BreathingView.swift", "why": "open"},
   {"text": "{} percent", "file": "BreathingView.swift", "why": "open"},
   {"text": "For haptic guidance, open the breathing exercise in the Forge app on your Apple Watch.", "file": "BreathingView.swift", "why": "open"},

@@ -225,9 +225,9 @@ site's colour or number and keeps it under a theme that leaves the token at its 
 | Today, Training, Sleep, Health, Nutrition, Trends containers; `SettingsColumn` (Energy and every pushed Settings-style page) | `gutterToday`, `gutter`, `gutterDetail`; `cardGapTab(own)`, `cardGapDetail(own)` move off the page's own gap only when the theme moves the step off its default |
 | Appearance tiles in Design | forced by `scheme` (shown, disabled) |
 
-Not yet on Android: `chartRange` (no Compose `TrendChart` band reads it), Weight, Stress, Insights, Cycle and Health
-area sites, the filled main button and prominent chip (Android has no shared primary button), Momentum's caution and
-critical marks.
+Since 2026-12-27 Android reads the areas (cycle, health, energy, stress and insights besides weight, training and
+nutrition), `chartRange`, the filled prominent chip (`ForgeCapsuleChip`) and Momentum's caution and critical marks at
+the places iOS reads them. The two page pictures of iOS (`pagePicture`) are not drawn on either phone.
 
 ## Meaning colours kept fixed
 
@@ -251,7 +251,13 @@ Fills, rings, dots and washes keep the bright colour. Words and symbols in it ta
 theme's darkest light surface, and stay unchanged in dark: `legibleText` on a card, `legibleOnWash(opacity)` on a wash
 of the same colour (StrandDesign `LegibleText.swift`, Android `LegibleText.kt`). A tinted system button is
 `.noopProminent` (the main action, coloured) or `.noopBordered`, with its colour from `noopTint(_:)`. `statusWarning`
-never colours words: `statusWarningForeground` does. `Tools/test_theme_text_colours.py` holds the last two.
+never colours words: `statusWarningForeground` does.
+
+The one main action of a page, sheet or card is solid in every theme: `.noopProminent`, `NoopButton` `.primary`, Android
+`solidButtonColors()`. What stands beside it is the wash or neutral, a destructive action red words on a wash. A fill
+under words in `onAccent` is `accentFill`, under `onTrainingAccent` `trainingFill`, for a colour chosen at run time
+`solidFill(under:)` with `solidInk(_:)` (Android `solidButton(color)`): the accent, deepened until its words read at
+4.5:1. Symbols, lines and rings keep the accent. `Tools/test_theme_text_colours.py` holds these rules.
 
 ## Not covered by this map
 

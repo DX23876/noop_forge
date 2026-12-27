@@ -94,14 +94,16 @@ private enum class SetupStep { Area, Template, Value, Weekly, Preview }
  * Fork (DX23876), Android parity plan 2.3: setting a long-term goal from the catalog, as the iOS setup does
  * (`LongTermGoalSetupView`): area, template, value and time, the weekly goal that drives it, a preview. Every
  * suggestion is the shared `LongTermGoalDraft`'s, read from the wearer's own data through the core, and the goal is
- * created there, asking first when another goal already measures the same thing.
+ * created there, asking first when another goal already measures the same thing. With [prefill] ("Set as goal" on an
+ * AgeLess step) it opens on the value, with the target the step asks for.
  */
 @Composable
-internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
+internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit, prefill: com.noop.core.CoreAgeLess.Goal? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var catalog by remember { mutableStateOf<CoreLongTermGoals.Catalog?>(null) }
-    var step by rememberSaveable { mutableStateOf(SetupStep.Area) }
+    val first = if (prefill != null) SetupStep.Value else SetupStep.Area
+    var step by rememberSaveable { mutableStateOf(first) }
     var area by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf<CoreLongTermGoals.Draft?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -125,6 +127,9 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             busy = false
             then()
         }
+    }
+    LaunchedEffect(prefill) {
+        if (prefill != null) run(CoreLongTermGoals.State(template = prefill.template, lever = prefill.step), "ageless")
     }
     fun change(state: CoreLongTermGoals.State) {
         draft = draft?.copy(state = state)
@@ -160,7 +165,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
     }
     fun back() {
         when (step) {
-            SetupStep.Area -> onBack()
+            first -> onBack()
             else -> step = SetupStep.entries[step.ordinal - 1]
         }
     }
@@ -227,7 +232,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             val nextStep = if (step == SetupStep.Value && draft?.shape == "consistency") SetupStep.Preview
                            else SetupStep.entries.getOrElse(step.ordinal + 1) { SetupStep.Preview }
             Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius))
-                    .background(Forge.colors.accent)
+                    .background(Forge.colors.accentFill)
                     .clickable(enabled = !busy && ready, role = Role.Button) {
                         if (last) create(null, false, null) else step = nextStep
                     }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {

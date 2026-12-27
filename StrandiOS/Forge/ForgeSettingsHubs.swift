@@ -155,7 +155,7 @@ struct ForgeHowScoresView: View {
             if part == 0 {
                 ScoringGuideView(embedded: true, onClose: onClose)
             } else {
-                IntelligenceView()
+                IntelligenceView().environment(\.pageNamedOutside, true)
             }
         }
         .background(ForgeColor.canvas.ignoresSafeArea())

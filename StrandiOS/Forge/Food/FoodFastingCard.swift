@@ -90,7 +90,7 @@ struct FoodFastingCard: View {
                         Text("Length reached").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     } else {
                         HStack(spacing: 4) {
-                            Text("Left").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            Text(String(localized: "fasting.left", defaultValue: "Left")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             Text(timerInterval: Date()...end, countsDown: true)
                                 .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.text)
                         }

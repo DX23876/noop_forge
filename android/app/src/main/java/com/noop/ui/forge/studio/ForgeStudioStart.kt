@@ -84,6 +84,7 @@ import com.noop.ui.NoopPrefs
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeMetrics
+import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.roundedFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -172,7 +173,7 @@ fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, o
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
         BackHandler(enabled = stack.size > 1) { pop() }
-        Box(Modifier.fillMaxSize().imePadding()) {
+        Box(Modifier.fillMaxSize().forgeSheetGlow().imePadding()) {
             when (val page = stack.last()) {
                 StartPage.Start -> StartContent(hasCoach, offerWalk, offerRun, offerSingle, onPick, push)
                 StartPage.Systems -> StudioSystemsList(onPick = onPick, onOpen = { push(StartPage.System(it)) }, onBack = pop)
@@ -219,7 +220,7 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
                          color = studioOnPhotoSecondary, style = Forge.type.body.copy(fontWeight = FontWeight.Medium))
                 }
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(52.dp).clip(CircleShape).background(accent).clearAndSetSemantics {},
+                Box(Modifier.size(52.dp).clip(CircleShape).background(Forge.colors.trainingFill).clearAndSetSemantics {},
                     contentAlignment = Alignment.Center) {
                     Icon(studioSymbol("bolt.fill"), null, tint = studioOnAccent(), modifier = Modifier.size(22.dp))
                 }
@@ -309,9 +310,8 @@ private fun SheetPage(title: String, onBack: () -> Unit, bottom: (@Composable ()
 /** iOS `.borderedProminent` in Training's orange, full width, at least 44 high; grey text while disabled. */
 @Composable
 private fun ProminentButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    val accent = studioTint("trainingAccent")
     Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
-            .background(if (enabled) accent else studioFill())
+            .background(if (enabled) Forge.colors.trainingFill else studioFill())
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.headline, color = if (enabled) studioOnAccent() else Forge.colors.textSecondary)

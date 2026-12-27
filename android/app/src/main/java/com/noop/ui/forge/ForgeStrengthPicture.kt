@@ -72,7 +72,10 @@ internal fun StrengthPictureSheet(workoutId: String, startTs: Long, onDismiss: (
     StrengthSheet(StudioText.t("Share as a picture"), onDismiss, confirm = StudioText.t("Share"), canConfirm = content != null,
                   onConfirm = {
                       val app = context
-                      scope.launch(Dispatchers.Main.immediate + kotlinx.coroutines.NonCancellable) { sharePicture(app, recording, startTs) }
+                      scope.launch(Dispatchers.Main.immediate + kotlinx.coroutines.NonCancellable) {
+                          val day = java.time.Instant.ofEpochSecond(startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                          sharePicture(app, recording, "forge-workout-$day.png")
+                      }
                   }) {
         val shown = content
         when {
@@ -85,7 +88,7 @@ internal fun StrengthPictureSheet(workoutId: String, startTs: Long, onDismiss: (
 }
 
 /** Draws as usual and keeps what was drawn, so that the file is exactly the picture on the screen. */
-private fun Modifier.recordInto(picture: Picture): Modifier = drawWithContent {
+internal fun Modifier.recordInto(picture: Picture): Modifier = drawWithContent {
     val canvas = Canvas(picture.beginRecording(size.width.toInt(), size.height.toInt()))
     draw(this, layoutDirection, canvas, size) { this@drawWithContent.drawContent() }
     picture.endRecording()
@@ -144,15 +147,14 @@ private fun PictureText(text: String, size: Int, weight: FontWeight = FontWeight
          maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = modifier)
 
 /** Writes the picture as a PNG 1080 wide and opens the phone's share sheet. */
-private suspend fun sharePicture(context: Context, picture: Picture, startTs: Long) {
+internal suspend fun sharePicture(context: Context, picture: Picture, name: String) {
     if (picture.width <= 0) return
-    val day = java.time.Instant.ofEpochSecond(startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
     val file = withContext(Dispatchers.IO) {
         runCatching {
             val scale = 1080f / picture.width
             val bitmap = Bitmap.createBitmap(1080, (picture.height * scale).toInt(), Bitmap.Config.ARGB_8888)
             android.graphics.Canvas(bitmap).apply { scale(scale, scale); drawPicture(picture) }
-            File(File(context.cacheDir, "exports").apply { mkdirs() }, "forge-workout-$day.png").also { out ->
+            File(File(context.cacheDir, "exports").apply { mkdirs() }, name).also { out ->
                 out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         }.getOrNull()

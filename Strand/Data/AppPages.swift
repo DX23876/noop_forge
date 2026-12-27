@@ -163,7 +163,7 @@ enum AppPages {
         case .intervalsICU: return "intervals.icu"
         case .selfHostedPush: return String(localized: "Self-hosted push")
         case .testCentre: return String(localized: "Test Centre")
-        case .whatNoopReads: return String(localized: "What Forge reads")
+        case .whatNoopReads: return String(localized: "What each strap can do")
         case .appleHealth: return "Apple Health"
         case .miBand: return "Mi Band"
         case .siri: return String(localized: "Siri and Shortcuts")

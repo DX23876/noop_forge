@@ -248,7 +248,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
         if (section == null && !watch) SettingsSectionTC(
             icon = Icons.AutoMirrored.Filled.DirectionsWalk,
             title = stringResource(R.string.ground_truth_title),
-            blurb = stringResource(R.string.ground_truth_test_centre_desc),
+            blurb = com.noop.core.StudioText.t("Record, review, export, and delete bounded 100 Hz motion sessions. Normal sync is unchanged."),
         ) {
             // The 4.0's raw-data variant is decoded but has never been seen on real 4.0 hardware. The
             // iOS card says the same since 2026-11-15; a tester's first capture is what confirms it.
@@ -1002,7 +1002,7 @@ private fun ExportCard(vm: AppViewModel, reportBuilder: LogBuilder, onReport: ()
     var enabled by remember { mutableStateOf(settings.enabled) }
     var minutes by remember { mutableStateOf(settings.timeMinutes) }
     // Retention (#642): how many scheduled-export generations to keep before the next write prunes
-    // older ones. Same shape as BackupSyncScreen's keep-count dropdown.
+    // older ones. Same shape as the keep-count dropdown of the backup page.
     var keep by remember { mutableStateOf(settings.keepCount) }
     var keepMenu by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
@@ -1136,7 +1136,7 @@ private fun ExportCard(vm: AppViewModel, reportBuilder: LogBuilder, onReport: ()
 }
 
 /** Retention choices for the scheduled-debug-export keep-count dropdown (#642). These are lightweight
- *  text/JSONL files, not a whole-DB snapshot, so the range skews longer than BackupSyncScreen's
+ *  text/JSONL files, not a whole-DB snapshot, so the range skews longer than the backup page's
  *  KEEP_OPTIONS. */
 private val EXPORT_KEEP_OPTIONS = listOf(3, 7, 14, 30, 60)
 

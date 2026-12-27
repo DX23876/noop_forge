@@ -1,17 +1,12 @@
-{"open_at_most": 15, "strings": [
+{"open_at_most": 10, "strings": [
   {"name": "l10n_live_screen_scan_and_connect_to_start_a_3e27b47b", "why": "open"},
   {"name": "l10n_live_screen_top_zone_282d0f66", "why": "open"},
   {"name": "l10n_live_screen_buzz_edbd47b2", "why": "open"},
-  {"name": "l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2", "why": "open"},
   {"name": "live_workout_saved_summary", "why": "open"},
-  {"name": "live_sync_history", "why": "open"},
-  {"name": "live_sync_history_chunks", "why": "open"},
   {"name": "live_zone5_on", "why": "open"},
   {"name": "live_zone5_off", "why": "open"},
   {"name": "l10n_live_screen_current_physiology_strap_trust_and_sessi", "why": "open"},
   {"name": "l10n_live_screen_active_band", "why": "open"},
-  {"name": "l10n_live_screen_live_physiology", "why": "open"},
-  {"name": "live_encrypted_stream", "why": "open"},
   {"name": "live_stream_no_bond", "why": "open"},
   {"name": "live_history_syncing", "why": "open"}
 ]}

@@ -125,7 +125,7 @@ private fun CircuitClockRow(circuit: CoreStrengthRound.Circuit, moment: CoreStre
 /** 60 dp high: pressed between two exercises, out of breath. */
 @Composable
 private fun CircuitFilledButton(title: String, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(Forge.colors.accent, RoundedCornerShape(ForgeMetrics.tileRadius))
+    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(Forge.colors.accentFill, RoundedCornerShape(ForgeMetrics.tileRadius))
             .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.headline, color = Forge.colors.onAccent)
     }
@@ -264,7 +264,7 @@ internal fun TimedSetDock(timed: CoreStrengthRound.TimedSet, onFinish: () -> Uni
                  style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge, fontFeatureSettings = "tnum"),
                  modifier = Modifier.semantics { contentDescription = label })
         }
-        Box(Modifier.heightIn(min = 48.dp).background(Forge.colors.accent, RoundedCornerShape(50))
+        Box(Modifier.heightIn(min = 48.dp).background(Forge.colors.accentFill, RoundedCornerShape(50))
                 .clickable(role = Role.Button, onClick = onFinish).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
             Text(StudioText.t("Finish"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.onAccent)
         }

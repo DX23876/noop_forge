@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.StudioText
+import com.noop.ui.LegibleText
 import com.noop.ui.LocalPoseStill
 import kotlin.math.roundToInt
 import org.json.JSONObject
@@ -681,24 +682,22 @@ private fun PreviewTiles(first: @Composable (Modifier) -> Unit, second: @Composa
 }
 
 /**
- * A card with a title, a line, a quiet line and the main button, filled with [fill] under a theme with filled controls
- * (`controls.buttons` `filledPill`) and washed behind words in [fill] otherwise, as the pages draw their main buttons.
+ * A card with a title, a line, a quiet line and the main button, solid in every theme, as the pages draw it.
  */
 @Composable
 private fun PreviewTextCard(titleRes: Int, lineRes: Int, buttonRes: Int, fill: Color, onFill: Color) {
     val colors = Forge.colors
-    val filled = forgeFilledControls
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(titleRes), style = Forge.type.headline, color = colors.text, maxLines = 1)
         Text(stringResource(lineRes), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
         Text(stringResource(R.string.tl_slept_well), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Row(Modifier.background(if (filled) fill else fill.copy(alpha = fill.alpha * 0.15f), RoundedCornerShape(ForgeMetrics.buttonRadius))
+        Row(Modifier.background(LegibleText.fill(fill, onFill), RoundedCornerShape(ForgeMetrics.buttonRadius))
                 .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
             verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = if (filled) onFill else fill, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = onFill, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(buttonRes), style = Forge.type.headline, color = if (filled) onFill else fill, maxLines = 1)
+            Text(stringResource(buttonRes), style = Forge.type.headline, color = onFill, maxLines = 1)
         }
     }
 }

@@ -3,6 +3,7 @@ package com.noop.ui.forge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,13 +31,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.ui.AppViewModel
 import com.noop.core.CoreGoals
 import com.noop.core.CoreIllness
+import com.noop.core.CoreJournal
 import com.noop.core.CoreRead
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -63,6 +68,38 @@ internal fun ForgeIllnessBlock(viewModel: AppViewModel) {
             h.signals.forEach { Text(it, style = Forge.type.subhead, color = colors.text) }
             Text(h.note, style = Forge.type.subhead, color = colors.textSecondary)
             Text(h.notDiagnosis, style = Forge.type.caption, color = colors.textSecondary)
+            ForgeCauseChips(viewModel)
+        }
+    }
+}
+
+/**
+ * What may explain raised signals or a low morning, one tap each (iOS `ForgeCauseChips`): the journal entry for today
+ * the warning reads, so it calms down when the cause is known. The core words the question and the chips.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun ForgeCauseChips(viewModel: AppViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val causes by produceState<CoreJournal.Causes?>(null) {
+        value = withContext(Dispatchers.IO) { CoreRead.open(context); CoreJournal.causes(context) }
+    }
+    val c = causes ?: return
+    Column(Modifier.padding(top = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Text(c.question, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            c.chips.forEach { cause ->
+                ForgeCapsuleChip(cause.title) {
+                    scope.launch {
+                        val stored = withContext(Dispatchers.IO) { CoreJournal.logCause(context, cause.id) }
+                        if (!stored) return@launch
+                        ActivityStatusRevision.bump()
+                        viewModel.reevaluateIllness()
+                    }
+                }
+            }
         }
     }
 }

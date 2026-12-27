@@ -211,15 +211,15 @@ struct ForgeHealthView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The strap's blood-oxygen figure is an estimate, not a calibrated reading, and the tile says so.
+    /// The verdict, except for a WHOOP 4.0's blood oxygen: that figure is shown behind its Lab switch and not confirmed.
     private func badge(_ r: BodyVitalReading) -> (text: String, tone: ForgeBadge.Tone) {
-        if Self.isEstimate(r) { return (String(localized: "Estimated"), .neutral) }
+        if Self.isUnconfirmed(r) { return (String(localized: "unconfirmed"), .neutral) }
         return (r.stateText, badgeTone(r))
     }
 
-    /// A blood-oxygen value NOOP resolved itself is the strap's estimate: a calibrated one only arrives by import.
-    static func isEstimate(_ r: BodyVitalReading) -> Bool {
-        r.key == "spo2" && r.value != nil && r.source == .noopComputed
+    /// On a 5.0/MG the strap's own blood oxygen is real saturation and takes the ordinary verdict.
+    static func isUnconfirmed(_ r: BodyVitalReading) -> Bool {
+        r.key == "spo2" && r.value != nil && r.source == .noopComputed && WhoopModel.persisted.deviceFamily == .whoop4
     }
 
     private func badgeTone(_ r: BodyVitalReading) -> ForgeBadge.Tone {
@@ -292,7 +292,7 @@ extension ForgeHealthView {
                         Button { withAnimation(.snappy) { editingTiles = false } } label: {
                             Text("Done").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.onAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 36)
-                                .background(Capsule().fill(ForgeColor.accent))
+                                .background(Capsule().fill(ForgeColor.accentFill))
                                 .tapArea(4)
                         }
                         .buttonStyle(.plain)

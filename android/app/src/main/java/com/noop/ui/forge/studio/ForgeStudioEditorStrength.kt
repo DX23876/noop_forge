@@ -59,6 +59,7 @@ import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeExerciseLibrary
 import com.noop.ui.forge.ForgeSegmented
 import com.noop.ui.forge.PlanSymbolTile
+import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.forgeSwitchColors
 import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
@@ -177,7 +178,7 @@ private fun ChipGrid(items: List<JSONObject>, columns: Int, onPick: (String) -> 
 @Composable
 private fun PrefsChip(title: String, picked: Boolean, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(CircleShape)
-            .background(if (picked) studioTint("trainingAccent") else studioFill())
+            .background(if (picked) Forge.colors.trainingFill else studioFill())
             .semantics { selected = picked }
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center) {
@@ -249,7 +250,7 @@ fun StudioWhySheet(exercise: JSONObject, name: String, onClose: () -> Unit) {
     val colors = Forge.colors
     ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(bottom = 24.dp)) {
             SheetBar(StudioText.t("Why this exercise"), confirm = StudioText.t("Done") to onClose)
             Text(name, style = Forge.type.headline, color = colors.text,
                  modifier = Modifier.padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp))
@@ -324,7 +325,7 @@ fun StudioSwapSheet(exercise: JSONObject, session: JSONObject, setup: JSONObject
     }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(bottom = 24.dp)) {
             SheetBar(StudioText.t("Swap exercise"), cancel = StudioText.t("Cancel") to onClose)
             if (canChangeWholePlan) {

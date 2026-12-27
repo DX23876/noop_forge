@@ -133,17 +133,20 @@ fun ForgeExerciseMediaSettings(onClose: () -> Unit) {
 
 /** Decode and play local media only. Missing or corrupt media leaves the existing muscle/text fallback. */
 @Composable
-internal fun ForgeLocalExerciseMedia(exerciseId: String, title: String, thumbnail: Boolean = false) {
+internal fun ForgeLocalExerciseMedia(exerciseId: String, title: String, thumbnail: Boolean = false,
+                                     otherwise: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val poseStill = rememberPoseStill()
     val mediaRevision by CoreExerciseMedia.changes.collectAsStateWithLifecycle()
     val presentation = NoopPrefs.of(context).getString("training.mediaPresentation", "large")
-    if (presentation == "hidden") return
+    if (presentation == "hidden") { otherwise(); return }
+    var looked by remember(exerciseId) { mutableStateOf(false) }
     var path by remember(exerciseId) { mutableStateOf<String?>(null) }
     var drawable by remember(exerciseId, poseStill) { mutableStateOf<Drawable?>(null) }
     LaunchedEffect(exerciseId, poseStill, mediaRevision) {
         path = null; drawable = null
         path = withContext(Dispatchers.IO) { CoreExerciseMedia.resolve(context, exerciseId, thumbnail || poseStill) }
+        looked = true
         val file = path?.let(::File) ?: return@LaunchedEffect
         if (file.extension.lowercase() !in listOf("mp4", "mov", "m4v")) {
             drawable = withContext(Dispatchers.IO) { runCatching {
@@ -162,7 +165,8 @@ internal fun ForgeLocalExerciseMedia(exerciseId: String, title: String, thumbnai
             }.getOrNull() }
         }
     }
-    val local = path ?: return
+    // Only once the look at the pack is done, so its picture is not preceded by the stand-in.
+    val local = path ?: run { if (looked) otherwise(); return }
     var videoFailed by remember(local) { mutableStateOf(false) }
     val height = if (thumbnail || presentation == "small") ForgeMetrics.chartHeight / 2 else ForgeMetrics.chartHeight
     Column(Modifier.fillMaxWidth()) {

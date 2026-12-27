@@ -186,7 +186,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
     val waterOn = remember { com.noop.ui.NoopPrefs.hydrationTracking(context) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.gutter).padding(bottom = ForgeMetrics.space4).heightIn(min = 360.dp),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val sheet = content

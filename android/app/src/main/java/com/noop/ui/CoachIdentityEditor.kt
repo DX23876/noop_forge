@@ -95,6 +95,7 @@ internal fun CoachIdentityAvatar(identity: CoreCoach.Identity?, size: Dp) {
         contentAlignment = Alignment.Center,
     ) {
         when (identity?.avatarKind) {
+            // theme-ok: a symbol tile keeps the accent, as every other symbol does
             "preset" -> Box(Modifier.matchParentSize().background(Palette.accent), contentAlignment = Alignment.Center) {
                 Icon(symbolIcons[identity.avatarValue] ?: Icons.Filled.AccountCircle, contentDescription = null,
                      tint = Palette.surfaceBase, modifier = Modifier.size(size * 0.5f))
@@ -191,7 +192,7 @@ fun CoachIdentityEditor(vm: CoachViewModel) {
                             val selected = current?.avatarKind == "preset" && current.avatarValue == symbol
                             Box(
                                 Modifier.size(52.dp).clip(CircleShape)
-                                    .background(if (selected) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+                                    .background(if (selected) solidButton().fill else Palette.accent.copy(alpha = 0.12f))
                                     .border(1.dp, if (selected) Palette.accent else Palette.hairline, CircleShape)
                                     .clickable { dropPhoto(); vm.updateIdentity(avatarKind = "preset", avatarValue = symbol) }
                                     .semantics {
@@ -201,7 +202,7 @@ fun CoachIdentityEditor(vm: CoachViewModel) {
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(symbolIcons[symbol] ?: Icons.Filled.AccountCircle, contentDescription = null,
-                                     tint = if (selected) Palette.surfaceBase else Palette.accent, modifier = Modifier.size(24.dp))
+                                     tint = if (selected) solidButton().ink else Palette.accent, modifier = Modifier.size(24.dp))
                             }
                         }
                     }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.analytics.VitalBands
 import com.noop.core.CoreForgeDisplay
+import com.noop.core.StudioText
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.Vital
 import com.noop.ui.legibleOnWash
@@ -60,30 +61,49 @@ internal fun vitalPersonalCount(vitals: List<Vital>): Pair<Int, Int>? {
     return if (personal.isEmpty()) null else personal.count { it.banding.band == VitalBands.Band.IN_RANGE } to personal.size
 }
 
-/** The Health tab and the heart page use the same headline and exclude population comparisons from the count. */
+/**
+ * The sentence over the vitals and the quiet line under it (iOS `ForgeVitalsReadout.head`): one function, read by the
+ * Health tab and the heart page, so the two heads cannot word the same state differently. [recalculating] is an update
+ * scoring the stored days again ([rememberRecalculating]).
+ */
 @Composable
-internal fun vitalRangeHeadline(vitals: List<Vital>): String {
+internal fun vitalsHead(vitals: List<Vital>, recalculating: Boolean): Pair<String, String?> {
     val scored = vitals.filter { it.key in BANDED_KEYS && it.value != null && it.banding.band != VitalBands.Band.NO_DATA }
     val counted = vitalPersonalCount(vitals)
-    return when {
-        scored.isEmpty() -> stringResource(R.string.forge_health_no_readings)
-        counted == null -> stringResource(R.string.forge_vb_no_usual)
-        else -> stringResource(R.string.forge_vb_counted, counted.first, counted.second)
+    val unsettled = if (recalculating) StudioText.t("Recalculating, so figures may still change.") else null
+    if (scored.isEmpty()) {
+        if (recalculating) return StudioText.t("Your vitals are being recalculated") to
+            StudioText.t("They come back as soon as the update finishes.")
+        val last = vitals.filter { it.key in BANDED_KEYS }.mapNotNull { it.lastKnownDay }.maxOrNull()?.let { vitalDayText(it, month = "MMMM") }
+        return if (last != null) StudioText.t("No readings in the last week") to
+            StudioText.t("Last reading %@. Wear the strap overnight to fill these in.", last)
+        else stringResource(R.string.forge_health_no_readings) to StudioText.t("They appear after your first night with the strap.")
     }
+    return if (counted == null) stringResource(R.string.forge_vb_no_usual) to unsettled
+    else stringResource(R.string.forge_vb_counted, counted.first, counted.second) to unsettled
 }
 
+/** A day key as a short date: day and month, the year only when it is not this one (iOS `ForgeVitalsReadout.dayText`).
+ *  A sentence that goes on with a full stop takes the month in full: "2. Dez.." had two. */
+private fun vitalDayText(day: String, month: String = "MMM"): String? {
+    val date = runCatching { LocalDate.parse(day) }.getOrNull() ?: return null
+    val locale = Locale.getDefault()
+    val skeleton = if (date.year == com.noop.ui.logicalDayNow().year) "d$month" else "yd$month"
+    return date.format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+}
+
+/** The quiet line under a vital that is not from last night: "from 3 Dec" under an older value still shown, "Last 55 ms ·
+ *  28 Nov" on a blank tile whose newest night lies too far back to be shown as current (iOS `recencyLine`). */
 @Composable
 internal fun vitalRecencyText(v: Vital, includeLastNight: Boolean = false): String? {
-    if (v.value == null) return null
+    if (v.value == null) {
+        val last = v.lastKnownDay?.let(::vitalDayText) ?: return null
+        return v.lastKnownText?.let { StudioText.t("Last %@ · %@", it, last) }
+    }
     val day = v.readingDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
     val today = com.noop.ui.logicalDayNow()
     return when {
-        day.isBefore(today) -> {
-            val locale = Locale.getDefault()
-            val skeleton = if (day.year == today.year) "dMMM" else "ydMMM"
-            val date = day.format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale))
-            stringResource(R.string.forge_vb_from, date)
-        }
+        day.isBefore(today) -> vitalDayText(day.toString())?.let { stringResource(R.string.forge_vb_from, it) }
         includeLastNight && day == today -> stringResource(R.string.forge_last_night)
         else -> null
     }
@@ -96,7 +116,7 @@ internal fun vitalRecencyText(v: Vital, includeLastNight: Boolean = false): Stri
  * a dot inside the band here is a tile that says "In your range" there.
  */
 @Composable
-internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
+internal fun ForgeVitalBandsSection(vitals: List<Vital>, recalculating: Boolean) {
     val colors = Forge.colors
     val banded = BANDED_KEYS.mapNotNull { k -> vitals.firstOrNull { it.key == k } }
     val shown = banded.filter { it.value != null }
@@ -106,13 +126,14 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
             shown.mapNotNull { v -> resolveVitalBand(v)?.let { v.key to it } }.toMap()
         }
     }
-    val title = vitalRangeHeadline(shown)
+    val (title, detail) = vitalsHead(vitals, recalculating)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.forge_vb_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
                  color = Forge.sceneInk.secondary)
             ForgeSectionLabel(title, Forge.type.title2.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
                               Modifier.semantics { heading() })
+            detail?.let { Text(it, style = Forge.type.caption, color = Forge.sceneInk.secondary) }
         }
         if (shown.isNotEmpty()) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
@@ -165,7 +186,7 @@ internal fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?, isAlert: 
     val deviation = if (isAlert && band == null) "" else deviationText(v, band, value, fahrenheit)
     val label = v.label
     Column(Modifier.padding(vertical = if (isAlert) 0.dp else 14.dp).clearAndSetSemantics {
-        contentDescription = listOfNotNull(label, listOf(v.format(value), v.unit).joinToString(" "), deviation, verdict?.first, recency)
+        contentDescription = listOfNotNull(label, listOf(v.format(value), v.unit).joinToString(" "), deviation, verdict?.first ?: v.stateText, recency)
             .filter { it.isNotBlank() }.joinToString(", ")
     }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -202,7 +223,7 @@ internal fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?, isAlert: 
 /** "+4 bpm vs usual", "Right at your usual", or the typical range while there is no usual yet (iOS `deviationText`). */
 @Composable
 private fun deviationText(v: Vital, band: CoreForgeDisplay.UsualBand?, value: Double, fahrenheit: Boolean): String {
-    band ?: return v.rangeCaption ?: ""
+    band ?: return v.stateText
     val decimals = if (v.key == "resp" || v.key == "skin") 1 else 0
     val unit = if (v.key == "skin") (if (fahrenheit) "°F" else "°C") else v.unit
     fun figure(x: Double) = String.format(Locale.getDefault(), "%.${decimals}f", x)

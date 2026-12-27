@@ -27,7 +27,12 @@ object CoreLongTermGoals {
         val habitKey: String? = null, val habitWantsYes: Boolean = true,
         /** The day a weight goal counts from (`yyyy-MM-dd`), null while its start is [baseline]. */
         val startDay: String? = null,
+        /** An AgeLess step the setup opens on ("Set as goal"), read by the action "ageless". */
+        val lever: Step? = null,
     )
+
+    /** What an AgeLess next step asks for, in the goal's own unit: the new value, the step's size and its direction. */
+    data class Step(val value: Double, val step: Double, val higher: Boolean)
 
     data class Draft(
         val state: State, val shape: String?, val metric: String?, val weeklyMetric: String?,
@@ -136,7 +141,7 @@ object CoreLongTermGoals {
         )
     }
 
-    /** "suggest", "sum", "weekly" or "none", as `CoreLongTermGoals.draft` applies them. */
+    /** "suggest", "ageless" (the suggestion with the target [State.lever] asks for), "sum", "weekly" or "none", as `CoreLongTermGoals.draft` applies them. */
     fun draft(context: Context, dismissedWorkouts: List<String>, state: State, action: String): Draft? {
         if (!SwiftCore.available) return null
         if (!CoreUserInputs.ensure(context)) return null
@@ -191,7 +196,8 @@ object CoreLongTermGoals {
         .put("weeklyOn", s.weeklyOn).put("weeklyTarget", s.weeklyTarget).put("weeklyChoice", s.weeklyChoice)
         .put("title", s.title).put("motivation", s.motivation).put("threshold", s.threshold).put("band", s.band)
         .put("habitWantsYes", s.habitWantsYes).put("startDay", s.startDay)
-        .apply { if (s.template != null) put("template", s.template); if (s.habitKey != null) put("habitKey", s.habitKey) }
+        .apply { if (s.template != null) put("template", s.template); if (s.habitKey != null) put("habitKey", s.habitKey)
+                 s.lever?.let { put("lever", JSONObject().put("value", it.value).put("step", it.step).put("higher", it.higher)) } }
 
     internal fun parseDraft(json: String): Draft? {
         if (json == "null" || json.contains("\"error\"")) return null

@@ -155,6 +155,6 @@ private fun GroupChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = Forge.colors
     Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
          color = if (selected) colors.onAccentFixed else colors.textSecondary, maxLines = 1,
-         modifier = Modifier.clip(CircleShape).background(if (selected) colors.accent else colors.inset)
+         modifier = Modifier.clip(CircleShape).background(if (selected) colors.accentFill else colors.inset)
              .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp))
 }

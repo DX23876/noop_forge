@@ -172,6 +172,18 @@ final class CorePushTests: XCTestCase {
         XCTAssertEqual(taken["texts"] as? [String], ["x"])
     }
 
+    /// Eight causes read "could not be reached" on the iPhone while Android named each (2026-12-27).
+    func testEveryFailureNamesItsOwnCause() async {
+        let texts = PushFailureCode.allCases.map { PushFailureText.text(PushFailure($0)) }
+        XCTAssertEqual(Set(texts).count, PushFailureCode.allCases.count)
+        let refused = await call("push.failureText", ["code": "HTTP_AUTH", "httpStatus": 403, "receiverCode": "bad_token"])
+        XCTAssertEqual(refused["text"] as? String, PushFailureText.text(.http(403, receiverCode: "bad_token")))
+        XCTAssertTrue(PushFailureText.text(.http(403, receiverCode: "bad_token")).contains("403"))
+        XCTAssertTrue(PushFailureText.text(.http(403, receiverCode: "bad_token")).hasSuffix("(bad_token)"))
+        let unknown = await call("push.failureText", ["code": "SOMETHING_NEW"])
+        XCTAssertEqual(unknown["text"] as? String, PushFailureText.text(PushFailure(.networkIO)))
+    }
+
     func testLegacyProgressIsAdoptedOnce() async {
         CorePush.store.set(nil, forKey: PushLegacyProgress.adoptedKey)
         let first = await call("push.adoptLegacy", ["entries": ["append.hrSample.abc.row": 12, "append.hrSample.abc.key": "k",

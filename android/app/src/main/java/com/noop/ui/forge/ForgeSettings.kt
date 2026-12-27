@@ -130,9 +130,7 @@ import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.AppViewModel
 import com.noop.ui.AppearanceMode
 import com.noop.ui.AppearancePrefs
-import com.noop.ui.BackupSyncScreen
 import com.noop.ui.CardAppearance
-import com.noop.ui.ClassicSettingsCard
 import com.noop.ui.ClockPrefs
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachViewModel
@@ -147,7 +145,6 @@ import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
 import com.noop.ui.LightTokens
 import com.noop.ui.LocalHostedChrome
-import com.noop.ui.NoopLimitationsScreen
 import com.noop.ui.LiveSessionRunner
 import com.noop.ui.NoopPrefs
 import com.noop.ui.NotificationsSettingsScreen
@@ -155,7 +152,6 @@ import com.noop.ui.Palette
 import com.noop.ui.PaletteTokens
 import com.noop.ui.ProfileStore
 import com.noop.ui.ScoringGuideScreen
-import com.noop.ui.SettingsScreen
 import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen
@@ -164,7 +160,6 @@ import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
 import com.noop.ui.WhatsNewSheet
-import com.noop.ui.WhoopModelComparisonScreen
 import com.noop.ui.waistCmStep
 import com.noop.ui.waistInchesStep
 import com.noop.ui.watchActive
@@ -223,10 +218,9 @@ internal val HUB_GROUPS = listOf(
 )
 
 /**
- * The screens a page opens one level further down. [cards] hosts those cards of the classic Settings under a Forge
- * title; [closes] marks the classic screens that draw their own close button and fill the page.
+ * The screens a page opens one level further down. [closes] marks the classic screens that draw their own close button and fill the page.
  */
-enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCard>? = null, val closes: Boolean = false) {
+enum class ForgeSettingsSub(val titleRes: Int, val closes: Boolean = false) {
     StepsCalibration(R.string.l10n_settings_screen_steps_estimate_ce7a604d, closes = true),
     StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
@@ -238,7 +232,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     SensorTest(R.string.forge_ts_test),
     DevicesSources(R.string.forge_set_devices_sources),
     FusedRecord(R.string.fsp2_values_title),
-    Charge(R.string.l10n_settings_screen_charge_d4e1aee4, cards = setOf(ClassicSettingsCard.Charge)),
     BackupSync(R.string.l10n_settings_screen_automatic_backups_8a772f3c),
     DataSources(R.string.nav_data_sources),
     AppleHealth(R.string.nav_apple_health),
@@ -257,7 +250,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
     HowScores(R.string.forge_set_how_scores),
     HowItWorks(R.string.forge_help_title),
-    ModelComparison(R.string.l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a, closes = true),
     Limitations(R.string.nav_noop_limitations),
     TestCentre(R.string.nav_test_centre),
     // Settings parity, wave 3: the pages the Test Centre index opens, and the classic screen (reached from All settings).
@@ -267,8 +259,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     TestCentreDiagnostics(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
     TestCentreExport(R.string.forge_roadmap_report),
     TestCentreExperimental(R.string.l10n_test_centre_screen_experimental_algorithms_e09581e2),
-    HealthWellness(R.string.l10n_settings_screen_health_wellness_93475778, cards = setOf(ClassicSettingsCard.HealthWellness)),
-    Advanced(R.string.l10n_settings_screen_advanced_4d064726, cards = setOf(ClassicSettingsCard.Advanced)),
     WhatsNew(R.string.l10n_settings_screen_what_s_new_4d8dc5fe, closes = true),
     Acknowledgements(R.string.forge_provider_acknowledgements),
     /** "How accurate is Forge?" (wave 2), beside the acknowledgements in About. */
@@ -789,7 +779,6 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.ScoringGuide -> Hosted(stringResource(sub.titleRes), onBack) { ScoringGuideScreen(onClose = onBack) }
         ForgeSettingsSub.HowScores -> HowScoresPage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.HowItWorks -> ForgeHelpPage(stringResource(sub.titleRes), onBack)
-        ForgeSettingsSub.ModelComparison -> Hosted(stringResource(sub.titleRes), onBack) { WhoopModelComparisonScreen(onClose = onBack) }
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
         ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) {
@@ -798,7 +787,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage(onBack)
         ForgeSettingsSub.AppleHealth -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.AppleHealthScreen(viewModel) }
         ForgeSettingsSub.SelfHostedPush -> Hosted(stringResource(sub.titleRes), onBack) { SelfHostedPushScreen() }
-        ForgeSettingsSub.Limitations -> LimitationsSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.Limitations -> LimitationsSettingsPage(MoreDest.WhatIsRead.pageTitle(), onBack)
         ForgeSettingsSub.TestCentre -> TestCentreSettingsPage(viewModel, stringResource(sub.titleRes), onBack, onOpen)
         ForgeSettingsSub.TestCentreModes, ForgeSettingsSub.TestCentreProtocol, ForgeSettingsSub.TestCentreDiagnostics,
         ForgeSettingsSub.TestCentreExport, ForgeSettingsSub.TestCentreExperimental ->
@@ -851,10 +840,5 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         }
         ForgeSettingsSub.WristAlerts -> Hosted(stringResource(sub.titleRes), onBack) { NotificationsSettingsScreen(viewModel) }
         ForgeSettingsSub.Rhythm -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.RhythmRoute(viewModel) }
-        ForgeSettingsSub.Charge, ForgeSettingsSub.HealthWellness, ForgeSettingsSub.Advanced ->
-            Hosted(stringResource(sub.titleRes), onBack) {
-                SettingsScreen(viewModel, onOpenSelfHostedPush = { onOpen(ForgeSettingsSub.SelfHostedPush) },
-                               cards = sub.cards.orEmpty())
-            }
     }
 }

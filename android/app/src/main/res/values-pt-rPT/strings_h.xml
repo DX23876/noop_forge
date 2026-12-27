@@ -18,7 +18,6 @@
     </plurals>
     <string name="forge_h_tomorrow_estimate_from_last_night">Uma estimativa a partir do Strain de hoje e da tua última noite pontuada, não uma medição.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, estimativa. %2$s. %3$s</string>
-    <string name="forge_h_hr_asleep">A dormir</string>
     <plurals name="forge_h_hr_pre_about">
         <item quantity="one">Perto do teu habitual de %1$d na meia hora antes de dormir, com base em %2$d noite.</item>
         <item quantity="many">Perto do teu habitual de %1$d na meia hora antes de dormir, com base em %2$d noites.</item>

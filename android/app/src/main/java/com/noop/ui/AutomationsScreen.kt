@@ -197,14 +197,14 @@ internal fun AlarmWeekdayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
                     modifier = Modifier
                         .size(30.dp)
                         .clip(CircleShape)
-                        .background(if (on) Palette.accent else Palette.surfaceInset)
+                        .background(if (on) solidButton().fill else Palette.surfaceInset)
                         .clickable { onToggle(dow) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         smartAlarmWeekdayInitial(dow),
                         style = NoopType.caption,
-                        color = if (on) Palette.surfaceBase else Palette.textSecondary,
+                        color = if (on) solidButton().ink else Palette.textSecondary,
                         textAlign = TextAlign.Center,
                     )
                 }

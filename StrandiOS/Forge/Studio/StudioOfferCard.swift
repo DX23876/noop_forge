@@ -62,9 +62,8 @@ struct StudioOfferCard: View {
                 .font(ForgeFont.text(.callout, .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(ForgeColor.trainingAccent)
-        .modifier(StudioProminentText())
+        .buttonStyle(.noopProminent)
+        .noopTint(ForgeColor.trainingAccent)
         Button(action: onKeep) {
             Text(String(localized: "Keep my plan"))
                 .font(ForgeFont.text(.callout))

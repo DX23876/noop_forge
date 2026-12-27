@@ -83,13 +83,12 @@ Android-only things are not counted as iOS items; they are in section 3 and must
 | `C/` | `android/app/src/main/java/com/noop/core/` |
 | `FS` | `F/ForgeSettings.kt` (enums `ForgeSettingsPage`, `ForgeSettingsSub`; `ForgeSettings`, `Hub`, `NewDesignHub`, `Page`, `HostedPage`, `SubScreen`) |
 | `FSP` / `FSGT` / `FSA` / `FSD` / `FSAB` / `FSC` | `F/ForgeSettingsProfile.kt` (`ProfileSection`) / `F/ForgeSettingsGoalsTraining.kt` (`GoalsSettingsSection`, `TrainingSettingsSection`) / `F/ForgeSettingsAppearance.kt` (`LanguageUnitsSection`, `AppearanceSection`, `TodayCardsSection`, `BackgroundCard`) / `F/ForgeSettingsData.kt` (`CalculationsSection`, `DataBackupSection`, `StepsSourceCard`) / `F/ForgeSettingsAbout.kt` (`HelpSection`, `LabSection`, `AboutSection`) / `F/ForgeSettingsComponents.kt` (`SettingsCard`, `SettingRow`, `ToggleRow`, `LinkRow`, `Stepper`, `Segmented`, `HubRow`) |
-| `SSC` | `U/SettingsScreen.kt`: the classic Settings screen, one composable `SettingsScreen(viewModel, cards = …)` that draws the cards of `enum ClassicSettingsCard { General, Strap, Advanced, HealthWellness, TestCentre, Charge, Backup, About }`, plus `ProfileStore` |
+| `SSC` | `U/SettingsScreen.kt`: the classic Settings screen. Removed on 2026-12-27 with its last three cards (Advanced, Health & wellness, Charge): each of their switches already stood on the Forge page the iPhone has it on, and the blood oxygen "estimate" switch went, since the iPhone always shows it. Rows below that name `SSC` say where a control used to stand |
 | iOS `SV` | `Strand/Screens/SettingsView.swift` (`SettingsPageContent`, one `…Card` property per card) |
 
 **Hosted classic.** A Forge page marked `hosted = true` in `ForgeSettingsPage` (Strap, Battery & Recording, Strap Actions,
 Notifications, Coach) does not draw Forge rows; it hosts a classic Android screen inside `Hosted(...)` with a
-palette that imitates Forge (`hostedTokens`). `ForgeSettingsSub` entries with `cards = …` host classic cards of `SSC` the
-same way. `AllSettings` ("All settings", Android-only) hosts every classic card except Backup.
+palette that imitates Forge (`hostedTokens`).
 
 **Android settings storage.** Two stores. (1) `NoopPrefs` / `ProfileStore` / feature `*Prefs` objects: Android
 `SharedPreferences`, read by Kotlin UI. (2) The core's own preferences through `CorePrefs` (`C/CorePrefs.kt`),
@@ -162,7 +161,7 @@ subtitles are in `Strand/Screens/SettingsSearchCatalog.swift` (`enum SettingsPag
 | `.equipment` | `TrainingEquipmentSettingsView` (private in `SV`) | Training | none in Settings (an equipment dialog sits in `F/ForgeExerciseLibrary.kt`) |
 | `.testCentre` | `TestCentreView` | Strap, Help, Project › Problems | `ForgeSettingsSub.TestCentre` → `U/TestCentreScreen.kt` |
 | `.dashboard(String)` | `DashboardLayoutEditor` | Today & Trends (macOS) | PLATFORM |
-| `.backupSync` | `BackupSyncView` | Data & Backup | `ForgeSettingsSub.BackupSync` → `F/ForgeSettingsBackupSync.kt` (wave 2; the classic `U/BackupSyncScreen.kt` stays for the classic UI) |
+| `.backupSync` | `BackupSyncView` | Data & Backup | `ForgeSettingsSub.BackupSync` → `F/ForgeSettingsBackupSync.kt` (wave 2; the older `U/BackupSyncScreen.kt` was removed on 2026-12-27, no page opened it) |
 | `.appleWatchData` | `AppleWatchAboutView` | Help | PLATFORM |
 | `.storage` | `StorageView` | Data & Backup | none |
 | `.heartRateSharing` | `HeartRateSharingView` | Strap | `U/DataSourcesScreen.kt` ("Broadcast HR from this phone") and `SSC` Advanced card |
@@ -457,7 +456,7 @@ work is expected unless a row below says so.
 | HLP-01 | How NOOP works (sheet) | `HelpSection` → `ForgeSettingsSub.HowNoopWorks` → `U/HowNoopWorksScreen.kt` | SAME | |
 | HLP-02 | How your scores work (sheet) | `HelpSection` → `ScoringGuide` → `U/ScoringGuideScreen.kt` | SAME | |
 | HLP-03 | About Apple Watch data (`AppleWatchAboutView`, setup sheet) | none | PLATFORM | |
-| HLP-04 | What each strap can do (`NoopLimitationsView`) | `HelpSection` → `Limitations` → `U/NoopLimitationsScreen.kt` | SAME | Android also has a second page (A-10). |
+| HLP-04 | What each strap can do (`NoopLimitationsView`) | `HelpSection` → `Limitations` → `F/ForgeSettingsLimitations.kt` | SAME | |
 | HLP-05 | Test Centre card: "Open Test Centre" | `HelpSection` card Diagnostics, `LinkRow` Test Centre | SAME | See 2.18. |
 | HLP-06 | Diagnostics card: "Export raw sensor data (CSV)" (last 24 hours, read-only, share sheet) + note | `SSC` Advanced › Diagnostics card only | SAME (written exception) | Closed by package 6: Help has the Diagnostics card with "Export raw sensor data (CSV)" (last 24 hours, share sheet) and its note. Written exception: the exporter is the existing Kotlin `RawSensorExport`, whose columns follow the Swift exporter byte for byte (contract in its header); moving it into the core is a separate job. Was: Missing from the Forge Help page; reachable only through All settings › Advanced. Exporter is Kotlin (`LogExport`/the card's own code): confirm the export lives in the core or its decode path. |
 | HLP-07 | "This iPhone" card: Diagnostics sheet (device, iOS build, Data Protection, sideload status, Copy), "Using NOOP on iPhone" expectations with expiry warning | none | PLATFORM | Sideloaded-iPhone facts. Android substitute: the Test Centre environment dump. |
@@ -531,7 +530,7 @@ them where they are. "Where" is the file that draws it today.
 | A-07 | Self-hosted push (#1314) page: one-way export to the user's own endpoint, and the agent inbox switch (`docs/AGENT_BRIDGE.md`) | `ForgeSettingsSub.SelfHostedPush` → `SelfHostedPushScreen`; `FSD` `DataBackupSection` row | SAME since 2026-12-16: both platforms run the shared `StrandPush` core; iOS has the page under Data & Backup (`SelfHostedPushSettingsView`, Experimental, off by default). |
 | A-08 | "Share strap log (for bug reports)" shown twice (Strap card and Help) | `SSC`, `FSAB` `HelpSection` | Keep one in Help; the Strap-card copy can move once Test Centre is linked from the Strap page (S-05). iOS has it inside Test Centre only. |
 | A-09 | Notifications content: per-app wrist alerts (Notification Access, app list, per-app switch, pattern menu), Timer & alarm, Behaviour (Only buzz when worn, Answers to my reports, All other apps, Quiet hours with From/To), Daily reports (Morning recap, Post-workout summary, Optimal strain reached), Calls (phone and VoIP) | `U/NotificationsSettingsScreen.kt` | Keep. iOS has this only on macOS (`NotificationSettingsView`, per-Mac-app list). Its "Behaviour" and "Quiet hours" ideas also apply to iOS reminders: iOS Goals notifications say "Quiet hours from the notification settings apply". |
-| A-10 | "WHOOP 4.0 vs 5.0/MG" comparison page | `FSAB` `HelpSection`, `U/WhoopModelComparisonScreen.kt` | Keep. iOS's "What each strap can do" is the Limitations page; Android has both. |
+| A-10 | "WHOOP 4.0 vs 5.0/MG" comparison page | `FSAB` `HelpSection`, `U/WhoopModelComparisonScreen.kt` | Merged 2026-12-27 into the one page both phones have (`ForgeSettingsLimitations.kt`); its actions are a second table there. |
 | A-11 | Nap detection: "Detect short naps" and the review list (accept, dismiss) | `U/AutomationsScreen.kt` `NapDetectionSection` | Keep. |
 | A-12 | Classic-only Appearance controls: Gauge numbers (Bold/Softer), Ring gauges on Today, Bottom bar card (AI Coach switch, Bottom bar overlay, Hide bar when scrolling, Bar size, Bar transparency), "Effort: exponential intensity scale" switch (Banister) | `SSC` General card, via All settings | Keep reachable. Note: the core ignores `effortBanister` since #2438 (`CoreAnalysis.Settings`, comment "retained for the legacy JNI ABI"), so the Effort switch changes nothing in the core path: ask the owner whether to remove it. |
 | A-13 | "Classic screens" row in About: turns the Forge UI off (`ForgeUi.setEnabled(context, false)`, not `ForgeDesign`) and restarts into the classic app; its detail text says it is for what the new screens do not cover yet | `FSAB` `AboutSection` | Removed 2026-12-02: the row is gone and an install left on the classic screens is brought back once (`ForgeUi.retireClassicScreens`). |

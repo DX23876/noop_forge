@@ -78,7 +78,7 @@ struct ForgeStrengthView: View {
                         .font(ForgeFont.text(.body, .semibold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 10)

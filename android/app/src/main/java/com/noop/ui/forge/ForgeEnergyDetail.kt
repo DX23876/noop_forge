@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.noop.core.CoreEnergyPlan
 import com.noop.ui.legibleOnWash
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
@@ -179,7 +180,7 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                              style = Forge.type.body, color = colors.text)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        androidx.compose.material3.Button(onClick = { onAction("accept") }) { Text(stringResource(R.string.energy_scale_accept)) }
+                        androidx.compose.material3.Button(colors = solidButtonColors(), onClick = { onAction("accept") }) { Text(stringResource(R.string.energy_scale_accept)) }
                         androidx.compose.material3.OutlinedButton(onClick = { onAction("decline") }) { Text(stringResource(R.string.energy_scale_decline)) }
                     }
                 }
@@ -509,7 +510,7 @@ private fun PartRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint:
 @Composable
 private fun EmptyCard(isToday: Boolean) {
     val colors = Forge.colors
-    val tint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+    val tint = ForgeArea.ENERGY.accent(or = ForgeTokens.StrandPalette.forgeEnergyActive.resolve())
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {

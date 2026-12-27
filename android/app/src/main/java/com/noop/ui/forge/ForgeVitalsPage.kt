@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,12 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
-import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
-import com.noop.ui.displayDatePattern
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * "Your vitals", as iOS's `ForgeVitalBandsPage`: each vital on its own band against the wearer's usual. The bands stood
@@ -36,27 +30,9 @@ internal fun ForgeVitalsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_hh_your_vitals), onBack)
         // Loading is not empty (W2-7): "No readings yet" only once the days were read.
-        val lastDay = remember(days, vitals) {
-            if (vitals.any { it.value != null }) null
-            else days.filter { it.avgHrv != null || it.restingHr != null || it.respRateBpm != null }.maxOfOrNull { it.day }
-        }
-        when {
-            !daysRead -> VitalsLoading()
-            // The vitals leave out a reading that is no longer current. With older ones stored, "No readings yet" was
-            // wrong: the page names the last one and what brings the next, as the iPhone does.
-            lastDay != null -> ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-                Text(StudioText.t("Last reading %@. Wear the strap overnight to fill these in.", vitalsDay(lastDay)),
-                     style = Forge.type.body, color = Forge.colors.text)
-            }
-            else -> ForgeVitalBandsSection(vitals)
-        }
+        if (daysRead) ForgeVitalBandsSection(vitals, rememberRecalculating()) else VitalsLoading()
     }
 }
-
-/** With the month in full: the sentence goes on with a full stop, and "2. Dez.." had two. */
-private fun vitalsDay(day: String): String = runCatching {
-    LocalDate.parse(day).format(DateTimeFormatter.ofPattern(displayDatePattern("dMMMM"), Locale.getDefault()))
-}.getOrDefault(day)
 
 /** Three bands' shapes while the days are read, spoken once as loading. */
 @Composable

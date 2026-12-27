@@ -137,25 +137,19 @@ import com.noop.core.CoreShadow
 import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
 import com.noop.ui.CardAppearance
-import com.noop.ui.BackupSyncScreen
-import com.noop.ui.ClassicSettingsCard
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachViewModel
 import com.noop.ui.DataSourcesScreen
 import com.noop.ui.HealthConnectWeightSync
 import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
-import com.noop.ui.NoopLimitationsScreen
 import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
-import com.noop.ui.PowerSavingScreen
 import com.noop.ui.ScoringGuideScreen
-import com.noop.ui.SettingsScreen
 import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen
 import com.noop.ui.WhatsNewSheet
-import com.noop.ui.WhoopModelComparisonScreen
 import com.noop.ui.waistCmStep
 import com.noop.ui.waistInchesStep
 import com.noop.ui.AppLanguage
@@ -200,13 +194,10 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
         }
         RowDivider()
         TileLinkRow(Icons.Rounded.ListAlt, MenuTopic.device.color(),
-                stringResource(R.string.l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a),
-                stringResource(R.string.l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc)) {
-            onOpen(ForgeSettingsSub.ModelComparison)
+                MoreDest.WhatIsRead.pageTitle(),
+                StudioText.t("WHOOP 4.0 compared with 5.0 and MG.")) {
+            onOpen(ForgeSettingsSub.Limitations)
         }
-        RowDivider()
-        TileLinkRow(Icons.Rounded.Info, MenuTopic.neutral.color(), stringResource(R.string.nav_noop_limitations),
-                    null) { onOpen(ForgeSettingsSub.Limitations) }
     }
     // iOS `testCentreCard`: one row into the Test Centre. Sharing the strap log stays here too (Android-only, A-08).
     SettingsCard(title = stringResource(R.string.nav_test_centre), blurb = stringResource(R.string.fsp6_help_tc_blurb)) {
@@ -348,13 +339,6 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             }
         }) { Text(stringResource(R.string.forge_lab_compare)) }
         comparison?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
-    }
-    SettingsCard(title = null, blurb = null) {
-        LinkRow(stringResource(R.string.l10n_settings_screen_health_wellness_93475778),
-                stringResource(R.string.forge_settings_wellness_detail)) { onOpen(ForgeSettingsSub.HealthWellness) }
-        RowDivider()
-        LinkRow(stringResource(R.string.l10n_settings_screen_advanced_4d064726),
-                stringResource(R.string.forge_settings_advanced_detail)) { onOpen(ForgeSettingsSub.Advanced) }
     }
 }
 

@@ -389,7 +389,7 @@ struct JournalEntryEditor: View {
                     Text("Save")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(StrandPalette.accent))
+                        .background(Capsule().fill(StrandPalette.accentFill))
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                 }
                 .buttonStyle(.plain)
@@ -438,7 +438,7 @@ struct JournalEntryEditor: View {
                 Text("Save")
                     .font(StrandFont.headline)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Capsule().fill(StrandPalette.accent))
+                    .background(Capsule().fill(StrandPalette.accentFill))
                     .foregroundStyle(StrandPalette.forgeOnAccent)
             }
             .buttonStyle(.plain)
@@ -952,7 +952,10 @@ struct JournalCatalogSheet: View {
                             Text("An empty day counts as no on days you answer something else in the journal.")
                         }
                     }
-                } label: { Image(systemName: "ellipsis.circle").foregroundStyle(StrandPalette.textSecondary) }
+                } label: {
+                    Image(systemName: "ellipsis.circle").foregroundStyle(StrandPalette.textSecondary)
+                        .accessibilityLabel(Text("Options"))
+                }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 Toggle("", isOn: Binding(get: { entry.active }, set: { on in Task { await model.setActive(entry.id, on) } }))
@@ -1039,7 +1042,7 @@ struct JournalOwnEntrySheet: View {
                     dismiss()
                 }
             } label: { Text("Add").frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.noopProminent)
             .controlSize(.large)
             .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
         }
@@ -1131,7 +1134,7 @@ struct JournalTidyUpSheet: View {
                             Button("Assign to an entry") { picking = item }
                             Button("New entry") { creating = item }
                             Button("Leave out", role: .destructive) { Task { await model.decide(item.wording, behaviourId: nil) } }
-                        } label: { Image(systemName: "ellipsis.circle") }
+                        } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Options")) }
                         .menuStyle(.borderlessButton)
                         .fixedSize()
                     }
@@ -1224,7 +1227,7 @@ struct JournalTidyUpSheet: View {
                             suggestions = []
                         }
                     } label: { Text("Apply \(accepted.count)").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.noopProminent)
                     .disabled(accepted.isEmpty)
                 }
             }
@@ -1379,7 +1382,7 @@ struct JournalStackEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        JournalSheetFrame(title: String(localized: "Set")) {
+        JournalSheetFrame(title: String(localized: "journal.stack.set", defaultValue: "Set")) {
             TextField(String(localized: "Name, for example Morning"), text: $stack.name).textFieldStyle(.roundedBorder)
             ForEach(stack.items.indices, id: \.self) { i in
                 let entry = model.entries[stack.items[i].behaviourId]
@@ -1406,7 +1409,7 @@ struct JournalStackEditor: View {
                     dismiss()
                 }
             } label: { Text("Save").frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.noopProminent)
             .controlSize(.large)
             .disabled(stack.name.trimmingCharacters(in: .whitespaces).isEmpty || stack.items.isEmpty)
         }

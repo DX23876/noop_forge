@@ -2095,7 +2095,7 @@ struct NativeWorkoutLoggerView: View {
                 }
                 Spacer(minLength: 8)
                 Button("Use it") { model.acceptLoadOffer() }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 Button { model.dismissLoadOffer() } label: {
                     Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -2140,7 +2140,7 @@ struct NativeWorkoutLoggerView: View {
                         Text("How hard was the whole session? (1–10)").strandOverline()
                         SessionEffortPicker(value: $sessionRpe)
                         if detail != .guided {
-                            Text("This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training.")
+                            Text("This is session RPE. Multiplied by the session's length it gives session load: the one figure that compares across completely different training.")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -2354,7 +2354,7 @@ private struct ForgeSetCheck: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         ZStack {
-            shape.fill(completed ? StrandPalette.forgeTrainingAccent : isNext ? Color.clear : StrandPalette.surfaceInset)
+            shape.fill(completed ? StrandPalette.forgeTrainingFill : isNext ? Color.clear : StrandPalette.surfaceInset)
             if isNext, !completed { shape.strokeBorder(StrandPalette.forgeTrainingAccent, lineWidth: 2) }
             if completed {
                 Image(systemName: "checkmark")

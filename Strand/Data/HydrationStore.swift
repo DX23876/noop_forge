@@ -282,6 +282,14 @@ extension Repository {
         return await rebankHydrationTotal(entries: next, day: dayKey)
     }
 
+    /// Take away everything logged by hand on `day`. Water another app logged stays, since it is not Forge's.
+    @discardableResult
+    func clearHydration(day: String? = nil) async -> Double {
+        let dayKey = day ?? Repository.logicalDayKey(Date())
+        Self.writeHydrationEntries([], day: dayKey)
+        return await rebankHydrationTotal(entries: [], day: dayKey)
+    }
+
     /// Set an existing entry's amount (a non-positive amount deletes it), then re-derive + re-bank the day
     /// total. Returns the new day total (ml). Backs the "edit a logged drink / set a custom size" flow.
     @discardableResult

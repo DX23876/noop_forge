@@ -37,4 +37,34 @@ enum StrapReadingText {
             return Words(signal: signal, title: String(localized: "Connected, good reading"), detail: nil)
         }
     }
+
+    struct LinkWords: Equatable, Encodable {
+        let link: StrapLinkState
+        let title: String
+        /// What it means or what to do.
+        let detail: String
+    }
+
+    /// The words for the link alone (`StrapLinkState`): the strap pill in Settings, Data Sources, the Mac's sidebar and
+    /// Android. `known` is a strap this phone was paired with before.
+    static func link(_ link: StrapLinkState, known: Bool = true) -> LinkWords {
+        switch link {
+        case .notConnected:
+            return LinkWords(link: link, title: words(.notConnected).title,
+                             detail: known ? String(localized: "Put your strap nearby and tap Re-scan to reconnect.")
+                                 : String(localized: "Put your WHOOP nearby and tap Re-scan to pair."))
+        case .searching:
+            return LinkWords(link: link, title: words(.searching).title,
+                             detail: String(localized: "Make sure it is charged and near your phone and that the official WHOOP app is not connected to it."))
+        case .connecting:
+            return LinkWords(link: link, title: words(.connecting).title,
+                             detail: String(localized: "This can take a few seconds."))
+        case .partlyPaired:
+            return LinkWords(link: link, title: String(localized: "Connected, not fully paired"),
+                             detail: String(localized: "Your pulse arrives. Motion, skin temperature, blood oxygen and breathing rate only come once the strap is fully paired, so sleep is judged from your pulse alone. Buzzing, alarms and sync need it too."))
+        case .connected:
+            return LinkWords(link: link, title: String(localized: "Connected"),
+                             detail: String(localized: "Your strap is paired and sending data. Open Live for a real-time heart rate."))
+        }
+    }
 }

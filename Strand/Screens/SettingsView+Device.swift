@@ -17,6 +17,11 @@ import WhoopStore
 import StrandTraining
 import WhoopProtocol
 
+extension StrapLinkState {
+    /// Quiet for a strap that is simply out of reach, never red: nothing is broken, it comes back by itself.
+    var tone: StrandTone { self == .connected ? .positive : needsAttention ? .warning : .neutral }
+}
+
 extension SettingsPageContent {
     // MARK: - Strap
 
@@ -35,7 +40,7 @@ extension SettingsPageContent {
     var strapConnectionRows: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                StatePill(LocalizedStringKey(strapStatusTitle), tone: strapTone, pulsing: live.connected)
+                StatePill(LocalizedStringKey(live.linkWords.title), tone: live.link.tone, pulsing: live.connected)
                 // The one strap battery status the battery page shows too: a level from an earlier link
                 // carries the time it was read and a quiet tone, never a live look beside "Disconnected".
                 StrapBatteryPill()
@@ -45,7 +50,7 @@ extension SettingsPageContent {
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
             HStack(spacing: NoopMetrics.space3) {
-                NoopButton("Re-scan", systemImage: "arrow.clockwise", kind: .primary) {
+                NoopButton("Re-scan", systemImage: "arrow.clockwise", kind: live.connected ? .secondary : .primary) {
                     model.scan()
                 }
 
@@ -85,6 +90,13 @@ extension SettingsPageContent {
         if live.connected && selectedWhoopModelRaw == WhoopModel.whoop4.rawValue {
             rowDivider
             strapNameControl
+        } else if live.connected && live.activeIsWhoop {
+            rowDivider
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Strap name").strandOverline()
+                Text("Renaming is not supported on a WHOOP 5.0 or MG yet.")
+                    .settingsCaption()
+            }
         }
     }
 
@@ -163,7 +175,7 @@ extension SettingsPageContent {
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     .disableAutocorrection(true)
                     .accessibilityLabel("New strap name")
-                NoopButton("Rename", systemImage: "pencil", kind: .primary) {
+                NoopButton("Rename", systemImage: "pencil", kind: .secondary) {
                     model.ble.renameStrap(strapNameDraft)
                 }
                 .disabled(strapNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -177,40 +189,11 @@ extension SettingsPageContent {
         }
     }
 
-    // Shares LiveState.connectionStatus* with the sidebar footer (RootView) so the two never drift (#266).
-    var strapStatusTitle: String { live.connectionStatusLabel }
-
-    var strapTone: StrandTone {
-        if live.connectionStatusIsActive { return .positive }
-        if live.connectionStatusIsIdle { return .warning }
-        return .critical
-    }
-
+    /// What the link means or what to do. An actionable hint names the one step that restores the pairing, which
+    /// "not fully paired" alone does not, so it goes first while the strap is not paired in full.
     var strapStatusDetail: String {
-        // encryptedBond, not bonded — see LiveState.connectionStatusLabel. Saying "is paired" for a
-        // live-HR-only link contradicts both LiveView's pill and the buzz/alarm rows on this same screen,
-        // which correctly refuse and explain that they need the full encrypted bond.
-        //
-        // A live-HR link falls through to the pairing hint when one is set, and otherwise to "Finishing
-        // the secure pairing handshake…", which is accurate HERE because this platform still retries the
-        // CLIENT_HELLO on every connect. The #1635 suppression is now ported here too, so once it latches
-        // nothing is finishing any more and the old fall-through would describe a handshake that is no
-        // longer being attempted. The `bonded && connected` arm below is that fix, matching the Android
-        // twin (`SettingsLogic.strapStatusLine`).
-        if live.encryptedBond && live.connected {
-            return String(localized: "Your strap is paired and sending data. Open Live for a real-time heart rate.")
-        }
-        // An actionable hint outranks the generic arm: the suppression hint names the one action that
-        // restores the handshake, which "not fully paired" alone does not.
-        if live.connected, let hint = live.pairingHint { return hint }
-        // Live HR over the UNBONDED standard profile (#69). True whenever the handshake is suppressed or
-        // simply has not landed, and the honest description either way.
-        if live.bonded && live.connected {
-            return String(localized: "Live heart rate is streaming, but your strap is not fully paired. The encrypted pairing is what carries motion, skin temperature, SpO₂ and respiratory rate — without it, sleep is staged from heart rate alone. Buzz, alarms and history sync need it too.")
-        }
-        if live.connected { return String(localized: "Connected. Finishing the secure pairing handshake…") }
-        if live.bonded { return String(localized: "Put your strap nearby and tap Re-scan to reconnect.") }
-        return String(localized: "Put your WHOOP nearby and tap Re-scan to pair.")
+        if live.link.needsAttention, let hint = live.pairingHint { return hint }
+        return live.linkWords.detail
     }
 
     // MARK: - Recovery (Charge baseline)

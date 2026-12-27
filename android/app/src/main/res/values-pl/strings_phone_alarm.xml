@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_alarm_follow_next">Następna wibracja %1$s, według budzika w telefonie.</string>
-    <string name="phone_alarm_follow_none">W telefonie nie ma ustawionego budzika, więc opaska nie zawibruje.</string>
 </resources>

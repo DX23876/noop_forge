@@ -17,8 +17,6 @@
     </plurals>
     <string name="w2_scores_from">Wyniki z %s</string>
     <!-- The launcher shortcuts (iOS LogWaterIntent, RateWorkoutIntent). -->
-    <string name="w2_shortcut_water">Zapisz wodę</string>
-    <string name="w2_shortcut_rate">Oceń trening</string>
     <string name="w2_shortcut_rate_long">Oceń ostatni trening</string>
     <string name="w2_shortcut_not_saved">Nie zapisano. Otwórz Forge i spróbuj ponownie.</string>
     <!-- The Lab note under a value a Lab switch changes (iOS ForgeLabNote). %s is the switch's name. -->

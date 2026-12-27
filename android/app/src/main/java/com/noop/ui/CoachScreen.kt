@@ -1548,7 +1548,7 @@ private fun CoachKeyField(
 @Composable
 internal fun CoachPrimaryButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
-    val bg = if (enabled) Palette.accent else Palette.accent.copy(alpha = Palette.disabledOpacity)
+    val bg = if (enabled) solidButton().fill else solidButton().fill.copy(alpha = Palette.disabledOpacity)
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
@@ -1566,7 +1566,7 @@ internal fun CoachPrimaryButton(label: String, enabled: Boolean, onClick: () -> 
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = NoopType.headline, color = Color.White)
+        Text(label, style = NoopType.headline, color = solidButton().ink)
     }
 }
 
@@ -1668,14 +1668,8 @@ private fun MicComposerRow(
     val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
     ) { uri -> uri?.let { coachJpeg(context, it) }?.let(onPhoto) }
-    val cameraUri = remember {
-        runCatching {
-            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", coachCameraFile(context))
-        }.getOrNull()
-    }
-    val takePhoto = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.TakePicture(),
-    ) { ok -> if (ok && cameraUri != null) coachJpeg(context, cameraUri)?.let(onPhoto) }
+    val cameraFile = remember { coachCameraFile(context) }
+    val takePhoto = rememberCameraPhoto(cameraFile) { uri -> coachJpeg(context, uri)?.let(onPhoto) }
     var plusMenu by remember { mutableStateOf(false) }
 
     // What leaves the device while recording: a voice message goes to the provider, dictation stays here (iOS
@@ -1709,14 +1703,14 @@ private fun MicComposerRow(
                 Text(elapsed, style = NoopType.footnote, color = Palette.textSecondary)
             }
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(Palette.accent)
+                Modifier.size(40.dp).clip(CircleShape).background(solidButton().fill)
                     .clickable {
                         recordingMessage = false
                         recorder.stop()?.let(onVoiceMessage)
                     }
                     .semantics { contentDescription = chrome.w(CW.sendVoice) },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.ArrowUpward, null, tint = Palette.surfaceBase, modifier = Modifier.size(20.dp)) }
+            ) { Icon(Icons.Filled.ArrowUpward, null, tint = solidButton().ink, modifier = Modifier.size(20.dp)) }
             return@Row
         }
         if (chrome.acceptsPhotos) {
@@ -1736,11 +1730,9 @@ private fun MicComposerRow(
                                          pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
                                              androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                                      })
-                    if (cameraUri != null) {
-                        DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
-                                         leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
-                                         onClick = { plusMenu = false; takePhoto.launch(cameraUri) })
-                    }
+                    DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
+                                     leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                                     onClick = { plusMenu = false; takePhoto() })
                 }
             }
         }
@@ -1856,7 +1848,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
             .size(40.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .clip(CircleShape)
-            .background(Palette.accent)
+            .background(solidButton().fill)
             .let {
                 if (enabled)
                     it
@@ -1873,7 +1865,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
         Icon(
             if (sending) Icons.Filled.Stop else Icons.Filled.ArrowUpward,
             contentDescription = null,
-            tint = Palette.surfaceBase,
+            tint = solidButton().ink,
             modifier = Modifier.size(20.dp),
         )
     }

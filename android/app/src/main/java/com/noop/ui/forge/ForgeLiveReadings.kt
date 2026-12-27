@@ -45,6 +45,7 @@ import com.noop.core.SwiftCore
 import com.noop.oura.OuraWearState
 import com.noop.ui.LiquidThread
 import com.noop.ui.LiveConsoleReadout
+import com.noop.ui.StrandTone
 import com.noop.ui.relativeAgoShown
 import org.json.JSONObject
 
@@ -66,17 +67,58 @@ internal data class StrapReadingWords(val signal: String, val title: String, val
         fun of(live: LiveState, activeIsWhoop: Boolean, hasPulse: Boolean, ouraWear: OuraWearState?): StrapReadingWords? {
             if (!SwiftCore.available) return null
             val streams = live.connected && live.streamingLiveHR
-            val args = JSONObject()
-                .put("connected", live.connected)
-                .put("trusted", if (activeIsWhoop) live.bonded || streams else streams)
-                .put("fullyPaired", if (activeIsWhoop) live.encryptedBond else true)
+            val args = linkFacts(live, activeIsWhoop)
                 .put("hasPulse", hasPulse)
                 .put("worn", if (ouraWear != null) ouraWear == OuraWearState.WORN else live.worn || streams)
-                .put("searching", live.scanning)
             return parse(runCatching { SwiftCore.call("strap.signal", args.toString()) }.getOrNull())
         }
     }
 }
+
+/** The facts about the link both answers below start from. Full pairing is `encryptedBond`, never `bonded`: a 5.0/MG sets
+ *  that one over the open profile, and buzzing, alarms and sync wait for the full pairing (#69, #1635). */
+private fun linkFacts(live: LiveState, activeIsWhoop: Boolean): JSONObject {
+    val streams = live.connected && live.streamingLiveHR
+    return JSONObject()
+        .put("connected", live.connected)
+        .put("trusted", if (activeIsWhoop) live.bonded || streams else streams)
+        .put("fullyPaired", if (activeIsWhoop) live.encryptedBond else true)
+        .put("searching", live.scanning)
+}
+
+/**
+ * The link alone, in the core's words (`StrapLinkState`, `StrapReadingText.link`): every pill and row that says whether
+ * the strap is there reads this, so no two screens word one link differently.
+ */
+internal data class StrapLinkWords(val link: String, val title: String, val detail: String) {
+    /** Quiet for a strap that is simply out of reach, never red: nothing is broken (iOS `StrapLinkState.tone`). */
+    val tone: StrandTone get() = when (link) {
+        "connected" -> StrandTone.Positive
+        "partlyPaired", "connecting" -> StrandTone.Warning
+        else -> StrandTone.Neutral
+    }
+
+    companion object {
+        fun parse(json: String?): StrapLinkWords? = runCatching {
+            val o = JSONObject(json ?: return null)
+            StrapLinkWords(o.getString("link"), o.getString("title"), o.getString("detail"))
+        }.getOrNull()
+
+        /** Null only without the core. */
+        fun of(live: LiveState, activeIsWhoop: Boolean = true): StrapLinkWords? {
+            if (!SwiftCore.available) return null
+            val args = linkFacts(live, activeIsWhoop).put("known", live.bonded || live.encryptedBond)
+            return parse(runCatching { SwiftCore.call("strap.link", args.toString()) }.getOrNull())
+        }
+    }
+}
+
+/** [StrapLinkWords.of], asked again only when the link changed. */
+@Composable
+internal fun rememberLinkWords(live: LiveState, activeIsWhoop: Boolean = true): StrapLinkWords? =
+    remember(live.connected, live.bonded, live.encryptedBond, live.streamingLiveHR, live.scanning, activeIsWhoop) {
+        StrapLinkWords.of(live, activeIsWhoop)
+    }
 
 /**
  * The pulse now as the page's one large figure, its last minutes as a trace, and whether it can be believed, with the
@@ -148,7 +190,7 @@ internal fun ForgeLiveConnect(title: String, detail: String?, action: String?, e
 internal fun ForgeLiveButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     val colors = Forge.colors
     Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget),
-        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
+        colors = ButtonDefaults.buttonColors(containerColor = colors.accentFill, contentColor = colors.onAccent)) {
         Text(text, style = Forge.type.headline)
     }
 }

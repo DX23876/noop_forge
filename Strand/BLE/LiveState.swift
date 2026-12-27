@@ -543,33 +543,6 @@ public final class LiveState: ObservableObject {
     /// same way; this brings the platforms level.
     @Published public private(set) var logRevision: UInt64 = 0
 
-    // MARK: - Connection status (single source of truth, #266)
-
-    /// Short connection-status label shared by the sidebar footer (RootView) and the Settings strap
-    /// card, so the two can't disagree the way they did in #266 (sidebar "Connecting…" vs Settings
-    /// "Connected" for the same connected-but-unbonded 5/MG link). Once the link is up and HR is
-    /// flowing — even over the unbonded standard profile — this reads "Connected", never "Connecting…".
-    ///
-    /// "Bonded" means [encryptedBond], never [bonded]. The 5/MG live-HR shortcut (#69) sets `bonded` while
-    /// HR streams over the OPEN profile with no pairing at all, so keying the green bonded state off it
-    /// told a strap with no encrypted pairing that it had one — and the encrypted bond is exactly what
-    /// gates buzz, alarms, double-tap and history sync. LiveView has drawn this line since #69; this
-    /// shared label (sidebar + Settings) had not, so the two screens disagreed about the same link.
-    public var connectionStatusLabel: String {
-        if connected && encryptedBond { return "Bonded · streaming" }
-        if connected && bonded { return "Live HR (not fully paired)" }
-        if connected { return "Connected" }
-        if encryptedBond { return "Bonded · idle" }
-        // No `bonded`-only idle arm: without an encrypted bond there was never a pairing to be idle from.
-        return "Disconnected"
-    }
-    /// True when the link is up with a REAL encrypted bond → status reads green. A live-HR-only link is
-    /// amber via [connectionStatusIsIdle]: it works, but every pairing-gated feature is unavailable.
-    public var connectionStatusIsActive: Bool { connected && encryptedBond }
-    /// True when previously paired but not currently connected, OR connected with live HR but no
-    /// encrypted bond → amber either way.
-    public var connectionStatusIsIdle: Bool { (!connected && bonded) || (connected && !encryptedBond) }
-
     /// Fired (live only) when the strap reports a DOUBLE_TAP gesture. Wired by AppModel to the
     /// user's chosen action. Debounced in AppModel.
     public var onDoubleTap: (() -> Void)?
@@ -1370,16 +1343,26 @@ public final class LiveState: ObservableObject {
 extension LiveState {
     /// How the link and the reading are, resolved once for the Live page and Today's header (`StrapReadingState`). The pulse is
     /// passed in, because the shown figure is `LiveHeartRateHub`'s and not this object's.
-    func signal(hasPulse: Bool) -> StrapReadingState {
+    func signal(hasPulse: Bool) -> StrapReadingState { .resolve(facts(hasPulse: hasPulse)) }
+
+    /// The link alone, for every pill and row that says whether the strap is there (#266: the sidebar and Settings once
+    /// disagreed about one link).
+    ///
+    /// Full pairing is `encryptedBond`, never `bonded`: the 5/MG live-HR path (#69) sets `bonded` over the open profile,
+    /// and buzz, alarms, double-tap and history sync all wait for the encrypted one.
+    var link: StrapLinkState { .resolve(facts(hasPulse: false)) }
+    var linkWords: StrapReadingText.LinkWords { StrapReadingText.link(link, known: bonded || encryptedBond) }
+
+    private func facts(hasPulse: Bool) -> StrapReadingState.Facts {
         let ring = connected && streamingLiveHR
-        return .resolve(.init(
+        return .init(
             connected: connected,
             trusted: activeIsWhoop ? bonded || ring : ring,
             fullyPaired: activeIsWhoop ? encryptedBond : true,
             hasPulse: hasPulse,
             worn: LiveConsoleReadout.isWorn(ouraWearState: ouraWearState, worn: worn, connected: connected,
                                             streamingLiveHR: streamingLiveHR),
-            searching: activeIsWhoop && searching))
+            searching: activeIsWhoop && searching)
     }
 }
 

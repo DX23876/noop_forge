@@ -21,11 +21,9 @@ PAGE_PARTS = [PAGE, REPO_ROOT / "Strand/Screens/FiveMGSettingsCard.swift",
 FACTS = REPO_ROOT / "Strand/Screens/SettingsLiveFacts.swift"
 TEST_CENTRE = REPO_ROOT / "Strand/Screens/TestCentreView.swift"
 
-# Worked out from facts already on the list (connected, bonded, encryptedBond), or read only when a button is pressed.
+# Worked out from facts already on the list (link, bonded, encryptedBond), or read only when a button is pressed.
 NOT_ON_THE_LIST = {
-    "connectionStatusLabel",
-    "connectionStatusIsActive",
-    "connectionStatusIsIdle",
+    "linkWords",
     "exportableLogText",
 }
 

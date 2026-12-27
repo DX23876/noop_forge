@@ -57,7 +57,6 @@ import com.noop.ui.StrandTone
 import com.noop.ui.batteryTone
 import com.noop.ui.rememberRequestAdvertise
 import com.noop.ui.rememberRequestScan
-import com.noop.ui.strapTone
 import com.noop.ui.watchActive
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -66,36 +65,6 @@ import kotlinx.coroutines.launch
 // and Recording, and Devices and data sources, built from the shared Forge Settings rows after iOS
 // `ForgeStrapSettingsView`, `SettingsView.strapCard`, `stepsCard`, `HeartRateSharingView`,
 // `ContinuousHrvSettingsCard`, `PowerSavingView` and `ForgeDevicesSourcesView`.
-
-/** The five states a strap link can be in, as the Strap card words them (iOS `strapStatusTitle` and detail). */
-internal enum class StrapLinkState { Streaming, Idle, LiveOnly, Connected, Disconnected }
-
-/** The state behind the Strap card's pill, decided from the same three facts `strapStatusTitle` reads. */
-internal fun strapLinkState(encryptedBond: Boolean, bonded: Boolean, connected: Boolean): StrapLinkState = when {
-    encryptedBond && connected -> StrapLinkState.Streaming
-    encryptedBond -> StrapLinkState.Idle
-    bonded && connected -> StrapLinkState.LiveOnly
-    connected -> StrapLinkState.Connected
-    else -> StrapLinkState.Disconnected
-}
-
-internal fun strapLinkTitleRes(state: StrapLinkState): Int = when (state) {
-    StrapLinkState.Streaming -> R.string.fsp2_status_streaming
-    StrapLinkState.Idle -> R.string.fsp2_status_idle
-    StrapLinkState.LiveOnly -> R.string.fsp2_status_live_only
-    StrapLinkState.Connected -> R.string.fsp2_status_connected
-    StrapLinkState.Disconnected -> R.string.fsp2_status_disconnected
-}
-
-/** The sentence under the pills: searching first, then one for each way a link can stand (iOS `strapStatusDetail`). */
-internal fun strapLinkDetailRes(encryptedBond: Boolean, bonded: Boolean, connected: Boolean, scanning: Boolean): Int = when {
-    scanning -> R.string.fsp2_detail_searching
-    encryptedBond && connected -> R.string.fsp2_detail_paired
-    bonded && connected -> R.string.fsp2_detail_live_only
-    connected -> R.string.fsp2_detail_finishing
-    bonded -> R.string.fsp2_detail_previous
-    else -> R.string.fsp2_detail_none
-}
 
 internal fun strapConfidenceRes(confidence: Double): Int = when {
     confidence < 0.34 -> R.string.fsp2_confidence_low
@@ -142,7 +111,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
 private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = Forge.colors
     Box(Modifier.weight(1f).heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.45f)
-            .background(if (primary) colors.accent else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
+            .background(if (primary) colors.accentFill else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, textAlign = TextAlign.Center,
@@ -163,14 +132,13 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
     val requestScan = rememberRequestScan { viewModel.connect() }
     val colors = Forge.colors
 
-    val state = strapLinkState(live.encryptedBond, live.bonded, live.connected)
+    val link = rememberLinkWords(live)
     // No header: "Strap" under the Strap page head would only repeat it (iOS hides it the same way).
     // No footer either: iOS's strap card has none.
     SettingsCard(title = null, blurb = null) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-                ForgeBadgePill(stringResource(strapLinkTitleRes(state)),
-                               strapTone(live.encryptedBond, live.bonded, live.connected).badge())
+                link?.let { ForgeBadgePill(it.title, it.tone.badge()) }
                 // The one strap battery status (iOS `StrapBatteryPill`): live, the level in its band; otherwise the last
                 // level with when it was read, in a quiet tone, so yesterday's number never reads like a current one.
                 rememberStrapBatteryStatus(viewModel)?.let { st ->
@@ -184,12 +152,7 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
                 }
             }
             // Without a link the pill above already says so; the sentence only says what to do.
-            Text(when (val detail = strapLinkDetailRes(live.encryptedBond, live.bonded, live.connected, live.scanning)) {
-                    R.string.fsp2_detail_previous -> StudioText.t("Put your strap nearby and tap Re-scan to reconnect.")
-                    R.string.fsp2_detail_none -> StudioText.t("Put your WHOOP nearby and tap Re-scan to pair.")
-                    else -> stringResource(detail)
-                 },
-                 style = Forge.type.subhead, color = colors.textSecondary)
+            link?.let { Text(it.detail, style = Forge.type.subhead, color = colors.textSecondary) }
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 StrapAction(stringResource(if (live.scanning) R.string.cx_searching else R.string.cx_re_scan), primary = true,
                             enabled = !live.scanning) { requestScan() }
@@ -236,8 +199,8 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
             var draft5 by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.padding(vertical = ForgeMetrics.space1)) {
                 Text(stringResource(R.string.l10n_settings_screen_strap_name_350de547), style = Forge.type.body, color = colors.text)
-                Text(stringResource(if (unlocked) R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341
-                                    else R.string.l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c),
+                Text(if (unlocked) stringResource(R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341)
+                     else com.noop.core.StudioText.t("Renaming is not supported on a WHOOP 5.0 or MG yet."),
                      style = Forge.type.footnote, color = colors.textSecondary)
                 if (unlocked) {
                     OutlinedTextField(value = draft5, onValueChange = { draft5 = it.take(24) }, singleLine = true,

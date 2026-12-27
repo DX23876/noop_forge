@@ -128,6 +128,7 @@ import com.noop.ui.RecentSportsPrefs
 import com.noop.ui.StartWorkoutSheet
 import com.noop.ui.legibleOnWash
 import com.noop.ui.rememberRequestLocation
+import com.noop.ui.solidButtonColors
 import com.noop.ui.sportIcon
 import java.time.DayOfWeek
 import java.time.Instant
@@ -900,12 +901,12 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
         // Two buttons with one job each (owner 2026-12-12), as iOS: workout files, and a session that was not recorded.
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ForgeEqualPair(Modifier.fillMaxWidth()) {
             StartChip(stringResource(if (importing) R.string.forge_tr_importing else R.string.forge_tr_import),
-                      Icons.Rounded.Download, Modifier.weight(1f)) {
+                      Icons.Rounded.Download) {
                 if (!importing) picker.launch(arrayOf("*/*"))
             }
-            StartChip(stringResource(R.string.forge_tr_log_past_workout), Icons.Rounded.Add, Modifier.weight(1f), onAdd)
+            StartChip(stringResource(R.string.forge_tr_log_past_workout), Icons.Rounded.Add, onClick = onAdd)
         }
     }
     summary?.let { batch ->
@@ -991,7 +992,7 @@ private fun InProgressCard(subtitle: String?, onResume: () -> Unit) {
         Text(stringResource(R.string.forge_th_in_progress), style = Forge.type.headline, color = Forge.colors.text)
         if (subtitle != null) Text(subtitle, style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Row(Modifier.fillMaxWidth().background(Forge.colors.trainingAccent, RoundedCornerShape(ForgeMetrics.buttonRadius)).clickable(onClick = onResume)
+        Row(Modifier.fillMaxWidth().background(Forge.colors.trainingFill, RoundedCornerShape(ForgeMetrics.buttonRadius)).clickable(onClick = onResume)
                 .padding(vertical = ForgeMetrics.space3),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onTrainingAccent)
@@ -1098,7 +1099,7 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
             }
         }
         Box(Modifier.size(44.dp).clickable(onClick = onStart), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(32.dp).background(Forge.colors.accent, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).background(Forge.colors.accentFill, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onAccentFixed, modifier = Modifier.size(18.dp))
             }
         }
@@ -1153,7 +1154,7 @@ private fun RoutineCard(routine: CoreTraining.Routine, onStart: () -> Unit, onEd
                 Text(stringResource(R.string.forge_training_exercises_count, routine.exerciseCount),
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
-            Box(Modifier.height(34.dp).width(44.dp).background(Forge.colors.accent, RoundedCornerShape(17.dp))
+            Box(Modifier.height(34.dp).width(44.dp).background(Forge.colors.accentFill, RoundedCornerShape(17.dp))
                     .clickable(onClick = onStart), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PlayArrow, stringResource(R.string.forge_training_start_routine, routine.title),
                      tint = Forge.colors.onAccentFixed, modifier = Modifier.size(18.dp))
@@ -2125,7 +2126,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         ModalBottomSheet(onDismissRequest = { finishing = false },
                          sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                          containerColor = Forge.colors.canvas) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+            Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                        .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Text(stringResource(R.string.forge_fin_title), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
@@ -2149,7 +2150,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Text(line.text, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                     }
                 }
-                Button(onClick = {
+                Button(colors = solidButtonColors(), onClick = {
                     finishing = false
                     val value = rpe?.takeIf { it in 1.0..10.0 }
                     scope.launch { finishWorkout(value) }

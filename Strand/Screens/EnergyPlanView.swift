@@ -60,6 +60,8 @@ struct EnergyPlanView: View {
         var id: String { rawValue }
     }
 
+    @State private var pageTop = PageTop()
+
     private var analyticsProfile: UserProfile { Repository.analyticsProfile(profile) }
 
     var body: some View {
@@ -112,10 +114,12 @@ struct EnergyPlanView: View {
                 DemoScrollBottomAnchor()
             }
             .padding(NoopVisualStyle.skin == .forge ? NoopMetrics.screenPadding : NoopMetrics.gap)
+            .pageTopColumn(pageTop)
         }
         #if os(iOS)
         .modifier(StatusBarContentFade())
         #endif
+        .pageTopBar(Text("Energy plan"), pageTop)
         .forgeScreenBackground()
         .task {
             await model.load(repo: repo, profile: analyticsProfile)

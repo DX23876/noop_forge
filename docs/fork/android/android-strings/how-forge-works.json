@@ -1,12 +1,4 @@
-{"open_at_most": 10, "strings": [
-  {"name": "l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6", "why": "open"},
+{"open_at_most": 2, "strings": [
   {"name": "l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684", "why": "open"},
-  {"name": "scoring_guide_daily_scores", "why": "open"},
-  {"name": "scoring_guide_three_scores", "why": "open"},
-  {"name": "l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you", "why": "open"},
-  {"name": "l10n_how_noop_works_screen_the_basics", "why": "open"},
-  {"name": "l10n_how_noop_works_screen_the_one_rule", "why": "open"},
-  {"name": "l10n_intelligence_screen_charge_model", "why": "open"},
-  {"name": "l10n_how_noop_works_screen_recovery_compares_five_signals", "why": "open"},
-  {"name": "l10n_intelligence_screen_recovery_strain_and_sleep_scored", "why": "open"}
+  {"name": "l10n_how_noop_works_screen_recovery_compares_five_signals", "why": "open"}
 ]}

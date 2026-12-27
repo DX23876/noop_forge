@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w23_left">Restante</string>
     <string name="w23_notif_until">Duração escolhida até %1$s</string>
 </resources>

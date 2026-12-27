@@ -15,7 +15,7 @@ final class CoreSleepFreshnessTests: XCTestCase {
 
     func testANightInHandNeedsNoNote() {
         XCTAssertNil(CoreSleepFreshness.note(nil, chunks: 0).status)
-        XCTAssertEqual(CoreSleepFreshness.note(.syncing, chunks: 3).message, "3 chunks pulled")
+        XCTAssertEqual(CoreSleepFreshness.note(.syncing, chunks: 3).message, "3 parts loaded")
         XCTAssertEqual(CoreSleepFreshness.note(.syncing, chunks: 0).message, "")
     }
 }

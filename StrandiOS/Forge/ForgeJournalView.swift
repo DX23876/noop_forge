@@ -65,6 +65,8 @@ struct ForgeJournalView: View {
         .environment(\.journalStyle, Self.style(opacity: reduceTransparency ? 1 : Double(opacityPercent) / 100))
         .forgeUndoBar(model.undo)
         .background { backdrop }
+        // The bar names the page wherever it is opened from: a sheet, the search, the free tab.
+        .navigationTitle(Text("Journal"))
         .onAppear {
             refreshDay()
             // The Today journal widget's day (#656), consumed once on arrival.

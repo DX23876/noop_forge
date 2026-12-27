@@ -617,7 +617,8 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                     if (ForgeDesign.preview) {
                         // The new design's pacer, as on iOS: a soft disc that widens on the inhale and narrows on the
                         // exhale, with a crisp rim. The same `orbProgress`, so reduced motion parks it at the same size.
-                        val tint = Palette.restColor
+                        // The calm area's colour under a theme that sets one (iOS `ThemeArea.stress`).
+                        val tint = com.noop.ui.forge.ForgeArea.STRESS.accent(or = Palette.restColor)
                         Canvas(Modifier.size(280.dp)) {
                             val radius = size.minDimension / 2 * (0.52f + 0.48f * orbProgress)
                             drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.34f), tint.copy(alpha = 0.10f)),
@@ -706,10 +707,7 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
             Button(
                 onClick = { if (running) stopSession() else startSession() },
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (running) Palette.statusCritical else Palette.accent,
-                    contentColor = Palette.surfaceBase,
-                ),
+                colors = if (running) destructiveButtonColors() else solidButtonColors(),
             ) {
                 Icon(
                     if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow,
@@ -1113,8 +1111,7 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { dismissCheckIn(); onBreatheNow() },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                    colors = solidButtonColors(),
                     modifier = Modifier.weight(1f),
                 ) { Text(uiString(R.string.l10n_breathe_screen_breathe_now_98d6c341), style = NoopType.headline) }
                 OutlinedButton(
@@ -1253,8 +1250,7 @@ private fun ResonanceMode(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { quick = false; result = null; sweeping = true },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                        colors = solidButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
@@ -1467,8 +1463,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     }
                     Button(
                         onClick = { running = false },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase),
+                        colors = destructiveButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
@@ -1485,8 +1480,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                             running = true
                         },
                         enabled = canRun,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                        colors = solidButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
@@ -1494,7 +1488,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     }
                     when {
                         !canBuzz -> Text(
-                            uiString(R.string.l10n_breathe_screen_connect_your_strap_calm_me_is_71314744),
+                            com.noop.core.StudioText.t("Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap."),
                             style = NoopType.footnote, color = Palette.textTertiary)
                         !canRun -> Text(
                             uiString(R.string.l10n_breathe_screen_waiting_for_a_resting_heart_rate_980cedbf),

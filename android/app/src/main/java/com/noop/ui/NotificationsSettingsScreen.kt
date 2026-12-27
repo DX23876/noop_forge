@@ -253,7 +253,7 @@ internal fun WristAlertStatus(vm: AppViewModel) {
                 onClick = { vm.buzzWristAlert(2) },
             )
         } else {
-            StatePill(stringResource(R.string.forge_w_strap_not_connected), tone = StrandTone.Critical)
+            StatePill(stringResource(R.string.forge_w_strap_not_connected), tone = StrandTone.Neutral)
         }
     }
 }

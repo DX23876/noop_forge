@@ -62,7 +62,7 @@ struct StudioMotiveCard: View {
                 .font(ForgeFont.text(.callout, picked ? .semibold : .regular))
                 .padding(.horizontal, 14).frame(minHeight: 44)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.raised))
+                .background(Capsule().fill(picked ? ForgeColor.trainingFill : ForgeColor.raised))
         }
         .buttonStyle(.plain)
         .disabled(!picked && full)

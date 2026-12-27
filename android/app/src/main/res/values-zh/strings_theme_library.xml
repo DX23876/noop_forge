@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your themes (theme library, editor and font picker): the iOS wording and its translations. -->
 <resources>
-    <string name="tl_note_dark">此主题会随手机在浅色和深色之间切换。你正在编辑它的深色版本。如果你更改颜色或此选项，主题将保持深色。</string>
-    <string name="tl_note_light">此主题会随手机在浅色和深色之间切换。你正在编辑它的浅色版本。如果你更改颜色或此选项，主题将保持浅色。</string>
 </resources>

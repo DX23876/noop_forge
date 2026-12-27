@@ -42,6 +42,9 @@ enum ForgeColor {
     static let hairline = dyn(0xFFFFFF, 0xFFFFFF, light: 0.9, dark: 0.12)
     static var accent: Color { StrandPalette.forgeAccent }
     static var onAccent: Color { StrandPalette.forgeOnAccent }
+    /// The accent and Training's orange as a solid button's fill, deep enough for the words on it (`solidFill`).
+    static var accentFill: Color { StrandPalette.accentFill }
+    static var trainingFill: Color { StrandPalette.forgeTrainingFill }
     /// The Training area's one accent, a strong orange (#F05A00 light, #FF7A00 dark; trial 2026-12-05, was OpenGym's
     /// green #248A3D / #30D158): everything to press in Training wears it, on neutral cards. It matches the tab's own
     /// colour, and it is more saturated than Effort's orange so the two are not mistaken.
@@ -301,12 +304,6 @@ extension EnvironmentValues {
 struct ForgeSharedScreenBackground: View {
     @Environment(\.forgeTab) private var tab
     var body: some View { ForgeBackground(tab: tab) }
-}
-
-/// `ForgeStatusBarScrim` in the colour of the area a shared screen was opened from.
-struct ForgeSharedStatusBarScrim: View {
-    @Environment(\.forgeTab) private var tab
-    var body: some View { ForgeStatusBarScrim(tab: tab) }
 }
 
 /// The page backdrop. Precedence follows the shipped app: the custom photo, then the day-cycle sky, then
@@ -746,7 +743,7 @@ struct ForgeChip: View {
     var tint: Color = ForgeColor.accent
     let action: () -> Void
 
-    /// A prominent chip under a theme with filled buttons (`ThemeButtonFill.filledPill`): the tint fills the capsule.
+    /// A prominent chip under a theme with filled controls (`ThemeButtonFill.filledPill`): the tint fills the capsule.
     private var filled: Bool { prominent && ThemeControls.active.buttons == .filledPill }
 
     var body: some View {
@@ -755,10 +752,10 @@ struct ForgeChip: View {
                 if let systemImage { Image(systemName: systemImage).font(.system(.subheadline, weight: .semibold)) }
                 Text(title).font(.system(.subheadline, weight: .medium)).lineLimit(1)
             }
-            .foregroundStyle(filled ? ForgeColor.onAccent : prominent ? tint.legibleText : ForgeColor.text)
+            .foregroundStyle(filled ? tint.solidInk(ForgeColor.onAccent) : prominent ? tint.legibleText : ForgeColor.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(Capsule().fill(filled ? tint : ForgeColor.fill))
+            .background(Capsule().fill(filled ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : ForgeColor.fill))
         }
         .buttonStyle(.plain)
     }

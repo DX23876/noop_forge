@@ -998,19 +998,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VitalNights.none)
 
     /**
-     * #1118: per-night HRV over-count flags (1/0), loaded from the "hrv_rr_overcount" metricSeries key
-     * (written by the core's scoring pass for every scored night with in-sleep R-R). Drives the HRV tile's
-     * "unverified · over-reports R-R" caveat on a WHOOP 4.0 over-counted night. Mirrors iOS HealthView loading `hrv_rr_overcount`.
-     */
-    val hrvOverCountByDay: StateFlow<Map<String, Double>> =
-        combine(recentDays, com.noop.core.CoreShadow.dataRevision) { days, _ -> days }.map { days ->
-            if (days.isEmpty()) emptyMap()
-            else repository.metricSeriesComputedUnion(deviceId, "hrv_rr_overcount", days.first().day, days.last().day)
-                .associate { it.day to it.value }
-        }.flowOn(Dispatchers.IO)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    /**
      * #386 self-heal: a "kick" the app-resume hook sends to wake the 15-min analyze loop early, so an
      * OEM-killed overnight re-score tick catches up the moment the user opens NOOP instead of showing a
      * stale Today card until the next sync/tick. The loop re-runs its EXISTING fingerprint-gated
@@ -2819,7 +2806,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setIllnessWatchEnabled(enabled: Boolean) {
         _illnessWatchEnabled.value = enabled
         NoopPrefs.setIllnessWatch(appContext, enabled)
-        // Recompute now — the recentDays collector only fires on data changes.
+        reevaluateIllness()
+    }
+
+    /** Reads the illness signals again now, because the recentDays collector only fires on data changes: after the watch
+     *  was switched, or a cause was named in the journal (iOS `AppModel.reevaluateIllness`). */
+    fun reevaluateIllness() {
         val days = recentDays.value
         viewModelScope.launch {
             _healthAlert.value = illnessAlertMessage(days)
@@ -2843,10 +2835,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun illnessAlertMessage(days: List<DailyMetric>): String? {
         if (!_illnessWatchEnabled.value || _today.value == null || days.size < 14 ||
             days.lastOrNull()?.day != _today.value?.day) return null
-        val text = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        return kotlinx.coroutines.withContext(Dispatchers.IO) {
             com.noop.core.CoreIllness.alertMessage(appContext, days)
-        } ?: return null
-        return IllnessAlertNotifier.withWindow(appContext, text, days)
+        }
     }
 
     /** #hide-cycle: hide/show the cycle-awareness offer. Hiding also stops active tracking, so "hidden"
@@ -2871,15 +2862,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 _v5Signals.value = v5Snapshot(days, bins.first, bins.second)
             }
         }
-    }
-
-    /** #103: Flip the SpO₂ candidate display toggle. Persists and immediately re-scores so the @82
-     *  candidate is computed and persisted on this flip — without this the user waits up to 15 min
-     *  for the next analyze loop, and the Blood Oxygen tile stays blank in the meantime. Mirrors the
-     *  iOS SettingsView `.onChangeCompat` → `analyzeRecent()` pattern. */
-    fun setSpo2CandidateDisplay(enabled: Boolean) {
-        NoopPrefs.setSpo2CandidateDisplay(appContext, enabled)
-        viewModelScope.launch { rescoreAfterEdit() }
     }
 
     /**
@@ -2917,7 +2899,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     extras = com.noop.core.CoreShadow.extras(appContext, profileStore,
                         dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
@@ -2946,7 +2927,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     extras = com.noop.core.CoreShadow.extras(appContext, profileStore,
                         dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
@@ -2974,8 +2954,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         rhythmAge = com.noop.core.CoreFeatures.rhythmAge(appContext),
                         extras = com.noop.core.CoreShadow.extras(appContext, profileStore,
                             dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
-                            dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                            spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext)))
+                            dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs }))
                     com.noop.core.CoreShadow.awaitQueuedAnalysis()
                 }
             } else rescoreAfterEdit()

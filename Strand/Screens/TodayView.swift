@@ -4171,10 +4171,9 @@ struct TodayView: View {
             // IntelligenceEngine) — as a "from the strap" so the tile shows a number instead
             // of "—". Neither candidate is a validated calibration (WHOOP: split cross-device evidence,
             // corr +0.99 on 8 nights but 2 nights moved opposite on the original device; Oura: n=3
-            // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so both ship
-            // behind this one default-off toggle and neither is ever written to `spo2Pct` (CLAUDE.md
-            // derived-biosignal rule). The sparkline switches to the candidate trend when the fallback is
-            // active. Without either the tile says "No data yet": a silent blank reads as broken.
+            // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so neither
+            // is ever written to `spo2Pct` (CLAUDE.md derived-biosignal rule). The sparkline switches to the
+            // candidate trend when the fallback is active.
             let spo2CandidateOn = PuffinExperiment.spo2CandidateDisplayEnabled
             let candidateTail = spo2CandidateOn ? sparks["spo2_candidate"]?.last : nil
             // The candidate displaced a "—" before, which meant a CARRIED reading of any age kept it

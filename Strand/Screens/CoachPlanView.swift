@@ -626,7 +626,7 @@ struct PlanTimeSheet: View {
                         Text(proposal.sport).strandOverline()
                         // `.wheel` is iOS-only; macOS gets the graphical picker. This file is shared, so
                         // it has to compile for both even though the fork ships iOS.
-                        DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+                        DatePicker(String(localized: "time.clock", defaultValue: "Time"), selection: $time, displayedComponents: .hourAndMinute)
                             #if os(iOS)
                             .datePickerStyle(.wheel)
                             #endif

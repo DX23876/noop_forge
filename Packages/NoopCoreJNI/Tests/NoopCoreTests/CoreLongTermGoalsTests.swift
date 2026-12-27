@@ -11,6 +11,21 @@ final class CoreLongTermGoalsTests: XCTestCase {
     private let settings = CoreGoals.Settings(profileSex: "female", lastSync: nil, agelessEnabled: false,
                                               dismissedWorkoutSpans: [])
 
+    /// "Set as goal" on an AgeLess step: the setup opens on the step's target, never below what the step asks for.
+    func testAnAgeLessStepFillsTheTarget() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        var state = CoreLongTermGoals.State()
+        let template = try XCTUnwrap(AgeLessGoalLink.template(for: .dailySteps))
+        state.template = template.rawValue
+        state.lever = .init(value: 7_300, step: 1_300, higher: true)
+        let draft = try await CoreLongTermGoals.draft(reader: reader, settings: settings, profileWeightKg: 70,
+                                                      state: state, action: "ageless")
+        XCTAssertGreaterThanOrEqual(draft.state.target, 7_300)
+        XCTAssertLessThan(draft.state.target, 7_300 + draft.levelStep + draft.perWeekStep)
+        XCTAssertNil(draft.state.lever)
+    }
+
     func testCollectWorkoutsGoalIsSuggestedCreatedAndManaged() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

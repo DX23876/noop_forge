@@ -115,6 +115,7 @@ internal fun ForgeDaysChart(curve: DaysCurve, look: DaysLook, tint: Color, title
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     val locale = Locale.getDefault()
     val labels = remember(curve, locale) { dayLabels(curve, locale) }
+    val range = forgeChartRange(or = tint)
     val span = (look.high - look.low).takeIf { it > 0 } ?: 1.0
     // What the scale at the trailing edge and the days under the plot take, by the font in use.
     val axisWidth = remember(look, axisStyle) { look.ticks.maxOfOrNull { measurer.measure(look.axis(it), axisStyle, maxLines = 1).size.width } ?: 0 } + 8
@@ -150,7 +151,7 @@ internal fun ForgeDaysChart(curve: DaysCurve, look: DaysLook, tint: Color, title
             }
             for ((day, band) in bands) {
                 val at = DaysCurve.epoch(day)?.takeIf { it in curve.first..curve.last } ?: continue
-                drawRect(tint.copy(alpha = ForgeChart.RANGE), Offset(x((at - curve.first).toDouble()) - w / 2, y(band.endInclusive)),
+                drawRect(range.copy(alpha = ForgeChart.RANGE), Offset(x((at - curve.first).toDouble()) - w / 2, y(band.endInclusive)),
                          Size(w, y(band.start) - y(band.endInclusive)))
             }
             val at = curve.shown.map { (day, v) -> Offset(x((day - curve.first).toDouble()), y(v)) }

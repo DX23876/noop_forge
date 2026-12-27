@@ -17,18 +17,9 @@
     <string name="forge_settings_group_notifications_alerts">Notifications and Alerts</string>
 
     <string name="push_subtitle">Experimental · Android</string>
-    <string name="push_destination_title">Your endpoint</string>
     <string name="push_disclosure">When enabled, Forge sends raw health records from this phone to the endpoint you control. This is explicit data egress from the device.</string>
     <string name="push_one_way_warning">One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.</string>
     <string name="push_endpoint">Endpoint URL</string>
-    <string name="push_token">Bearer token (hidden)</string>
-    <string name="push_token_saved">Bearer token (saved; enter to replace)</string>
-    <string name="push_clear_token">Clear saved token</string>
-    <string name="push_token_cleared">Saved token cleared. Push was turned off.</string>
-    <string name="push_save">Save destination</string>
-    <string name="push_saved">Destination saved.</string>
-    <string name="push_testing_connection">Testing connection…</string>
-    <string name="push_test_connection_detail">Checks authentication and supported data types. No health data is sent.</string>
     <string name="push_test_network_required">Connect to a network allowed by the Wi-Fi-only setting before testing the receiver.</string>
     <string name="push_capabilities_retryable_error">The receiver could not be reached. Try the connection test again later.</string>
     <string name="push_capabilities_invalid_error">The receiver returned invalid or unsupported capabilities.</string>
@@ -63,13 +54,9 @@
     <string name="push_capabilities_checked">Last checked: %1$s</string>
     <string name="push_capabilities_none">This receiver currently accepts no protocol 1.0 health data.</string>
     <string name="push_capabilities_streams">Accepted data: %1$s</string>
-    <string name="push_enabled">Enable automatic export</string>
     <string name="push_enabled_detail">Exports new and changed data after a complete strap sync and catches up at app launch.</string>
-    <string name="push_wifi_only_detail">Use unmetered Wi-Fi for connection tests and exports. Turn off to allow mobile and other connected networks.</string>
-    <string name="push_export_now">Export now</string>
     <string name="push_export_now_detail">Starts a catch-up now. Automatic export must be enabled.</string>
     <string name="push_error_inbox_invalid">The receiver\'s inbox answer could not be read.</string>
-    <string name="push_config_required">Save a valid endpoint and token before enabling.</string>
     <string name="push_status_detail">Credentials are never shown in status or worker metadata.</string>
     <string name="push_last_success">Last complete catch-up: %1$s</string>
     <string name="push_last_error">Last error: %1$s</string>
@@ -77,19 +64,13 @@
     <string name="push_progress">Current export: %1$d batches · %2$d records accepted</string>
     <string name="push_current_stream">Current data type: %1$s</string>
     <string name="push_state_queued">Queued</string>
-    <string name="push_state_continuing">More local data found; continuing</string>
-    <string name="push_state_retrying">Retrying after an error</string>
-    <string name="push_state_failed">Paused after an error</string>
     <string name="push_settings_row_detail">Experimental one-way export to an endpoint you control. Off by default.</string>
     <string name="push_endpoint_error_malformed">Enter a valid URL.</string>
     <string name="push_endpoint_error_missing_scheme">The URL needs http:// or https://.</string>
     <string name="push_endpoint_error_unsupported_scheme">Only HTTP and HTTPS are supported.</string>
-    <string name="push_endpoint_error_user_info">User names and passwords are not allowed in the URL.</string>
-    <string name="push_endpoint_error_fragment">URL fragments are not allowed.</string>
     <string name="push_endpoint_error_missing_host">The URL needs a host.</string>
     <string name="push_endpoint_error_invalid_host">The URL host is invalid.</string>
     <string name="push_endpoint_error_invalid_port">The URL port is invalid.</string>
-    <string name="push_endpoint_error_http_requires_local">Plain HTTP requires a numeric local or private IP address.</string>
     <string name="push_error_enqueue_failed">Push could not be queued.</string>
 
     <!-- More-page section headers (DISPLAY only; the stored expand/collapse key stays the English
@@ -123,8 +104,6 @@
     <string name="explore_single_reading">Only one reading in range — widen the window to see a trend.</string>
 
     <string name="timeline_subtitle">Every second of your day. Drag back up to 3 days.</string>
-    <string name="timeline_zoomed_in">Zoomed in · drag to pan · hold to read</string>
-    <string name="timeline_lane_heart">Heart</string>
     <string name="timeline_min">MIN</string>
     <string name="timeline_max">MAX</string>
 
@@ -144,20 +123,15 @@
     <string name="l10n_add_device_wizard_whoop_5_0_mg_support_is_e452e686">WHOOP 5.0 / MG support is newer and still experimental in Forge.</string>
     <string name="l10n_apple_health_screen_nothing_imported_yet_f457cdbe">Nothing imported yet</string>
     <string name="l10n_automations_screen_choose_double_tap_action_6ac9a313">Choose double-tap action</string>
-    <string name="l10n_automations_screen_detect_short_naps_bbfd136d">Detect short naps</string>
-    <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Each day uses the time above unless you set a different one here.</string>
     <string name="l10n_automations_screen_enable_inactivity_reminder_468c3017">Enable inactivity reminder</string>
     <string name="l10n_automations_screen_haptic_coaching_e2fab286">Haptic coaching</string>
     <string name="l10n_automations_screen_hr_zone_coaching_9306e6e1">HR-zone coaching</string>
-    <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">No naps to review. Detected naps show up here after a history sync.</string>
     <string name="l10n_automations_screen_notifications_are_off_so_this_can_b3dba7ee">Notifications are off, so this can\'t buzz yet. Turn on the master switch in Settings → Notifications to let it through.</string>
     <string name="l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8">Notify on low and full battery</string>
-    <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Per-day wake time</string>
     <string name="l10n_automations_screen_recovery_buzz_1abc9a51">Recovery buzz</string>
     <string name="l10n_automations_screen_watch_for_early_illness_signs_4c22e127">Watch for early-illness signs</string>
     <string name="l10n_backup_sync_screen_backup_time_81557aaa">Backup time</string>
     <string name="l10n_backup_sync_screen_newest_first_restoring_replaces_this_device_97dbcd8b">Newest first. Restoring replaces this device\'s data.</string>
-    <string name="l10n_backup_sync_screen_older_backups_beyond_this_many_are_00b7daa6">Older backups beyond this many are pruned, oldest first (≈ that many days of daily backups). For recovery: if data ever corrupts, grab the newest snapshot.</string>
     <string name="l10n_backup_sync_screen_replace_a7cf7b25">Replace</string>
     <string name="l10n_backup_sync_screen_replace_all_current_data_e9244799">Replace all current data?</string>
     <string name="l10n_backup_sync_screen_replace_all_current_data_with_label_b7799a16">Replace all current data with %1$s? This cannot be undone.</string>
@@ -166,11 +140,8 @@
     <string name="l10n_backup_sync_screen_tip_a_desktop_drive_dropbox_app_2eaff1e3">Tip: a desktop Drive / Dropbox app auto-syncs a chosen folder. On the phone, save to a folder a sync app (e.g. FolderSync / Autosync) keeps in your cloud.</string>
     <string name="l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5">Writes a fresh dated backup to your folder once a day at the time below, keeping the latest %1$s. Off by default - flip it on if you want it.</string>
     <string name="l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899">%1$s%2$s%% HRV</string>
-    <string name="l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284">Soft tone on each phase · honours silent mode</string>
     <string name="l10n_breathe_screen_locked_pace_o5p6q7r8">Your locked pace · %1$.1f br/min</string>
     <string name="l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900">After your %1$s cutoff - may still be active at bed.</string>
-    <string name="l10n_caffeine_log_flag_drinks_late_enough_to_still_af311272">Flag drinks late enough to still be active at bedtime.</string>
-    <string name="l10n_caffeine_log_have_your_last_caffeine_by_about_16b09033">Have your last caffeine by about %1$s to clear most of it by %2$s. A rough guide from a typical 5 to 6 hour half-life, not a rule.</string>
     <string name="l10n_caffeine_log_late_caffeine_nudge_6b2ff690">Late-caffeine nudge</string>
     <string name="l10n_coach_screen_api_key_hidden_f3cde531">API key (hidden)</string>
     <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">Ask anything about your recent recovery, strain, sleep or HRV.</string>
@@ -207,32 +178,20 @@
     <string name="health_connect_show_types">Show single types</string>
     <string name="health_connect_hide_types">Hide single types</string>
     <string name="health_connect_nothing_selected">Pick at least one thing to import.</string>
-    <string name="health_connect_write_steps_note">The strap only estimates steps from how your wrist moves, and the number is usually well off. WHOOP 5.0 and MG count them. A WHOOP 4.0 has no step counter, so nothing is written. We do not recommend this, least of all when your phone or watch already counts your steps.</string>
     <string name="health_connect_write_stays">Switching something off stops new entries. What is already in Health Connect stays there.</string>
     <string name="health_connect_open_settings">Change in Health Connect</string>
     <string name="health_connect_routes_held_back">Health Connect has not shared some workout routes yet. Allow exercise routes for Forge in Health Connect to see them on the map.</string>
     <string name="health_connect_category_body_composition">Body composition</string>
     <string name="health_connect_category_body_composition_detail">Weight, body fat, and lean mass</string>
-    <string name="l10n_data_sources_screen_import_apple_health_export_533fca27">Import Apple Health export…</string>
     <string name="l10n_data_sources_screen_import_from_health_connect_35d55e21">Import from Health Connect</string>
-    <string name="l10n_data_sources_screen_import_lifting_log_8fac7b68">Import lifting log…</string>
-    <string name="l10n_data_sources_screen_import_mi_band_export_e587801c">Import Mi Band export…</string>
-    <string name="l10n_data_sources_screen_import_nutrition_csv_2c748273">Import nutrition CSV…</string>
-    <string name="l10n_data_sources_screen_import_wearable_export_0545c430">Import wearable export…</string>
-    <string name="l10n_data_sources_screen_import_whoop_export_zip_16f4176b">Import WHOOP export (.zip)</string>
-    <string name="l10n_data_sources_screen_import_workout_file_a3a28e06">Import workout file…</string>
-    <string name="l10n_data_sources_screen_last_sync_b793ffab">Last sync: %1$s</string>
     <string name="l10n_data_sources_screen_re_pull_new_health_connect_data_3e9c3914">Re-pull new Health Connect data (e.g. Samsung Health → Health Connect) each time you open Forge, if it\'s been longer than the interval below. Read-only; never overwrites strap data.</string>
     <string name="l10n_data_sources_screen_share_back_to_health_connect_1d578f4a">Share back to Health Connect</string>
     <string name="l10n_data_sources_screen_share_computed_metrics_back_to_health_c11f5d70">Share computed metrics back to Health Connect</string>
-    <string name="l10n_data_sources_screen_whoop_history_db101974">WHOOP History</string>
     <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Write what Forge measures with your strap into Health Connect so other apps can use it. Choose below what is written. Imported data is never echoed back.</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_battery_pack_probe_151_re_d722af00">Battery-pack probe (151 RE)…</string>
     <string name="l10n_devices_screen_battery_pack_probe_result_151_df43dff2">Battery-pack probe result (151)</string>
     <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">Sends the read-only battery-pack command (151) and decodes the strap\'s reply — the pack\'s charge, serial and Bluetooth address. Nothing is written to the strap and nothing feeds your data. A WHOOP 4.0 has no pack command and is expected to stay silent; that silence is itself a useful result.</string>
-    <string name="l10n_devices_screen_body_location_probe_explainer_a9363239">Sends the read-only body-location command (0x54) and dumps the strap\'s full raw reply to the strap log, decoding the record (revision / location / confidence / status) on WHOOP 4.0. Nothing is written to the strap, and it never changes wear detection or scoring.</string>
-    <string name="l10n_devices_screen_battery_probe_explainer_2858bb6a">Two independent protocol tables disagree on the extended-battery opcode (98 vs 87). This sends the curated read-only 98 and dumps the strap\'s full raw reply to the strap log. A battery-style payload confirms 98 on your firmware; a short stub means it stays ambiguous. Nothing is written to the strap. Please export and share the strap log afterwards.</string>
     <string name="l10n_devices_screen_clamped_1f39cebb" translatable="false">%1$s%%</string>
     <string name="l10n_devices_screen_pack_charge_0e9589da">Pack %1$.1f%%</string>
     <string name="l10n_health_screen_5_yr_a_fitness_comparison_not_418aa11d">± 5 yr · a fitness comparison, not a biological age</string>
@@ -248,12 +207,9 @@
     <string name="l10n_hrv_snapshot_screen_hrvdial_4c244c45" translatable="false">hrvDial</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Clear today</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">Custom amount</string>
-    <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">%1$s percent of today\'s goal</string>
-    <string name="l10n_insights_screen_baseline_e6ab7982">Baseline</string>
     <string name="l10n_insights_screen_experiment_behaviour_selection_bcb29b58">Experiment behaviour: %1$s</string>
     <string name="l10n_insights_screen_experiment_progress_snapshot_dayselapsed_of_snapshot_ff62b228">Experiment progress %1$s of %2$s days</string>
     <string name="l10n_insights_screen_mark_done_0911cce7">Mark done</string>
-    <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">Recovery weighs your heart-rate variability against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Strain is a 0 - %1$s cardiovascular load from time spent in each heart-rate zone. Sleep is staged from movement and heart rate. The full on-device recompute from the strap\'s raw streams is a later port; the scores below are read from each day\'s cached metrics.</string>
     <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684">No scored days yet. Sync your strap to collect raw streams. Strain and Sleep are scored once a day\'s data is in. Recovery needs about four nights of sleep to learn your baseline (you\'ll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That\'s its sync limit, not a fault. Import your WHOOP export to skip the wait.</string>
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Pause to change work, rest, or rounds.</string>
     <string name="l10n_intervals_screen_rounds_1c13358c" translatable="false">/ %1$s</string>
@@ -266,15 +222,12 @@
     <string name="l10n_lab_book_screen_type_in_a_blood_pressure_reading_c276d418">Type in a blood-pressure reading or a cholesterol value from your last appointment. It stays on this phone, and over time you\'ll see how it lines up with your sleep, heart rate and recovery.</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">Scan and connect to start a live stream.</string>
     <string name="l10n_live_screen_top_zone_282d0f66">Top zone</string>
-    <string name="l10n_live_session_screen_above_6370c271">Above</string>
-    <string name="l10n_live_session_screen_below_5ba07a31">Below</string>
     <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Guarded for %1$s</string>
     <string name="l10n_live_session_screen_guardianbreath_f76a0607" translatable="false">guardianBreath</string>
     <string name="l10n_live_session_screen_guardianbreathscale_38b62ee7" translatable="false">guardianBreathScale</string>
     <string name="l10n_live_session_screen_guardianringcolor_f20ad757" translatable="false">guardianRingColor</string>
     <string name="l10n_live_session_screen_session_ring_statelabel_long_press_to_42ac1b3b">Session ring. %1$s. Long-press to show heart rate.</string>
     <string name="l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead">The strap signal was gone for 10 minutes, so the session ended itself.</string>
-    <string name="l10n_live_workout_screen_cadence_68af11f0">Cadence</string>
     <string name="l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c">Lab Book keeps your own numbers - it doesn\'t test, read, or judge them, and it\'s not medical advice. Everything stays on this phone.</string>
     <string name="l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702">Stored as %1$s.</string>
     <string name="l10n_marker_editor_screen_type_in_a_number_from_your_c2f4ffb8">Type in a number from your own report. It stays on this phone.</string>
@@ -284,7 +237,6 @@
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">One check-in per day; picking another face overwrites today\'s.</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">Reading your check-ins…</string>
     <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c" translatable="false">%1$02d:%2$02d</string>
-    <string name="l10n_notifications_settings_screen_buzz_pattern_for_appname_905a31bd">Buzz pattern for %1$s</string>
     <string name="l10n_notifications_settings_screen_daily_reports_c1a22a74">Daily reports</string>
     <string name="l10n_notifications_settings_screen_morning_recap_45ec05c5">Morning recap</string>
     <string name="l10n_notifications_settings_screen_post_workout_summary_13e488f5">Post-workout summary</string>
@@ -292,16 +244,9 @@
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">A quiet, ongoing status</string>
     <string name="l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d">Health Connect is not available on this device.</string>
     <string name="l10n_onboarding_screen_import_from_health_connect_35d55e21">Import from Health Connect</string>
-    <string name="l10n_onboarding_screen_import_whoop_export_zip_16f4176b">Import WHOOP export (.zip)</string>
-    <string name="l10n_onboarding_screen_no_whoop_you_can_still_continue_ec58d88d">No WHOOP? You can still continue. Pair a heart-rate strap (Polar, Wahoo, Coospo, Garmin HRM…)</string>
     <string name="l10n_onboarding_screen_nothing_leaves_your_phone_502d5d0c">Nothing leaves your phone</string>
     <string name="l10n_onboarding_screen_onboardingprogress_6e1e5c29" translatable="false">onboardingProgress</string>
     <string name="l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783">This can run while you finish setup</string>
-    <string name="l10n_rhythm_screen_beats_read_15da45e3">Beats read</string>
-    <string name="l10n_rhythm_screen_cloud_shape_2a745ff0">Cloud shape</string>
-    <string name="l10n_rhythm_screen_extra_skipped_4a153489">Extra / skipped</string>
-    <string name="l10n_rhythm_screen_long_axis_02300830">Long axis</string>
-    <string name="l10n_rhythm_screen_short_axis_66a0b7bf">Short axis</string>
     <string name="l10n_scoring_guide_screen_every_score_carries_a_small_honesty_e5b722eb">Every score carries a small honesty label. Calibrating means Forge is still</string>
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">Forge gives you three daily scores (Recovery, Strain and Sleep), each on a 0-100</string>
     <string name="l10n_scoring_guide_screen_scorecardhighlight_4af6985c" translatable="false">scoreCardHighlight</string>
@@ -341,16 +286,12 @@
     <string name="l10n_smart_alarm_screen_wake_me_with_a_smart_alarm_bbbd082d">Wake me with a smart alarm</string>
     <string name="l10n_smart_alarm_screen_while_you_re_inside_the_window_8700ca3b">While you\'re inside the window, Forge watches your live heart rate from the strap. Deep sleep sits near your nightly low and stays steady; when your heart rate lifts above that (a sign you\'re sleeping more lightly or starting to stir), Forge wakes you a little early so you come up from a lighter phase.</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Window length</string>
-    <string name="l10n_steps_calibration_screen_override_the_automatic_fit_with_your_36a7b6fa">Override the automatic fit with your own steps-per-motion value. Useful if your phone has no step history to learn from, or the estimate runs consistently high or low. Step all the way down to return to auto.</string>
     <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s hours</string>
     <string name="l10n_stress_screen_hourlabel_pt_hour_tenths_10_tenths_cd4c9c16" translatable="false">%1$s · %2$s.%3$s</string>
     <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">No stress history yet</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Also write the strap log to the system log (logcat) for development over adb. Off by default.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android runs this via WorkManager (Doze may delay it).</string>
-    <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Daily auto-export</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Debug logging</string>
-    <string name="l10n_test_centre_screen_diagnostic_tools_04ba4d3f">Diagnostic tools</string>
-    <string name="l10n_test_centre_screen_export_time_2ca90c2e">Export time</string>
     <string name="l10n_test_centre_screen_share_strap_log_for_bug_reports_b9802500">Share strap log (for bug reports)</string>
     <string name="l10n_test_centre_screen_this_is_exactly_what_your_report_77278bdd">This is exactly what your report will contain. Nothing leaves this phone until you tap Share.</string>
     <string name="l10n_time_of_day_background_atmospherephase_5ce21300" translatable="false">atmospherePhase</string>
@@ -368,10 +309,8 @@
     <string name="l10n_whoop_model_comparison_screen_on_a_whoop_4_0_32a5968d">On a WHOOP 4.0?</string>
     <string name="l10n_whoop_model_comparison_screen_what_each_can_read_and_why_4348bd67">What each can read, and why</string>
     <string name="l10n_whoop_model_comparison_screen_you_re_not_missing_the_broadcast_1d2fa907">You\'re not missing the broadcast feature. To share your heart rate with a gym machine,</string>
-    <string name="l10n_workout_start_track_gps_route_133861c5">Track GPS route</string>
     <string name="l10n_workout_start_w_sport_name_uppercase_e59bc678" translatable="false">● %1$s</string>
     <string name="l10n_workouts_screen_enter_a_sport_a_positive_duration_3da88ad5">Enter a sport, a positive duration (≤ 24h), and valid HR (25-250) / calories (0-20,000).</string>
-    <string name="l10n_workouts_screen_re_label_as_33fec7b2">Re-label as…</string>
     <string name="l10n_workouts_screen_show_more_more_remaining_remaining_d1662e67">Show %1$s more (%2$s remaining)</string>
     <string name="l10n_workouts_screen_show_more_more_sessions_25bce755">Show %1$s more sessions</string>
     <string name="l10n_workouts_screen_started_faa9e7e7">Started</string>
@@ -664,7 +603,6 @@
     <string name="l10n_liquid_primitives_liquidpressscale_7520ddb3" translatable="false">liquidPressScale</string>
     <string name="l10n_live_screen_buzz_edbd47b2">Buzz</string>
     <string name="l10n_live_screen_w_sport_name_uppercase_e59bc678" translatable="false">● %1$s</string>
-    <string name="l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2">WHOOP 5.0/MG pairs with one app at a time. If a scan finds nothing, unpair it in the official WHOOP app and fully close that app, then Connect again.</string>
     <string name="l10n_noop_button_noopbutton_scale_1bee88be" translatable="false">NoopButton.scale</string>
     <string name="l10n_noop_motion_countuptext_749c73fb" translatable="false">CountUpText</string>
     <string name="l10n_noop_motion_staggeredappear_7e1a3335" translatable="false">staggeredAppear</string>
@@ -706,7 +644,6 @@
     <string name="l10n_sleep_screen_sleep_detection_reran_using_the_data_01757aad">Sleep detection reran using the data available for this night.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Your night data is in. Logging how you felt helps Forge learn what drives your best recovery.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Daily 0-3 proxy</string>
-    <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Not enough recent days to chart a trend yet. Keep wearing your strap to populate it.</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">on the 0-3 autonomic-load scale</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">The line traces your autonomic load across the waking day, scored against your own calm hours today (the same 0-3 proxy as the score above, read hour by hour). Hours without enough data are skipped.</string>
     <string name="l10n_today_screen_arrange_today_sections_9675862b">Arrange Today sections</string>
@@ -731,7 +668,6 @@
     <string name="stress_score_accessibility">Stress %1$s of 3, %2$s</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <string name="timeline_metric_rmssd">HRV (5 min)</string>
-    <string name="timeline_metric_band_sleep_state">Band Sleep State</string>
     <string name="l10n_workouts_screen_hrr_not_available_516">not available</string>
     <plurals name="lab_book_readings_count">
         <item quantity="one">%1$d reading · your own entry</item>
@@ -774,12 +710,10 @@
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
     <string name="illness_alert_window">Nights: %1$s, %2$s</string>
-    <string name="smart_alarm_body">Your smart alarm just went off.</string>
     <string name="battery_channel_desc">Alerts when the strap battery is low or fully charged.</string>
     <!-- K5: scheduled Coach morning-brief notification. -->
     <string name="coach_brief_channel_name">Coach morning brief</string>
     <string name="coach_brief_channel_desc">Today\'s coaching brief, generated on-device at your chosen time.</string>
-    <string name="coach_brief_unavailable_body">Couldn\'t generate today\'s brief. Open Coach to try again.</string>
     <string name="l10n_app_changelog_battery_saver_quiets_the_gauges_translated_bdbe8650">Battery saver quiets the gauges, translated Android notifications, and instant chart loads</string>
     <string name="l10n_app_changelog_water_and_caffeine_from_apple_health_5123b6b0">Water and caffeine from Apple Health, a sharper Effort score, and an Oura resting-heart-rate fix</string>
     <!-- First-run onboarding copy. Kept in resources so every visible setup string is localizable. -->
@@ -787,10 +721,8 @@
     <string name="onboarding_local_data_body">Everything is stored on this phone. No account, no cloud, nobody reading along.</string>
     <string name="onboarding_bluetooth_subtitle">Your phone will ask for Bluetooth in a moment.</string>
     <string name="onboarding_expectation_watch_body">Without a strap, Forge takes your watch\'s sleep and readings from Health Connect. The scores use the same formulas and come close to a strap\'s, they are not the same.</string>
-    <string name="onboarding_bluetooth_permission">When Android asks, allow Bluetooth so Forge can scan and connect.</string>
     <string name="onboarding_whoop_pairing_mode">WHOOP 5.0/MG may need pairing mode the first time, with the official WHOOP app closed.</string>
     <string name="onboarding_wear_nearby">Keep it near this phone while pairing and during the first sync.</string>
-    <string name="onboarding_connect_bonded_subtitle">Bonded. You can keep going.</string>
     <string name="onboarding_connect_searching_subtitle">Forge starts looking as soon as this step appears. You can keep going while it bonds.</string>
     <string name="onboarding_connect_permission_subtitle">Allow Bluetooth and tap Scan to find your strap, or keep going and connect later.</string>
     <string name="onboarding_state_connected_pairing">Connected · pairing</string>
@@ -799,7 +731,6 @@
     <string name="onboarding_age_accessibility">Age, %1$d years</string>
     <string name="onboarding_failed">failed</string>
     <string name="onboarding_health_connect_denied">Health Connect access not granted.</string>
-    <string name="onboarding_import_subtitle">Optional: import now, or skip and return to Data Sources later.</string>
     <string name="onboarding_import_history_body">A WHOOP export backfills recovery, strain, sleep and workouts. Health Connect can add steps, HR, HRV, sleep and weight from Android sources.</string>
     <string name="onboarding_notifications_subtitle">Forge can tap your wrist when your phone needs you. No glance at the screen required.</string>
     <string name="onboarding_notifications_status_body">Forge holds the Bluetooth link open in the background so your data stays current. One low-priority notification shows it\'s connected. Nothing noisy.</string>
@@ -824,7 +755,6 @@
     <string name="l10n_app_changelog_personalized_heart_rate_zones_compare_and_8d89ee2a">Personalized heart-rate zones, compare and switch between straps, and more honest HRV, sleep and Oura reads</string>
     <!-- breath protocol catalog (generated) -->
     <string name="breath_proto_relax_4_6_session_hint">Try 5–10 minutes.</string>
-    <string name="breath_proto_coherence_5_5_subtitle">Equal breath · ~5.5 br/min coherence</string>
     <string name="breath_proto_coherence_5_5_session_hint">Try about 10 minutes.</string>
     <string name="breath_proto_diaphragmatic_4_2_6_session_hint">5–10 minutes daily.</string>
     <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutes.</string>
@@ -833,7 +763,6 @@
     <string name="breath_proto_ujjayi_session_hint">5–15 minutes.</string>
     <string name="breath_proto_bhastrika_session_hint">Short rounds only.</string>
     <string name="breath_proto_buteyko_reduced_session_hint">15–20 minutes if comfortable.</string>
-    <string name="breath_proto_coherent_6_6_subtitle">6s in · 6s out · ~5 br/min</string>
     <string name="breath_proto_coherent_6_6_session_hint">Start around 10 minutes.</string>
     <string name="breath_proto_kapalabhati_session_hint">Short rounds (about 30–60s) with rests.</string>
     <string name="breath_proto_wim_hof_session_hint">About 15 minutes for a few rounds.</string>
@@ -851,7 +780,6 @@
     <string name="vo2max_method_unknown">On-device · Unknown method</string>
     <string name="today_source_fitbit">Fitbit</string>
     <string name="today_source_garmin">Garmin</string>
-    <string name="today_readiness_push">Push</string>
     <string name="today_card_stress_subtitle">Autonomic load</string>
     <string name="today_readiness_wear_for_nights">Wear the strap for a few nights and your readiness read will appear here.</string>
     <string name="today_readiness_rhr_good">at or below baseline</string>
@@ -860,7 +788,6 @@
     <string name="today_readiness_load_building_fast">building fast (acute:chronic %1$s) - watch fatigue</string>
     <string name="today_readiness_load_spiking">spiking (acute:chronic %1$s) - higher injury risk</string>
     <string name="today_action_show_workout">Show workout detail</string>
-    <string name="today_contributors">Contributors</string>
     <string name="today_unit_rpm">rpm</string>
     <string name="today_vs_your_baseline">vs your baseline</string>
     <string name="today_what_drove_charge">What drove Recovery</string>
@@ -894,15 +821,9 @@
     <string name="today_driver_baseline_br_min">%1$s br/min baseline</string>
     <string name="today_driver_at_baseline">at baseline</string>
     <string name="today_driver_a11y">%1$s, %2$s, %3$s, %4$s points, %5$s</string>
-    <string name="scoring_guide_daily_scores">Your daily scores</string>
-    <string name="scoring_guide_three_scores">The three scores</string>
-    <string name="settings_waist_footnote_unset">Optional · VO₂max builds from ~4 nights of heart rate; a waist makes it more accurate. The Fitness Age itself doesn’t need it. Measure around your middle, at the navel.</string>
     <string name="settings_waist_footnote_set">Your VO₂max uses your waist for a more accurate estimate</string>
     <string name="l10n_app_changelog_training_load_a_vo_max_without_f9205a67">Training load, a VO₂max without a tape measure, and far less battery spent re-scoring</string>
     <string name="l10n_sleep_screen_sleep_outside_the_new_times_was_6229881e">Sleep outside the new times was removed. Forge won\'t detect it again.</string>
-    <string name="workout_action_recording">Recording workout</string>
-    <string name="workout_delete_title">Delete this workout?</string>
-    <string name="workout_delete_message">This stops recording and permanently discards the workout.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">An Effort scale you choose, a ring that gets to sleep, and far fewer wasted re-scores</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">This vital needs at least two historical readings before Forge can chart it.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">The blood oxygen estimate is turned off</string>
@@ -911,7 +832,6 @@
     <string name="l10n_health_screen_your_strap_banks_the_raw_optical_b52a0f80">Your strap banks the raw optical channels, but Forge does not turn them into a blood oxygen percentage, so this stays empty however long you wear it. Import a WHOOP export in Data Sources to fill it from your account history.</string>
     <string name="ground_truth_subtitle">Record a bounded 100 Hz motion session, recover Bluetooth gaps from strap history, and export the complete timeline.</string>
     <string name="ground_truth_test_centre_desc">Record, annotate, recover, and export a bounded 5/MG 100 Hz motion capture.</string>
-    <string name="ground_truth_add_historical">Add past time window</string>
     <string name="ground_truth_export_failed">Couldn’t export session: %1$s</string>
     <string name="ground_truth_edit_start">Edit start</string>
     <string name="ground_truth_edit_end">Edit end</string>
@@ -940,13 +860,9 @@
     <string name="ground_truth_marker_note_suffix" translatable="false">" · %1$s"</string>
     <string name="ground_truth_marker_times">Marker %1$s · Now %2$s</string>
     <string name="ground_truth_marker_now_button" translatable="false">0</string>
-    <string name="raw_diag_title">5/MG protocol diagnostics</string>
-    <string name="strap_sharing_status_on">Your strap is sending its heart rate right now, to anything in range, even with your phone away. That drains it much faster. Turn it off when no other device needs it.</string>
     <string name="raw_diag_pair">Ask Android to pair</string>
     <string name="raw_diag_unbonded_offload">Try history sync without pairing</string>
     <string name="raw_diag_clear_stale_bond">Clear a stale phone pairing</string>
-    <string name="raw_diag_ecg_on">Turn ECG gate on</string>
-    <string name="raw_diag_ecg_off">Turn ECG gate off</string>
     <string name="raw_diag_share">Share passive raw trace</string>
     <string name="raw_diag_export_log">Export passive trace + strap log</string>
     <string name="crash_recovery_title">Forge stopped unexpectedly</string>
@@ -955,8 +871,6 @@
     <string name="crash_recovery_continue">Try opening Forge</string>
     <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">A WHOOP 5 that stays connected, your body clock on the Sleep screen, and a Journal that knows No from nothing</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Choose a 12-hour clock, sleep from straps that bank no motion, and a strap log that stops guessing</string>
-    <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">No measured temperature for these nights — showing the difference from your baseline. A sync re-scores recent nights and fills it in.</string>
-    <string name="l10n_health_screen_only_nights_with_a_measured_temperature_are_shown_the_others_b6f7c45b">Only nights with a measured temperature are shown; the others recorded a baseline difference only.</string>
     <string name="l10n_today_screen_this_night_was_staged_from_heart_rate_4d0f1f9b">This night was staged from heart rate alone, with no motion recorded, so HRV and resting heart rate could not be measured. A strap that is not fully paired is the usual cause.</string>
 
     <!-- Coach screen: clear-conversation dialog, morning-brief settings, message actions, and
@@ -967,7 +881,6 @@
     <string name="coach_token_warning">" · may exceed small context windows"</string>
     <string name="coach_settings_subtitle">What the coach may read, how it is told to answer, and when it writes to you.</string>
     <string name="coach_morning_brief_desc">A local notification with today\'s readiness + training plan, generated on-device each morning.</string>
-    <string name="coach_morning_brief_time">Time</string>
     <string name="coach_morning_brief_best_effort">Best-effort: Android decides exactly when a backgrounded app wakes to generate it.</string>
     <string name="coach_save_to_journal">Save to Journal</string>
     <string name="coach_status_suffix">: %1$s</string>
@@ -984,12 +897,10 @@
     <string name="coach_voice_error_server">On-device speech is unavailable for this locale.</string>
     <string name="coach_voice_error_unavailable">On-device speech recognition is not available on this device or locale.</string>
     <string name="coach_voice_unavailable">On-device speech recognition is not available on this device or locale.</string>
-    <string name="coach_voice_permission_denied">Microphone permission denied. Enable it in Settings to use voice input.</string>
     <string name="l10n_today_screen_see_the_charge_trend_9dcbcff7">See the Recovery trend</string>
     <string name="l10n_today_screen_every_day_s_score_over_time_a00ea7c7">Every day\'s score, over time.</string>
     <string name="l10n_app_changelog_a_coach_that_keeps_the_thread_2ee52e0c">A coach that keeps the thread, your heart rate on the home screen, and charts that claim less</string>
     <string name="coach_key_rejected_hint">Paste the corrected key. Your conversation is kept.</string>
-    <string name="coach_key_rejected_placeholder">Paste your %1$s key</string>
     <string name="coach_key_rejected_action">Update key</string>
     <string name="coach_consent_on">On: your Recovery, Sleep, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">A Today screen you arrange yourself, stress on the home screen, and backups that check themselves</string>
@@ -1007,20 +918,16 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="data_sources_whoop_live_subtitle">Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud. The strap can also advertise its heart rate as a standard Bluetooth sensor.</string>
     <string name="data_sources_band_broadcast_description">Broadcasts the strap\'s own live heart rate over Bluetooth for Garmin, Zwift or gym equipment.</string>
     <string name="whoop4_direct_broadcast_explainer">Your WHOOP 4.0 can broadcast heart rate directly. Open Data Sources and use “Broadcast heart rate from the strap” for Zwift, Peloton, Garmin or gym equipment. You can alternatively use “Broadcast HR from this phone” when needed.</string>
     <string name="sleep_edit_bedtime_date">Bedtime date</string>
     <string name="trends_complete_04771532">Peak %1$s · %2$s</string>
     <string name="l10n_stress_screen_avg_complete_c26cee27">avg %1$s · %2$s</string>
     <string name="l10n_today_screen_value_bpm_complete_ab58df4e">%1$s bpm%2$s</string>
-    <string name="raw_diag_protocol_probes_detail">Sends experimental protocol queries and enables the 5/MG strap alarm. Not needed for normal sync, sleep, recovery, or steps.</string>
     <string name="sleep_result_updated_title">Sleep result updated</string>
     <string name="sleep_result_updated_message">This night\'s sleep times or total asleep changed by at least five minutes.</string>
-    <string name="raw_diag_ecg_probe">WHOOP MG ECG turn-on probe</string>
     <string name="raw_diag_ecg_probe_running">A capture may still be running on this strap. The verdict goes to the strap log.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today your way, heart rate any app can read, and Italian</string>
-    <string name="forge_asleep">Asleep</string>
     <string name="forge_no_nights">No nights yet. Wear the strap to bed and sync in the morning.</string>
     <string name="forge_sl_in_bed_full">%1$s in bed · %2$d%% efficiency · %3$s</string>
     <string name="forge_average_value">Average %1$s</string>
@@ -1044,7 +951,6 @@
     <string name="forge_backup_importing">Importing. A large backup can take many minutes; keep Forge open.</string>
     <string name="forge_backup_too_large">This backup is unusually large. Import it anyway?</string>
     <string name="forge_backup_import_anyway">Import anyway</string>
-    <string name="forge_working">Working…</string>
     <string name="forge_strap_log_share">Share strap log</string>
     <string name="forge_strap_log_detail">For a bug report: what the app and the strap exchanged recently.</string>
     <string name="forge_version">Version %1$s</string>
@@ -1077,7 +983,6 @@
     <string name="forge_settings_test_centre_detail">Tests, strap log and reports</string>
     <string name="forge_settings_wellness_detail">Optional wellness signals, off by default</string>
     <string name="forge_settings_advanced_detail">Probes, diagnostics, raw sensor export and the Trends report</string>
-    <string name="forge_lab_rhythm_detail">WHOOP 5.0 and MG. How your day moves over a week, compared with a large study, as a rhythm age. Needs three days worn day and night. Beta, not a medical age.</string>
     <string name="forge_more_no_results">No matches</string>
     <string name="forge_training_finish_empty">Mark at least one set as done to save the workout.</string>
     <string name="forge_training_not_saved">That change was not saved. Try it again.</string>
@@ -1085,11 +990,8 @@
     <string name="forge_training_finish_gone">This workout is no longer open. It was either saved already or ended somewhere else.</string>
     <string name="forge_training_finish_failed">The workout could not be saved. Nothing was lost; try again, and if it keeps failing, share your strap log.</string>
     <string name="forge_training_effort">How hard was it? (1 to 10)</string>
-    <string name="forge_fin_question">How hard was the whole session? (1 to 10)</string>
     <string name="forge_training_search_exercises">Search exercises</string>
-    <string name="forge_th_baseline_growing">Baseline growing</string>
     <string name="forge_tl_method_sources" translatable="false">Edwards 1993 · Banister 1991 · Foster 2001 · Mujika &amp; Padilla 2000 · Bosquet et al. 2013 · Meeusen et al. 2013 · WHO 2020 · Polar Training Load Pro 2025 · Pelland et al. 2024 · Robinson et al. 2024</string>
-    <string name="forge_tl_personal_baseline">Personal baseline</string>
     <string name="forge_report_unattributed">Unattributed sets</string>
     <string name="forge_report_120_days">120 days</string>
     <string name="forge_report_best_volume">Best session volume</string>
@@ -1099,14 +1001,12 @@
     <string name="forge_report_failure">Failure</string>
     <string name="forge_report_feedback_prompt">Tap to record how this muscle feels now</string>
     <string name="forge_report_invalid_sets">Enter between 1 and 20 working sets per exercise.</string>
-    <string name="forge_report_load_failed">Training couldn\'t be loaded just now. Your sessions are still saved; open this page again to retry.</string>
     <string name="forge_report_load_share">Cardio load by sport</string>
     <string name="forge_report_map_exercise">Assign muscles</string>
     <string name="forge_report_minute_buckets">Some measurements are minute averages and cannot resolve intervals shorter than a minute.</string>
     <string name="forge_report_muscle_method">Primary muscles receive full credit and secondary muscles half credit. RPE and relative weight refine the estimate; stabilizers are not counted.</string>
     <string name="forge_report_push_pull">Push / Pull</string>
     <string name="forge_report_quads_posterior">Quads / Hips &amp; hamstrings</string>
-    <string name="forge_report_relative_load">Load relative to usual</string>
     <string name="forge_report_rolling_through">Load: seven days through %1$s</string>
     <string name="forge_report_session_unavailable">This session is no longer available. Reload the page.</string>
     <string name="forge_report_upper_lower">Upper / Lower body</string>
@@ -1116,13 +1016,11 @@
     <string name="forge_library_add_failed">The exercise couldn\'t be added to the workout. The workout is unchanged; try again.</string>
     <string name="forge_library_hide_filters">Hide filters</string>
     <string name="forge_library_imported_count">%1$d exercises imported</string>
-    <string name="forge_library_save_failed">The exercise could not be saved. Try again.</string>
     <string name="forge_library_unavailable">The exercise library couldn\'t be loaded. Your workouts are not affected; open the library again to retry.</string>
     <string name="forge_history_unavailable">The training history couldn\'t be loaded. Your sessions are still saved; open this page again to retry.</string>
     <string name="forge_session_density">Density</string>
     <string name="forge_session_hr_note">Recorded over this session’s window. Missing samples remain gaps.</string>
     <string name="forge_session_minutes_seconds">%1$d min %2$02d s</string>
-    <string name="forge_session_no_hr">No recorded heart-rate samples cover this session.</string>
     <string name="forge_session_save_failed">The rating could not be saved. Try again.</string>
     <string name="forge_session_set_rpe">Set RPE %1$s</string>
     <string name="forge_session_title">Session details</string>
@@ -1206,12 +1104,9 @@
     <string name="forge_lt_risk_text">This pace is faster than recommended: %1$s</string>
     <string name="forge_lt_serving">Weekly goals for it</string>
     <string name="forge_lt_weeks">Weeks</string>
-    <string name="forge_lt_why">Why it matters to you</string>
     <string name="forge_momentum_unavailable">Momentum couldn\'t be loaded just now. Nothing was lost; open Today again to retry.</string>
     <string name="forge_momentum_hide_failed">Could not hide this message. Try again.</string>
-    <string name="forge_energy_own_kg">About %1$d kcal per kilogram: what a kilogram holds for a body with your body fat. The usual 7,700 fits nobody exactly.</string>
     <string name="forge_body_in">%1$s in</string>
-    <string name="forge_gn_footer">Off by default. At most two goal notifications a day, never after 21:00 or during a workout. Hints and reviews always appear in the app.</string>
     <string name="forge_gw_empty">Set a weekly goal in Forge to see it here.</string>
     <string name="forge_cp_waiting">Waiting for your call</string>
     <string name="forge_cp_agreed">Agreed</string>
@@ -1231,15 +1126,9 @@
     <string name="coach_stop_reply">Stop the reply</string>
     <string name="coach_identity_subtitle">Name, picture and tone</string>
     <string name="coach_identity_photo_note">Your photo stays on this phone. The coach is never shown your picture — only its name and tone reach your provider.</string>
-    <string name="coach_voice_grounded">Grounded</string>
-    <string name="coach_memory_subtitle">What the coach remembers about you</string>
-    <string name="coach_memory_forget_all_title">Forget everything?</string>
     <string name="coach_memory_forget_all_body">Every fact the coach remembers is deleted. This cannot be undone.</string>
     <string name="forge_goals_past_reached">Reached</string>
-    <string name="forge_goals_past_set_aside">Set aside</string>
-    <string name="coach_goals_journey">Goals &amp; journey</string>
 
-    <string name="forge_st_subtitle">Sets, rest timers and weights</string>
     <string name="forge_sl_edit_failed_missing">This night\'s stored record couldn\'t be found, so nothing was changed.</string>
     <string name="forge_sl_add_blocked">You already have a sleep from %1$s to %2$s. Two sleeps over the same hours would count those hours twice.</string>
     <string name="forge_sl_add_day">Day it began</string>
@@ -1248,7 +1137,6 @@
     <string name="forge_ef_rpe" translatable="false">RPE</string>
     <string name="forge_st_timer_note">While the workout is open, the Rest timer channel can buzz your wrist without showing a notification. Phone sound and vibration stay at the end of the timer.</string>
     <string name="forge_lg_rest">Rest</string>
-    <string name="forge_lg_remove_set_q">Remove this set?</string>
     <string name="forge_lg_warmup_badge" translatable="false">W</string>
     <plurals name="forge_cb_pts">
         <item quantity="one">%1$d pt</item>
@@ -1258,8 +1146,6 @@
         <item quantity="one">+%1$d pt</item>
         <item quantity="other">+%1$d pts</item>
     </plurals>
-    <string name="forge_gn_offer_body">Forge can tell you when you close a ring, earn a badge or a streak is in danger in the evening. At most two a day.</string>
-    <string name="l10n_app_changelog_effort_recalibrated_2e0ebab7">Effort, recalibrated</string>
     <string name="forge_data_update_body">Forge is moving your history into its new store. This happens once and can take a few minutes. Keep the app open.</string>
     <string name="workout_export_body">Save this workout with its heart rate as a FIT file to import into Strava, Garmin Connect or another app. The file is built on your phone and only leaves it when you share it.</string>
     <string name="forge_h_off_last_night">%1$s %2$s last night. %3$s.</string>
@@ -1273,7 +1159,6 @@
     <string name="food_camera_needed">Scanning needs the camera. The pictures stay on this phone.</string>
     <string name="food_allow_health">Allow Health Connect for food</string>
     <string name="food_barcode_is">Barcode %1$s</string>
-    <string name="food_branded_hint">Branded products need a choice in Food data: online search or a download for your country. Until then Forge searches the German Nutrient Database and your own foods, without the internet.</string>
     <string name="food_share_energy">%1$d %% of energy</string>
     <string name="food_portion_whole_pack_of">Whole pack (%1$d × %2$s)</string>
     <string name="food_goal">Goal %1$s kcal</string>
@@ -1306,7 +1191,6 @@
     <string name="food_nutrients_limit">Limit %1$s a day (%2$s)</string>
     <string name="food_nutrients_sources">Reference values: EFSA Dietary Reference Values for adults; salt and saturated fat: WHO. Not medical advice.</string>
     <string name="food_estimate_title">Missing nutrients</string>
-    <string name="food_estimate_note">When a product leaves out vitamins and minerals, your coach picks the most similar food in the German Nutrient Database and Forge takes the missing values from it. Everything on the label stays. Borrowed values are marked as estimates. The product\'s name and stated values go to your coach\'s provider, once per product.</string>
     <string name="food_estimated_note">%1$d vitamins and minerals are estimated from a similar food in the German Nutrient Database (%2$s).</string>
     <string name="food_nutrients_estimated">%1$d %% estimated</string>
     <string name="food_nutrients_mostly_model">Mostly your coach\'s estimate, so it is not rated.</string>
@@ -1323,7 +1207,6 @@
     <string name="food_burned_usual">Usually burned</string>
     <string name="food_burned_usual_note">Your usual daily burn from the last weeks; the balance is what this day would come to.</string>
     <string name="food_eaten_short">eaten</string>
-    <string name="food_goal_how">How your goal is set</string>
     <!-- Food week, score, as usual, evening sentence (2026-11-08) -->
     <string name="food_nothing_logged">nothing logged</string>
     
@@ -1339,10 +1222,8 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="food_off_name" translatable="false">Open Food Facts</string>
     <string name="forge_sl_hours_need">Hours against need</string>
-    <string name="forge_se_deleted_suppressed">Sleep deleted. Forge won\'t look for sleep between %1$s and %2$s again.</string>
     <string name="forge_sl_edit_partial">Not every part of this night could be reached. The rest is unchanged.</string>
     <string name="forge_sl_undo_failed">This night couldn\'t be brought back.</string>
-    <string name="forge_se_delete_msg_suppress">Removes this recorded sleep and recomputes the day without it. Forge won\'t look for sleep in this window again. You can undo for a few seconds after.</string>
     <string name="forge_refresh_title">Connected sources</string>
     <string name="forge_refresh_hc_nothing">Nothing new to import from Health Connect.</string>
     <string name="forge_refresh_hc_brought">Imported from Health Connect: %1$d new or changed.</string>
@@ -1379,11 +1260,7 @@
     </plurals>
     <string name="coach_connect_custom">Point the coach at any OpenAI-compatible server: a local model (Ollama, LM Studio, llama.cpp) keeps everything on your device; an API key is optional.</string>
     <string name="coach_connect_key">Bring your own API key. It is stored encrypted on this device and only used to send your question plus a short summary of your metrics to the provider you pick.</string>
-    <string name="coach_privacy_local">The coach talks only to the server URL you set. Point it at a local model to keep everything on your device. Nothing is sent until you ask.</string>
     <string name="coach_privacy_default">Private by default: only your question and a short metrics summary are sent, and only after you set a key.</string>
-    <string name="coach_paste_key">Paste your %1$s key</string>
-    <string name="live_sync_history">Syncing your strap history…</string>
-    <string name="live_sync_history_chunks">Syncing your strap history… %1$d chunks pulled</string>
     <string name="live_zone5_on">Strap buzzes when you climb into Zone 5 (≥ %1$d bpm). Manage it in Wrist Alerts → Health.</string>
     <string name="live_zone5_off">Turn on HR-zone coaching in Automations for a wrist buzz when you reach Zone 5 (≥ %1$d bpm).</string>
     <string name="compare_normalized_within">Each line min-max normalized within %1$s</string>
@@ -1394,10 +1271,8 @@
 
     <!-- Training plans: the plan list, a plan's page, the builder and the ready-made plans. -->
     <string name="forge_plan_rows_sub">Several plans, one at a time</string>
-    <string name="forge_plan_following">Following</string>
     <string name="forge_plan_none_title">No plans yet</string>
     <string name="forge_plan_none_detail">Build one from a few answers, take a ready-made one, or start empty.</string>
-    <string name="forge_plan_block_deload_detail">A lighter week: sessions are prescribed at %1$d %% of their load.</string>
     <string name="forge_plan_block_waiting">Starts counting when you follow this plan.</string>
     <string name="forge_plan_block_running">Prescriptions follow the block week by week.</string>
     <string name="forge_plan_build_failed">No plan could be built from the exercises available.</string>
@@ -1413,7 +1288,6 @@
     <string name="forge_routine_remove_set">Remove set</string>
     <string name="forge_routine_no_sets">No sets yet</string>
     <string name="forge_routine_progression_default">Follow the routine</string>
-    <string name="forge_keep_routine_failed">The routine couldn\'t be saved. Nothing was changed; try again.</string>
     <string name="forge_import_problems_title">Not everything could be imported</string>
     <string name="forge_import_progress_title">Import running</string>
     <string name="forge_import_step_reading">Reading data</string>
@@ -1450,22 +1324,16 @@
         <item quantity="other">%1$d of %2$d sessions</item>
     </plurals>
     <string name="forge_hl_latest_readings">Latest readings</string>
-    <string name="forge_rh_descriptive">Descriptive stats</string>
     <string name="forge_hl_on_phone">On this phone</string>
     <string name="forge_hl_nightly">From your nightly readings</string>
     <string name="forge_hl_five_years">± 5 yr</string>
-    <string name="forge_in_setup">Setup</string>
     <string name="forge_mind_overline">Mood check-in</string>
     <string name="forge_sl_tonight_target">tonight\'s target</string>
     <string name="forge_sl_selected_night">Selected night</string>
     <string name="forge_sl_marker_mean">marker = your mean</string>
     <string name="forge_st_vs_baseline">vs 30-day baseline</string>
-    <string name="forge_hl_contributors">Contributors</string>
-    <string name="forge_ih_dose_response">Dose-response</string>
     <string name="forge_roadmap_report_detail">Builds a log you can attach, nothing is sent on its own</string>
-    <string name="forge_roadmap_suggest">Suggest something</string>
     <string name="forge_roadmap_suggest_note">It reaches the developer, not the other people using Forge. Nothing becomes visible until it is released.</string>
-    <string name="ground_truth_40_unconfirmed">On a WHOOP 4.0 this has never been confirmed on real hardware. If nothing records, that result is worth a bug report with your strap log.</string>
     <string name="donation_not_in_it">Not in it: no name, no mail address, no device identifier, no location, no route, no heart data. Times are counted from the start of the recording, not the time of day.</string>
     <string name="donation_sports_title">Record during these sports</string>
     <string name="project_report_code_example" translatable="false">ABCD-EFGH-JKLM-NPQR</string>
@@ -1480,7 +1348,6 @@
     <string name="food_reminder_channel">Food reminders</string>
     <string name="fsw8_strap_conn_title">Connection &amp; steps</string>
     <string name="fsw8_today_footer">Optional cards. Everything stays on this phone.</string>
-    <string name="fsw8_power_footer">The strap keeps banking data on its own, so nothing is lost. Forge just talks to it less often to help it last until you can charge it: while the strap\'s battery is low, background sync runs every 45 minutes instead of every 15.</string>
     <string name="fsw4_imports_group">Health Connect &amp; imports</string>
     <string name="fsw3_tc_blurb">Turn on a test for the thing that\'s wrong, wear the strap, then tap “Report a bug with my log”. Everything stays on this phone.</string>
     <string name="fsw3_report_footer">Builds a redacted .zip and shows you what it contains before anything is shared.</string>
@@ -1490,21 +1357,13 @@
     <string name="fsw2_bk_selected_file">the selected file</string>
     <string name="fsw2_bk_from_date">the backup from %1$s</string>
     <string name="fsw2_bk_time_a11y">Daily backup time</string>
-    <string name="fsw2_bk_done">Backed up to your folder.</string>
-    <string name="fsw2_bk_restored">Backup restored — restarting Forge…</string>
     <string name="fsw2_bk_selected_folder">selected folder</string>
-    <string name="fsw2_lim_blurb">What Forge reads from each strap, worked out on this phone without an account.</string>
-    <string name="fsw2_lim_recovery">Recovery &amp; strain</string>
-    <string name="fsw2_lim_stress">Stress (on-device)</string>
-    <string name="fsw2_lim_legend_full">Forge shows it, read from the strap and worked out on this iPhone</string>
     <string name="fsw2_lim_a11y_mg">%1$s: WHOOP 4.0 %2$s, 5.0 %3$s, MG %4$s</string>
-    <string name="fsp1_hz_percent" formatted="false">% of max</string>
     <string name="fsp1_hz_percent_range">%1$s–%2$s %% of max</string>
     <plurals name="fsp1_profile_years">
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
     </plurals>
-    <string name="fsp2_detail_searching">Searching for your WHOOP… make sure it\'s charged, on your wrist, and the official WHOOP app isn\'t connected to it.</string>
     <string name="fsp2_keep_title">Staying connected</string>
     <string name="fsp2_hrs_phone_title">Via this phone</string>
     <string name="fsp2_hrs_phone_blurb">Acts as a standard Bluetooth heart-rate sensor. Works with every strap. Keeps sharing until you turn it off.</string>
@@ -1516,17 +1375,13 @@
     <string name="fsp3_hc_buzz_at">Buzz at %1$d BPM</string>
     <string name="fsp3_hc_recovery">Confirm when it recovers</string>
     <string name="fsp3_hc_recovery_help">One buzz when your heart rate has settled back under the ceiling.</string>
-    <string name="fsp3_nap_detail">Spots a likely daytime nap from the strap\'s motion and asks you to confirm it.</string>
     <string name="fsp3_wrist_master_help">Control vibrations for app notifications, session cues and coaching.</string>
-    <string name="fsp3_wrist_apps">App notifications</string>
     <string name="fsp3_in_enable_help">Send a phone notification after the selected time sitting still.</string>
-    <string name="fsp3_in_renudge_help">Repeat the reminder at this interval while you remain seated.</string>
     <string name="fsp3_hi_blurb">Health insights use your data on this device. They are for awareness only.</string>
     <string name="fsp3_hi_cycle_help">Reads a coarse menstrual-cycle phase from your nightly skin temperature, entirely on this phone. Awareness only: not contraception, not a fertility predictor, not a medical service. The card appears in Health.</string>
     <string name="fsp3_st_toggle">Notify when optimal strain is reached</string>
     <string name="fsp3_tl_toggle">Notify when a lane is well above usual</string>
     <string name="fsp5_repair_day_unchanged">Day %1$d of %2$d · %3$d unchanged</string>
-    <string name="fsp5_repair_last_step">Last step %1$s ago</string>
     <string name="fsp5_storage_why_body">When you import an export, Forge works from a temporary copy of the file, saves your data into the health database, then deletes the copy. If an import is interrupted, a copy can be left behind. This screen reclaims anything left behind.</string>
     <string name="fsp6_alerts_subtitle">Battery, reports, training and health</string>
     <string name="fsp6_wrist_subtitle">App notifications, training and health</string>
@@ -1542,8 +1397,6 @@
     <!-- Owner decisions 2026-11-26: the weight page (ForgeWeight.kt) and its widgets. -->
     <string name="wt_open_page">Weight trend, forecast and reports</string>
     <string name="wt_empty_body">Log one and Forge will track the trend behind the daily ups and downs. Weigh-ins from Health Connect show up here too.</string>
-    <string name="wt_basis_low_short">Lowest of 10 days</string>
-    <string name="wt_time">Time</string>
     <string name="wt_tint_pink">Pink</string>
     <string name="wt_tint_orange">Orange</string>
     <string name="wt_tint_yellow">Yellow</string>
@@ -1656,7 +1509,6 @@
     <string name="quiet_dnd_access">Allow Do Not Disturb access</string>
     <string name="quiet_dnd_explanation">Give NOOP Forge access in Android settings to turn on Do Not Disturb during Quiet Hours. Other schedules stay in place.</string>
     <string name="quiet_dnd_error">Could not change Do Not Disturb. Check access in Android settings.</string>
-    <string name="notif_quiet_follow_sleep_help">Use your usual bedtime and wake time.</string>
     <string name="wrist_background_off">Off. Wrist alerts reach the strap only while it stays connected, so they stop once you close Forge.</string>
     <string name="cycle_phase_unavailable">Phase unavailable</string>
     <string name="forge_tg_of_target_min">/ %1$d min</string>
@@ -1667,10 +1519,8 @@
     <string name="gp_add">Add phase</string>
     <string name="gp_skip">Skip phase</string>
     <string name="gp_phase_of">Phase %1$d of %2$d</string>
-    <string name="gp_complete">Plan complete</string>
     <string name="gp_edit">Guided plan</string>
     <string name="gp_pace_range_mi">%1$s to %2$s /mi</string>
-    <string name="gp_pacer_note">A goal time for a distance. During a GPS workout it shows whether you are ahead or behind.</string>
     <string name="forge_session_recorded_route">From the recorded route</string>
     <!-- Test Centre: what the canonical English registry and readouts say, in the reader's language -->
     <string name="tc_label_soc">Current battery level</string>
@@ -1720,11 +1570,7 @@
     <!-- Fork: package 4 (sleep lanes, your day, morning sheet, detail trend, log sheet) -->
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_vb_counted">%1$d of %2$d in your usual range</string>
-    <string name="score_names_in_my_language_detail">Recovery, Strain and Sleep keep their English names in every language. Switch this on to name them in the app\'s language.</string>
-    <string name="jb_stage_clear">Clear</string>
-    <string name="jb_time">Time</string>
     <string name="jb_options">Options</string>
-    <string name="jb_set">Set</string>
     <plurals name="jb_minutes_long">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
@@ -1746,12 +1592,9 @@
     <string name="hydration_subtitle">Your fluid intake today, on this phone only.</string>
     <string name="forge_you_starting_value">starting value</string>
     <string name="data_sources_intro">Everything stays on this phone. Bring your history in once, then it\'s yours.</string>
-    <string name="data_sources_whoop_subtitle">Recovery, strain, sleep and workouts, stored locally. Import a full WHOOP data export (.zip) from app.whoop.com → Data Management and it backfills your whole history in about a minute.</string>
     <string name="data_sources_apple_subtitle">Import HR, HRV, sleep, SpO₂ and steps from an Apple Health export. On an iPhone: Health app → tap your photo → Export All Health Data, then import the .zip here.</string>
     <string name="data_sources_hc_subtitle">Pull steps, heart rate, HRV, sleep, SpO₂, weight and workouts straight from Android\'s Health Connect. No file needed. On-device; it never overwrites richer WHOOP data, and writes nothing unless you opt in to sharing back below.</string>
-    <string name="data_sources_nutrition_subtitle">Import daily calories, protein, carbs, fat and body weight from a nutrition CSV: a MyFitnessPal or Cronometer export, or any spreadsheet with a date column plus those values. Meal-level rows are summed per day.</string>
     <string name="data_sources_xiaomi_subtitle">Import a Mi Band / Smart Band 8, 9 or 10\'s full history (steps, heart rate, resting HR, sleep stages, SpO₂, stress and sleep score) straight from the Mi Fitness app\'s on-device database. Fully offline; no Xiaomi account or Bluetooth. Export the Mi Fitness folder (or its .db / a .zip of it) from your phone and choose it here.</string>
-    <string name="data_sources_lifting_subtitle">Import your strength-training history from a Hevy CSV export or a Liftosaur JSON export. Each workout becomes a Strength session with a training-volume estimate (weight × reps). It\'s a volume figure, not a measured strain, so it never changes your Effort.</string>
     <string name="data_sources_activity_subtitle">Import a single exported workout file from any brand (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) straight off your phone. GPS route, distance, heart rate and calories come in where the file has them. Fully offline; nothing leaves your phone.</string>
     <string name="data_sources_wearable_subtitle">Import your own data export from Oura, Fitbit or Garmin: sleep, resting heart rate, HRV, steps and more, where the export has them. Download it from the brand\'s app (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), then choose the file here. Fully offline; nothing leaves your phone. Each brand\'s own readiness or sleep score is kept for reference only. Your scores stay yours.</string>
     <string name="data_sources_broadcast_subtitle">Re-share your live strap heart rate over Bluetooth as a standard heart-rate sensor, so a gym treadmill, bike, Zwift, Peloton or any fitness app nearby can read it. Works on any WHOOP (4.0 or 5.0/MG) because your phone does the broadcasting. If your strap or watch already broadcasts heart rate directly to another device, you can leave this off. Local Bluetooth only. Nothing leaves your phone. Off by default.</string>
@@ -1761,12 +1604,10 @@
     <string name="data_sources_counting">Counting…</string>
     <string name="data_sources_hc_not_set_up">Health Connect isn\'t set up on this device. Install it from Google Play, then return here to import.</string>
     <string name="data_sources_standard_hr_sensor">Standard HR sensor (0x180D)</string>
-    <string name="data_sources_sharing_bpm">Sharing %s bpm · waiting for a device</string>
     <string name="data_sources_lifting_secondary">volume load shown per session</string>
     <string name="data_sources_activity_secondary">GPX · TCX · FIT (one workout per file)</string>
     <string name="data_sources_wearable_secondary">Oura JSON · Fitbit Takeout · Garmin GDPR (daily metrics + sleep)</string>
     <string name="data_sources_hc_write_denied">Health Connect write access not granted.</string>
-    <string name="data_sources_apple_removed">Removed Apple Health imported data.</string>
     <plurals name="data_sources_workouts_stored">
         <item quantity="one">%d workout stored</item>
         <item quantity="other">%d workouts stored</item>
@@ -1840,11 +1681,8 @@
     <string name="onboarding_notifications_nostrap_local">Everything stays on this phone: no account, no cloud.</string>
 
     <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
-    <string name="forge_load_unavailable">Training couldn\'t be loaded just now. Your sessions are still saved; open this page again to retry.</string>
     <string name="food_block_copied">Template copied</string>
     <string name="food_block_clipboard_empty">The clipboard holds no text.</string>
-    <string name="food_pot_ingredients">Ingredients: %1$d</string>
-    <string name="food_pot_restate_message">Portions of this pot already in your log: %1$d</string>
     <string name="food_pot_servings">Portions</string>
     <string name="food_block_paste_button">Paste</string>
     <string name="notif_app_gestures">Tap an app to see its channels. Touch and hold to remove it.</string>
@@ -1912,37 +1750,23 @@
     <string name="l10n_breathe_screen_coherence_estimate">Coherence estimate</string>
     <string name="l10n_connection_help_your_strap_only_pairs_with_one_app_at_a">Your strap only pairs with ONE app at a time. If the WHOOP app is connected, Forge can\'t reach the strap. Force stop it (swiping it out of recents isn\'t enough).</string>
     <string name="l10n_connection_help_a_flat_or_off_wrist_strap_won_t_advertis">A flat or off-wrist strap won\'t advertise, so nothing shows up. A real phone is required too: an emulator has no Bluetooth.</string>
-    <string name="l10n_devices_screen_how_your_straps_compare">How your straps compare</string>
     <string name="l10n_fused_record_screen_import_a_whoop_export_health_connect_or">Import a WHOOP export, Health Connect or a second band and your best-sourced record builds here, on this device.</string>
-    <string name="l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you">Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that\'s \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That\'s the strap\'s sync limit, not a fault. Before there\'s a number, Forge shows what it can without faking one.</string>
-    <string name="l10n_how_noop_works_screen_the_basics">The basics</string>
-    <string name="l10n_how_noop_works_screen_the_one_rule">The one rule</string>
-    <string name="l10n_hrv_snapshot_screen_your_reading">Your reading</string>
-    <string name="l10n_insights_screen_what_moves_you">What moves you ›</string>
-    <string name="l10n_intelligence_screen_charge_model">Charge model</string>
     <string name="l10n_lab_book_screen_your_bloods_bp_and_body_numbers_kept_pri">Your bloods, BP and body numbers. Kept private, on this phone.</string>
     <string name="l10n_live_screen_current_physiology_strap_trust_and_sessi">Current physiology, strap trust, and session controls</string>
     <string name="l10n_live_screen_active_band">Active band</string>
-    <string name="l10n_live_screen_live_physiology">Live Physiology</string>
     <string name="l10n_noop_limitations_screen_what_each_strap_can_read">What each strap can read</string>
-    <string name="l10n_rhythm_screen_beat_to_beat_scatter">Beat-to-beat scatter</string>
     <string name="l10n_sleep_metric_cards_ui_per_night_trailing_14_days">Per night, trailing 14 days</string>
     <string name="l10n_stress_screen_time_in_band">Time in band</string>
     <string name="l10n_whoop_model_comparison_screen_feature_by_strap">Feature by strap</string>
-    <string name="l10n_workouts_screen_typical_effort">Typical effort</string>
     <string name="l10n_workouts_screen_last_13_weeks_daily_burn">Last 13 weeks · daily burn</string>
     <string name="l10n_how_noop_works_screen_recovery_compares_five_signals">Recovery compares five signals with your own usual: overnight HRV counts most, then resting heart rate, sleep, breathing rate and skin temperature. Higher HRV and a lower resting heart rate raise it, a large change in skin temperature in either direction lowers it. If a signal is missing, the others count for more, so the score only uses what was measured.</string>
-    <string name="l10n_intelligence_screen_recovery_strain_and_sleep_scored">Recovery, strain and sleep, scored on this phone and explained in plain terms.</string>
     <string name="device_disconnecting">Disconnecting…</string>
-    <string name="live_encrypted_stream">Encrypted stream. Strap controls and history sync are available.</string>
     <string name="live_stream_no_bond">Live stream, no WHOOP pairing</string>
     <string name="live_history_syncing">Loading history from the strap</string>
-    <string name="add_device_oura_power_users_title">For power users.</string>
     <string name="add_device_oura_adopt_failed_help">The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation Forge cannot adopt yet. You can still use file import.</string>
     <string name="automations_skip_this_nap">Skip this nap</string>
     <string name="automations_nap_quiet_mean_hr">Quiet and settled, mean HR ~%1$d bpm.</string>
     <string name="automations_nap_quiet">Quiet and settled.</string>
-    <string name="caffeine_bedtime_cutoff_a11y">Bedtime for the caffeine cutoff</string>
     <string name="caffeine_logged_toast">Caffeine logged.</string>
     <string name="caffeine_most_recent_intake_ago">most recent intake about %1$s ago</string>
     <string name="insights_rel_none_flat">No relationship (r = %1$s, n = %2$d).</string>
@@ -1956,27 +1780,17 @@
     <string name="insights_rel_strong_negative">A strong negative relationship (r = %1$s, n = %2$d).</string>
     <string name="insights_rel_very_strong_positive">A very strong positive relationship (r = %1$s, n = %2$d).</string>
     <string name="insights_rel_very_strong_negative">A very strong negative relationship (r = %1$s, n = %2$d).</string>
-    <string name="live_session_state_signal_lost">Signal lost, coaching paused</string>
-    <string name="live_session_state_above_band">Above today\'s band</string>
-    <string name="live_session_state_below_band">Below today\'s band</string>
-    <string name="live_session_state_in_band">In today\'s band</string>
     <string name="live_session_recovery_none">No Recovery yet today. Guarding a middle-of-the-road band.</string>
     <string name="live_session_recovery_low">Today\'s ceiling is lower. Recovery is %1$d%%.</string>
     <string name="live_session_recovery_mid">A middling day. Recovery is %1$d%%, so the band sits mid-range.</string>
     <string name="live_session_recovery_high">Plenty in the tank. Recovery is %1$d%%, so today\'s ceiling is higher.</string>
     <string name="live_session_no_buzzes">No buzzes sent.</string>
     <string name="settings_spo2_estimate_blurb" formatted="false">Surfaces your strap\'s nightly SpO₂ estimate in the Blood Oxygen tile when no calibrated percentage is available: a WHOOP 5.0/MG\'s @82 candidate byte, or an Oura ring\'s own reading with each sample capped at 100% first (the ring\'s raw reading runs high otherwise). This is an UNVERIFIED strap-computed value. The WHOOP candidate matched a reference device closely on most nights but moved opposite on some; the Oura one has only been checked against a few nights so far. Shown as an \'estimate\' and never fed into Recovery or illness scoring. Off by default.</string>
-    <string name="settings_stress_personal_blurb">Scores today\'s hour-by-hour stress timeline against YOUR own cross-day baseline (how your days usually run, Oura-style) instead of the day\'s own calm hours. The cutoff is tuned from a single-subject reference so far, so it\'s an alternative lens, not the default. HR-only; never fed into Recovery or illness scoring. Off by default.</string>
-    <string name="settings_wellness_blurb">Optional, on-device wellness signals. Each is off by default, computed only on this phone from data you already have, and never a medical diagnosis.</string>
-    <string name="settings_illness_detail">Watches your resting heart rate, HRV and skin temperature for the pattern that often shows up before you feel unwell, and surfaces a gentle heads-up. An observation about your own numbers, not a diagnosis.</string>
     <string name="settings_cycle_detail">Reads a coarse menstrual-cycle phase from your nightly skin-temperature shift, on this device only. Awareness only: not contraception, not a fertility predictor, not a medical service.</string>
-    <string name="settings_hydration_detail">Adds a simple fluid log with a daily goal that adjusts to your Strain. Tap to add a sip, cup or bottle and watch a progress ring fill. On this phone only. Nothing is synced.</string>
     <string name="settings_autodetect_detail">After a sync, Forge looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.</string>
     <string name="settings_keep_screen_detail">Holds the screen awake while you\'re recording a workout, so your live heart rate stays visible without the phone dimming. Only applies during a recording. The screen sleeps normally the rest of the time. Leaving it on does use a bit more battery, and means your unlocked screen stays visible for the whole workout, so flip it off if that\'s a concern.</string>
-    <string name="settings_rhythm_detail">An experimental picture of your beat-to-beat timing: a Poincaré scatter and plain regularity stats from quiet resting windows. Not an ECG and not a diagnosis; you\'ll read a short disclaimer and accept before it turns on.</string>
     <string name="settings_coach_signals_detail">When the opt-in Coach is set up with your own key, also include a short summary of your strongest on-device patterns and Lab Book markers in its context. Summary only; no raw data leaves your phone. Requires the Coach\'s own data consent first.</string>
     <string name="settings_recovery_blurb">Recovery is Forge\'s daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.</string>
-    <string name="settings_recovery_baseline_reset_toast">Recovery baseline reset. Forge will re-learn it from tonight. Your history stays, and it takes a few nights to settle.</string>
     <string name="wmc_live_hr_note">Both stream live HR to Forge over Bluetooth.</string>
     <string name="wmc_history_feature">Sleep, Recovery and Strain history</string>
     <string name="wmc_history_note">The 4.0\'s history is fully decoded. On a 5/MG, history decoding is experimental: live HR works, deeper history is still being mapped.</string>

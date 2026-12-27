@@ -70,6 +70,10 @@ public enum CoreTrainingLibrary {
     public struct Detail: Encodable {
         public var exercise: Row, instructions: [String], attribution: String?
         public var unilateral: Bool, hasDraft: Bool, records: Records, recent: [Recent]
+        /// Every session of the exercise, oldest first, for the chart's longer ranges.
+        public var history: [Recent]
+        /// Whether the optional media pack knows this exercise, so its page can offer the download.
+        public var hasMedia: Bool
     }
 
     public static func catalog(store: WhoopStore, availableEquipment: Set<String> = []) async throws -> Catalog {
@@ -128,10 +132,12 @@ public enum CoreTrainingLibrary {
         }
         let performance = await TrainingPerformanceHistory(native: native, resolved: history, exercises: exercises)
         let draft = try? await reader.store.workoutDraft()
+        let entries = performance.entries(for: id)
         return Detail(exercise: Row(exercise), instructions: ExerciseInstructions.steps(exercise), attribution: exercise.attribution,
             unilateral: exercise.isUnilateral, hasDraft: draft != nil,
             records: Records(performance.records(for: id, mode: exercise.mode)),
-            recent: performance.entries(for: id).reversed().prefix(5).map(Recent.init))
+            recent: entries.reversed().prefix(5).map(Recent.init), history: entries.map(Recent.init),
+            hasMedia: exercise.mediaId != nil)
     }
 
     public static func create(store: WhoopStore, title: String, mode: String, primary: String,

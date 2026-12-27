@@ -1,100 +1,47 @@
 package com.noop.ui
 
 import com.noop.core.StudioText
-import androidx.compose.ui.graphics.Color
 import com.noop.R
 import com.noop.analytics.Baselines
 import com.noop.analytics.SkinTempDisplay
 import com.noop.analytics.VitalBands
 import com.noop.data.DailyMetric
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
+/** One nightly vital as every Forge screen shows it, the Android side of iOS's `BodyVitalReading`. */
 internal data class Vital(
     val key: String,
     val label: String,
     val unit: String,
     val value: Double?,
     val format: (Double) -> String,
-    val deltaText: String? = null,
     val readingDay: String? = null,
-    val asOfLabel: String? = null,
-    val rangeCaption: String? = null,
-    /** Metric-specific "no value" line, shown in place of a bare "No data" when nothing resolved, so an
-     *  empty tile still says WHY. Required (no default) so a new vital must state its own reason.
-     *  Kotlin twin of `BodyVitalReading.missingCaption` (VitalSignsSummary.swift) — same wording. */
-    val missingCaption: String,
     /** Personal-baseline banding (population fallback until 14 trusted nights). */
     val banding: VitalBands.Result,
-    /** The metric's category colour (used only when in range). */
-    val metricColor: Color,
-    /** Trailing values (oldest → newest) for the tile's metric-tinted sparkline trail, matching
-     *  Today's Key-Metrics tiles. Presentation-only; defaulted so existing call sites compile. */
+    /** Trailing values (oldest → newest) for the tile's trail. */
     val sparkline: List<Double> = emptyList(),
-    /** The words for a blood oxygen the strap measured itself ("from the strap", on a WHOOP 4.0 "unconfirmed"), in the
-     *  caption's place; null for every other reading (iOS `spo2CandidateCaption`). */
-    val strapCaption: String? = null,
-    /** #1118: an "unverified" caveat appended to the caption when the value is present but the strap's own
-     *  capture is known-unreliable for it (a WHOOP 4.0 R-R over-count contaminating HRV). null = none.
-     *  Kotlin twin of `BodyVitalReading.caveat` (VitalSignsSummary.swift). Defaulted so other vitals are
-     *  unaffected. */
-    val caveat: String? = null,
+    /** #2945: the value is a WHOOP 4.0's blood oxygen figure, shown behind its Lab switch and not confirmed. */
+    val unconfirmed: Boolean = false,
     /** The vital's own calendar series before the shown night, as [banding] read it: the core places the value on
      *  its usual band from this (`CoreForgeDisplay.usualBand`, the heart page's "Against your usual" rows).
      *  For skin temperature the series of the kind shown, absolute or deviation. */
     val bandHistory: List<Double?> = emptyList(),
-    /** #1636: a second reading shown with the caption, under the headline value.
-     *
-     *  Distinct from [caveat], which says the value is unreliable; this says what it MEANS. Skin
-     *  temperature is the case: the absolute leads, and the deviation it was derived from is what makes
-     *  it legible — "+0.2" says nothing without an anchor, and 34.6 °C says little without knowing it
-     *  runs high for you. Pure formatted data, never a sentence, so it carries no translatable string.
-     *  Kotlin twin of `BodyVitalReading.secondary`. Defaulted so other vitals are unaffected. */
-    val secondary: String? = null,
+    /** The newest stored figure with its unit and its day while [value] is null because that night lies past the
+     *  carry window. Never a headline: a tile names it beside its date ("Last 55 ms · 28 Nov"), as iOS's
+     *  `lastKnownText`. */
+    val lastKnownText: String? = null,
+    val lastKnownDay: String? = null,
 ) {
-    /** Value with its unit appended, or null when no data. */
-    val formattedValue: String? = value?.let { "${format(it)} $unit" }
-
-    /** Colour communicates state: in-range = the metric's category colour,
-     *  out-of-range = warning amber, no data = tertiary. */
-    val accent: Color = when (banding.band) {
-        VitalBands.Band.NO_DATA -> Palette.textTertiary
-        VitalBands.Band.IN_RANGE -> metricColor
-        VitalBands.Band.OUT_OF_RANGE -> Palette.statusWarning
-    }
-
-    /** The in-range caption that stands in for a StatePill inside the fixed-height tile.
-     *  The wording says which yardstick judged it: your baseline vs typical ranges. */
-    private val baseCaption: String = when {
-        strapCaption != null && banding.band != VitalBands.Band.NO_DATA -> strapCaption
-        // Nothing resolved: say WHY this tile is empty rather than a bare "No data", which reads as a
-        // bug for metrics NOOP cannot derive from a strap at all (the calibrated SpO₂ % is import-only:
-        // AnalyticsEngine writes spo2Pct = null on purpose, see Spo2ReTrace). Ports the Apple behaviour
-        // (`guard let day else { return missingCaption }`) — Android showed "No data" for every case.
-        banding.band == VitalBands.Band.NO_DATA -> missingCaption
-        banding.basis == VitalBands.Basis.PERSONAL ->
-            if (banding.band == VitalBands.Band.IN_RANGE) "In your range" else "Off your baseline"
-        else ->
-            if (banding.band == VitalBands.Band.IN_RANGE) "In typical range" else "Outside typical range"
-    }
-
-    /** #1118: the base caption plus any "unverified" caveat (an over-counted HRV night), so the caveat
-     *  rides the same line the user already reads. Never on an empty tile. Twin of Swift's stateCaption
-     *  append in VitalSignsSummary.swift. */
-    val stateCaption: String = run {
-        val withCaveat =
-            if (caveat != null && banding.band != VitalBands.Band.NO_DATA) "$baseCaption · $caveat" else baseCaption
-        // #1636: the secondary reading LEADS, so it sits directly under the headline value. Never on an
-        // empty tile, where the caption is the "why it's empty" line and a number would contradict it.
-        if (secondary != null && banding.band != VitalBands.Band.NO_DATA) "$secondary · $withCaveat" else withCaveat
-    }
-
-    val accessibilityText: String =
-        formattedValue?.let {
-            listOfNotNull("$label: $it", asOfLabel, stateCaption).joinToString(", ")
-        } ?: "$label: no data"
+    /** Which yardstick judged the value and how: the wearer's own nights or the typical adult range (iOS `stateText`). */
+    val stateText: String
+        get() {
+            val personal = banding.basis == VitalBands.Basis.PERSONAL
+            return when (banding.band) {
+                VitalBands.Band.NO_DATA -> StudioText.t("No data")
+                VitalBands.Band.IN_RANGE -> if (personal) StudioText.t("In your range") else StudioText.t("In the typical range")
+                VitalBands.Band.OUT_OF_RANGE -> if (personal) StudioText.t("Outside your range") else StudioText.t("Outside the typical range")
+            }
+        }
 }
 
 /**
@@ -159,71 +106,15 @@ internal fun skinTempLeadsWithAbsolute(
     prefer: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
 ): Boolean = SkinTempDisplay.leadReading(absC, devC, prefer)?.kind == SkinTempDisplay.Kind.ABSOLUTE
 
-/**
- * The deviation note shown beneath an absolute skin temperature — "+0.2 Δ°F" (#1636).
- *
- * Null when the night has no deviation (a calibrating night), so the line is omitted rather than printed
- * empty. Pure formatted data, never a sentence, so it carries no translatable string.
- */
-internal fun skinTempSecondaryNote(devC: Double?, fahrenheit: Boolean): String? =
-    devC?.let {
-        val n = SkinTempDisplay.numberString(it, SkinTempDisplay.Kind.DEVIATION, fahrenheit, decimals = 1)
-        "$n ${SkinTempDisplay.unitSymbol(SkinTempDisplay.Kind.DEVIATION, fahrenheit)}"
-    }
-
-/**
- * #2335: was the most recent night that could have produced an HRV refused for over-counting?
- *
- * The #1118 caveat beside the HRV value can only decorate a value that IS shown, and the over-count
- * verdict is precisely what makes `SleepStager.sessionAvgHRV` return null. The two are therefore near
- * mutually exclusive: on the night the caveat was written for, the tile is blank and the caveat has
- * nothing to attach to, so the wearer was told nothing about the one failure NOOP can name exactly.
- * This answers the blank case instead.
- *
- * Keyed off the MAP, not off a resolved row, because a refused night leaves no row to key on.
- * [hrvOverCountByDay] carries an entry only for nights that had in-sleep R-R (the engine writes none
- * when there were none), so its newest key is the most recent night that could have produced an HRV at
- * all. Day keys are `yyyy-MM-dd`, where lexicographic order IS chronological order.
- *
- * Bounded to the SAME carry window the tile is ([Baselines.vitalCarryDays], via [Baselines.cutoffKey]).
- * Past that the tile is blank because the reading went stale, not because it was refused, and blaming an
- * over-count there points at the wrong thing. The bound also has to live here rather than fall out of the
- * loaded range: Apple loads 14 days of this series and Android loads RECENT_DAYS_CAP, so a helper keyed
- * on "whatever was loaded" would answer differently on the two platforms for the same wearer.
- *
- * `>= 0.5` rather than `== 1.0`: the flag round-trips through metricSeries as a Double.
- *
- * Returns false on an empty map, which is the "no night yet" case (a fresh install, or a wearer who has
- * not slept in the strap). That blank is not an over-count and must not claim to be one.
- *
- * Pure so that it can be tested: `vitalsFor` resolves strings through
- * `NoopApplication`, so the branch is the part a JVM test can pin. Twin of the Swift
- * `BodyVitalSigns.hrvBlankedByOverCount`.
- */
-internal fun hrvBlankedByOverCount(
-    hrvOverCountByDay: Map<String, Double>,
-    todayKey: String = logicalDayKeyNow(),
-): Boolean {
-    val newest = hrvOverCountByDay.keys.maxOrNull() ?: return false
-    if (newest < Baselines.cutoffKey(todayKey)) return false
-    return (hrvOverCountByDay[newest] ?: 0.0) >= 0.5
-}
-
-internal enum class VitalCaptionMode {
-    AS_OF,
-    RANGE,
-}
-
 /** Build the vitals, banded against the user's OWN trailing baseline once 14 trusted
  *  nights exist (population ranges before that — VitalBands does the deciding).
  *
- * [strapOxygenDays] are the nights whose `spo2Pct` the strap measured itself, for the caption alone. */
+ * [strapOxygenDays] are the nights whose `spo2Pct` the strap measured itself ([VitalNights]). */
 internal fun vitalsFor(
     d: DailyMetric?,
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     strapOxygenDays: Set<String> = emptySet(),
-    hrvOverCountByDay: Map<String, Double> = emptyMap(),   // #1118
     // #1846: the Settings lead-with choice. Travels like tempUnit so the Health tile agrees with Today
     // and the detail screen — a setting that reaches two of three surfaces is worse than none.
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
@@ -235,22 +126,6 @@ internal fun vitalsFor(
     val history = days.filter { row -> todayKey == null || row.day < todayKey }
     fun series(selector: (DailyMetric) -> Double?): List<Double?> =
         VitalBands.calendarSeries(history.map { it.day to selector(it) })
-    fun previous(selector: (DailyMetric) -> Double?): Double? =
-        history.asReversed().asSequence().mapNotNull(selector).firstOrNull()
-    fun deltaText(current: Double?, previous: Double?, decimals: Int = 1): String? {
-        if (current == null || previous == null) return null
-        val diff = current - previous
-        val sign = if (diff >= 0.0) "+" else "-"
-        val mag = kotlin.math.abs(diff)
-        val num = if (decimals == 0) mag.roundToInt().toString()
-        else String.format(Locale.US, "%.${decimals}f", mag)
-        return "($sign$num)"
-    }
-    fun rangeCaption(allValues: List<Double>, unit: String, format: (Double) -> String): String? {
-        val min = allValues.minOrNull() ?: return null
-        val max = allValues.maxOrNull() ?: return null
-        return "within ${format(min)} -- ${format(max)} $unit"
-    }
     // Trailing values (oldest → newest) feeding each tile's sparkline trail. Built from the same
     // history already gathered for banding, including the displayed day's value. Presentation-only.
     fun trail(current: Double?, window: Int = 14, selector: (DailyMetric) -> Double?): List<Double> =
@@ -295,117 +170,60 @@ internal fun vitalsFor(
     val skinFormat: (Double) -> String = { c ->
         SkinTempDisplay.numberString(c, skinKind, fahrenheit, decimals = 1)
     }
-    val previousSkin = history.asReversed().asSequence()
-        .mapNotNull { row -> skinSelector(row)?.takeIf { VitalBands.isAbsoluteSkinTemp(it) == skinIsAbsolute } }
-        .firstOrNull()
     // "/min" as iOS writes it, in the app's language; "rpm" was the only English unit on the German Health tab
     // (design critique 2026-11-28).
     val perMinute = uiString(R.string.forge_sl_per_min)
-    val respRangeCaption = rangeCaption(days.mapNotNull { it.respRateBpm }, perMinute) { VitalNumber.breathing(it) }
-    val spo2RangeCaption = rangeCaption(days.mapNotNull { it.spo2Pct }, "%") { String.format(Locale.US, "%.0f", it) }
-    val rhrRangeCaption = rangeCaption(days.mapNotNull { it.restingHr?.toDouble() }, "bpm") { it.roundToInt().toString() }
-    val hrvRangeCaption = rangeCaption(days.mapNotNull { it.avgHrv }, "ms") { it.roundToInt().toString() }
-    val skinRangeCaption = rangeCaption(
-        days.mapNotNull { row ->
-            skinSelector(row)?.takeIf { VitalBands.isAbsoluteSkinTemp(it) == skinIsAbsolute }
-        },
-        skinUnitLabel,
-        skinFormat,
-    )
     // No raw SpO₂ reading: `spo2Red` / `spo2Ir` are the v24 words @68 / @70, the long-term averages of the strap's
     // capacitive wear sensor (docs/BLE_REVERSE_ENGINEERING.md), not red and infrared light.
     return listOf(
         Vital(
             key = "resp", label = uiString(R.string.today_driver_respiratory), unit = perMinute,
-            missingCaption = StudioText.t("No respiratory-rate value"),
             value = d?.respRateBpm, format = { VitalNumber.breathing(it) },
-            deltaText = deltaText(d?.respRateBpm, previous { it.respRateBpm }),
             readingDay = todayKey,
-            asOfLabel = asOfLabel(todayKey),
-            rangeCaption = respRangeCaption,
             banding = VitalBands.band(d?.respRateBpm, series { it.respRateBpm }, 12.0..20.0, Baselines.respCfg),
             bandHistory = series { it.respRateBpm },
-            metricColor = Palette.metricCyan,
             sparkline = trail(d?.respRateBpm) { it.respRateBpm },
         ),
         Vital(
             key = "spo2", label = uiString(R.string.today_metric_blood_oxygen), unit = "%",
-            missingCaption = uiString(R.string.l10n_health_screen_no_spo_import_or_health_value_408f8c55),
             value = d?.spo2Pct,
             format = { String.format("%.0f", it) },
-            deltaText = deltaText(d?.spo2Pct, previous { it.spo2Pct }, decimals = 0),
             readingDay = todayKey,
-            asOfLabel = asOfLabel(todayKey),
-            rangeCaption = spo2RangeCaption,
             // Population-only on purpose: an absolute <95% floor is meaningful regardless
             // of personal baseline (no "spo2" MetricCfg exists).
             banding = VitalBands.band(d?.spo2Pct, emptyList(), 95.0..100.0, null),
-            metricColor = Palette.metricCyan,
             sparkline = trail(d?.spo2Pct) { it.spo2Pct },
-            strapCaption = if (d != null && d.day in strapOxygenDays) uiString(Spo2CandidateCaption.res) else null,
+            // On a 5.0/MG the strap's own figure is real saturation, on a 4.0 it is not confirmed.
+            unconfirmed = d != null && d.day in strapOxygenDays && Spo2CandidateCaption.activeIsWhoop4,
         ),
         Vital(
             key = "rhr", label = uiString(R.string.l10n_health_screen_resting_hr_26677094), unit = "bpm",
-            missingCaption = StudioText.t("No resting HR value"),
             value = d?.restingHr?.toDouble(), format = { it.roundToInt().toString() },
-            deltaText = deltaText(d?.restingHr?.toDouble(), previous { it.restingHr?.toDouble() }, decimals = 0),
             readingDay = todayKey,
-            asOfLabel = asOfLabel(todayKey),
-            rangeCaption = rhrRangeCaption,
             banding = VitalBands.band(
                 d?.restingHr?.toDouble(), series { it.restingHr?.toDouble() }, 40.0..60.0,
                 Baselines.restingHRCfg,
             ),
             bandHistory = series { it.restingHr?.toDouble() },
-            metricColor = Palette.metricRose,
             sparkline = trail(d?.restingHr?.toDouble()) { it.restingHr?.toDouble() },
         ),
         Vital(
             key = "hrv", label = "HRV", unit = "ms",
-            // #2335: say WHY the tile is blank when NOOP knows. The #1118 caveat below cannot answer
-            // this: it decorates a value that IS shown, and the over-count verdict is the very thing
-            // that blanks the value, so on the reported night there is no row for it to attach to.
-            missingCaption = if (hrvBlankedByOverCount(hrvOverCountByDay))
-                uiString(R.string.l10n_health_screen_over_reports_r_r_so_no_9d050d53)
-            else "No HRV value",
             value = d?.avgHrv, format = { it.roundToInt().toString() },
-            deltaText = deltaText(d?.avgHrv, previous { it.avgHrv }, decimals = 0),
             readingDay = todayKey,
-            asOfLabel = asOfLabel(todayKey),
-            rangeCaption = hrvRangeCaption,
             banding = VitalBands.band(d?.avgHrv, series { it.avgHrv }, 40.0..120.0, Baselines.hrvCfg),
             bandHistory = series { it.avgHrv },
-            metricColor = Palette.metricPurple,
             sparkline = trail(d?.avgHrv) { it.avgHrv },
-            // #1118: mark HRV "unverified" on an over-counted night — the WHOOP 4.0 two-optical-channel
-            // artifact inflates R-R and contaminates RMSSD, so NOOP's HRV won't match WHOOP until the
-            // de-dup fix lands. The flag is written only for NOOP's own measured capture, so an imported
-            // night never sets it. Gated on the flag alone (no source check) — twin of the Swift caveat.
-            caveat = if ((d?.day?.let { hrvOverCountByDay[it] } ?: 0.0) >= 0.5) "unverified · over-reports R-R" else null,
         ),
         Vital(
             key = "skin", label = skinTitle, unit = skinUnitLabel,
-            // #548/#622: empty is often calibrating (~4 nights for ±deviation) or import-less — not a
-            // silent broken sensor. Absolute °C still arrives via WHOOP CSV / Health Connect import.
-            missingCaption = uiString(R.string.skin_temp_missing_caption),
             value = skin, format = skinFormat,
-            deltaText = deltaText(skin, previousSkin),
             readingDay = todayKey,
-            asOfLabel = asOfLabel(todayKey),
-            // Live deviation: name the scale so "−0.1 Δ°C" is not read as absolute wrist temp (#622).
-            rangeCaption = if (!skinIsAbsolute && skin != null) {
-                listOfNotNull(uiString(R.string.skin_temp_vs_baseline), skinRangeCaption).joinToString(" · ")
-            } else {
-                skinRangeCaption
-            },
-            banding = skinResult, bandHistory = series(skinSelector), metricColor = Palette.metricAmber,
+            banding = skinResult, bandHistory = series(skinSelector),
             // Keep the trail on the displayed value's kind — absolute °C and ±deviation must not mix.
             sparkline = trail(skin) { row ->
                 skinSelector(row)?.takeIf { VitalBands.isAbsoluteSkinTemp(it) == skinIsAbsolute }
             },
-            // #1636: the deviation this absolute was derived from, beneath it. Only on an absolute-led
-            // tile — on a deviation-led one it would simply repeat the headline.
-            secondary = if (leadsAbsolute) skinTempSecondaryNote(d?.skinTempDevC, fahrenheit) else null,
         ),
     )
 }
@@ -414,18 +232,16 @@ internal fun latestVitals(
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit,
     strapOxygenDays: Set<String> = emptySet(),
-    hrvOverCountByDay: Map<String, Double> = emptyMap(),   // #1118
     // #1846: the Settings lead-with choice. Travels like tempUnit so the Health tile agrees with Today
     // and the detail screen — a setting that reaches two of three surfaces is worse than none.
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
 ): List<Vital> {
-    val emptyByKey = vitalsFor(null, days, tempUnit, strapOxygenDays, hrvOverCountByDay,
-                               skinTempPreferred).associateBy { it.key }
+    val emptyByKey = vitalsFor(null, days, tempUnit, strapOxygenDays, skinTempPreferred).associateBy { it.key }
     return listOf(
         latestVital("resp", days, tempUnit, emptyByKey, strapOxygenDays) { it.respRateBpm != null },
         latestVital("spo2", days, tempUnit, emptyByKey, strapOxygenDays) { it.spo2Pct != null },
         latestVital("rhr", days, tempUnit, emptyByKey, strapOxygenDays) { it.restingHr != null },
-        latestVital("hrv", days, tempUnit, emptyByKey, hrvOverCountByDay = hrvOverCountByDay) { it.avgHrv != null },
+        latestVital("hrv", days, tempUnit, emptyByKey) { it.avgHrv != null },
         // #1846: pass the preference (the other keys' rows don't read it). The predicate takes EITHER
         // number for the same reason `lastSkinTempReadingRow` does — a calibrating night has a measured
         // absolute and no deviation yet, and a deviation-only test walks straight past it.
@@ -439,8 +255,8 @@ internal fun latestVitals(
  * The newest row carrying this vital, STALENESS-BOUNDED by [Baselines.vitalCarryDays]: the carry
  * exists so a missed night doesn't blank a tile, not so a months-old reading sits under a section
  * headed "Latest". Unbounded, this reached back arbitrarily far — a WHOOP CSV import that ended
- * 30 Jul kept the Resp Rate tile reading "15.6 rpm" a fortnight later. The `asOfLabel` ("as of
- * 30 Jul") was not enough on its own: the eye takes the headline number for today's. Byte-twin of
+ * 30 Jul kept the Resp Rate tile reading "15.6 rpm" a fortnight later. A date beside it
+ * was not enough on its own: the eye takes the headline number for today's. Byte-twin of
  * the Swift `BodyVitalSigns.latest`.
  */
 private fun latestVital(
@@ -449,7 +265,6 @@ private fun latestVital(
     tempUnit: TemperatureUnit,
     emptyByKey: Map<String, Vital>,
     strapOxygenDays: Set<String> = emptySet(),
-    hrvOverCountByDay: Map<String, Double> = emptyMap(),   // #1118
     todayKey: String = logicalDayKeyNow(),
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,   // #1846
     hasValue: (DailyMetric) -> Boolean,
@@ -461,32 +276,13 @@ private fun latestVital(
         ?: Baselines.freshestCarried(readings.map { it.day to it }, todayKey)?.second
     return row
         ?.let { latestRow ->
-            vitalsFor(latestRow, days, tempUnit, strapOxygenDays, hrvOverCountByDay,
-                      skinTempPreferred).firstOrNull { it.key == key }
+            vitalsFor(latestRow, days, tempUnit, strapOxygenDays, skinTempPreferred).firstOrNull { it.key == key }
         }
-        ?.copy(asOfLabel = asOfLabel(row.day))
-        ?: emptyByKey.getValue(key)
-}
-
-internal fun selectedDayLabel(offset: Int): String = when (offset) {
-    0 -> "Today"
-    1 -> "Yesterday"
-    else -> "2 days ago"
-}
-
-internal fun missingVitalsTitle(offset: Int): String = when (offset) {
-    0 -> "We didn't get today's data"
-    1 -> "We didn't get yesterday's data"
-    else -> "We didn't get data from 2 days ago"
-}
-
-internal fun asOfLabel(day: String?): String? {
-    if (day.isNullOrBlank()) return null
-    val date = runCatching { LocalDate.parse(day) }.getOrNull() ?: return "as of $day"
-    val today = LocalDate.now()
-    return when (date) {
-        today -> "as of today"
-        today.minusDays(1) -> "as of yesterday"
-        else -> "as of ${date.format(DateTimeFormatter.ofPattern("d MMM", Locale.US))}"
-    }
+        ?: emptyByKey.getValue(key).let { empty ->
+            // The newest stored night of any age, named beside its date on the blank tile (iOS `lastKnownText`).
+            val last = readings.lastOrNull() ?: return@let empty
+            val known = vitalsFor(last, days, tempUnit, strapOxygenDays, skinTempPreferred).firstOrNull { it.key == key }
+            val figure = known?.value ?: return@let empty
+            empty.copy(lastKnownText = "${known.format(figure)} ${known.unit}", lastKnownDay = last.day)
+        }
 }

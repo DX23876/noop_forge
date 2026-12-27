@@ -47,11 +47,10 @@ internal fun vitalNights(rows: List<DailyMetric>, nights: Map<String, CoreTile.H
 internal fun rememberLatestVitals(vm: AppViewModel): List<Vital> {
     val context = LocalContext.current
     val nights by vm.vitalNights.collectAsStateWithLifecycle()
-    val hrvOverCountByDay by vm.hrvOverCountByDay.collectAsStateWithLifecycle()   // #1118
     // Read on every draw, so a unit or choice changed in Settings shows without a restart.
     val unit = UnitPrefs.temperature(context)
     val skinTempPreferred = UnitPrefs.skinTempPreferred(context)   // #1846
-    return remember(nights, hrvOverCountByDay, unit, skinTempPreferred) {
-        latestVitals(nights.rows, unit, nights.strapOxygenDays, hrvOverCountByDay, skinTempPreferred)
+    return remember(nights, unit, skinTempPreferred) {
+        latestVitals(nights.rows, unit, nights.strapOxygenDays, skinTempPreferred)
     }
 }

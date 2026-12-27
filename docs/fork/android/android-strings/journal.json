@@ -1,17 +1,11 @@
-{"open_at_most": 26, "strings": [
-  {"name": "l10n_insights_screen_baseline_e6ab7982", "why": "open"},
+{"open_at_most": 20, "strings": [
   {"name": "l10n_insights_screen_experiment_behaviour_selection_bcb29b58", "why": "open"},
   {"name": "l10n_insights_screen_experiment_progress_snapshot_dayselapsed_of_snapshot_ff62b228", "why": "open"},
   {"name": "l10n_insights_screen_mark_done_0911cce7", "why": "open"},
-  {"name": "forge_in_setup", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
-  {"name": "jb_stage_clear", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
-  {"name": "jb_time", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "jb_options", "why": "open"},
-  {"name": "jb_set", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "jb_minutes_long", "why": "open"},
   {"name": "jb_answers_count", "why": "open"},
   {"name": "jb_selected_count", "why": "open"},
-  {"name": "l10n_insights_screen_what_moves_you", "why": "open"},
   {"name": "insights_rel_none_flat", "why": "open"},
   {"name": "insights_rel_none_positive", "why": "open"},
   {"name": "insights_rel_none_negative", "why": "open"},

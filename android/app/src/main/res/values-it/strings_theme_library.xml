@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your themes (theme library, editor and font picker): the iOS wording and its translations. -->
 <resources>
-    <string name="tl_note_dark">Questo tema passa da chiaro a scuro insieme al telefono. Stai modificando la sua versione scura. Se cambi un colore o questa scelta, il tema resta scuro.</string>
-    <string name="tl_note_light">Questo tema passa da chiaro a scuro insieme al telefono. Stai modificando la sua versione chiara. Se cambi un colore o questa scelta, il tema resta chiaro.</string>
 </resources>

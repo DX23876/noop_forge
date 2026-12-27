@@ -1,6 +1,4 @@
-{"open_at_most": 4, "strings": [
+{"open_at_most": 2, "strings": [
   {"name": "wt_empty_body", "why": "open"},
-  {"name": "wt_basis_low_short", "why": "open"},
-  {"name": "wt_time", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "wt_date_in_days", "why": "open"}
 ]}

@@ -28,6 +28,7 @@ struct StudioFirstWorkoutSheet: View {
     @State private var plan: StudioPlan?
     @State private var searching = false
     @State private var nothing = false
+    @State private var pageTop = PageTop()
 
     private var session: StudioSession? { plan?.sessions(on: studio.today).first }
 
@@ -38,10 +39,12 @@ struct StudioFirstWorkoutSheet: View {
                     if let session { found(session) } else { questions }
                 }
                 .padding(16)
+                .pageTopColumn(pageTop)
             }
             .safeAreaInset(edge: .bottom) { footer }
             .background(ForgeColor.canvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .pageTopBar(Text(verbatim: session.map(StudioSessionText.title) ?? StudioFirstText.whatQuestion), pageTop)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String(localized: "Cancel")) { dismiss() }
@@ -179,7 +182,7 @@ struct StudioFirstButton: View {
             }
             .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onTrainingAccent)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Capsule().fill(ForgeColor.trainingAccent))
+            .background(Capsule().fill(ForgeColor.trainingFill))
         }
         .buttonStyle(StudioPressStyle())
     }
@@ -265,7 +268,7 @@ struct StudioFirstCard: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))
+                        .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.fill))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

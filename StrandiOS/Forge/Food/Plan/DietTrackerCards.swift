@@ -349,16 +349,16 @@ struct DietAdviceCard: View {
         switch s.action {
         case .addKcal, .takeBreakWeek:
             Button(DietText.adviceAction(s.action)) { withAnimation(.smooth) { model.takeAdvice(s) } }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .showProteinFoods:
             Button(DietText.adviceAction(s.action), action: proteinFoods)
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .openWeight:
             NavigationLink(value: TabRoute.weight) { Text(DietText.adviceAction(s.action)) }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .openLog:
             NavigationLink(value: ForgeRoute.foodAdd()) { Text(DietText.adviceAction(s.action)) }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         }
     }
 }

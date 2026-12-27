@@ -48,6 +48,18 @@ public struct PushFailure: Equatable, Sendable, Error {
         return s
     }
 
+    /// The failure behind a stored `safeCode`; nil when its category is unknown. An invalid status or receiver code is
+    /// dropped, as `restore` does.
+    public init?(safeCode: String) {
+        let parts = safeCode.split(separator: ":").map(String.init)
+        func part(_ prefix: String) -> String? {
+            parts.dropFirst().first { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) }
+        }
+        guard let parsed = PushFailure.restore(code: parts.first?.uppercased(), httpStatus: part("http_").flatMap(Int.init),
+                                               receiverCode: part("receiver_")) else { return nil }
+        self = parsed
+    }
+
     public var retryable: Bool {
         switch code {
         case .dnsLookup, .tlsHandshake, .networkTimeout, .connectionRefused, .networkUnreachable, .connectionReset,

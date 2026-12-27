@@ -21,6 +21,25 @@ enum CoreReadableExport {
         let name: String
     }
 
+    /// How far the running export is (`export.readable.progress`), asked by the page every moment while `write` works on
+    /// its own thread: files done and files in all, 0 of 0 before the first file and once it has ended.
+    struct Progress: Encodable, Equatable {
+        var done = 0, total = 0
+    }
+
+    private static let progressLock = NSLock()
+    private static var progress = Progress()
+
+    static func note(_ value: Progress) {
+        progressLock.lock(); defer { progressLock.unlock() }
+        progress = value
+    }
+
+    static func currentProgress() -> Progress {
+        progressLock.lock(); defer { progressLock.unlock() }
+        return progress
+    }
+
     static func run(_ op: String, _ args: [String: Any]) async -> String? {
         switch op {
         case "export.readable.estimate":
@@ -49,12 +68,17 @@ enum CoreReadableExport {
             .appendingPathComponent("readable-\(UUID().uuidString)", isDirectory: true)
         let folder = work.appendingPathComponent("NOOP-export-\(dayKey)", isDirectory: true)
         let destURL = URL(fileURLWithPath: dest)
-        defer { try? fm.removeItem(at: work) }
+        note(Progress())
+        defer {
+            note(Progress())
+            try? fm.removeItem(at: work)
+        }
         do {
             let summary = try await ReadableExport.writeFolder(
                 store: store, to: folder,
                 options: ReadableExport.Options(includeRaw: includeRaw, exportedAt: now, appVersion: appVersion),
-                extras: ReadableExportExtras.make())
+                extras: ReadableExportExtras.make(),
+                progress: { done, total in note(Progress(done: done, total: total)) })
             try ReadableExport.zip(folder: folder, to: destURL)
             return CoreRead.json(Written(ok: true, files: summary.files.count,
                                          name: ReadableExport.archiveName(dayKey: dayKey)))

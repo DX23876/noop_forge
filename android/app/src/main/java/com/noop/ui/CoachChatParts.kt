@@ -267,9 +267,9 @@ internal fun CoachTopicChipsAndroid(chrome: CoreCoach.Chrome, onPick: (String?) 
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         chrome.topics.forEach { (id, label) ->
             val chosen = chrome.topic == id
-            Text(label, style = NoopType.footnote, color = if (chosen) Palette.surfaceBase else Palette.textSecondary,
+            Text(label, style = NoopType.footnote, color = if (chosen) solidButton().ink else Palette.textSecondary,
                  modifier = Modifier.clip(RoundedCornerShape(50))
-                     .background(if (chosen) Palette.accent else Palette.surfaceInset)
+                     .background(if (chosen) solidButton().fill else Palette.surfaceInset)
                      .clickable { onPick(if (chosen) null else id) }
                      .padding(horizontal = 12.dp, vertical = 7.dp))
         }
@@ -477,11 +477,8 @@ internal class CoachVoiceRecorder {
 
 /** Reads a picked image (gallery or camera) as a JPEG no wider than 1600 px, as iOS's `coachJPEG`. */
 internal fun coachJpeg(context: Context, uri: android.net.Uri): ByteArray? = runCatching {
-    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    val sample = generateSequence(1) { it * 2 }.first { bounds.outWidth / it <= 1600 }
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    // Upright: a phone's camera writes the turn into the file's metadata, which the copy would lose.
+    val bitmap = com.noop.ui.forge.decodeUprightPhoto(context, uri, 1600) ?: return null
     ByteArrayOutputStream().also { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
 }.getOrNull()
 

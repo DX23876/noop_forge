@@ -67,6 +67,7 @@ import com.noop.data.ImportSummary
 import com.noop.data.LabMarkerRow
 import com.noop.data.WhoopDao
 import com.noop.ingest.LabMarkerCsvImport
+import com.noop.ui.forge.forgeSheetGlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -816,6 +817,7 @@ internal fun NoopBottomSheet(onDismiss: () -> Unit, content: @Composable () -> U
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .forgeSheetGlow()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp),
@@ -834,7 +836,7 @@ internal fun PrimaryActionButton(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(13.dp)
-    val container = if (enabled) Palette.accent else Palette.accent.copy(alpha = Palette.disabledOpacity)
+    val container = if (enabled) solidButton().fill else solidButton().fill.copy(alpha = Palette.disabledOpacity)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -850,9 +852,9 @@ internal fun PrimaryActionButton(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Palette.surfaceBase, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = solidButton().ink, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, style = NoopType.body, color = Palette.surfaceBase)
+        Text(label, style = NoopType.body, color = solidButton().ink)
     }
 }
 

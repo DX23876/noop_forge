@@ -86,11 +86,12 @@ extension TileReading {
     }
 
     /// A day key as a short date in the reader's language: day and month, the year only when it is not this one.
-    static func dayText(_ day: String, todayKey: String) -> String? {
+    static func dayText(_ day: String, todayKey: String,
+                        month: Date.FormatStyle.Symbol.Month = .abbreviated) -> String? {
         guard let date = WeightSeries.date(forDay: day) else { return nil }
         let locale = AppLanguage.activeLocale
         return day.prefix(4) == todayKey.prefix(4)
-            ? date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
-            : date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
+            ? date.formatted(.dateTime.day().month(month).locale(locale))
+            : date.formatted(.dateTime.day().month(month).year().locale(locale))
     }
 }

@@ -1,4 +1,4 @@
-{"open_at_most": 57, "strings": [
+{"open_at_most": 53, "strings": [
   {"name": "l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a", "why": "open"},
   {"name": "l10n_add_device_wizard_one_phone_at_a_time_cff4ff44", "why": "open"},
   {"name": "l10n_add_device_wizard_the_ring_is_not_bricked_to_5efd1b3d", "why": "open"},
@@ -6,8 +6,6 @@
   {"name": "l10n_devices_screen_battery_pack_probe_151_re_d722af00", "why": "open"},
   {"name": "l10n_devices_screen_battery_pack_probe_result_151_df43dff2", "why": "open"},
   {"name": "l10n_devices_screen_battery_pack_probe_explainer_40b3470d", "why": "open"},
-  {"name": "l10n_devices_screen_body_location_probe_explainer_a9363239", "why": "open"},
-  {"name": "l10n_devices_screen_battery_probe_explainer_2858bb6a", "why": "open"},
   {"name": "l10n_devices_screen_pack_charge_0e9589da", "why": "open"},
   {"name": "l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02", "why": "open"},
   {"name": "l10n_whoop_model_comparison_screen_both_straps_are_supported_8545557a", "why": "open"},
@@ -39,10 +37,8 @@
   {"name": "strap_access_state_unlocked", "why": "open"},
   {"name": "l10n_connection_help_your_strap_only_pairs_with_one_app_at_a", "why": "open"},
   {"name": "l10n_connection_help_a_flat_or_off_wrist_strap_won_t_advertis", "why": "open"},
-  {"name": "l10n_devices_screen_how_your_straps_compare", "why": "open"},
   {"name": "l10n_whoop_model_comparison_screen_feature_by_strap", "why": "open"},
   {"name": "device_disconnecting", "why": "open"},
-  {"name": "add_device_oura_power_users_title", "why": "open"},
   {"name": "add_device_oura_adopt_failed_help", "why": "open"},
   {"name": "wmc_live_hr_note", "why": "open"},
   {"name": "wmc_history_feature", "why": "open"},

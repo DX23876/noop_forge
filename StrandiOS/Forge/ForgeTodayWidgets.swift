@@ -549,7 +549,7 @@ struct ForgeTodayWidgetArea: View {
                             Button { withAnimation(.snappy) { editing = false } } label: {
                                 Text("Done").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.onAccent)
                                     .padding(.horizontal, 16).frame(minHeight: 36)
-                                    .background(Capsule().fill(ForgeColor.accent))
+                                    .background(Capsule().fill(ForgeColor.accentFill))
                                     .tapArea(4)
                             }
                             .buttonStyle(.plain)
@@ -649,7 +649,7 @@ struct ForgeTodayWidgetArea: View {
                         Button { withAnimation(.snappy) { store.toggleNumbersOnly(w.id) } } label: {
                             Image(systemName: w.numbersOnly == true ? "chart.xyaxis.line" : "textformat.123")
                                 .font(.system(size: 12, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
-                                .frame(width: 28, height: 28).background(Circle().fill(ForgeColor.accent))
+                                .frame(width: 28, height: 28).background(Circle().fill(ForgeColor.accentFill))
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

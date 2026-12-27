@@ -1190,18 +1190,18 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
         // the nightstand, so a watch wearer does not get it (as iOS's `StrapOnly`).
         if (!com.noop.ui.rememberWatchActive()) ForgePagePhoto(R.drawable.empty_first_night)
         Text(StudioText.t("No readings yet"), style = Forge.type.title2, color = colors.text)
-        Text(stringResource(if (connected) R.string.forge_first_connected else R.string.forge_first_offline),
+        Text(if (connected) StudioText.t("Connected") else StudioText.t("Not connected"),
              style = Forge.type.caption, color = colors.textSecondary,
              modifier = Modifier.clip(CircleShape).background(colors.inset).padding(horizontal = 10.dp, vertical = 4.dp))
         // A connected strap with nothing scored yet is waiting, not missing: say that instead of asking the
         // wearer to connect something they are already wearing.
-        Text(if (connected) stringResource(R.string.forge_first_detail_connected)
+        Text(if (connected) StudioText.t("Your strap is connected. The first values appear once it has synced a night.")
              else StudioText.t("Connect your strap or bring in old data from Data Sources. Your first values then appear here."),
              style = Forge.type.body, color = colors.textSecondary,
              textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onConnect)
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onConnect)
                 .padding(14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if (connected) R.string.forge_first_action_connected else R.string.forge_first_action),
+            Text(if (connected) StudioText.t("Check your strap") else StudioText.t("Connect a device"),
                  style = Forge.type.headline, color = colors.onAccent)
             Spacer(Modifier.width(8.dp))
             Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowForward, null, tint = colors.onAccent,

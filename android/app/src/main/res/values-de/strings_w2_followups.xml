@@ -9,8 +9,6 @@
         <item quantity="other">vor %d Tagen</item>
     </plurals>
     <string name="w2_scores_from">Werte von %s</string>
-    <string name="w2_shortcut_water">Wasser eintragen</string>
-    <string name="w2_shortcut_rate">Workout bewerten</string>
     <string name="w2_shortcut_rate_long">Dein letztes Workout bewerten</string>
     <string name="w2_shortcut_not_saved">Nicht gespeichert. Öffne Forge und versuch es noch einmal.</string>
     <!-- The first nights on the home screen, before there is a Recovery: when it comes. -->

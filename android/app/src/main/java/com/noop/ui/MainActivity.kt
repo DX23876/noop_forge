@@ -452,13 +452,6 @@ object NoopPrefs {
      *  [com.noop.ble.WhoopBleClient] at every arm site (re-derived at arm time, never cached). */
     const val KEY_CONTINUOUS_HRV_OVERNIGHT = "noop.continuousHrvOvernight"
 
-    /** #103: "Blood Oxygen: strap estimate" opt-in. When ON, the WHOOP 5/MG `spo2_candidate_82` nightly
-     *  mean is surfaced in the Blood Oxygen tile as a "strap estimate (unverified)" fallback when no
-     *  calibrated `spo2Pct` exists. Display-only — writes nothing to the strap. The @82 candidate has
-     *  split cross-device evidence (corr +0.99 on 8 nights, but 2 nights moved opposite on the original
-     *  device), so it ships behind a default-off toggle per the derived-biosignal rule (CLAUDE.md).
-     *  Mirrors iOS `PuffinExperiment.spo2CandidateDisplayKey`. */
-    const val KEY_SPO2_CANDIDATE_DISPLAY = "noop.spo2CandidateDisplay"
     /** The Lab switch that shows the WHOOP 4.0's unconfirmed blood oxygen candidate (#2945). Mirrors iOS
      *  `PuffinExperiment.whoop4Spo2CandidateKey`. Default off. */
     const val KEY_WHOOP4_SPO2_CANDIDATE = "noop.whoop4Spo2Candidate"
@@ -742,12 +735,6 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_CONTINUOUS_HRV_OVERNIGHT, enabled).apply()
     }
 
-    /** #103: whether the strap's own nightly blood oxygen is surfaced in the Blood Oxygen tile. Default on, as
-     *  iOS (`PuffinExperiment.spo2CandidateDisplayEnabled`): on a 5.0/MG it is the strap's real saturation. A
-     *  WHOOP 4.0's candidate needs its own Lab switch as well ([whoop4Spo2Candidate]). */
-    fun spo2CandidateDisplay(context: Context): Boolean =
-        of(context).getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, true)
-
     fun whoop4Spo2Candidate(context: Context): Boolean =
         of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, false)
 
@@ -765,10 +752,6 @@ object NoopPrefs {
 
     fun setWhoop4Spo2Candidate(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_WHOOP4_SPO2_CANDIDATE, enabled).apply()
-    }
-
-    fun setSpo2CandidateDisplay(context: Context, enabled: Boolean) {
-        of(context).edit().putBoolean(KEY_SPO2_CANDIDATE_DISPLAY, enabled).apply()
     }
 
     /** #463: whether the intraday stress timeline scores against a PERSONAL cross-day baseline
@@ -1345,23 +1328,11 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_COACH_ENABLED, enabled).apply()
     }
 
-    /** Coach on-device signals (v5): when ON, the opt-in BYO-key Coach's grounding context may include a
-     *  SUMMARY-ONLY line of on-device correlations + Lab Book markers (no raw egress). A SECOND opt-in on
-     *  top of the existing "let the coach use my data" consent. Default OFF, keeps the anonymity posture. */
-    const val KEY_COACH_SIGNALS = "noop.coachSignals"
-
-    fun coachSignals(context: Context): Boolean =
-        of(context).getBoolean(KEY_COACH_SIGNALS, false)
-
     /** Whether the one-time "You're using your ChatGPT plan" note was shown (OpenAI's sign-in guidelines). */
     fun chatGptWelcomed(context: Context): Boolean = of(context).getBoolean("coach_chatgpt_welcomed", false)
 
     fun setChatGptWelcomed(context: Context) {
         of(context).edit().putBoolean("coach_chatgpt_welcomed", true).apply()
-    }
-
-    fun setCoachSignals(context: Context, enabled: Boolean) {
-        of(context).edit().putBoolean(KEY_COACH_SIGNALS, enabled).apply()
     }
 
     /** K11: Coach multimodal chart image (opt-in, default OFF). When ON and the provider is Gemini,

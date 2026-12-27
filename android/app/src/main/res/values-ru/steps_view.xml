@@ -8,10 +8,8 @@
     <string name="steps_ranges_hint">Более длительные периоды станут доступны по мере накопления данных.</string>
     <string name="steps_as_of">По состоянию на %1$s</string>
     <string name="steps_min">Минимум</string>
-    <string name="steps_mean_value">В среднем %1$s шагов за день с данными</string>
     <string name="steps_chart_mean">В среднем %1$s шагов/день</string>
     <string name="steps_chart_summary">Шаги, столбцов: %1$d. %2$s</string>
-    <string name="steps_no_data">Шаги, нет данных</string>
     <string name="steps_average_coverage">Дней с данными: %1$d из 30</string>
     <string-array name="steps_ranges"><item>1Н</item><item>2Н</item><item>3Н</item><item>1М</item><item>3М</item><item>6М</item><item>1Г</item><item>ВСЁ</item></string-array>
 </resources>

@@ -1,4 +1,4 @@
-{"open_at_most": 48, "strings": [
+{"open_at_most": 42, "strings": [
   {"name": "steps_history", "why": "open"},
   {"name": "steps_loading", "why": "open"},
   {"name": "steps_loading_title", "why": "open"},
@@ -8,10 +8,8 @@
   {"name": "steps_ranges_hint", "why": "open"},
   {"name": "steps_as_of", "why": "open"},
   {"name": "steps_min", "why": "open"},
-  {"name": "steps_mean_value", "why": "open"},
   {"name": "steps_chart_mean", "why": "open"},
   {"name": "steps_chart_summary", "why": "open"},
-  {"name": "steps_no_data", "why": "open"},
   {"name": "l10n_health_screen_5_yr_a_fitness_comparison_not_418aa11d", "why": "open"},
   {"name": "l10n_health_screen_baselines_learned_on_device_over_14_c107f375", "why": "open"},
   {"name": "l10n_health_screen_cycle_phase_body_clock_and_illness_59e2d9a4", "why": "open"},
@@ -31,8 +29,6 @@
   {"name": "l10n_health_screen_your_strap_reports_a_blood_oxygen_349fe34a", "why": "open"},
   {"name": "l10n_health_screen_no_blood_oxygen_percentage_from_a_1d3d383e", "why": "open"},
   {"name": "l10n_health_screen_your_strap_banks_the_raw_optical_b52a0f80", "why": "open"},
-  {"name": "l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae", "why": "open"},
-  {"name": "l10n_health_screen_only_nights_with_a_measured_temperature_are_shown_the_others_b6f7c45b", "why": "open"},
   {"name": "health_hr_chart_a11y", "why": "open"},
   {"name": "health_hr_chart_empty_a11y", "why": "open"},
   {"name": "health_age_younger", "why": "open"},
@@ -43,8 +39,6 @@
   {"name": "forge_hl_on_phone", "why": "open"},
   {"name": "forge_hl_nightly", "why": "open"},
   {"name": "forge_hl_five_years", "why": "open"},
-  {"name": "forge_hl_contributors", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "cycle_phase_unavailable", "why": "open"},
-  {"name": "forge_vb_counted", "why": "open"},
-  {"name": "l10n_hrv_snapshot_screen_your_reading", "why": "open"}
+  {"name": "forge_vb_counted", "why": "open"}
 ]}

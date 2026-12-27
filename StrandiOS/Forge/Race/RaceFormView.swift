@@ -253,7 +253,7 @@ struct RaceStepBar: View {
             }
             Button(action: onNext) {
                 Text(title).font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
-                    .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(ForgeColor.trainingAccent))
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(ForgeColor.trainingFill))
                     .contentShape(Capsule())
             }
             .buttonStyle(StudioPressStyle())

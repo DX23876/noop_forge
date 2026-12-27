@@ -104,12 +104,12 @@ public struct MenuBarContent: View {
     private var isStreaming: Bool { live.streamingLiveHR || live.bonded }
 
     private var connectionTone: StrandTone {
-        isStreaming ? .positive : live.connected ? .accent : .critical
+        isStreaming ? .positive : live.connected ? .accent : .neutral
     }
 
     private var connectionTitle: String {
         isStreaming ? String(localized: "STREAMING")
-            : live.connected ? String(localized: "CONNECTED") : String(localized: "OFFLINE")
+            : live.connected ? String(localized: "CONNECTED") : String(localized: "Not connected").uppercased()
     }
 
     /// #2208: the strap's charge, or nil when it is not the active device's to report. This surface read

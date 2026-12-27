@@ -25666,70 +25666,6 @@
         }
       }
     },
-    "Reconnecting tries the handshake again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neu verbinden versucht den Handschlag noch einmal."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reconnecting tries the handshake again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al reconectar se vuelve a intentar el protocolo de conexión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La reconnexion relance la négociation de connexion."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riconnettendo si ritenta la negoziazione della connessione."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ponowne połączenie jeszcze raz próbuje nawiązać połączenie."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltar a ligar tenta de novo a negociação da ligação."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повторное подключение снова попробует установить связь."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新连接会再次尝试握手。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新連接會再次嘗試握手。"
-          }
-        }
-      }
-    },
     "Repeats the buzz until you double-tap the strap, for half a minute at most." : {
       "localizations" : {
         "de" : {
@@ -77792,70 +77728,6 @@
         }
       }
     },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load in which each minute of heart rate counts for more the closer it sits to your maximum. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55 %%), Ruhepuls (~20 %%), Schlafqualität (~15 %%), Atmung (~5 %%) und Hauttemperatur-Abweichung (~5 %%). Strain ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem Forge Rohdaten gesammelt hat."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Strain is a 0-%@ cardiovascular load in which each minute of heart rate counts for more the closer it sits to your maximum. Sleep is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La Recovery compara tu VFC con tu línea base personal (~55%%), la frecuencia cardíaca en reposo (~20%%), la calidad del descanso (~15%%), la respiración (~5%%) y la desviación de la temperatura de la piel (~5%%). El Strain es una carga cardiovascular de 0-%@ en la que cada minuto de frecuencia cardíaca cuenta más cuanto más cerca está de tu máximo. El descanso se divide en fases a partir del movimiento y la frecuencia cardíaca. Todo se calcula aquí a partir de los datos sin procesar de la banda. Funciona para cualquier día en que Forge haya recogido datos sin procesar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La Recovery pondère votre VFC par rapport à votre référence personnelle (~55%%), la fréquence cardiaque au repos (~20%%), la qualité du repos (~15%%), la respiration (~5%%) et l'écart de température cutanée (~5%%). Le Strain est une charge cardiovasculaire de 0-%@ dans laquelle chaque minute de fréquence cardiaque compte d'autant plus qu'elle est proche de votre maximum. Le repos est découpé en phases à partir du mouvement et de la fréquence cardiaque. Tout est calculé ici à partir des données brutes du bracelet. Cela fonctionne pour chaque jour où Forge a collecté des données brutes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery valuta il tuo HRV rispetto alla tua linea di base personale (~55%%), frequenza cardiaca a riposo (~20%%), qualità del riposo (~15%%), respirazione (~5%%) e deviazione della temperatura cutanea (~5%%). Lo Strain è un carico cardiovascolare 0-%@ in cui ogni minuto di frequenza cardiaca conta di più quanto più è vicino al tuo massimo. Il riposo è organizzato in base al movimento e alla frequenza cardiaca. Tutto viene calcolato qui dai dati grezzi del cinturino. Funziona per qualsiasi giorno Forge flussi non elaborati raccolti."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poziom energii waży Twoje HRV wobec osobistej linii bazowej (~55%%), tętno spoczynkowe (~20%%), jakość odpoczynku (~15%%), oddech (~5%%) i odchylenie temperatury skóry (~5%%). Strain to obciążenie sercowo-naczyniowe w skali 0-%@, w którym każda minuta tętna liczy się tym bardziej, im bliżej jest Twojego maksimum. Sleep jest dzielony na fazy na podstawie ruchu i tętna. Wszystko liczone jest tutaj z surowych danych opaski. Działa dla każdego dnia, dla którego Forge zebrał surowe strumienie."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery pesa seu HRV em relação à sua linha de base pessoal (~55%%), frequência cardíaca em repouso (~20%%), qualidade do descanso (~15%%), respiração (~5%%) e desvio de temperatura da pele (~5%%). O Strain é uma carga cardiovascular de 0-%@ em que cada minuto de frequência cardíaca conta mais quanto mais perto estiver do teu máximo. O descanso é baseado no movimento e na frequência cardíaca. Tudo é calculado aqui a partir dos dados brutos da pulseira. Funciona para qualquer dia em que Forge coletaram fluxos brutos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery сравнивает ваш HRV с вашей личной нормой (~55%%), частотой пульса в состоянии покоя (~20%%), качеством отдыха (~15%%), дыханием (~5%%) и отклонением температуры кожи (~5%%). Strain — это сердечно-сосудистая нагрузка 0-%@, в которой каждая минута пульса весит тем больше, чем ближе она к вашему максимуму. Sleep строится от движения и сердечного ритма. Здесь все рассчитывается на основе необработанных данных браслета. Это работает в любой день, когда Forge собирал необработанные потоки."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery 根据您的个人基线 (~55%%)、静息心率 (~20%%)、Sleep质量 (~15%%)、呼吸 (~5%%) 和体表温度偏差 (~5%%) 来衡量您的 HRV。Strain是 0-%@ 的心血管负荷，每一分钟的心率越接近你的最大心率，计入越多。Sleep是根据运动和心率来进行的。这里的一切都是根据表带的原始数据计算的。它适用于任何一天 Forge 收集的原始流。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery 根據您的個人基線 (~55%%)、靜止心率 (~20%%)、Sleep品質 (~15%%)、呼吸 (~5%%) 和體表溫度偏差 (~5%%) 來衡量您的 HRV。Strain是 0-%@ 的心血管負荷，每一分鐘的心率越接近你的最大心率，計入越多。Sleep是根據運動和心率來進行的。這裡的一切都是根據錶帶的原始數據計算出來的。它適用於任何一天 Forge 收集的原始流。"
-          }
-        }
-      }
-    },
     "Edit Vitals" : {
       "localizations" : {
         "de" : {
@@ -101624,64 +101496,6 @@
         }
       }
     },
-    "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over BLE on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* auf dem Gerät geschätzter Wert: Hauttemperatur variiert nachts um ±°C (firmwareabhängig); keine Schritte über BLE bei 4.0. Keine SpO₂ % off-Daten vom Strap. Importiere eine WHOOP-CSV-Datei für einen tatsächlichen %."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* estimación del dispositivo: la temperatura de la piel muestra una desviación nocturna de ±°C (dependiente del firmware); no hay pasos detectados por BLE en una versión 4.0. No hay medición de oxígeno arterial % o a través del cinturón; importa un archivo CSV de WHOOP para obtener un porcentaje real."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* estimation sur l'appareil : la température cutanée est un écart nocturne en ±°C (selon le micrologiciel) ; pas de pas via BLE sur un 4.0. Pas de % de SpO₂ depuis le bracelet ; importez un CSV WHOOP pour un % réel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* stima sul dispositivo: la temperatura della pelle è una deviazione notturna in ±°C (dipende dal firmware); nessun passo via BLE su un 4.0. Nessuna % di SpO₂ dalla fascia; importa un CSV WHOOP per una % reale."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* szacunki na urządzeniu: temperatura skóry to nocne odchylenie ±°C (zależne od oprogramowania sprzętowego); żadnych kroków w stosunku do BLE w wersji 4.0. Nie SpO₂ % off pasek; zaimportuj WHOOP CSV za prawdziwy %."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* estimativa da unidade: temperatura da pele é uma variação noturna de ±°C (dependente do firmware); nenhum passo via BLE em 4.0. Sem SpO₂ % of na pulseira; importe um arquivo CSV de WHOOP para um valor real."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* оценка на устройстве: температура кожи — это ночное отклонение ±°C (зависит от прошивки); шаги по BLE недоступны на 4.0. Кислород в крови (SpO₂) с браслета не передаётся; импортируйте CSV WHOOP, чтобы получить реальный %."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 设备端估算：皮肤温度为每晚 ±°C 偏差（取决于固件）；4.0 无法通过 BLE 读取步数。手环无法提供 SpO₂ %；导入 WHOOP CSV 可获得真实百分比。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 的偏差值（視韌體而定）；4.0 無法透過 BLE 讀取步數。手環無法提供 SpO₂ %；匯入 WHOOP CSV 才能取得真實百分比。"
-          }
-        }
-      }
-    },
     "**A calmer look.** Clearer cards, page-based Settings and nutrition from Apple Health, under the new name NOOP Forge." : {
       "localizations" : {
         "de" : {
@@ -103736,7 +103550,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% omax-Wert"
+            "value" : "% vom Max."
           }
         },
         "en" : {
@@ -103748,13 +103562,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% o potencia máxima"
+            "value" : "% del máx."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% oVO₂max"
+            "value" : "% du max"
           }
         },
         "it" : {
@@ -103766,13 +103580,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% omaksymalna siła"
+            "value" : "% maks."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% of máximo"
+            "value" : "% do máx."
           }
         },
         "ru" : {
@@ -113779,7 +113593,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@–%@ %% omax"
+            "value" : "%@–%@ %% vom Max."
           }
         },
         "en" : {
@@ -113791,7 +113605,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@–%@%% opotencia máxima"
+            "value" : "%@–%@ %% del máx."
           }
         },
         "fr" : {
@@ -113809,13 +113623,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@–%@ %% of maks"
+            "value" : "%@–%@ %% maks."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@–%@ %% of máximo"
+            "value" : "%@–%@ %% do máx."
           }
         },
         "ru" : {
@@ -120139,170 +119953,6 @@
         }
       }
     },
-    "%lld chunks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Chunks"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld bloques"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld blocs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld blocchi"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kawałki %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld pedaços"
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмента"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментов"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмент"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментов"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 个数据块"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 個資料塊"
-          }
-        }
-      }
-    },
-    "%lld chunks pulled" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Chunks geladen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld bloques descargados"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld blocs récupérés"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld blocchi scaricati"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyciągnięto fragmenty %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld pedaços puxados"
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмента получено"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментов получено"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмент получен"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментов получено"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已拉取 %lld 个数据块"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已拉取 %lld 個資料塊"
-          }
-        }
-      }
-    },
     "%lld come up when they're relevant" : {
       "localizations" : {
         "de" : {
@@ -122078,9 +121728,21 @@
     "%lld exercises" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Übungen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Übung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Übungen"
+                }
+              }
+            }
           }
         },
         "en" : {
@@ -122102,39 +121764,135 @@
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ejercicios"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ejercicio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ejercicios"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld exercices"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercice"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercices"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esercizi %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld esercizio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld esercizi"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczenia %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ćwiczenie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ćwiczenia"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ćwiczeń"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ćwiczenia"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld exercícios"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercício"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercícios"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld упражнения"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld упражнение"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld упражнения"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld упражнений"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld упражнения"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
@@ -127708,203 +127466,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 個重疊日 · %@ %@ 相關性"
-          }
-        }
-      }
-    },
-    "%lld pages behind at connect" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Seite Rückstand bei Verbindungsaufbau"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Seiten Rückstand bei Verbindungsaufbau"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld page behind at connect"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pages behind at connect"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld página de retraso al conectar"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld páginas de retraso al conectar"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld page de retard à la connexion"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pages de retard à la connexion"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pagina di ritardo alla connessione"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pagine di ritardo alla connessione"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld strony zaległości przy połączeniu"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stron zaległości przy połączeniu"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld strona zaległości przy połączeniu"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld strony zaległości przy połączeniu"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld página em atraso na ligação"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld páginas em atraso na ligação"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld страницы отставания при подключении"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld страниц отставания при подключении"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld страница отставания при подключении"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld страницы отставания при подключении"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "连接时落后 %lld 页"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "連線時落後 %lld 頁"
-                }
-              }
-            }
           }
         }
       }
@@ -179344,7 +178905,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto"
+            "value" : "Automatico"
           }
         },
         "pl" : {
@@ -184625,7 +184186,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bandschlafzustand"
+            "value" : "Schlafzustand laut Strap"
           }
         },
         "en" : {
@@ -184637,37 +184198,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estado de suspensión de la banda"
+            "value" : "Estado de sueño según la pulsera"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "État de veille de la bande"
+            "value" : "État de sommeil selon le bracelet"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stato di sospensione della banda"
+            "value" : "Stato del sonno secondo la fascia"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stan snu według opaski"
+            "value" : "Stan snu według paska"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estado de suspensão da banda"
+            "value" : "Estado de sono segundo a pulseira"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Состояние сна группы"
+            "value" : "Состояние сна по данным браслета"
           }
         },
         "zh-Hans" : {
@@ -217437,7 +216998,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coachинг"
+            "value" : "Коучинг"
           }
         },
         "zh-Hans" : {
@@ -217559,7 +217120,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coachинговая модель"
+            "value" : "Модель коучинга"
           }
         },
         "zh-Hans" : {
@@ -217623,7 +217184,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coachинг стиль"
+            "value" : "Стиль коучинга"
           }
         },
         "zh-Hans" : {
@@ -222807,64 +222368,6 @@
         }
       }
     },
-    "Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a bonded connection." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinde deinen Strap. „Beruhige mich“ ist ein spürbarer Rhythmus am Handgelenk und braucht daher eine gekoppelte Verbindung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecta tu pulsera. Cálmame es un ritmo que se siente en la muñeca, así que necesita una conexión vinculada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez votre bracelet. Apaisez-moi est un rythme ressenti au poignet, cela nécessite donc une connexion associée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collega la tua fascia, Calmami è un ritmo percepito sul polso, quindi necessita di una connessione associata."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podłącz pasek. Uspokaj mnie to wyczuwalny rytm na nadgarstku, więc wymaga trwałego połączenia."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liga a tua pulseira. Acalmar é um ritmo sentido no pulso, por isso precisa de uma ligação forte."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подключите браслет. Функция «Успокоить меня» — это тактильный ритм на запястье, поэтому нужно привязанное соединение."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接你的手环 ，「让我平静」是手腕上可感知的节律，因此需要已绑定的连接。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "連接你的手環 ，「讓我平靜」是手腕上可感知的節律，因此需要已綁定的連接。"
-          }
-        }
-      }
-    },
     "Connect your WHOOP 5/MG to start a raw-data session." : {
       "localizations" : {
         "de" : {
@@ -224959,55 +224462,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitwirkende"
+            "value" : "Einflüsse"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colaboradores"
+            "value" : "Factores"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contributeurs"
+            "value" : "Facteurs"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collaboratori"
+            "value" : "Fattori"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Współautorzy"
+            "value" : "Czynniki"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colaboradores"
+            "value" : "Fatores"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Участники"
+            "value" : "Факторы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "贡献者"
+            "value" : "影响因素"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "貢獻者"
+            "value" : "影響因素"
           }
         }
       }
@@ -228789,70 +228292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由 Forge 在本地創建。該計劃不包含已完成的鍛鍊或追蹤器識別碼。"
-          }
-        }
-      }
-    },
-    "Crunching your raw streams…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Rohdaten werden verarbeitet…"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crunching your raw streams…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procesando tus flujos de datos…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Traitement de vos flux bruts…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elaborazione dei tuoi flussi grezzi…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przetwarzanie surowych strumieni…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Processando os teus streams brutos…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обрабатываю исходные данные…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在处理你的原始数据流…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在處理你的原始資料流…"
           }
         }
       }
@@ -271983,128 +271422,6 @@
         }
       }
     },
-    "Finishing the pairing handshake. Sync now becomes available once the strap is paired." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopplungs-Handshake wird abgeschlossen. „Jetzt synchronisieren“ wird verfügbar, sobald der Strap gekoppelt ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminando el handshake de emparejamiento. Sincronizar ahora estará disponible una vez que la pulsera esté emparejada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finalisation de la poignée de main d'appairage. La synchronisation immédiate devient disponible une fois le bracelet appairé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completamento della procedura di abbinamento. La sincronizzazione immediata sarà disponibile una volta abbinata la fascia."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończenie uścisku dłoni w ramach parowania. Synchronizacja staje się teraz dostępna po sparowaniu paska."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finalização do aperto de mão de emparelhamento. A sincronização fica agora disponível quando a bracelete é emparelhada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершение процедуры сопряжения. Синхронизация станет доступна, как только браслет будет сопряжён."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在完成配对握手。手环配对后即可使用同步。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在完成配對交握。手環配對完成後，即可使用「立即同步」。"
-          }
-        }
-      }
-    },
-    "Fire a single haptic pulse on the strap (requires a bonded connection)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einen einzelnen haptischen Impuls am Strap auslösen (erfordert eine gekoppelte Verbindung)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fire a single haptic pulse on the strap (requires a bonded connection)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Emite un único pulso háptico en la pulsera (requiere una conexión vinculada)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envoyer une impulsion haptique sur le bracelet (nécessite une connexion associée)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invia un singolo impulso aptico alla fascia (richiede una connessione abbinata)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wystrzel pojedynczy impuls dotykowy na pasku (wymagane połączenie)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dispare um único pulso háptico na bracelete (requer uma ligação colada)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отправить один виброимпульс на браслет (требуется сопряжённое подключение)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在手环上触发一次触感脉冲（需要已绑定的连接）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在手環上觸發一次觸感脈衝（需要已綁定的連接）"
-          }
-        }
-      }
-    },
     "Fire a test buzz now" : {
       "localizations" : {
         "de" : {
@@ -285344,7 +284661,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "Feedback aptico"
           }
         },
         "pl" : {
@@ -286783,13 +286100,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "corazón"
+            "value" : "Corazón"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coeur"
+            "value" : "Cœur"
           }
         },
         "it" : {
@@ -320306,19 +319623,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Letzte Bewegung %@ Sekunden zuvor"
+            "value" : "Letzter Schritt vor %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último paso %@ atrás"
+            "value" : "Último paso hace %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernière étape (%@) auparavant."
+            "value" : "Dernière étape il y a %@"
           }
         },
         "it" : {
@@ -320330,13 +319647,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatni krok %@ temu."
+            "value" : "Ostatni krok %@ temu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último passo %@ atrás."
+            "value" : "Último passo há %@"
           }
         },
         "ru" : {
@@ -320348,13 +319665,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最后 %@ 秒"
+            "value" : "最后一步在 %@ 前"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後一個步驟%@剛才"
+            "value" : "最後一步在 %@ 前"
           }
         }
       }
@@ -327200,64 +326517,6 @@
         }
       }
     },
-    "Live heart rate is streaming, but your strap is not fully paired. The encrypted pairing is what carries motion, skin temperature, SpO₂ and respiratory rate — without it, sleep is staged from heart rate alone. Buzz, alarms and history sync need it too." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live-Herzschlag wird übertragen, aber dein Stützband ist nicht vollständig verbunden. Die verschlüsselte Verbindung überträgt Bewegung, Hauttemperatur, SpO₂ und Atemfrequenz – ohne sie wird der Schlaf aus dem Herzschlag allein erstellt. Vibration, Alarme und die Synchronisation der Geschichte benötigen sie ebenfalls."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La frecuencia cardíaca en vivo se está transmitiendo, pero su correa no está completamente emparejada. La conexión cifrada es la que transmite movimiento, temperatura de la piel, SpO₂ y ritmo respiratorio — sin ella, la fase de sueño se calcula a partir de la frecuencia cardíaca sola. El seguimiento de movimientos, las alarmas y la sincronización de la historia también lo requieren."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La fréquence cardiaque en direct est transmise, mais votre montre n’est pas complètement connectée. La connexion cryptée transmet l’activité, la température de la peau, la saturation en oxygène et le rythme respiratoire — sans elle, le sommeil est estimé uniquement à partir de la fréquence cardiaque. Les notifications, les alarmes et le syncrétisme des données nécessitent cette connexion."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La frequenza cardiaca in tempo reale è attiva, ma l’orologio non è completamente collegato. La connessione crittografata trasmette movimento, temperatura della pelle, ossigeno nel sangue e frequenza respiratoria — senza di essa, il sonno viene stimolato solo dalla frequenza cardiaca. Anche i segnali, gli allarmi e il sincronismo della cronologia ne hanno bisogno."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live puls jest strumieniowany, ale pasek nie jest całkowicie sparowany. Szyfrowane połączenie jest tym, co przenosi ruch, temperaturę skóry, SpO₂ i częstotliwość oddychania — bez niego sen jest symulowany na podstawie pulsu. Sygnały, alerty i historia synchronizacji również wymagają tego."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A frequência cardíaca ao vivo está sendo transmitida, mas sua pulseira não está totalmente conectada. A conexão criptografada é responsável pela movimentação, temperatura da pele, SpO₂ e taxa respiratória — sem ela, o sono é classificado apenas pela frequência cardíaca. Somar, alarmes e sincronização de histórico também precisam disso."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Движение от Live частоты сердца прогрузит, но ремень не полностью подключен. Защищенная связь передает движение, температуру кожи, SpO₂ и частоту дыхания — без нее сон формируется только по частоте сердца. Для сигнала, оповещений и синхронизации истории также требуется."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "实时心率正在流式传输，但您的带子尚未完全配对。加密配对负责传输运动、皮肤温度、SpO₂ 和呼吸率——没有它，睡眠将仅基于心率进行阶段化。震动、警报和历史同步也需要它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活的心率在上升 但你的帶子還沒有完全對齊 加密的配對是攜帶運動,皮膚溫度,SpO2和呼吸速率的——沒有它,睡眠就由心率單獨進行. 巴斯,警報和歷史同步也需要它。"
-          }
-        }
-      }
-    },
     "Live heart rate on bands that don't need pairing. Help us test." : {
       "localizations" : {
         "de" : {
@@ -327610,64 +326869,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即時心率"
-          }
-        }
-      }
-    },
-    "Live HR (not fully paired)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live-HF (nicht vollständig gekoppelt)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC en vivo (no emparejada del todo)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC en direct (association incomplète)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC in diretta (associazione non completa)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tętno na żywo (nie w pełni sparowane)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RH em direto (não totalmente emparelhado)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пульс в реальном времени (сопряжение не завершено)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "实时心率（未完全配对）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "即時心率（未完全配對）"
           }
         }
       }
@@ -419476,7 +418677,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off"
+            "value" : "Disattivato"
           }
         },
         "pl" : {
@@ -427780,64 +426981,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開進行中的訓練"
-          }
-        }
-      }
-    },
-    "Open Today once and this fills in." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute einmal öffnen, dann ist alles bereit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Hoy una vez y esto se completará."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez Aujourd’hui une fois et cela sera complété."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri Oggi una volta e tutto verrà caricato."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz „Dzisiaj” raz i zostanie ono uzupełnione."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Hoje uma vez e isso será preenchido."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть «Сегодня» один раз, и это завершится."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一次打开今日，即可完成。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一次開啟「今天」，即可完成。"
           }
         }
       }
@@ -463295,7 +462438,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jetzt Fitness Age aktualisieren"
+            "value" : "Jetzt Fitnessalter aktualisieren"
           }
         },
         "en" : {
@@ -490057,7 +489200,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impostato"
+            "value" : "Imposta"
           }
         },
         "pl" : {
@@ -490081,13 +489224,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "套装"
+            "value" : "设定"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "套裝"
+            "value" : "設定"
           }
         }
       }
@@ -529338,88 +528481,6 @@
         }
       }
     },
-    "Synced · %lld chunks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisiert · %lld Chunks"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizado · %lld fragmentos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisé · %lld blocs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizzato · %lld blocchi"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zsynchronizowano · %lld fragmentów"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizado · %lld blocos"
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизировано · %lld блока"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизировано · %lld блоков"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизировано · %lld блок"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизировано · %lld блоков"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已同步 · %lld 个数据块"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已同步 · %lld 個資料塊"
-          }
-        }
-      }
-    },
     "Synced %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -529839,399 +528900,6 @@
         }
       }
     },
-    "Syncing strap history, %lld chunks" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verlaufssynchronisierung des Straps läuft, %lld Chunk"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verlaufssynchronisierung des Straps läuft, %lld Chunks"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Syncing strap history, %lld chunk"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Syncing strap history, %lld chunks"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizando el historial de la pulsera, %lld bloque"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizando el historial de la pulsera, %lld bloques"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronisation de l'historique du bracelet, %lld bloc"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronisation de l'historique du bracelet, %lld blocs"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizzazione della cronologia della fascia, %lld blocco"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizzazione della cronologia della fascia, %lld blocchi"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragmenty"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragmentów"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragment"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragmentu"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A sincronizar o histórico da bracelete, %lld pedaço"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A sincronizar o histórico da bracelete, %lld pedaços"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагмента"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагментов"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагмент"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагмента"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "正在同步手环历史记录，%lld 个数据块"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "正在同步手環歷史記錄，%lld 個資料塊"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Syncing strap history, %lld chunks, %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verlaufssynchronisierung des Straps läuft, %lld Chunk, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verlaufssynchronisierung des Straps läuft, %lld Chunks, %@"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Syncing strap history, %lld chunk, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Syncing strap history, %lld chunks, %@"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizando el historial de la pulsera, %lld bloque, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizando el historial de la pulsera, %lld bloques, %@"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronisation de l'historique du bracelet, %lld bloc, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronisation de l'historique du bracelet, %lld blocs, %@"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizzazione della cronologia della fascia, %lld blocco, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sincronizzazione della cronologia della fascia, %lld blocchi, %@"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragmenty, %@"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragmentów, %@"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragment, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Synchronizowanie historii paska, %lld fragmentu, %@"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A sincronizar o histórico da bracelete, %lld pedaço, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A sincronizar o histórico da bracelete, %lld pedaços, %@"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагмента, %@"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагментов, %@"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагмент, %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация истории браслета, %lld фрагмента, %@"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "正在同步手环历史记录，%lld 个数据块，%@"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "正在同步手環歷史記錄，%lld 個資料塊，%@"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Syncing strap history, chunk %lld" : {
       "localizations" : {
         "de" : {
@@ -530472,94 +529140,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步中…"
-          }
-        }
-      }
-    },
-    "Syncing… %lld chunks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisierung... %lld Blöcke"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Syncing… %lld chunks"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizando... %lld fragmentos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisation… morceaux %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizzazione… %lld blocchi"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronizowanie… porcje: %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizando… %lld pedaços"
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация… %lld блока"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация… %lld блоков"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация… %lld блок"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Синхронизация… %lld блоков"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在同步... %lld 块"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在同步... %lld 區塊"
           }
         }
       }
@@ -547920,70 +546500,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這不是過度訓練的診斷。過度訓練只能由醫生在數月觀察並排除其他原因後確診。如果表現和身體感受數週都沒有好轉，請就醫檢查。"
-          }
-        }
-      }
-    },
-    "This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mal der Dauer ergibt diese Zahl die Last des Trainings. So lassen sich ganz verschiedene Trainings miteinander vergleichen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto es el RPE de sesión. Multiplicado por la duración da la carga de sesión: la única cifra comparable entre entrenamientos completamente distintos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est le RPE de séance. Multiplié par la durée, il donne la charge de séance — le seul chiffre comparable entre des entraînements totalement différents."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo è l'RPE della sessione. Moltiplicato per la durata dà il carico della sessione: l'unico numero confrontabile fra allenamenti completamente diversi."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To jest RPE sesji. Pomnożone przez czas trwania daje obciążenie sesji – jedyną liczbę porównywalną między zupełnie różnymi treningami."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isto é o RPE da sessão. Multiplicado pela duração dá a carga da sessão — o único número comparável entre treinos completamente diferentes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это RPE сессии. Умноженный на её длительность, он даёт нагрузку сессии — единственную величину, сравнимую между совершенно разными тренировками."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这是整场 RPE。乘以训练时长就得到训练负荷——唯一能在完全不同的训练之间比较的数字。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是整場 RPE。乘以訓練時長就得到訓練負荷——唯一能在完全不同的訓練之間比較的數字。"
           }
         }
       }
@@ -593018,64 +591534,6 @@
       },
       "shouldTranslate" : false
     },
-    "WHOOP Strap (Live BLE)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP-Strap (Live-BLE)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulsera WHOOP (BLE en vivo)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bracelet WHOOP (BLE en direct)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fascia WHOOP (BLE dal vivo)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pasek WHOOP (na żywo BLE)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correia WHOOP (BLE em direto)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Браслет WHOOP (Live BLE)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 手环（实时 BLE）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 手環（即時 BLE）"
-          }
-        }
-      }
-    },
     "WHOOP straps don't appear in your %@'s Bluetooth settings. They advertise on a custom profile that only apps like Forge can find, so there's nothing to pair there, and you shouldn't try." : {
       "localizations" : {
         "de" : {
@@ -595693,64 +594151,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "制定今天的會議..."
-          }
-        }
-      }
-    },
-    "Working out what matters" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Wichtigste im Blick behalten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identificar lo esencial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découvrir ce qui compte."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scoprire cosa conta"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poznaj to, co jest ważne."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descobrir o que importa."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Работайте над тем, что важно"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "探索关键因素"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找出真正重要的內容。"
           }
         }
       }
@@ -601723,70 +600123,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果你今晚睡大約 %3$@，你醒來時的Recovery可能在 %1$lld ± %2$lld 左右。"
-          }
-        }
-      }
-    },
-    "You'll need to paste it again to reconnect. This is different from Disconnect, which keeps the key." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du musst ihn zum erneuten Verbinden wieder einfügen. Das ist etwas anderes als „Trennen“, wobei der Schlüssel erhalten bleibt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You'll need to paste it again to reconnect. This is different from Disconnect, which keeps the key."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tendrás que pegarla de nuevo para reconectar. Esto es diferente de Desconectar, que conserva la clave."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous devrez la coller à nouveau pour vous reconnecter. C'est différent de Déconnecter, qui conserve la clé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dovrai incollarlo di nuovo per riconnetterti. Questo è diverso da Disconnect, che mantiene la chiave."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aby połączyć się ponownie, trzeba będzie wkleić go jeszcze raz. To co innego niż Rozłącz, które zachowuje klucz."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você precisará colá-lo novamente para reconectar. Isso é diferente de Disconnect, que mantém a chave."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для повторного подключения вам придется вставить его еще раз. Это отличается от Disconnect, который сохраняет ключ."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您需要再次粘贴它才能重新连接。这与 Disconnect 不同，Disconnect 保留密钥。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您需要再次貼上它才能重新連接。這與 Disconnect 不同，Disconnect 保留密鑰。"
           }
         }
       }
@@ -611126,122 +609462,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的手環已在同步中。"
-          }
-        }
-      }
-    },
-    "Your strap is bonded · %lld%% battery." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Strap ist gekoppelt · %lld %% Akku."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu pulsera está vinculada · %lld%% de batería."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre bracelet est associé · %lld%% de batterie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua fascia è abbinata · %lld%% di batteria."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój pasek jest podłączony · Bateria %lld%%."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A tua bracelete está colada · bateria %lld%%."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваш браслет сопряжён · заряд %lld%%."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的手环已绑定 · 电量 %lld%%。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的手環已配對綁定 · 電量 %lld%%。"
-          }
-        }
-      }
-    },
-    "Your strap is bonded and ready to stream." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Strap ist verbunden und sendet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu pulsera está vinculada y lista para transmitir."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre bracelet est associé et prêt à transmettre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua fascia è abbinata e pronta a trasmettere."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój pasek jest połączony i gotowy do transmisji strumieniowej."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A tua bracelete está colada e pronta para transmissão."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваш браслет сопряжён и готов передавать данные."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的手环已绑定，随时可以传输数据。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的手環已配對綁定，準備開始串流。"
           }
         }
       }
@@ -905824,13 +904044,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHOOP-Strap"
+            "value" : "WHOOP Strap"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correa WHOOP"
+            "value" : "Pulsera WHOOP"
           }
         },
         "fr" : {
@@ -905848,7 +904068,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opaska WHOOP"
+            "value" : "Pasek WHOOP"
           }
         },
         "it" : {
@@ -949173,7 +947393,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frequenz"
+            "value" : "Kadenz"
           }
         },
         "es" : {
@@ -1023008,6 +1021228,2654 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你一天中什麼時候活動"
+          }
+        }
+      }
+    },
+    "Works with a strap that is paired with Forge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geht mit einem Strap, der mit Forge gekoppelt ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona con una pulsera emparejada con Forge."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne avec un bracelet associé à Forge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona con una fascia abbinata a Forge."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa z paskiem sparowanym z Forge."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona com uma pulseira emparelhada com o Forge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает с браслетом, сопряжённым с Forge."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于已与 Forge 配对的手环。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於已與 Forge 配對的手環。"
+          }
+        }
+      }
+    },
+    "Sign out of ChatGPT?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von ChatGPT abmelden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar sesión en ChatGPT?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter de ChatGPT ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnettersi da ChatGPT?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wylogować się z ChatGPT?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sessão no ChatGPT?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из ChatGPT?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 ChatGPT？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出 ChatGPT？"
+          }
+        }
+      }
+    },
+    "The key is deleted from this phone. You'll need to paste it again to reconnect." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel wird von diesem Handy gelöscht. Zum Verbinden musst du ihn wieder einfügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave se borra de este teléfono. Tendrás que pegarla de nuevo para reconectar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé est supprimée de ce téléphone. Tu devras la coller à nouveau pour te reconnecter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chiave viene eliminata da questo telefono. Dovrai incollarla di nuovo per riconnetterti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz zostanie usunięty z tego telefonu. Aby połączyć się ponownie, musisz wkleić go jeszcze raz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave é apagada deste telemóvel. Terás de a colar de novo para voltares a ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ будет удалён с этого телефона. Чтобы подключиться снова, его нужно вставить ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥将从这部手机中删除。要重新连接，你需要再次粘贴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鑰將從這部手機中刪除。要重新連線，你需要再次貼上。"
+          }
+        }
+      }
+    },
+    "Calculating your scores…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Werte werden berechnet…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando tus puntuaciones…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul de tes scores…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolo dei tuoi punteggi…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obliczanie twoich wyników…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calcular as tuas pontuações…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считаем твои показатели…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在计算你的分数…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在計算你的分數…"
+          }
+        }
+      }
+    },
+    "Recovery weighs your HRV against what is usual for you (~55%%), resting heart rate (~20%%), rest quality (~15%%), breathing (~5%%) and how far your skin temperature is from your usual (~5%%). Strain counts how hard your heart worked, from 0 to %@: a minute counts for more the closer your pulse is to your maximum. Sleep comes from movement and heart rate. Everything is calculated on this device from what the strap measured, for every day you wore it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery vergleicht deine HRV mit dem, was für dich üblich ist (~55 %%), dazu Ruhepuls (~20 %%), Schlafqualität (~15 %%), Atmung (~5 %%) und wie weit deine Hauttemperatur von deinem Üblichen abweicht (~5 %%). Strain zählt, wie sehr dein Herz gearbeitet hat, von 0 bis %@: Eine Minute zählt mehr, je näher dein Puls an deinem Maximum liegt. Sleep kommt aus Bewegung und Puls. Alles wird auf diesem Gerät aus dem berechnet, was der Strap gemessen hat, für jeden Tag, an dem du ihn getragen hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery compara tu HRV con lo que es habitual en ti (~55 %%), la frecuencia cardíaca en reposo (~20 %%), la calidad del descanso (~15 %%), la respiración (~5 %%) y cuánto se aleja la temperatura de tu piel de lo habitual (~5 %%). Strain cuenta cuánto ha trabajado tu corazón, de 0 a %@: un minuto cuenta más cuanto más cerca está tu pulso del máximo. Sleep sale del movimiento y del pulso. Todo se calcula en este dispositivo a partir de lo que midió la pulsera, para cada día que la llevaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery compare ta VFC à ce qui est habituel pour toi (~55 %%), au pouls au repos (~20 %%), à la qualité du repos (~15 %%), à la respiration (~5 %%) et à l'écart de la température de ta peau par rapport à ton habituel (~5 %%). Strain compte l'effort de ton cœur, de 0 à %@ : plus ton pouls est proche de ton maximum, plus une minute compte. Sleep vient du mouvement et du pouls. Tout est calculé sur cet appareil à partir de ce que le bracelet a mesuré, pour chaque jour où tu l'as porté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery confronta la tua HRV con ciò che è abituale per te (~55 %%), il polso a riposo (~20 %%), la qualità del riposo (~15 %%), la respirazione (~5 %%) e quanto la temperatura della pelle si discosta dal tuo solito (~5 %%). Strain conta quanto ha lavorato il tuo cuore, da 0 a %@: un minuto conta di più quanto più il polso è vicino al massimo. Sleep deriva dal movimento e dal polso. Tutto è calcolato su questo dispositivo da ciò che la fascia ha misurato, per ogni giorno in cui l'hai indossata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery porównuje twoje HRV z tym, co jest dla ciebie typowe (~55 %%), tętno spoczynkowe (~20 %%), jakość odpoczynku (~15 %%), oddech (~5 %%) i to, jak bardzo temperatura skóry odbiega od normy (~5 %%). Strain liczy, jak ciężko pracowało twoje serce, od 0 do %@: minuta liczy się tym bardziej, im bliżej maksimum jest twoje tętno. Sleep wynika z ruchu i tętna. Wszystko jest liczone na tym urządzeniu z tego, co zmierzył pasek, dla każdego dnia, w którym go nosisz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Recovery compara a tua HRV com o que é habitual em ti (~55 %%), o pulso em repouso (~20 %%), a qualidade do descanso (~15 %%), a respiração (~5 %%) e o quanto a temperatura da tua pele se afasta do habitual (~5 %%). O Strain conta o quanto o teu coração trabalhou, de 0 a %@: um minuto conta mais quanto mais perto do máximo estiver o teu pulso. O Sleep vem do movimento e do pulso. Tudo é calculado neste dispositivo a partir do que a pulseira mediu, em cada dia em que a usaste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery сравнивает твою HRV с тем, что для тебя обычно (~55 %%), пульс в покое (~20 %%), качество отдыха (~15 %%), дыхание (~5 %%) и то, насколько температура кожи отличается от обычной (~5 %%). Strain считает, насколько тяжело работало твоё сердце, от 0 до %@: чем ближе пульс к максимуму, тем больше значит минута. Sleep берётся из движения и пульса. Всё считается на этом устройстве по данным браслета за каждый день, когда ты его носил."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery 把你的 HRV 与你的常态对比（约 55%%），再结合静息心率（约 20%%）、休息质量（约 15%%）、呼吸（约 5%%）以及皮肤温度偏离常态的程度（约 5%%）。Strain 计算你的心脏工作得有多辛苦，范围 0 到 %@：脉搏越接近最大值，一分钟的权重就越大。Sleep 来自运动和心率。所有计算都在此设备上根据手环的测量数据完成，覆盖你佩戴手环的每一天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery 把你的 HRV 與你的常態對比（約 55%%），再結合靜息心率（約 20%%）、休息品質（約 15%%）、呼吸（約 5%%）以及皮膚溫度偏離常態的程度（約 5%%）。Strain 計算你的心臟工作得有多辛苦，範圍 0 到 %@：脈搏越接近最大值，一分鐘的權重就越大。Sleep 來自動作和心率。所有計算都在此裝置上根據手環的測量資料完成，涵蓋你佩戴手環的每一天。"
+          }
+        }
+      }
+    },
+    "Finding what matters today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wichtigste für heute wird gesucht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando lo más importante de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de l'essentiel pour aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca di ciò che conta oggi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukanie tego, co dziś najważniejsze"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A procurar o mais importante de hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищем главное на сегодня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在找出今天最重要的事"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在找出今天最重要的事"
+          }
+        }
+      }
+    },
+    "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over Bluetooth on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Auf dem Gerät geschätzt: Die Hauttemperatur ist eine nächtliche Abweichung in ±°C (je nach Firmware). Beim 4.0 gibt es keine Schritte über Bluetooth. Kein SpO₂ in % vom Strap; importiere eine WHOOP-CSV für einen echten Wert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Estimación en el dispositivo: la temperatura de la piel es una desviación nocturna en ±°C (según el firmware). El 4.0 no da pasos por Bluetooth. Sin SpO₂ en % desde la pulsera; importa un CSV de WHOOP para un valor real."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Estimation sur l'appareil : la température de la peau est un écart nocturne en ±°C (selon le firmware). Le 4.0 ne donne pas de pas par Bluetooth. Pas de SpO₂ en % depuis le bracelet ; importe un CSV WHOOP pour une valeur réelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Stima sul dispositivo: la temperatura della pelle è una deviazione notturna in ±°C (dipende dal firmware). Il 4.0 non fornisce passi via Bluetooth. Nessun SpO₂ in % dalla fascia; importa un CSV WHOOP per un valore reale."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Szacunek na urządzeniu: temperatura skóry to nocne odchylenie w ±°C (zależnie od oprogramowania). Model 4.0 nie podaje kroków przez Bluetooth. Brak SpO₂ w % z paska; zaimportuj plik CSV WHOOP, aby zobaczyć prawdziwą wartość."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Estimativa no dispositivo: a temperatura da pele é um desvio noturno em ±°C (consoante o firmware). O 4.0 não dá passos por Bluetooth. Sem SpO₂ em % a partir da pulseira; importa um CSV da WHOOP para um valor real."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Оценка на устройстве: температура кожи показана как ночное отклонение в ±°C (зависит от прошивки). У 4.0 нет шагов по Bluetooth. SpO₂ в % с браслета не поступает; импортируй CSV WHOOP, чтобы получить настоящее значение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 设备端估算：皮肤温度为每晚 ±°C 的偏差（取决于固件）。4.0 无法通过蓝牙获取步数。手环不提供 SpO₂ %；导入 WHOOP CSV 可获得真实数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 的偏差（視韌體而定）。4.0 無法透過藍牙取得步數。手環不提供 SpO₂ %；匯入 WHOOP CSV 可取得真實數值。"
+          }
+        }
+      }
+    },
+    "Syncing… %lld parts" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisierung… %lld Teil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisierung… %lld Teile"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Syncing… %lld part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Syncing… %lld parts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizando… %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizando… %lld partes"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisation… %lld partie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisation… %lld parties"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzazione… %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzazione… %lld parti"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja… %lld część"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja… %lld części"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja… %lld części"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja… %lld części"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A sincronizar… %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A sincronizar… %lld partes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация… %lld часть"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация… %lld части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация… %lld частей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация… %lld части"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步中… %lld 部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步中… %lld 部分"
+          }
+        }
+      }
+    },
+    "Synced · %lld parts" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisiert · %lld Teil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisiert · %lld Teile"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synced · %lld part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synced · %lld parts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizado · %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizado · %lld partes"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisé · %lld partie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisé · %lld parties"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzato · %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzato · %lld parti"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsynchronizowano · %lld część"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsynchronizowano · %lld części"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsynchronizowano · %lld części"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zsynchronizowano · %lld części"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizado · %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizado · %lld partes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизировано · %lld часть"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизировано · %lld части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизировано · %lld частей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизировано · %lld части"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已同步 · %lld 部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已同步 · %lld 部分"
+          }
+        }
+      }
+    },
+    "Syncing strap history, %lld parts" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strap-Verlauf wird synchronisiert, %lld Teil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strap-Verlauf wird synchronisiert, %lld Teile"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Syncing strap history, %lld part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Syncing strap history, %lld parts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizando el historial de la pulsera, %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizando el historial de la pulsera, %lld partes"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisation de l'historique du bracelet, %lld partie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisation de l'historique du bracelet, %lld parties"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzazione della cronologia della fascia, %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzazione della cronologia della fascia, %lld parti"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld część"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld części"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld części"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld części"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A sincronizar o histórico da pulseira, %lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A sincronizar o histórico da pulseira, %lld partes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld часть"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld частей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld части"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步手环历史，%lld 部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步手環歷史，%lld 部分"
+          }
+        }
+      }
+    },
+    "Syncing strap history, %lld parts, %@" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strap-Verlauf wird synchronisiert, %lld Teil, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strap-Verlauf wird synchronisiert, %lld Teile, %@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Syncing strap history, %lld part, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Syncing strap history, %lld parts, %@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizando el historial de la pulsera, %lld parte, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizando el historial de la pulsera, %lld partes, %@"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisation de l'historique du bracelet, %lld partie, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronisation de l'historique du bracelet, %lld parties, %@"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzazione della cronologia della fascia, %lld parte, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sincronizzazione della cronologia della fascia, %lld parti, %@"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld część, %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld części, %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld części, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Synchronizacja historii paska, %lld części, %@"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A sincronizar o histórico da pulseira, %lld parte, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A sincronizar o histórico da pulseira, %lld partes, %@"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld часть, %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld части, %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld частей, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизация истории браслета, %lld части, %@"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步手环历史，%lld 部分，%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步手環歷史，%lld 部分，%@"
+          }
+        }
+      }
+    },
+    "%lld pages still on the strap" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Seite noch auf dem Strap"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Seiten noch auf dem Strap"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page still on the strap"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages still on the strap"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld página aún en la pulsera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld páginas aún en la pulsera"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page encore sur le bracelet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages encore sur le bracelet"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pagina ancora sulla fascia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pagine ancora sulla fascia"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld strona wciąż na pasku"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld strony wciąż na pasku"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stron wciąż na pasku"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld strony wciąż na pasku"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld página ainda na pulseira"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld páginas ainda na pulseira"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld страница ещё на браслете"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld страницы ещё на браслете"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld страниц ещё на браслете"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld страницы ещё на браслете"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环上还有 %lld 页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環上還有 %lld 頁"
+          }
+        }
+      }
+    },
+    "%lld parts loaded" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Teil geladen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Teile geladen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld part loaded"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parts loaded"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte cargada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partes cargadas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partie chargée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parties chargées"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte caricata"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parti caricate"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld część wczytana"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld części wczytane"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld części wczytanych"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld części wczytanych"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte carregada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partes carregadas"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "загружена %lld часть"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "загружены %lld части"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "загружено %lld частей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "загружено %lld части"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加载 %lld 部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已載入 %lld 部分"
+          }
+        }
+      }
+    },
+    "fasting.left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übrig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimasto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restante"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩餘"
+          }
+        }
+      }
+    },
+    "time.clock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godzina"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
+        }
+      }
+    },
+    "time.end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束"
+          }
+        }
+      }
+    },
+    "sleep.time.asleep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeschlafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asleep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endormi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addormentato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaśnięcie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adormecido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Засыпание"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入睡"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入睡"
+          }
+        }
+      }
+    },
+    "journal.stack.set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conjunto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensemble"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zestaw"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conjunto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набор"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "组合"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組合"
+          }
+        }
+      }
+    },
+    "Connected, not fully paired" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden, nicht vollständig gekoppelt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada, no del todo emparejada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté, pas entièrement associé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connessa, non del tutto abbinata"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączono, nie w pełni sparowano"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligada, não totalmente emparelhada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключён, не полностью сопряжён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接，尚未完全配对"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已連線，尚未完全配對"
+          }
+        }
+      }
+    },
+    "Your pulse arrives. Motion, skin temperature, blood oxygen and breathing rate only come once the strap is fully paired, so sleep is judged from your pulse alone. Buzzing, alarms and sync need it too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Puls kommt an. Bewegung, Hauttemperatur, Blutsauerstoff und Atemfrequenz kommen erst, wenn der Strap vollständig gekoppelt ist, deshalb wird der Schlaf nur aus dem Puls bestimmt. Auch Vibrieren, Wecker und Synchronisieren brauchen das."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulso llega. El movimiento, la temperatura de la piel, el oxígeno en sangre y la frecuencia respiratoria solo llegan cuando la pulsera está del todo emparejada, así que el sueño se juzga solo por tu pulso. Vibrar, las alarmas y la sincronización también lo necesitan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton pouls arrive. Le mouvement, la température de la peau, l'oxygène dans le sang et la fréquence respiratoire n'arrivent que lorsque le bracelet est entièrement associé, donc le sommeil est jugé à partir du pouls seul. Les vibrations, les alarmes et la synchronisation en ont aussi besoin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo polso arriva. Movimento, temperatura della pelle, ossigeno nel sangue e frequenza respiratoria arrivano solo quando la fascia è abbinata del tutto, quindi il sonno viene valutato solo dal polso. Anche vibrazione, sveglie e sincronizzazione ne hanno bisogno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje tętno dociera. Ruch, temperatura skóry, tlen we krwi i częstość oddechu docierają dopiero, gdy pasek jest w pełni sparowany, więc sen jest oceniany tylko na podstawie tętna. Wibracje, alarmy i synchronizacja też tego potrzebują."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu pulso chega. O movimento, a temperatura da pele, o oxigénio no sangue e a frequência respiratória só chegam quando a pulseira está totalmente emparelhada, por isso o sono é avaliado só pelo pulso. A vibração, os alarmes e a sincronização também precisam disso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой пульс поступает. Движение, температура кожи, кислород в крови и частота дыхания поступают только после полного сопряжения браслета, поэтому сон оценивается только по пульсу. Вибрация, будильники и синхронизация тоже требуют этого."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的脉搏数据正常到达。动作、皮肤温度、血氧和呼吸频率要等手环完全配对后才会传来，所以睡眠只能根据脉搏来判断。震动、闹钟和同步也需要完全配对。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的脈搏資料正常到達。動作、皮膚溫度、血氧和呼吸頻率要等手環完全配對後才會傳來，所以睡眠只能依脈搏來判斷。震動、鬧鐘和同步也需要完全配對。"
+          }
+        }
+      }
+    },
+    "Make sure it is charged and near your phone and that the official WHOOP app is not connected to it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achte darauf, dass er geladen und in der Nähe deines Handys ist und dass die offizielle WHOOP-App nicht mit ihm verbunden ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asegúrate de que esté cargada y cerca de tu teléfono, y de que la app oficial de WHOOP no esté conectada a ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assure-toi qu'il est chargé et près de ton téléphone, et que l'app officielle WHOOP n'y est pas connectée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assicurati che sia carica e vicina al tuo telefono e che l'app ufficiale WHOOP non sia collegata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upewnij się, że jest naładowany i blisko twojego telefonu oraz że oficjalna aplikacja WHOOP nie jest z nim połączona."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garante que está carregada e perto do teu telemóvel e que a app oficial da WHOOP não está ligada a ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убедись, что он заряжен и находится рядом с твоим телефоном и что официальное приложение WHOOP не подключено к нему."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确保手环已充电、在手机附近，并且官方 WHOOP 应用没有连接它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請確保手環已充電、在手機附近，並且官方 WHOOP 應用程式沒有連接它。"
+          }
+        }
+      }
+    },
+    "Finishing the pairing. Sync now works once the strap is fully paired." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kopplung wird abgeschlossen. „Jetzt synchronisieren“ geht, sobald der Strap vollständig gekoppelt ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminando el emparejamiento. Sincronizar ya funciona cuando la pulsera esté del todo emparejada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de l'association. La synchronisation fonctionne dès que le bracelet est entièrement associé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completamento dell'abbinamento. La sincronizzazione funziona appena la fascia è abbinata del tutto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kończenie parowania. Synchronizacja zadziała, gdy pasek będzie w pełni sparowany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A concluir o emparelhamento. A sincronização funciona assim que a pulseira estiver totalmente emparelhada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершаем сопряжение. Синхронизация заработает, когда браслет будет полностью сопряжён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在完成配对。手环完全配对后即可同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在完成配對。手環完全配對後即可同步。"
+          }
+        }
+      }
+    },
+    "Reconnecting tries the pairing again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim neuen Verbinden wird die Kopplung noch einmal versucht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al volver a conectar se intenta de nuevo el emparejamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se reconnecter retente l’association."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconnettendo si riprova l’abbinamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponowne połączenie ponawia próbę parowania."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao voltar a ligar, o emparelhamento é tentado outra vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При повторном подключении сопряжение пробуется снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新连接会再次尝试配对。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新連線會再次嘗試配對。"
+          }
+        }
+      }
+    },
+    "Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde deinen Strap. „Beruhige mich“ ist ein spürbarer Rhythmus am Handgelenk und braucht deshalb einen verbundenen Strap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta tu pulsera. «Cálmame» es un ritmo que se siente en la muñeca, así que necesita una pulsera conectada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecte ton bracelet. « Apaise-moi » est un rythme que l’on sent au poignet, il faut donc un bracelet connecté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega la tua fascia. «Calmami» è un ritmo che si sente al polso, quindi serve una fascia collegata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz swój pasek. „Uspokój mnie” to rytm wyczuwalny na nadgarstku, więc potrzebny jest połączony pasek."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liga a tua pulseira. «Acalma-me» é um ritmo sentido no pulso, por isso precisa de uma pulseira ligada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключи свой браслет. «Успокой меня» — это ритм, который чувствуется на запястье, поэтому нужен подключённый браслет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请连接你的手环。“让我平静”是在手腕上感受到的节奏，所以需要已连接的手环。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請連接你的手環。「讓我平靜」是在手腕上感受到的節奏，所以需要已連線的手環。"
+          }
+        }
+      }
+    },
+    "Fire a single haptic pulse on the strap (needs a connected strap)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löst einen einzelnen Vibrationsimpuls am Strap aus (braucht einen verbundenen Strap)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía un solo pulso háptico a la pulsera (necesita una pulsera conectada)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoie une seule impulsion haptique au bracelet (nécessite un bracelet connecté)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia un singolo impulso aptico alla fascia (serve una fascia collegata)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysyła pojedynczy impuls wibracji do paska (wymaga połączonego paska)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia um único impulso háptico para a pulseira (precisa de uma pulseira ligada)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправляет один вибрационный импульс на браслет (нужен подключённый браслет)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让手环震动一次（需要已连接的手环）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓手環震動一次（需要已連線的手環）"
+          }
+        }
+      }
+    },
+    "Your strap is connected · %lld%% battery." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist verbunden · %lld %% Akku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera está conectada · %lld %% de batería."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet est connecté · %lld %% de batterie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia è collegata · batteria al %lld %%."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek jest połączony · bateria %lld %%."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está ligada · bateria a %lld %%."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой браслет подключён · заряд %lld %%."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环已连接 · 电量 %lld %%。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環已連線 · 電量 %lld %%。"
+          }
+        }
+      }
+    },
+    "Your strap is connected and ready." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist verbunden und bereit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera está conectada y lista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet est connecté et prêt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia è collegata e pronta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek jest połączony i gotowy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está ligada e pronta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой браслет подключён и готов."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环已连接，准备就绪。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環已連線，準備就緒。"
+          }
+        }
+      }
+    },
+    "Enter a lab value in your profile, or let your watch write one to Health Connect." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag einen Laborwert in dein Profil ein oder lass deine Uhr einen nach Health Connect schreiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un valor de laboratorio en tu perfil o deja que tu reloj escriba uno en Health Connect."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis une valeur de laboratoire dans ton profil ou laisse ta montre en écrire une dans Health Connect."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un valore di laboratorio nel tuo profilo o lascia che il tuo orologio ne scriva uno in Health Connect."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz wartość z badań w swoim profilu albo pozwól, żeby zegarek zapisał ją w Health Connect."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduz um valor de laboratório no teu perfil ou deixa o teu relógio escrever um no Health Connect."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи лабораторное значение в профиле или позволь часам записать его в Health Connect."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的资料中输入化验值，或让手表把它写入 Health Connect。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的資料中輸入化驗值，或讓手錶把它寫入 Health Connect。"
+          }
+        }
+      }
+    },
+    "Enter a lab value in your profile, or let your watch write one to Health Connect. Your long walks put it at %@ or more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag einen Laborwert in dein Profil ein oder lass deine Uhr einen nach Health Connect schreiben. Deine langen Spaziergänge sprechen für mindestens %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un valor de laboratorio en tu perfil o deja que tu reloj escriba uno en Health Connect. Tus paseos largos lo sitúan en %@ o más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis une valeur de laboratoire dans ton profil ou laisse ta montre en écrire une dans Health Connect. Tes longues marches le placent à %@ ou plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un valore di laboratorio nel tuo profilo o lascia che il tuo orologio ne scriva uno in Health Connect. Le tue lunghe camminate lo collocano a %@ o più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz wartość z badań w swoim profilu albo pozwól, żeby zegarek zapisał ją w Health Connect. Twoje długie spacery wskazują na co najmniej %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduz um valor de laboratório no teu perfil ou deixa o teu relógio escrever um no Health Connect. As tuas caminhadas longas colocam-no em %@ ou mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи лабораторное значение в профиле или позволь часам записать его в Health Connect. Твои долгие прогулки говорят о значении не ниже %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的资料中输入化验值，或让手表把它写入 Health Connect。你的长时间步行表明至少为 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的資料中輸入化驗值，或讓手錶把它寫入 Health Connect。你的長時間步行顯示至少為 %@。"
+          }
+        }
+      }
+    },
+    "Median over 6 months from Health Connect · newest %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median über 6 Monate aus Health Connect · neuester Wert %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana de 6 meses de Health Connect · el más reciente %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médiane sur 6 mois depuis Health Connect · le plus récent %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana su 6 mesi da Health Connect · il più recente %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana z 6 miesięcy z Health Connect · najnowsza %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana de 6 meses do Health Connect · o mais recente %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Медиана за 6 месяцев из Health Connect · последнее %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect 近 6 个月中位数 · 最新 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect 近 6 個月中位數 · 最新 %@"
+          }
+        }
+      }
+    },
+    "From Health Connect, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Health Connect, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Health Connect, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis Health Connect, %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da Health Connect, %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z Health Connect, %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do Health Connect, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из Health Connect, %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Health Connect，%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自 Health Connect，%@"
+          }
+        }
+      }
+    },
+    "This is session RPE. Multiplied by the session's length it gives session load: the one figure that compares across completely different training." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal der Dauer ergibt diese Zahl die Last des Trainings. So lassen sich ganz verschiedene Trainings miteinander vergleichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto es el RPE de sesión. Multiplicado por la duración da la carga de sesión: la única cifra comparable entre entrenamientos completamente distintos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est le RPE de séance. Multiplié par la durée, il donne la charge de séance — le seul chiffre comparable entre des entraînements totalement différents."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo è l'RPE della sessione. Moltiplicato per la durata dà il carico della sessione: l'unico numero confrontabile fra allenamenti completamente diversi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To jest RPE sesji. Pomnożone przez czas trwania daje obciążenie sesji – jedyną liczbę porównywalną między zupełnie różnymi treningami."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto é o RPE da sessão. Multiplicado pela duração dá a carga da sessão — o único número comparável entre treinos completamente diferentes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это RPE сессии. Умноженный на её длительность, он даёт нагрузку сессии — единственную величину, сравнимую между совершенно разными тренировками."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是整场 RPE。乘以训练时长就得到训练负荷——唯一能在完全不同的训练之间比较的数字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是整場 RPE。乘以訓練時長就得到訓練負荷——唯一能在完全不同的訓練之間比較的數字。"
           }
         }
       }

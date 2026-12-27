@@ -37,6 +37,7 @@ import com.noop.core.CorePlans
 import com.noop.core.CoreTrainingFlagship
 import com.noop.ui.NoopPrefs
 import com.noop.ui.legibleText
+import com.noop.ui.solidButton
 import kotlinx.coroutines.launch
 
 /**
@@ -148,14 +149,15 @@ private fun CheckCard(icon: ImageVector, tint: Color, title: String, content: @C
 
 @Composable
 private fun CheckButton(label: String, tint: Color, filled: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val solid = solidButton(tint)
     Row(Modifier.heightIn(min = 40.dp)
-            .background(if (filled) tint.copy(alpha = if (enabled) 1f else 0.4f) else Forge.colors.surface, CircleShape)
+            .background(if (filled) solid.fill.copy(alpha = if (enabled) 1f else 0.4f) else Forge.colors.surface, CircleShape)
             .clickable(enabled = enabled, onClick = onClick)
             .semantics { role = Role.Button }
             .padding(horizontal = ForgeMetrics.space4),
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold,
-             color = if (filled) Forge.colors.onAccent else Forge.colors.text)
+             color = if (filled) solid.ink else Forge.colors.text)
     }
 }
 
