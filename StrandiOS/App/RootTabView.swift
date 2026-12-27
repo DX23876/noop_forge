@@ -180,6 +180,9 @@ struct RootTabView: View {
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
             }
+            // "Finish setting up" only holds rows after a finished setup, which demo data never went through. Registered,
+            // not stored: the next start without this route knows nothing of it.
+            if args[i + 1].lowercased() == "finishsetup" { UserDefaults.standard.register(defaults: [FinishSetup.startedKey: true]) }
             switch args[i + 1].lowercased() {
             // "settings" is the You page here and the Settings hub on Android; "you" and "settings-hub" name
             // each page the same way on both (docs/fork/pages.json).
@@ -245,7 +248,15 @@ struct RootTabView: View {
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let (page, sub) = subs[key] {
                     paths[4].append(MoreDestination.settingsPage(page))
-                    paths[4].append(sub)
+                    // The Data page is the You page's own and links its pages by the shell's routes, not as Settings
+                    // subpages: a subpage over it had no destination, so the capture showed an empty sheet.
+                    switch (page, sub) {
+                    case (.dataBackup, .backupSync): paths[4].append(MoreDestination.backupSync)
+                    case (.dataBackup, .dataSources): paths[4].append(MoreDestination.dataSources)
+                    case (.dataBackup, .appleHealth): paths[4].append(MoreDestination.appleHealth)
+                    case (.dataBackup, .storage): paths[4].append(ForgeRoute.storage)
+                    default: paths[4].append(sub)
+                    }
                 }
                 _tabPaths = State(initialValue: paths)
                 _demoOpensProfileSheet = State(initialValue: true)
@@ -2167,20 +2178,29 @@ enum DemoCaptureRoute: Hashable {
     case fontPicker
 }
 
-/// The theme editor on a copy of Lumen, for a capture start (`--demo-route sub-themeeditor`). The copy is only built, not saved.
+/// The theme editor on a copy of Lumen, for a capture start (`--demo-route sub-themeeditor`). The copy is only built, not
+/// saved. The editor holds a stack of its own, so it opens as a sheet over the themes as it does for a person: pushed onto
+/// another stack it was taken away again at once.
 private struct DemoThemeEditorPage: View {
+    @State private var session: ThemeEditorSession?
+
     var body: some View {
-        let theme = ThemeStore.theme(id: "lumen") ?? ThemeStore.fallback
-        let object = UserThemeStore.shared.duplicate(theme)
-        if let copy = UserThemeFiles.decode(object) {
-            SettingsThemeEditor(session: ThemeEditorSession(source: object, theme: copy, isNew: true)) {}
-        }
+        SettingsPageDestination(page: .appearance)
+            // empty-card: the Appearance page always stands
+            .task {
+                let object = UserThemeStore.shared.duplicate(ThemeStore.theme(id: "lumen") ?? ThemeStore.fallback)
+                if session == nil, let copy = UserThemeFiles.decode(object) {
+                    session = ThemeEditorSession(source: object, theme: copy, isNew: true)
+                }
+            }
+            // empty-card: the Appearance page always stands
+            .sheet(item: $session) { SettingsThemeEditor(session: $0) { session = nil } }
     }
 }
 
-/// The font picker with nothing chosen, for a capture start (`--demo-route sub-fontpicker`).
+/// The font picker with the system font chosen, for a capture start (`--demo-route sub-fontpicker`).
 private struct DemoFontPickerPage: View {
-    @State private var family = ""
+    @State private var family = ThemeFonts.systemFamily
     var body: some View { ThemeFontPicker(selection: $family) }
 }
 

@@ -254,8 +254,11 @@ enum StrapHealthText {
 }
 
 /// A strap for the demo data, which has a history but no strap: only then does the page have something to show. `kind`
-/// picks the state a screenshot needs (`--demo-strap noPulse`, `outOfRange`, `apart`, `bluetoothOff`, `catchingUp`, `justBack`); the demo itself shows a strap that is fine.
+/// picks the state a screenshot needs (`--demo-strap well`, `noPulse`, `outOfRange`, `apart`, `bluetoothOff`, `catchingUp`, `justBack`); without one the page says what the Strap page beside it says.
 enum StrapHealthDemo {
+    /// The state without a named one: the demo has no strap, so both strap pages say it is not connected.
+    static func kind(_ asked: String?, connected: Bool) -> String { asked ?? (connected ? "well" : "apart") }
+
     static func facts(_ now: Date, away: Bool = false, radio: StrapRadioState = .ready) -> StrapLinkFacts {
         StrapLinkFacts(hasStrap: true, connected: !away, connectedSince: away ? nil : now, handshakeOff: false, pairingRefused: false,
                        radio: radio, clock: StrapClockVerdict(standing: .good, evidence: .readBack, observedAt: Int(now.timeIntervalSince1970) - 1_260))
@@ -264,7 +267,7 @@ enum StrapHealthDemo {
     static func battery(_ now: Date, away: Bool = false) -> StrapBatteryStatus {
         let nowTs = Int(now.timeIntervalSince1970)
         return .resolve(strapIsActive: true, link: away ? .notConnected : .connected, livePercent: nil, liveReadAt: nil, liveCharging: false,
-                        stored: .init(percent: 64, readAt: nowTs - (away ? 30_000 : 240)), wristThisLink: away ? nil : true,
+                        stored: .init(percent: 68, readAt: nowTs - (away ? 30_000 : 240)), wristThisLink: away ? nil : true,
                         now: nowTs, calendar: .current)
     }
 
@@ -277,14 +280,17 @@ enum StrapHealthDemo {
         return StrapHealth.Reading(facts: facts(now, away: away, radio: kind == "bluetoothOff" ? .off : .ready),
                                    strap: .init(warning: warning, lastContactTs: contact, lastHistoryTs: contact,
                                                 lastArrivalTs: catching ? nowTs - 60 : contact, nowTs: nowTs),
-                                   battery: battery(now, away: away), night: demoNight(kind, nowTs))
+                                   battery: battery(now, away: away), night: demoNight(kind, now: nowTs, contact: contact))
     }
 
     /// Recorded from end to end: `noPulse` with a pulse in two short stretches only, else in all of it. Out of reach or
     /// catching up, the last stretch is still on the strap.
-    private static func demoNight(_ kind: String?, _ now: Int) -> StrapNight? {
-        let start = Int(Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(now))).timeIntervalSince1970) - 3_600
-        let all = (0..<96).map { start + $0 * 300 }, slots = kind == "outOfRange" ? 84 : kind == "catchingUp" ? 54 : 96
+    private static func demoNight(_ kind: String?, now: Int, contact: Int) -> StrapNight? {
+        let slots = kind == "outOfRange" ? 84 : kind == "catchingUp" ? 54 : 96
+        let usual = Int(Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(now))).timeIntervalSince1970) - 3_600
+        // A night that arrived whole ends before the last contact: a photo at six in the morning showed one until seven.
+        let start = slots == 96 ? min(usual, contact / 300 * 300 - 8 * 3_600) : usual
+        let all = (0..<96).map { start + $0 * 300 }
         let arrived = Array(all.prefix(slots))
         return StrapNight.resolve(start: start, end: start + 8 * 3_600, isSleep: false, arrivedUntil: slots < 96 ? start + slots * 300 : start + 9 * 3_600,
                                   pulse: kind == "noPulse" ? Set(all[12..<19] + all[60..<70]) : Set(arrived),

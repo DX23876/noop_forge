@@ -17,7 +17,7 @@ from dataclasses import dataclass
 THEMES = ("colorful", "lumen", "anvil")
 TEXT_SIZES = ("normal", "largest")
 UNITS = ("metric", "imperial")
-STRAP_KINDS = ("noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack")
+STRAP_KINDS = ("well", "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack")
 
 # The key both phones keep the chosen theme id under (NoopVisualStyle.ForgeColorProfile.storageKey, ForgeTheme.kt KEY).
 THEME_KEY = "noop.forgeDesign.colorProfile"
