@@ -590,6 +590,8 @@ public enum CoreCall {
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
         // The fasting timer (`FastingTimer`): the card, the Log sheet, the ongoing notification and the timeline.
         if op.hasPrefix("fasting.") { return await CoreFasting.run(op, args, store: store) }
+        // The moments marked with a double tap (`MarkedMoments`): the timeline, the full day and the settings list.
+        if op.hasPrefix("moments.") { return await CoreMoments.run(op, args, reader: reader) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

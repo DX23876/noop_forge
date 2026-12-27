@@ -3131,13 +3131,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Record a "moment" (a double-tap marker) with a confirming buzz. The time also goes to [MomentsStore]
-     *  (the "Recent moments" list in Settings); matching the iOS markMoment's user-visible effect (a buzz + a greppable log line)
-     *  — this writes a timestamped line into the shareable strap log and buzzes once. */
+    /** Marks a moment with a confirming buzz: kept in [MomentsStore] at once, then moved into the core, where the
+     *  timeline and the full day read it (iOS `AppModel.markMoment`). */
     private fun markMoment() {
         val clock = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date())
         ble.externalLog("Moment marked @ $clock")
         MomentsStore.add(appContext, System.currentTimeMillis())
+        viewModelScope.launch(Dispatchers.IO) { com.noop.core.CoreMoments.takeOver(appContext) }
         ble.buzz(1)
     }
 
