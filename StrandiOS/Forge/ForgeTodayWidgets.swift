@@ -1835,7 +1835,7 @@ struct ForgeMeasureWidget: View {
         }
         switch key {
         // Day totals: the week and its daily average. Steps, the energy burned, the calories eaten.
-        case "steps", "active_kcal", "calories_in", "hr_zones13_min", "hr_zones45_min":
+        case "steps", "active_kcal", "energy_kcal", "calories_in", "hr_zones13_min", "hr_zones45_min":
             guard let total = figure(facts.weekTotal), let average = figure(facts.weekAverage) else { return nil }
             return String(localized: "This week \(total) · \(average) a day")
         // Protein, the one macro with a goal of its own in the core: today against that goal, and how many

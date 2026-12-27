@@ -125,8 +125,6 @@ internal object TileTargets {
         else -> TileTarget.Measure(key)
     }
 
-    /** The measure behind a tile's stored key: Android's Calories tile states the whole burn, not the active part alone. */
-    fun shownMeasure(storedKey: String): String =
-        if (storedKey == com.noop.ui.KeyMetric.CALORIES.raw) "energy_kcal"
-        else com.noop.ui.KeyMetric.fromRaw(storedKey)?.catalogKey() ?: storedKey
+    /** The measure behind a tile's stored key. */
+    fun shownMeasure(storedKey: String): String = com.noop.ui.KeyMetric.fromRaw(storedKey)?.catalogKey() ?: storedKey
 }

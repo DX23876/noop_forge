@@ -30,4 +30,30 @@ final class CoreEnergyDetailTests: XCTestCase {
         XCTAssertEqual(previous.comparisonUnavailable, "The day before has no minute-by-minute record.")
         XCTAssertEqual(CoreEnergyDetail.previousDay("2026-03-01"), "2026-02-28")
     }
+
+    /// A strap alone counts no active energy into the store: the tile and its page then stand on the energy model's days,
+    /// and a health store's own figure keeps its day.
+    func testActiveEnergyFillsOnlyTheDaysNoStoreCounted() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let settings = CoreGoalEnergy.settings(["sex": "male", "energyProfile":
+            ["weightKg": 90.0, "heightCm": 180.0, "age": 40.0, "maxHR": 185.0]])
+        let today = LogicalDay.key(Date())
+        let from = MeasureFacts.dayKey(today, minusDays: 6)
+        let counted = MeasureFacts.dayKey(today, minusDays: 2)
+        _ = try await store.upsertMetricSeries([MetricPoint(day: counted, key: "active_kcal", value: 412)],
+                                           deviceId: "apple-health")
+
+        let summaries = await CoreEnergyDetail.read(reader: reader, settings: settings, day: nil, comparison: "").summaries
+        let history = await CoreEnergyDetail.activeHistory(reader: reader, settings: settings, from: from, today: today)
+        let byDay = Dictionary(uniqueKeysWithValues: zip(history.days, history.values))
+        XCTAssertEqual(byDay[counted], 412)
+        for summary in summaries where summary.day >= from && summary.day <= today && summary.day != counted {
+            XCTAssertEqual(byDay[summary.day], summary.active, "active energy of \(summary.day)")
+        }
+
+        let plain = await CoreEnergyDetail.activeHistory(reader: reader, settings: CoreGoalEnergy.settings([:]), from: from,
+                                                         today: today)
+        XCTAssertEqual(plain.days, [counted], "without a profile only what a store counted")
+    }
 }
