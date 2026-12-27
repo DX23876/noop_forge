@@ -798,13 +798,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** What a strap double-tap triggers. */
     val doubleTapAction: StateFlow<DoubleTapAction> = _doubleTapAction.asStateFlow()
 
-    /** Last strap [LiveState.lastEvent] the double-tap dispatch acted on, so a single physical tap fires
-     *  exactly once: a DOUBLE_TAP event lingers in lastEvent (it's the most-recent event) and the
-     *  collector re-runs on every LiveState emission, so we only dispatch on a FRESH transition into a
-     *  DOUBLE_TAP event. Mirrors the iOS AppModel debounce (lastDoubleTapAt). Seeded with whatever event
-     *  is already current so a ViewModel recreated right after a double-tap (e.g. a screen rotation, the
-     *  process-owned BLE client keeps the old lastEvent) treats it as already-handled, not a fresh tap. */
-    private var lastDispatchedEvent: String? = ble.state.value.lastEvent
+    /** The [LiveState.doubleTaps] this view model has acted on. The collector runs on every change of the live state, so
+     *  only a higher count is a new tap. Starts at the current count: a view model recreated right after a tap (a turned
+     *  screen) must not act on it again. */
+    private var handledDoubleTaps: Long = ble.state.value.doubleTaps
 
     /** Fork: set by the strength session while it is open and Settings › Training lets the strap log a set. */
     @Volatile var strapDoubleTapOverride: (() -> Unit)? = null
@@ -3094,18 +3091,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun testDoubleTapAction() = runDoubleTapAction(_doubleTapAction.value)
 
     /**
-     * Dispatch the double-tap action when the strap reports a FRESH double-tap. The BLE client already
-     * surfaces the gesture as [LiveState.lastEvent] = "DOUBLE_TAP(14)" (WhoopBleClient onInbound) — it
-     * does NOT change the decode; this just consumes the event it already publishes. Debounced on the
-     * event identity: [lastEvent] keeps its last value across many LiveState emissions, so without the
-     * [lastDispatchedEvent] guard a single tap would fire on every subsequent emission. Mirrors the iOS
-     * AppModel.handleDoubleTap (which debounces on a 1.2s window over the same onDoubleTap closure).
+     * Acts on a new double tap of the strap. The Bluetooth client has already left out an event that came twice and one
+     * that stopped a wrist alert ([LiveState.doubleTaps]), in the iPhone's order (`AppModel.handleDoubleTap`).
      */
     private fun dispatchDoubleTap(state: LiveState) {
-        val ev = state.lastEvent
-        if (ev == lastDispatchedEvent) return       // not a fresh event since we last looked
-        lastDispatchedEvent = ev
-        if (ev == null || !ev.startsWith("DOUBLE_TAP")) return
+        if (state.doubleTaps <= handledDoubleTaps) return
+        handledDoubleTaps = state.doubleTaps
         // Fork: a running strength session claims the gesture to log its next set (iOS strapDoubleTapOverride).
         strapDoubleTapOverride?.let { override ->
             ble.externalLog("Double-tap -> strength session: next set")

@@ -230,6 +230,9 @@ data class LiveState(
      *  which survives a disconnect, only this may say "Off the wrist" (iOS `LiveState.wristEventThisLink`). */
     val wristThisLink: Boolean? = null,
     val lastEvent: String? = null,
+    /** How many double taps the strap reported and no wrist alert used up, since the app started. A count and not
+     *  [lastEvent], which reads the same after a second tap. */
+    val doubleTaps: Long = 0,
     /** The strap's current BLE advertising name (the WHOOP 4.0 device name from the OS), captured on
      *  connect. Drives the "Rename strap" card in Settings → Strap. Null until connected. */
     val advertisingName: String? = null,
@@ -1267,7 +1270,7 @@ class WhoopBleClient(
         /** Live-gesture freshness window (seconds). A DOUBLE_TAP / WRIST_* event only updates live state
          *  if its event_timestamp is within this of wall-now, so a *replayed historical* gesture during a
          *  backfill offload is ignored. Port of Swift FrameRouter.liveGestureWindowSeconds (#69). */
-        private const val LIVE_GESTURE_WINDOW_SECONDS = 45L
+        private const val LIVE_GESTURE_WINDOW_SECONDS = DoubleTapGate.WINDOW_SECONDS
 
         // MARK: Live-stream keep-alive (port of BLEManager.keepAlive*). The WHOOP firmware lets the
         // realtime HR stream lapse if it isn't re-armed, so a stuck-on-stale HR that only a manual
@@ -3250,6 +3253,31 @@ class WhoopBleClient(
 
     /** All BLE work hops onto the main looper, matching CBCentralManager(queue: .main). */
     private val handler = Handler(Looper.getMainLooper())
+    private val doubleTapGate = DoubleTapGate()
+    /** Taps published in [LiveState.doubleTaps]; kept here, since the state is rebuilt between links. */
+    private var doubleTapCount = 0L
+
+    /**
+     * A live double tap: the same event twice is one tap, a running wrist alert takes the tap first (as on the iPhone),
+     * and only then does the app get it, for a strength session or the wearer's chosen action.
+     */
+    private fun onDoubleTapEvent(event: String, eventTs: Long?) {
+        when (val answer = doubleTapGate.answer(eventTs, android.os.SystemClock.elapsedRealtime())) {
+            is DoubleTapGate.Answer.Replayed ->
+                log("Double-tap (strap time ${answer.eventTs}) not dispatched: that event was already handled")
+            is DoubleTapGate.Answer.TooSoon ->
+                log("Double-tap ignored: ${answer.afterMs} ms after the previous one (debounce ${DoubleTapGate.PAUSE_MS} ms)")
+            DoubleTapGate.Answer.Take -> {
+                if (wristAlerts.onDoubleTap()) {
+                    log("Double-tap -> taken by the running wrist alert")
+                    return
+                }
+                val count = ++doubleTapCount
+                _state.update { it.copy(lastEvent = event, doubleTaps = count) }
+            }
+        }
+    }
+
     internal val wristAlerts = WristAlertRepeater(handler, ::buzzWristAlert, watch = { invalidate ->
         WristAlertPolicy.observeEligibility(context, invalidate)
     })
@@ -10038,11 +10066,8 @@ class WhoopBleClient(
                         val fresh = !backfilling || (ts != null && ts > 0 &&
                             kotlin.math.abs(nowSec - ts) <= LIVE_GESTURE_WINDOW_SECONDS)
                         if (fresh) {
-                            // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
-                            val handledTap = if (ev.startsWith("DOUBLE_TAP")) {
-                                wristAlerts.onDoubleTap()
-                            } else false
-                            if (!handledTap) _state.update { it.copy(lastEvent = ev) }
+                            if (ev.startsWith("DOUBLE_TAP")) onDoubleTapEvent(ev, ts)
+                            else _state.update { it.copy(lastEvent = ev) }
                             when {
                                 ev.startsWith("WRIST_ON") -> {
                                     wristEventThisLink = true

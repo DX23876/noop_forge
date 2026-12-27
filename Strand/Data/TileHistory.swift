@@ -92,7 +92,7 @@ enum TileMeasures {
         case "hrv", "spo2", "mood": return .cyan
         case "rhr", "resp_rate", "hr_zones13_min", "hr_zones45_min": return .rose
         case "weight", "skin_temp", "body_fat", "lean_mass": return .amber
-        case "active_kcal", "calories_in", "protein_g": return .energy
+        case "active_kcal", "energy_kcal", "calories_in", "protein_g": return .energy
         default: return .rest
         }
     }
@@ -108,7 +108,7 @@ enum TileMeasures {
     }
 
     static func standing(forKey key: String) -> Standing {
-        if ["strain", "energy_kcal"].contains(key) || MeasureFacts.drawsTheWeek(forKey: key) { return .dayTotal }
+        if key == "strain" || MeasureFacts.drawsTheWeek(forKey: key) { return .dayTotal }
         switch key {
         case "weight", "body_fat", "lean_mass", "vo2max", "vo2max_est", "vitality", "fitness_age", "body_age", "mood":
             return .lasting

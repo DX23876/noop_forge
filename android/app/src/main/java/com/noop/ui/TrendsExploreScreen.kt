@@ -370,7 +370,8 @@ fun TrendsExploreScreen(vm: AppViewModel) {
 
     // Effort display scale (#268) , carried on the selected spec so the Effort column's value + unit
     // follow the toggle through every read-out (hero, footer stats, Y-axis). Display-only.
-    val effortScale = UnitPrefs.effortScale(LocalContext.current)
+    val context = LocalContext.current
+    val effortScale = UnitPrefs.effortScale(context)
 
     var selectedKey by remember { mutableStateOf(launchedKey ?: builtInMetrics.first().key) }
     var range by remember { mutableStateOf(ExploreRange.Month) }
@@ -392,7 +393,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
         if (selected.fromTile) {
             loadedSeries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching {
-                    com.noop.core.CoreTile.history(selected.key, from = "1970-01-01").let { h ->
+                    com.noop.ui.forge.measureHistory(context, selected.key, from = "1970-01-01").let { h ->
                         val mass = com.noop.core.CoreTile.units[selected.key] == "kg"
                         h.days.zip(h.values) { d, v -> SeriesPoint(d, if (mass) UnitFormatter.mass(v, massSystem) else v) }
                     }

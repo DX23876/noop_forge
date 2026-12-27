@@ -151,7 +151,7 @@ internal fun TodayYourCardsForge(viewModel: AppViewModel, onOpenTarget: (TileTar
 }
 
 /** What a "Your cards" card stands on, by the core's route for its measure; null for a card without one. Blocking. */
-internal fun dashboardCardHistory(context: android.content.Context, card: DashboardCard, today: String, skinTempPrefer: String,
+internal suspend fun dashboardCardHistory(context: android.content.Context, card: DashboardCard, today: String, skinTempPrefer: String,
                                   units: com.noop.ui.UnitSystem): CoreTile.History? {
     val key = dashboardCardKey(card) ?: return null
     KeyMetric.entries.firstOrNull { it.catalogKey() == key }

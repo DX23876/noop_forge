@@ -227,8 +227,16 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
     return KeyTiles(tiles, sparks, read = model != null && ForgeTabCache.isRead("$tilesKey.read"), histories = histories)
 }
 
+/**
+ * What a measure's tile and its page stand on, by catalogue key. Active energy comes with the days no health store
+ * counted filled from the energy model, as the iPhone's does; everything else is the core's plain route. Blocking.
+ */
+internal suspend fun measureHistory(context: android.content.Context, key: String, today: String? = null, from: String? = null): CoreTile.History =
+    if (key == "active_kcal") CoreEnergyDetail.activeHistory(context, dismissedTrainingWorkouts(context), today, from)
+    else CoreTile.history(key, manualVO2 = CoreTile.manualVO2(context), from = from, today = today)
+
 /** What a Key Metric's tile stands on for [today], by the core's route for the measure. Blocking. */
-internal fun keyMetricHistory(context: android.content.Context, metric: KeyMetric, today: String, skinTempPrefer: String,
+internal suspend fun keyMetricHistory(context: android.content.Context, metric: KeyMetric, today: String, skinTempPrefer: String,
                              units: UnitSystem, from: String? = null): CoreTile.History = runCatching {
     // The day's whole burn, as the Energy page behind the tile has it; that page knows today's alone.
     if (metric == KeyMetric.CALORIES) {
