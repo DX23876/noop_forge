@@ -70,6 +70,7 @@ import com.noop.core.CoreRead
 import com.noop.core.StudioText
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
+import com.noop.ui.legibleOnWash
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -125,7 +126,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).background(colors.rest.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = colors.rest, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = colors.rest.legibleOnWash(0.15f), modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(Modifier.weight(1f)) {
@@ -134,7 +135,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
                 Text(stringResource(R.string.forge_sl_full_recovery), style = Forge.type.caption, color = colors.textSecondary)
             }
             Text(bed.format(clock), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureMedium, fontWeight = FontWeight.SemiBold),
-                 color = colors.rest, maxLines = 1)
+                 color = colors.rest.legibleOnWash(0.15f), maxLines = 1)
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
         Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))

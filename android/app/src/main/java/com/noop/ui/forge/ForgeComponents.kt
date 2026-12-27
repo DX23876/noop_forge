@@ -75,6 +75,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.ui.CardAppearance
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 
 /**
  * A page's picture: a photo across the width, rounded like a card and cropped from the top, above an empty state's
@@ -268,7 +270,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
             // iOS's `TodayMetricTile`: a round plate at 13 % of the tint.
             Box(Modifier.size(30.dp).background(tint.copy(alpha = 0.13f), CircleShape),
                 contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+                Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.13f), modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.width(ForgeMetrics.space2 + ForgeMetrics.space1))
             // Two lines before it gives way: a longer name ("Effort this week", German "Blutsauerstoff") reads whole
@@ -474,10 +476,10 @@ internal enum class ForgeBadgeTone { Good, Attention, Critical, Neutral }
 internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
     val colors = Forge.colors
     val (ink, wash) = when (tone) {
-        ForgeBadgeTone.Good -> colors.charge to colors.charge.copy(alpha = 0.14f)
+        ForgeBadgeTone.Good -> colors.charge.legibleOnWash(0.14f) to colors.charge.copy(alpha = 0.14f)
         // A theme's warning colour (`palette.status.warning`, iOS `ForgeBadge`) over Effort's orange.
-        ForgeBadgeTone.Attention -> forgeWarning(or = colors.effort).let { it to it.copy(alpha = 0.14f) }
-        ForgeBadgeTone.Critical -> com.noop.ui.Palette.statusCritical to com.noop.ui.Palette.statusCritical.copy(alpha = 0.14f)
+        ForgeBadgeTone.Attention -> forgeWarning(or = colors.effort).let { it.legibleOnWash(0.14f) to it.copy(alpha = 0.14f) }
+        ForgeBadgeTone.Critical -> com.noop.ui.Palette.statusCritical.legibleOnWash(0.14f) to com.noop.ui.Palette.statusCritical.copy(alpha = 0.14f)
         ForgeBadgeTone.Neutral -> colors.textSecondary to colors.inset
     }
     // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.
@@ -497,6 +499,6 @@ internal fun ForgeDirection(delta: Int) {
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         androidx.compose.material3.Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(12.dp))
-        Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
+        Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), maxLines = 1)
     }
 }

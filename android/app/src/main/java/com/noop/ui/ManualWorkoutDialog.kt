@@ -244,7 +244,7 @@ internal fun ManualWorkoutDialog(
                     Icon(
                         Icons.AutoMirrored.Filled.DirectionsRun,
                         contentDescription = null,
-                        tint = Palette.effortColor,
+                        tint = Palette.effortColor.legibleOnWash(0.14f),
                         modifier = Modifier.size(18.dp),
                     )
                 }

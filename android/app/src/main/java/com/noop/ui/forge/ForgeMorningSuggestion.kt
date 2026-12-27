@@ -40,6 +40,7 @@ import com.noop.core.CoreCoach
 import com.noop.core.CoreRead
 import com.noop.ui.NoopPrefs
 import com.noop.ui.UnitPrefs
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -171,6 +172,6 @@ private fun MorningAction(icon: ImageVector, label: String, prominent: Boolean =
     ) {
         val tint = if (prominent) colors.onDark else colors.textSecondary
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-        Text(label, style = Forge.type.footnote, color = tint)
+        Text(label, style = Forge.type.footnote, color = tint.legibleText())
     }
 }

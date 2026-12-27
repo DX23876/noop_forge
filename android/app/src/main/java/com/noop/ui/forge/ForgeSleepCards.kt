@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.WbSunny
+import com.noop.ui.legibleText
 import kotlinx.coroutines.launch
 import com.noop.R
 import com.noop.data.DailyMetric
@@ -78,7 +79,7 @@ private fun StageRow(label: String, last: Double, typical: Double?, nightTotal: 
             Spacer(Modifier.width(8.dp))
             Text(label, style = Forge.type.overline, color = colors.text, maxLines = 1)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.forge_percent, share), style = Forge.type.captionNumber, color = color)
+            Text(stringResource(R.string.forge_percent, share), style = Forge.type.captionNumber, color = color.legibleText())
             Spacer(Modifier.weight(1f))
             Text(durationWords(last), style = Forge.type.captionNumber, color = colors.text)
             if (typical != null && typical > 0) {

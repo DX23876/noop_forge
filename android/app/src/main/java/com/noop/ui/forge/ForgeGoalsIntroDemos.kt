@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.ui.legibleText
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -120,7 +121,7 @@ private fun BarDemo() {
             Text(stringResource(R.string.forge_gd_runs), style = Forge.type.subhead, color = Forge.colors.text,
                  modifier = Modifier.padding(start = 6.dp).weight(1f))
             Icon(stateIcon(state), null, tint = tint, modifier = Modifier.size(14.dp))
-            Text(stateWord(state), style = Forge.type.footnote, color = tint, modifier = Modifier.padding(start = 4.dp))
+            Text(stateWord(state), style = Forge.type.footnote, color = tint.legibleText(), modifier = Modifier.padding(start = 4.dp))
         }
         PaceTrack(bar, tint, 10.dp, pace = if (state == "achieved") null else pace)
         Text(stringResource(when (state) { "close" -> R.string.forge_gd_t_close; STATE_ON_TRACK -> R.string.forge_gd_t_ahead

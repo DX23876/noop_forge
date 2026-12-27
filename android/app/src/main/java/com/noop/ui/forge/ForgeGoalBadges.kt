@@ -237,7 +237,7 @@ internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, on
 @Composable
 private fun RecordLine(label: String, value: String, day: String?) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = ForgeTokens.StrandPalette.statusWarning.resolve(),
+        Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = ForgeTokens.StrandPalette.statusWarningForeground.resolve(),
              modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {

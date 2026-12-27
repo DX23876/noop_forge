@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.noop.ui.legibleOnWash
 
 // Fork (DX23876), owner 2026-12-07: the parts every Today widget is built from, as iOS's `ForgeTileKit`. One head, one
 // empty state. Since the calm-chrome round (owner 2026-12-14) only the score rings glow. Each part carries no data rule.
@@ -172,10 +173,10 @@ internal fun ForgeStateChip(text: String, tint: Color, icon: ImageVector? = null
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(12.dp))
+            Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.16f), modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
         }
-        Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleOnWash(0.16f))
     }
 }
 

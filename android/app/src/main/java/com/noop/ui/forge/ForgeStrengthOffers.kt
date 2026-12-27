@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreShadow
 import com.noop.core.CoreStrengthRound
 import com.noop.core.StudioText
+import com.noop.ui.legibleText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -119,7 +120,7 @@ private fun DayOffer(day: CoreStrengthRound.Day, state: StrengthRoundState) {
                 // Side by side while both fit on one line, else the detail under the title (iOS `ViewThatFits`):
                 // neither a word nor "10 %" is broken in a narrow column.
                 ForgeSideBySideOrStacked(Modifier.fillMaxWidth()) {
-                    Text(way.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent)
+                    Text(way.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent.legibleText())
                     Text(way.detail.keepingPercentWithNumber(), style = Forge.type.caption, color = Forge.colors.textSecondary)
                 }
             }
@@ -187,7 +188,7 @@ private fun WeekRow(row: CoreStrengthRound.WeekRow) {
              style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"))
         if (row.sets != row.baseSets) {
             val planned = StudioText.t("%lld in your plan", row.baseSets)
-            Text("%+d".format(row.sets - row.baseSets).replace('-', '−'), color = strengthAccent(),
+            Text("%+d".format(row.sets - row.baseSets).replace('-', '−'), color = strengthAccent().legibleText(),
                  style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
                  modifier = Modifier.semantics { contentDescription = planned })
         }

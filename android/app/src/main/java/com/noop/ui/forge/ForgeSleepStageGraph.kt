@@ -69,6 +69,7 @@ import com.noop.core.CoreRead
 import com.noop.core.SwiftCore
 import com.noop.data.DailyMetric
 import com.noop.data.HrBucket
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -625,7 +626,7 @@ internal fun ForgeStageHypnogram(summary: SleepSummary, shares: List<Int>?, stre
                          color = colors.text, maxLines = 1, modifier = Modifier.width(64.dp))
                     Text(stringResource(R.string.forge_percent, pct),
                          style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-                         color = color, maxLines = 1, modifier = Modifier.width(44.dp))
+                         color = color.legibleText(), maxLines = 1, modifier = Modifier.width(44.dp))
                     com.noop.ui.PipBar(value = if (total > 0) minutes * 100f / total else 0f, segments = 20, tint = color,
                                        height = 8.dp, modifier = Modifier.weight(1f))
                     Text(durationWords(minutes), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),

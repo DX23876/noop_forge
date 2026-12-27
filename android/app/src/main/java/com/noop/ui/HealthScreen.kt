@@ -333,7 +333,7 @@ private fun RecordRow(
                     .background(tint.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.14f), modifier = Modifier.size(18.dp))
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
@@ -756,7 +756,7 @@ private fun VitalityHero(
                             kotlin.math.abs(delta), kotlin.math.abs(delta)),
                         style = NoopType.footnote,
                         color = if (delta == 0) Palette.textSecondary
-                        else if (younger) Palette.statusPositive else Palette.statusWarning,
+                        else if (younger) Palette.statusPositive.legibleText() else Palette.statusWarningForeground,
                     )
                 }
             }
@@ -920,7 +920,7 @@ private fun FitnessAgeHero(
                         text = deltaWord,
                         style = NoopType.subhead,
                         color = if (deltaYears == 0) Palette.textSecondary
-                        else if (younger) Palette.statusPositive else Palette.statusWarning,
+                        else if (younger) Palette.statusPositive.legibleText() else Palette.statusWarningForeground,
                     )
                 }
                 if (vo2max != null) {
@@ -1543,7 +1543,7 @@ private fun VitalTile(
             Text(
                 text = value,
                 style = NoopType.tileValueLarge,
-                color = accent,
+                color = accent.legibleText(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

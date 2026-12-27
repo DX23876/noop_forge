@@ -482,7 +482,7 @@ fun StatePill(
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.textColor,
+            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.textColor.legibleOnWash(0.12f),
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -512,7 +512,7 @@ fun SourceBadge(text: String, tint: Color = Palette.accent, modifier: Modifier =
         Text(
             text = text.uppercase(),
             style = NoopType.overline.copy(fontSize = 10.sp, letterSpacing = 0.5.sp),
-            color = tint,
+            color = tint.legibleOnWash(0.14f),
             maxLines = 1,                      // #74: e.g. "ON-DEVICE" stays on one line, never wraps the hero
             overflow = TextOverflow.Ellipsis,
         )
@@ -543,10 +543,10 @@ fun TrendChip(text: String, color: Color = Palette.textTertiary, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        if (symbol != null) Text(symbol, style = NoopType.captionNumber.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold), color = color)
+        if (symbol != null) Text(symbol, style = NoopType.captionNumber.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold), color = color.legibleOnWash(0.14f))
         // Ellipsize rather than overflow if a caller constrains the chip's width (e.g. the workout
         // tiles' compactDelta path) — keeps the pill inside its share of the row (#332).
-        Text(text, style = NoopType.captionNumber, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = NoopType.captionNumber, color = color.legibleOnWash(0.14f), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -657,7 +657,7 @@ fun StatTile(
                 AutoSizeValue(
                     value,
                     style = NoopType.number(26f),
-                    color = accent,
+                    color = accent.legibleText(),
                     modifier = Modifier.weight(1f),
                 )
                 if (delta != null) {
@@ -667,7 +667,7 @@ fun StatTile(
                     // its half and the primary reading remains intact beside a wide chip (#332/#492).
                     TrendChip(
                         text = delta,
-                        color = deltaColor,
+                        color = deltaColor.legibleText(),
                         modifier = if (compactDelta) Modifier.weight(1f, fill = false) else Modifier,
                     )
                 }

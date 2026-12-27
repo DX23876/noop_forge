@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import java.text.NumberFormat
 
 // Fork (DX23876): the small pieces the strength screens share (offers, questions after a session, circuits, settings).
@@ -60,7 +62,7 @@ internal fun StrengthButton(title: String, modifier: Modifier = Modifier, tinted
             .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description }),
         contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.subhead.copy(fontWeight = if (tinted) FontWeight.SemiBold else FontWeight.Normal),
-             color = if (!enabled) Forge.colors.textTertiary else if (tinted) accent else Forge.colors.text,
+             color = if (!enabled) Forge.colors.textTertiary else if (tinted) accent.legibleOnWash(0.14f) else Forge.colors.text,
              textAlign = TextAlign.Center)
     }
 }
@@ -73,7 +75,7 @@ internal fun StrengthRowAction(title: String, enabled: Boolean = true, descripti
             .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description }),
         contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-             color = if (enabled) strengthAccent() else Forge.colors.textTertiary)
+             color = if (enabled) strengthAccent().legibleText() else Forge.colors.textTertiary)
     }
 }
 

@@ -28,6 +28,7 @@ import com.noop.core.CorePlans
 import com.noop.core.CoreStrengthRound
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
+import com.noop.ui.legibleText
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -128,7 +129,7 @@ internal fun OwnedWeightsSettingsPage(title: String, onBack: () -> Unit) {
         shown?.forEach { row ->
             SettingsCard(row.title, null) {
                 row.weightsKg.forEach { kg -> OwnedWeightRow(strengthWeight(kg, units)) { save(row, row.weightsKg - kg) } }
-                TextButton(onClick = { adding = row.kind }) { Text(StudioText.t("Add a weight"), color = strengthAccent()) }
+                TextButton(onClick = { adding = row.kind }) { Text(StudioText.t("Add a weight"), color = strengthAccent().legibleText()) }
             }
         }
     }

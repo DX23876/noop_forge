@@ -63,6 +63,8 @@ import com.noop.core.CoreWeight
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -285,9 +287,9 @@ private fun LogButton(onClick: () -> Unit) {
             .background(tint.copy(alpha = 0.18f), RoundedCornerShape(ForgeMetrics.panelRadius))
             .clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = tint.legibleOnWash(0.18f), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.wt_log), style = Forge.type.headline, color = tint)
+            Text(stringResource(R.string.wt_log), style = Forge.type.headline, color = tint.legibleOnWash(0.18f))
         }
     }
 }
@@ -527,7 +529,7 @@ private fun WeekCard(w: CoreWeight.Week, fmt: WeightFormat) {
 @Composable
 private fun WeekFigure(label: String, value: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint, modifier = Modifier.weight(1f))
+        Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), modifier = Modifier.weight(1f))
         Text(value, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
     }
 }

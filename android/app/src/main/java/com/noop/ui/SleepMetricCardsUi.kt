@@ -559,7 +559,7 @@ private fun SparkTile(
             Text(value, style = com.noop.ui.forge.Forge.type.heroNumber, color = fc.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                  modifier = Modifier.padding(top = 4.dp))
             if (caption != null) {
-                Text(caption, style = com.noop.ui.forge.Forge.type.footnote, color = accent, maxLines = 1,
+                Text(caption, style = com.noop.ui.forge.Forge.type.footnote, color = accent.legibleText(), maxLines = 1,
                      overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
             Spacer(Modifier.weight(1f))
@@ -579,7 +579,7 @@ private fun SparkTile(
             Text(
                 value,
                 style = NoopType.tileValue,
-                color = accent,
+                color = accent.legibleText(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

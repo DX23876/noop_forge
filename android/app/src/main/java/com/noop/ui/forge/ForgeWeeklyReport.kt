@@ -57,6 +57,8 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.EffortScale
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -193,7 +195,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                 val keepPrompt = stringResource(R.string.forge_wr_keep_prompt); val planPrompt = stringResource(R.string.forge_wr_plan_prompt)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(stringResource(R.string.forge_wr_keep) to keepPrompt, stringResource(R.string.forge_wr_plan) to planPrompt).forEach { (t, p) ->
-                        Text(t, style = Forge.type.subhead, color = colors.accent,
+                        Text(t, style = Forge.type.subhead, color = colors.accent.legibleOnWash(0.12f),
                              modifier = Modifier.background(colors.accent.copy(alpha = 0.12f), CircleShape)
                                  .clickable(role = Role.Button) { onAsk(p) }.padding(horizontal = 14.dp, vertical = 8.dp))
                     }
@@ -359,7 +361,7 @@ private fun Highlight(modifier: Modifier, icon: ImageVector, label: String, tint
     ForgeCard(modifier, contentPadding = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-            Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
+            Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText())
         }
         Row(verticalAlignment = Alignment.Bottom) {
             ForgeFigureText(value, Forge.type.title2.copy(fontSize = ForgeDisplaySize.figureSmall), colors.text, unit = unit.orEmpty())

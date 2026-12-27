@@ -37,6 +37,7 @@ import com.noop.R
 import com.noop.core.CoreWeight
 import com.noop.notif.BodyMeasurementReminder
 import com.noop.ui.UnitSystem
+import com.noop.ui.legibleOnWash
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -253,7 +254,7 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
                                     reminderDays = if (next.size == 7) emptySet() else next
                                 }, contentAlignment = Alignment.Center) {
                             Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
-                                 color = if (on) Forge.colors.accent else colors.textSecondary)
+                                 color = if (on) Forge.colors.accent.legibleOnWash(0.18f) else colors.textSecondary)
                         }
                     }
                 }

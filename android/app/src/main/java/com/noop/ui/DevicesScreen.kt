@@ -839,7 +839,7 @@ private fun StrapSwitcher(devices: List<PairedDeviceRow>, onSelect: (PairedDevic
                 Text(
                     displayName(device),
                     style = NoopType.caption,
-                    color = if (isActive) Palette.accent else Palette.textSecondary,
+                    color = if (isActive) Palette.accent.legibleOnWash(0.18f) else Palette.textSecondary,
                     maxLines = 1,
                 )
             }
@@ -2224,7 +2224,7 @@ private fun OuraLocalStateNote() {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(Icons.Filled.Info, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(14.dp))
+        Icon(Icons.Filled.Info, contentDescription = null, tint = Palette.statusWarningForeground, modifier = Modifier.size(14.dp))
         Text(
             uiString(R.string.l10n_devices_screen_paired_locally_noop_owns_this_ring_30c16190),
             style = NoopType.caption,

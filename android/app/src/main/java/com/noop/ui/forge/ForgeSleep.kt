@@ -78,6 +78,8 @@ import com.noop.ui.NapDetectionCard
 import com.noop.core.CoreRead
 import androidx.compose.runtime.produceState
 import com.noop.core.CoreGoals
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
@@ -360,7 +362,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                     }
                     heroSourceLabel(sources)?.let { label ->
                         Spacer(Modifier.height(ForgeMetrics.space3))
-                        Text(label, style = Forge.type.overline, color = Forge.colors.rest, maxLines = 1,
+                        Text(label, style = Forge.type.overline, color = Forge.colors.rest.legibleOnWash(0.12f), maxLines = 1,
                              modifier = Modifier.background(Forge.colors.rest.copy(alpha = 0.12f), RoundedCornerShape(50))
                                  .border(1.dp, Forge.colors.rest.copy(alpha = 0.35f), RoundedCornerShape(50))
                                  .padding(horizontal = ForgeMetrics.space3, vertical = 4.dp))
@@ -751,7 +753,7 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = Forge.type.overline, color = colors.text, maxLines = 1)
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_percent, pct), style = Forge.type.captionNumber, color = color, maxLines = 1)
+            Text(stringResource(R.string.forge_percent, pct), style = Forge.type.captionNumber, color = color.legibleText(), maxLines = 1)
             Spacer(Modifier.weight(1f))
             Text(durationWords(minutes), style = Forge.type.captionNumber, color = colors.text, maxLines = 1)
         }

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.legibleOnWash
 import org.json.JSONArray
 
 import org.json.JSONObject
@@ -175,7 +176,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                         detail?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
                     }
                     tag?.let { (t, c) ->
-                        Text(t, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c,
+                        Text(t, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.legibleOnWash(0.14f),
                              modifier = Modifier.background(c.copy(alpha = 0.14f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                 }

@@ -58,6 +58,8 @@ import com.noop.core.CoreTrainingLibrary
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.UnitFormatter
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -327,7 +329,7 @@ private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, i
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         val tint = if (selected) colors.onAccentFixed else colors.textSecondary
         icon?.let { Icon(it, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp)) }
-        Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
+        Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), maxLines = 1)
     }
 }
 
@@ -414,9 +416,9 @@ internal fun LibraryRow(row: CoreTrainingLibrary.Row, subtitle: String, favorite
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(if (picked) Icons.Rounded.Check else Icons.Rounded.AddCircle, contentDescription = null,
-                         tint = colors.accent, modifier = Modifier.size(14.dp))
+                         tint = colors.accent.legibleOnWash(0.14f), modifier = Modifier.size(14.dp))
                     Text(stringResource(R.string.forge_library_add), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.accent)
+                         color = colors.accent.legibleOnWash(0.14f))
                 }
             } else {
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))

@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreDietPlan
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 
 /*
  * Fork (DX23876), Android parity 2026-11-12: the Food page's plan lines under the plate (the day's phase, training or
@@ -67,7 +69,7 @@ private fun PlanLine(icon: ImageVector, text: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tint, textAlign = TextAlign.Center)
+        Text(text, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tint.legibleText(), textAlign = TextAlign.Center)
     }
 }
 
@@ -147,7 +149,7 @@ private fun BurnBar(label: String, kcal: Double, top: Double, tint: Color) {
 @Composable
 private fun BurnButton(label: String, onClick: () -> Unit) {
     val colors = Forge.colors
-    Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+    Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent.legibleOnWash(0.15f),
          modifier = Modifier.background(colors.accent.copy(alpha = 0.15f), RoundedCornerShape(ForgeMetrics.mRadius))
              .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp))
 }

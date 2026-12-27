@@ -75,6 +75,8 @@ import com.noop.core.CoreRead
 import com.noop.ui.AppViewModel
 import com.noop.ui.DashboardCard
 import com.noop.ui.NoopPrefs
+import com.noop.ui.legibleOnWash
+import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -513,7 +515,7 @@ internal fun DashboardActivity(viewModel: AppViewModel, onViewAll: () -> Unit) {
         } else ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onViewAll)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(40.dp).background(Forge.colors.charge.copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.DirectionsRun, null, tint = Forge.colors.charge, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.DirectionsRun, null, tint = Forge.colors.charge.legibleOnWash(0.12f), modifier = Modifier.size(18.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(latest.sport, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
@@ -604,7 +606,7 @@ private fun androidx.compose.foundation.layout.RowScope.GlanceRing(
 ) {
     Column(Modifier.weight(1f).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = color)
+        Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = color.legibleText())
         Box(Modifier.size(74.dp), contentAlignment = Alignment.Center) {
             ScoreRing(value, color, 6.dp)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -616,7 +618,7 @@ private fun androidx.compose.foundation.layout.RowScope.GlanceRing(
                 if (main != null && denominator != null) Text(denominator, style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
         }
-        if (word != null) Text(word, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = color,
+        if (word != null) Text(word, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = color.legibleOnWash(0.16f),
                                modifier = Modifier.background(color.copy(alpha = 0.16f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
         Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
     }
@@ -669,7 +671,7 @@ private fun androidx.compose.foundation.layout.RowScope.MiniCard(icon: ImageVect
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Box(Modifier.size(20.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(icon, null, tint = tint, modifier = Modifier.size(10.dp))
+                    Icon(icon, null, tint = tint.legibleOnWash(0.16f), modifier = Modifier.size(10.dp))
                 }
                 Text(title, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1)
             }
@@ -699,7 +701,7 @@ internal fun DashboardHealthList(cards: List<DashboardCard>, d: DashboardDay, hi
                         if (card.unit.isNotEmpty()) Text(card.unit, style = Forge.type.footnote, color = colors.textTertiary)
                         healthStatus(card, d.day, history)?.let { (word, tone) ->
                             Box(Modifier.size(5.dp).background(tone, CircleShape))
-                            Text(word, style = Forge.type.footnote, color = tone)
+                            Text(word, style = Forge.type.footnote, color = tone.legibleText())
                         }
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = colors.textTertiary, modifier = Modifier.size(12.dp))
                     }
@@ -850,7 +852,7 @@ internal fun ForgeArrangeHint(dashboard: String) {
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(36.dp).background(colors.accent.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.TouchApp, null, tint = colors.accent, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.TouchApp, null, tint = colors.accent.legibleOnWash(0.16f), modifier = Modifier.size(16.dp))
                 }
                 Text(stringResource(R.string.forge_db_hint_title), style = Forge.type.title2, color = colors.text)
             }

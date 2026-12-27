@@ -258,8 +258,8 @@ private fun DeltaChip(s: WeeklyMetricSummary) {
             .padding(horizontal = 8.dp, vertical = 3.dp)
             .clearAndSetSemantics { },
     ) {
-        Icon(arrow, contentDescription = null, tint = tone, modifier = Modifier.size(10.dp))
-        Text(deltaText(s), style = NoopType.captionNumber, color = tone)
+        Icon(arrow, contentDescription = null, tint = tone.legibleOnWash(0.12f), modifier = Modifier.size(10.dp))
+        Text(deltaText(s), style = NoopType.captionNumber, color = tone.legibleOnWash(0.12f))
     }
 }
 

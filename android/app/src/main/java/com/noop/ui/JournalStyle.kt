@@ -157,14 +157,14 @@ internal fun JournalAnswerSwitch(state: JournalChoice, suggested: Boolean, tint:
                 else -> Palette.surfaceInset
             }
             Box(Modifier.size(width = 44.dp, height = 36.dp).clip(shape).background(fill)
-                    .then(if (on && suggested) Modifier.dashedBorder(tint.copy(alpha = 0.8f), 10.dp) else Modifier)
+                    .then(if (on && suggested) Modifier.dashedBorder(tint.legibleOnWash(0.22f).copy(alpha = 0.8f), 10.dp) else Modifier)
                     .clickable(enabled = enabled) { pick(choice) }
                     .semantics { contentDescription = label; selected = on },
                 contentAlignment = Alignment.Center) {
                 Icon(if (choice == JournalChoice.Yes) Icons.Rounded.Check else Icons.Rounded.Close, contentDescription = null,
                     tint = when {
                         !on -> Palette.textSecondary
-                        choice == JournalChoice.Yes -> tint
+                        choice == JournalChoice.Yes -> tint.legibleOnWash(0.22f)
                         else -> Palette.textPrimary
                     },
                     modifier = Modifier.size(if (on) 18.dp else 16.dp))

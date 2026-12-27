@@ -273,7 +273,7 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
         // The entry's symbol and name large, so the sheet says what it is about before anything else.
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = tint.legibleOnWash(0.18f), modifier = Modifier.size(22.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(entry?.name ?: row.id, style = NoopType.title2, color = Palette.textPrimary)
@@ -321,7 +321,7 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
                         Row(Modifier.fillMaxWidth().background(if (selected == JournalFocus.New) tint.copy(alpha = 0.14f) else Color.Transparent)
                                 .clickable { pick(JournalFocus.New) }.heightIn(min = 48.dp).padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = tint.legibleOnWash(0.14f), modifier = Modifier.size(22.dp))
                             Text(stringResource(if ("duration" in captures) R.string.jb_another_time else R.string.jb_add_another),
                                 style = NoopType.body, fontWeight = FontWeight.Medium, color = Palette.textPrimary)
                         }
@@ -515,7 +515,7 @@ private fun RoundButton(icon: ImageVector, label: String, tint: Color, onClick: 
     Box(Modifier.size(48.dp).clip(CircleShape).background(tint.copy(alpha = 0.18f)).clickable(onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.18f), modifier = Modifier.size(22.dp))
     }
 }
 

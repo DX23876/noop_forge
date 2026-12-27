@@ -40,6 +40,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.Metrics
 import com.noop.ui.NoopType
 import com.noop.ui.Palette
+import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -236,7 +237,7 @@ private fun AnswerButton(label: String, enabled: Boolean, onClick: () -> Unit) {
         val accent = Forge.colors.accent
         androidx.compose.material3.Button(onClick = onClick, enabled = enabled,
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                containerColor = accent.copy(alpha = 0.18f), contentColor = accent,
+                containerColor = accent.copy(alpha = 0.18f), contentColor = accent.legibleOnWash(0.18f),
                 disabledContainerColor = accent.copy(alpha = 0.08f), disabledContentColor = Forge.colors.textTertiary)) {
             Text(label, style = Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
         }

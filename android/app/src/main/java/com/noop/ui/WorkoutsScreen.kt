@@ -505,7 +505,7 @@ private fun PostLogNoteBanner(text: String) {
         Icon(
             Icons.AutoMirrored.Filled.ShowChart,
             contentDescription = null,
-            tint = Palette.effortColor,
+            tint = Palette.effortColor.legibleOnWash(0.10f),
             modifier = Modifier.size(16.dp),
         )
         Spacer(Modifier.width(10.dp))
@@ -703,7 +703,7 @@ private fun FilterPillMenu(
             Text(
                 title,
                 style = NoopType.footnote,
-                color = if (active) Palette.effortColor else Palette.textSecondary,
+                color = if (active) Palette.effortColor.legibleOnWash(0.14f) else Palette.textSecondary,
                 maxLines = 1,
             )
             Spacer(Modifier.width(4.dp))
@@ -865,7 +865,7 @@ private fun EffortHero(
 private fun HeroStat(title: String, value: String, tint: Color, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Overline(title)
-        Text(value, style = NoopType.number(20f), color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, style = NoopType.number(20f), color = tint.legibleText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -890,9 +890,10 @@ private fun CalorieHeatmapSection(recentDays: List<com.noop.data.DailyMetric>) {
     val inset = Palette.surfaceInset
     fun colorFor(level: Int): Color = when (level) {
         0 -> inset
-        1 -> amber.copy(alpha = 0.28f)
-        2 -> amber.copy(alpha = 0.52f)
-        3 -> amber.copy(alpha = 0.78f)
+        // The faintest step is stronger in light, where it came close to the grey of a day without data.
+        1 -> amber.copy(alpha = if (Palette.isLight) 0.4f else 0.28f)
+        2 -> amber.copy(alpha = if (Palette.isLight) 0.6f else 0.52f)
+        3 -> amber.copy(alpha = if (Palette.isLight) 0.8f else 0.78f)
         else -> amber
     }
 
@@ -1153,7 +1154,7 @@ private fun MiniStat(label: String, value: String, modifier: Modifier = Modifier
         Text(
             value,
             style = NoopType.number(15f),
-            color = tint,
+            color = tint.legibleText(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1327,7 +1328,7 @@ private fun SelectPill(selectionMode: Boolean, onToggle: () -> Unit) {
         Text(
             if (selectionMode) StudioText.t("Done") else StudioText.t("Select"),
             style = NoopType.footnote,
-            color = if (selectionMode) Palette.effortColor else Palette.accent,
+            color = if (selectionMode) Palette.effortColor.legibleOnWash(0.14f) else Palette.accent,
         )
     }
 }
@@ -1353,7 +1354,7 @@ private fun SelectionToolbar(
     ) {
         ToolbarAction(
             "Merge (${chosen.size})", Icons.AutoMirrored.Filled.MergeType,
-            tint = if (canMerge) Palette.effortColor else Palette.textTertiary,
+            tint = if (canMerge) Palette.effortColor.legibleOnWash(0.08f) else Palette.textTertiary,
             enabled = canMerge, onClick = { onMerge(chosen) },
         )
         ToolbarAction(
@@ -1383,7 +1384,7 @@ private fun ToolbarAction(label: String, icon: ImageVector, tint: Color, enabled
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, style = NoopType.subhead, color = tint)
+        Text(label, style = NoopType.subhead, color = tint.legibleText())
     }
 }
 

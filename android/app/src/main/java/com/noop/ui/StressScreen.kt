@@ -501,7 +501,7 @@ private fun ForgeStressHero(model: StressModel) {
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(model.band.title, style = NoopType.title2.copy(fontWeight = FontWeight.Bold), color = tint)
+                    Text(model.band.title, style = NoopType.title2.copy(fontWeight = FontWeight.Bold), color = tint.legibleText())
                     model.staleDateText?.let {
                         Text(StudioText.t("Last reading %@", it), style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
                              color = Palette.statusWarningForeground)
@@ -615,7 +615,7 @@ private fun ForgeMarkerRow(title: String, detail: String?, value: String, unit: 
                 unit?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
             }
             chip?.let { (text, color) ->
-                Text(text, style = NoopType.caption.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1,
+                Text(text, style = NoopType.caption.copy(fontWeight = FontWeight.SemiBold), color = color.legibleOnWash(0.14f), maxLines = 1,
                      modifier = Modifier.background(color.copy(alpha = 0.14f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp))
             }
         }
@@ -710,7 +710,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                         Text(
                             model.band.title,
                             style = NoopType.display(30f),
-                            color = bandColor,
+                            color = bandColor.legibleText(),
                         )
                         Text(
                             uiString(R.string.l10n_stress_screen_of_3_46203495),
@@ -891,7 +891,7 @@ private fun StressDaytimeSection(
                                 hourLabel(peak.hour),
                             ),
                             style = NoopType.captionNumber,
-                            color = StressRamp.color(peakLevel),
+                            color = StressRamp.color(peakLevel).legibleText(),
                         )
                     }
                 }

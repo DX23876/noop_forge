@@ -194,7 +194,7 @@ fun UpdatesInboxScreen(
                         modifier = Modifier.size(Metrics.iconSmall),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.statusCritical)
+                    Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.statusCritical.legibleText())
                 }
                 Spacer(Modifier.weight(1f))
                 Button(

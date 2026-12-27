@@ -43,6 +43,7 @@ import com.noop.core.CoreWorkoutDetail
 import com.noop.core.StudioText
 import com.noop.ui.UnitSystem
 import com.noop.ui.forge.studio.studioOnAccent
+import com.noop.ui.legibleText
 
 /*
  * Fork (DX23876): the guided logger, one set and one button (iOS `NativeWorkoutLoggerView.guidedContent`,
@@ -127,7 +128,7 @@ internal fun GuidedEnd(step: CoreWorkoutDetail.Step, undo: (() -> Unit)?, onAdd:
                 Text(step.allDone, style = Forge.type.title1, color = Forge.colors.text, modifier = Modifier.semantics { heading() })
                 GuidedButton(step.finish, onFinish)
                 TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
-                    Text(StudioText.t("Add exercise"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = strengthAccent())
+                    Text(StudioText.t("Add exercise"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = strengthAccent().legibleText())
                 }
             }
         }
@@ -143,7 +144,7 @@ internal fun DetailOfferCard(offer: CoreWorkoutDetail.Offer, onAnswer: (take: Bo
             Text(offer.body, style = Forge.type.subhead, color = Forge.colors.textSecondary)
             StrengthButton(offer.take, Modifier.fillMaxWidth()) { onAnswer(true) }
             TextButton(onClick = { onAnswer(false) }, modifier = Modifier.fillMaxWidth()) {
-                Text(offer.leave, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = strengthAccent())
+                Text(offer.leave, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = strengthAccent().legibleText())
             }
         }
     }

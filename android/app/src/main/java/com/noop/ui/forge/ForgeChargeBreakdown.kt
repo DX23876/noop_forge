@@ -55,6 +55,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.chargeConfidenceTier
+import com.noop.ui.legibleOnWash
 import com.noop.ui.recoveryChargeDrivers
 import java.util.Locale
 import kotlin.math.abs
@@ -151,7 +152,7 @@ private fun ConfidenceTierChip(tier: ScoreConfidence) {
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(7.dp).background(color, CircleShape))
-        Text(stringResource(tag), style = Forge.type.overline, color = color)
+        Text(stringResource(tag), style = Forge.type.overline, color = color.legibleOnWash(0.14f))
     }
 }
 
@@ -184,7 +185,7 @@ private fun ChargeDriverRow(driver: ChargeDriver, maxMagnitude: Int) {
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Text(chip, style = Forge.type.caption.copy(fontFeatureSettings = "tnum"), color = hue,
+            Text(chip, style = Forge.type.caption.copy(fontFeatureSettings = "tnum"), color = hue.legibleOnWash(0.14f),
                  modifier = Modifier.background(hue.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

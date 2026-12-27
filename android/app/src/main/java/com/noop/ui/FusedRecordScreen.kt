@@ -258,7 +258,7 @@ private fun FusedMetricRow(
             AutoSizeValue(
                 FusionFormat.value(point.value, point.metric),
                 style = NoopType.number(20f),
-                color = accent,
+                color = accent.legibleText(),
             )
         }
 

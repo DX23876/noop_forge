@@ -169,7 +169,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(if (z == null) androidx.compose.ui.res.stringResource(R.string.wv_off) else uiString(R.string.l10n_live_workout_screen_z_z_d3991a28, z),
-                                 color = if (on) Palette.accent else Palette.textSecondary, maxLines = 1, softWrap = false)
+                                 color = if (on) Palette.accent.legibleOnWash(0.18f) else Palette.textSecondary, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -243,7 +243,7 @@ private fun StartCard(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
             Modifier.size(48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                 .background(tint.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp)) }
+        ) { Icon(icon, contentDescription = null, tint = tint.legibleOnWash(0.12f), modifier = Modifier.size(26.dp)) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = NoopType.headline, color = Palette.textPrimary)

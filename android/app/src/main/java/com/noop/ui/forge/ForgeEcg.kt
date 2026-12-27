@@ -54,6 +54,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.noop.ble.PuffinExperiment
 import com.noop.ui.AppViewModel
+import com.noop.ui.legibleText
 import com.noop.ui.uiString
 import com.noop.core.CoreEcg
 import com.noop.core.CoreRead
@@ -372,7 +373,7 @@ internal fun EcgResultHeader(reading: CoreEcg.Reading) {
     EcgCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = toneColor(reading.tone))
-            Text(reading.title, style = Forge.type.headline, color = toneColor(reading.tone))
+            Text(reading.title, style = Forge.type.headline, color = toneColor(reading.tone).legibleText())
         }
         Text(dateTime(reading.startTs), style = Forge.type.caption, color = Forge.colors.textSecondary)
         reading.unreadable.forEach { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }

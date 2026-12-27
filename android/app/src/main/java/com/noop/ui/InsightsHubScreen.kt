@@ -614,7 +614,7 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
                              tint = Palette.textPrimary, modifier = Modifier.size(20.dp))
                         Text(amount, style = NoopType.number(26f, FontWeight.Medium), color = Palette.textPrimary)
                     }
-                    Text(outcome.shownName, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = verdict,
+                    Text(outcome.shownName, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = verdict.legibleOnWash(0.12f),
                          modifier = Modifier.clip(RoundedCornerShape(percent = 50)).background(verdict.copy(alpha = 0.12f))
                              .padding(horizontal = 8.dp, vertical = 4.dp))
                 }

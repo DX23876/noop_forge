@@ -1240,7 +1240,7 @@ private fun HeartReadout(
                 }
                 Text("bpm", style = NoopType.subhead, color = Palette.textSecondary)
                 if (zone >= 1) {
-                    Text(uiString(R.string.l10n_live_screen_zone_zone_b8e9c0f9, zone), style = NoopType.overline, color = tint)
+                    Text(uiString(R.string.l10n_live_screen_zone_zone_b8e9c0f9, zone), style = NoopType.overline, color = tint.legibleText())
                 }
             }
         }
@@ -1357,7 +1357,7 @@ private fun LiveProofMetric(modifier: Modifier, label: String, value: String, ti
         Text(
             value,
             style = NoopType.captionNumber,
-            color = if (offline) Palette.textTertiary else tint,
+            color = if (offline) Palette.textTertiary else tint.legibleText(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1477,7 +1477,7 @@ private fun SignalTrustTile(tile: SignalTile, modifier: Modifier = Modifier) {
     NoopCard(modifier = modifier.heightIn(min = 112.dp), padding = 14.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Overline(tile.title)
-            Text(tile.value, style = NoopType.headline, color = tile.tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tile.value, style = NoopType.headline, color = tile.tint.legibleText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(tile.detail, style = NoopType.footnote, color = Palette.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }

@@ -460,7 +460,7 @@ private fun LiquidLogTile(
                 .background(accent.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+            Icon(icon, contentDescription = null, tint = accent.legibleOnWash(0.14f), modifier = Modifier.size(17.dp))
         }
         Text(
             label,
@@ -607,7 +607,7 @@ private fun CustomAmountDialog(
                 Text(
                     StudioText.t("Enter any amount from 1 to %@.", quick.largest),
                     style = NoopType.footnote,
-                    color = if (text.isNotEmpty() && parsed == null) Palette.statusWarning else Palette.textTertiary,
+                    color = if (text.isNotEmpty() && parsed == null) Palette.statusWarningForeground else Palette.textTertiary,
                 )
             }
         },
