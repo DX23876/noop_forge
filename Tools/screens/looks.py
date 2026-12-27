@@ -28,6 +28,7 @@ ANDROID_LARGEST_SCALE = "2.0"
 # state -> (iOS launch arguments, Android Intent extras). None: that phone has no way to show the state.
 _FIXED_STATES: dict[str, tuple[list[str] | None, list[str] | None]] = {
     "fresh": (["--demo-fresh"], ["--ez", "demo_fresh", "true"]),
+    "widgets": (["--demo-widgets"], ["--ez", "demo_widgets", "true"]),
     "sync": (["--demo-sync"], None),
     "charging": (["--demo-charging"], None),
     "coach": (["--demo-coach"], None),

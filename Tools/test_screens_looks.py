@@ -48,6 +48,11 @@ class LookTest(unittest.TestCase):
             looks.Look(state="sync").android_extras()
         self.assertEqual(looks.Look(state="sync").ios_page_args(["--demo-data"]), ["--demo-data", "--demo-sync"])
 
+    def test_the_widget_board_is_a_state_on_both_phones(self):
+        look = looks.Look(state="widgets")
+        self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--demo-widgets"])
+        self.assertEqual(look.android_extras(), ["--ez", "demo_widgets", "true"])
+
     def test_unknown_values_are_refused(self):
         for kwargs in ({"theme": "neon"}, {"text": "huge"}, {"units": "stone"}, {"state": "asleep"}):
             with self.assertRaises(looks.LookError):
