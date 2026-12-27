@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import WhoopStore
 
 /// One supplement as its label states it: a name, what one dose is and the amounts in it.
 struct FoodSupplementSheet: View {

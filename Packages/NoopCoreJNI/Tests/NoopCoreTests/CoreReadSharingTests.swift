@@ -76,7 +76,11 @@ final class CoreReadSharingTests: XCTestCase {
             guard let ceiling = Self.ceilings[name] else { continue }
             _ = await CoreCall.run(op, args)
             let asked = log.take()
-            XCTAssertLessThanOrEqual(asked.count, ceiling, name)
+            if asked.count > ceiling {
+                // Which reads there were, so the one that came in is seen without running it again.
+                let counted = Dictionary(grouping: asked.map { String($0.full.prefix(150)) }, by: { $0 }).mapValues(\.count)
+                XCTFail("\(name): \(asked.count) reads, at most \(ceiling)\n" + counted.sorted { $0.value > $1.value }.map { "\($0.value) x \($0.key)" }.joined(separator: "\n"))
+            }
             // Every logged set of a long span is the dearest read there is. At most two passes: a page may ask for its
             // short window before the long one, and only a longer one read first can be cut. A read of the single newest
             // session (LIMIT 1) is no pass.

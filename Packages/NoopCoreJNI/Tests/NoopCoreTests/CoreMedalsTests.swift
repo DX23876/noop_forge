@@ -45,7 +45,7 @@ final class CoreMedalsTests: XCTestCase {
         XCTAssertTrue(shelves.allSatisfy { ($0["empty"] as? String)?.isEmpty == false }, "every group says what it is for while it is empty")
         let best = try XCTUnwrap((shelves[0]["medals"] as? [[String: Any]])?.first)
         XCTAssertEqual(best["title"] as? String, "Running")
-        XCTAssertEqual(best["value"] as? String, "9.0 km")
+        XCTAssertEqual((best["value"] as? String)?.replacingOccurrences(of: ",", with: "."), "9.0 km", "the decimal sign follows the machine's region")
         XCTAssertEqual(best["isNew"] as? Bool, true)
         XCTAssertFalse((shelves[2]["ahead"] as? [Any])?.isEmpty ?? true)
 

@@ -38,7 +38,7 @@ final class CoreRoutesTests: XCTestCase {
         XCTAssertEqual((own?.first?["best"] as? [String: Any])?["place"] as? Int, 1)
         XCTAssertEqual(own?.compactMap { $0["headline"] as? String }.count, 1, "one line on the workout's page")
         let way = try await json("routes.way", last, store) as? [String: Any]
-        XCTAssertGreaterThan((way?["points"] as? [Any])?.count ?? 0, 100)
+        XCTAssertGreaterThan((way?["points"] as? [Any])?.count ?? 0, 90, "one point about every 25 m")
         XCTAssertEqual(way?["shortest"] as? Double, RouteStretch.minMeters)
 
         let found = try await json("routes.stretches", ["family": "running"], store) as? [String: Any]

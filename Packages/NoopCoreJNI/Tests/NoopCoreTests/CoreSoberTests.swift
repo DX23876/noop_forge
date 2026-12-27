@@ -28,7 +28,7 @@ final class CoreSoberTests: XCTestCase {
         let kinds = try XCTUnwrap(choices["kinds"] as? [[String: Any]])
         XCTAssertEqual(kinds.map { $0["id"] as? String }, ["alcohol", "nicotine", "cannabis", "caffeine", "sugar", "custom"])
         let notice = try XCTUnwrap(kinds[0]["notice"] as? [String: Any])
-        XCTAssertTrue((notice["sourceUrl"] as? String)?.hasPrefix("https://www.nhs.uk/") ?? false)
+        XCTAssertTrue(((notice["sources"] as? [[String: Any]])?.first?["url"] as? String)?.hasPrefix("https://www.nhs.uk/") ?? false)
 
         XCTAssertNotNil(kinds[5]["notice"] as? [String: Any], "a name of one's own can be a medicine")
         let own = try await dict("sober.start", ["kind": "custom", "customName": "Diazepam", "now": start])

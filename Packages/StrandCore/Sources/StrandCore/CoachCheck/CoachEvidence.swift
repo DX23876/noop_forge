@@ -103,6 +103,7 @@ struct CoachEvidenceIndex {
                 else if d == 46, !dot, let k = u.index(j, offsetBy: 1, limitedBy: u.endIndex), k < u.endIndex, u[k] >= 48, u[k] <= 57 { dot = true }
                 else if d == 44, !dot, let k = u.index(j, offsetBy: 3, limitedBy: u.endIndex), k < u.endIndex, u[k] >= 48, u[k] <= 57,
                         u[u.index(j, offsetBy: 1)] >= 48, u[u.index(j, offsetBy: 1)] <= 57 { /* 1,065 */ }
+                else if d == 44, !dot, let k = u.index(j, offsetBy: 1, limitedBy: u.endIndex), k < u.endIndex, u[k] >= 48, u[k] <= 57 { dot = true /* 11,2 as a phone set to Germany writes it */ }
                 else { break }
                 j = u.index(after: j)
             }

@@ -58,7 +58,7 @@ final class CoreYearTests: XCTestCase {
         XCTAssertEqual(grid.compactMap { $0["cells"] as? String }.joined().filter { $0 == "1" }.count, 15)
 
         let miles = try await read(["distanceUnit": "imperial"])
-        XCTAssertEqual(try cards(miles).first { $0["id"] as? String == "distance" }?["value"] as? String, "46.6 mi")
+        XCTAssertEqual(try cards(miles).first { $0["id"] as? String == "distance" }.flatMap { ($0["value"] as? String)?.replacingOccurrences(of: ",", with: ".") }, "46.6 mi", "the decimal sign follows the machine's region")
         _ = try await read(["distanceUnit": "metric"])
 
         let shared = try await read(["forSharing": true])

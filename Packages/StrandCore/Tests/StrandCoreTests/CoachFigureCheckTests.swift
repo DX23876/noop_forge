@@ -164,6 +164,15 @@ final class CoachFigureCheckTests: XCTestCase {
         check(reply, language, tools: tools, wearer: wearer, earlier: earlier).filter { $0.status == .notCovered }.map(\.text)
     }
 
+    /// A phone set to Germany writes the tools' distances with a comma; 1,065 stays a thousand.
+    func testACommaIsReadAsTheRegionMeansIt() {
+        let read = { (text: String) in CoachEvidenceIndex.numbers(text[...]).map(\.value) }
+        XCTAssertEqual(read("62 min, 11,2 km"), [62, 11.2])
+        XCTAssertEqual(read("6.7 km, 6,75 km"), [6.7, 6.75])
+        XCTAssertEqual(read("1,065 kcal"), [1065])
+        XCTAssertEqual(read("on days 3, 4 and 17"), [3, 4, 17])
+    }
+
     func testTheRightValueOnTheWrongDayIsMarked() {
         XCTAssertEqual(marked("Your HRV yesterday was 48 ms."), [])
         XCTAssertEqual(marked("Your HRV yesterday was 59 ms."), ["59 ms"])
