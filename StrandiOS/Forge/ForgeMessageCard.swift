@@ -20,6 +20,10 @@ final class ForgeMessageCentre: ObservableObject {
     private var holds: Set<Hold> = []
     enum Hold { case finger, swipe, reader }
     private var held: Bool { !holds.isEmpty }
+    /// Nobody walks in under a finger.
+    var isTouched: Bool { !holds.isSubset(of: [.reader]) }
+    /// What the figure says by itself, on a day without a message (`TodayFigure`). It never enters the inbox or the order.
+    private var own: TodayMessages.Card?
     let words = TodayMessages.Words()
 
     private var state = MessageStack.State.decode(UserDefaults.standard.string(forKey: MessageStack.stateKey))
@@ -59,6 +63,13 @@ final class ForgeMessageCentre: ObservableObject {
         self.facts = facts
         self.bedtimeMinute = bedtimeMinute
         settle()
+    }
+
+    /// The figure's own sentence for the empty place, or nil.
+    func speak(_ card: TodayMessages.Card?) {
+        guard card != own else { return }
+        own = card
+        if !held { settle() }
     }
 
     /// Today is opened again: the order starts anew, and what was in front keeps no place.
@@ -114,12 +125,19 @@ final class ForgeMessageCentre: ObservableObject {
             keepState()
         }
         UpdateStore.shared.keep(r.inbox)
-        if r.cards != cards { withAnimation(UIAccessibility.isReduceMotionEnabled ? .easeInOut(duration: 0.2) : .snappy) { cards = r.cards } }
+        let next = r.cards.isEmpty && undoing == nil ? own.map { [$0] } ?? [] : r.cards
+        if next != cards { withAnimation(UIAccessibility.isReduceMotionEnabled ? .easeInOut(duration: 0.2) : .snappy) { cards = next } }
     }
 
     /// Put away or opened. With `undo`, "Undo" stands in the next card for a few seconds.
     func read(_ card: TodayMessages.Card, undo: Bool) {
         touch()
+        if card.isFigure {
+            own = nil
+            cards.removeAll { $0.id == card.id }
+            settle()
+            return
+        }
         var inbox = UpdateStore.shared.messageInbox
         TodayMessages.read(card, inbox: &inbox, state: &state)
         keepState()
@@ -176,6 +194,19 @@ final class ForgeMessageCentre: ObservableObject {
     private static var sex: String? { UserDefaults.standard.string(forKey: "profile.sex") }
 }
 
+extension TodayMessages.Card {
+    /// What the figure says by itself.
+    var isFigure: Bool { kind == Figure.kind }
+    /// The figure speaks this card when it stands there: its own sentence and the advice of the day. A warning is the app's.
+    /// Android asks the same (`isSpoken`).
+    var isSpoken: Bool { isFigure || (kind.hasPrefix("advice.") && kind != "advice.done" && kind != MessageKinds.safety && !warning) }
+
+    static func figure(_ sentence: String, by name: String, id: String) -> TodayMessages.Card {
+        .init(id: id, kind: Figure.kind, title: sentence, body: "", speaker: "none", warning: false, picture: nil, page: nil, action: nil,
+              actionTitle: nil, time: name, more: nil, position: "", letter: false, opens: false, inbox: nil, full: true, stands: [], topic: nil)
+    }
+}
+
 /// The pictures of the messages this app carries, looked for once and off the main thread.
 enum ForgeMessagePictures {
     @MainActor private(set) static var available: Set<String> = []
@@ -226,6 +257,7 @@ struct ForgeTodayMessages: View {
     let newDay: () -> Void
 
     @StateObject private var centre = ForgeMessageCentre()
+    @ObservedObject private var figure = TodayFigure.shared
     @UnobservedAppModel private var model: AppModel
     @WatchedRepository(.refresh, .guidance) private var repo: Repository
     @WatchedStrap(.history) private var live: LiveState
@@ -257,7 +289,13 @@ struct ForgeTodayMessages: View {
     }
 
     var body: some View {
-        ForgeMessageStackView(centre: centre, rings: rings, open: opened, act: act)
+        VStack(spacing: 0) {
+            ForgeMessageStackView(centre: centre, figure: figure, rings: rings, open: opened, act: act, away: { figure.putAway(repo) })
+            // Asked only where nothing else is said.
+            if figure.asks, empty, centre.undoing == nil { FigureOfferCard().padding(.top, 4).transition(.opacity) }
+        }
+            .task(id: figureKey) { await figure.read(repo, poseOnly: !empty) }
+            .onChange(of: ownWords, initial: true) { _, now in centre.speak(now) }
             .onChange(of: items, initial: true) { _, now in hand(now) }
             .onChange(of: ready) { _, _ in hand(items) }
             .onChange(of: read) { _, _ in hand(items) }
@@ -291,6 +329,15 @@ struct ForgeTodayMessages: View {
                     if ready { centre.settle() }
                 }
             }
+    }
+
+    /// Nothing to say today, and not only not yet.
+    private var empty: Bool { ready && !read.waits(day: day) && centre.cards.allSatisfy(\.isFigure) }
+    private var figureKey: String { "\(day)|\(empty)|\(repo.trainingGuidanceSeq)|\(figure.person?.rawValue ?? "")" }
+
+    private var ownWords: TodayMessages.Card? {
+        guard empty, figure.comes, let who = figure.person, let shown = figure.shown, let sentence = shown.sentence, let id = shown.entryId else { return nil }
+        return .figure(sentence.words, by: who.name, id: id)
     }
 
     private struct IllnessKey: Equatable { let alert: IllnessSignalEngine.Message?, days: Int, dismissed: String, day: String }
@@ -382,15 +429,37 @@ struct ForgeTodayMessages: View {
 /// The front card, the edges of the next two behind it, and what a finger does with them.
 private struct ForgeMessageStackView: View {
     @ObservedObject var centre: ForgeMessageCentre
+    @ObservedObject var figure: TodayFigure
     let rings: ForgeMessageRings
     let open: (TodayMessages.Card) -> Void
     let act: (TodayMessages.Card) -> Void
+    /// The figure's own sentence was put away.
+    let away: () -> Void
 
     @State private var drag: CGFloat = 0
     @State private var leaving = false
     @State private var width: CGFloat = 362
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The front card is one the figure speaks. Beside the largest letters there is no room for anybody.
+    private var speaks: Bool { !typeSize.isAccessibilitySize && centre.cards.first?.isSpoken == true }
+    private var beside: Bool { figure.place != .away }
+    private var wanted: Bool { speaks && figure.comes }
+
+    /// Comes when the card it speaks is there and no finger is on the page, goes when that card is gone.
+    private func call(_ wanted: Bool) async {
+        guard wanted else {
+            if !leaving { figure.leave(forToday: false) }
+            return
+        }
+        while centre.isTouched {
+            try? await Task.sleep(for: .seconds(0.3))
+            guard !Task.isCancelled else { return }
+        }
+        withAnimation(motion) { figure.come() }
+    }
 
     /// How far a card behind looks out, and how much narrower it is on each side.
     private static let peek: CGFloat = 10
@@ -399,12 +468,17 @@ private struct ForgeMessageStackView: View {
         VStack(spacing: 0) {
             if !centre.cards.isEmpty {
                 stack
+                    .padding(.trailing, beside ? TodayFigureView.room : 0)
                     .padding(.bottom, CGFloat(min(2, centre.cards.count - 1)) * Self.peek)
                     .transition(ForgeWordsInTurn.transition)
             } else if centre.undoing != nil {
                 gone.transition(ForgeWordsInTurn.transition)
             }
         }
+        .frame(minHeight: beside ? FigureStage.height - 12 : 0, alignment: .top)
+        .overlay(alignment: .bottomTrailing) { TodayFigureView(figure: figure) }
+        .animation(motion, value: beside)
+        .task(id: wanted) { await call(wanted) }
         // The page keeps 12 between two cards; the rings and the message stand 16 apart.
         .padding(.top, centre.cards.isEmpty && centre.undoing == nil ? 0 : 4)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if $0 > 0 { width = $0 } }
@@ -452,7 +526,8 @@ private struct ForgeMessageStackView: View {
 
     private func face(_ card: TodayMessages.Card, first: Bool, depth: CGFloat) -> some View {
         let behind: CGFloat = max(0, 1 - depth * 2)
-        return ForgeMessageFace(card: card, front: first, ring: rings.ring(card.speaker), warningWord: centre.words.warning,
+        // The figure or a picture, and the figure or a ring: one speaker.
+        return ForgeMessageFace(card: card, front: first, ring: beside ? nil : rings.ring(card.speaker), beside: beside, speaker: beside && speaks && figure.place != .leaving && first, warningWord: centre.words.warning,
                                 undo: first && centre.undoing != nil ? centre.words.undo : nil,
                                 tip: first ? max(0, 1 - progress * 2) : behind, shown: first ? 1 : behind, depth: depth,
                                 onUndo: { withAnimation(motion) { centre.undo() } }, onAct: { act(card); acted(card) })
@@ -493,6 +568,7 @@ private struct ForgeMessageStackView: View {
 
     private func opened(_ card: TodayMessages.Card) {
         guard !leaving else { return }
+        dismissed(card)
         withAnimation(motion) { centre.read(card, undo: false) }
         open(card)
     }
@@ -501,6 +577,13 @@ private struct ForgeMessageStackView: View {
     private func acted(_ card: TodayMessages.Card) {
         guard let action = card.action, [.doesntFit, .confirmWake, .accept, .answer].contains(action) else { return }
         withAnimation(motion) { centre.read(card, undo: false) }
+    }
+
+    /// The card it spoke is gone, so the figure goes too and stays away for the day.
+    private func dismissed(_ card: TodayMessages.Card) {
+        guard card.isSpoken else { return }
+        if card.isFigure { away() }
+        if beside { figure.leave(forToday: true) }
     }
 
     private func moved(_ x: CGFloat) {
@@ -524,6 +607,7 @@ private struct ForgeMessageStackView: View {
     private func wipe(_ card: TodayMessages.Card, to side: CGFloat) {
         guard !leaving else { return }
         leaving = true
+        dismissed(card)
         StrandHaptic.commit.play()
         withAnimation(.easeOut(duration: reduceMotion ? 0.2 : 0.25)) { drag = side * width * 1.15 } completion: {
             let last = centre.cards.count == 1
@@ -591,6 +675,9 @@ private struct ForgeMessageFace: View {
     /// The card in front. As it changes, its words go before those of the next one come.
     let front: Bool
     let ring: ForgeMessageRings.Ring?
+    /// The figure stands to the right: no picture and no face then, and the tip of what it says points at it.
+    let beside: Bool
+    let speaker: Bool
     let warningWord: String
     /// "Undo" in place of the time, right after the card before it was put away.
     let undo: String?
@@ -613,9 +700,9 @@ private struct ForgeMessageFace: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
     /// A picture never stands beside the largest letters, nor beside a button.
-    private var picture: String? { large || card.action != nil ? nil : card.picture }
+    private var picture: String? { large || beside || card.action != nil ? nil : card.picture }
     /// The coach's face or the strap, where no picture tells the message already.
-    private var hasFace: Bool { !large && picture == nil && (card.speaker == "coach" || card.speaker == "strap") }
+    private var hasFace: Bool { !large && !beside && picture == nil && (card.speaker == "coach" || card.speaker == "strap") }
     private var fades: Bool { scheme == .dark && !reduceTransparency && contrast != .increased }
 
     var body: some View {
@@ -636,7 +723,7 @@ private struct ForgeMessageFace: View {
         .padding(.trailing, 18)
         .padding(.top, picture == nil ? 18 : 15)
         .padding(.bottom, picture == nil ? 14 : 11)
-        .frame(maxWidth: .infinity, minHeight: 138, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: beside ? FigureStage.height - 12 : 138, maxHeight: .infinity, alignment: .topLeading)
         .opacity(shown)
         .background { surface.padding(.top, -Self.tipHeight) }
         .overlay(alignment: .topTrailing) { if hasFace { face.padding(.trailing, 18).offset(y: -20).opacity(shown) } }
@@ -707,7 +794,7 @@ private struct ForgeMessageFace: View {
 
     private var surface: some View {
         GeometryReader { geo in
-            let shape = ForgeMessageShape(radius: ForgeRadius.card, tipX: ring.map { $0.place * geo.size.width }, tip: tip)
+            let shape = ForgeMessageShape(radius: ForgeRadius.card, tipX: ring.map { $0.place * geo.size.width }, tip: tip, side: speaker ? tip : 0)
             ZStack {
                 shape.fill(ForgeColor.card)
                 if depth > 0 {
@@ -799,11 +886,14 @@ struct ForgeMessageShape: InsettableShape {
     var tipX: CGFloat?
     /// 0 sunk in, 1 out.
     var tip: CGFloat
+    /// The tip on the right edge, at the height of the figure's mouth, 0 to 1.
+    var side: CGFloat = 0
     var inset: CGFloat = 0
+    private static let mouth: CGFloat = 26
 
-    var animatableData: CGFloat {
-        get { tip }
-        set { tip = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(tip, side) }
+        set { tip = newValue.first; side = newValue.second }
     }
 
     func inset(by amount: CGFloat) -> ForgeMessageShape {
@@ -816,6 +906,18 @@ struct ForgeMessageShape: InsettableShape {
         let top = ForgeMessageFace.tipHeight
         let body = CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: max(0, rect.height - top)).insetBy(dx: inset, dy: inset)
         var path = Path(roundedRect: body, cornerRadius: max(0, radius - inset), style: .continuous)
+        if side > 0.01 {
+            let half: CGFloat = 9, w = 10 * side, x = body.maxX
+            let y = min(max(body.minY + Self.mouth, body.minY + radius * 0.6 + half), body.maxY - radius - half)
+            var t = Path()
+            t.move(to: CGPoint(x: x - 1, y: y - half))
+            t.addLine(to: CGPoint(x: x, y: y - half))
+            t.addCurve(to: CGPoint(x: x + w, y: y), control1: CGPoint(x: x, y: y - half * 0.45), control2: CGPoint(x: x + w, y: y - half * 0.30))
+            t.addCurve(to: CGPoint(x: x, y: y + half), control1: CGPoint(x: x + w, y: y + half * 0.30), control2: CGPoint(x: x, y: y + half * 0.45))
+            t.addLine(to: CGPoint(x: x - 1, y: y + half))
+            t.closeSubpath()
+            path = path.union(t)
+        }
         guard let tipX, tip > 0.01 else { return path }
         // 44 wide at its foot, soft shoulders, a small round point; it keeps clear of the corners.
         let half: CGFloat = 22, h = top * tip

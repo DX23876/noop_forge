@@ -2,7 +2,7 @@ import Foundation
 
 extension PageReady {
     /// Forgecore.
-    static let forgecore = false
+    static let forgecore = true
     /// The figure on Today.
-    static let figure = false
+    static let figure = true
 }

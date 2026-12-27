@@ -12,7 +12,6 @@ struct ForgeExtrasPage: View {
     @ObservedObject private var lock = PrivateLock.shared
     @AppStorage(ExtraFeatures.soberKey) private var sober = false
     @AppStorage(ExtraFeatures.medicationKey) private var medication = false
-    @AppStorage(ExtraFeatures.figureKey) private var figure = false
     @AppStorage(AppModel.cycleAwarenessKey) private var cycle = false
     @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
     @State private var noCode = false
@@ -56,8 +55,7 @@ struct ForgeExtrasPage: View {
         }
         if PageReady.figure {
             if PageReady.sober || PageReady.medication || cycleOffered { ForgeRowDivider(inset: 54) }
-            ForgeExtraRow(symbol: "figure.stand", hue: .orange, title: String(localized: "The figure"),
-                          text: String(localized: "A small person on Today who stands the way you are doing."), isOn: $figure)
+            FigureExtraRow()
         }
     }
 

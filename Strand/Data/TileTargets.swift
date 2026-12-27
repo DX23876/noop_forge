@@ -68,7 +68,7 @@ enum TileTargets {
     static let pageCards: [String: TileTarget] = [
         "training.enough": .here, "training.muscles": .page(.muscles), "food.nutrients": .page(.food),
         "food.fasting": .here, "sleep.balance": .sleepBalance, "sleep.bedtime": .here, "sleep.freeDays": .here,
-        "health.week": .page(.trends),
+        "health.week": .page(.trends), "today.forgecore": .page(.forgecore), "today.sober": .page(.sober),
     ]
 
     /// The pieces of a theme's own set (`LumenPiece`).

@@ -762,9 +762,11 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         // A piece of the theme's own set only while the chosen theme offers it, in the editor too (iOS `shown`).
         val lumen = lumenSetOffered()
         // A page's card this build does not know stays stored and is not drawn.
+        // Forgecore and the private counter only while their switch is on (iOS `ForgePageCard.isOn`).
+        val pageCards = PageCard.entries.filter { it.isOn() }
         val lumenShows = { w: TodayWidget ->
             (w.kind != TodayWidget.Kind.Lumen || (lumen && LumenPiece.shows(w.key, cycleOn))) &&
-                (w.kind != TodayWidget.Kind.Page || PageCard.of(w.key) != null)
+                (w.kind != TodayWidget.Kind.Page || PageCard.of(w.key) in pageCards)
         }
         val shown = if (editing) widgets.filter(lumenShows)
                     else widgets.filter {
@@ -1804,6 +1806,8 @@ private fun galleryGroups(cycleOn: Boolean): List<Pair<String, List<GalleryOffer
             offer(TodayWidget.Kind.Changes, Icons.AutoMirrored.Rounded.ShowChart, R.string.forge_g_changes, R.string.forge_g_changes_sub),
             offer(TodayWidget.Kind.WhatWorks, Icons.Rounded.Lightbulb, R.string.forge_g_what_works, R.string.forge_g_what_works_sub),
             if (coach) offer(TodayWidget.Kind.CoachNote, Icons.Rounded.ChatBubble, R.string.forge_g_coach_note, R.string.forge_g_coach_note_sub) else null,
+            if (PageCard.Forgecore.isOn()) page(PageCard.Forgecore) else null,
+            if (PageCard.Sober.isOn()) page(PageCard.Sober) else null,
             offer(TodayWidget.Kind.Strap, Icons.Rounded.BatteryFull, R.string.forge_g_strap, R.string.forge_g_strap_sub)),
     )
 }

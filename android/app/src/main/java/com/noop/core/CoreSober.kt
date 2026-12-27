@@ -33,6 +33,9 @@ object CoreSober {
     suspend fun removeEntry(context: Context, id: String, entryId: String): CoreAnswer = CoreAsk.ask(context, "sober.removeEntry", args("id" to id, "entryId" to entryId))
     suspend fun delete(context: Context, id: String): CoreAnswer = CoreAsk.ask(context, "sober.delete", args("id" to id))
 
+    /** The card on Today: `title` only with the lock on, `rows` (`id`, `name`, `figure`) and one `note` while there is no figure. */
+    suspend fun tile(context: Context, privacyLock: Boolean): CoreAnswer = CoreAsk.ask(context, "sober.tile", args("privacyLock" to privacyLock))
+
     /** The only words for a message, a widget and the lock screen. Blocking: a worker or a receiver's own thread asks it. */
     fun outside(context: Context, id: String, milestone: String? = null, privacyLock: Boolean): CoreAnswer =
         CoreAsk.now(context, "sober.outside", args("id" to id, "milestone" to milestone, "privacyLock" to privacyLock))

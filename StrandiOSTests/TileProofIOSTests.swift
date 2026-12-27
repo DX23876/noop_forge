@@ -15,7 +15,7 @@ final class TileProofIOSTests: XCTestCase {
 
     /// Every card offer with nothing left out for this wearer.
     private var offers: [ForgeWidgetOffers.Offer] {
-        ForgeWidgetOffers(themeSet: true, cycle: true, ageless: true, coach: true, foodLogged: true).groups.flatMap(\.offers)
+        ForgeWidgetOffers(themeSet: true, cycle: true, ageless: true, coach: true, foodLogged: true, forgecore: true, sober: true).groups.flatMap(\.offers)
     }
 
     /// A target that opens nothing by itself: the card is used where it stands, or opens its page with what it drew.

@@ -100,7 +100,10 @@ enum ReportSummaryNotifier {
         content.body = text.body
         content.userInfo = userInfo
         VoiceGate.dress(content, voice, id: id)
-        try? await UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+        let picture = await MessagePicture.night(voice)
+        content.attachments = [picture].compactMap { $0 }
+        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
+        guard (try? await UNUserNotificationCenter.current().add(request)) != nil, picture != nil else { return }
+        await MessagePicture.shown()
     }
 }

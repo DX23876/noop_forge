@@ -69,6 +69,8 @@
   "pageCard.sleep.balance" : "sleepBalance",
   "pageCard.sleep.bedtime" : "here",
   "pageCard.sleep.freeDays" : "here",
+  "pageCard.today.forgecore" : "page:forgecore",
+  "pageCard.today.sober" : "page:sober",
   "pageCard.training.enough" : "here",
   "pageCard.training.muscles" : "page:muscles",
   "piece.card.bigHeart" : "page:live",

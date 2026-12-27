@@ -231,17 +231,19 @@ object ScheduledReportNotifier {
             appLaunchIntent(context).opensVoice(voice),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val picture = MessagePicture.night(context, voice)
         val n = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_heart)
             .setContentTitle(title)
             .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .words(body, picture)
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .stage(answer)
             .build()
         WristNotifications.post(context, id, n)
+        if (picture != null) MessagePicture.shown(context)
     }
 
     private fun ensureChannel(context: Context) {

@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.repeatOnLifecycle
 import com.noop.core.CoreFood
+import com.noop.core.CoreStudio.str
 import com.noop.core.CoreTraining
 import com.noop.core.StudioText
 import com.noop.data.DailyMetric
@@ -50,9 +54,20 @@ internal enum class PageCard(val raw: String, val title: String, val sub: String
     Balance("sleep.balance", "Sleep balance", "Wide · hours slept against your need", Icons.Rounded.MonitorWeight),
     Bedtime("sleep.bedtime", "Steady bedtime", "Wide · how steady your bedtime is", Icons.Rounded.Schedule),
     FreeDays("sleep.freeDays", "Free days and work days", "Wide · your nights before free days", Icons.Rounded.CalendarMonth),
-    Week("health.week", "Trends", "Wide · Charge, Effort and Rest as rings", Icons.AutoMirrored.Rounded.ShowChart);
+    Week("health.week", "Trends", "Wide · Charge, Effort and Rest as rings", Icons.AutoMirrored.Rounded.ShowChart),
+    /** Offered only while their switch is on ([ForgeExtras]); switched off they stay stored and are not drawn. */
+    Forgecore("today.forgecore", "Forgecore", "Wide · how much is left of today", Icons.Rounded.BatteryChargingFull),
+    Sober("today.sober", "Sober counter", "Wide · the days you count, without names while it is locked", Icons.Rounded.Spa);
 
     companion object { fun of(raw: String?) = entries.firstOrNull { it.raw == raw } }
+}
+
+/** Whether the matter behind the card is on for this wearer. */
+@Composable
+internal fun PageCard.isOn(): Boolean = when (this) {
+    PageCard.Forgecore -> pageReady("forgecore") && ForgeExtras.isOn(LocalContext.current, ForgeExtras.FORGECORE)
+    PageCard.Sober -> pageReady("sober") && ForgeExtras.isOn(LocalContext.current, ForgeExtras.SOBER)
+    else -> true
 }
 
 /** One of those cards as Today draws it. A key of a newer build draws nothing. */
@@ -69,6 +84,8 @@ internal fun PageCardView(key: String?, days: List<DailyMetric>, onOpen: (TileTa
         PageCard.Bedtime -> ForgeBedtimeRegularityCard()
         PageCard.FreeDays -> ForgeFreeDaySleepCard(placed = true)
         PageCard.Week -> HealthWeekInRings(days, tap)
+        PageCard.Forgecore -> ForgecoreOnToday(tap)
+        PageCard.Sober -> SoberOnToday(tap)
         null -> Unit
     }
 }
@@ -80,6 +97,44 @@ private fun PageCardWaiting(card: PageCard, text: String?) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(StudioText.t(card.title), style = Forge.type.headline, color = Forge.colors.text)
             if (text == null) ForgeLinesLoading() else Text(text, style = Forge.type.body, color = Forge.colors.textSecondary)
+        }
+    }
+}
+
+/** The private counter. With the lock on it says "Your counter" and how long, never what: others look at Today too. */
+@Composable
+private fun SoberOnToday(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val locked = PrivateLock.isLocked(context, PrivateArea.sober)
+    var tile by remember { mutableStateOf(ForgeTabCache.get<org.json.JSONObject>("today.sober.$locked")) }
+    var failed by remember { mutableStateOf(false) }
+    // The page writes without a counter of its own to follow, so the card reads whenever it comes back into sight.
+    androidx.lifecycle.compose.LocalLifecycleOwner.current.let { owner ->
+        LaunchedEffect(owner, locked) {
+            owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                val read = com.noop.core.CoreSober.tile(context, locked).json
+                failed = read == null
+                if (read != null) tile = ForgeTabCache.put("today.sober.$locked", read)
+            }
+        }
+    }
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            val t = tile
+            ForgeTileHeader(if (locked) StudioText.t("Your counter") else MoreDest.Sober.pageTitle(), PageCard.Sober.icon, Forge.colors.accent)
+            when {
+                t == null && failed -> ForgeQuietText(StudioText.t("This could not be read."))
+                t == null -> ForgeLinesLoading(lines = 1)
+                else -> {
+                    t.optJSONArray("rows").jsonItems().forEach { row ->
+                        Column {
+                            ForgeFigureText(row.getString("figure"), forgeFigureStyle(26f), Forge.colors.text)
+                            row.str("name")?.let { ForgeQuietText(it) }
+                        }
+                    }
+                    t.str("note")?.let { ForgeQuietText(it) }
+                }
+            }
         }
     }
 }

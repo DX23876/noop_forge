@@ -17,7 +17,39 @@ import WhoopStore
 
 public enum Figure {
     /// How it is drawn. A word, no picture.
-    public enum Pose: String, Codable, CaseIterable, Sendable { case calm, resting, sleepy, ready, proud, waving }
+    public enum Pose: String, Codable, CaseIterable, Sendable {
+        case calm, resting, sleepy, ready, proud, waving
+        /// The clip that belongs to it once the figure stands beside the card. One a figure does not have is left out.
+        public var gesture: String {
+            switch self {
+            case .calm, .waving: return "speak"
+            case .sleepy: return "idle"
+            case .ready: return "ready"
+            case .proud: return "record"
+            case .resting: return "rest"
+            }
+        }
+    }
+
+    /// Who stands there. The names are names and are never translated; the raw value is stored, so never change one.
+    public enum Person: String, Codable, CaseIterable, Sendable {
+        case svea, grist, marv
+        public var name: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+
+        /// The still picture for a pose, as both apps carry it.
+        public func still(_ pose: Pose) -> String {
+            switch (self, pose) {
+            case (.grist, .resting): return "figure_grist_rest"
+            case (.svea, .ready), (.svea, .proud), (.svea, .waving), (.marv, .ready), (.marv, .proud), (.marv, .waving): return "figure_\(rawValue)_action"
+            default: return "figure_\(rawValue)"
+            }
+        }
+
+        /// The clips of the way in, one after another: the walk, the halt, then what belongs to the pose. After them stands the still.
+        public func entering(_ pose: Pose) -> [String] { ["walkL", "halt", pose.gesture] }
+        /// The clips of the way out. Nobody gets up from a seat for it: who sits goes without a walk.
+        public func leaving(_ pose: Pose) -> [String] { still(pose).hasSuffix("_rest") ? [] : ["start", "walkR"] }
+    }
 
     /// What it may talk about, the most important first.
     public enum Topic: String, Codable, CaseIterable, Sendable {
@@ -185,18 +217,40 @@ public enum Figure {
 
     public static let askTitle = CatalogPhrase("figure.ask.title", "Would you like some company?")
     public static let askText = CatalogPhrase("figure.ask.text", "A small figure on Today that says one sentence now and then. It is often silent. You can send it away at any time.")
-    public static let askYes = CatalogPhrase("figure.ask.yes", "Yes, please")
     public static let askNo = CatalogPhrase("figure.ask.no", "No, thanks")
 
     // MARK: The store
 
     /// The wearer's answer (`conversationPreference`, part of a backup). nil: never asked.
     public enum Answer: String, Codable, Sendable { case yes, no }
-    static let answerKey = "figure"
-    static let kind = "figure"
+    static let answerKey = "figure", personKey = "figure.person"
+    public static let kind = "figure"
 
     public static func answer(_ store: WhoopStore) async throws -> Answer? { try await store.conversationPreferences()[answerKey].flatMap(Answer.init(rawValue:)) }
     public static func setAnswer(_ a: Answer?, store: WhoopStore) async throws { try await store.setConversationPreference(answerKey, a?.rawValue) }
+
+    /// Who was chosen; nil for nobody, which is how it starts.
+    public static func person(_ store: WhoopStore) async throws -> Person? {
+        let p = try await store.conversationPreferences()
+        return p[answerKey] == Answer.yes.rawValue ? p[personKey].flatMap(Person.init(rawValue:)) ?? Person.allCases[0] : nil
+    }
+
+    /// nil is a no: nobody stands there, and nobody asks again.
+    public static func choose(_ p: Person?, store: WhoopStore) async throws {
+        if let p { try await store.setConversationPreference(personKey, p.rawValue) }
+        try await setAnswer(p == nil ? .no : .yes, store: store)
+    }
+
+    /// Nights before the figure is offered: somebody in their first days has enough to read.
+    static let offerNights = 7
+
+    /// Whether Today may ask, which it does until there is an answer, and never before the first full week.
+    public static func offerDue(reader: StoreReader, today: String) async throws -> Bool {
+        guard try await answer(reader.store) == nil else { return false }
+        let from = StudioDay.add(today, -30)
+        let days = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today), computed: await reader.unionComputedDailyMetrics(from: from, to: today))
+        return days.filter { ($0.totalSleepMin ?? 0) > 0 }.count >= offerNights
+    }
 
     public struct Shown: Equatable, Sendable {
         public var pose: Pose

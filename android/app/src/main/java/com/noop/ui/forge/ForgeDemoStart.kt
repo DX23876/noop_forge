@@ -53,6 +53,11 @@ object ForgeDemoStart {
     @Volatile
     var locked = false
         private set
+    /** Who stands beside Today's message, iOS `--demo-figure`: "svea", "grist", "marv", or "offer" for the question. */
+    const val EXTRA_FIGURE = "demo_figure"
+    @Volatile
+    var figure: String? = null
+        private set
     private const val TAG = "ForgeDemoStart"
 
     /**
@@ -72,6 +77,7 @@ object ForgeDemoStart {
         finishSetup = intent?.getStringExtra(EXTRA_ROUTE) == "finishsetup"
         messagesKind = intent?.getStringExtra(EXTRA_MESSAGES)
         setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
+        figure = intent?.getStringExtra(EXTRA_FIGURE)
         locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
         if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()

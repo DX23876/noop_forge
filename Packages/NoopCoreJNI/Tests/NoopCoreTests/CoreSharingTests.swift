@@ -72,14 +72,23 @@ final class CoreSharingTests: XCTestCase {
 
     func testTheFigureWaitsForAYes() async throws {
         func call(_ op: String, _ args: [String: Any] = [:]) async throws -> [String: Any] { try object(await CoreFigure.run(op, base.merging(args) { $1 }, store: store, reader: reader)) }
+        let early = try await call("figure.read")
+        XCTAssertNil(early["pose"]); XCTAssertNil(early["askTitle"], "nobody is asked in the first days")
+        let today = WallClock.reading(CoreClock(base).now, timeZone: CoreClock(base).timeZone).day
+        _ = try await store.upsertDailyMetrics((0..<7).map { DailyMetric(day: StudioDay.add(today, -$0), totalSleepMin: 440, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil, strain: nil, exerciseCount: nil) }, deviceId: "my-whoop-noop")
         let ask = try await call("figure.read")
         XCTAssertNil(ask["pose"]); XCTAssertNotNil(ask["askTitle"])
-        _ = try await call("figure.answer", ["answer": "no"])
+        _ = try await call("figure.choose", ["person": "none"])
         let no = try await call("figure.read")
         XCTAssertEqual(no["answer"] as? String, "no"); XCTAssertNil(no["askTitle"], "asked once"); XCTAssertNil(no["pose"])
-        _ = try await call("figure.answer", ["answer": "yes"])
+        _ = try await call("figure.choose", ["person": "marv"])
         let yes = try await call("figure.read", ["poseOnly": true])
-        XCTAssertNotNil(yes["pose"], "\(yes)"); XCTAssertNil(yes["text"])
+        XCTAssertNotNil(yes["pose"], "\(yes)"); XCTAssertNil(yes["text"]); XCTAssertEqual(yes["person"] as? String, "marv")
+        XCTAssertTrue((yes["still"] as? String)?.hasPrefix("figure_marv") == true); XCTAssertNotNil(yes["gesture"])
+        let choice = try await call("figure.choice")
+        XCTAssertEqual(choice["chosen"] as? String, "marv"); XCTAssertEqual((choice["people"] as? [[String: Any]])?.compactMap { $0["name"] as? String }, ["Svea", "Grist", "Marv"])
+        let nobody = try await call("figure.choose", ["person": "tain"])
+        XCTAssertEqual(nobody["error"] as? String, "args")
         let bad = try await call("figure.answer", ["answer": "maybe"])
         XCTAssertEqual(bad["error"] as? String, "args")
     }

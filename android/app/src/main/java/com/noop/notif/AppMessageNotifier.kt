@@ -143,11 +143,16 @@ object AppMessageNotifier {
             val bigText = if (kind == "illness") "$body\n${context.getString(R.string.illness_alert_disclaimer)}" else body
             // The stage's loudness (decision 3): information arrives without a sound.
             val stage = ConversationGate.voice("", "message.$kind", mode = "profile", message = kind)
+            val picture = when (kind) {
+                "week-recap" -> MessagePicture.week(context)
+                "morning-letter" -> MessagePicture.night(context, "morning-letter")
+                else -> null
+            }
             val n = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+                .words(bigText, picture)
                 .setContentIntent(PendingIntent.getActivity(context, notifId, appLaunchIntent(context).opensMessage(kind, messageId),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
@@ -157,6 +162,7 @@ object AppMessageNotifier {
                 .setSilent(!stage.sound)
                 .build()
             WristNotifications.post(context, notifId, n)
+            if (picture != null) MessagePicture.shown(context)
         }
     }
 

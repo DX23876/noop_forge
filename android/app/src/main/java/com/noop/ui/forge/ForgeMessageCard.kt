@@ -159,6 +159,17 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     enum class Hold { FINGER, SWIPE }
     private val holds = mutableSetOf<Hold>()
     private val held get() = holds.isNotEmpty()
+    /** Nobody walks in under a finger. */
+    val isTouched: Boolean get() = held
+    /** What the figure says by itself, on a day without a message ([TodayFigure]). It never enters the inbox or the order. */
+    private var own: Card? = null
+
+    /** The figure's own sentence for the empty place, or null. */
+    fun speak(card: Card?) {
+        if (card == own) return
+        own = card
+        if (!held) settle()
+    }
 
     fun hold(what: Hold, on: Boolean) {
         if (on == (what in holds)) return
@@ -226,8 +237,9 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
             if ((held || menuOpen) && cards.isNotEmpty()) return@launch
             words = r.words
             val front = cards.firstOrNull()?.id
-            if (cards != r.cards) cards = r.cards
-            val first = r.cards.firstOrNull() ?: return@launch
+            val next = if (r.cards.isEmpty() && undoing == null) listOfNotNull(own) else r.cards
+            if (cards != next) cards = next
+            val first = next.firstOrNull() ?: return@launch
             if (first.id == front || !context.screenReaderOn()) return@launch
             touch()
             if (reading && first.warning) announce(first.spoken(r.words.warning))
@@ -263,6 +275,10 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     fun read(card: Card, undo: Boolean) {
         touch()
         cards = cards.filterNot { it.id == card.id }
+        if (card.isFigure) {
+            own = null
+            return settle()
+        }
         undoing = if (undo) card else null
         undoTimer?.cancel()
         mark(card, read = true)
@@ -417,8 +433,37 @@ private const val WORDS_OUT = 120
  * [coach] is the face beside what the coach says.
  */
 @Composable
-internal fun ForgeMessageStack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: com.noop.core.CoreCoach.Identity?,
-                               onOpen: (Card) -> Unit, onAct: (Card) -> Unit, onSkipTour: () -> Unit) {
+internal fun ForgeMessageStack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: com.noop.core.CoreCoach.Identity?, figure: Boolean,
+                               onOpen: (Card) -> Unit, onAct: (Card) -> Unit, onSkipTour: () -> Unit, onAway: () -> Unit) {
+    val context = LocalContext.current
+    val reduce = rememberReduceMotion()
+    // The figure speaks the front card. Beside the largest letters there is no room for anybody.
+    val wanted = figure && LocalDensity.current.fontScale < 1.5f && centre.cards.firstOrNull()?.isSpoken == true && TodayFigure.comes(context)
+    // Comes when the card it speaks is there and no finger is on the page, goes when that card is gone.
+    LaunchedEffect(wanted) {
+        if (!wanted) return@LaunchedEffect TodayFigure.leave(context, forToday = false)
+        while (centre.isTouched) delay(300)
+        TodayFigure.come(context, reduce)
+    }
+    val beside = TodayFigure.place != TodayFigure.Place.Away
+    // The card it spoke is gone, so the figure goes too and stays away for the day.
+    val dismissed = { card: Card ->
+        if (card.isSpoken) {
+            if (card.isFigure) onAway()
+            if (beside) TodayFigure.leave(context, forToday = true)
+        }
+    }
+    val room by androidx.compose.animation.core.animateDpAsState(if (beside) FIGURE_ROOM else 0.dp, tween(if (reduce) 0 else 250), label = "figure")
+    val high by androidx.compose.animation.core.animateDpAsState(if (beside) FIGURE_HEIGHT else 0.dp, tween(if (reduce) 0 else 250), label = "height")
+    Box(Modifier.fillMaxWidth().heightIn(min = high)) {
+        Box(Modifier.padding(end = room)) { Messages(centre, rings, coach, beside, onOpen, onAct, onSkipTour, dismissed) }
+        if (beside) TodayFigureView(Modifier.align(Alignment.BottomEnd), reduce)
+    }
+}
+
+@Composable
+private fun Messages(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: com.noop.core.CoreCoach.Identity?, beside: Boolean,
+                     onOpen: (Card) -> Unit, onAct: (Card) -> Unit, onSkipTour: () -> Unit, onDismissed: (Card) -> Unit) {
     val stage = when {
         centre.cards.isNotEmpty() -> 0
         centre.undoing != null -> 1
@@ -434,7 +479,7 @@ internal fun ForgeMessageStack(centre: ForgeMessageCentre, rings: ForgeMessageRi
             SizeTransform(clip = false) { _, _ -> spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow) }
     }) { at ->
         when (at) {
-            0 -> Stack(centre, rings, coach, onOpen, onAct, onSkipTour)
+            0 -> Stack(centre, rings, coach, beside, onOpen, onAct, onSkipTour, onDismissed)
             1 -> Gone(centre)
             else -> Spacer(Modifier.fillMaxWidth())
         }
@@ -456,8 +501,8 @@ private fun Gone(centre: ForgeMessageCentre) {
 }
 
 @Composable
-private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: com.noop.core.CoreCoach.Identity?,
-                  onOpen: (Card) -> Unit, onAct: (Card) -> Unit, onSkipTour: () -> Unit) {
+private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: com.noop.core.CoreCoach.Identity?, beside: Boolean,
+                  onOpen: (Card) -> Unit, onAct: (Card) -> Unit, onSkipTour: () -> Unit, onDismissed: (Card) -> Unit) {
     val cards = centre.cards
     val words = centre.words ?: return
     val context = LocalContext.current
@@ -481,6 +526,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
 
     fun opened(card: Card) {
         if (leaving) return
+        onDismissed(card)
         centre.read(card, undo = false)
         onOpen(card)
     }
@@ -495,6 +541,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
     fun wipe(card: Card, side: Int) {
         if (leaving) return
         leaving = true
+        onDismissed(card)
         ForgeHaptic.COMMIT.play(view)
         scope.launch {
             drag.animateTo(side * width * 1.15f, tween(if (reduce) 200 else 250, easing = FastOutLinearInEasing))
@@ -543,11 +590,11 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
                         alpha = if (reduce) 1f - progress() else 1f
                     } else if (index > 2) alpha = progress()
                 }
-                if (index > 0) MessageFace(card, rings.ring(card.speaker), coach, words, null, depth, face.clearAndSetSemantics {}, {}, {})
+                if (index > 0) MessageFace(card, rings.ring(card.speaker), coach, beside, false, words, null, depth, face.clearAndSetSemantics {}, {}, {})
                 else {
                     val actions = menuActions(centre, card, words, context, { acted(card) }, { opened(card) }, { wipe(card, -1) }, onSkipTour)
                     val undo = words.undo.takeIf { centre.undoing != null }
-                    MessageFace(card, rings.ring(card.speaker), coach, words, undo, depth,
+                    MessageFace(card, rings.ring(card.speaker), coach, beside, card.isSpoken && TodayFigure.place != TodayFigure.Place.Leaving, words, undo, depth,
                         face.pointerInput(Unit) {
                             sideways(allowed = { x -> left + x > EDGE.toPx() && left + x < screen - EDGE.toPx() && !leaving },
                                      moved = { x -> centre.hold(ForgeMessageCentre.Hold.SWIPE, true); scope.launch { drag.snapTo(x) } },
@@ -633,22 +680,25 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.sideways
 
 /**
  * One message as it is drawn (iOS `ForgeMessageFace`): the words, the foot, the speaker's tip or face, the picture, the
- * surface. [undo] stands in place of the time right after the card before it was put away. [depth] is 0 in front, 1 and
+ * surface. [undo] stands in place of the time right after the card before it was put away.
+ * [beside]: the figure stands to the right, so no picture, no face and no ring; when it [speaks] this card, the tip points at it. [depth] is 0 in front, 1 and
  * 2 behind it; a card behind shows none of its words.
  */
 @Composable
-private fun MessageFace(card: Card, ring: ForgeMessageRings.Ring?, coach: com.noop.core.CoreCoach.Identity?, words: CoreTodayMessages.Words,
+private fun MessageFace(card: Card, itsRing: ForgeMessageRings.Ring?, coach: com.noop.core.CoreCoach.Identity?, beside: Boolean, speaks: Boolean,
+                        words: CoreTodayMessages.Words,
                         undo: String?, depth: () -> Float, modifier: Modifier, onUndo: () -> Unit, onAct: () -> Unit) {
     val colors = Forge.colors
     val large = LocalDensity.current.fontScale >= 1.5f
     // A picture never stands beside the largest letters, nor beside a button.
-    val picture = ForgeMessagePictures.remember(card.picture.takeIf { !large && card.action == null })
-    val hasFace = !large && picture == null && (card.speaker == "coach" || card.speaker == "strap")
+    val picture = ForgeMessagePictures.remember(card.picture.takeIf { !large && !beside && card.action == null })
+    val ring = itsRing.takeIf { !beside }
+    val hasFace = !large && !beside && picture == null && (card.speaker == "coach" || card.speaker == "strap")
     val surface = rememberMessageSurface()
     val shown = { (1f - depth() * 2).coerceIn(0f, 1f) }
     Box(modifier) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight().heightIn(min = 138.dp)
-                   .drawBehind { with(surface) { draw(ring, shown(), depth(), picture) } }
+        Column(Modifier.fillMaxWidth().fillMaxHeight().heightIn(min = if (beside) FIGURE_HEIGHT - 12.dp else 138.dp)
+                   .drawBehind { with(surface) { draw(ring, shown(), if (speaks) shown() else 0f, depth(), picture) } }
                    .graphicsLayer { alpha = shown() }
                    .padding(start = 20.dp, end = 18.dp, top = if (picture == null) 18.dp else 15.dp, bottom = if (picture == null) 14.dp else 11.dp)) {
             Row(Modifier.padding(end = when { picture != null -> if (colors.dark) 78.dp else 90.dp; hasFace -> 60.dp; else -> 0.dp }),
@@ -731,9 +781,9 @@ private fun rememberMessageSurface(): MessageSurface {
 
 /** The card's surface with the tip under the ring that speaks, its light, and the photograph at its right edge. */
 private class MessageSurface(private val colors: ForgeColors, private val radius: androidx.compose.ui.unit.Dp) {
-    fun DrawScope.draw(ring: ForgeMessageRings.Ring?, tip: Float, depth: Float, picture: ImageBitmap?) {
+    fun DrawScope.draw(ring: ForgeMessageRings.Ring?, tip: Float, side: Float, depth: Float, picture: ImageBitmap?) {
         val r = radius.toPx()
-        val shape = outline(r, ring?.let { it.place * size.width }, tip)
+        val shape = outline(r, ring?.let { it.place * size.width }, tip, side)
         if (!colors.dark && colors.shadowTint.alpha > 0f) shadow(shape)
         drawPath(shape, colors.surface)
         clipPath(shape) {
@@ -761,8 +811,9 @@ private class MessageSurface(private val colors: ForgeColors, private val radius
 
     /** The rounded card with a tip on its upper edge: 44 wide at its foot, soft shoulders, a small round point. It keeps
      *  clear of the corners. [tip] is 0 sunk in, 1 out. */
-    private fun DrawScope.outline(r: Float, tipX: Float?, tip: Float): Path {
-        val body = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(r, r))) }
+    private fun DrawScope.outline(r: Float, tipX: Float?, tip: Float, side: Float): Path {
+        val plain = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(r, r))) }
+        val body = if (side <= 0.01f) plain else Path().apply { op(plain, sideTip(r, side), PathOperation.Union) }
         if (tipX == null || tip <= 0.01f) return body
         val half = 22.dp.toPx()
         val h = TIP.toPx() * tip
@@ -776,6 +827,22 @@ private class MessageSurface(private val colors: ForgeColors, private val radius
             close()
         }
         return Path().apply { op(body, point, PathOperation.Union) }
+    }
+
+    /** The tip on the right edge, at the height of the figure's mouth. */
+    private fun DrawScope.sideTip(r: Float, side: Float): Path {
+        val half = 9.dp.toPx()
+        val w = 10.dp.toPx() * side
+        val x = size.width
+        val y = minOf(maxOf(26.dp.toPx(), r * 0.6f + half), size.height - r - half)
+        return Path().apply {
+            moveTo(x - 1f, y - half)
+            lineTo(x, y - half)
+            cubicTo(x, y - half * 0.45f, x + w, y - half * 0.30f, x + w, y)
+            cubicTo(x + w, y + half * 0.30f, x, y + half * 0.45f, x, y + half)
+            lineTo(x - 1f, y + half)
+            close()
+        }
     }
 
     /** The card's soft shadow, outside of it only, as [ForgeCard] draws it in a light look. */
