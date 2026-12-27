@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
@@ -28,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,7 +54,6 @@ import org.json.JSONObject
  */
 internal data class StrapReadingWords(val signal: String, val title: String, val detail: String?) {
     val good: Boolean get() = signal == "good"
-    val linked: Boolean get() = signal != "notConnected"
 
     companion object {
         fun parse(json: String?): StrapReadingWords? = runCatching {
@@ -116,21 +118,59 @@ internal fun ForgeLiveHero(bpm: Int?, words: StrapReadingWords?) {
     }
 }
 
-/** No link yet: how it is, what helps, one button for it and the way to the devices (iOS `forgeConnectCard`). */
+/** [StrapReadingWords.of], asked again only when one of its facts changed, not with every value the strap sends. */
 @Composable
-internal fun ForgeLiveConnect(words: StrapReadingWords?, scanning: Boolean, onConnect: () -> Unit, onManageDevices: () -> Unit) {
+internal fun rememberReadingWords(live: LiveState, activeIsWhoop: Boolean, hasPulse: Boolean, ouraWear: OuraWearState?): StrapReadingWords? =
+    remember(live.connected, live.bonded, live.encryptedBond, live.streamingLiveHR, live.worn, live.scanning,
+             activeIsWhoop, hasPulse, ouraWear) { StrapReadingWords.of(live, activeIsWhoop, hasPulse, ouraWear) }
+
+/**
+ * No link yet, for whatever device is active: how it is, what helps, one button for it where there is one, and the way
+ * to the devices (iOS `forgeConnectCard`). [action] is null for a device this page cannot connect.
+ */
+@Composable
+internal fun ForgeLiveConnect(title: String, detail: String?, action: String?, enabled: Boolean, onAction: () -> Unit,
+                              onManageDevices: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-            Text(words?.title ?: StudioText.t("Not connected"), style = Forge.type.headline, color = colors.text)
-            words?.detail?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary) }
+            Text(title, style = Forge.type.headline, color = colors.text)
+            detail?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary) }
         }
         Spacer(Modifier.size(ForgeMetrics.space3))
-        Button(onClick = onConnect, enabled = !scanning, modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
-            Text(if (scanning) StudioText.t("Searching…") else StudioText.t("Scan & connect"), style = Forge.type.headline)
-        }
+        if (action != null) ForgeLiveButton(action, enabled, onAction)
         ForgeLinkRow(StudioText.t("Manage devices"), null, onClick = onManageDevices)
+    }
+}
+
+/** The page's one filled button: look for the strap, or reach the ring again. */
+@Composable
+internal fun ForgeLiveButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget),
+        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
+        Text(text, style = Forge.type.headline)
+    }
+}
+
+/** The HRV reading's row, on the page whenever the live readings are: greyed out, with what is missing, until the strap
+ *  is paired (iOS `hrvReadingRow`). */
+@Composable
+internal fun ForgeHrvReadingRow(enabled: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .alpha(if (enabled) 1f else 0.45f).padding(vertical = ForgeMetrics.space1),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(StudioText.t("HRV reading"), style = Forge.type.body, color = colors.text)
+                Text(if (enabled) StudioText.t("Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies.")
+                     else StudioText.t("Works with a strap that is paired with Forge."), style = Forge.type.caption, color = colors.textSecondary)
+            }
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -169,7 +209,7 @@ internal fun ForgeLiveDetails(live: LiveState, words: StrapReadingWords?, device
                     else -> level
                 })
                 DetailRow(StudioText.t("Worn"), when (words?.signal) {
-                    null, "notConnected", "connecting" -> none
+                    null, "notConnected", "searching", "connecting" -> none
                     "offWrist" -> StudioText.t("No")
                     else -> StudioText.t("Yes")
                 })

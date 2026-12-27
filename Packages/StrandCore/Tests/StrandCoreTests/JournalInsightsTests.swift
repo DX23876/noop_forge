@@ -105,6 +105,11 @@ final class JournalInsightsTests: XCTestCase {
         XCTAssertNotEqual(JournalInsights.hintOfTheDay(standing, day: "2026-12-27"),
                           JournalInsights.hintOfTheDay(standing, day: "2026-12-28"))
         XCTAssertNil(JournalInsights.hintOfTheDay([], day: "2026-12-27"))
+        // A task nobody does keeps two days of three; the third shows a remark, a different one each time.
+        let waiting: [JournalInsights.Hint] = [.unsorted(3)] + standing
+        let days = (25...30).map { JournalInsights.hintOfTheDay(waiting, day: "2026-12-\($0)") }
+        XCTAssertEqual(days.filter { $0 == .unsorted(3) }.count, 4)
+        XCTAssertEqual(Set(days.compactMap { $0 }.filter { !$0.goesAwayWhenDone }.map { "\($0)" }).count, 2)
     }
 
     func testImportAndCatalogueHintsComeFirstAndLeastDifferenceSortsTheQuestions() {

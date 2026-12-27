@@ -7,7 +7,9 @@ import Foundation
 /// Analysis migration required: no. Presentation only.
 public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     case notConnected
-    /// The radio is up or being looked for, but nothing may be believed yet.
+    /// No link yet, and the phone is looking for the strap.
+    case searching
+    /// The radio link is up, but nothing may be believed yet.
     case connecting
     /// Connected and not on the body, as far as the device says.
     case offWrist
@@ -40,7 +42,7 @@ public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     }
 
     public static func resolve(_ f: Facts) -> StrapReadingState {
-        guard f.connected else { return f.searching ? .connecting : .notConnected }
+        guard f.connected else { return f.searching ? .searching : .notConnected }
         guard f.trusted else { return .connecting }
         // A heartbeat that arrives beats an older "taken off".
         if f.hasPulse { return f.fullyPaired ? .good : .pulseOnly }
@@ -48,5 +50,5 @@ public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     }
 
     /// Whether the device is there at all. The header shows a level only then, and Live a page of readings.
-    public var isLinked: Bool { self != .notConnected }
+    public var isLinked: Bool { self != .notConnected && self != .searching }
 }

@@ -73,15 +73,10 @@ public enum HydrationGoal {
 
     // MARK: - Progress
 
-    /// Fraction of the goal met (0…1, clamped) for the progress ring.
+    /// Fraction of the goal met (0…1, clamped) for the progress ring. The share in words is `WaterUnits.percent`, the
+    /// one rule for every page: it goes past 100, because the ring can only be full while the figures say 4.8 of 4.0 L.
     public static func fraction(totalML: Double, goalML: Int) -> Double {
         guard goalML > 0 else { return 0 }
         return min(1.0, max(0.0, totalML / Double(goalML)))
-    }
-
-    /// The same share in whole percent for every page that prints it. The Drinking page cut the decimals off and
-    /// Nutrition rounded, so 1.7 of 4.0 litres read 41 % on one and 42 % on the other.
-    public static func percent(totalML: Double, goalML: Int) -> Int {
-        Int((fraction(totalML: totalML, goalML: goalML) * 100).rounded())
     }
 }

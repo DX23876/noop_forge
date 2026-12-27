@@ -736,7 +736,7 @@ extension CoachSettingsView {
             // using the provider but keeps the key so reconnecting is one tap; forgetting the key is the
             // only thing that actually deletes it from the Keychain, and needs its own confirmation.
             if coach.provider != .custom && coach.provider != .chatGPT && coach.hasKey {
-                forgetKeyButton {
+                forgetKeyButton(coach.provider) {
                     Text("Forget saved key")
                         .font(StrandFont.footnote)
                 }
@@ -759,9 +759,8 @@ extension CoachSettingsView {
 
     /// What is stored and can be taken back while the coach is off, when the provider page is out of reach.
     var storedAccess: [CoachStoredAccess] {
-        CoachStoredAccess.removable(coachOn: coachFeatureEnabled, selectedHasKey: coach.hasKey,
-                                    selectedIsChatGPT: coach.provider == .chatGPT,
-                                    anotherHasKey: coach.hasKeyForAnotherProvider)
+        CoachStoredAccess.removable(coachOn: coachFeatureEnabled, keyOwners: AIKeyStore.keyOwners.map(\.rawValue),
+                                    signedInToChatGPT: AIKeyStore.read(owner: AIProvider.chatGPT.rawValue) != nil)
     }
 
     /// The rows for `storedAccess`, beside Memory and Data and privacy: the same actions, words and questions as on the
@@ -770,9 +769,7 @@ extension CoachSettingsView {
         ForEach(storedAccess, id: \.self) { access in
             switch access {
             case .signOut:
-                Button(role: .destructive) {
-                    Task { await coach.signOutOfChatGPT() }
-                } label: {
+                signOutOfChatGPTButton {
                     HStack(spacing: 8) {
                         SettingsRowLabel(icon: storedAccessIcon, title: Text("ChatGPT account"))
                         Spacer(minLength: 8)
@@ -782,10 +779,10 @@ extension CoachSettingsView {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Signs Forge out of your ChatGPT account. Your conversations stay.")
-            case .forgetKey:
-                forgetKeyButton { storedAccessLabel(Text("Forget saved key")) }
+            case .forgetKey(let owner):
+                if let provider = AIProvider(rawValue: owner) {
+                    forgetKeyButton(provider) { storedAccessLabel(Text("Forget saved key"), of: provider) }
+                }
             case .forgetEveryKey:
                 forgetEveryKeyButton { storedAccessLabel(Text("Forget every provider's key")) }
             }
@@ -794,26 +791,45 @@ extension CoachSettingsView {
 
     private var storedAccessIcon: SettingsIcon { SettingsIcon("key.fill", hue: .orange) }
 
-    private func storedAccessLabel(_ title: Text) -> some View {
-        HStack(spacing: 0) {
+    /// `provider` is named beside its key, since there may be several such rows.
+    private func storedAccessLabel(_ title: Text, of provider: AIProvider? = nil) -> some View {
+        HStack(spacing: 8) {
             SettingsRowLabel(icon: storedAccessIcon, title: title.foregroundColor(StrandPalette.statusCritical))
             Spacer(minLength: 0)
+            if let provider {
+                Text(verbatim: provider.displayName)
+                    .font(SettingsRowFont.value)
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
         }
         .contentShape(Rectangle())
     }
 
-    private func forgetKeyButton<Label: View>(@ViewBuilder label: () -> Label) -> some View {
-        Button(role: .destructive) { showForgetKeyConfirm = true } label: { label() }
+    /// Signing out revokes the access at OpenAI, so it asks first, like forgetting a key.
+    func signOutOfChatGPTButton<Label: View>(@ViewBuilder label: () -> Label) -> some View {
+        Button(role: .destructive) { showSignOutConfirm = true } label: { label() }
             .buttonStyle(.plain)
-            .accessibilityHint("Deletes your \(coach.provider.displayName) key from the Keychain. You'll need to paste it again to reconnect.")
+            .accessibilityHint("Signs Forge out of your ChatGPT account. Your conversations stay.")
+            .confirmationDialog("Sign out of ChatGPT?", isPresented: $showSignOutConfirm, titleVisibility: .visible) {
+                Button("Sign out", role: .destructive) { Task { await coach.signOutOfChatGPT() } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Signs Forge out of your ChatGPT account. Your conversations stay.")
+            }
+    }
+
+    private func forgetKeyButton<Label: View>(_ provider: AIProvider, @ViewBuilder label: () -> Label) -> some View {
+        Button(role: .destructive) { forgettingKeyOf = provider } label: { label() }
+            .buttonStyle(.plain)
+            .accessibilityHint("Deletes your \(provider.displayName) key from the Keychain. You'll need to paste it again to reconnect.")
             .confirmationDialog(
-                "Forget your saved \(coach.provider.displayName) key?",
-                isPresented: $showForgetKeyConfirm,
+                "Forget your saved \(provider.displayName) key?",
+                isPresented: Binding(get: { forgettingKeyOf == provider }, set: { if !$0 { forgettingKeyOf = nil } }),
                 titleVisibility: .visible
             ) {
                 Button("Forget key", role: .destructive) {
-                    coach.clearKey()
-                    keyDraft = ""
+                    coach.clearKey(of: provider)
+                    if provider == coach.provider { keyDraft = "" }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {

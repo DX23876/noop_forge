@@ -208,13 +208,18 @@ object WeeklyDigestEngine {
      * 0–21 Effort scale (#268) never reads a stored 0–100 mean in prose. Percent changes
      * are scale-invariant and stay untouched. Defaults to 1.0 (stored scale) so existing
      * callers are byte-identical. Display-only: no stat, delta or threshold changes.
+     *
+     * [firstWeekday] is the day a week starts on, 1 Sunday to 7 Saturday, as Swift's; every week here (this one, last
+     * week, the baseline's) starts on it.
      */
     fun build(
         byMetric: Map<WeeklyMetric, Map<String, Double>>,
         anchorDay: String,
         effortDisplayFactor: Double = 1.0,
+        firstWeekday: Int = 2,
     ): WeeklyDigest {
-        val monday = mondayOfWeek(anchorDay) ?: return emptyDigest(anchorDay, anchorDay)
+        // Literally Monday and Sunday with the default; the first and last day of the wearer's week otherwise.
+        val monday = weekStart(anchorDay, firstWeekday) ?: return emptyDigest(anchorDay, anchorDay)
         val sunday = addDays(monday, 6)
         val lastMonday = addDays(monday, -7)
         val lastSunday = addDays(monday, -1)
@@ -437,12 +442,15 @@ object WeeklyDigestEngine {
     // MARK: - Pure week math (timezone/locale-free)
 
     /** The Monday (ISO) of the week containing [day]. null if [day] is not a valid yyyy-MM-dd. */
-    fun mondayOfWeek(day: String): String? {
+    fun mondayOfWeek(day: String): String? = weekStart(day, 2)
+
+    /** The first day of the week containing [day], for a week that starts on [firstWeekday] (1 Sunday to 7 Saturday). */
+    fun weekStart(day: String, firstWeekday: Int): String? {
+        if (firstWeekday !in 1..7) return null
         val ymd = parseYMD(day) ?: return null
         val w = weekday(ymd[0], ymd[1], ymd[2]) ?: return null
-        // weekday: 0=Sun … 6=Sat. Days since Monday: Mon=0 … Sun=6.
-        val sinceMonday = (w + 6) % 7
-        return addDays(day, -sinceMonday)
+        // weekday: 0=Sun … 6=Sat; firstWeekday - 1 is the same scale.
+        return addDays(day, -((w - (firstWeekday - 1) + 7) % 7))
     }
 
     /** Add [n] days (may be negative) to a "yyyy-MM-dd" day. Returns the input if unparseable. */

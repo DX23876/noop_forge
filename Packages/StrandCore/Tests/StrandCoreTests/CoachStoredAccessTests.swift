@@ -2,24 +2,24 @@ import XCTest
 @testable import StrandCore
 
 final class CoachStoredAccessTests: XCTestCase {
-    private func rows(on: Bool = false, key: Bool = false, chatGPT: Bool = false, another: Bool = false) -> [CoachStoredAccess] {
-        CoachStoredAccess.removable(coachOn: on, selectedHasKey: key, selectedIsChatGPT: chatGPT, anotherHasKey: another)
+    private func rows(on: Bool = false, keys: [String] = [], chatGPT: Bool = false) -> [CoachStoredAccess] {
+        CoachStoredAccess.removable(coachOn: on, keyOwners: keys, signedInToChatGPT: chatGPT)
     }
 
-    func testAStoredKeyCanBeForgottenWhileTheCoachIsOff() {
-        XCTAssertEqual(rows(key: true), [.forgetKey])
-        XCTAssertEqual(rows(key: true, chatGPT: true), [.signOut])
+    func testAStoredKeyOrSignInCanBeTakenBackWhileTheCoachIsOff() {
+        XCTAssertEqual(rows(keys: ["openAI"]), [.forgetKey(owner: "openAI")])
+        XCTAssertEqual(rows(chatGPT: true), [.signOut])
     }
 
-    /// A key left behind by an earlier provider is reachable too, whether or not the selected one has its own.
-    func testAnotherProvidersKeyIsNeverOutOfReach() {
-        XCTAssertEqual(rows(another: true), [.forgetEveryKey])
-        XCTAssertEqual(rows(key: true, another: true), [.forgetKey, .forgetEveryKey])
+    /// Each access goes alone: a sign-in is never taken only together with the keys, nor a key with another's.
+    func testEverySavedAccessHasItsOwnRow() {
+        XCTAssertEqual(rows(keys: ["openAI"], chatGPT: true), [.forgetKey(owner: "openAI"), .signOut])
+        XCTAssertEqual(rows(keys: ["openAI", "gemini"], chatGPT: true),
+                       [.forgetKey(owner: "openAI"), .forgetKey(owner: "gemini"), .signOut, .forgetEveryKey])
     }
 
-    func testNothingExtraWithoutAKeyOrWhileTheCoachIsOn() {
+    func testNothingExtraWithoutAnAccessOrWhileTheCoachIsOn() {
         XCTAssertEqual(rows(), [])
-        XCTAssertEqual(rows(chatGPT: true), [])
-        XCTAssertEqual(rows(on: true, key: true, another: true), [])
+        XCTAssertEqual(rows(on: true, keys: ["openAI", "gemini"], chatGPT: true), [])
     }
 }

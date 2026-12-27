@@ -2255,7 +2255,7 @@ struct SleepFreshnessWords {
     }
     var message: LocalizedStringKey? {
         switch status {
-        case .syncing: return chunks > 0 ? "\(chunks) chunks pulled" : nil
+        case .syncing: return chunks > 0 ? "\(chunks) parts loaded" : nil
         case .calculating: return "Your strap history is in. Forge is detecting and staging the night now."
         case .syncFailed: return "The history sync stopped before it finished. Keep the strap nearby and try Sync again."
         case .awaitingSync:

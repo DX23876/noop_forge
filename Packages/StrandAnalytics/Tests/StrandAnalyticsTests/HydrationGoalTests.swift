@@ -88,14 +88,6 @@ final class HydrationGoalTests: XCTestCase {
 
     // MARK: - Progress
 
-    /// One share for every page: 1.7 of 4.0 litres read 41 % on one and 42 % on the other.
-    func testPercentRounds() {
-        XCTAssertEqual(HydrationGoal.percent(totalML: 1700, goalML: 4000), 43)
-        XCTAssertEqual(HydrationGoal.percent(totalML: 1690, goalML: 4000), 42)
-        XCTAssertEqual(HydrationGoal.percent(totalML: 9000, goalML: 4000), 100)
-        XCTAssertEqual(HydrationGoal.percent(totalML: 100, goalML: 0), 0)
-    }
-
     func testFractionClamps() {
         XCTAssertEqual(HydrationGoal.fraction(totalML: 1600, goalML: 3200), 0.5, accuracy: 1e-9)
         XCTAssertEqual(HydrationGoal.fraction(totalML: 5000, goalML: 3200), 1.0, accuracy: 1e-9)  // capped

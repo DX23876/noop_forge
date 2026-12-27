@@ -304,10 +304,10 @@ fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        StatePill("Syncing strap history…", tone = StrandTone.Accent, pulsing = true)
+        StatePill(com.noop.core.StudioText.t("Syncing strap history…"), tone = StrandTone.Accent, pulsing = true)
         if (chunks > 0) {
             Text(
-                uiString(R.string.l10n_components_chunks_chunks_pulled_cec186cf, chunks),
+                com.noop.core.StudioText.t("%lld parts loaded", chunks),
                 style = NoopType.footnote,
                 color = Palette.textSecondary,
             )

@@ -313,7 +313,7 @@ internal fun vitalsFor(
     // "/min" as iOS writes it, in the app's language; "rpm" was the only English unit on the German Health tab
     // (design critique 2026-11-28).
     val perMinute = uiString(R.string.forge_sl_per_min)
-    val respRangeCaption = rangeCaption(days.mapNotNull { it.respRateBpm }, perMinute) { String.format(Locale.US, "%.1f", it) }
+    val respRangeCaption = rangeCaption(days.mapNotNull { it.respRateBpm }, perMinute) { VitalNumber.breathing(it) }
     val spo2RangeCaption = rangeCaption(days.mapNotNull { it.spo2Pct }, "%") { String.format(Locale.US, "%.0f", it) }
     val rhrRangeCaption = rangeCaption(days.mapNotNull { it.restingHr?.toDouble() }, "bpm") { it.roundToInt().toString() }
     val hrvRangeCaption = rangeCaption(days.mapNotNull { it.avgHrv }, "ms") { it.roundToInt().toString() }
@@ -330,7 +330,7 @@ internal fun vitalsFor(
         Vital(
             key = "resp", label = uiString(R.string.today_driver_respiratory), unit = perMinute,
             missingCaption = StudioText.t("No respiratory-rate value"),
-            value = d?.respRateBpm, format = { String.format("%.1f", it) },
+            value = d?.respRateBpm, format = { VitalNumber.breathing(it) },
             deltaText = deltaText(d?.respRateBpm, previous { it.respRateBpm }),
             readingDay = todayKey,
             asOfLabel = asOfLabel(todayKey),

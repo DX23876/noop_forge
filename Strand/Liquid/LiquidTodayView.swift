@@ -4023,11 +4023,11 @@ private struct LiquidSyncLine: View {
         // joining punctuation stays inside the translated template rather than being concatenated.
         let behind = live.pagesBehindAtConnect
             .flatMap { $0 > 0 ? $0 : nil }
-            .map { String(localized: "\($0) pages behind at connect") }
+            .map { String(localized: "\($0) pages still on the strap") }
         if let behind {
-            return String(localized: "Syncing strap history, \(n) chunks, \(behind)")
+            return String(localized: "Syncing strap history, \(n) parts, \(behind)")
         }
-        return String(localized: "Syncing strap history, \(n) chunks")
+        return String(localized: "Syncing strap history, \(n) parts")
     }
 }
 

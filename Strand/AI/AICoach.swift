@@ -288,11 +288,18 @@ enum AIKeyStore {
         secretVault().delete(service: service, account: account(for: owner))
     }
 
+    /// The providers with a pasted key. ChatGPT is not among them: its slot holds a sign-in, which is revoked at
+    /// OpenAI (`signOutOfChatGPT`) and not merely deleted here.
+    static var keyOwners: [AIProvider] {
+        AIProvider.allCases.filter { $0 != .chatGPT && read(owner: $0.rawValue) != nil }
+    }
+
     /// Remove every provider's stored key, and the legacy slot with them. The wearer's own "forget all
     /// of them" action: with a slot per provider, clearing the one in front of you no longer happens to
     /// clear the others as a side effect, so the sweeping version has to be asked for explicitly.
+    /// A ChatGPT sign-in stays: deleting it here would leave it standing at OpenAI.
     static func clearAll() {
-        for provider in AIProvider.allCases { clear(owner: provider.rawValue) }
+        for provider in AIProvider.allCases where provider != .chatGPT { clear(owner: provider.rawValue) }
         secretVault().delete(service: service, account: legacyAccount)
         UserDefaults.standard.removeObject(forKey: ownerKey)
     }
@@ -1703,7 +1710,7 @@ final class AICoachEngine: ObservableObject {
     /// action below, so it is only offered where it would actually remove something the single
     /// "Forget saved key" leaves behind.
     var hasKeyForAnotherProvider: Bool {
-        AIProvider.allCases.contains { $0 != provider && AIKeyStore.read(owner: $0.rawValue) != nil }
+        AIKeyStore.keyOwners.contains { $0 != provider }
     }
 
     /// Forget every provider's key. Since each provider owns its slot, forgetting the one in front of
@@ -1711,7 +1718,9 @@ final class AICoachEngine: ObservableObject {
     /// than a side effect nobody asked for.
     func clearAllKeys() {
         AIKeyStore.clearAll()
-        for other in AIProvider.allCases where other != provider { CoachCatalogue().save(other.rawValue) }
+        for other in AIProvider.allCases where other != provider && other != .chatGPT { CoachCatalogue().save(other.rawValue) }
+        // The coach runs on the ChatGPT sign-in, which stays, so its models and the chat stay with it.
+        guard provider != .chatGPT else { objectWillChange.send(); return }
         resetCatalogue()
         messages = []
         conversationDay = nil
@@ -1720,8 +1729,16 @@ final class AICoachEngine: ObservableObject {
 
     /// Forget the selected provider's key. The other providers keep theirs, which is the point of the
     /// slots; `clearAllKeys()` is the sweeping version, and it has to be asked for.
-    func clearKey() {
-        AIKeyStore.clear(owner: provider.rawValue)
+    func clearKey() { clearKey(of: provider) }
+
+    /// Forget one provider's key. Another provider's than the selected one touches neither the models nor the chat.
+    func clearKey(of owner: AIProvider) {
+        AIKeyStore.clear(owner: owner.rawValue)
+        guard owner == provider else {
+            CoachCatalogue().save(owner.rawValue)
+            objectWillChange.send()
+            return
+        }
         resetCatalogue()
         // Same reasoning as `disconnect`: clearing the key returns the user to the setup screen, and
         // Kotlin empties the transcript when it does. Leaving it meant a "clear my key" on Apple removed

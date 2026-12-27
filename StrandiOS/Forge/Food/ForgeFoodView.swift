@@ -85,10 +85,9 @@ struct ForgeFoodView: View {
             // the longest hang left in the iPhone trace of 2026-12-19 (1.1 s).
             LazyVStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
                 if let onProfile {
-                    // No day beside the title: the day row right below already names it, and two readouts of one
-                    // fact must not be able to disagree.
+                    // The date as on every tab, while the day row below says "Today" or "Yesterday".
                     // The same header as every tab (decision 11); Food data is listed under "All in Nutrition".
-                    ForgeLargeHeader(content: ForgeHeaderContent(title: "Nutrition", date: nil, page: .nutrition,
+                    ForgeLargeHeader(content: ForgeHeaderContent(title: "Nutrition", date: FoodDayPicker.headerDate(model.day), page: .nutrition,
                                                                  day: model.day, onProfile: onProfile))
                     .padding(.horizontal, -ForgeSpacing.gutter)
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the

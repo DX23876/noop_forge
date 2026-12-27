@@ -481,7 +481,7 @@ private fun HealthContributorsSection(day: DailyMetric?) {
                 )
                 ContributorBar(
                     label = uiString(R.string.l10n_health_screen_respiratory_1cd8c175),
-                    readout = resp?.let { String.format(Locale.US, "%.1f rpm", it) } ?: "—",
+                    readout = resp?.let { "${VitalNumber.breathing(it)} rpm" } ?: "—",
                     fraction = resp?.let { 1.0 - ((it - 12.0) / 8.0) },
                     color = Palette.sleepLight,
                     modifier = Modifier.staggeredAppear(3),

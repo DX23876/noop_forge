@@ -9,8 +9,8 @@ import StrandDesign
 /// plus and the person; the coach stands in the second row under its name.
 struct ForgeHeaderContent {
     let title: LocalizedStringKey
-    /// The date of the second row; nil on a page that names its day itself (Nutrition's own day row).
-    var date: String? = ForgeHeaderContent.dateLine
+    /// The date of the second row; nil where the page names it itself (Nutrition's day row on an earlier day).
+    var date: String? = ForgeHeaderContent.dateLine()
     /// Today's header: the date opens other days, the wearer's status stands beside it, and the bell can appear.
     var isToday = false
     let page: CoachEntryPage.Kind
@@ -19,9 +19,8 @@ struct ForgeHeaderContent {
     let onProfile: () -> Void
 
     /// The logical day, as the pages' values: past midnight the evening's day is still today (#144).
-    static var dateLine: String {
-        Repository.logicalDay(Date())
-            .formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    static func dateLine(_ day: Date = Repository.logicalDay(Date())) -> String {
+        day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
     }
 }
 
@@ -83,7 +82,7 @@ struct ForgeLargeHeader: View {
             }
         }
         if content.isToday { ForgeStatusChip().fixedSize() }
-        ForgeHeaderBattery(showsRuntime: runtime).fixedSize().legibleOnPhoto()
+        ForgeHeaderBattery(showsRuntime: runtime, alone: content.date == nil).fixedSize().legibleOnPhoto()
     }
 
     private var coach: some View {
@@ -99,6 +98,8 @@ struct ForgeLargeHeader: View {
 /// device whose charge the app does not know.
 struct ForgeHeaderBattery: View {
     var showsRuntime = true
+    /// Nothing stands beside it: a strap without a link is then said in words, not by its symbol alone.
+    var alone = false
     @WatchedStrap(.battery, .link, .sync) private var live: LiveState
 
     var body: some View {
@@ -143,7 +144,8 @@ struct ForgeHeaderBattery: View {
         }
         parts.append(sync)
         let said = parts.compactMap { $0 }
-        return said.isEmpty ? nil : said.joined(separator: " · ")
+        if said.isEmpty { return alone && state == .offline ? String(localized: "Not connected") : nil }
+        return said.joined(separator: " · ")
     }
 
     /// Whether the strap's data is being fetched right now, else when it last was.
