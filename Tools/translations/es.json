@@ -9193,5 +9193,20 @@
   "Load %@": "Cargar %@",
   "Loading %@": "Cargando %@",
   "Load it": "Cargar",
-  "Delete this map data?": "¿Eliminar estos datos de mapa?"
+  "Delete this map data?": "¿Eliminar estos datos de mapa?",
+  "The year before: %@": "El año anterior: %@",
+  "Before: %@": "Antes: %@",
+  "One medal": "Una medalla",
+  "%lld medals": "%lld medallas",
+  "A medal comes with a weight or a distance you never reached before. The first three workouts of each kind only find your level.": "Recibes una medalla por un peso o una distancia que nunca habías alcanzado. Los tres primeros entrenamientos de cada tipo solo sirven para encontrar tu nivel.",
+  "Every goal you reach leaves a medal here.": "Cada objetivo que alcances deja aquí una medalla.",
+  "The first medal comes with a week that has training on two days.": "La primera medalla llega con una semana con entrenamiento en dos días.",
+  "Best time: %@ in %@": "Mejor tiempo: %@ en %@",
+  "Your fastest so far.": "Tu más rápido hasta ahora.",
+  "A suggestion for this week": "Una sugerencia para esta semana",
+  "Your suggestion for this week": "Tu sugerencia para esta semana",
+  "No suggestion this week": "Sin sugerencia esta semana",
+  "Suggestions for your week": "Sugerencias para tu semana",
+  "Your usual week: %@": "Tu semana habitual: %@",
+  "So far this week: %@": "Esta semana hasta ahora: %@"
 }

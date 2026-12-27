@@ -9334,5 +9334,20 @@
   "Load %@": "載入 %@",
   "Loading %@": "正在載入 %@",
   "Load it": "載入",
-  "Delete this map data?": "刪除這些地圖資料？"
+  "Delete this map data?": "刪除這些地圖資料？",
+  "The year before: %@": "前一年：%@",
+  "Before: %@": "之前：%@",
+  "One medal": "一枚獎牌",
+  "%lld medals": "%lld 枚獎牌",
+  "A medal comes with a weight or a distance you never reached before. The first three workouts of each kind only find your level.": "獎牌授予你從未達到過的重量或距離。每種訓練的前三次只用來確定你的水準。",
+  "Every goal you reach leaves a medal here.": "你達成的每個目標都會在這裡留下一枚獎牌。",
+  "The first medal comes with a week that has training on two days.": "第一枚獎牌來自一週裡有兩天訓練的那一週。",
+  "Best time: %@ in %@": "最佳時間：%@，用於 %@",
+  "Your fastest so far.": "你目前最快的一次。",
+  "A suggestion for this week": "本週的一個建議",
+  "Your suggestion for this week": "你本週的建議",
+  "No suggestion this week": "本週沒有建議",
+  "Suggestions for your week": "給你本週的建議",
+  "Your usual week: %@": "你平常的一週：%@",
+  "So far this week: %@": "本週至今：%@"
 }

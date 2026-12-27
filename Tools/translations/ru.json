@@ -9172,5 +9172,20 @@
   "Load %@": "Загрузить %@",
   "Loading %@": "Загрузка %@",
   "Load it": "Загрузить",
-  "Delete this map data?": "Удалить эти данные карты?"
+  "Delete this map data?": "Удалить эти данные карты?",
+  "The year before: %@": "Годом раньше: %@",
+  "Before: %@": "Раньше: %@",
+  "One medal": "Одна медаль",
+  "%lld medals": "%lld медалей",
+  "A medal comes with a weight or a distance you never reached before. The first three workouts of each kind only find your level.": "Медаль дают за вес или дистанцию, которых ты ещё никогда не достигал. Первые три тренировки каждого вида только определяют твой уровень.",
+  "Every goal you reach leaves a medal here.": "Каждая достигнутая цель оставляет здесь медаль.",
+  "The first medal comes with a week that has training on two days.": "Первая медаль достаётся за неделю с тренировками в два дня.",
+  "Best time: %@ in %@": "Лучшее время: %@ в %@",
+  "Your fastest so far.": "Твой самый быстрый результат.",
+  "A suggestion for this week": "Предложение на эту неделю",
+  "Your suggestion for this week": "Твоё предложение на эту неделю",
+  "No suggestion this week": "На этой неделе предложений нет",
+  "Suggestions for your week": "Предложения на твою неделю",
+  "Your usual week: %@": "Твоя обычная неделя: %@",
+  "So far this week: %@": "На этой неделе пока: %@"
 }
