@@ -1,0 +1,48 @@
+{
+ "format": 1,
+ "regions": [
+  {
+   "id": "invented-town",
+   "names": {
+    "en": "Invented town",
+    "de": "Erfundene Stadt"
+   },
+   "country": "XX",
+   "box": {
+    "south": 1.09978,
+    "west": 1.09978,
+    "north": 1.15418,
+    "east": 1.15418
+   },
+   "date": "2026-01-01",
+   "file": "invented-town.ways",
+   "bytes": 27229,
+   "sha256": "9cb7f77951a774209103e18abf3b8c7df455e84c778c42383cc56d15cb9e9ad4",
+   "version": 2,
+   "attribution": [
+    {
+     "name": "OpenStreetMap",
+     "text": "© OpenStreetMap contributors. Available under the Open Database License (ODbL) 1.0.",
+     "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Overture Maps Foundation",
+     "text": "© OpenStreetMap contributors, Overture Maps Foundation. Transportation data, Open Database License (ODbL) 1.0.",
+     "url": "https://docs.overturemaps.org/attribution/"
+    },
+    {
+     "name": "Heights",
+     "text": "SRTM and GMTED2010 data courtesy of the U.S. Geological Survey."
+    },
+    {
+     "name": "Heights",
+     "text": "Produced using Copernicus data and information funded by the European Union - EU-DEM layers."
+    },
+    {
+     "name": "Heights",
+     "text": "© offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich."
+    }
+   ]
+  }
+ ]
+}

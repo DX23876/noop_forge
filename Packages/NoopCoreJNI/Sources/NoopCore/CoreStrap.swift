@@ -96,6 +96,32 @@ enum CoreStrap {
                                        gate: gate, verdict: exchange.verdict.stored, standing: exchange.verdict.standing))
     }
 
+    struct HelpStep: Encodable { var step: String, title: String, detail: String, done: Bool, seen: Bool, action: String? }
+    struct Help: Encodable { var reason: String, text: String, steps: [HelpStep], next: String?, nothingHelped: String? }
+
+    /// "null" when nothing is wrong. A tick is saved first, so the answer is the page after it.
+    static func help(_ op: String, _ args: [String: Any], reader: StoreReader, now: Date, defaults: UserDefaults = .standard) async -> String {
+        let host = (args["host"] as? String).flatMap(StrapHelp.Host.init(rawValue:)) ?? .android
+        let battery = CoreStrapBattery.status(args.merging(["now": now.timeIntervalSince1970]) { $1 })
+        let strap = await TodayStateLine.strapReading(store: reader.store, deviceId: reader.activeDeviceId, facts: linkFacts(args), now: now)
+        let input = StrapHelp.Input(reading: .init(facts: linkFacts(args), strap: strap, battery: battery, night: nil),
+                                    pairing: (args["pairing"] as? String).flatMap(StrapHelp.Pairing.init(rawValue:)), pairingSince: (args["pairingSince"] as? NSNumber)?.intValue, pairs: args["pairs"] as? Bool ?? false,
+                                    host: host, backgroundLimited: args["backgroundLimited"] as? Bool ?? false)
+        guard let reason = StrapHelp.reason(input) else { return "null" }
+        if op == "strap.helpTick" {
+            guard let step = (args["step"] as? String).flatMap(StrapHelp.Step.init(rawValue:)) else { return #"{"error":"args"}"# }
+            StrapHelpProgress.tick(step, args["done"] as? Bool ?? true, reason: reason, now: now, defaults: defaults)
+        }
+        guard let plan = StrapHelp.plan(input, ticked: StrapHelpProgress.ticked(reason, now: now, defaults: defaults)) else { return "null" }
+        // The Bluetooth reasons keep the words every other page has for them.
+        let radio: StrapRadioState = reason == .bluetoothOff ? .off : reason == .bluetoothNotAllowed ? .notAllowed : .unsupported
+        let words = StrapRadioText.words(radio, host: StrapRadioText.Host(rawValue: host.rawValue) ?? .android)
+        return CoreRead.json(Help(reason: reason.rawValue, text: StrapHelpText.reason(reason).map(CorePhrase.text) ?? words?.title ?? "", steps: plan.items.map {
+            HelpStep(step: $0.step.rawValue, title: StrapHelpText.title($0.step).map(CorePhrase.text) ?? words?.button ?? "",
+                     detail: StrapHelpText.detail($0.step, host: host).map(CorePhrase.text) ?? words?.detail ?? "", done: $0.done, seen: $0.seen, action: $0.action?.rawValue)
+        }, next: plan.next?.rawValue, nothingHelped: plan.next == nil && !plan.items.isEmpty ? CorePhrase.text(StrapHelpText.nothingHelped) : nil))
+    }
+
     static func run(_ op: String, _ args: [String: Any]) async -> String? {
         let now = date(args["nowSec"]) ?? Date()
         switch op {
@@ -127,6 +153,10 @@ enum CoreStrap {
                                                  battery: battery, window: window, now: now)
             if demo { reading = StrapHealthDemo.reading(kind: args["demoKind"] as? String, now: now) }
             return CoreRead.json(StrapHealthText.page(reading, now: now, host: host))
+        case "strap.help", "strap.helpTick":
+            // What to try when the strap does not connect (`StrapHelp`). The arguments of `strap.health`, and `pairing`, `pairs`, `backgroundLimited`.
+            guard let reader = ShadowSession.reader else { return "null" }
+            return await help(op, args, reader: reader, now: now)
         case "strap.radioText":
             // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
             guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),

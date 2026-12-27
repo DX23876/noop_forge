@@ -1,0 +1,43 @@
+Landesklinikum Hinterwaldkirchen                     Institut für Labordiagnostik
+Spitalgasse 9, A-9999 Hinterwaldkirchen              Klappe 4170 (0-24 Uhr)
+PATIENT: Obernosterer Kilian     GEB.: 19.07.1949     AUFN.ZAHL: 26004170/3     STATION: Interne 2, Zi. 14
+Abnahme: 11.02.2026 23:40        Probeneingang: 12.02.2026 00:05        Status: vidiert
+                                 Wert                    Referenz
+BLUTBILD
+Leukozyten                    +  12,9 G/l                (4,0 - 10,0)
+Erythrozyten                     4,12 T/l                (4,00 - 5,65)
+Hämoglobin                    -  12,6 g/dl               (13,0 - 17,2)
+MPV                              9,8 fl                  (7,8 - 11,0)
+Monozyten absolut                0,78 G/l                (0,20 - 0,95)
+Basophile relativ                0,4 %                   (0,0 - 1,5)
+CHEMIE
+Kalium                           hämolytisch             (3,5 - 5,1)
+Magneslum                        0,84 mmol/l             (0,66 - 1,07)
+Harnstoff-N (BUN)             +  24,0 mg/dl              (8,0 - 20,0)
+Kreatinin (Jaffé)             +  1,31 mg/dl              (0,67 - 1,17)
+Gesamteiweiß                  -  6,2 g/dl                (6,4 - 8,3)
+Bilirubin direkt                 0,22 mg/dl              (0,00 - 0,30)
+CRP                           +  3,9 mg/dl               (bis 0,5)
+Myoglobin                        41 µg/l                 (28 - 72)
+HARN
+Natrium im Harn                  68 mmol/l               (54 - 190)
+Hinweis: Kalium wegen Hämolyse nicht bestimmbar, bitte neue Abnahme (1 Röhrchen 4,5 ml, weiß).
+CRP-Verlauf in 24 Stunden empfohlen. Telefonisch durchgegeben um 00:48 an DGKP Station Interne 2.
+Vidiert: OA Dr. Zirngast                                                 Blatt 1/1
+=== expected
+dates: collected 2026-02-11, reported 2026-02-12
+leukocytes 12.9 10⁹/L ; ref 4,0 - 10,0 ; flag H
+erythrocytes 4.12 10¹²/L ; ref 4,00 - 5,65
+haemoglobin 126 g/L ; printed 12,6 g/dl ; ref 13,0 - 17,2 g/dl ; flag L
+mpv 9.8 fL ; ref 7,8 - 11,0
+monocytes 0.78 10⁹/L ; ref 0,20 - 0,95
+basophils_pct 0.4 % ; ref 0,0 - 1,5
+urea 8.568 mmol/L ; printed 24,0 mg/dl ; ref 8,0 - 20,0 mg/dl ; flag H
+creatinine 115.8 µmol/L ; printed 1,31 mg/dl ; ref 0,67 - 1,17 mg/dl ; flag H
+total_protein 62 g/L ; printed 6,2 g/dl ; ref 6,4 - 8,3 g/dl ; flag L
+bilirubin_direct 3.762 µmol/L ; printed 0,22 mg/dl ; ref 0,00 - 0,30 mg/dl
+crp 39 mg/L ; printed 3,9 mg/dl ; ref bis 0,5 mg/dl ; flag H
+- value: Kalium hämolytisch (3,5 - 5,1)
+- unknown: Magneslum 0,84 mmol/l (0,66 - 1,07)
+- unknown: Myoglobin 41 µg/l (28 - 72)
+- specimen: Natrium im Harn 68 mmol/l (54 - 190)

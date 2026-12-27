@@ -1,0 +1,117 @@
+import StrandAnalytics
+import StrandTraining
+import WhoopStore
+import XCTest
+@testable import StrandCore
+
+final class FigureTests: XCTestCase {
+    private let day = "2026-08-17"
+    private func facts(_ change: (inout Figure.Facts) -> Void) -> Figure.Facts { var f = Figure.Facts(); change(&f); return f }
+
+    func testSilenceIsTheUsualAnswer() {
+        XCTAssertNil(Figure.sentence(.init(), said: [], today: day)); XCTAssertEqual(Figure.pose(.init()), .calm)
+        XCTAssertNil(Figure.sentence(facts { $0.nightDelta = 30; $0.stance = .steady }, said: [], today: day))
+        // Something is always true here, and still it speaks on four days of seven at most and never twice the same within six weeks.
+        var said: [Figure.Said] = []
+        for n in 0..<120 {
+            let today = StudioDay.add(day, n)
+            let f = facts { $0.newMedal = n % 2 == 0; $0.nightDelta = n % 3 == 0 ? -90 : 60; $0.stance = n % 5 == 0 ? .push : .rest }
+            if let s = Figure.sentence(f, said: said, today: today) { said.append(.init(day: today, sentence: s.id)) }
+        }
+        for n in 0..<113 { XCTAssertLessThanOrEqual(said.filter { $0.day >= StudioDay.add(day, n) && $0.day < StudioDay.add(day, n + 7) }.count, 4) }
+        for (i, a) in said.enumerated() { for b in said[(i + 1)...] where a.sentence == b.sentence { XCTAssertGreaterThanOrEqual(StudioDay.days(from: a.day, to: b.day)!, 42) } }
+        XCTAssertGreaterThan(said.count, 20)
+    }
+
+    func testTheMostImportantFactSpeaksOnce() {
+        let f = facts { $0.raceIn = 7; $0.newMedal = true; $0.nightDelta = -90 }
+        XCTAssertEqual(Figure.sentence(f, said: [], today: day)?.topic, .race)
+        XCTAssertNil(Figure.sentence(f, said: [.init(day: day, sentence: "medal.1")], today: day), "one sentence a day")
+        XCTAssertEqual(Figure.sentence(facts { $0.raceIn = 6; $0.newMedal = true }, said: [], today: day)?.topic, .medal, "six days are no day to count")
+        XCTAssertEqual(Figure.sentence(facts { $0.newMedal = true }, said: [.init(day: StudioDay.add(day, -10), sentence: "medal.1")], today: day)?.id, "medal.2")
+        XCTAssertEqual(Figure.sentence(f, said: [], taken: [.race, .medal], today: day)?.topic, .shortNight)
+    }
+
+    func testItNeverContradictsTheAdviceAndRestsWithTheWearer() {
+        XCTAssertNil(Figure.sentence(facts { $0.nightDelta = -90; $0.stance = .push; $0.newMedal = false }, said: [.init(day: StudioDay.add(day, -2), sentence: "ready.1")], today: day))
+        XCTAssertNil(Figure.sentence(facts { $0.stance = .rest; $0.planned = true }, said: [], today: day), "a planned session is not talked away")
+        XCTAssertEqual(Figure.sentence(facts { $0.stance = .rest }, said: [], today: day)?.topic, .restDay)
+        let ill = facts { $0.quiet = true; $0.newMedal = true; $0.raceIn = 1; $0.back = true }
+        XCTAssertNil(Figure.sentence(ill, said: [], today: day)); XCTAssertEqual(Figure.pose(ill), .resting)
+        XCTAssertNil(Figure.sentence(facts { $0.workout = .daysInRow(9) }, said: [], today: day), "no days in a row")
+        XCTAssertEqual(Figure.pose(facts { $0.workout = .daysInRow(9) }), .calm)
+    }
+
+    func testNoWordItMustNotSay() {
+        var all = Figure.raceWords.values.map(\.english)
+        for t in Figure.Topic.allCases { all += Figure.phrases(t, facts { $0.raceIn = 1; $0.workout = .longest(previous: 4) }).map(\.english) }
+        all += [LivelyMoments.Highlight.farthest(previous: 3, km: 5), .hardest(previous: 5), .calmer(bpm: 4, similar: 3)].compactMap { Figure.words($0)?.english }
+        XCTAssertGreaterThan(all.count, 20)
+        for s in all { for w in ["weight", "food", "eat", "calorie", "sober", "alcohol", "medic", "pill", "cycle", "period", "should", "must", "forgot", "missed", "streak", "—", "–", " - "] {
+            XCTAssertFalse(s.lowercased().replacingOccurrences(of: "heart", with: "").contains(w), "\(w): \(s)")
+        } }
+    }
+
+    func testItExistsOnlyAfterAYesAndKeepsItsSentence() async throws {
+        let store = try await WhoopStore.inMemory(), f = facts { $0.newMedal = true }, now = 1_786_948_200
+        let before = try await Figure.now(f, store: store, today: day, now: now); XCTAssertNil(before)
+        try await Figure.setAnswer(.yes, store: store)
+        // The app says something there already: the pose alone, and the sentence stays free.
+        let pose = try await Figure.now(f, store: store, today: day, now: now, poseOnly: true)
+        XCTAssertEqual(pose, .init(pose: .proud))
+        let none = try await store.conversationEntries(fromDay: day); XCTAssertTrue(none.isEmpty)
+        let first = try await Figure.now(f, store: store, today: day, now: now)
+        XCTAssertEqual(first?.sentence?.id, "figure.medal.1")
+        let again = try await Figure.now(f, store: store, today: day, now: now + 9_000); XCTAssertEqual(again, first)
+        // Seen meanwhile: the words are no longer true, and no second sentence takes their place.
+        let later = try await Figure.now(facts { $0.nightDelta = 90 }, store: store, today: day, now: now + 9_500); XCTAssertEqual(later, .init(pose: .calm))
+        await ConversationLedger.Book(store: store).putAway(try XCTUnwrap(first?.entryId), now: now + 9_600)
+        let away = try await Figure.now(f, store: store, today: day, now: now + 9_700); XCTAssertNil(away?.sentence)
+        let next = StudioDay.add(day, 4)
+        await ConversationLedger.Book(store: store).setLevel(.quiet)
+        let quiet = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertEqual(quiet, .init(pose: .proud), "the dial holds it")
+        await ConversationLedger.Book(store: store).setLevel(.companion)
+        let second = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertEqual(second?.sentence?.id, "figure.medal.2")
+        try await Figure.setAnswer(.no, store: store)
+        let gone = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertNil(gone)
+    }
+
+    func testWhatAnotherCardSaidStaysThere() async throws {
+        let store = try await WhoopStore.inMemory(), now = 1_786_948_200
+        try await Figure.setAnswer(.yes, store: store)
+        await ConversationLedger.Book(store: store).ask(.init(id: "morningTalk.\(day)", kind: MomentumKind.morningTalk.rawValue, topic: "night", moment: .morning, channel: .card, sort: .task), today: day, now: now)
+        let shown = try await Figure.now(facts { $0.nightDelta = -90 }, store: store, today: day, now: now + 60)
+        XCTAssertEqual(shown, .init(pose: .sleepy))
+    }
+
+    func testNobodyIsSentOutHardOnTheWayBack() {
+        let f = facts { $0.easing = true; $0.stance = .push; $0.raceIn = 1 }
+        XCTAssertEqual(Figure.topics(f), []); XCTAssertEqual(Figure.pose(f), .calm)
+        XCTAssertEqual(Figure.topics(facts { $0.stance = .push; $0.raceIn = 1 }), [.race, .ready])
+        for d in Figure.raceWords.values { XCTAssertFalse(d.english.contains("legs"), "nobody knows whether there was any training") }
+    }
+
+    func testTheFactsKnowIllnessPausesAndTheWayBack() async throws {
+        let store = try await WhoopStore.inMemory(), now = 1_786_948_200, utc = TimeZone(identifier: "UTC")!, today = WallClock.reading(1_786_948_200, timeZone: utc).day
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = utc
+        let reader = StoreReader(store: store, activeDeviceId: "strap", registeredWhoopIds: ["strap"])
+        func advice(_ change: (inout Figure.Advice) -> Void = { _ in }) -> Figure.Advice {
+            var a = Figure.Advice(stance: .push, reason: nil, noCelebrations: false, stop: false, away: false, lightWeek: false); change(&a); return a
+        }
+        func read(_ a: Figure.Advice) async throws -> Figure.Facts { try await Figure.facts(reader: reader, advice: a, now: now, calendar: calendar, dismissedDetectedSpans: []) }
+        for a in [advice { $0.reason = .illness }, advice { $0.stop = true }, advice { $0.away = true }, advice { $0.noCelebrations = true }] {
+            let f = try await read(a); XCTAssertTrue(f.quiet); XCTAssertEqual(Figure.topics(f), [])
+        }
+        let plain = try await read(advice()); XCTAssertFalse(plain.quiet || plain.easing || plain.back)
+        let light = try await read(advice { $0.lightWeek = true }); XCTAssertTrue(light.easing)
+
+        // Twelve days with an injured knee, back since yesterday, and a holiday planned for next month.
+        _ = try await PlanPauseBook.set(PlanPause(id: "knee", reason: .injured, from: StudioDay.add(today, -13), back: StudioDay.add(today, -1), parts: [BodyCare.Part.allCases[0]]), store: store, today: today, now: now)
+        _ = try await PlanPauseBook.set(PlanPause(id: "trip", reason: .travelling, from: StudioDay.add(today, 30), back: StudioDay.add(today, 40)), store: store, today: today, now: now)
+        let back = try await read(advice())
+        XCTAssertTrue(back.easing); XCTAssertTrue(back.back, "a planned holiday hides no welcome"); XCTAssertEqual(Figure.pose(back), .waving)
+        XCTAssertEqual(Figure.topics(back), [.welcomeBack])
+        _ = try await PlanPauseBook.set(PlanPause(id: "ill", reason: .ill, from: today, back: StudioDay.add(today, 5)), store: store, today: today, now: now)
+        let ill = try await read(advice()); XCTAssertTrue(ill.quiet)
+    }
+}

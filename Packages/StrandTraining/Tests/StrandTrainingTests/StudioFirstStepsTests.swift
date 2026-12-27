@@ -127,6 +127,13 @@ final class StudioFirstStepsTests: XCTestCase {
         XCTAssertEqual(at(grace, "2026-12-28"), .workout)
         XCTAssertNil(StudioFirstSteps.movedToToday(one, today: "2026-12-29", now: 1))
 
+        // Ill from Friday, back after New Year: the workout waits and is there on the first day back, and on the days after it.
+        let ill = one.pausing(PlanPause(id: "p", reason: .ill, from: "2026-12-24", back: "2027-01-04"), now: 1)
+        XCTAssertEqual(at(ill, "2026-12-30"), .workout)
+        XCTAssertNil(StudioFirstSteps.movedToToday(ill, today: "2026-12-30", now: 1))
+        XCTAssertEqual(at(ill, "2027-01-05"), .workout)
+        XCTAssertEqual(StudioFirstSteps.movedToToday(ill, today: "2027-01-05", now: 1)?.sessions(on: "2027-01-05").count, 1)
+
         let four = steps.weeksPlan(from: try solved(steps, steps.availability(days: [.monday, .saturday])), startDay: "2026-12-21",
                                    today: today, now: 0)
         XCTAssertEqual(at(four, today), .week(1))

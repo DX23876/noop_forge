@@ -514,7 +514,8 @@ public enum PlanAdaptation {
     /// date that matters, any other dated goal a date). Nil for a week before the plan or without planned days.
     public static func weekReview(plan: StudioPlan, weekIndex: Int, doneDays: Int, today: String) -> WeekReview.Review? {
         guard weekIndex >= 0, weekIndex < plan.totalWeeks else { return nil }
-        let planned = Set(plan.week(weekIndex).filter(counts).map(\.weekday)).count
+        // A day of a pause was not planned (`PlanPause`).
+        let planned = Set(plan.datedWeek(weekIndex).filter { counts($0.session) }.map(\.day)).count
         guard planned > 0 else { return nil }
         let event = plan.goals.anchorEvent(today: today)
         let urgency: PlanIntent.Urgency = event?.dueDay == nil ? .longTerm
@@ -593,9 +594,9 @@ public enum PlanAdaptation {
             }
             let ids = Set(incoming.map(\.id))
             let kept = plan.week(w).filter { !touched.contains($0.weekday) && !ids.contains($0.id) }
-            p.overrides[w] = (kept + incoming).sorted {
+            p.overrides[w] = plan.settled((kept + incoming).sorted {
                 ($0.weekday.rawValue, $0.startMinute ?? 0, $0.id) < ($1.weekday.rawValue, $1.startMinute ?? 0, $1.id)
-            }
+            }, week: w)
         }
         return p
     }
@@ -708,8 +709,11 @@ public enum PlanAdaptation {
     }
 
     static func fitWeights(_ week: [StudioSession], _ suggestions: [TestWeekCheck.Suggestion]) -> [StudioSession] {
-        let kg = Dictionary(suggestions.map { ($0.exerciseId, $0.suggestedKg) }, uniquingKeysWith: { a, _ in a })
-        return week.map { s in
+        fitWeights(week, kg: Dictionary(suggestions.map { ($0.exerciseId, $0.suggestedKg) }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    static func fitWeights(_ week: [StudioSession], kg: [String: Double]) -> [StudioSession] {
+        week.map { s in
             guard case .strength(var st) = s.content else { return s }
             st.exercises = st.exercises.map { ex in
                 guard let w = kg[ex.exerciseId] else { return ex }

@@ -213,6 +213,63 @@ public enum ReadableExport {
                  Every fast you started. startTs and endTs are when it began and ended (empty while it runs). \
                  targetMinutes is the length you aimed for in minutes. mealAt is a meal you logged during it.
                  """),
+        FileSpec("sober_habits.csv", table: "soberHabit",
+                 sql: "SELECT * FROM soberHabit ORDER BY createdTs, id",
+                 about: """
+                 What you count in the sober counter. goal is none or less. moneyPerWeek, minutesPerWeek and \
+                 usualPerWeek are what you entered for a usual week before. endedTs is when you ended the counter.
+                 """),
+        FileSpec("sober_stretches.csv", table: "soberStretch",
+                 sql: "SELECT * FROM soberStretch ORDER BY habitId, startTs",
+                 about: """
+                 The times you counted, one row each. endTs is empty for the one that runs; endedBy says whether a \
+                 relapse, a pause or the end closed it.
+                 """),
+        FileSpec("sober_entries.csv", table: "soberEntry",
+                 sql: "SELECT * FROM soberEntry ORDER BY ts, id",
+                 about: """
+                 Urges, uses and relapses you logged. strength is 1 to 5, amount is how much of it you had. \
+                 triggerName and helped are the choice you picked or your own words.
+                 """),
+        FileSpec("medications.csv", table: "medication",
+                 sql: "SELECT * FROM medication ORDER BY createdTs, id",
+                 about: """
+                 Your list of medications as you entered it. times are minutes after midnight, weekdays 1 for Sunday to 7 \
+                 for Saturday. planSince is the day the current times apply from.
+                 """),
+        FileSpec("medication_doses.csv", table: "medicationDose",
+                 sql: "SELECT * FROM medicationDose ORDER BY day, minute, medicationId",
+                 about: """
+                 What you answered for each planned dose, by day and planned time (minutes after midnight). A dose you did \
+                 not answer has no row.
+                 """),
+        FileSpec("meal_plan.csv", table: "mealPlanItem",
+                 sql: "SELECT id, day, slot, source, sourceId, name, servings, plannedTs, entryIds <> '' AS eaten FROM mealPlanItem ORDER BY day, plannedTs, id",
+                 about: """
+                 Meals you had planned, for the last weeks. source says whether it is a recipe of the app, a pot, a kept \
+                 meal or a favourite food. eaten is 1 when you marked it as eaten; what you ate is in the food log.
+                 """),
+        FileSpec("meal_plan_exclusions.csv", table: "mealPlanExclusion",
+                 sql: "SELECT kind, value, createdTs FROM mealPlanExclusion ORDER BY kind, value",
+                 about: """
+                 What the meal plan leaves out for you: ways of eating (kind diet) and single foods (kind food).
+                 """),
+        FileSpec("shopping_ticks.csv", table: "mealPlanTick",
+                 sql: "SELECT foodId, grams, throughDay, tickedTs FROM mealPlanTick ORDER BY foodId",
+                 about: """
+                 What you ticked on the shopping list, with the amount and the last day the list was for.
+                 """),
+        FileSpec("medals.csv", table: "medal",
+                 sql: "SELECT * FROM medal ORDER BY earnedDay, id",
+                 about: """
+                 Your medals and the day each is for. evidenceId is the workout, goal or week that earned it.
+                 """),
+        FileSpec("quests.csv", table: "quest",
+                 sql: "SELECT * FROM quest ORDER BY weekStart, kind",
+                 about: """
+                 Weekly suggestions you took or left, with your usual week and the target. Minutes, kilometres or sets, \
+                 by kind.
+                 """),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """

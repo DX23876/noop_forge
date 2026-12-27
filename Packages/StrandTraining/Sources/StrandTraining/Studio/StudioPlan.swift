@@ -141,6 +141,8 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     public var statedSwim200S: Int?
     /// The pool the wearer swims in, metres (25 or 50); nil reads as 25.
     public var poolLengthM: Int?
+    /// Easy and long runs are run with walking breaks (`WalkBreaks`). Optional, so older setups decode.
+    public var walkBreaks: WalkBreaks?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
@@ -416,6 +418,10 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// Set on the two plans of a newcomer's first weeks (`StudioFirstSteps`): the one workout they start with and the
     /// four weeks made from it. Nil for every other plan.
     public var firstSteps: StudioFirstSteps?
+    /// Set on a plan that runs with walking breaks up to five kilometres (`StudioRunWalk`). Nil for every other plan.
+    public var runWalk: StudioRunWalk?
+    /// The times the plan waited or waits (`PlanPause`); nil until the first.
+    public var pauses: [StudioPause]?
 
     /// The engine version the plan was made under.
     public var engineVersion: Int { engine ?? 1 }
@@ -424,12 +430,12 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
                 setup: StudioSetup, periodization: StudioPeriodization = .automatic, startDay: String,
                 phases: [StudioPhase], overrides: [Int: [StudioSession]] = [:], origin: StudioOrigin = .engine,
                 strategy: StudioStrategy.Kind? = nil, coachNotes: String? = nil, critiques: [StudioCritique] = [],
-                wearerMessage: String? = nil, createdAt: Int, updatedAt: Int? = nil) {
+                wearerMessage: String? = nil, createdAt: Int, updatedAt: Int? = nil, pauses: [StudioPause]? = nil) {
         self.schema = Self.schemaVersion
         self.id = id; self.title = title; self.goals = goals; self.availability = availability; self.setup = setup
         self.periodization = periodization; self.startDay = startDay; self.phases = phases; self.overrides = overrides
         self.origin = origin; self.strategy = strategy; self.coachNotes = coachNotes; self.critiques = critiques
-        self.wearerMessage = wearerMessage; self.createdAt = createdAt; self.updatedAt = updatedAt ?? createdAt
+        self.pauses = pauses; self.wearerMessage = wearerMessage; self.createdAt = createdAt; self.updatedAt = updatedAt ?? createdAt
     }
 
     // MARK: Reading the season
@@ -447,29 +453,41 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         return nil
     }
 
-    /// The week index a day falls in, nil before the start or after the end.
+    /// The week index a day falls in, nil before the start, after the end and while the plan waits (`weekIndexOrNext(of:)`).
     public func weekIndex(of day: String) -> Int? {
         guard let d = StudioDay.days(from: startDay, to: day), d >= 0 else { return nil }
-        let i = d / 7
+        guard let i = weekIndex(ofCalendarWeek: d / 7) else { return nil }
         return i < totalWeeks ? i : nil
     }
 
-    /// The first day of week `index`.
-    public func weekStart(_ index: Int) -> String { StudioDay.add(startDay, index * 7) }
+    /// The first day of week `index`, the weeks the plan waited included.
+    public func weekStart(_ index: Int) -> String { StudioDay.add(startDay, (index + waited(before: index)) * 7) }
 
     /// What week `index` holds: the override when there is one, else the phase template grown by its rule. The one
     /// reader of a week.
     public func week(_ index: Int) -> [StudioSession] {
+        // The easier days after a pause first, then the walking breaks: easing a session joins its parts to one stretch, and
+        // the breaks have to come back into it.
+        let eased = afterPauses(plainWeek(index), week: index)
+        guard let breaks = setup.walkBreaks else { return eased }
+        return eased.map(breaks.applied)
+    }
+
+    /// Week `index` as the plan holds it, before a pause or walking breaks are laid over it.
+    func plainWeek(_ index: Int) -> [StudioSession] {
         if let explicit = overrides[index] { return StudioChain.joined(explicit) }
         guard let (phase, n) = phase(ofWeek: index) else { return [] }
         return StudioChain.joined(StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n))
     }
 
-    /// The sessions of week `index` with their dates.
-    public func datedWeek(_ index: Int) -> [(day: String, session: StudioSession)] {
+    /// The sessions of week `index` with their dates, without those of a pause.
+    public func datedWeek(_ index: Int) -> [(day: String, session: StudioSession)] { withoutPauses(dated(week(index), week: index)) }
+
+    /// Sessions of week `index` with their dates, in order.
+    func dated(_ sessions: [StudioSession], week index: Int) -> [(day: String, session: StudioSession)] {
         let start = weekStart(index)
         guard let startWeekday = StudioDay.weekday(start) else { return [] }
-        return week(index).map { s in
+        return sessions.map { s in
             let offset = (s.weekday.rawValue - startWeekday.rawValue + 7) % 7
             return (StudioDay.add(start, offset), s)
         }.sorted { ($0.day, $0.session.startMinute ?? 0) < ($1.day, $1.session.startMinute ?? 0) }
@@ -480,7 +498,7 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// (the evening session after the morning one). The one reader of "what comes next" for the plan card and the
     /// screen after a guided session (S30).
     public func nextSession(after day: String, sessionId: String? = nil) -> (day: String, session: StudioSession)? {
-        let index = weekIndex(of: day) ?? (day < startDay ? 0 : totalWeeks)
+        let index = weekIndexOrNext(of: day)
         guard index < totalWeeks else { return nil }
         let dated = (index..<min(index + 2, totalWeeks)).flatMap { datedWeek($0) }
         if let sessionId, let at = dated.firstIndex(where: { $0.day == day && $0.session.id == sessionId }) {
@@ -517,6 +535,23 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
 
     // MARK: Changing one week
 
+    /// Sessions of week `index` as a page or a rule changed them, ready to be stored: the easing of a pause and the walking breaks
+    /// that `week` lays over the plan are taken off again wherever the change was about something else, so an edited week still
+    /// follows when the pause is taken back or the breaks are changed. Every edit of a week goes through here.
+    public func settled(_ sessions: [StudioSession], week index: Int) -> [StudioSession] {
+        guard pauses?.isEmpty == false || setup.walkBreaks != nil else { return sessions }
+        let shown = Dictionary(week(index).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let plain = Dictionary(plainWeek(index).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return sessions.map { s in
+            guard let a = shown[s.id], let b = plain[s.id], a != b, s.content == a.content, s.minutes == a.minutes, s.effort == a.effort else { return s }
+            var out = b
+            out.weekday = s.weekday; out.startMinute = s.startMinute; out.isKey = s.isKey; out.serves = s.serves; out.brickAfter = s.brickAfter
+            if s.title != a.title { out.title = s.title }
+            out.reasons = b.reasons.filter { s.reasons.contains($0) || !a.reasons.contains($0) } + s.reasons.filter { !a.reasons.contains($0) }
+            return out
+        }
+    }
+
     /// The plan with one session of week `index` replaced (matched by id). The week becomes an override, so the
     /// phase template and every other week stay as they were. Unchanged when the week holds no such session.
     public func replacing(_ session: StudioSession, inWeek index: Int, now: Int) -> StudioPlan {
@@ -525,7 +560,7 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         // A run put on another day than its ride, as in its sheet's day picker, is a run of its own.
         sessions[at] = session.weekday == sessions[at].weekday ? session : StudioChain.alone(session)
         var out = self
-        out.overrides[index] = sessions
+        out.overrides[index] = settled(sessions, week: index)
         out.updatedAt = now
         return out
     }
@@ -547,7 +582,7 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         let sessions = week(index)
         guard sessions.contains(where: { $0.id == sessionId }) else { return self }
         var out = self
-        out.overrides[index] = sessions.filter { $0.id != sessionId }
+        out.overrides[index] = settled(sessions.filter { $0.id != sessionId }, week: index)
         out.updatedAt = now
         return out
     }

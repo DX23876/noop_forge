@@ -51,6 +51,23 @@ public enum CoreCycle {
     }
     public struct Output: Encodable {
         public var today: String, starts: [String], todayLog: LogDay, result: Phase?, snapshot: Snapshot, pattern: Pattern?
+        /// The next period today; nil when the profile state switches the readings off.
+        public var forecast: Forecast?
+    }
+    /// The next period (`CyclePhaseEngine.forecast`).
+    public struct Forecast: Encodable, Equatable {
+        /// "learning", "expected", "late" or "paused".
+        public var state: String
+        /// The window's first and last day, for "expected" and "late".
+        public var earliestDay: String?, latestDay: String?
+        public var lateDays: Int?, spreadDays: Int?
+        /// Late for so long that an entry is probably missing.
+        public var maybeNotLogged: Bool = false
+        public var text: String
+    }
+    /// Whether the reminder of fertile days may be set (`FertileReminderRule`), and the question before it.
+    public struct FertileReminder: Encodable {
+        public var verdict: String, confirmedAt: Int?, confirmTitle: String, confirmBody: String, confirmButton: String
     }
 
     /// The nights the phase engine reads: every merged day the store holds.
@@ -92,7 +109,74 @@ public enum CoreCycle {
             pattern = output(await CyclePatternReading.learn(reader: reader, cycles: cycles, dismissedWorkouts: dismissedWorkouts))
         }
         return Output(today: today, starts: starts, todayLog: logDay(log[today] ?? CycleLog.Day()), result: reading.map(phase),
-                      snapshot: snapshot(snap), pattern: pattern)
+                      snapshot: snapshot(snap), pattern: pattern,
+                      forecast: context.allowsPhase ? forecast(starts: starts, today: today) : nil)
+    }
+
+    static func forecast(starts: [String], today: String) -> Forecast {
+        let f = CyclePhaseEngine.forecast(loggedPeriodStarts: starts, today: today)
+        var out = Forecast(state: "", text: CorePhrase.text(CycleForecastText.line(f, day: shortDay)))
+        switch f {
+        case .learning: out.state = "learning"
+        case .expected(let w):
+            out.state = "expected"
+            (out.earliestDay, out.latestDay) = (w.earliestDay, w.latestDay)
+        case .late(let days, let w, let maybe):
+            out.state = "late"
+            (out.earliestDay, out.latestDay, out.lateDays, out.maybeNotLogged) = (w.earliestDay, w.latestDay, days, maybe)
+        case .paused(let spread):
+            out.state = "paused"
+            out.spreadDays = spread
+        }
+        return out
+    }
+
+    /// "12 Jan" in the app's language.
+    static func shortDay(_ day: String) -> String {
+        guard let utc = TimeZone(identifier: "UTC"), let noon = WallClock.moment(day: day, minute: 720, timeZone: utc) else { return day }
+        let f = DateFormatter()
+        f.locale = AppLanguage.activeLocale
+        f.timeZone = utc
+        f.setLocalizedDateFormatFromTemplate("dMMM")
+        return f.string(from: Date(timeIntervalSince1970: TimeInterval(noon)))
+    }
+
+    /// The gate every scheduling of the fertile-days reminder asks first.
+    static func fertileReminder(store: WhoopStore, enabled: Bool, applies: Bool, today: String) async -> FertileReminder {
+        let confirmed = await FertileReminderConsent.confirmedAt(store: store)
+        let starts = await CycleTrackingStore.periodStarts(store: store)
+        let verdict = FertileReminderRule.verdict(
+            enabled: enabled, applies: applies, confirmedNotForContraception: confirmed != nil,
+            forecast: CyclePhaseEngine.forecast(loggedPeriodStarts: starts, today: today))
+        return FertileReminder(verdict: verdict.rawValue, confirmedAt: confirmed,
+                               confirmTitle: CorePhrase.text(CycleForecastText.confirmTitle),
+                               confirmBody: CorePhrase.text(CycleForecastText.confirmBody),
+                               confirmButton: CorePhrase.text(CycleForecastText.confirmButton))
+    }
+
+    /// `cycle.forecast`, `cycle.fertileReminder` and `cycle.confirmFertileReminder`; nil for every other name. `today`
+    /// (yyyy-MM-dd) is the logical day unless the host passes one; `sex`, `bodyFormulaSex`, `trackingOn` and `context`
+    /// as for `cycle.phase`.
+    static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String? {
+        let clock = CoreClock(args)
+        let today = args["today"] as? String ?? LogicalDay.key(Date(timeIntervalSince1970: TimeInterval(clock.now)))
+        let applies = CycleAudience.applies(sex: args["sex"] as? String ?? "female", bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "",
+                                            trackingOn: args["trackingOn"] as? Bool ?? true,
+                                            context: CycleContext.stored(args["context"] as? String))
+        let enabled = args["enabled"] as? Bool ?? false
+        switch op {
+        case "cycle.forecast":
+            guard applies else { return "null" }
+            return CoreRead.json(forecast(starts: await CycleTrackingStore.periodStarts(store: store), today: today))
+        case "cycle.fertileReminder":
+            return CoreRead.json(await fertileReminder(store: store, enabled: enabled, applies: applies, today: today))
+        case "cycle.confirmFertileReminder":
+            guard let confirmed = args["confirmed"] as? Bool else { return #"{"error":"args"}"# }
+            do { try await FertileReminderConsent.set(confirmed, store: store, now: clock.now) } catch { return #"{"error":"write"}"# }
+            return CoreRead.json(await fertileReminder(store: store, enabled: enabled, applies: applies, today: today))
+        default:
+            return nil
+        }
     }
 
     /// Writes the cycle gate's inputs where the shared coach reads them (`CycleAwarenessPrefs`), under the keys the

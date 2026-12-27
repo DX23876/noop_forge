@@ -1,0 +1,84 @@
+# Difficult lines, third set. All invented; no real person.
+# Written without sight of the reader or of any existing phrase file.
+# Notation as in lines-blind.txt and lines-hard.txt. Test clock: Wednesday 17 June 2026, 14:30, Berlin.
+# A pint is the large size.
+en|a pint yesterday evening and slept rubbish|alcohol 1 beer_large @yesterday evening ; nightfeel poor
+# 06:45 to 07:20.
+en|rowed from quarter to seven till twenty past, pretty brutal|workout Rowing 35min hard @today 06:45
+# The beer was only nearly drunk.
+en|almost cracked and had a beer, stuck to water, 750 ml|rest "almost cracked and had a beer" ; water 750ml
+# Relative to an unknown earlier weight.
+en|bout a kilo less than last time|ask
+# Monday was two days before the test clock.
+en|waist was 86 on monday and its 84.5 now|body waist 86cm @-2d ; body waist 84.5cm
+de|Mein Vater hat 150 zu 95, bei mir warens 124 zu 79|rest "Mein Vater hat 150 zu 95" ; bp 124/79
+de|vorgestern 83,1 heute früh 82,4 auf der Waage|weight 83.1kg @-2d ; weight 82.4kg @morning
+# The hours of sleep are not stored.
+de|geschlafen wie ein Stein aber nur fünfeinhalb Stunden|nightfeel good ; cannot
+# Magnesium is dosed in mg; twice ten minutes are twenty.
+de|Magnesium vierhundert genommen und Sauna, zweimal zehn Minuten|journal magnesium 400mg ; journal sauna 20min
+# 09:00 to 10:30.
+de|von neun bis halb elf geradelt, 32 km, ganz locker|workout Cycling 90min 32km easy @today 09:00
+es|cintura 92, digo 90, y cadera 101|body waist 90cm ; body hips 101cm
+es|anteayer tres cuartos de hora de pesas, hoy solo estiramientos|workout Strength 45min @-2d ; journal stretching
+# Two more of what? Nothing names it.
+es|me he tomado otras dos, como ayer|ask
+es|empecé el ayuno ayer a las nueve de la noche y lo rompí hoy a las doce y media|fast start @yesterday 21:00 ; fast stop @today 12:30
+# "no pegar ojo" is a night without sleep; typed with a spelling mistake.
+es|no e pegado ojo y encima me duele la cabeza|nightfeel poor ; journal headache
+# Some weight gained, no value.
+fr|j'ai repris un peu de poids|ask
+fr|Paul a soulevé de la fonte une heure, moi j'ai fait vingt minutes de yoga|rest "Paul a soulevé de la fonte une heure" ; workout Yoga 20min
+# "soixante-quinze kilos deux" is 75.2 kg.
+fr|soixante-quinze kilos deux, tour de taille quatre-vingt-douze|weight 75.2kg ; body waist 92cm
+fr|pas de sieste hier, 25 min aujourd'hui|journal nap no @yesterday ; journal nap 25min
+fr|une bière, une petite, et un croque-monsieur|alcohol 1 beer_small ; food "croque-monsieur"
+it|due birre, no aspetta, una sola, da mezzo litro|alcohol 1 beer_large
+it|mio figlio pesa 31 chili, io 68 e mezzo|rest "mio figlio pesa 31 chili" ; weight 68.5kg
+# Three of what? Last time is not known.
+it|segna tre come l'altra volta|ask
+# "all'una" without am/pm: the last one that has passed is 13:00.
+it|alle dieci un espresso e all'una una piadina|caffeine 1 espresso @today 10:00 ; food "piadina" @today 13:00
+it|niente meditazione oggi, stress 4 su 5|journal meditation no ; journal tension 4/5
+# "bica" is an espresso.
+pt-PT|duas bicas de manhã, aliás três|caffeine 3 espresso @morning
+# "jogar à bola" is football; 19:00 to 20:30.
+pt-PT|joguei à bola das 19h às 20h30 ontem|workout Soccer 90min @yesterday 19:00
+# "Almost 5 km" is logged as 5 km; it was walked.
+pt-PT|quase 5 km a andar em 55 minutos|workout Walking 55min 5km
+pt-PT|na balança anteontem 72,8, hoje setenta e dois e meio|weight 72.8kg @-2d ; weight 72.5kg
+pt-PT|não tomei o magnésio, tomei a melatonina|journal magnesium no ; journal melatonin
+pl|miałem iść na siłownię, skończyło się na półtorej godziny roweru|rest "miałem iść na siłownię" ; workout Cycling 90min
+# Monday was two days before the test clock.
+pl|w poniedziałek 90,2 a dzisiaj 89,6 na wadze|weight 90.2kg @-2d ; weight 89.6kg
+# One "deko" is 10 g.
+pl|piętnaście deko twarogu i kieliszek wina|food 150g "twarogu" ; alcohol 1 wine_glass
+# Typed without diacritics; "cukier" is blood sugar here, which is not stored.
+pl|glowa mnie boli, cukier mialem 104|journal headache ; cannot
+# Two or three of an unnamed thing, not counted.
+pl|chyba ze dwie albo trzy, nie liczyłam|ask
+ru|талия 88, ой нет, 86, а бёдра 102|body waist 86cm ; body hips 102cm
+# Relative to an unknown earlier weight.
+ru|сегодня на полкило меньше|ask
+# "полтинник" is fifty, "двадцатка" twenty kilometres; the fifty are somebody else's.
+ru|Серёга проехал полтинник на велике, я двадцатку за час|rest "Серёга проехал полтинник на велике" ; workout Cycling 60min 20km
+# A pill for the head is a painkiller, and it was not taken.
+ru|выспался отлично, таблетку от головы не пил|nightfeel good ; journal pain_relief no
+ru|вчера в девять вечера начал голодать, сегодня в час дня закончил|fast start @yesterday 21:00 ; fast stop @today 13:00
+zh|我妈血糖7.2，我血压125/80|rest "我妈血糖7.2" ; bp 125/80
+zh|前天游泳一公里，好像四十分钟，不对，三十五|workout Pool swim 35min 1km @-2d
+# One liang is 50 g: three are 150 g.
+zh|三两米饭加两个鸡蛋|food 150g "米饭" ; food 2 "鸡蛋"
+# One more of what? Nothing names it.
+zh|刚才又来了一个|ask
+# Steps are not stored.
+zh|今天一万两千步，中午睡了半小时|cannot ; journal nap 30min @noon
+zh-Hant|腰圍78，臀圍95，啊不是，96|body waist 78cm ; body hips 96cm
+# 13:00 to 14:10.
+zh-Hant|下午一點去打網球打到兩點十分|workout Tennis 70min @today 13:00
+# Red Bull is an energy drink.
+zh-Hant|昨晚超難睡，今天靠兩罐紅牛撐著|nightfeel poor ; caffeine 2 energy_drink
+# One more portion of an unnamed thing.
+zh-Hant|再加一份，跟剛剛一樣|ask
+# Four points out of five.
+zh-Hant|今天沒頭痛，心情五分給四分|journal headache no ; journal mood 4/5

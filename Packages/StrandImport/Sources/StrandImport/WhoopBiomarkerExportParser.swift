@@ -112,13 +112,17 @@ public enum WhoopBiomarkerExportParser {
 
             let category: LabMarkerCategory
             let unit: String
-            if let def = MarkerCatalog.definition(for: key) {
+            let isCustom = MarkerCatalog.isCustomKey(key)
+            if isCustom {
+                category = MarkerCatalog.definition(for: key)?.category ?? .other
+                unit = packedUnit
+                customKeys.insert(key)
+            } else if let def = MarkerCatalog.definition(for: key) {
                 category = def.category
                 unit = packedUnit.isEmpty ? def.canonicalUnit : packedUnit
             } else {
                 category = .other
                 unit = packedUnit
-                customKeys.insert(key)
             }
 
             let note: String? = {
@@ -127,7 +131,7 @@ public enum WhoopBiomarkerExportParser {
                 return "WHOOP: " + s
             }()
             store(LabMarkerCsvRow(markerKey: key, category: category, day: day, value: value,
-                                  unit: unit, isCustomMarker: MarkerCatalog.definition(for: key) == nil,
+                                  unit: unit, isCustomMarker: isCustom,
                                   note: note))
         }
 

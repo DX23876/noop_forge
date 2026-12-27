@@ -1,0 +1,59 @@
+MVZ Laboratoriumsmedizin Quellmalz & Kollegen GbR
+Hopfenweg 21a · 00417 Niederwiesenthal · Tel. 0999 / 41 70 - 0 · Fax - 199
+Tannhauser, Ilsabe    * 17.06.1971    weiblich    Kasse: privat
+Einsender: Praxis Dr. med. U. Rabenalt    Auftragsnummer 4417 0926
+Entnahmedatum: 26.01.2026, 07:35 Uhr      Berichtsdatum: 27.01.2026      ENDBEFUND
+
+Analyse                    Einheit     Normbereich     Resultat
+Hämatologie (EDTA-Blut)
+Leukozyten                 Gpt/l       3,6-10,5        11,3 +
+Erythrozyten               Tpt/l       3,9-5,2         4,47
+Hämoglobin                 g/dl        11,6-15,5       13,4
+Hämatokrit                 l/l         0,35-0,45       0,40
+MCHC                       g/dl        32-36           33,5
+Thrombozyten               Gpt/l       150-370         288
+Differentialblutbild, maschinell
+Lymphozyten                %           20-44           17,8 -
+Monozyten                  %           2,0-9,5         8,1
+Gerinnung (Citratblut)
+INR                                    0,85-1,15       1,02
+Fibrinogen n. Clauss       mg/dl       180-350         396 +
+Klinische Chemie (Serum)
+Natrium                    mmol/l      136-145         139
+Phosphat, anorganisch      mmol/l      0,81-1,45       1,12
+Alk. Phosphatase           U/l         35-105          69
+LDH (37°C, IFCC)           U/l         135-214         188
+CK gesamt                  U/l         < 170           94
+Lipase                     U/l         13-60           31
+Homocystein                µmol/l      < 12            9,7
+Cholinesterase             kU/l        5,3-12,9        8,44
+Ferritin                   ng/ml       15-150          4#
+Spontanurin
+Eiweiß im Urin             mg/dl       < 15            7
+
+Beurteilung: Geringe Leukozytose bei Fibrinogen knapp über 350 mg/dl, am ehesten reaktiv.
+Wir empfehlen eine Kontrolle in 2 bis 3 Wochen. Homocystein: Zielwert unter 10 bei Gefäßerkrankung.
++ / - = oberhalb / unterhalb des Normbereichs. Die mit (F) markierten Analysen sind Fremdleistungen.
+Medizinisch validiert durch Dr. med. A. Quellmalz. Seite 1 von 1
+=== expected
+dates: collected 2026-01-26, reported 2026-01-27
+leukocytes 11.3 10⁹/L ; ref 3,6-10,5 ; flag H
+erythrocytes 4.47 10¹²/L ; ref 3,9-5,2
+haemoglobin 134 g/L ; printed 13,4 g/dl ; ref 11,6-15,5 g/dl
+haematocrit 40 % ; printed 0,40 l/l ; ref 0,35-0,45 l/l
+mchc 335 g/L ; printed 33,5 g/dl ; ref 32-36 g/dl
+platelets 288 10⁹/L ; ref 150-370
+lymphocytes_pct 17.8 % ; ref 20-44 ; flag L
+monocytes_pct 8.1 % ; ref 2,0-9,5
+inr 1.02 ; ref 0,85-1,15
+fibrinogen 3.96 g/L ; printed 396 mg/dl ; ref 180-350 mg/dl ; flag H
+sodium 139 mmol/L ; ref 136-145
+phosphate 1.12 mmol/L ; ref 0,81-1,45
+alp 69 U/L ; ref 35-105
+ldh 188 U/L ; ref 135-214
+ck 94 U/L ; ref < 170
+lipase 31 U/L ; ref 13-60
+homocysteine 9.7 µmol/L ; ref < 12
+- unknown: Cholinesterase kU/l 5,3-12,9 8,44
+- value: Ferritin ng/ml 15-150 4#
+- specimen: Eiweiß im Urin mg/dl < 15 7

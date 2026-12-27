@@ -149,6 +149,8 @@ public enum AthleteModelPass {
 
         let planned = (try? await store.plannedDays(from: PlannedWeek.addDays(today, -AthleteModel.behaviourDays),
                                                     to: today)) ?? []
+        // A day of a pause was not missed.
+        let paused = await PlanPauseBook.daysAway(store: store, from: PlannedWeek.addDays(today, -AthleteModel.behaviourDays), through: today)
 
         // VO₂max through its one resolver.
         let yearAgo = PlannedWeek.addDays(today, -366)
@@ -161,7 +163,7 @@ public enum AthleteModelPass {
                                          healthConnect: await vo2(MetricResolver.healthConnectSource),
                                          strapTests: FitnessFieldTests.stored(), through: today)
 
-        return AthleteModelInputs(workouts: workouts, strengthSets: sets, charge: charge, plannedDays: planned,
+        return AthleteModelInputs(workouts: workouts, strengthSets: sets, charge: charge, plannedDays: planned.filter { $0.status == .done || !paused.contains($0.day) },
                                   restingHeartRate: resting, maxHeartRate: maxHeartRate, vo2max: vo2max,
                                   sex: studioSex(sex), experience: experience)
     }
@@ -343,5 +345,12 @@ public enum AthleteModelPass {
                                                                sourceId: exercise.templateId)
         if let anatomy, !anatomy.id.hasPrefix("exercise:") { return ("anatomy:" + anatomy.id, anatomy) }
         return ("title:" + ExerciseIdentity.folded(title), anatomy)
+    }
+}
+
+extension AthleteModel {
+    /// Whether the pulse of a stored session says it was hard (`isHard`).
+    public static func wasHard(_ row: WorkoutRow, maxHeartRate: Double?) -> Bool {
+        isHard(avgHr: row.avgHr.map(Double.init), peakHr: row.maxHr.map(Double.init), maxHeartRate: maxHeartRate)
     }
 }

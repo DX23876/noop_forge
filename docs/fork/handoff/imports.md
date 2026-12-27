@@ -70,7 +70,8 @@ The header of `FitbitCSVExport.swift` lists the sources as [A] to [F], and what 
 ### When something is already here
 
 - Readings: the same second of the same device. Heartbeats and steps: a minute that has own rows stays as it is.
-- Nights: any overlap on the same source. **A correction made in the other app does not change a night that is here.**
+- Nights: any overlap on the same source. **A night whose times were corrected in the other app replaces ours if ours was
+  never corrected** (decided by the owner). Details: [`core-coach-check.md`](core-coach-check.md), part 2.
 - Workouts: any workout here that starts within a minute of it.
 - Weight, body measures, lab values: one per kind and day. Journal: one answer per question and day.
 - Food: the same food within a minute. Period start: one within ten days.
@@ -109,7 +110,6 @@ that came from here), `BackupAuraState.swift` (settings in the backup), `LogCata
 
 ### For the owner to decide
 
-- Should a night corrected in the other app win over an uncorrected one that is here? Today it does not.
 - Hand-set sleep stages have no column here. The night comes with its times and stages, without the mark that they were
   set by hand. Keeping the mark would need one nullable integer column on `sleepSession`; none was added.
 

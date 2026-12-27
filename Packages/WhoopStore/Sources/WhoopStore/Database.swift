@@ -2850,6 +2850,44 @@ extension WhoopStore {
         migrator.registerMigration("v133-spo2-pct-durable") { db in
             try Spo2PctArchive.migrate(db)
         }
+
+        // v134: the sober counter (round B, 2026-12-26). What the wearer stops or cuts down, the stretches they counted
+        // and what they logged on the way. See `SoberStore`. The wearer's own input; no score and not the body age
+        // reads it.
+        // Analysis migration required: no.
+        migrator.registerMigration("v134-sober-counter") { db in
+            try SoberSchema.create(db)
+        }
+
+        // v135: medications (round B, 2026-12-26). The wearer's own list with its times, and the answer to each planned
+        // dose. A reminder and a tick list only; see `MedicationStore`. No analysis reads them.
+        // Analysis migration required: no.
+        migrator.registerMigration("v135-medications") { db in
+            try MedicationSchema.create(db)
+        }
+
+        // v136: the meal plan (everyday package, 2026-12-26): planned meals, what the wearer does not eat and the ticks of
+        // the shopping list. See `MealPlanStore`. Added after v137 and v138 were written, which GRDB allows: a store
+        // that already ran those runs this one on its next opening.
+        // Analysis migration required: no.
+        migrator.registerMigration("v136-meal-plan") { db in
+            try MealPlanSchema.create(db)
+        }
+
+        // v137: medals and quests (round B, 2026-12-26). The day a medal was awarded
+        // for and the wearer's answers to weekly suggestions; the rest is computed at every read. See `MedalStore`.
+        // Analysis migration required: no.
+        migrator.registerMigration("v137-medals") { db in
+            try MedalSchema.create(db)
+        }
+
+        // v138: cleaned routes with their best times (endurance package, 2026-12-26). A DERIVED table, rebuilt from the
+        // routes by `RouteDigests` and marked as due by `AnalysisRecipe.RebuildStep.routeDigests`. See
+        // `RouteDigestStore`.
+        // Analysis migration required: no. A new derived table that no score reads; it fills itself.
+        migrator.registerMigration("v138-route-digests") { db in
+            try RouteDigestSchema.create(db)
+        }
         return migrator
     }
 }

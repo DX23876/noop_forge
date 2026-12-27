@@ -68,7 +68,7 @@ public enum MarkerCatalog {
     /// range here; NOOP ships none.
     private static let fromReport = "From your own report (optional)"
 
-    /// ~30 common markers across the categories. Order is the suggested picker order.
+    /// Common markers across the categories. Order is the suggested picker order.
     /// Reference hints are neutral prompts only; `higherIsBetter` is `nil` everywhere.
     public static let builtIn: [MarkerDefinition] = [
         // Lipids (blood panel)
@@ -103,6 +103,62 @@ public enum MarkerCatalog {
         // Electrolytes
         .init(key: "sodium", displayName: "Sodium", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 0, referenceTextHint: fromReport),
         .init(key: "potassium", displayName: "Potassium", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 1, referenceTextHint: fromReport),
+        // What a normal blood panel holds beyond the first list. Their keys are the ones `LabMarkerCsvImport.customKey`
+        // makes from the English name, so readings somebody already keeps from a CSV or typed by hand go on in the same
+        // series and a file imported again adds nothing twice. No general range is given for them: they are read
+        // against the range the report prints, or not at all.
+        // Blood count
+        .init(key: "custom_leukocytes", displayName: "Leukocytes", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_erythrocytes", displayName: "Erythrocytes", category: .bloodPanel, canonicalUnit: "10¹²/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_haematocrit", displayName: "Haematocrit", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_mcv", displayName: "MCV", category: .bloodPanel, canonicalUnit: "fL", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_mch", displayName: "MCH", category: .bloodPanel, canonicalUnit: "pg", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_mchc", displayName: "MCHC", category: .bloodPanel, canonicalUnit: "g/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_rdw", displayName: "RDW", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_platelets", displayName: "Platelets", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_mpv", displayName: "MPV", category: .bloodPanel, canonicalUnit: "fL", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_neutrophils", displayName: "Neutrophils", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_neutrophils_pct", displayName: "Neutrophils %", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_lymphocytes", displayName: "Lymphocytes", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_lymphocytes_pct", displayName: "Lymphocytes %", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_monocytes", displayName: "Monocytes", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_monocytes_pct", displayName: "Monocytes %", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_eosinophils", displayName: "Eosinophils", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_eosinophils_pct", displayName: "Eosinophils %", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_basophils", displayName: "Basophils", category: .bloodPanel, canonicalUnit: "10⁹/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_basophils_pct", displayName: "Basophils %", category: .bloodPanel, canonicalUnit: "%", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_esr", displayName: "ESR", category: .bloodPanel, canonicalUnit: "mm/h", decimals: 0, referenceTextHint: fromReport),
+        // Kidney, protein, liver, pancreas, muscle
+        .init(key: "custom_urea", displayName: "Urea", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_uric_acid", displayName: "Uric acid", category: .bloodPanel, canonicalUnit: "µmol/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_total_protein", displayName: "Total protein", category: .bloodPanel, canonicalUnit: "g/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_albumin", displayName: "Albumin", category: .bloodPanel, canonicalUnit: "g/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_total_bilirubin", displayName: "Total bilirubin", category: .bloodPanel, canonicalUnit: "µmol/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_direct_bilirubin", displayName: "Direct bilirubin", category: .bloodPanel, canonicalUnit: "µmol/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_alkaline_phosphatase", displayName: "Alkaline phosphatase", category: .bloodPanel, canonicalUnit: "U/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_ldh", displayName: "LDH", category: .bloodPanel, canonicalUnit: "U/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_lipase", displayName: "Lipase", category: .bloodPanel, canonicalUnit: "U/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_amylase", displayName: "Amylase", category: .bloodPanel, canonicalUnit: "U/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_creatine_kinase", displayName: "Creatine kinase", category: .bloodPanel, canonicalUnit: "U/L", decimals: 0, referenceTextHint: fromReport),
+        // Minerals
+        .init(key: "custom_calcium", displayName: "Calcium", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_magnesium", displayName: "Magnesium", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_phosphate", displayName: "Phosphate", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_chloride", displayName: "Chloride", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_zinc", displayName: "Zinc", category: .bloodPanel, canonicalUnit: "µmol/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_transferrin", displayName: "Transferrin", category: .bloodPanel, canonicalUnit: "g/L", decimals: 2, referenceTextHint: fromReport),
+        // Lipids beyond the first four, clotting, hormones
+        .init(key: "custom_non_hdl_cholesterol", displayName: "Non-HDL cholesterol", category: .bloodPanel, canonicalUnit: "mmol/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_lipoprotein_a", displayName: "Lipoprotein(a)", category: .bloodPanel, canonicalUnit: "mg/dL", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_apolipoprotein_b", displayName: "Apolipoprotein B", category: .bloodPanel, canonicalUnit: "g/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_homocysteine", displayName: "Homocysteine", category: .bloodPanel, canonicalUnit: "µmol/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_inr", displayName: "INR", category: .bloodPanel, canonicalUnit: "", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_fibrinogen", displayName: "Fibrinogen", category: .bloodPanel, canonicalUnit: "g/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_free_t3", displayName: "Free T3", category: .bloodPanel, canonicalUnit: "pmol/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_psa", displayName: "PSA", category: .bloodPanel, canonicalUnit: "µg/L", decimals: 2, referenceTextHint: fromReport),
+        .init(key: "custom_insulin", displayName: "Insulin", category: .bloodPanel, canonicalUnit: "mIU/L", decimals: 1, referenceTextHint: fromReport),
+        .init(key: "custom_cortisol", displayName: "Cortisol", category: .bloodPanel, canonicalUnit: "nmol/L", decimals: 0, referenceTextHint: fromReport),
+        .init(key: "custom_testosterone", displayName: "Testosterone", category: .bloodPanel, canonicalUnit: "nmol/L", decimals: 1, referenceTextHint: fromReport),
         // Blood pressure (the paired marker — see LabBookProjection.bpSystolicKey/bpDiastolicKey)
         .init(key: "bp_systolic", displayName: "Blood pressure (systolic)", category: .bloodPressure, canonicalUnit: "mmHg", decimals: 0, referenceTextHint: fromReport),
         .init(key: "bp_diastolic", displayName: "Blood pressure (diastolic)", category: .bloodPressure, canonicalUnit: "mmHg", decimals: 0, referenceTextHint: fromReport),
@@ -154,6 +210,10 @@ public enum MarkerCatalog {
     public static func definition(for key: String) -> MarkerDefinition? {
         byKey[key]
     }
+
+    /// Whether imports of free names treat this key as one the wearer named: everything the CSV import makes up, also where
+    /// the catalogue has since learned the name.
+    public static func isCustomKey(_ key: String) -> Bool { key.hasPrefix("custom_") }
 
     /// Build a definition for a user-added custom marker. Categorised as `.other`
     /// with no reference hint and no direction judgement — the store is never gated

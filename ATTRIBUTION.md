@@ -266,6 +266,30 @@ performs no DRM circumvention. It operates only with the user's own device and d
 NOOP is **not a medical device**; all metrics (HR, HRV, recovery, strain, sleep,
 SpO₂, temperature) are approximations and not clinically validated.
 
+## Heat load (`HeatLoad.swift`)
+
+The wet bulb temperature, the relation of globe and radiant temperature and the sum of the heat index are ported from
+**pythermalcomfort** (https://github.com/pythermalcomfort/pythermalcomfort), version 4.9.1, and checked
+against its output.
+
+> MIT License
+>
+> Copyright (c) 2019 Federico Tartarini
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+> documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+> the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+> to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice (including the next paragraph) shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+> THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+> CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+> DEALINGS IN THE SOFTWARE.
+
 ## Turnable exercise figure (`Exercise3D/`)
 
 The figure is a modified and rigged version of the Écorché anatomy model by Charleeh

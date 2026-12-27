@@ -50,7 +50,8 @@ enum CoreTrainingWeek {
         let workouts = (try? await store.nativeWorkouts(from: ts - 21 * 86_400, to: ts + 21 * 86_400)) ?? []
         let week = PlannedWeek.resolve(containing: day, weekStart: start, plan: plan, programKinds: kinds,
                                        entries: entries, workouts: workouts,
-                                       today: StoreReader.localDayKey(now))
+                                       today: StoreReader.localDayKey(now),
+                                       paused: await PlanPauseBook.daysAway(store: store, from: first, through: PlannedWeek.addDays(first, 6)))
         return wire(week, today: StoreReader.localDayKey(now))
     }
 

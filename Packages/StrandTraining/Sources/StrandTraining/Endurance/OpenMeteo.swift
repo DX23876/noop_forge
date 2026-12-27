@@ -249,6 +249,14 @@ public enum Daylight {
         return abs(own - solar) <= 7_200 ? own : solar
     }
 
+    /// The equation of time in minutes and the sun's declination in radians, for the angle of the year.
+    static func solar(_ g: Double) -> (minutes: Double, declination: Double) {
+        let eqTime = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g)
+            - 0.040849 * sin(2 * g))
+        let first: Double = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g)
+        return (eqTime, first + 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g))
+    }
+
     /// NOAA's "General Solar Position Calculations" (Global Monitoring Division), good to a minute or two away from the
     /// poles. nil for an unreadable day.
     public static func sun(lat: Double, lon: Double, day: String, utcOffsetSeconds: Int) -> Sun? {
@@ -256,10 +264,7 @@ public enum Daylight {
         else { return nil }
         let y = Int(day.prefix(4)) ?? 0, leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
         let g = 2 * Double.pi / (leap ? 366 : 365) * Double(n)      // noon, so the hour term is 0
-        let eqTime = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g)
-            - 0.040849 * sin(2 * g))
-        let first: Double = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g)
-        let decl: Double = first + 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+        let (eqTime, decl) = solar(g)
         let phi = lat * .pi / 180
         let c = cos(90.833 * .pi / 180) / (cos(phi) * cos(decl)) - tan(phi) * tan(decl)
         if c < -1 { return .alwaysUp }

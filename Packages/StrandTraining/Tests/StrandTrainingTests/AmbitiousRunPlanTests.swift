@@ -40,3 +40,43 @@ final class AmbitiousRunPlanTests: XCTestCase {
         XCTAssertLessThan(taper, before)
     }
 }
+
+/// The run plans after an illness: first about half, then about three quarters, and nothing grown meanwhile.
+final class RunPlanAfterAPauseTests: XCTestCase {
+    private let monday = "2026-11-30"
+    private func day(_ n: Int) -> String { StudioDay.add(monday, n) }
+    private func plan(_ tier: LadderPlan.Tier) -> LadderPlan {
+        LadderPlan(kind: .run, tier: tier, weekdays: [.monday, .wednesday, .friday, .sunday], startedOn: monday, raceDay: "2027-06-20", raceDistance: "half", startMinutes: 120)
+    }
+    private func minutes(_ p: LadderPlan, week: Int, pauses: [PlanPause] = [], longest: Int? = 60) -> Int {
+        LadderProgress.entries(plan: p, from: day(week * 7), to: day(week * 7 + 6), step: 4, longestRecentMinutes: longest, pauses: pauses, now: 1).compactMap(\.durationMin).reduce(0, +)
+    }
+
+    func testThreeWeeksIllAndBack() {
+        for tier in [LadderPlan.Tier.ambitious, .leisure] {
+            let p = plan(tier), ill = PlanPause(id: "x", reason: .ill, from: day(14), back: day(35))
+            let before = minutes(p, week: 1), full = minutes(p, week: 2)
+            let back = (5...9).map { minutes(p, week: $0, pauses: [ill]) }
+            // Three weeks ill: two weeks at about half, one at about three quarters (`PlanPause.wayBack`).
+            XCTAssertEqual(Double(back[0]) / Double(full), 0.56, accuracy: 0.08, "\(tier) \(back)")
+            XCTAssertEqual(Double(back[1]) / Double(full), 0.56, accuracy: 0.15, "\(tier) \(back)")
+            XCTAssertLessThan(back[0], before); XCTAssertLessThan(back[1], before)
+            XCTAssertLessThanOrEqual(Double(back[3]), Double(full) * 1.3, "\(tier): no growth from the weeks off")
+            for e in LadderProgress.entries(plan: p, from: day(35), to: day(48), step: 4, longestRecentMinutes: 60, pauses: [ill], now: 1) { XCTAssertEqual(e.intent, .easy) }
+        }
+    }
+
+    func testAShoulderAndAWeekendChangeNothing() {
+        let p = plan(.ambitious)
+        XCTAssertEqual(minutes(p, week: 3, pauses: [PlanPause(id: "x", reason: .injured, from: day(7), back: day(14), parts: [.shoulder])]), minutes(p, week: 3))
+        XCTAssertEqual(minutes(p, week: 3, pauses: [PlanPause(id: "x", reason: .travelling, from: day(12), back: day(14))]), minutes(p, week: 3))
+    }
+
+    func testTheRunWalkLadderDoesFewerRounds() {
+        let step = LadderCatalog.runWalk[0], once = LadderProgress.eased(step, rounds: 1), twice = LadderProgress.eased(step, rounds: 2)
+        XCTAssertEqual(LadderProgress.eased(step, rounds: 0), step)
+        XCTAssertLessThan(once.minutes, step.minutes); XCTAssertLessThan(twice.minutes, once.minutes)
+        XCTAssertEqual(twice.blocks.map(\.kind), step.blocks.map(\.kind)); XCTAssertEqual(twice.blocks.map(\.minutes), step.blocks.map(\.minutes))
+        XCTAssertGreaterThan(LadderProgress.eased(LadderCatalog.walking[0], rounds: 2).minutes, 5)
+    }
+}

@@ -13,9 +13,14 @@ public struct RaceConditions: Codable, Equatable, Hashable, Sendable {
     /// Where the wind comes from, degrees from north. nil when only its strength is usual (earlier years).
     public var windFromDeg: Double?
     public var rainMm: Double
+    /// Radiation on level ground, W/m2, and the share of the sky under cloud, 0 to 1. nil when not asked for; only
+    /// `HeatLoad.outdoor` reads them.
+    public var radiationWm2: Double?
+    public var cloud: Double?
 
     public init(temperatureC: Double, dewPointC: Double, windMps: Double = 0, windFromDeg: Double? = nil,
-                rainMm: Double = 0) {
+                rainMm: Double = 0, radiationWm2: Double? = nil, cloud: Double? = nil) {
+        self.radiationWm2 = radiationWm2; self.cloud = cloud
         self.temperatureC = temperatureC; self.dewPointC = min(dewPointC, temperatureC)
         self.windMps = max(0, windMps); self.windFromDeg = windFromDeg; self.rainMm = max(0, rainMm)
     }
@@ -34,8 +39,10 @@ public struct RaceConditions: Codable, Equatable, Hashable, Sendable {
 public enum HeatClass: String, Codable, CaseIterable, Sendable {
     case cool, neutral, warm, hot, extreme
 
-    public static func of(_ c: RaceConditions) -> HeatClass {
-        switch c.heatLoad {
+    public static func of(_ c: RaceConditions) -> HeatClass { of(load: c.heatLoad) }
+
+    public static func of(load: Double) -> HeatClass {
+        switch load {
         case ...10: return .cool
         case ...18: return .neutral
         case ...23: return .warm
@@ -71,7 +78,12 @@ public enum WeatherEffect {
     /// degrees over 30 minutes (Tatterson et al. 2000, J Sci Med Sport 3:186-193, doi:10.1016/s1440-2440(00)80080-8),
     /// where this rule gives 5.8. Shorter efforts are taken in proportion (assumption).
     public static func temperature(_ c: RaceConditions, seconds: Double, usedToHeat: Bool = false) -> Loss {
-        let load = c.heatLoad, share = min(1, max(0, seconds) / 1_800)
+        temperature(load: c.heatLoad, seconds: seconds, usedToHeat: usedToHeat)
+    }
+
+    /// The same for a heat load that is known already.
+    static func temperature(load: Double, seconds: Double, usedToHeat: Bool) -> Loss {
+        let share = min(1, max(0, seconds) / 1_800)
         guard load.isFinite else { return .none }
         if load > best.upperBound {
             let d = min(25, load - best.upperBound) * share

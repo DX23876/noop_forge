@@ -239,7 +239,8 @@ public enum JournalInsights {
     }
 
     /// The coach's lines named as the coach reads them: own entries by the wearer's name, the rest in English,
-    /// and entries kept from the coach left out unless the wearer allowed sensitive logs. One rule for every
+    /// and entries kept from the coach left out unless the wearer allowed sensitive logs; a medicine of the
+    /// medication list is always left out. One rule for every
     /// platform's coach.
     public static func coachLines(_ rows: [BehaviourEffectRow], entries: [JournalBook.Entry], includePrivate: Bool,
                                   limit: Int) -> [String] {
@@ -248,7 +249,10 @@ public enum JournalInsights {
         return coachLines(rows, name: { key in
             let entry = byId[base(key)]
             return entry?.custom == true ? (entry?.name ?? key) : JournalAnswers.displayName(key, languageTag: "en")
-        }, allowed: { key in includePrivate || byId[base(key)]?.coachPrivate != true }, limit: limit)
+        }, allowed: { key in
+            let entry = byId[key] ?? byId[base(key)]
+            return entry?.onMedicationList != true && (includePrivate || entry?.coachPrivate != true)
+        }, limit: limit)
     }
 
     // MARK: - Weekly look

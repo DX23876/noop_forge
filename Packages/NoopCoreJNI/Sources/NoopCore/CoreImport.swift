@@ -67,13 +67,25 @@ enum CoreImport {
     /// in the store's own tables, so nothing about them is passed in.
     private static func forkBackup(url: URL, store: WhoopStore) async -> String {
         do {
-            let report = try await ForkBackupFile.add(url, to: store, scratchRoot: url.deletingLastPathComponent())
-            func date(_ ts: Int?) -> String? { ts.map { day(Date(timeIntervalSince1970: TimeInterval($0))) } }
-            let counts = Dictionary(uniqueKeysWithValues: report.added.map { ($0.key.rawValue, $0.value) })
-            return CoreRead.json(Wire(source: ImportProblemText.Source.forkBackup.rawValue, recordCount: report.addedTotal,
-                                      earliest: date(report.earliest), latest: date(report.latest), counts: counts,
-                                      skippedSpans: report.unreadable, message: ImportReportText.forkBackup(report)))
+            return wire(try await ForkBackupFile.add(url, to: store, scratchRoot: url.deletingLastPathComponent()), words: ImportReportText.forkBackup)
         } catch { return failed(error, url: url, source: .forkBackup) }
+    }
+
+    static func preview(path: String, store: WhoopStore) async -> String {
+        guard path.hasPrefix("/") else { return #"{"error":"invalid"}"# }
+        let url = URL(fileURLWithPath: path)
+        do {
+            return wire(try await ForkBackupFile.preview(url, for: store, scratchRoot: url.deletingLastPathComponent()), words: ImportReportText.forkBackupPreview)
+        } catch { return failed(error, url: url, source: .forkBackup) }
+    }
+
+    private static func wire(_ report: ForkBackupReport, words: (ForkBackupReport) -> String) -> String {
+        func date(_ ts: Int?) -> String? { ts.map { day(Date(timeIntervalSince1970: TimeInterval($0))) } }
+        var counts = Dictionary(uniqueKeysWithValues: report.added.map { ($0.key.rawValue, $0.value) })
+        if report.replacedNights > 0 { counts["replacedNights"] = report.replacedNights }
+        return CoreRead.json(Wire(source: ImportProblemText.Source.forkBackup.rawValue, recordCount: report.addedTotal,
+                                  earliest: date(report.earliest), latest: date(report.latest), counts: counts,
+                                  skippedSpans: report.unreadable, message: words(report)))
     }
 
     /// One workout file (GPX, TCX or FIT) through the shared `ActivityFileImport`, the path the iPhone takes.

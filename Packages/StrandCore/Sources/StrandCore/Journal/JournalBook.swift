@@ -59,6 +59,9 @@ public enum JournalBook {
         public var effectStep: String? = nil
         /// The unit for exactly one ("drink" beside `unitName`'s "drinks"), so "1 drink" reads right on both phones.
         public var unitNameOne: String? = nil
+        /// It belongs to a medicine of the medication list (`MedicationJournal`), so the coach never gets it, whatever
+        /// the wearer allows for the journal. Nil, and not in the answer, for every other entry.
+        public var onMedicationList: Bool? = nil
 
         /// The unit word for `count`: the one form for exactly one, `unitName` otherwise.
         public func unitName(count: Double) -> String? { count == 1 ? (unitNameOne ?? unitName) : unitName }
@@ -66,8 +69,9 @@ public enum JournalBook {
 
     /// The catalogue plus the wearer's own behaviours. `recentlyAnswered` turns a catalogue behaviour on when the
     /// wearer has no setting for it yet (the plan's start: what was answered in the last 90 days is asked).
+    /// `onMedicationList`: the entries a medicine of the list writes to.
     public static func entries(settings: [JournalBehaviourSetting], recentlyAnswered: Set<String>,
-                               languageTag: String) -> [Entry] {
+                               languageTag: String, onMedicationList: Set<String> = []) -> [Entry] {
         JournalAnswers.rememberOwnNames(settings)
         let byId = Dictionary(settings.map { ($0.id, $0) }, uniquingKeysWith: { _, b in b })
         var out: [Entry] = []
@@ -125,17 +129,23 @@ public enum JournalBook {
                 out[i].unitNameOne = JournalBehaviourNames.unitName(unit, count: 1, languageTag: languageTag)
             }
         }
+        if !onMedicationList.isEmpty {
+            // One that was merged into another carries its marks there.
+            let listed = onMedicationList.union(settings.filter { onMedicationList.contains($0.id) }.compactMap(\.mergedInto))
+            for i in out.indices where listed.contains(out[i].id) { out[i].onMedicationList = true }
+        }
         rememberHabits(out)
         return out
     }
 
-    /// The keys a habit goal can count as of the latest entries build: active, not a feeling, not derived.
+    /// The keys a habit goal can count as of the latest entries build: active, not a feeling, not derived. The coach
+    /// reads these names, so a medicine of the medication list is not among them.
     public static var latestHabits: [String] {
         habitsLock.lock(); defer { habitsLock.unlock() }
         return habitsValue
     }
     static func rememberHabits(_ entries: [Entry]) {
-        let ids = entries.filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived }.map(\.id)
+        let ids = entries.filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived && $0.onMedicationList != true }.map(\.id)
         habitsLock.lock(); habitsValue = ids; habitsLock.unlock()
     }
     private static let habitsLock = NSLock()
@@ -158,7 +168,7 @@ public enum JournalBook {
         let observations = await JournalObservations.read(reader: reader, from: recentFrom, to: today)
         let recent = Set(observations.filter { $0.provenance != .derived }.map(\.behaviourId))
         return entries(settings: (try? await reader.store.journalBehaviourSettings()) ?? [], recentlyAnswered: recent,
-                       languageTag: languageTag)
+                       languageTag: languageTag, onMedicationList: await MedicationJournal.listed(reader.store))
     }
 
     /// The page's hints from the stored effects, the wearer's last own answer, the unsorted imported questions
@@ -292,7 +302,8 @@ public enum JournalBook {
         let observations = await JournalObservations.read(reader: reader, from: min(from, recentFrom), to: day)
         let settings = (try? await reader.store.journalBehaviourSettings()) ?? []
         let recent = Set(observations.filter { $0.day >= recentFrom && $0.provenance != .derived }.map(\.behaviourId))
-        let entries = entries(settings: settings, recentlyAnswered: recent, languageTag: languageTag)
+        let entries = entries(settings: settings, recentlyAnswered: recent, languageTag: languageTag,
+                              onMedicationList: await MedicationJournal.listed(reader.store))
         return page(day: day, today: today, observations: observations, entries: entries)
     }
 

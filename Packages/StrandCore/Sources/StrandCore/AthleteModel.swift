@@ -780,14 +780,16 @@ public enum AthleteModel {
                 out.append((w.day, .easyEndurance))
             case .running, .cycling, .hiking, .swimming, .rowing:
                 if minutes >= longEnduranceMinutes { out.append((w.day, .longEndurance)); continue }
-                let hard = maxHR.map { m in
-                    (w.avgHr.map { $0 >= intervalsAvgHRFraction * m } ?? false)
-                        || (w.maxHr.map { $0 >= intervalsPeakHRFraction * m } ?? false)
-                } ?? false
-                out.append((w.day, hard ? .intervals : .easyEndurance))
+                out.append((w.day, isHard(avgHr: w.avgHr, peakHr: w.maxHr, maxHeartRate: maxHR) ? .intervals : .easyEndurance))
             }
         }
         return out
+    }
+
+    /// Whether the pulse of a session says it was hard; false while the maximum is not known.
+    static func isHard(avgHr: Double?, peakHr: Double?, maxHeartRate: Double?) -> Bool {
+        guard let m = maxHeartRate else { return false }
+        return (avgHr.map { $0 >= intervalsAvgHRFraction * m } ?? false) || (peakHr.map { $0 >= intervalsPeakHRFraction * m } ?? false)
     }
 
     /// Hours until Charge was back inside the usual band after sessions of each kind, in steps of 24 (one morning a

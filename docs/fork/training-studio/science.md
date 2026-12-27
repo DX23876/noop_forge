@@ -1418,7 +1418,8 @@ wearer's yes (G3).
 | No quarter below 85 % of the effort's mean | 0.85 | Annahme | |
 | A shorter effort within 1 % of a longer one is left out | 0.01 | Annahme | |
 | Longest effort ≥ 2.5 × the shortest, R² ≥ 0.99, SE ≤ 5 % | | Annahme | |
-| W′ believed between 4 and 50 kJ, never shown or used | | Annahme | topic 7 on W′ from habitual data |
+| W′ believed between 4 and 50 kJ, never planned with | | Annahme | topic 7 on W′ from habitual data |
+| Shown as the reserve left in steps of 5 %, with "about" (topic 45) | | Annahme | since 2026-12-26 |
 
 **Swim threshold from pool lengths.** Distance = CSS · t + D′. From a 200 and a 400 m swim this is exactly
 200 / (t400 − t200), the formula the stated test already uses; the test compares the two.
@@ -1607,6 +1608,52 @@ Code: `MultisportRace.plan`.
 | Ride time | −2.5 to +5 % for wind and corners | Annahme | |
 | Range of the finishing time | the parts' ranges added as squares | Annahme that they miss independently | |
 
+## 45. The reserve in hard intervals
+
+Code: `EffortReserve`, `ReserveBook`. How much of the work above critical power is left, live and for a stored ride.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Above critical power | falls by P − CP | belegt | Skiba 2015 |
+| Below it | fills by (CP − P) · (W′ − left) / W′ | belegt (equation from descriptions, full text not read) | Skiba 2015 |
+| CP and W′ | one fit of the wearer's own efforts | belegt, W′ rough | topic 30 |
+| A silent power meter | keeps its value for 5 s, then counts as 0 W | Annahme | |
+| Smallest effort listed | 10 % of the reserve | Annahme | |
+| "You can do more than your stored rides show" | 10 % of the reserve ridden past empty | Annahme | |
+
+## 46. Heat form
+
+Code: `HeatLoad`, `HeatForm`, `HeatBook`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Heat load outdoors | 0.7 natural wet bulb + 0.2 globe + 0.1 air | belegt | ISO 7243 as in pythermalcomfort |
+| Wet bulb in the shade | Stull's fit | belegt | Stull 2011, ported from pythermalcomfort |
+| Globe | balance of radiation and convection, ISO 7726 | belegt | ported from pythermalcomfort |
+| Natural wet bulb | shade + 0.25 · (globe − air) and a term for wind | UNVERIFIED (original not read) | Bernard and Pourmoghani 1999 |
+| Against the physical method | 0.5 degrees apart on average, 95 of 100 within 1.1 | checked 2026-12-26 on 6000 made-up hours | Liljegren 2008 |
+| Clear sky | 1098 · cos z · exp(−0.059 / cos z) W/m² | belegt | Haurwitz 1945, as in pvlib |
+| Under cloud | · (1 − 0.75 · cover^3.4) | UNVERIFIED (not read) | Kasten and Czeplak 1980 |
+| Adaptation in one to two weeks of repeated heat | | belegt (abstract) | Racinais 2015 |
+| Loss without heat | 2.5 % a day (pulse 2.3, core temperature 2.6) | belegt (abstract) | Daanen 2018 |
+| Heat counts from | load above 23, class "hot" of topic 18 | Annahme | |
+| Heat day | 55 min in the heat | Annahme | |
+| Gain of a heat day | 18 % of what is missing: 0.75 after 7 days, 0.94 after 14 | Annahme | |
+| Used to heat | from 0.7, until below 0.5 | Annahme | |
+| Extreme heat, load above 28 | always advised against | belegt class, advice own | topic 18 |
+| Pulse compared | load within 2, pace or power within 5 %, 14 days against the 42 before, change from 3 beats | Annahme | |
+
+**Sources of topics 45 and 46**
+
+- Bernard TE, Pourmoghani M 1999. *Appl Occup Environ Hyg* 14:32-37.
+- Daanen HAM, Racinais S, Périard JD 2018. *Sports Med* 48:409-430. doi:10.1007/s40279-017-0808-x, PMC5775394.
+- Haurwitz B 1945. *J Meteorol* 2:154-166.
+- Kasten F, Czeplak G 1980. *Sol Energy* 24:177-189.
+- Liljegren JC et al. 2008. *J Occup Environ Hyg* 5:645-655. doi:10.1080/15459620802310770.
+- Racinais S et al. 2015. *Sports Med* 45:925-938. doi:10.1007/s40279-015-0343-6, PMC4473280.
+- Skiba PF et al. 2015. *Eur J Appl Physiol* 115:703-713. doi:10.1007/s00421-014-3050-3.
+- Stull R 2011. *J Appl Meteorol Climatol* 50:2267-2269. doi:10.1175/JAMC-D-11-0143.1.
+
 **Sources of topics 40 to 44** (abstract read, unless it says full text)
 
 - Andrade VFDS et al. 2023. *Eur J Sport Sci* 23:885-895. doi:10.1080/17461391.2022.2072772, PMID 35502595.
@@ -1627,3 +1674,123 @@ Code: `MultisportRace.plan`.
 - Pfeiffer B et al. 2012. *Med Sci Sports Exerc* 44:344-351. doi:10.1249/MSS.0b013e31822dc809, PMID 21775906.
 - Quagliarotti C et al. 2021. *Int J Sports Physiol Perform* 16:1217-1224. doi:10.1123/ijspp.2020-0808, PMID 34311439.
 - Weich C et al. 2022. *Front Sports Act Living* 4:1065741. PMID 36589784.
+
+## 47. Energy battery
+
+Code: `EnergyBattery`, `EnergyBatteryCheck`. How much of the day is left, 0 to 100. An estimate, never checked against how
+people feel.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Sleep pressure awake, asleep | time constants 18.2 h and 4.2 h | belegt (from descriptions, paper not read) | Daan 1984 |
+| Load | Banister's training impulse | belegt | as in the training load of the app |
+| Stress against the wearer's own baseline, not against the same day | direction only | UNVERIFIED (not read in full) | Kim 2018 |
+| Recovery of the pulse after training is a phase of its own | direction only; it lasts longer after hard training | belegt (abstract) | Stanley 2013 |
+| Daily rhythm (process C) | swing 2.5, highest at 16:48; not used | UNVERIFIED (summaries) | Ingre 2014, Åkerstedt and Folkard |
+| Points for sleep pressure 60, load at most 50, stress 2 an hour and step, quiet 5 an hour and 8 a day | | Annahme | |
+| Share of Charge in the morning | half | Annahme | |
+| After training | from 10 min of load, 2 h at most | Annahme | |
+
+## 48. AgeLess: how fast a measure can change
+
+Code: `HealthspanSliders`. The age itself is the model of the AgeLess page.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Sleep | 0.5 h more a week, 1.2 h at most | belegt (abstract; the trial was faster) | Tasali 2022 |
+| Fat loss that keeps lean mass | 0.5 % of body weight a week | belegt (abstract; 0.7 % in the trial) | Garthe 2011 |
+| Steps | 500 a day more each week, 5,000 at most | Annahme; the review found about 2,500 more | Bravata 2007 |
+| VO₂max | 0.25 a week, 4.9 at most | pace Annahme, amount belegt (abstract) | Milanović 2015 |
+| Sleeping heart rate | 0.25 a week, 4 at most | pace Annahme, amount belegt (abstract) | Reimers 2018 |
+| Regularity, moderate, vigorous, strength | 2 points, 15, 5, 10 min a week | Annahme | |
+
+**Sources of topics 47 and 48** (abstracts and summaries only, none read in full)
+
+- Bravata DM et al. 2007. *JAMA* 298:2296-2304. PMID 18029834.
+- Daan S, Beersma DGM, Borbély AA 1984. *Am J Physiol* 246:R161-R183.
+- Garthe I et al. 2011. *Int J Sport Nutr Exerc Metab* 21:97-104. PMID 21558571.
+- Ingre M et al. 2014. *PLoS One* 9:e108679. PMC4203690.
+- Kim HG et al. 2018. *Psychiatry Investig* 15:235-245. PMC5900369.
+- Milanović Z et al. 2015. *Sports Med* 45:1469-1481. PMID 26243014.
+- Reimers AK et al. 2018. *J Clin Med* 7:503. PMID 30513777.
+- Stanley J, Peake JM, Buchheit M 2013. *Sports Med* 43:1259-1277.
+- Tasali E et al. 2022. *JAMA Intern Med* 182:365-374. PMID 35129580.
+
+## 49. Running with walking breaks
+
+Code: `StudioRunWalk`, `WalkBreaks`, `LadderPlan`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Steps from one minute of running to 30 minutes | the shape of the public 9 week plan for beginners | belegt (page read) | NHS Couch to 5K |
+| Slower build up prevents injuries | not shown: 13 weeks and 8 weeks had as many | belegt (abstract) | Buist 2008 |
+| Marathon with 1 min of walking every 2.5 km | 4:14 h against 4:08 h, p = 0.377; less muscle pain, p = 0.006; the heart was strained as much | belegt (abstract, 42 runners) | Hottenrott 2016 |
+| Two managed runs a step, 80 % of a run counts, a lighter week every third, 5 km planned as 40 min | | Annahme | |
+| Rhythm suggested by the longest run | | Annahme | |
+
+## 50. What you could run
+
+Code: `RunBasis`, `RunOutlook`. The times are those of the race planner (topics 33 to 36), on a flat course without weather.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Order of what counts | a result the wearer named, then speed from training or a stated pace, then stretches of recent runs | Annahme | |
+| Window | that of critical speed (`csWindowWeeks`) | as there | |
+| No time from a distance beyond the longest run times | 2.2 | Annahme | |
+| A stretch was hard from | 85 % of the maximum pulse | Annahme | |
+| Range of a hard stretch | 5 % | Annahme | |
+| A run that was not hard | a race taken as 6 % faster, range 7 % | Annahme | |
+
+## 51. Speed at the same pulse
+
+Code: `RunFitness`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Pulse at one speed moves from day to day | by a few beats, so 2.5 % of speed is the smallest change named | Annahme | |
+| Steady stretch | from minute 8 to 65, 60 to 86 % of the maximum, within 10 % of the run's pace, climb and descent up to 3 % | Annahme | |
+| Speed grows in a line with the pulse above rest | over 15 beats at most | Annahme (the usual reading of heart rate reserve) | |
+| Heat | the loss of topic 46's model, up to a load of 24; hotter runs are left out; cold is not corrected | Annahme | |
+| A month's point from | 3 runs, a direction from 3 months, larger than twice its own doubt | Annahme | |
+
+## 52. Following a route
+
+Code: `RouteFollower`. Off from 35 m (or twice the accuracy the phone states, 90 m at most) for 12 s and 4 positions, back within
+22 m for 4 s, wrong way after 60 m and 15 s, no signal after 25 s, finish within 35 m. All Annahme, set on made up tracks with
+5 m of jitter, 10 m of slow drift and jumps of 150 m. No real run was tried.
+
+## 53. A test week for strength
+
+Code: `StrengthTestWeek`, `TestWeekCheck.working`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Weight for other repetitions | the estimate the app uses already (topic of the working weights) | as there | Epley |
+| Sets of 8, up to 5 a lift, 4 lifts a day, 30 and 20 % up while it is very easy, 10 and 5 % later | | Annahme | |
+| "Two or three left" is read as 2, "four or five" as 4, "many more" as 6 | too light costs nothing | Annahme | |
+
+## 54. A beat for the steps
+
+Code: `StepBeat`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| 5 % more steps at the same speed: the knee absorbs less energy. The hip only from 10 % on, so the text names the knee alone | direction only | read in the abstract, one lab study of 45 healthy runners | Heiderscheit 2011 |
+| Target | 3 % above the usual, never above 180 | Annahme, on the small side of it | |
+| That it prevents injuries | not claimed | | |
+| Usual rate | the middle of at least 3 runs of 42 days | Annahme | |
+| One minute of beats, three of quiet | | Annahme | |
+
+## 55. Running track
+
+Code: `TrackLane`, `TrackLaps`. Lap of lane 1: 400 m, measured 30 cm outside the kerb, other lanes 20 cm outside their line, a lane
+1.22 m wide. This gives 407.04, 414.70, 422.37, 430.03, 437.70, 445.37 and
+453.03 m for lanes 2 to 8, the lengths of the marking plan of World Athletics (confirmed in the review of 2026-12-26; the arithmetic is tested). How near the line must be passed (25 m), what counts as one lap (80 to 130 % by satellite) and as
+two (170 to 245 %): Annahme.
+
+**Sources of topics 49 to 55**
+
+- Buist I et al. 2008. *Am J Sports Med* 36:33-39; protocol *BMC Musculoskelet Disord* 2007, 8:24.
+- Heiderscheit BC et al. 2011. *Med Sci Sports Exerc* 43:296-302.
+- Hottenrott K et al. 2016. *J Sci Med Sport*. PMID 25467199.
+- NHS. Couch to 5K running plan. <https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan>

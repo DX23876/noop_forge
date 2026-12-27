@@ -37,6 +37,10 @@ enum CoreStudio {
             else { answer = await CoreStudioEntry.run(op, args, studio: studio, host: host) }
         case "builder": answer = await CoreStudioBuilder.run(op, args, studio: studio, host: host)
         case "first": answer = await CoreStudioFirst.run(op, args, studio: studio, host: host)
+        case "runWalk": answer = await CoreRunWalk.run(op, args, studio: studio, host: host)
+        case "day": answer = await CoreDaySession.run(op, args, studio: studio, host: host)
+        case "running": answer = await CoreRunning.run(op, args, studio: studio, host: host)
+        case "strengthTest": answer = await CoreStrengthTest.run(op, args, studio: studio, host: host)
         case "goals": answer = await CoreStudioGoals.run(op, args, studio: studio, host: host)
         case "plan": answer = await CoreStudioPlan.run(op, args, studio: studio, host: host)
         case "editor": answer = await CoreStudioEditor.run(op, args, studio: studio, host: host)
@@ -134,6 +138,12 @@ enum CoreStudio {
 
     static func error(_ code: String) -> String { CoreRead.json(["error": code]) }
 
+    /// Reads the plans again when another page changed them, if a Studio page is open.
+    static func reloadPlans() async {
+        guard let controller, let host else { return }
+        await controller.load(repo: host)
+    }
+
     static func studio(reader: StoreReader, args: [String: Any]) async -> (StudioController, Host) {
         let settings = CoreGoalEnergy.settings(args)
         let age = (args["age"] as? NSNumber)?.intValue ?? 0
@@ -224,6 +234,9 @@ enum CoreStudio {
         var studioLowEnergy: Bool { guidance?.lowEnergy == true }
         /// The guidance's limits (`PlanSafety.limits`), as the iPhone's Training tab reads them. Unknown before a load.
         var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
+        /// The guidance as the Training tab shows it, for the session of a day without a plan.
+        var guidanceSnapshot: TrainingGuidanceReader.Snapshot? { guidance }
+        var maxHeartRate: Double { settings.energyProfile?.maxHR ?? Double(StrainScorer.defaultMaxHR()) }
         /// Today's morning advice (`TrainingGuidanceReader.Snapshot.advice`), for the living plan's offers.
         var advice: MorningAdviceReading? { guidance?.advice }
         /// Reads the guidance once, so `limits` and `studioLowEnergy` answer from it.

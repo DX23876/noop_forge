@@ -92,7 +92,7 @@ final class AnalysisRecipeTests: XCTestCase {
                        [.legacyRepairs, .healthspanReset, .workoutPeaks, .dailyHistory, .weeklyScores, .stressProxy,
                         .rhythmDays, .workoutHeartRate, .cardioLoad, .energyHistory, .journalFood, .journalEffects,
                         .athleteModel,
-                        .hiddenPatterns, .publish])
+                        .hiddenPatterns, .routeDigests, .publish])
     }
 
     /// An interrupted rebuild resumes at the step it was in, and only for the recipe it was working toward.
@@ -123,7 +123,9 @@ final class AnalysisRecipeTests: XCTestCase {
         let afterAthlete = AnalysisRecipe.rebuildPosition(target: 32, after: .athleteModel)
         XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterAthlete), .hiddenPatterns)
         let afterPatterns = AnalysisRecipe.rebuildPosition(target: 32, after: .hiddenPatterns)
-        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterPatterns), .publish)
+        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterPatterns), .routeDigests)
+        let afterRoutes = AnalysisRecipe.rebuildPosition(target: 32, after: .routeDigests)
+        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterRoutes), .publish)
     }
 
     /// The repairs of stored inputs that older recipes shipped still run for a store that predates them;

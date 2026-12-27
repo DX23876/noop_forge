@@ -1,0 +1,49 @@
+LABORATORIO CLÍNICO VEGA DEL ALCAUDÓN
+C/ Molino Viejo, 22 - 00999 Villarrubia de la Loma
+INFORME DE RESULTADOS | Nº petición: 2603-00871 | Página 1 de 1
+Paciente: Quintanal Obregón, Severino | Sexo: Hombre | F. nacimiento: 30/08/1969
+Médico: Dra. A. Belmonte | Procedencia: Consultas externas
+Fecha de extracción: 16/03/2026 | Fecha de informe: 17/03/2026
+
+Prueba | Resultado | Unidades | Valores de referencia
+HEMATOLOGÍA
+Hematíes | 4,98 | x10^6/µL | 4,50 - 5,90
+Hemoglobina | 15,2 | g/dL | 13,5 - 17,5
+Hematocrito | 45,1 | % | 41,0 - 53,0
+V.C.M. | 90,6 | fL | 80,0 - 98,0
+Leucocitos | 6.850 | /mm3 | 4.000 - 11.000
+Plaquetas | 214.000 | /mm3 | 150.000 - 400.000
+V.S.G. 1ª hora | 9 | mm/h | 0 - 15
+BIOQUÍMICA
+Glucosa basal | * 108 | mg/dL | 70 - 100
+Colesterol total | * 231 | mg/dL | < 200
+Colesterol HDL | 47 | mg/dL | > 40
+Colesterol LDL | * 155 | mg/dL | < 130
+Triglicéridos | 144 | mg/dL | < 150
+Ácido úrico | 6,4 | mg/dL | 3,4 - 7,0
+INMUNOLOGÍA
+Ac. anti-gliadina deamidada IgG | 3,1 | U/mL | < 7,0
+Zonulina sérica | * 52,8 | ng/mL | < 38,0
+ORINA
+Microalbúmina en orina | 11,2 | mg/L | < 20,0
+
+* Valor fuera del intervalo de referencia
+Validado por: Dr. F. Ibarrondo, facultativo especialista en análisis clínicos
+=== expected
+dates: collected 2026-03-16, reported 2026-03-17
+custom_erythrocytes 4.98 10¹²/L ; ref 4,50 - 5,90
+haemoglobin 152 g/L ; printed 15,2 g/dL ; ref 13,5 - 17,5 g/dL
+custom_haematocrit 45.1 % ; ref 41,0 - 53,0
+custom_mcv 90.6 fL ; ref 80,0 - 98,0
+custom_leukocytes 6.85 10⁹/L ; printed 6.850 /mm3 ; ref 4.000 - 11.000 /mm3
+custom_platelets 214 10⁹/L ; printed 214.000 /mm3 ; ref 150.000 - 400.000 /mm3
+custom_esr 9 mm/h ; ref 0 - 15
+fasting_glucose 6 mmol/L ; printed 108 mg/dL ; ref 70 - 100 mg/dL ; flag *
+total_cholesterol 5.974 mmol/L ; printed 231 mg/dL ; ref < 200 mg/dL ; flag *
+hdl 1.215 mmol/L ; printed 47 mg/dL ; ref > 40 mg/dL
+ldl 4.008 mmol/L ; printed 155 mg/dL ; ref < 130 mg/dL ; flag *
+triglycerides 1.626 mmol/L ; printed 144 mg/dL ; ref < 150 mg/dL
+custom_uric_acid 380.7 µmol/L ; printed 6,4 mg/dL ; ref 3,4 - 7,0 mg/dL
+- unknown: Ac. anti-gliadina deamidada IgG | 3,1 | U/mL | < 7,0
+- unknown: Zonulina sérica | * 52,8 | ng/mL | < 38,0
+- specimen: Microalbúmina en orina | 11,2 | mg/L | < 20,0

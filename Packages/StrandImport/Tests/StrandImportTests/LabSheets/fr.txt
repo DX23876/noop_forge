@@ -1,0 +1,68 @@
+LABORATOIRE DE BIOLOGIE MÉDICALE DU PORT
+Née le 04/11/1984     Dossier n° 26-0312
+Prélevé le 12/03/2026 à 08h10     Édité le 13/03/2026
+                          Résultats       Valeurs de référence     Antériorités
+HÉMATOLOGIE
+Hématies                  4,42 T/L        (3,80 - 5,80)
+Hémoglobine               13,1 g/dL       (11,5 - 16,0)
+Hématocrite               39,8 %          (34,0 - 47,0)
+VGM                       90 fL           (80 - 100)
+TCMH                      29,6 pg         (27,0 - 32,0)
+CCMH                      32,9 g/dL       (32,0 - 36,0)
+Leucocytes                7,25 G/L        (4,00 - 10,00)
+Polynucléaires neutrophiles  4,10 G/L     (1,80 - 7,50)
+Lymphocytes               2,31 G/L        (1,00 - 4,00)
+Plaquettes                287 G/L         (150 - 400)
+Vitesse de sédimentation  12 mm/h         (< 20)
+BIOCHIMIE
+Glycémie à jeun           4,9 mmol/L      (3,9 - 5,5)
+Créatinine                64 µmol/L       (45 - 84)
+DFG estimé (CKD-EPI)      98 mL/min/1,73m²   (> 60)
+Acide urique              268 µmol/L      (143 - 339)
+Cholestérol total         5,31 mmol/L     (< 5,20)
+Cholestérol HDL           1,62 mmol/L     (> 1,30)
+Cholestérol LDL calculé   3,20 mmol/L     (< 4,10)
+Triglycérides             1,08 mmol/L     (< 1,70)
+ASAT (TGO)                19 UI/L         (< 35)
+ALAT (TGP)                17 UI/L         (< 35)
+Gamma GT                  14 UI/L         (< 40)
+Fer sérique               9,8 µmol/L      (9,0 - 30,4)
+Ferritine                 11 µg/L         (15 - 150)
+Protéine C réactive       1,4 mg/L        (< 5,0)
+TSH ultra-sensible        3,02 mUI/L      (0,27 - 4,20)
+T4 libre                  14,1 pmol/L     (12,0 - 22,0)
+25-OH Vitamine D (D2+D3)  58 nmol/L       (75 - 250)
+Potassium                 4,1 mmol/L      (3,5 - 5,1)
+Bilirubine conjuguée      2,1 µmol/L      (< 5,0)
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+erythrocytes 4.42 10¹²/L ; ref 3,80 - 5,80
+haemoglobin 131 g/L ; printed 13,1 g/dL ; ref 11,5 - 16,0 g/dL
+haematocrit 39.8 % ; ref 34,0 - 47,0
+mcv 90 fL ; ref 80 - 100
+mch 29.6 pg ; ref 27,0 - 32,0
+mchc 329 g/L ; printed 32,9 g/dL ; ref 32,0 - 36,0 g/dL
+leukocytes 7.25 10⁹/L ; ref 4,00 - 10,00
+neutrophils 4.1 10⁹/L ; ref 1,80 - 7,50
+lymphocytes 2.31 10⁹/L ; ref 1,00 - 4,00
+platelets 287 10⁹/L ; ref 150 - 400
+esr 12 mm/h ; ref < 20
+fasting_glucose 4.9 mmol/L ; ref 3,9 - 5,5
+creatinine 64 µmol/L ; ref 45 - 84
+egfr 98 mL/min/1.73m² ; ref > 60
+uric_acid 268 µmol/L ; ref 143 - 339
+total_cholesterol 5.31 mmol/L ; ref < 5,20
+hdl 1.62 mmol/L ; ref > 1,30
+ldl 3.2 mmol/L ; ref < 4,10
+triglycerides 1.08 mmol/L ; ref < 1,70
+ast 19 U/L ; ref < 35
+alt 17 U/L ; ref < 35
+ggt 14 U/L ; ref < 40
+iron 9.8 µmol/L ; ref 9,0 - 30,4
+ferritin 11 µg/L ; ref 15 - 150
+crp 1.4 mg/L ; ref < 5,0
+tsh 3.02 mIU/L ; ref 0,27 - 4,20
+free_t4 14.1 pmol/L ; ref 12,0 - 22,0
+vitamin_d 58 nmol/L ; ref 75 - 250
+potassium 4.1 mmol/L ; ref 3,5 - 5,1
+bilirubin_direct 2.1 µmol/L ; ref < 5,0

@@ -95,7 +95,7 @@ final class LabMarkerCsvImportTests: XCTestCase {
         XCTAssertEqual(result.importedReadings, 1)
         let row = result.rows[0]
         XCTAssertEqual(row.markerKey, "custom_magnesium")   // MarkerUnits.slug parity
-        XCTAssertEqual(row.category, .other)
+        XCTAssertEqual(row.category, .bloodPanel)          // the catalogue knows the name since the lab report reader
         XCTAssertTrue(row.isCustomMarker)
         XCTAssertEqual(result.customMarkerKeys, ["custom_magnesium"])
     }

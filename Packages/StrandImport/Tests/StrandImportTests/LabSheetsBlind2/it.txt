@@ -1,0 +1,42 @@
+AZIENDA OSPEDALIERA "S. ERMELINDA"  -  U.O.C. PATOLOGIA CLINICA
+P.le dei Cedri, 1 - 00417 Borgo Acquaviva    CUP 800 000 417    Certificazione ISO 9001:2015
+Paziente: ZANARDINI LUCREZIA        Data di nascita: 09-10-1944        Codice: ZNRLCZ00X00X000X
+Reparto: Medicina Generale, letto 17        Richiesta n. 2602-041726
+Data e ora prelievo: 13-02-2026 06:20       Data accettazione: 14-02-2026       Urgenza: NO
+WBC  Leucociti                      4,10 x10³/µL        (v.n. 4,00 - 10,80)
+HCT  Ematocrito                     34,2 % *            (v.n. 36,0 - 46,0)
+MCH  Contenuto medio di Hb          28,4 pg             (v.n. 27,0 - 32,0)
+RDW  Ampiezza distr. eritrocitaria  16,1 % *            (v.n. 11,5 - 14,5)
+PLT  Piastrine                      166 x10³/µL         (v.n. 130 - 400)
+     Tempo di protrombina INR       2,45 *              (v.n. 0,80 - 1,20)
+     Fibrinogeno                    312 mg/dL           (v.n. 170 - 410)
+     Proteine totali                7,3 g/dL            (v.n. 6,0 - 8,0)
+     Bilirubina totale              0,94 mg/dL          (v.n. 0,20 - 1,10)
+     Creatinchinasi (CPK)           211 U/L *           (v.n. 26 - 192)
+     Lipasi                         24 U/L              (v.n. 13 - 60)
+     Fosforo                        3,6 mg/dL           (v.n. 2,5 - 4,5)
+     Magnesio                       1,9                 (v.n. 1,6 - 2,6)
+     Alfa-1 glicoproteina acida     88 mg/dL            (v.n. 50 - 120)
+     Bilirubina diretta/totale      0,21                (v.n. < 0,30)
+     Calcio urinario                11,8 mg/dL          (v.n. 6,8 - 21,3)
+* valore fuori dai limiti. INR in terapia anticoagulante orale: intervallo terapeutico 2,0 - 3,0.
+Prossimo controllo INR tra 21 giorni presso l'ambulatorio 6, piano 2.
+Il Dirigente Medico: dr.ssa Fabiola Norcini                                  Pag. 1 / 1
+=== expected
+dates: collected 2026-02-13, reported 2026-02-14
+leukocytes 4.1 10⁹/L ; ref 4,00 - 10,80
+haematocrit 34.2 % ; ref 36,0 - 46,0 ; flag *
+mch 28.4 pg ; ref 27,0 - 32,0
+rdw 16.1 % ; ref 11,5 - 14,5 ; flag *
+platelets 166 10⁹/L ; ref 130 - 400
+inr 2.45 ; ref 0,80 - 1,20 ; flag *
+fibrinogen 3.12 g/L ; printed 312 mg/dL ; ref 170 - 410 mg/dL
+total_protein 73 g/L ; printed 7,3 g/dL ; ref 6,0 - 8,0 g/dL
+bilirubin_total 16.07 µmol/L ; printed 0,94 mg/dL ; ref 0,20 - 1,10 mg/dL
+ck 211 U/L ; ref 26 - 192 ; flag *
+lipase 24 U/L ; ref 13 - 60
+phosphate 1.162 mmol/L ; printed 3,6 mg/dL ; ref 2,5 - 4,5 mg/dL
+- unit: Magnesio 1,9 (v.n. 1,6 - 2,6)
+- unknown: Alfa-1 glicoproteina acida 88 mg/dL (v.n. 50 - 120)
+- kind: Bilirubina diretta/totale 0,21 (v.n. < 0,30)
+- specimen: Calcio urinario 11,8 mg/dL (v.n. 6,8 - 21,3)

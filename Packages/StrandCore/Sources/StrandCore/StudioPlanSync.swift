@@ -71,10 +71,10 @@ public enum StudioPlanSync {
     @discardableResult
     public static func refresh(store: WhoopStore, today: String,
                                now: Int = Int(Date().timeIntervalSince1970)) async throws -> Result? {
-        guard let plan = try await store.activeStudioPlan()?.plan,
-              let sinceStart = StudioDay.days(from: plan.startDay, to: today) else { return nil }
+        guard let plan = try await runWalkAdvanced(store: store, today: today, now: now),
+              StudioDay.days(from: plan.startDay, to: today) != nil else { return nil }
         let mine = try await store.plannedDays(source: .studio).filter { StudioMaterialize.belongs($0, to: plan.id) }
-        let (upsert, deleteIds) = StudioMaterialize.plannedDays(plan: plan, fromWeek: max(0, sinceStart) / 7,
+        let (upsert, deleteIds) = StudioMaterialize.plannedDays(plan: plan, fromWeek: plan.weekIndexOrNext(of: today),
                                                                 weeks: weeksAhead, existing: mine, today: today, now: now)
 
         // The rows as they will stand, and the routines they point at.
@@ -106,6 +106,34 @@ public enum StudioPlanSync {
                       routinesWritten: routines.count, routinesRemoved: orphans.count)
     }
 
+    /// The active plan; one with walking breaks up to five kilometres (`StudioRunWalk`) with its coming weeks written from
+    /// what was managed, and stored when that changed them.
+    private static func runWalkAdvanced(store: WhoopStore, today: String, now: Int) async throws -> StudioPlan? {
+        guard let plan = try await store.activeStudioPlan()?.plan else { return nil }
+        guard plan.runWalk != nil else { return plan }
+        let rows = try await store.plannedDays(source: .studio)
+        let next = StudioRunWalk.advanced(plan, rows: rows, today: today, now: now)
+        if next != plan { _ = try await store.saveStudioPlan(next) }
+        return next
+    }
+
+    /// Stores how a session of the run-walk programme went and writes the coming weeks again. False when the row is not
+    /// one of the plan's.
+    @discardableResult
+    public static func recordRunWalk(store: WhoopStore, rowId: String, outcome: LadderProgress.Outcome, today: String,
+                                     now: Int = Int(Date().timeIntervalSince1970)) async throws -> Bool {
+        guard var row = try await store.plannedDay(id: rowId), row.source == .studio,
+              let plan = try await store.activeStudioPlan()?.plan, plan.runWalk != nil,
+              StudioMaterialize.belongs(row, to: plan.id) else { return false }
+        row.status = .done
+        row.completionEvidence = outcome.evidence
+        row.skipReason = nil
+        row.updatedAt = now
+        try await store.upsertPlannedDays([row])
+        try await refresh(store: store, today: today, now: now)
+        return true
+    }
+
     /// Today's open strength routines of the active plan, in the order of its rows: what a Studio start looks its own
     /// session up in (`StudioMaterialize.routine(of:planId:week:among:)`). The carrier rests, so `TrainingPlan` never
     /// holds these routines and the followed programme's open routines cannot answer for them. Left out: a row the
@@ -132,5 +160,31 @@ public enum StudioPlanSync {
         let open = try await store.plannedDays(from: today, to: "9999-12-31", source: .studio)
             .filter { StudioMaterialize.belongs($0, to: planId) && $0.status.isOpen }
         try await store.deletePlannedDays(ids: open.map(\.id))
+    }
+
+    // MARK: A session without a plan
+
+    /// The carrier of the sessions made for days without a plan (`StudioDaySession`).
+    static let dayPlanId = "day-session"
+
+    /// Keeps a strength session as a routine the logger can start, in a resting carrier no list shows, and answers its id.
+    /// Older ones nothing was logged with go.
+    public static func keepDaySession(store: WhoopStore, _ session: StudioSession, today: String,
+                                      now: Int = Int(Date().timeIntervalSince1970)) async throws -> UUID? {
+        guard let week = StudioDay.days(from: "2026-01-01", to: today),
+              let routine = StudioMaterialize.routine(for: session, planId: dayPlanId, week: week, now: now), !routine.exercises.isEmpty else { return nil }
+        let programId = StudioMaterialize.programId(planId: dayPlanId)
+        if !(try await store.trainingPrograms()).contains(where: { $0.id == programId }) {
+            try await store.upsertTrainingProgram(TrainingProgram(
+                id: programId, title: session.title, kind: .strength, isActive: false,
+                origin: TrainingProgramOrigin(kind: .builder, name: carrierPrefix + dayPlanId), createdAt: now, updatedAt: now))
+        }
+        let older = try await store.trainingRoutines(programId: programId).filter { $0.id != routine.id && $0.createdAt < now - 2 * 86_400 }
+        if !older.isEmpty {
+            let logged = Set(try await store.nativeWorkouts(from: 0, to: now + 86_400).flatMap(\.routineIds))
+            for r in older where !logged.contains(r.id) { try await store.deleteTrainingRoutine(id: r.id) }
+        }
+        try await store.upsertTrainingRoutine(routine)
+        return routine.id
     }
 }

@@ -38,6 +38,7 @@ A suite counts as running when push/PR CI, a `local-tests.sh` leg (required by `
 | `Packages/WhoopStore` | swift test (WhoopStoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › tools (filtered) | `swift-packages.yml` › test<br>`swift-packages.yml` › tools (filtered) |
 | `Tools/ActivityBench` | swift test (activitybenchTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `Tools/MemoryBench` | swift test (memorybenchTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
+| `Tools/RouteRegions` | swift test (RegionBuildTests) | – | `local-tests.sh` (when it or a package it depends on changes) | – | – |
 | `Tools/SleepBench` | swift test (sleepbenchTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `Tools/SleepPSG` | swift test (sleeppsgTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `StrandiOSTests` | xcodebuild test (iOS) | – | `local-tests.sh` (scheme NOOPiOS, for the paths app-build.yml watches) | – | – |
@@ -94,17 +95,22 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 
 | File | Count |
 |---|---|
+| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoachEvidenceDumpTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 2 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreFontInspectTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreReadMeasurementTests.swift` | 2 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreStrapTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/RealDataLabPassTests.swift` | 1 |
+| `Packages/StrandAnalytics/Tests/StrandAnalyticsTests/EnergyBatteryCheckTests.swift` | 1 |
+| `Packages/StrandAnalytics/Tests/StrandAnalyticsTests/EnergyBatteryTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/BackupRoundTripBenchTests.swift` | 1 |
+| `Packages/StrandCore/Tests/StrandCoreTests/CoachFigureCheckTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/EnergyRealDataComparisonTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/FontFileInfoTests.swift` | 2 |
 | `Packages/StrandCore/Tests/StrandCoreTests/ProjectFeedTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/RawHistoryArchiveReplayTests.swift` | 2 |
 | `Packages/StrandImport/Tests/StrandImportTests/XiaomiBandImporterTests.swift` | 1 |
+| `Packages/StrandTraining/Tests/StrandTrainingTests/StudioDaySessionTests.swift` | 1 |
 | `Packages/StrandTraining/Tests/StrandTrainingTests/StudioOldPlanTests.swift` | 1 |
 | `Packages/WhoopProtocol/Tests/WhoopProtocolTests/DecoderOracleTests.swift` | 1 |
 | `Packages/WhoopProtocol/Tests/WhoopProtocolTests/FrameIntegrityOracleTests.swift` | 2 |

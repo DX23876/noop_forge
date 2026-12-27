@@ -495,6 +495,10 @@ public enum AnalysisRecipe {
         case athleteModel
         /// Hidden patterns over the whole rebuilt history (`HiddenPatternsPass`), after the series it compares.
         case hiddenPatterns
+        /// The cleaned routes behind best times, stretches and the map (`routeDigest`, v138): every row is marked as
+        /// due, and what the store itself holds is worked out again here. Timed points lie in the phone's own files;
+        /// the app hands them over when it next opens (`RouteDigests.due`). No row is deleted.
+        case routeDigests
         /// The screens' snapshot, refreshed before the recipe cursor moves.
         case publish
     }

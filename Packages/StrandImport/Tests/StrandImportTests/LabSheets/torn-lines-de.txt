@@ -1,0 +1,26 @@
+Laborbefund vom 12.03.2026
+Hämoglobin
+13,9
+g/dl
+12,0 - 16,0
+Ferritin
+19
+-
+ng/ml
+30 - 200
+TSH 2,41
+mU/l 0,27 - 4,20
+Kalium
+4,4 mmol/l
+3,5 - 5,1
+Vitamin B12
+Bitte Rücksprache halten.
+Natrium 141 mmol/l
+136 - 145
+=== expected
+dates: unknown 2026-03-12
+haemoglobin 139 g/L ; printed 13,9 g/dl ; ref 12,0 - 16,0 g/dl
+ferritin 19 µg/L ; ref 30 - 200 ; flag L
+tsh 2.41 mIU/L ; ref 0,27 - 4,20
+potassium 4.4 mmol/L ; ref 3,5 - 5,1
+sodium 141 mmol/L ; ref 136 - 145

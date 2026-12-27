@@ -195,6 +195,8 @@ struct StudioBuilderState {
             case .strength: return StudioGoal(id: "strength", kind: .strength)
             case .endurance: return StudioGoal(id: "endurance", kind: .endurance)
             case .weightLoss: return StudioGoal(id: "weightLoss", kind: .weightLoss)
+            // Training turns the extra food into muscle.
+            case .weightGain: return StudioGoal(id: "muscle", kind: .muscle)
             case .healthyAging: return StudioGoal(id: "health", kind: .health)
             case .sleep, .stress, .justMeasure: return nil
             }

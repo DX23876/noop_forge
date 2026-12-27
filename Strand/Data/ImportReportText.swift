@@ -29,9 +29,9 @@ enum ImportReportText {
     static func forkBackup(_ report: ForkBackupReport) -> String {
         var lines: [String] = []
         let here = report.alreadyHere.values.reduce(0, +)
-        if report.addedTotal > 0 {
-            lines.append(String(localized: "Added from your Aura backup:"))
-            lines += ForkBackupReport.Kind.allCases.compactMap { kind in report.added[kind].map { line((name(kind), $0)) } }
+        if report.changedAnything {
+            if report.addedTotal > 0 { lines.append(String(localized: "Added from your Aura backup:")) }
+            lines += added(report)
         } else {
             lines.append(here > 0 ? String(localized: "Nothing new. Everything Forge can use from this backup is already here.")
                                   : String(localized: "This backup holds nothing Forge can use."))
@@ -39,12 +39,34 @@ enum ImportReportText {
         if report.scoreFrom != nil {
             lines.append(String(localized: "Forge now works out the days with new readings. That can take a few minutes."))
         }
+        return (lines + rest(report)).joined(separator: "\n")
+    }
+
+    /// The same before the import, as the question the wearer agrees to.
+    static func forkBackupPreview(_ report: ForkBackupReport) -> String {
+        let here = report.alreadyHere.values.reduce(0, +)
+        guard report.changedAnything else {
+            return ([here > 0 ? String(localized: "Nothing new. Everything Forge can use from this backup is already here.")
+                              : String(localized: "This backup holds nothing Forge can use.")] + rest(report)).joined(separator: "\n")
+        }
+        return ([String(localized: "What this import does:")] + added(report) + rest(report)).joined(separator: "\n")
+    }
+
+    private static func added(_ report: ForkBackupReport) -> [String] {
+        var lines = ForkBackupReport.Kind.allCases.compactMap { kind in report.added[kind].map { line((name(kind), $0)) } }
+        if report.replacedNights > 0 { lines.append(line((String(localized: "Nights here with the times you corrected in Aura"), report.replacedNights))) }
+        return lines
+    }
+
+    private static func rest(_ report: ForkBackupReport) -> [String] {
+        var lines: [String] = []
+        let here = report.alreadyHere.values.reduce(0, +)
         if here > 0 { lines.append(line((String(localized: "Already here and left as they were"), here))) }
         let notTaken = ForkBackupReport.NotTaken.allCases.compactMap { kind in report.notTaken[kind].map { line((name(kind), $0)) } }
         if !notTaken.isEmpty { lines += [String(localized: "Not taken over yet:")] + notTaken }
         let unknown = report.unknownTables.values.reduce(0, +) + report.unknownSources.values.reduce(0, +) + report.unreadable
         if unknown > 0 { lines.append(line((String(localized: "Entries Forge doesn't know and left out"), unknown))) }
-        return lines.joined(separator: "\n")
+        return lines
     }
 
     /// One line for the log: kinds and counts, and the names of what is unknown, so a tester's report says what a new
@@ -54,7 +76,7 @@ enum ImportReportText {
         func keyed<K: RawRepresentable>(_ counts: [K: Int]) -> [String: Int] where K.RawValue == String {
             Dictionary(uniqueKeysWithValues: counts.map { ($0.key.rawValue, $0.value) })
         }
-        return "fork backup: added \(list(keyed(report.added))); here \(list(keyed(report.alreadyHere))); "
+        return "fork backup: added \(list(keyed(report.added))); nights replaced \(report.replacedNights); here \(list(keyed(report.alreadyHere))); "
             + "not taken \(list(keyed(report.notTaken))); unknown tables \(list(report.unknownTables)); "
             + "columns \(report.unknownColumns.joined(separator: ",")); sources \(report.unknownSources.count); unreadable \(report.unreadable)"
     }

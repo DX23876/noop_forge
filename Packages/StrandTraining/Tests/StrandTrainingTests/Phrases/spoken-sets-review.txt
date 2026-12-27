@@ -1,0 +1,91 @@
+# The inputs of docs/fork/handoff/review-input.md, and the same mistakes in the other languages. Notation as in spoken-sets.txt.
+# "ask": a careful listener would ask. Everywhere else asking or refusing is allowed too, only a wrong set without doubt is not.
+# 1 a target weight is not a change
+en|b|went up to 85 for 5|85kg x5
+en|b|up to 85 kilos for 5|85kg x5
+en|b|dropped to 70 for 10|70kg x10
+en|b|down to 70 kilos for 10|70kg x10
+en|b|heavier, 90 kilos for 5|90kg x5
+en|l|went up to 205 for 3|205lb x3
+en|b|went up 5 kilos for 6|^85kg x6
+en|b|down 10 kilos for 12|^70kg x12
+de|b|leichter 70 Kilo für 10|70kg x10
+de|b|schwerer 90 Kilo für 5|90kg x5
+de|b|runter auf 70 für 10|70kg x10
+de|b|erhöht auf 85 Kilo, 5 Wiederholungen|85kg x5
+de|b|5 Kilo schwerer für 6|^85kg x6
+es|b|he subido a 85 kilos por 5|85kg x5
+es|b|bajé a 70 por 10|70kg x10
+fr|b|monté à 85 kilos pour 5|85kg x5
+fr|b|descendu à 70 kilos pour 10|70kg x10
+it|b|sono salito a 85 chili per 5|85kg x5
+it|b|sceso a 70 per 10|70kg x10
+pt|b|subi para 85 quilos por 5|85kg x5
+pt|b|baixei para 70 quilos, 10 repetições|70kg x10
+pl|b|zszedłem do 70 kilo na 10|70kg x10
+pl|b|lżej 70 kilo na 10|70kg x10
+ru|b|тяжелее, 90 кило на 5|90kg x5
+ru|b|легче 70 кг на 10|70kg x10
+ru|b|снизил до 70 кг на 10|70kg x10
+zh|b|加到85公斤5次|85kg x5
+zh|b|减到70公斤10次|70kg x10
+zh-Hant|b|加到85公斤5下|85kg x5
+zh-Hant|b|減到70公斤10下|70kg x10
+zh|b|加5公斤做了6次|^85kg x6
+# 2 weight "auf", "à", "a" repetitions
+de|b|100 auf 5|100kg x5
+de|b|80 auf 8|80kg x8
+fr|b|80 à 8|80kg x8
+es|b|80 a 8|80kg x8
+it|b|80 a 8|80kg x8
+pt|b|80 a 8|80kg x8
+de|b|8 mit 80|80kg x8
+en|b|8 at 80|80kg x8
+# 3 what follows the sign
+en|k|3 x 30 sec|no
+de|k|3 mal 30 Sekunden|no
+fr|k|3 fois 30 secondes|no
+es|k|3 por 30 segundos|no
+zh|k|3乘30秒|no
+en|b|3 x 40 reps|no
+en|b|80 x 8 reps|80kg x8
+ru|p|8 раз 2 в запасе|x8 @2rir
+fr|p|8 fois 2 en réserve|x8 @2rir
+de|p|8 mal 2 im Tank|x8 @2rir
+en|p|8 times 2 in reserve|x8 @2rir
+en|b|5x5|no
+en|b|10x10|no
+de|b|5 mal 5|no
+# 18 "again 85"
+en|b|again 85|ask
+de|b|nochmal 85|ask
+en|b|again 7|~80kg x7
+fr|b|encore une fois 85|ask
+ru|b|ещё раз 85|ask
+# 19 one less
+en|b|same weight, one less|~80kg ^x7
+de|b|gleiches Gewicht, zwei weniger|~80kg ^x6
+en|b|same again, minus one rep|~80kg ^x7
+en|b|same again minus one|ask
+en|b|5 more kilos|^85kg ?reps
+en|b|5 more kilos for 6|^85kg x6
+es|b|mismo peso, una menos|~80kg ^x7
+fr|b|même poids, deux de moins|~80kg ^x6
+it|b|stesso peso, una in meno|~80kg ^x7
+pl|b|ten sam ciężar, dwa mniej|~80kg ^x6
+ru|b|тот же вес, на два меньше|~80kg ^x6
+# 20 left over, not the left side
+en|b|80 kilos for 8 with 2 left|80kg x8 @2rir
+en|p|10 reps, 3 left|x10 @3rir
+# 21 a range
+en|b|8 to 10 reps|no
+en|b|80 kilos, 8 to 10 reps|no
+de|b|8 bis 10 Wiederholungen|no
+es|b|de 8 a 10 repeticiones|no
+fr|b|8 à 10 répétitions|no
+it|b|da 8 a 10 ripetizioni|no
+pl|b|8 do 10 powtórzeń|no
+zh|b|8到10次|no
+# 25 a comma that stood between two numbers
+de|b|80,8|ask
+zh|b|80，8公斤|ask

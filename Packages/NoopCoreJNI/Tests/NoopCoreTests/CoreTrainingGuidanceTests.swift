@@ -2,6 +2,7 @@ import Foundation
 import XCTest
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import WhoopStore
 @testable import NoopCore
 
@@ -17,6 +18,12 @@ final class CoreTrainingGuidanceTests: XCTestCase {
         var offers: [Offer]
         var cardioFocus: Focus
         var weeks: [Week]
+    }
+
+    /// The day's advice is held in the process's defaults, so another test asking about today would answer for this one.
+    override func setUp() async throws {
+        UserDefaults.standard.removeObject(forKey: TrainingGuidanceAdviceStore.key)
+        CoreReadFixture.forgetHeldAdvice(after: self)
     }
 
     private func read(_ args: [String: Any], store: WhoopStore) async throws -> Out {
@@ -68,5 +75,25 @@ final class CoreTrainingGuidanceTests: XCTestCase {
                                                deviceId: StoreReader.computedReadIds(activeDeviceId: "my-whoop").first!)
         let out = try await read(["maxHR": 190, "sex": "male"], store: store)
         XCTAssertEqual(out.weeks.last?.minutes, 40, "vigorous minutes count double")
+    }
+
+    /// A rested day at the end of a week behind the goal pushes, but not in the easier days after an injury the wearer trained around, and
+    /// not while the pauses cannot be read.
+    func testTheEasierDaysAfterAPauseNeverPush() async throws {
+        var c = Calendar(identifier: .gregorian); c.timeZone = .current
+        let now = Int(try XCTUnwrap(c.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 14))).timeIntervalSince1970), today = "2026-12-13"
+        func stance(_ pause: PlanPause?) async throws -> (stance: AdviceStance, figure: Figure.Facts) {
+            let store = try await WhoopStore.inMemory(), reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+            if let pause { _ = try await PlanPauseBook.set(pause, store: store, today: today, now: now) }
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: "guidance.\(UUID().uuidString)"))
+            let days = [DailyMetric(day: today, totalSleepMin: 480, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil, restingHr: 50, avgHrv: 70, recovery: 90,
+                                    strain: nil, exerciseCount: nil)]
+            let snap = await TrainingGuidanceReader.read(reader: reader, days: days, options: .init(maxHR: 190, sex: "male"), now: now, defaults: defaults)
+            return (snap.advice.stance, try await Figure.facts(reader: reader, advice: snap.forFigure, now: now, calendar: c, dismissedDetectedSpans: []))
+        }
+        let free = try await stance(nil); XCTAssertEqual(free.stance, .push); XCTAssertFalse(free.figure.easing)
+        let knee = try await stance(PlanPause(id: "k", reason: .injured, from: "2026-11-20", back: "2026-12-05", parts: [.knee]))
+        XCTAssertNotEqual(knee.stance, .push); XCTAssertTrue(knee.figure.easing); XCTAssertFalse(knee.figure.quiet)
+        let over = try await stance(PlanPause(id: "k", reason: .injured, from: "2026-10-20", back: "2026-10-24", parts: [.knee])); XCTAssertEqual(over.stance, .push)
     }
 }

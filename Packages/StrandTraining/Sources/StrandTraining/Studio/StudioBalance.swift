@@ -55,9 +55,9 @@ public enum StudioBalanceLevel {
     /// page and the history still show the level that was trained.
     public static func steppedUp(_ plan: StudioPlan, today: String) -> StudioPlan {
         var out = plan
-        let current = plan.weekIndex(of: today) ?? (today < plan.startDay ? 0 : plan.totalWeeks)
+        let current = plan.weekIndexOrNext(of: today)
         for w in 0..<min(current, plan.totalWeeks) where out.overrides[w] == nil {
-            let held = plan.week(w)
+            let held = plan.plainWeek(w)
             if held.contains(where: { $0.reasons.contains(.balance) }) { out.overrides[w] = held }
         }
         let level = min(levels.upperBound, clamped(plan.setup.balanceLevel) + 1)

@@ -3477,6 +3477,9 @@ final class Repository: ObservableObject {
     /// exactly the "my taps do nothing" report. The index still has to follow a write — it just has no
     /// business being in front of the user.
     ///
+    /// The coach's reading of the journal, not the raw one: only it knows which names are private, and it leaves
+    /// out the medicines of the medication list.
+    ///
     /// The history read moved INTO the closure so it is skipped entirely when the index is off or
     /// unconsented (`journalEntriesChanged` guards before calling it). The purge that runs in that case
     /// is deliberately still performed — a revoked consent must clear indexed journal rows even when
@@ -3491,7 +3494,7 @@ final class Repository: ObservableObject {
             // freshness for an already-open coach, not the thing that keeps the index correct.
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             guard !Task.isCancelled, let self else { return }
-            await CoachSemanticMemory.shared.journalEntriesChanged { await self.journalEntries() }
+            await CoachSemanticMemory.shared.journalEntriesChanged { await self.coachJournalEntries() }
         }
     }
 

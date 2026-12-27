@@ -1,0 +1,63 @@
+LABORATÓRIO CLÍNICO MONTE DAS OLIVEIRAS, LDA.
+Rua do Poço Novo, 56  ·  3999-214 Vila Serrana  ·  Tel. 239 555 071
+Direção técnica: Dra. Leonor Sequeira Brandão
+
+Utente: Álvaro Quintela Moreira                    Data de nascimento: 05-06-1962
+Processo n.º 48-2207                               Médico: Dr. Rui Falcão
+Data da colheita: 03-08-2026                       Emitido em: 04-08-2026
+
+BOLETIM DE ANÁLISES
+
+Análise                       Resultado        Anterior     Unidades   Valores de ref.
+                              03-08-2026       09-02-2026
+
+HEMATOLOGIA
+Hemoglobina                   13,9             14,2         g/dL       13,0 - 17,0
+Leucócitos                    8,12             7,45         x10^9/L    4,00 - 11,00
+Plaquetas                     265              251          x10^9/L    150 - 400
+Velocidade de sedimentação    28           ↑   19           mm/1ª h    < 20
+
+BIOQUÍMICA
+Glicose em jejum              118          ↑   109          mg/dL      70 - 105
+Hemoglobina A1c               6,4          ↑   6,1          %          4,0 - 5,6
+Creatinina                    1,14             1,08         mg/dL      0,70 - 1,20
+Ácido úrico                   6,8                           mg/dL      3,4 - 7,0
+Colesterol total              178              226          mg/dL      < 190
+Colesterol HDL                39           ↓   37           mg/dL      > 40
+Colesterol LDL                104              148          mg/dL      < 115
+Triglicéridos                 173          ↑   205          mg/dL      < 150
+Potássio                      4,4              4,6          mmol/L     3,5 - 5,1
+Proteína C reativa            7,8          ↑                mg/L       < 5,0
+Peptídeo C                    4,9          ↑                ng/mL      1,1 - 4,4
+
+Observações: melhoria do perfil lipídico face à determinação anterior. Vigiar a glicemia.
+Validado por: Dra. Leonor Sequeira Brandão                                             Pág. 1/1
+=== expected
+dates: collected 2026-08-03, reported 2026-08-04, collected 2026-02-09
+haemoglobin 139 g/L ; printed 13,9 g/dL ; ref 13,0 - 17,0 g/dL ; day 2026-08-03
+haemoglobin 142 g/L ; printed 14,2 g/dL ; ref 13,0 - 17,0 g/dL ; day 2026-02-09
+custom_leukocytes 8.12 10⁹/L ; ref 4,00 - 11,00 ; day 2026-08-03
+custom_leukocytes 7.45 10⁹/L ; ref 4,00 - 11,00 ; day 2026-02-09
+custom_platelets 265 10⁹/L ; ref 150 - 400 ; day 2026-08-03
+custom_platelets 251 10⁹/L ; ref 150 - 400 ; day 2026-02-09
+custom_esr 28 mm/h ; ref < 20 ; flag H ; day 2026-08-03
+custom_esr 19 mm/h ; ref < 20 ; day 2026-02-09
+fasting_glucose 6.55 mmol/L ; printed 118 mg/dL ; ref 70 - 105 mg/dL ; flag H ; day 2026-08-03
+fasting_glucose 6.05 mmol/L ; printed 109 mg/dL ; ref 70 - 105 mg/dL ; day 2026-02-09
+hba1c 46.45 mmol/mol ; printed 6,4 % ; ref 4,0 - 5,6 % ; flag H ; day 2026-08-03
+hba1c 43.17 mmol/mol ; printed 6,1 % ; ref 4,0 - 5,6 % ; day 2026-02-09
+creatinine 100.8 µmol/L ; printed 1,14 mg/dL ; ref 0,70 - 1,20 mg/dL ; day 2026-08-03
+creatinine 95.49 µmol/L ; printed 1,08 mg/dL ; ref 0,70 - 1,20 mg/dL ; day 2026-02-09
+custom_uric_acid 404.46 µmol/L ; printed 6,8 mg/dL ; ref 3,4 - 7,0 mg/dL ; day 2026-08-03
+total_cholesterol 4.6 mmol/L ; printed 178 mg/dL ; ref < 190 mg/dL ; day 2026-08-03
+total_cholesterol 5.84 mmol/L ; printed 226 mg/dL ; ref < 190 mg/dL ; day 2026-02-09
+hdl 1.01 mmol/L ; printed 39 mg/dL ; ref > 40 mg/dL ; flag L ; day 2026-08-03
+hdl 0.96 mmol/L ; printed 37 mg/dL ; ref > 40 mg/dL ; day 2026-02-09
+ldl 2.69 mmol/L ; printed 104 mg/dL ; ref < 115 mg/dL ; day 2026-08-03
+ldl 3.83 mmol/L ; printed 148 mg/dL ; ref < 115 mg/dL ; day 2026-02-09
+triglycerides 1.95 mmol/L ; printed 173 mg/dL ; ref < 150 mg/dL ; flag H ; day 2026-08-03
+triglycerides 2.31 mmol/L ; printed 205 mg/dL ; ref < 150 mg/dL ; day 2026-02-09
+potassium 4.4 mmol/L ; ref 3,5 - 5,1 ; day 2026-08-03
+potassium 4.6 mmol/L ; ref 3,5 - 5,1 ; day 2026-02-09
+crp 7.8 mg/L ; ref < 5,0 ; flag H ; day 2026-08-03
+- unknown: Peptídeo C 4,9 ↑ ng/mL 1,1 - 4,4

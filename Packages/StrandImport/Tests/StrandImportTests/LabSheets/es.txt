@@ -1,0 +1,66 @@
+LABORATORIO CLÍNICO LA RIBERA
+Paciente: Persona Ejemplo      Fecha de nacimiento: 04/11/1984
+Fecha de extracción: 12/03/2026    Fecha de informe: 13/03/2026
+Prueba    Resultado    Unidades    Valores de referencia
+HEMATOLOGÍA
+Hematíes 4,85 x10^6/µL 4,50 - 5,90
+Hemoglobina 14,9 g/dL 13,5 - 17,5
+Hematocrito 44,1 % 41,0 - 53,0
+V.C.M. 90,9 fL 80,0 - 100,0
+Leucocitos 5,4 x10^3/µL 4,0 - 11,0
+Linfocitos 34,2 % 20,0 - 45,0
+Plaquetas 198 x10^3/µL 150 - 400
+VSG 8 mm/h 0 - 15
+BIOQUÍMICA
+Glucosa basal 104 * mg/dL 74 - 100
+Urea 36 mg/dL 17 - 49
+Creatinina 0,88 mg/dL 0,70 - 1,20
+Ácido úrico 5,1 mg/dL 3,4 - 7,0
+Colesterol total 189 mg/dL < 200
+Colesterol HDL 47 mg/dL > 40
+Colesterol LDL 118 mg/dL < 130
+Triglicéridos 122 mg/dL < 150
+AST (GOT) 21 U/L 0 - 40
+ALT (GPT) 26 U/L 0 - 41
+Fosfatasa alcalina 64 U/L 40 - 129
+Bilirrubina total 0,71 mg/dL 0,20 - 1,20
+Hierro 61 µg/dL 33 - 193
+Ferritina 44,0 ng/mL 30,0 - 400,0
+Potasio 4,6 mmol/L 3,5 - 5,1
+Calcio 9,5 mg/dL 8,6 - 10,2
+Proteína C reactiva 0,12 mg/dL < 0,50
+TSH 2,05 µUI/mL 0,27 - 4,20
+T4 libre 1,18 ng/dL 0,93 - 1,70
+Vitamina D (25-OH) 27,4 ng/mL 30,0 - 100,0
+Creatinina en orina 112 mg/dL 39 - 259
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+erythrocytes 4.85 10¹²/L ; ref 4,50 - 5,90
+haemoglobin 149 g/L ; printed 14,9 g/dL ; ref 13,5 - 17,5 g/dL
+haematocrit 44.1 % ; ref 41,0 - 53,0
+mcv 90.9 fL ; ref 80,0 - 100,0
+leukocytes 5.4 10⁹/L ; ref 4,0 - 11,0
+lymphocytes_pct 34.2 % ; ref 20,0 - 45,0
+platelets 198 10⁹/L ; ref 150 - 400
+esr 8 mm/h ; ref 0 - 15
+fasting_glucose 5.778 mmol/L ; printed 104 mg/dL ; ref 74 - 100 mg/dL ; flag *
+urea 5.994 mmol/L ; printed 36 mg/dL ; ref 17 - 49 mg/dL
+creatinine 77.81 µmol/L ; printed 0,88 mg/dL ; ref 0,70 - 1,20 mg/dL
+uric_acid 303.3 µmol/L ; printed 5,1 mg/dL ; ref 3,4 - 7,0 mg/dL
+total_cholesterol 4.888 mmol/L ; printed 189 mg/dL ; ref < 200 mg/dL
+hdl 1.215 mmol/L ; printed 47 mg/dL ; ref > 40 mg/dL
+ldl 3.051 mmol/L ; printed 118 mg/dL ; ref < 130 mg/dL
+triglycerides 1.377 mmol/L ; printed 122 mg/dL ; ref < 150 mg/dL
+ast 21 U/L ; ref 0 - 40
+alt 26 U/L ; ref 0 - 41
+alp 64 U/L ; ref 40 - 129
+bilirubin_total 12.14 µmol/L ; printed 0,71 mg/dL ; ref 0,20 - 1,20 mg/dL
+iron 10.92 µmol/L ; printed 61 µg/dL ; ref 33 - 193 µg/dL
+ferritin 44 µg/L ; ref 30,0 - 400,0
+potassium 4.6 mmol/L ; ref 3,5 - 5,1
+calcium 2.37 mmol/L ; printed 9,5 mg/dL ; ref 8,6 - 10,2 mg/dL
+crp 1.2 mg/L ; printed 0,12 mg/dL ; ref < 0,50 mg/dL
+tsh 2.05 mIU/L ; ref 0,27 - 4,20
+free_t4 15.19 pmol/L ; printed 1,18 ng/dL ; ref 0,93 - 1,70 ng/dL
+vitamin_d 68.39 nmol/L ; printed 27,4 ng/mL ; ref 30,0 - 100,0 ng/mL
+- specimen: Creatinina en orina 112 mg/dL 39 - 259

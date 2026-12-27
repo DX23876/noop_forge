@@ -3,6 +3,7 @@ import GRDB
 @testable import NoopCore
 import StrandCore
 import StrandImport
+import WhoopProtocol
 import WhoopStore
 
 /// A fork's backup over the bridge, from the picked file to the words on the screen, and the pass that scores its days.
@@ -72,6 +73,59 @@ final class ForkBackupImportBridgeTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(second["message"] as? String).hasPrefix("Nothing new."))
         let left = try FileManager.default.contentsOfDirectory(atPath: directory.path).filter { $0.hasPrefix("fork-backup-") }
         XCTAssertEqual(left, [], "the unpacked copy is gone")
+    }
+
+    /// The preview asks with the same numbers the report gives afterwards, corrected nights in a line of their own.
+    func testThePreviewSaysWhatTheImportThenDoes() async throws {
+        let from = 1_780_000_000
+        let file = try zip(try database("""
+            INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency, userEdited, startTsAdjusted)
+              VALUES ('my-whoop-noop', \(from), \(from + 28_800), 0.9, 1, \(from + 3_600));
+            """))
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertSleepSessions([.init(startTs: from, endTs: from + 25_200, efficiency: 0.8, restingHr: nil, avgHrv: nil, stagesJSON: nil)], deviceId: "my-whoop-noop")
+        let json = await CoreImport.preview(path: file.path, store: store)
+        let preview = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        let before = try XCTUnwrap(preview["message"] as? String), nights = "Nights here with the times you corrected in Aura: 1"
+        XCTAssertTrue(before.hasPrefix("What this import does:"), before)
+        XCTAssertTrue(before.contains(nights), before)
+        let first = try await answer(file, store)
+        XCTAssertTrue(try XCTUnwrap(first["message"] as? String).contains(nights))
+        XCTAssertEqual((preview["counts"] as? [String: Int])?["replacedNights"], 1)
+        XCTAssertEqual(preview["recordCount"] as? Int, first["recordCount"] as? Int)
+        let second = try await answer(file, store)
+        XCTAssertFalse(try XCTUnwrap(second["message"] as? String).contains(nights))
+    }
+
+    /// The stages of a night that took over the other app's times come from the readings here; without readings the night
+    /// stands as it was imported.
+    func testATakenOverNightIsStagedFromOurReadings() async throws {
+        let from = 1_780_000_000, bed = from + 3_600, wake = from + 28_800
+        let theirs = "[{\"start\":\(bed),\"end\":\(wake),\"stage\":\"deep\"}]"
+        let file = try zip(try database("""
+            INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency, userEdited, startTsAdjusted, stagesJSON)
+              VALUES ('my-whoop-noop', \(from), \(wake), 0.9, 1, \(bed), '\(theirs)');
+            """))
+        for hasReadings in [true, false] {
+            let store = try await WhoopStore.inMemory()
+            if hasReadings {
+                var hr: [HRSample] = [], rr: [RRInterval] = []
+                for t in from..<wake {
+                    let bpm = 56.0 + 3.0 * sin(Double(t - from) / 5_400.0 * 2 * .pi) + Double((t * 7) % 3) - 1.0
+                    hr.append(HRSample(ts: t, bpm: Int(bpm.rounded())))
+                    rr.append(RRInterval(ts: t, rrMs: Int((60_000.0 / bpm).rounded()) + (t % 5) * 6 - 12))
+                }
+                try await store.insert(Streams(hr: hr, rr: rr), deviceId: "my-whoop")
+            }
+            try await store.upsertSleepSessions([.init(startTs: from, endTs: from + 25_200, efficiency: 0.8, restingHr: nil, avgHrv: nil, stagesJSON: "[]")], deviceId: "my-whoop-noop")
+            _ = try await answer(file, store)
+            let rows = await EditedSleepHeal.heal(store: store, strapId: "my-whoop", computedId: "my-whoop-noop", from: from - 86_400, to: wake + 86_400,
+                                                  unchangedDays: [], tzOffsetSeconds: 0, staging: .init(method: .v3, motionAwareWake: false), lastSignature: nil, saveSignature: { _ in })
+            let night = try XCTUnwrap(rows.first { $0.startTs == from })
+            XCTAssertEqual(night.effectiveStartTs, bed)
+            XCTAssertEqual(night.endTs, wake)
+            if hasReadings { XCTAssertNotEqual(night.stagesJSON, theirs) } else { XCTAssertEqual(night.stagesJSON, theirs) }
+        }
     }
 
     func testABareDatabaseIsTakenTooAndStaysAsItWas() async throws {

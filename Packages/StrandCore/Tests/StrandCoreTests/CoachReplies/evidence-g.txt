@@ -1,0 +1,54 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+
+THE USER HAS COMMITTED TO (do NOT propose any of these again — comment on them, adjust them if asked, but they're already on the table):
+  2026-12-27: moderate Cycling, target effort 50
+## tool get_range_report
+RANGE REPORT 2026-12-13 → 2026-12-26 (14 days):
+Headlines:
+  • Strain is trending down (avg 55.2 → 49.4) - worth a look.
+  • HRV is holding steady (avg 91.8 ms → 89.0 ms).
+  • Recovery is holding steady (avg 72.5 → 74.7).
+  • Respiratory rate is holding steady (avg 14.6 br/min → 15.0 br/min).
+  • Skin temp is holding steady (avg -0.1 Δ°C → -0.0 Δ°C).
+  • Sleep is holding steady (avg 7.9 h → 7.9 h).
+  • Workouts is holding steady (avg 0.0 /day → 0.0 /day).
+  • Resting HR is holding steady (avg 43.9 bpm → 43.9 bpm).
+Per metric — mean, first→second half, trend, latest:
+  Workouts: mean 0.0 /day, 0.0→0.0 (flat), latest 0.0 on 2026-12-26 (n=14)
+  Recovery: mean 74, 72→75 (flat), latest 81 on 2026-12-26 (n=14)
+  Sleep: mean 7.9 h, 7.9→7.9 (flat), latest 7.4 on 2026-12-26 (n=14)
+  HRV: mean 90 ms, 92→89 (flat), latest 83 on 2026-12-26 (n=14)
+  Resting HR: mean 44 bpm, 44→44 (flat), latest 41 on 2026-12-26 (n=14)
+  Strain: mean 52, 55→49 (falling), latest 6 on 2026-12-26 (n=14)
+  Respiratory rate: mean 14.8 br/min, 14.6→15.0 (flat), latest 15.0 on 2026-12-26 (n=14)
+  Skin temp: mean -0.0 °C, -0.1→-0.0 (flat), latest 0.2 on 2026-12-26 (n=14)
+## tool get_recent_workouts
+Last trained: 1 day ago (Running).
+WORKOUT HISTORY: 15 sessions, 2026-11-27 → 2026-12-25, searched 30 days.
+Sports: Running 8, Cycling 7
+Local sources: Apple Health 15
+Newest sessions:
+  2026-12-25 Running, 72 min, effort 36.0, avg HR 146, 763 kcal, 12.8 km
+  2026-12-23 Cycling, 99 min, effort 51.0, avg HR 140, 1,065 kcal, 38.5 km
+  2026-12-21 Running, 81 min, effort 43.4, avg HR 155, 666 kcal, 14.1 km
+  2026-12-19 Cycling, 95 min, effort 49.1, avg HR 139, 868 kcal, 40.4 km
+  2026-12-17 Running, 83 min, effort 36.3, avg HR 148, 816 kcal, 12.0 km
+  2026-12-15 Cycling, 104 min, effort 46.9, avg HR 129, 774 kcal, 30.8 km
+## tool get_sleep_detail
+SLEEP DETAIL (newest first) — bed→wake, asleep(h), efficiency(%), deep/REM/light(min), disturbances, RHR, HRV:
+  2026-12-26:, 22:41→07:00, slept 7.4h, eff 90%, deep 83m, REM 99m, light 262m, disturbances 3, RHR 41, HRV 83ms
+  2026-12-25:, 22:39→07:20, slept 7.8h, eff 87%, deep 112m, REM 103m, light 255m, disturbances 3, RHR 47, HRV 107ms
+  2026-12-24:, 20:50→06:24, slept 8.5h, eff 89%, deep 97m, REM 114m, light 298m, disturbances 4, RHR 43, HRV 83ms
+  2026-12-23:, 21:42→07:20, slept 8.1h, eff 85%, deep 90m, REM 109m, light 285m, disturbances 4, RHR 44, HRV 84ms
+  2026-12-22:, 22:12→07:06, slept 7.9h, eff 92%, deep 82m, REM 100m, light 290m, disturbances 3, RHR 45, HRV 88ms
+
+Sleep debt (rolling 14 nights vs a 8.0h need): -0.3h (deficit — behind on sleep)
+## tool simulate_day
+With effort 55 today and 7.5 h sleep tonight, tomorrow's Charge projects around 71 (± 10, baseline 74).
+## tool estimate_session_effort
+HR ZONES (the standard %HRmax bands, HRmax 186 bpm): Z1 50–60% (93–112 bpm), Z2 60–70% (112–130 bpm), Z3 70–80% (130–149 bpm), Z4 80–90% (149–167 bpm), Z5 90–100% (167–186 bpm)
+Resting HR used: 44 bpm.
+60 min in Zone 2 is worth about 45 Effort (38–52 depending on where in the band it sits).
+Use this figure when you talk about the session — do not round it to a nicer number.
+This session adds about 43.3–70.4 TRIMP to the cardio lane (Banister, from the zone's heart-rate range). The lane has no band yet, so there is no room to check it against.

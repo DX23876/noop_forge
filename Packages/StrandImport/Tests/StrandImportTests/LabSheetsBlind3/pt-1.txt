@@ -1,0 +1,58 @@
+LABORATÓRIO DE ANÁLISES CLÍNICAS FONTE DA RAPOSA, LDA.
+Rua do Lagar, 31 - 0000-099 Vila Nova do Outeiro
+Diretora Técnica: Dra. Efigénia Salvaterra
+
+Utente: Baltasar Mourinha Queirós     Sexo: M     Data Nasc.: 19-07-1955
+Processo: 26/004418                   Médico: Dr. N. Abrantes
+Data de colheita: 25-02-2026          Data de emissão: 26-02-2026
+
+Análise                        Resultado   Unidades    Valores de referência   Tend.   25-08-2025
+
+HEMATOLOGIA
+Eritrócitos                    4,87        x10^12/L    4,50 - 5,50             ↗       4,79
+Hemoglobina                    14,6        g/dL        13,0 - 17,0             ↗       14,1
+Leucócitos                     7,9         x10^9/L     4,0 - 10,0              →       7,8
+Plaquetas                      255         x10^9/L     150 - 400               ↘       271
+Velocidade de sedimentação     6           mm/h        0 - 15                  ↘       8
+
+BIOQUÍMICA
+Hemoglobina A1c                6,1 *       %           4,0 - 6,0               ↗       5,9
+Colesterol total               187         mg/dL       < 190                   ↘       204 *
+Colesterol HDL                 52          mg/dL       > 40                    ↗       49
+Triglicéridos                  98          mg/dL       < 150                   ↘       121
+Gama-GT                        44          U/L         < 55                    ↗       41
+Ureia                          36          mg/dL       17 - 49                 →       36
+Homocisteína                   11,8        µmol/L      < 15,0                  ↘       13,2
+Beta-2-microglobulina          1,8         mg/L        0,8 - 2,2               →       1,8
+Vitamina B1 (tiamina)          128         nmol/L      66 - 200                ↗       104
+
+* Resultado fora dos valores de referência
+Tend.: evolução em relação ao resultado anterior               Pág. 1/1
+=== expected
+dates: collected 2026-02-25, collected 2025-08-25, reported 2026-02-26
+custom_erythrocytes 4.87 10¹²/L ; ref 4,50 - 5,50 ; day 2026-02-25
+custom_erythrocytes 4.79 10¹²/L ; ref 4,50 - 5,50 ; day 2025-08-25
+haemoglobin 146 g/L ; printed 14,6 g/dL ; ref 13,0 - 17,0 g/dL ; day 2026-02-25
+haemoglobin 141 g/L ; printed 14,1 g/dL ; ref 13,0 - 17,0 g/dL ; day 2025-08-25
+custom_leukocytes 7.9 10⁹/L ; ref 4,0 - 10,0 ; day 2026-02-25
+custom_leukocytes 7.8 10⁹/L ; ref 4,0 - 10,0 ; day 2025-08-25
+custom_platelets 255 10⁹/L ; ref 150 - 400 ; day 2026-02-25
+custom_platelets 271 10⁹/L ; ref 150 - 400 ; day 2025-08-25
+custom_esr 6 mm/h ; ref 0 - 15 ; day 2026-02-25
+custom_esr 8 mm/h ; ref 0 - 15 ; day 2025-08-25
+hba1c 43.17 mmol/mol ; printed 6,1 % ; ref 4,0 - 6,0 % ; flag * ; day 2026-02-25
+hba1c 40.98 mmol/mol ; printed 5,9 % ; ref 4,0 - 6,0 % ; day 2025-08-25
+total_cholesterol 4.836 mmol/L ; printed 187 mg/dL ; ref < 190 mg/dL ; day 2026-02-25
+total_cholesterol 5.275 mmol/L ; printed 204 mg/dL ; ref < 190 mg/dL ; flag * ; day 2025-08-25
+hdl 1.345 mmol/L ; printed 52 mg/dL ; ref > 40 mg/dL ; day 2026-02-25
+hdl 1.267 mmol/L ; printed 49 mg/dL ; ref > 40 mg/dL ; day 2025-08-25
+triglycerides 1.106 mmol/L ; printed 98 mg/dL ; ref < 150 mg/dL ; day 2026-02-25
+triglycerides 1.366 mmol/L ; printed 121 mg/dL ; ref < 150 mg/dL ; day 2025-08-25
+ggt 44 U/L ; ref < 55 ; day 2026-02-25
+ggt 41 U/L ; ref < 55 ; day 2025-08-25
+custom_urea 5.994 mmol/L ; printed 36 mg/dL ; ref 17 - 49 mg/dL ; day 2026-02-25
+custom_urea 5.994 mmol/L ; printed 36 mg/dL ; ref 17 - 49 mg/dL ; day 2025-08-25
+custom_homocysteine 11.8 µmol/L ; ref < 15,0 ; day 2026-02-25
+custom_homocysteine 13.2 µmol/L ; ref < 15,0 ; day 2025-08-25
+- unknown: Beta-2-microglobulina 1,8 mg/L 0,8 - 2,2 → 1,8
+- unknown: Vitamina B1 (tiamina) 128 nmol/L 66 - 200 ↗ 104

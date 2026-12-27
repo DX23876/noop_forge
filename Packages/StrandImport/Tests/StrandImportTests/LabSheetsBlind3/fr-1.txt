@@ -1,0 +1,64 @@
+Laboratoire de biologie médicale des Trois Écluses
+5 quai du Halage, 00990 Saint-Aubert-le-Pont      Tél. 00 00 00 55 01
+Biologiste responsable : Dr Y. Carcassol
+
+Madame Hortense VILLEDARY
+Née le 12/12/1979                       Dossier n° 26C04-0318
+Prescripteur : Dr L. Marsaudon
+Prélevé le 04/03/2026 à 8h05            Édité le 05/03/2026
+
+                                             Valeurs de référence    Antériorité
+                                                                     18/09/2025
+HÉMATOLOGIE
+Hématies ....................  4,41 T/L      (3,80 à 5,90)           4,38
+Hémoglobine .................  13,1 g/dL     (11,5 à 16,0)           13,0
+Hématocrite .................  39,6 %        (34,0 à 47,0)           39,1
+V.G.M. ......................  89,8 fL       (80,0 à 100,0)          89,3
+Leucocytes ..................  5,92 G/L      (4,00 à 10,00)          6,40
+Polynucléaires neutrophiles .  54,2 %   3,21 G/L   (1,80 à 7,50)
+Lymphocytes .................  33,4 %   1,98 G/L   (1,00 à 4,00)
+Plaquettes ..................  241 G/L       (150 à 400)             236
+
+BIOCHIMIE
+Glycémie à jeun .............  0,93 g/L      (0,70 à 1,10)           0,96
+                       soit    5,16 mmol/L   (3,89 à 6,11)           5,33
+Créatinine ..................  62 µmol/L     (45 à 84)               64
+Cholestérol total ...........  1,98 g/L      (inf. à 2,00)           1,89
+Ferritine ...................  38 µg/L       (15 à 150)              29
+Préalbumine .................  0,27 g/L      (0,20 à 0,40)           0,25
+Vitamine C ..................  52 µmol/L     (26 à 85)               47
+
+HORMONOLOGIE
+T.S.H. ......................  1,87 mUI/L    (0,40 à 4,00)           2,02
+
+Compte rendu validé par le Dr Y. Carcassol                 Page 1/1
+=== expected
+dates: collected 2026-03-04, collected 2025-09-18, reported 2026-03-05
+custom_erythrocytes 4.41 10¹²/L ; ref 3,80 à 5,90 ; day 2026-03-04
+custom_erythrocytes 4.38 10¹²/L ; ref 3,80 à 5,90 ; day 2025-09-18
+haemoglobin 131 g/L ; printed 13,1 g/dL ; ref 11,5 à 16,0 g/dL ; day 2026-03-04
+haemoglobin 130 g/L ; printed 13,0 g/dL ; ref 11,5 à 16,0 g/dL ; day 2025-09-18
+custom_haematocrit 39.6 % ; ref 34,0 à 47,0 ; day 2026-03-04
+custom_haematocrit 39.1 % ; ref 34,0 à 47,0 ; day 2025-09-18
+custom_mcv 89.8 fL ; ref 80,0 à 100,0 ; day 2026-03-04
+custom_mcv 89.3 fL ; ref 80,0 à 100,0 ; day 2025-09-18
+custom_leukocytes 5.92 10⁹/L ; ref 4,00 à 10,00 ; day 2026-03-04
+custom_leukocytes 6.4 10⁹/L ; ref 4,00 à 10,00 ; day 2025-09-18
+custom_neutrophils_pct 54.2 % ; day 2026-03-04
+custom_neutrophils 3.21 10⁹/L ; ref 1,80 à 7,50 ; day 2026-03-04
+custom_lymphocytes_pct 33.4 % ; day 2026-03-04
+custom_lymphocytes 1.98 10⁹/L ; ref 1,00 à 4,00 ; day 2026-03-04
+custom_platelets 241 10⁹/L ; ref 150 à 400 ; day 2026-03-04
+custom_platelets 236 10⁹/L ; ref 150 à 400 ; day 2025-09-18
+fasting_glucose 5.16 mmol/L ; ref 3,89 à 6,11 ; day 2026-03-04
+fasting_glucose 5.33 mmol/L ; ref 3,89 à 6,11 ; day 2025-09-18
+creatinine 62 µmol/L ; ref 45 à 84 ; day 2026-03-04
+creatinine 64 µmol/L ; ref 45 à 84 ; day 2025-09-18
+total_cholesterol 5.12 mmol/L ; printed 1,98 g/L ; ref inf. à 2,00 g/L ; day 2026-03-04
+total_cholesterol 4.888 mmol/L ; printed 1,89 g/L ; ref inf. à 2,00 g/L ; day 2025-09-18
+ferritin 38 µg/L ; ref 15 à 150 ; day 2026-03-04
+ferritin 29 µg/L ; ref 15 à 150 ; day 2025-09-18
+- unknown: Préalbumine ................. 0,27 g/L (0,20 à 0,40) 0,25
+- unknown: Vitamine C .................. 52 µmol/L (26 à 85) 47
+tsh 1.87 mIU/L ; ref 0,40 à 4,00 ; day 2026-03-04
+tsh 2.02 mIU/L ; ref 0,40 à 4,00 ; day 2025-09-18

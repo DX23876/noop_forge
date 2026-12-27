@@ -1,0 +1,61 @@
+LABORATORIUM MEDYCZNE NAD RZEKĄ
+Data urodzenia: 04.11.1984
+Data pobrania: 12.03.2026 07:40    Data wydruku: 13.03.2026
+Badanie | Wynik | Jednostka | Zakres referencyjny | Flaga
+Leukocyty | 6,02 | tys/µl | 4,00 - 10,00 |
+Erytrocyty | 4,55 | mln/µl | 3,80 - 5,20 |
+Hemoglobina | 11,4 | g/dl | 12,0 - 16,0 | L
+Hematokryt | 35,2 | % | 37,0 - 47,0 | L
+MCV | 77,4 | fl | 80,0 - 99,0 | L
+Płytki krwi | 301 | tys/µl | 150 - 400 |
+OB | 14 | mm/h | < 12 | H
+Glukoza na czczo | 88 | mg/dl | 70 - 99 |
+Kreatynina | 0,71 | mg/dl | 0,50 - 0,90 |
+Kwas moczowy | 4,2 | mg/dl | 2,4 - 5,7 |
+Mocznik | 27 | mg/dl | 17 - 43 |
+Cholesterol całkowity | 178 | mg/dl | < 190 |
+Cholesterol HDL | 61 | mg/dl | > 45 |
+Cholesterol LDL | 99 | mg/dl | < 115 |
+Trójglicerydy | 90 | mg/dl | < 150 |
+AspAT | 18 | U/l | < 32 |
+ALAT | 15 | U/l | < 33 |
+GGTP | 12 | U/l | < 40 |
+Żelazo | 38 | µg/dl | 37 - 145 |
+Ferrytyna | 7,5 | ng/ml | 13,0 - 150,0 | L
+Potas | 4,0 | mmol/l | 3,5 - 5,1 |
+Sód | 139 | mmol/l | 136 - 145 |
+Białko C-reaktywne | <1,0 | mg/l | < 5,0 |
+TSH | 2,87 | µIU/ml | 0,27 - 4,20 |
+Witamina D 25(OH) | 24,1 | ng/ml | 30,0 - 50,0 | L
+Kwas foliowy | 5,9 | ng/ml | 3,9 - 26,8 |
+Neutrofile | 3,41 | | 2,00 - 7,00 |
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+leukocytes 6.02 10⁹/L ; ref 4,00 - 10,00
+erythrocytes 4.55 10¹²/L ; ref 3,80 - 5,20
+haemoglobin 114 g/L ; printed 11,4 g/dl ; ref 12,0 - 16,0 g/dl ; flag L
+haematocrit 35.2 % ; ref 37,0 - 47,0 ; flag L
+mcv 77.4 fL ; ref 80,0 - 99,0 ; flag L
+platelets 301 10⁹/L ; ref 150 - 400
+esr 14 mm/h ; ref < 12 ; flag H
+fasting_glucose 4.889 mmol/L ; printed 88 mg/dl ; ref 70 - 99 mg/dl
+creatinine 62.78 µmol/L ; printed 0,71 mg/dl ; ref 0,50 - 0,90 mg/dl
+uric_acid 249.8 µmol/L ; printed 4,2 mg/dl ; ref 2,4 - 5,7 mg/dl
+urea 4.496 mmol/L ; printed 27 mg/dl ; ref 17 - 43 mg/dl
+total_cholesterol 4.603 mmol/L ; printed 178 mg/dl ; ref < 190 mg/dl
+hdl 1.577 mmol/L ; printed 61 mg/dl ; ref > 45 mg/dl
+ldl 2.56 mmol/L ; printed 99 mg/dl ; ref < 115 mg/dl
+triglycerides 1.016 mmol/L ; printed 90 mg/dl ; ref < 150 mg/dl
+ast 18 U/L ; ref < 32
+alt 15 U/L ; ref < 33
+ggt 12 U/L ; ref < 40
+# 38 / 5.5845 = 6.8045; was written as 6.804 first, a rounding mistake of the sheet
+iron 6.805 µmol/L ; printed 38 µg/dl ; ref 37 - 145 µg/dl
+ferritin 7.5 µg/L ; ref 13,0 - 150,0 ; flag L
+potassium 4 mmol/L ; ref 3,5 - 5,1
+sodium 139 mmol/L ; ref 136 - 145
+crp <1 mg/L ; ref < 5,0
+tsh 2.87 mIU/L ; ref 0,27 - 4,20
+vitamin_d 60.15 nmol/L ; printed 24,1 ng/ml ; ref 30,0 - 50,0 ng/ml ; flag L
+folate 5.9 µg/L ; ref 3,9 - 26,8
+- unit: Neutrofile 3,41 2,00 - 7,00

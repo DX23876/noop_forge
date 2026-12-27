@@ -19,10 +19,12 @@ final class CorePostOffloadPassTests: XCTestCase {
         return (0..<(12 * 60)).map { HRSample(ts: start + $0 * 60, bpm: 70 + ($0 % 30)) }
     }
 
-    /// One reading a minute over the hour that just ended.
-    private func lastHourHeartRate() -> [HRSample] {
-        let start = Int(Date().timeIntervalSince1970) - 3_600
-        return (0..<60).map { HRSample(ts: start + $0 * 60, bpm: 70 + ($0 % 30)) }
+    /// One reading a minute over the hour before `now`, but only of `now`'s day: between midnight and one the hour
+    /// begins yesterday, and then yesterday has moved as well (`testAnOffloadAcrossMidnightMovesYesterdayToo`).
+    private func lastHourHeartRate(now: Date) -> [HRSample] {
+        let end = Int(now.timeIntervalSince1970)
+        let midnight = Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970)
+        return (0..<60).map { HRSample(ts: end - $0 * 60, bpm: 70 + ($0 % 30)) }.filter { $0.ts >= midnight }.reversed()
     }
 
     private func settings(afterOffload: Bool) -> CoreAnalysis.Settings {
@@ -49,7 +51,7 @@ final class CorePostOffloadPassTests: XCTestCase {
 
         // The hour before now, never the day's 08:00 to 20:00: run shortly after midnight, those readings lay in
         // the future, and a full pass and a post-offload pass bound "today" differently for samples not yet taken.
-        try await store.insert(Streams(hr: lastHourHeartRate()), deviceId: "my-whoop")
+        try await store.insert(Streams(hr: lastHourHeartRate(now: Date())), deviceId: "my-whoop")
         _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile,
                                    settings: settings(afterOffload: true), days: 5)
         let summary = try XCTUnwrap(CoreAnalysis.PassLog.drain().first { $0.hasPrefix("reuse summary:") })
@@ -71,6 +73,44 @@ final class CorePostOffloadPassTests: XCTestCase {
         _ = CoreAnalysis.PassLog.drain()
         let afterFull = try await scores()
         XCTAssertEqual(afterReuse, afterFull, "the post-offload pass stores what a full pass stores")
+    }
+
+    /// The first sync after midnight brings the end of yesterday, whatever the hour this test runs at. Yesterday is
+    /// scored again with it, the oldest day is kept, and the scores are those of a full pass.
+    func testAnOffloadAcrossMidnightMovesYesterdayToo() async throws {
+        let store = try await WhoopStore.inMemory()
+        for daysAgo in 1...3 {
+            try await store.insert(Streams(hr: daytimeHeartRate(daysAgo: daysAgo)), deviceId: "my-whoop")
+        }
+        func pass(afterOffload: Bool) async -> [String] {
+            _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile,
+                                       settings: settings(afterOffload: afterOffload), days: 5)
+            return CoreAnalysis.PassLog.drain()
+        }
+        func strains() async throws -> [String: String] {
+            let rows = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: "2000-01-01", to: "2100-01-01")
+            return Dictionary(uniqueKeysWithValues: rows.map { ($0.day, "\(String(describing: $0.strain)) \(String(describing: $0.recovery))") })
+        }
+        let midnight = Calendar.current.startOfDay(for: Date())
+        func key(_ daysAgo: Int) -> String {
+            StoreReader.localDayKey(Calendar.current.date(byAdding: .day, value: -daysAgo, to: midnight)!.addingTimeInterval(12 * 3_600))
+        }
+        _ = await pass(afterOffload: false)
+        let before = try await strains()
+
+        let end = Int(midnight.timeIntervalSince1970)
+        try await store.insert(Streams(hr: (1...60).reversed().map { HRSample(ts: end - $0 * 60, bpm: 150) }), deviceId: "my-whoop")
+        let log = await pass(afterOffload: true)
+        XCTAssertTrue(log.contains { $0.hasPrefix("reuse day=\(key(1)) reuse=false") }, "yesterday has moved: \(log)")
+        XCTAssertFalse(log.contains { $0.hasPrefix("reuse day=\(key(3)) ") }, "the oldest day is kept: \(log)")
+
+        let after = try await strains()
+        XCTAssertNotNil(before[key(1)])
+        XCTAssertNotEqual(after[key(1)], before[key(1)], "a hard hour before midnight counts for yesterday")
+        XCTAssertEqual(after[key(3)], before[key(3)])
+        _ = await pass(afterOffload: false)
+        let full = try await strains()
+        XCTAssertEqual(after, full, "the post-offload pass stores what a full pass stores")
     }
 
     /// Apple keeps the watermark in UserDefaults; the core kept it for the process only, so the first offload after

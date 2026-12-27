@@ -334,4 +334,9 @@ public enum StudioReason: String, Codable, CaseIterable, Sendable {
     case raceEffort
     /// A swim outside the pool.
     case openWater
+    /// Put on its day by the wearer for this one week, knowing what follows (`PlanMove`). The validator tells what it
+    /// finds about the day and leaves the session where it is.
+    case dayChosen
+    /// Made easier because it falls in the days after a pause (`PlanPause`). Read from the plan, never set by hand.
+    case afterPause
 }

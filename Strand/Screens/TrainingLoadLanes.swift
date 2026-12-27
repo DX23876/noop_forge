@@ -87,15 +87,18 @@ enum TrainingLoadLanes {
         let toTs = PlannedWeek.dayNumber(toDay).map { ($0 + 1) * 86_400 - tzOffsetSeconds } ?? Int.max
         let starts = (try? await reader.store.trainingStarts(fromTs: fromTs, toTs: toTs)) ?? []
         let trainingDays = Set(starts.map { AnalyticsEngine.dayString($0, offsetSec: tzOffsetSeconds) })
+        // The pause of the plans is the same word as the status, and it stays known after the status has gone back to active.
+        let pauses = await PlanPauseBook.all(reader.store)
         let declared = declaredAwayDays(fromDay: fromDay, toDay: toDay, tzOffsetSeconds: tzOffsetSeconds)
+            .union(PlanPauseBook.daysAway(pauses, from: fromDay, through: toDay))
         let status = ActivityStatusStore.load().state
         return History(whoMinutesByDay: WHOGuideline.minutes(stored),
                        start: await reader.laneHistoryStart(tzOffsetSeconds: tzOffsetSeconds),
                        trainingDays: trainingDays,
                        pauseDays: TrainingComeback.pauseDays(trainingDays: trainingDays, from: fromDay, through: toDay,
                                                              declared: declared),
-                       declaredAway: status == .onBreak || status == .sick,
-                       illnessEndedOn: IllnessComeback.endedOn())
+                       declaredAway: status == .onBreak || status == .sick || declared.contains(toDay),
+                       illnessEndedOn: [IllnessComeback.endedOn(), PlanPauseBook.lightFrom(pauses, today: toDay)].compactMap { $0 }.max())
     }
 
     /// `history(reader:fromDay:toDay:)` over the `days` days up to `now`, the window the lanes are read over.

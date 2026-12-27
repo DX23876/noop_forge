@@ -86,8 +86,9 @@ public struct LearnedThreshold: Codable, Equatable, Sendable {
     public var high: Double
     /// Shortest first.
     public var efforts: [ThresholdEffort]
-    /// Work above the threshold the fit implies, joules or metres. Shown to nobody and never planned with: values from
-    /// ordinary training do not agree with tests (Hunter et al. 2023; Galbraith et al. 2014).
+    /// Work above the threshold the fit implies, joules or metres. Never planned with: values from ordinary training do
+    /// not agree with tests (Hunter et al. 2023; Galbraith et al. 2014). For cycling `EffortReserve` shows it as a rough
+    /// share left, together with this threshold and no other.
     public var reserve: Double?
     /// True when nothing proves the efforts were all-out, so the real threshold may be higher ("at least").
     public var atLeast: Bool

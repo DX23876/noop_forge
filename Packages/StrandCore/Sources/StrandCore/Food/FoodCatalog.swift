@@ -311,6 +311,25 @@ public actor FoodCatalog {
         return nil
     }
 
+    /// Both names of foods of the shipped table, the German one first, whatever language the app speaks. All of them
+    /// without `ids`. A food that is not in it is missing in the answer.
+    public func tableNames(_ ids: Set<String>? = nil) -> [String: [String]] {
+        var wanted = ids?.filter { $0.hasPrefix("bls:") && tableNameCache[$0] == nil }
+        if ids == nil, !tableNamesComplete { wanted = [] }
+        if let wanted, ids == nil || !wanted.isEmpty, let queue = try? queue(for: "bls") {
+            let rows = (try? queue.read { db -> [Row] in
+                if ids == nil { return try Row.fetchAll(db, sql: "SELECT id, name, name_en FROM food") }
+                return try wanted.compactMap { try Row.fetchOne(db, sql: "SELECT id, name, name_en FROM food WHERE id = ?", arguments: [$0]) }
+            }) ?? []
+            for row in rows { tableNameCache[row["id"]] = [row["name"] as String?, row["name_en"] as String?].compactMap { $0 }.filter { !$0.isEmpty } }
+            if ids == nil, !rows.isEmpty { tableNamesComplete = true }
+        }
+        guard let ids else { return tableNameCache }
+        return tableNameCache.filter { ids.contains($0.key) }
+    }
+    private var tableNameCache: [String: [String]] = [:]
+    private var tableNamesComplete = false
+
     /// A packaged product by barcode. EAN-13 and the 12-digit UPC-A of the same product are one code.
     public func item(barcode: String) -> FoodItem? {
         for code in Self.barcodeVariants(barcode) {

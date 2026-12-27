@@ -170,9 +170,10 @@ public struct PlannedWeek: Equatable, Sendable {
     ///   - today: the local day now. A routine on a day before it that no workout was run from is not done and no
     ///     longer to do: it reads as `.skipped` (missed), never as still open, so a past week shows what did not
     ///     happen instead of a list of sessions to do.
+    ///   - paused: days the wearer paused (`PlanPause`): a routine nobody ran then was not planned, so it is neither open nor missed.
     public static func resolve(containing day: String, weekStart: TrainingWeekStart, plan: TrainingPlan,
                                programKinds: [UUID: TrainingProgramKind] = [:], entries: [PlannedDay],
-                               workouts: [NativeWorkout] = [], today: String) -> PlannedWeek {
+                               workouts: [NativeWorkout] = [], today: String, paused: Set<String> = []) -> PlannedWeek {
         let start = Self.weekStart(containing: day, weekStart: weekStart)
         let keys = (0..<7).map { Self.addDays(start, $0) }
         let byId = Dictionary(plan.routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -184,7 +185,7 @@ public struct PlannedWeek: Equatable, Sendable {
             let marks = Dictionary(entries.filter { $0.day == key && $0.source == .routine && $0.status == .skipped }
                 .map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
             let routines: [PlannedDay] = routineIds.compactMap { id in
-                guard let routine = byId[id] else { return nil }
+                guard let routine = byId[id], !(paused.contains(key) && open.contains(id)) else { return nil }
                 let kind = routine.programId.flatMap { programKinds[$0] } ?? .strength
                 let itemId = routineItemId(day: key, routineId: id)
                 let mark = open.contains(id) ? marks[itemId] : nil

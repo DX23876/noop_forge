@@ -1,0 +1,86 @@
+en|b|eighty two and a half for seven, no scratch that, only six went up|82.5kg x6
+# pounds on the screen: two plates a side plus the bar are 225 lb; a triple is 3 reps
+en|l|two plates for a triple, felt like a nine|225lb x3 @9rpe
+# ten was the plan, eight were done
+en|b|wanted ten at 85 but had to rack it after eight|85kg x8
+# the tenth did not count
+en|p|nine, chin didn't quite make it over the bar on the tenth|x9
+# six or seven: only the wearer can say
+en|b|did six or seven at 80, totally lost count|ask
+de|b|fünfundachtzig mal sechs ach quatsch waren ja nur fünf|85kg x5
+de|b|nochmal dasselbe Gewicht, aber bei sieben war Schicht|~80kg x7
+# the 100 is somebody else's
+de|b|Jonas hat gerade 100 gedrückt, ich bleib bei 77,5 und hab neun geschafft|77.5kg x9
+# 1 min 20; the ten seconds are part of it
+de|k|ne Minute zwanzig, die letzten zehn Sekunden hab ich nur noch gezittert|80s
+de|b|das eben waren übrigens keine acht sondern sieben, hab mich verzählt|fix x7
+# no set yet and no weight said
+es|n|hice doce y paré porque quise|x12 ?weight
+es|b|en la anterior conté mal, fueron nueve|fix x9
+# the minute is the rest
+es|b|para calentar 40 kilos, quince lentitas, y ahora descanso un minuto|warmup 40kg x15
+# last week next to today
+es|b|la semana pasada 90 por 5, hoy con 90 solo cuatro|90kg x4
+# five on their own or eight with help: open which count is wanted
+es|b|con 80 hice ocho pero las tres últimas me las levantó el compañero|ask
+# same as the last set, two left in reserve
+fr|b|pareil, j'en avais encore deux en réserve|~80kg ~x8 @2rir
+# Belgian/Swiss numbers: 90 seconds of rest, 75 kg
+fr|b|nonante secondes de repos puis septante-cinq pour dix|75kg x10
+fr|b|je fais la prochaine à 90 ou je reste là ?|no
+# Karim's weight is not known
+fr|b|le même poids que Karim, six fois|ask
+# one minute less five seconds
+fr|k|une minute moins cinq et je me suis écroulé|55s
+# two plates of 2.5 kg taken off = 5 kg less than 80
+it|b|ho tolto due dischetti da due e mezzo e ne ho fatte dieci|^75kg x10
+# the seventh was lifted by somebody else and is not claimed
+it|b|85 per 6, la settima l'ha tirata su praticamente Marco|85kg x6
+# rates the set already logged
+it|b|quella di prima era facilissima, sarà stata un RPE sei|fix @6rpe
+# repetitions announced for later, so still missing
+it|b|stavolta ottantacinque, quante ne ho fatte te lo dico tra un secondo|85kg ?reps
+# three sets at once
+it|b|oggi 80, 85 e 90, tutte da cinque|no
+# not even one more: nothing left in reserve
+pt-PT|b|oitenta e sete e meio, cinco, e não dava nem mais uma|87.5kg x5 @0rir
+# cancellation
+pt-PT|b|esquece essa, afinal não cheguei a fazer|no
+pt-PT|p|o Rui fez quinze, eu fiquei-me pelas onze|x11
+pt-PT|b|mesma carga, mais duas que há bocado|~80kg ^x10
+# 90 was only the plan
+pt-PT|b|ia pôr noventa mas o ombro estava a chatear, então setenta e cinco, doze|75kg x12
+# "osiem dych" = 80; the seventh failed
+pl|b|osiem dych na sześć, siódme już nie poszło|80kg x6
+# "dycha" = 10 kg more than 80
+pl|b|dorzuciłem dychę i weszły trzy|^90kg x3
+# Monday's set is not on the screen
+pl|b|to samo co w poniedziałek|ask
+# the fifteen are hypothetical
+pl|p|masa ciała, osiem, z gumą to bym zrobił piętnaście|bw x8
+pl|b|poprzednia seria to było 82,5 a nie 80, źle spojrzałem na talerze|fix 82.5kg
+# "сотка на раз" = 100 kg for a single
+ru|b|сотка на раз, второй даже не пробовал|100kg x1
+# "полтинник" = 50
+ru|b|полтинник на пятнадцать чисто размяться|warmup 50kg x15
+# eight was the plan, six were done
+ru|b|хотел восемьдесят пять на восемь вышло шесть в запасе ноль|85kg x6 @0rir
+ru|k|полторы минуты продержался думал сдохну|90s
+# 85 or 90 (or 95): the weight is open
+ru|b|на штанге то ли восемьдесят пять то ли девяносто пять раз сделал|ask
+zh|b|八十五推了六个 第七个没起来|85kg x6
+# 170 jin = 85 kg
+zh|b|一百七十斤 五个|85kg x5
+zh|b|跟刚才一样重 就是少做了一个|~80kg ^x7
+# "than usual": the usual weight is not known
+zh|b|比平时重了十公斤 推了五个|ask
+# the 50 seconds were yesterday
+zh|k|一分零五秒 比昨天的五十秒强多了|65s
+zh-Hant|b|剛剛那組記錯了啦,是六下不是八下|fix x6
+# fifteen was the coach's target
+zh-Hant|p|教練叫我做十五下,拉到十二就掛了|x12
+zh-Hant|b|八十二點五,五下,大概還能再兩下|82.5kg x5 @2rir
+# 90 pounds or 90 kilos: the speaker does not know either
+zh-Hant|b|這邊的槓片是磅還是公斤啊,反正掛了九十做五下|ask
+# a plan
+zh-Hant|b|先休息三分鐘,等等再來一組九十的|no

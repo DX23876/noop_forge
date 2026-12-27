@@ -29,7 +29,11 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
     public var surface: RideSurface
     public var gearKg: Double
     public var livesAtM: Double
-    public var usedToHeat: Bool
+    /// Used to training in the heat. Setting it is the wearer's answer and stays; `suggestHeat` fills it from their
+    /// sessions while they have given none.
+    public var usedToHeat: Bool { didSet { heatFrom = .wearer } }
+    /// Who said so; nil = nobody yet.
+    public private(set) var heatFrom: HeatSource?
     /// Grams of carbohydrate an hour long sessions have been done with, nil when never tried.
     public var trainedCarbs: Double?
     public var usedToCaffeine: Bool
@@ -76,7 +80,23 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
         firstChangeS = read(.firstChangeS); secondChangeS = read(.secondChangeS)
         poolSwim = read(.poolSwim) ?? false; wetsuit = read(.wetsuit) ?? false
         swimPace100S = read(.swimPace100S)
+        heatFrom = read(.heatFrom)
     }
+
+    public enum HeatSource: String, Codable, Sendable { case wearer, sessions }
+
+    /// The answer was given by the wearer. A yes from before this was kept is theirs too: nobody else could set it.
+    public var heatIsAnswered: Bool { heatFrom == .wearer || (heatFrom == nil && usedToHeat) }
+
+    /// Fills `usedToHeat` from the heat form unless the wearer has answered.
+    public mutating func suggestHeat(_ used: Bool) {
+        guard !heatIsAnswered else { return }
+        usedToHeat = used
+        heatFrom = .sessions
+    }
+
+    /// Takes the wearer's answer back, so the suggestion counts again.
+    public mutating func forgetHeatAnswer() { usedToHeat = false; heatFrom = nil }
 
     /// The sport the course model reads for a race of this family; nil for a sport it has no model of.
     public func sport(_ family: PlannedDay.Family?) -> CourseSport? {
@@ -154,14 +174,13 @@ extension MultisportRaceInput {
     /// A goal's race of several sports with everything the wearer answered; nil for every other goal. A value learned
     /// from training goes before a typed one, a race result named here before the speed from training.
     public init?(goal: StudioGoal, profile: AthleteProfile, weightKg: Double?, fuel: FuelInput? = nil,
-                 weather: RaceWeather? = nil, safety: EnduranceSafety = EnduranceSafety()) {
+                 weather: RaceWeather? = nil, safety: EnduranceSafety = EnduranceSafety(), shown: [RunShown] = []) {
         guard goal.kind == .race, let format = goal.multisport?.format else { return nil }
         let s = goal.race ?? RaceSetup()
         self.init(format: format,
                   swimThreshold: profile.criticalSwimSpeed ?? s.swimPace100S.flatMap(Self.stated),
                   rideThreshold: profile.criticalPower,
-                  run: s.known.flatMap { $0.isUsable ? $0 : nil }
-                    ?? profile.criticalSpeed.map(EnduranceRace.widened).flatMap(RunReference.criticalSpeed),
+                  run: RunBasis.pick(known: s.known, profile: profile, shown: shown)?.reference,
                   rider: weightKg.flatMap { $0 > 0 ? Rider(weightKg: $0, gearKg: s.gearKg, position: s.position, surface: s.surface) : nil },
                   fuel: fuel, safety: safety)
         self.weather = weather
@@ -181,13 +200,12 @@ extension MultisportRaceInput {
 extension EnduranceRace {
     /// What is known about a runner or rider before a course is chosen.
     public static func ability(_ goal: StudioGoal, profile: AthleteProfile, weightKg: Double?,
-                               gradient: PersonalGradient = .everyday) -> RaceAbility? {
+                               gradient: PersonalGradient = .everyday, shown: [RunShown] = []) -> RaceAbility? {
         let setup = goal.race ?? RaceSetup()
         switch setup.sport(of: goal) {
         case .running, .trail:
-            if let known = setup.known, known.isUsable { return .running(known, second: nil, gradient: gradient) }
-            return profile.criticalSpeed.map(widened).flatMap(RunReference.criticalSpeed)
-                .map { .running($0, second: nil, gradient: gradient) }
+            return RunBasis.pick(known: setup.known, profile: profile, shown: shown)
+                .map { .running($0.reference, second: nil, gradient: gradient) }
         case .cycling:
             guard let cp = profile.criticalPower, let kg = weightKg, kg > 0 else { return nil }
             let power = RidePower(critical: cp)
@@ -214,10 +232,10 @@ extension EnduranceRace {
     /// of the goal's distance, with the wearer's own strategy. Every place that shows a race time without the race page
     /// reads this, so no second model answers the same question (the plan forecast used to be about 3 percent faster).
     /// nil for other sports: a ride depends on weight and hills.
-    public static func levelTime(_ goal: StudioGoal, profile: AthleteProfile) -> TimeRange? {
+    public static func levelTime(_ goal: StudioGoal, profile: AthleteProfile, shown: [RunShown] = []) -> TimeRange? {
         let setup = goal.race ?? RaceSetup()
         guard goal.kind == .race, let sport = setup.sport(of: goal), sport != .cycling, let d = goal.distanceM,
-              let ability = ability(goal, profile: profile, weightKg: nil), let route = CourseRoute.flat(distanceM: d)
+              let ability = ability(goal, profile: profile, weightKg: nil, shown: shown), let route = CourseRoute.flat(distanceM: d)
         else { return nil }
         return try? plan(EnduranceRaceInput(sport: sport, route: route, ability: ability, strategy: setup.strategy))
             .course.finish

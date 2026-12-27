@@ -37,16 +37,18 @@ public struct RaceSources: Sendable {
     public var shoes: [RaceShoe]
     public var shoeMetres: [String: Double]
     public var today: String
+    /// What recent runs show, for a race without a named result and without a speed from training (`RunBasis`).
+    public var shown: [RunShown]
 
     public init(goal: StudioGoal, profile: AthleteProfile, weightKg: Double? = nil, heightCm: Double? = nil,
                 safety: EnduranceSafety = EnduranceSafety(), course: StoredCourse? = nil, weather: SavedWeather? = nil,
                 weatherConsent: Bool? = nil, forecast: StudioForecast? = nil, gradient: PersonalGradient = .everyday,
                 sweat: SweatTest.Result? = nil, shoes: [RaceShoe] = [], shoeMetres: [String: Double] = [:],
-                today: String) {
+                today: String, shown: [RunShown] = []) {
         self.goal = goal; self.profile = profile; self.weightKg = weightKg; self.heightCm = heightCm
         self.safety = safety; self.course = course; self.weather = weather; self.weatherConsent = weatherConsent
         self.forecast = forecast; self.gradient = gradient; self.sweat = sweat; self.shoes = shoes
-        self.shoeMetres = shoeMetres; self.today = today
+        self.shoeMetres = shoeMetres; self.today = today; self.shown = shown
     }
 }
 
@@ -150,7 +152,7 @@ public enum RaceWork {
         if out.flat, let n = out.weather?.hours.count { for i in 0..<n { out.weather?.hours[i].windFromDeg = nil } }
         out.sun = sun(s, setup)
 
-        guard let ability = EnduranceRace.ability(s.goal, profile: s.profile, weightKg: s.weightKg, gradient: s.gradient) else {
+        guard let ability = EnduranceRace.ability(s.goal, profile: s.profile, weightKg: s.weightKg, gradient: s.gradient, shown: s.shown) else {
             out.problem = sport != .cycling ? .noSpeed : (s.profile.criticalPower == nil ? .noPower : .noWeight)
             return out
         }
@@ -188,7 +190,7 @@ public enum RaceWork {
         out.sun = sun(s, setup)
         let fuel = s.weightKg.map { habits(s, setup, sport: .cycling, kg: $0) }
         guard var x = MultisportRaceInput(goal: s.goal, profile: s.profile, weightKg: s.weightKg, fuel: fuel,
-                                          weather: out.weather, safety: s.safety) else { return }
+                                          weather: out.weather, safety: s.safety, shown: s.shown) else { return }
         out.multisport = MultisportRace.plan(x)
         guard let plan = out.multisport, plan.finish != nil else { return }
         if x.weather != nil { x.weather = nil; out.ifToday = MultisportRace.plan(x)?.finish }
@@ -210,6 +212,10 @@ public enum RaceWork {
         s.course = await RaceLibrary.course(s.goal.race?.courseId, store: store)
         s.weatherConsent = await RaceWeatherKeeper.consent(store)
         if s.weatherConsent == true { s.weather = await RaceWeatherKeeper.saved(s.goal.id, store: store) }
+        // Only read where it decides something: a named result and a speed from training come first.
+        if s.profile.criticalSpeed == nil, s.goal.race?.known?.isUsable != true {
+            s.shown = await RunningBook.shown(store: store, maxHeartRate: s.profile.maxHeartRate?.value, now: now, timeZone: .current).stretches
+        }
         s.sweat = await RaceLibrary.sweatTests(store).first.flatMap { try? $0.test.result() }
         s.shoes = await RaceLibrary.shoes(store)
         s.shoeMetres = RaceLibrary.mileage(s.shoes, uses: await RaceLibrary.shoeUses(store), runs: runs)

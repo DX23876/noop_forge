@@ -1,0 +1,72 @@
+en|two coffees and a can of coke, didn't touch any beer|caffeine 2 coffee_cup ; caffeine 1 cola ; journal alcohol no
+en|my dad's bp was 150 over 95, mine's 128/82|rest "my dad's bp was 150 over 95" ; bp 128/82
+# seven were done, ten were planned
+en|ran 7 of the planned 10k this morning in 45 minutes|workout Running 45min 7km @morning
+en|81.9 on the scale, sorry misread it, 81.4 kilos|weight 81.4kg
+# weight, pulse or something else
+en|it was 72 this morning|ask
+# "eine Halbe" is a beer of half a litre
+de|gestern abend zwei halbe bier und heute früh kopfweh|alcohol 2 beer_large @yesterday evening ; journal headache @morning
+de|radeln von 17 bis 18:15 gestern, 24 km, ganz gemütlich|workout Cycling 75min 24km easy @yesterday 17:00
+de|kaffee heute ausnahmsweise keinen, nur ein glas wasser|journal caffeine no ; water ?
+de|muss noch magnesium kaufen, hab vorhin die letzten 400 mg genommen|rest "muss noch magnesium kaufen" ; journal magnesium 400mg
+de|bauchumfang 84 cm, hüfte weiß ich nicht mehr|body abdomen 84cm ; rest "hüfte weiß ich nicht mehr"
+# the size of the beers was not said
+es|ayer dos cervezas, hoy ni gota de alcohol|alcohol 2 beer? @yesterday ; journal alcohol no
+es|un café a las 8 y otro a las 11|caffeine 1 coffee_cup @today 08:00 ; caffeine 1 coffee_cup @today 11:00
+# forty were done, sixty were wanted
+es|nadé en la piscina 40 minutos de los 60 que quería|workout Pool swim 40min
+# steps are not stored
+es|hoy 9000 pasos y un plátano|cannot ; food "plátano"
+# "the usual" is unknown
+es|ayer me tomé lo de siempre|ask
+# French speakers say blood pressure in cmHg: douze sept = 120/70
+fr|pouls au repos 56, et ma tension douze sept|pulse 56 ; bp 120/70
+# "puis" keeps both in yesterday evening; une pinte is half a litre
+fr|hier soir sauna 20 minutes puis une pinte de bière|journal sauna 20min @yesterday evening ; alcohol 1 beer_large @yesterday evening
+fr|nuit pourrie, stress à 4 sur 5|nightfeel poor ; journal tension 4/5
+fr|j'ai presque pris un burger, finalement une salade|rest "j'ai presque pris un burger" ; food "salade"
+# two of what
+fr|j'en ai encore repris deux tout à l'heure|ask
+it|tre espressi oggi, anzi quattro contando quello dopo pranzo|caffeine 4 espresso
+it|dovevo andare a correre, alla fine ho fatto yoga mezz'ora|rest "dovevo andare a correre" ; workout Yoga 30min
+it|comincio adesso il digiuno, ho mangiato due uova alle 13|fast start ; food 2 "uova" @today 13:00
+# 72 chili e 3 = 72.3 kg
+it|stamattina 72 chili e 3, mia moglie 58|weight 72.3kg @morning ; rest "mia moglie 58"
+# half an hour of what
+it|ieri ho fatto la solita mezz'ora|ask
+# Portuguese speakers say blood pressure in cmHg: treze oito = 130/80
+pt-PT|a tensão deu treze oito e dormi mal|bp 130/80 ; nightfeel poor
+# uma imperial is a small draught beer
+pt-PT|ontem às 18h uma imperial e um pastel de nata|alcohol 1 beer_small @yesterday 18:00 ; food "pastel de nata" @yesterday 18:00
+pt-PT|o futebol ontem foi das 19h às 20h30, não das 18h|workout Soccer 90min @yesterday 19:00
+pt-PT|tomei a vitamina D mas esqueci-me da creatina|journal vitamin_d ; journal creatine no
+pt-PT|quanto é que eu pesava em maio, hoje são 68,7 kg|rest "quanto é que eu pesava em maio" ; weight 68.7kg
+pl|wczoraj wieczorem małe piwo i dwie lampki wina|alcohol 1 beer_small @yesterday evening ; alcohol 2 wine_glass @yesterday evening
+# 13 o'clock is today, it has passed
+pl|drzemka nie 10 tylko 20 minut, o 13|journal nap 20min @today 13:00
+pl|dwa jajka, nie, trzy jajka i 150 g ryżu|food 3 "jajka" ; food 150g "ryżu"
+pl|dostałam okres i głowa mnie boli|cycle start ; journal headache
+# the lower value is missing
+pl|ciśnienie 120 na coś tam, nie zapisałam|ask
+ru|вчера бегал 5 км за полчаса, колено ныло|workout Running 30min 5km @yesterday ; rest "колено ныло"
+ru|у жены пульс в покое 72, у меня 61|rest "у жены пульс в покое 72" ; pulse 61
+ru|позавчера в баньке сидел минут пятнадцать|journal sauna 15min @-2d
+ru|настроение на троечку из пяти, зато выспался отлично|journal mood 3/5 ; nightfeel good
+# two of what
+ru|опять принял две штуки после обеда|ask
+# hours of sleep are not stored, how the night was is
+zh|昨晚睡了六个小时，感觉还行|cannot ; nightfeel okay
+zh|早上两杯美式，中午改喝白开水300毫升|caffeine 2 coffee_cup @morning ; water 300ml @noon
+# 1 jin = 0.5 kg, 142 jin = 71 kg
+zh|今早称了一下一百四十二斤|weight 71kg @morning
+zh|同事走了一万步，我就骑车二十分钟|rest "同事走了一万步" ; workout Cycling 20min
+# weight, pulse, waist: not said
+zh|刚量的，八十八|ask
+# moved to three o'clock, played until half past four
+zh-Hant|昨天網球改到下午三點，打到四點半|workout Tennis 90min @yesterday 15:00
+zh-Hant|今天在家上班，壓力五分裡面有四分|journal home_office ; journal tension 4/5
+zh-Hant|中午一罐可樂，本來想點啤酒|caffeine 1 cola @noon ; rest "本來想點啤酒"
+zh-Hant|斷食到此為止，先吃了一顆茶葉蛋|fast stop ; food "茶葉蛋"
+# more of what, and how much
+zh-Hant|跟昨天一樣，不過多一點|ask

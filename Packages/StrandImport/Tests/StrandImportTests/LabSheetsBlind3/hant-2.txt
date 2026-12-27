@@ -1,0 +1,93 @@
+港灣醫務化驗所 Harbour Lantern Medical Laboratory
+九龍長樂街00號三樓
+化驗報告 LABORATORY REPORT
+姓名 Name: 司徒 婉儀 SZETO Yuen Yee
+性別 Sex: F
+出生日期 DOB: 21 Oct 1981
+化驗編號 Lab No.: HL26-20714
+轉介醫生 Referred by: Dr. Kwan M. L.
+收集日期 Collected: 12 Mar 2026
+報告日期 Reported: 13 Mar 2026
+檢驗項目 Test
+結果 Result
+單位 Unit
+參考範圍 Reference Range
+血液學 HAEMATOLOGY
+血紅素 Haemoglobin
+12.9
+g/dL
+(11.5–15.0)
+白血球 White Cell Count
+4.9
+x10^9/L
+(3.7–9.2)
+血小板 Platelet
+231
+x10^9/L
+(145–370)
+生化 BIOCHEMISTRY
+鉀 Potassium
+4.1
+mmol/L
+(3.5–5.0)
+空腹血糖 Fasting Glucose
+4.9
+mmol/L
+(3.9–5.5)
+總膽固醇 Total Cholesterol
+5.6 H
+mmol/L
+(< 5.2)
+鐵 Iron
+14.8
+umol/L
+(9.0–30.0)
+維他命D 25-OH Vitamin D
+47 L
+nmol/L
+(> 50)
+內分泌 ENDOCRINOLOGY
+促甲狀腺激素 TSH
+2.13
+mIU/L
+(0.27–4.20)
+游離甲狀腺素 Free T4
+15.3
+pmol/L
+(12.0–22.0)
+空腹胰島素 Fasting Insulin
+41
+pmol/L
+(18–173)
+雌二醇 Estradiol
+312
+pmol/L
+(98–571)
+免疫 IMMUNOLOGY
+抗環瓜氨酸抗體 Anti-CCP
+1.2
+U/mL
+(< 7.0)
+尿液 URINE
+尿液白蛋白 Urine Albumin
+6
+mg/L
+(< 20)
+*** 報告完 End of Report ***
+化驗師 Medical Technologist: Fong C. H.
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+haemoglobin 129 g/L ; printed 12.9 g/dL ; ref 11.5–15.0 g/dL
+custom_leukocytes 4.9 10⁹/L ; ref 3.7–9.2
+custom_platelets 231 10⁹/L ; ref 145–370
+potassium 4.1 mmol/L ; ref 3.5–5.0
+fasting_glucose 4.9 mmol/L ; ref 3.9–5.5
+total_cholesterol 5.6 mmol/L ; ref < 5.2 ; flag H
+iron 14.8 µmol/L ; ref 9.0–30.0
+vitamin_d 47 nmol/L ; ref > 50 ; flag L
+tsh 2.13 mIU/L ; ref 0.27–4.20
+free_t4 15.3 pmol/L ; ref 12.0–22.0
+- unit: 空腹胰島素 Fasting Insulin 41 pmol/L (18–173)
+- unknown: 雌二醇 Estradiol 312 pmol/L (98–571)
+- unknown: 抗環瓜氨酸抗體 Anti-CCP 1.2 U/mL (< 7.0)
+- specimen: 尿液白蛋白 Urine Albumin 6 mg/L (< 20)

@@ -194,13 +194,18 @@ final class SchemaOracleTests: XCTestCase {
                        "registered GRDB migrations differ from schema_oracle.json")
     }
 
+    /// Numbers handed to work on another branch while a later one already landed (round B, 2026-12-26: v136). The entry
+    /// goes when that migration lands; the test below fails until it does.
+    private static let reservedMigrations: Set<Int> = []
+
     /// GRDB keys migrations by NAME and applies them in registration order; Room keys by integer
     /// version. Two migrations that both claim `vN` (PRs #369 and #475 each proposed a `v31`) are
     /// DISTINCT identifiers to GRDB, so both run happily and the vN <-> Room-version mapping silently
     /// becomes ambiguous. Worse, an exactly-duplicated identifier makes GRDB skip the second body
     /// entirely, because the first already recorded that name in `grdb_migrations`.
     ///
-    /// So: identifiers unique, and their `vN` prefixes exactly 1...N with no gaps and no repeats.
+    /// So: identifiers unique, and their `vN` prefixes exactly 1...N with no gaps and no repeats, but for the numbers in
+    /// `reservedMigrations`.
     func testGrdbMigrationIdentifiersAreUniqueAndSequential() throws {
         let ids = WhoopStore.makeMigrator().migrations
         XCTAssertEqual(Set(ids).count, ids.count,
@@ -214,8 +219,12 @@ final class SchemaOracleTests: XCTestCase {
             }
             numbers.append(n)
         }
-        for (offset, n) in numbers.enumerated() where n != offset + 1 {
-            return XCTFail("GRDB migration '\(ids[offset])' claims v\(n) but is #\(offset + 1) in "
+        for n in Self.reservedMigrations where numbers.contains(n) || n >= (numbers.last ?? 0) {
+            XCTFail("v\(n) is no longer an open gap: take it out of reservedMigrations.")
+        }
+        let expected = (1...(ids.count + Self.reservedMigrations.count)).filter { !Self.reservedMigrations.contains($0) }
+        for (offset, n) in numbers.enumerated() where n != expected[offset] {
+            return XCTFail("GRDB migration '\(ids[offset])' claims v\(n) but should be v\(expected[offset]) in "
                            + "registration order — two migrations claiming the same vN, or a gap, makes the "
                            + "GRDB-name <-> Room-version mapping ambiguous. Renumber before merging.")
         }

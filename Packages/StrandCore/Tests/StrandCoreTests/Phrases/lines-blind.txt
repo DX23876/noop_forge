@@ -1,0 +1,297 @@
+# One line that logs anything. Written without sight of the reader, by somebody who only knew the answers' form.
+# 213 of 280 were right at the first run; the reader was widened afterwards, so today's result says nothing about new
+# phrases (lines-blind-2.txt does). Expectations changed since then carry a note.
+# language|what was said|what has to come out. Test clock: Wednesday 17 June 2026, 14:30, Berlin.
+# Entries are joined by " ; ":  water 500ml (water ? without an amount), caffeine 2 coffee_cup|espresso|tea_cup|cola|
+# energy_drink|pre_workout or caffeine 200mg, alcohol 1 beer_large|beer_small|wine_glass|spirit_shot|beer? (size not said),
+# food "banana", food 2 "eggs", food 150g "rice", food 500kcal "burger", weight 81.4kg (weight ?), body waist 84cm, body body_fat 18%,
+# bp 120/80, pulse 58, workout Cycling 30min 5km easy (?min without a duration), journal <id> [amount and unit|no],
+# journal mood 4/5, nightfeel poor|okay|good, fast start|stop, cycle start, cannot (understood, but nothing stores it),
+# rest "words nobody understood, a question or a plan".
+# Time behind an entry: @today 07:30, @yesterday 18:00, @yesterday evening, @yesterday, @-2d, @morning, @noon, @afternoon,
+# @evening, @night. Nothing when no time was said.
+en|just had a glass of water|water ?
+en|500 ml of water and a banana|water 500ml ; food "banana"
+en|two coffees this morning|caffeine 2 coffee_cup @morning
+# Words nobody understood are handed back.
+en|double checked the label, 200 mg caffeine at 7:30|caffeine 200mg @today 07:30 ; rest "double checked the label"
+en|had a large beer yesterday evening|alcohol 1 beer_large @yesterday evening
+en|glass of wine and two eggs|alcohol 1 wine_glass ; food 2 "eggs"
+en|weighed in at 81.4 kg this morning, then had a banana|weight 81.4kg @morning ; food "banana"
+en|waist is 84 cm and hips 99|body waist 84cm ; body hips 99cm
+en|bp 120 over 80|bp 120/80
+en|went for an easy 30 minute bike ride|workout Cycling 30min easy
+en|ran 5k this morning, felt hard|workout Running ?min 5km hard @morning
+en|got a headache, took a painkiller|journal headache ; journal pain_relief
+en|400mg magnesium and some zinc|journal magnesium 400mg ; journal zinc
+en|yesterday: sauna for 15 minutes and no alcohol|journal sauna 15min @yesterday ; journal alcohol no @yesterday
+en|slept like garbage and now my head hurts|nightfeel poor ; journal headache
+en|had dinner, starting my fast now|journal dinner ; fast start
+en|my period started today|cycle start
+en|mood is like a 4 out of 5|journal mood 4/5
+en|150 grams of rice at lunchtime|food 150g "rice" @noon
+en|had an espresso and did some stretching|caffeine 1 espresso ; journal stretching
+en|yesterday at 6pm yoga for 45 minutes|workout Yoga 45min @yesterday 18:00
+en|energy 2 out of 5 and working from home|journal energy 2/5 ; journal home_office
+en|did 9000 steps|cannot
+en|got about six hours of sleep|cannot
+en|temperature was 37.8|cannot
+en|feeling kinda grumpy|cannot
+en|remember to buy oat milk|rest "remember to buy oat milk"
+en|how much water should I drink a day|rest "how much water should I drink a day"
+de|ein Glas Wasser getrunken|water ?
+de|hab nen halben Liter Wasser getrunken|water 500ml
+de|zwei Tassen Kaffee und eine Banane|caffeine 2 coffee_cup ; food "Banane"
+de|gestern Abend ein kleines Bier|alcohol 1 beer_small @yesterday evening
+de|heute früh 79,8 Kilo auf der Waage|weight 79.8kg @morning
+de|Brustumfang 102 cm, Taille 88|body chest 102cm ; body waist 88cm
+de|Blutdruck 130 zu 85|bp 130/85
+de|45 Minuten locker joggen gewesen und danach 750 ml Wasser|workout Running 45min easy ; water 750ml
+de|war eine Stunde wandern, ganz gemütlich, dann ne Cola|workout Hiking 60min easy ; caffeine 1 cola
+de|Kopfschmerzen seit heute Morgen|journal headache @morning
+de|Vitamin D genommen und Zink|journal vitamin_d ; journal zinc
+de|5 g Kreatin|journal creatine 5g
+de|schlecht geschlafen und jetzt Nackenschmerzen|nightfeel poor ; journal pain
+de|super geschlafen|nightfeel good
+de|Fasten beendet, dann drei Eier gegessen|fast stop ; food 3 "Eier"
+# Belly cramps are not called period pain unless the wearer does.
+de|hab meine Tage bekommen und Bauchkrämpfe, Schmerztablette genommen|cycle start ; journal pain ; journal pain_relief
+de|Stimmung 3 von 5|journal mood 3/5
+de|200 Gramm Magerquark|food 200g "Magerquark"
+de|um 9 Uhr einen Espresso und ein Croissant|caffeine 1 espresso @today 09:00 ; food "Croissant" @today 09:00
+de|gestern Nachtschicht gehabt und null Alkohol|journal night_shift @yesterday ; journal alcohol no @yesterday
+de|eine Runde meditiert, 10 Minuten|journal meditation 10min
+de|mittags kurz an der frischen Luft gewesen|journal outdoors @noon
+de|heute 12000 Schritte|cannot
+de|Blutzucker war bei 95|cannot
+de|ich bin total mies drauf|cannot
+de|nur 5 Stunden gepennt|cannot
+de|Mama zurückrufen nicht vergessen|rest "Mama zurückrufen nicht vergessen"
+de|wie viel Eiweiß hat eigentlich ein Ei|rest "wie viel Eiweiß hat eigentlich ein Ei"
+es|me he bebido un vaso de agua|water ?
+es|un litro de agua|water 1000ml
+es|dos cafés esta mañana|caffeine 2 coffee_cup @morning
+es|una coca cola y una manzana|caffeine 1 cola ; food "manzana"
+es|ayer por la noche dos copas de vino|alcohol 2 wine_glass @yesterday evening
+es|peso 68,5 kilos|weight 68.5kg
+es|de cintura mido 76 centímetros|body waist 76cm
+es|tensión 118 sobre 75 y peso 67,9|bp 118/75 ; weight 67.9kg
+es|he caminado 40 minutos tranquilamente y luego dos cervezas pequeñas|workout Walking 40min easy ; alcohol 2 beer_small
+es|clase de pilates de 50 minutos|workout Pilates 50min
+es|me duele la cabeza y me he tomado un ibuprofeno|journal headache ; journal pain_relief
+es|me he echado una siesta de 20 minutos|journal nap 20min
+es|he dormido fatal|nightfeel poor
+es|he cenado y empiezo el ayuno|journal dinner ; fast start
+es|me ha bajado la regla|cycle start
+es|estrés 4 de 5|journal tension 4/5
+es|al mediodía 200 gramos de pollo|food 200g "pollo" @noon
+es|ayer nada de alcohol|journal alcohol no @yesterday
+es|a las 8 de la mañana me tomé magnesio y vitamina D|journal magnesium @today 08:00 ; journal vitamin_d @today 08:00
+es|hoy teletrabajo y he desayunado|journal home_office ; journal breakfast
+es|natación 1500 metros|workout Pool swim ?min 1.5km
+es|ayer por la noche un chupito y hoy estoy resfriado|alcohol 1 spirit_shot @yesterday evening ; journal sick
+es|hoy llevo 7000 pasos|cannot
+es|tengo 38 de fiebre|cannot
+es|he quemado 500 calorías|cannot
+es|estoy de bajón|cannot
+es|tengo que llamar al dentista|rest "tengo que llamar al dentista"
+es|el café quita el sueño?|rest "el café quita el sueño?"
+fr|j'ai bu un verre d'eau|water ?
+fr|750 ml d'eau|water 750ml
+fr|deux cafés et un croissant ce matin|caffeine 2 coffee_cup @morning ; food "croissant" @morning
+fr|une tasse de thé|caffeine 1 tea_cup
+fr|hier soir une grande bière|alcohol 1 beer_large @yesterday evening
+fr|je pèse 74,2 kilos ce matin|weight 74.2kg @morning
+fr|tour de hanches 98 cm|body hips 98cm
+fr|tension 120 sur 80 et 74 kilos à la pesée|bp 120/80 ; weight 74kg
+fr|vélo une heure tranquille puis 500 ml d'eau|workout Cycling 60min easy ; water 500ml
+fr|j'ai couru 8 kilomètres en 42 minutes|workout Running 42min 8km
+fr|migraine depuis midi, j'ai pris un doliprane|journal migraine @noon ; journal pain_relief
+fr|j'ai fait 15 minutes de méditation|journal meditation 15min
+fr|j'ai pris mon fer et une multivitamine|journal iron ; journal multivitamin
+fr|nuit correcte sans plus, et un thé ce matin|nightfeel okay ; caffeine 1 tea_cup @morning
+fr|j'arrête le jeûne avec deux œufs|fast stop ; food 2 "œufs"
+fr|mes règles sont arrivées|cycle start
+fr|fatigue 4 sur 5|journal tiredness 4/5
+fr|à midi 100 grammes de pâtes|food 100g "pâtes" @noon
+fr|pas de cigarette mais une canette de redbull|journal nicotine no ; caffeine 1 energy_drink
+# The app derives a late meal from the food log, it cannot be ticked.
+fr|hier j'étais en déplacement et j'ai mal mangé tard|journal travel @yesterday ; cannot
+fr|douche froide à 7h|journal cold_exposure @today 07:00
+fr|escalade 2 heures, c'était intense|workout Climbing 120min hard
+fr|j'ai fait 10000 pas|cannot
+fr|glycémie à 0,95|cannot
+fr|j'ai dormi 7 heures|cannot
+fr|je suis de mauvaise humeur|cannot
+fr|penser à réserver le resto samedi|rest "penser à réserver le resto samedi"
+fr|c'est quoi un bon poids pour ma taille|rest "c'est quoi un bon poids pour ma taille"
+it|ho bevuto un bicchiere d'acqua|water ?
+it|mezzo litro d'acqua|water 500ml
+it|due espressi stamattina|caffeine 2 espresso @morning
+it|una lattina di coca e un panino|caffeine 1 cola ; food "panino"
+it|ieri sera una birra piccola|alcohol 1 beer_small @yesterday evening
+it|stamattina la bilancia segnava 70,3 chili|weight 70.3kg @morning
+it|circonferenza petto 101 cm|body chest 101cm
+it|pressione 125 su 82 e peso 70 chili|bp 125/82 ; weight 70kg
+it|camminata di mezz'ora e una bottiglietta d'acqua da 500 ml|workout Walking 30min ; water 500ml
+it|ho giocato a calcetto un'ora, tirata|workout Soccer 60min hard
+it|ho mal di testa e ho dormito male|journal headache ; nightfeel poor
+it|presi omega 3 e creatina|journal fish_oil ; journal creatine
+it|dormito benissimo, colazione con 2 uova|nightfeel good ; food 2 "uova"
+it|ho cenato, inizio il digiuno adesso|journal dinner ; fast start
+it|mi è venuto il ciclo|cycle start
+it|umore 2 su 5|journal mood 2/5
+it|a pranzo 80 grammi di riso|food 80g "riso" @noon
+it|ho dolori mestruali e ho preso un antidolorifico|journal period_pain ; journal pain_relief
+it|ieri niente sigarette|journal nicotine no @yesterday
+it|oggi giorno libero, mi sono fatto un massaggio|journal day_off ; journal massage
+it|alle 11 un tè|caffeine 1 tea_cup @today 11:00
+it|ho fatto yoga 20 minuti e poi 2 kiwi|workout Yoga 20min ; food 2 "kiwi"
+it|oggi 8500 passi|cannot
+it|ho la febbre a 38,2|cannot
+it|sono un po' giù di morale|cannot
+it|ho dormito 6 ore e mezza|cannot
+it|ricordami di pagare la bolletta|rest "ricordami di pagare la bolletta"
+it|quante calorie ha una pizza margherita|rest "quante calorie ha una pizza margherita"
+pt-PT|bebi um copo de água|water ?
+pt-PT|uma garrafa de 330 ml de água|water 330ml
+# "Um café" is an espresso in Portugal.
+pt-PT|dois cafés hoje de manhã|caffeine 2 espresso @morning
+pt-PT|uma torrada e uma chávena de chá|food "torrada" ; caffeine 1 tea_cup
+pt-PT|ontem à noite bebi um copo de vinho|alcohol 1 wine_glass @yesterday evening
+pt-PT|pesei-me e deu 77,6 quilos|weight 77.6kg
+pt-PT|perímetro da cintura 88 centímetros e da anca 100|body waist 88cm ; body hips 100cm
+pt-PT|tensão 130 por 80 e peso 77 quilos|bp 130/80 ; weight 77kg
+pt-PT|fui correr 25 minutos nas calmas e bebi meio litro de água|workout Running 25min easy ; water 500ml
+pt-PT|fiz uma caminhada de 6 km|workout Walking ?min 6km
+pt-PT|estou com uma enxaqueca e tomei um comprimido para as dores|journal migraine ; journal pain_relief
+pt-PT|tomei vitamina D e magnésio|journal vitamin_d ; journal magnesium
+# As above.
+pt-PT|dormi pessimamente e já bebi dois cafés|nightfeel poor ; caffeine 2 espresso
+pt-PT|jantei e comecei o jejum|journal dinner ; fast start
+pt-PT|veio-me o período|cycle start
+pt-PT|energia 4 em 5|journal energy 4/5
+pt-PT|ao almoço 150 gramas de arroz|food 150g "arroz" @noon
+pt-PT|ontem não bebi álcool|journal alcohol no @yesterday
+pt-PT|fiz uma sesta de 30 minutos|journal nap 30min
+pt-PT|estou de folga e apanhei um bocado de ar na rua|journal day_off ; journal outdoors
+pt-PT|às 10 horas uma bica|caffeine 1 espresso @today 10:00
+pt-PT|treino de força 50 minutos, foi puxado|workout Strength 50min hard
+pt-PT|fiz 11000 passos|cannot
+pt-PT|o açúcar no sangue está a 102|cannot
+pt-PT|estou em baixo|cannot
+pt-PT|só dormi 4 horas|cannot
+pt-PT|não me posso esquecer das chaves|rest "não me posso esquecer das chaves"
+pt-PT|quanta água é que devo beber|rest "quanta água é que devo beber"
+pl|wypiłam szklankę wody|water ?
+pl|litr wody|water 1000ml
+pl|dwie kawy rano|caffeine 2 coffee_cup @morning
+pl|energetyk i kanapka|caffeine 1 energy_drink ; food "kanapka"
+pl|wczoraj wieczorem duże piwo|alcohol 1 beer_large @yesterday evening
+pl|rano waga pokazała 83,1 kg|weight 83.1kg @morning
+pl|obwód szyi 39 cm, klatka 104|body neck 39cm ; body chest 104cm
+pl|ciśnienie 135 na 88 i waga 83 kg|bp 135/88 ; weight 83kg
+pl|godzina na rowerze na spokojnie|workout Cycling 60min easy
+pl|przebiegłem 10 kilometrów w 55 minut|workout Running 55min 10km
+pl|boli mnie głowa, wzięłam tabletkę przeciwbólową|journal headache ; journal pain_relief
+pl|wzięłam żelazo i witaminę D|journal iron ; journal vitamin_d
+pl|spałem jak zabity, super, i już po śniadaniu|nightfeel good ; journal breakfast
+pl|kończę post|fast stop
+pl|dostałam okres|cycle start
+pl|nastrój 4 na 5|journal mood 4/5
+pl|na obiad w południe 200 gramów ziemniaków|food 200g "ziemniaków" @noon
+pl|wczoraj zero alkoholu|journal alcohol no @yesterday
+pl|sauna 20 minut i pół litra wody|journal sauna 20min ; water 500ml
+pl|jestem chory i mam katar|journal sick
+pl|o 13 wypiłem espresso|caffeine 1 espresso @today 13:00
+pl|pływałam 40 minut, potem zjadłam 2 jajka|workout Pool swim 40min ; food 2 "jajka"
+pl|zrobiłem 9 tysięcy kroków|cannot
+pl|mam 37,9 gorączki|cannot
+pl|mam dziś kiepski humor|cannot
+pl|spałam 6 godzin|cannot
+pl|kupić mleko po pracy|rest "kupić mleko po pracy"
+pl|czy kawa odwadnia|rest "czy kawa odwadnia"
+ru|выпил стакан воды|water ?
+ru|выпила 300 мл воды|water 300ml
+ru|две чашки кофе утром|caffeine 2 coffee_cup @morning
+ru|банка колы и банан|caffeine 1 cola ; food "банан"
+ru|вчера вечером бокал вина|alcohol 1 wine_glass @yesterday evening
+ru|вес сегодня утром 90,5 кг|weight 90.5kg @morning
+ru|талия 70 см, бёдра 95|body waist 70cm ; body hips 95cm
+ru|давление 140 на 90, болит голова|bp 140/90 ; journal headache
+ru|гулял полчаса не спеша|workout Walking 30min easy
+ru|пробежала 3 км|workout Running ?min 3km
+ru|голова болит, выпил обезболивающее|journal headache ; journal pain_relief
+ru|приняла магний и омегу 3|journal magnesium ; journal fish_oil
+ru|спал ужасно, утром выпил одну чашку кофе|nightfeel poor ; caffeine 1 coffee_cup @morning
+ru|начинаю голодание|fast start
+ru|начались месячные|cycle start
+ru|настроение 5 из 5|journal mood 5/5
+ru|в обед 150 граммов гречки|food 150g "гречки" @noon
+ru|вчера не курил|journal nicotine no @yesterday
+ru|поспала днём 40 минут|journal nap 40min
+ru|сегодня выходной, был на массаже|journal day_off ; journal massage
+ru|в 8:15 выпил чашку чая и съел банан|caffeine 1 tea_cup @today 08:15 ; food "банан" @today 08:15
+ru|йога 30 минут и 2 яблока|workout Yoga 30min ; food 2 "яблока"
+ru|прошёл 12 тысяч шагов|cannot
+ru|сахар в крови 5,4|cannot
+ru|настроение паршивое|cannot
+ru|спал всего четыре часа|cannot
+ru|не забыть забрать посылку|rest "не забыть забрать посылку"
+ru|сколько белка в твороге|rest "сколько белка в твороге"
+zh|刚喝了一杯水|water ?
+zh|喝了500毫升水|water 500ml
+zh|早上喝了两杯咖啡|caffeine 2 coffee_cup @morning
+zh|一杯茶 一个苹果|caffeine 1 tea_cup ; food "苹果"
+zh|昨天晚上喝了一大杯啤酒|alcohol 1 beer_large @yesterday evening
+zh|今早体重65.3公斤|weight 65.3kg @morning
+zh|腰围80厘米 臀围96|body waist 80cm ; body hips 96cm
+zh|血压118 76 体重65公斤|bp 118/76 ; weight 65kg
+zh|轻松骑车40分钟|workout Cycling 40min easy
+zh|跑步5公里用了30分钟 然后喝了300毫升水|workout Running 30min 5km ; water 300ml
+zh|头疼 吃了止痛药|journal headache ; journal pain_relief
+zh|吃了维生素D和锌片|journal vitamin_d ; journal zinc
+zh|昨晚睡得很差 现在头疼|nightfeel poor ; journal headache
+zh|吃完晚饭了 开始断食|journal dinner ; fast start
+zh|大姨妈来了|cycle start
+zh|心情打4分 满分5分|journal mood 4/5
+zh|中午吃了150克米饭|food 150g "米饭" @noon
+zh|昨天没喝酒|journal alcohol no @yesterday
+zh|午睡了30分钟|journal nap 30min
+zh|今天在家办公 吃了早饭|journal home_office ; journal breakfast
+zh|上午10点喝了一罐红牛|caffeine 1 energy_drink @today 10:00
+zh|瑜伽一个小时然后吃了两个鸡蛋|workout Yoga 60min ; food 2 "鸡蛋"
+zh|今天走了8000步|cannot
+zh|体温37.5度|cannot
+zh|今天心情不太好|cannot
+zh|只睡了5个小时|cannot
+zh|记得明天交房租|rest "记得明天交房租"
+zh|喝咖啡会影响睡眠吗|rest "喝咖啡会影响睡眠吗"
+zh-Hant|剛剛喝了一杯水|water ?
+zh-Hant|喝水600cc|water 600ml
+zh-Hant|早上喝兩杯咖啡|caffeine 2 coffee_cup @morning
+zh-Hant|喝了一瓶可樂還吃了一根香蕉|caffeine 1 cola ; food "香蕉"
+zh-Hant|昨天晚上喝了一杯紅酒|alcohol 1 wine_glass @yesterday evening
+zh-Hant|今天早上量體重72.4公斤|weight 72.4kg @morning
+zh-Hant|臀圍95公分 腰圍78|body hips 95cm ; body waist 78cm
+zh-Hant|血壓 122 79 體重72公斤|bp 122/79 ; weight 72kg
+zh-Hant|散步半小時|workout Walking 30min
+zh-Hant|去爬山爬了3個小時 很累很操|workout Hiking 180min hard
+zh-Hant|偏頭痛又來了 吃了一顆止痛藥|journal migraine ; journal pain_relief
+zh-Hant|吃了魚油跟綜合維他命|journal fish_oil ; journal multivitamin
+zh-Hant|昨晚睡得超好 早餐吃了兩顆蛋|nightfeel good ; food 2 "蛋"
+zh-Hant|斷食結束 吃了一個便當|fast stop ; food "便當"
+zh-Hant|月經來了|cycle start
+zh-Hant|壓力指數5分裡面給3分|journal tension 3/5
+zh-Hant|中午吃了200克雞胸肉|food 200g "雞胸肉" @noon
+zh-Hant|昨天沒有抽菸|journal nicotine no @yesterday
+zh-Hant|泡三溫暖15分鐘|journal sauna 15min
+zh-Hant|今天放假 有做伸展|journal day_off ; journal stretching
+zh-Hant|下午1點喝了一杯濃縮咖啡|caffeine 1 espresso @today 13:00
+zh-Hant|重訓45分鐘然後喝了500毫升的水|workout Strength 45min ; water 500ml
+zh-Hant|今天走了一萬步|cannot
+zh-Hant|血糖98|cannot
+zh-Hant|心情有點悶|cannot
+zh-Hant|昨晚只睡4小時|cannot
+zh-Hant|提醒我下班去拿包裹|rest "提醒我下班去拿包裹"
+zh-Hant|一天要喝多少水才夠|rest "一天要喝多少水才夠"

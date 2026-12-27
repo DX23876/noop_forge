@@ -34,8 +34,9 @@ public enum ExerciseSearch {
     }
 
     /// The names an exercise is found by: its English one, the shown one and what else it is called.
-    private static func names(_ exercise: TrainingExercise) -> [String] {
-        [exercise.title, ExerciseTitles.title(exercise)] + exercise.aliases
+    private static func names(_ exercise: TrainingExercise, _ languageTag: String?) -> [String] {
+        [exercise.title, languageTag.map { ExerciseTitles.title(exercise, languageTag: $0) } ?? ExerciseTitles.title(exercise)]
+            + exercise.aliases
     }
 
     /// Whether every word of the query starts a word of the names, directly or by an abbreviation. No typos.
@@ -53,14 +54,15 @@ public enum ExerciseSearch {
     private static func starts(_ word: String, _ have: [String]) -> Bool { have.contains { $0.hasPrefix(word) } }
 
     /// The best exercises for a query, best first. `recent` are the ids the wearer trains, which win between equals.
+    /// `languageTag` names the language of the titles to search; nil is the app's own.
     public static func ranked(_ query: String, in exercises: [TrainingExercise], recent: Set<String> = [],
-                              limit: Int = 60) -> [TrainingExercise] {
+                              limit: Int = 60, languageTag: String? = nil) -> [TrainingExercise] {
         let wanted = words(query)
         guard !wanted.isEmpty else { return Array(exercises.prefix(limit)) }
         let scored = exercises.compactMap { exercise -> (TrainingExercise, Double)? in
             let extra = exercise.equipmentIds.flatMap(words)
                 + ([exercise.primaryMuscleId].compactMap { $0 } + exercise.secondaryMuscleIds).flatMap(words)
-            let best = names(exercise).compactMap { score(wanted, name: words($0), extra: extra) }.max()
+            let best = names(exercise, languageTag).compactMap { score(wanted, name: words($0), extra: extra) }.max()
             guard var value = best else { return nil }
             if recent.contains(exercise.id) { value += 0.15 }
             return (exercise, value)

@@ -1,0 +1,95 @@
+# Difficult phrases for one spoken strength set, third collection. All of them are invented.
+# Written without sight of the reader, so that the measurement is honest.
+# Notation as in spoken-sets.txt and spoken-sets-hard.txt: language|context|what was said|what has to come out
+
+# en
+en|b|5 more kilos this time and still got all 8|^85kg x8
+en|b|eigthy seven point five for five had one left in me|87.5kg x5 @1rir
+# One plate a side on a 45 lb bar is 135 lb.
+en|l|just warming up, one plate for 15|warmup 135lb x15
+# Ten kilos more, ten reps more, or another ten reps.
+en|b|ten more|ask
+en|p|nearly got 12, so 11|x11
+
+# de
+de|b|hab mich vertan, das eben waren nur sieben|fix x7
+# The three minutes are the rest.
+de|b|neunzig, fünf Stück, Pause waren drei Minuten|90kg x5
+# Everything as in the last set except the weight, so the reps are taken over.
+de|b|wie eben, nur zweieinhalb Kilo mehr drauf|^82.5kg ~x8
+de|k|ne Minute dreißig, nee, zehn, also siebzig Sekunden|70s
+# Somebody else's set and a wish.
+de|b|Max hat 110 für 3 gedrückt, will ich auch mal schaffen|no
+
+# es
+# The fifth rep almost went up, so it does not count.
+es|b|80 no, 85, cuatro reps y casi la quinta|85kg x4
+# "They do not count" only says that it was a warm-up set.
+es|b|estas 20 con 40 kilos no cuentan, eran de calentar|warmup 40kg x20
+es|p|con mi peso, 9 y gracias, la semana pasada hice 11|bw x9
+# A question.
+es|b|¿cuánto le puse antes, 80 o 85?|no
+# 4 or 5: the speaker leaves open whether the helped rep counts.
+es|b|90, me han salido 5 pero la última con ayuda, no sé si vale|ask
+
+# fr
+fr|b|j'avais prévu 5 à 90, j'en ai sorti 3|90kg x3
+fr|b|la série d'avant c'était 82,5, j'avais mal compté les disques|fix 82.5kg
+fr|k|j'ai tenu dix secondes de plus que tout à l'heure|^55s
+# Belgian and Swiss for 75.
+fr|b|septante-cinq fois dix, facile|75kg x10
+# Nobody can know from the open screen what last week's set was; "same" does not mean the last set here.
+fr|b|pareil que la semaine dernière|ask
+
+# it
+it|b|novanta per cinque, no scusa, novantacinque per cinque|95kg x5
+it|b|stesso peso di prima, ne sono uscite nove|~80kg x9
+# 90 is the plan for the next set.
+it|b|la prossima la faccio a 90, questa era 85 per 7|85kg x7
+# One set of 12 with a break, or a set of 10 and a set of 2.
+it|p|dieci, più altre due dopo che ero sceso un attimo|ask
+it|b|quella di prima era un RPE 9, altro che|fix @9rpe
+
+# pt-PT
+# The fourth rep was shaky but it went up.
+pt-PT|b|noventa e dois e meio, quatro, e a quarta já foi a tremer|92.5kg x4
+pt-PT|b|oitenta e cinco na barra, esta já está feita|85kg ?reps
+pt-PT|b|ia para 10 mas parei às 7, com 85|85kg x7
+pt-PT|k|um minuto e cinco, não, um e quinze|75s
+# Several sets at once.
+pt-PT|b|três séries de oito com 80 e está feito|no
+
+# pl
+pl|b|pięć kilo mniej i wyszło równo dziesięć|^75kg x10
+pl|b|osiemdziesiąt siedem i pół na pięć, dwa w zapasie|87.5kg x5 @2rir
+pl|p|dwanascie, w poniedzialek bylo czternascie|x12
+# A cancellation.
+pl|b|skasuj tę ostatnią, to w ogóle nie była seria|no
+# Two weights, and the speaker does not know which was on the bar.
+pl|b|kolega zakładał, nie wiem czy 85 czy 90, zrobiłem sześć|ask
+
+# ru
+# Slang for 100; five was only the wish.
+ru|b|стольник на три, хотел пять|100kg x3
+ru|b|прошлая была не восемь а девять раз|fix x9
+# 6 or 7, depending on whether the last rep counts.
+ru|b|восемьдесят пять на шесть, ну или на семь, если последнюю считать|ask
+ru|k|минуту простоял и ещё двадцать секунд|80s
+ru|b|полегче сделал, семьдесят на двенадцать, в запасе ещё три|70kg x12 @3rir
+
+# zh
+zh|b|旁边那哥们推一百二 我九十推了四个|90kg x4
+zh|b|加了五公斤 只推起来六个|^85kg x6
+# The two minutes are the rest before the set.
+zh|n|刚推完十个 之前歇了两分钟|x10 ?weight
+zh|p|比刚才少两个|^x8
+# Two rep counts, and the speaker does not know which.
+zh|b|八十五的 推了八个还是十个来着 忘了|ask
+
+# zh-Hant
+zh-Hant|b|剛剛那組其實是八十二點五 幫我改一下|fix 82.5kg
+zh-Hant|b|八十五公斤六下 啊不是 五下才對|85kg x5
+zh-Hant|b|一樣重量 比剛剛少一下|~80kg ^x7
+zh-Hant|k|快一分鐘 五十八秒|58s
+# A plan for the next set.
+zh-Hant|b|教練說下一組上九十五 推三下就好|no

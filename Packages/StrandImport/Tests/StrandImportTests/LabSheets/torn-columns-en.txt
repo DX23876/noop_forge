@@ -1,0 +1,33 @@
+Specimen date: 2026-03-12
+Haemoglobin
+Ferritin
+Sodium
+TSH
+139
+64
+141
+1.9
+g/L
+ug/L
+mmol/L
+mIU/L
+120 - 160
+15 - 200
+133 - 146
+0.4 - 4.0
+Page 2
+Potassium
+Chloride
+Calcium
+4.1
+2.34
+mmol/L
+=== expected
+dates: collected 2026-03-12
+haemoglobin 139 g/L ; ref 120 - 160 ; ?columns
+ferritin 64 µg/L ; ref 15 - 200 ; ?columns
+sodium 141 mmol/L ; ref 133 - 146 ; ?columns
+tsh 1.9 mIU/L ; ref 0.4 - 4.0 ; ?columns
+- columns: Potassium
+- columns: Chloride
+- columns: Calcium

@@ -260,6 +260,10 @@ public enum CoreCall {
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
+        // A spoken set, one line for anything, a lab report's text: proposals only, the store is read for names and foods.
+        if op.hasPrefix("input."), let answer = await CoreInput.run(op, args, store: ShadowSession.storeAndPath?.store) { return answer }
+        // The figures of a coach reply against what the model was given; no store needed.
+        if op.hasPrefix("check."), let answer = CoreCoachCheck.run(op, args) { return answer }
         // A sensor under diagnosis in the Test Centre; nothing of it is stored.
         if op.hasPrefix("sensors."), let answer = CoreMeasures.sensors(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.
@@ -380,6 +384,10 @@ public enum CoreCall {
         case "import.file":
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
             return await CoreImport.run(kind: string("kind"), path: string("path"), deviceId: string("deviceId"), store: store)
+        case "import.preview":
+            // A fork's backup before the wearer agrees: the same answer as `import.file`, and nothing is written.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            return await CoreImport.preview(path: string("path"), store: store)
         case "import.problemText": return CoreImport.problemText(args)
         case "sql.query": return await CoreSql.query(args)
         case "sql.exec": return await CoreSql.exec(args)
@@ -582,6 +590,48 @@ public enum CoreCall {
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
         // The fasting timer (`FastingTimer`): the card, the Log sheet, the ongoing notification and the timeline.
         if op.hasPrefix("fasting.") { return await CoreFasting.run(op, args, store: store) }
+        // The sober counter (round B): the counters, urges, the look back and the words outside the app.
+        if op.hasPrefix("sober.") { return await CoreSober.run(op, args, store: store, reader: reader) }
+        // Medications (round B): the wearer's list, the answers to planned doses and the next reminder.
+        if op.hasPrefix("medications.") { return await CoreMedications.run(op, args, store: store, reader: reader) }
+        // Medals and weekly suggestions (round B), with the arguments of `training.guidance`.
+        if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
+        // Best times and stretches (endurance package), read from the cleaned routes.
+        if op == "routes.suggest" { return await CoreRouteSuggestions.run(args, store: store) }
+        if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
+        // New loops out of a region of map data on the phone, and those regions.
+        if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }
+        // The map of all ways and the places kept private (endurance package).
+        if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
+        // A workout made shorter, and brought back.
+        if op.hasPrefix("span.") { return await CoreSpan.run(op, args, store: store, reader: reader) }
+        // The year in sport: a calendar year of training as chapters to draw, also in a version for sharing.
+        if op.hasPrefix("year.") { return await CoreYear.run(op, args, store: store, reader: reader) }
+        // The heat form (endurance package) from the sessions and the weather the phone passes in.
+        if op.hasPrefix("heat.") { return await CoreHeat.run(op, args, store: store) }
+        // The reserve in hard intervals (endurance package), live from the power meter and for a stored ride.
+        if op == "reserve.live" { return await CoreReserve.live(args) }
+        if op.hasPrefix("reserve.") { return await CoreReserve.run(op, args, reader: reader) }
+        // The energy battery (everyday package).
+        if op == "energyBattery.read" { return await CoreEnergyBattery.read(args, reader: reader) }
+        // The meals planned for the rest of the day (everyday package).
+        if op.hasPrefix("mealPlan.") { return await CoreMealPlan.run(op, args, store: store) }
+        // "What if" for AgeLess and the way to a wished age (everyday package).
+        if op.hasPrefix("ageSliders.") { return await CoreAgeSliders.run(op, args, reader: reader) }
+        // The picture of a workout for somebody else.
+        if op.hasPrefix("share.workout.") { return await CoreShare.run(op, args, store: store) }
+        // The picture beside the morning or the weekly notification.
+        if op.hasPrefix("picture.") { return await CoreNotificationPicture.run(op, args, store: store, reader: reader) }
+        // The figure that says one sentence a day at most.
+        if op.hasPrefix("figure.") { return await CoreFigure.run(op, args, store: store, reader: reader) }
+        // "No, thanks" to an offer, kept with everything else the wearer said.
+        if op.hasPrefix("offers.") { return await CoreOffers.run(op, args, store: store) }
+        // One card after a workout.
+        if op == "afterWorkout.read" { return await CoreAfterWorkout.read(args, store: store, reader: reader) }
+        // One extra line during it.
+        if op == "liveLine.pick" { return CoreLiveLine.pick(args) }
+        // The yes or no for the weather of past workouts, asked once for every page that uses it.
+        if op.hasPrefix("weather.past.") { return await CorePastWeather.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

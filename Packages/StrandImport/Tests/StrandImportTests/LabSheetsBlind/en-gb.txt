@@ -1,0 +1,56 @@
+Department of Blood Sciences, St Aldhelm's Infirmary, Thornbeck TB4 9ZZ
+UKAS accredited medical laboratory No. 0000 (ISO 15189:2022)
+Mr Alistair PENHALE       Born: 23-Sep-1958 (67 y)       NHS No. 000 000 0000
+Requested by Dr S Oduya, Fenwick Road Surgery       Lab ref: B,26.0104417.K
+Sample collected: 19-Jan-2026 09:35       Report issued: 20-Jan-2026 16:02
+Clinical details: T2DM annual review, on ramipril 5 mg
+RENAL PROFILE
+Serum sodium                   138 mmol/L          [133 - 146]
+Serum potassium                5.6 mmol/L          [3.5 - 5.3]    (H)
+Serum urea level               9.4 mmol/L          [2.5 - 7.8]    (H)
+Serum creatinine               128 umol/L          [59 - 104]     (H)
+eGFRcreat (CKD-EPI)            49 mL/min/1.73m*2   [> 60]         (L)
+LIVER FUNCTION TESTS
+Serum total protein            71 g/L              [60 - 80]
+Serum albumin                  41 g/L              [35 - 50]
+Serum total bilirubin          11 umol/L           [< 21]
+Serum ALT level                34 iu/L             [< 50]
+Serum alkaline phosphatase     88 iu/L             [30 - 130]
+BONE PROFILE
+Serum calcium                  2.31 mmol/L         [2.20 - 2.60]
+Serum adjusted calcium         2.35 mmol/L         [2.20 - 2.60]
+Serum inorganic phosphate      1.08 mmol/L         [0.80 - 1.50]
+DIABETES AND LIPIDS
+HbA1c level (IFCC standardised)   46 mmol/mol      [20 - 41]      (H)
+Serum cholesterol              4.2 mmol/L          [< 5.0]
+Serum non HDL cholesterol      2.9 mmol/L          [< 4.0]
+Serum cholesterol/HDL ratio    3.2                 [< 6.0]
+OTHER
+Serum C reactive protein       <4 mg/L             [< 5]
+Serum ferritin                 96                  [30 - 400]
+Urine albumin                  28 mg/L             [< 20]         (H)
+Comment: the sample of 14-Oct-2025 was haemolysed, so the potassium of 6.1 on that day was not reliable.
+Please repeat U&E within 2 weeks. If potassium is above 6.0 discuss with the duty biochemist, ext 4471.
+Reviewed by: Dr H Lindqvist, Consultant Chemical Pathologist              Page 1 of 1
+=== expected
+dates: collected 2026-01-19, reported 2026-01-20, unknown 2025-10-14
+sodium 138 mmol/L ; ref 133 - 146
+potassium 5.6 mmol/L ; ref 3.5 - 5.3 ; flag H
+urea 9.4 mmol/L ; ref 2.5 - 7.8 ; flag H
+creatinine 128 µmol/L ; ref 59 - 104 ; flag H
+egfr 49 mL/min/1.73m² ; ref > 60 ; flag L
+total_protein 71 g/L ; ref 60 - 80
+albumin 41 g/L ; ref 35 - 50
+bilirubin_total 11 µmol/L ; ref < 21
+alt 34 U/L ; ref < 50
+alp 88 U/L ; ref 30 - 130
+calcium 2.31 mmol/L ; ref 2.20 - 2.60
+phosphate 1.08 mmol/L ; ref 0.80 - 1.50
+hba1c 46 mmol/mol ; ref 20 - 41 ; flag H
+total_cholesterol 4.2 mmol/L ; ref < 5.0
+non_hdl_cholesterol 2.9 mmol/L ; ref < 4.0
+crp <4 mg/L ; ref < 5
+- kind: Serum adjusted calcium 2.35 mmol/L [2.20 - 2.60]
+- kind: Serum cholesterol/HDL ratio 3.2 [< 6.0]
+- unit: Serum ferritin 96 [30 - 400]
+- specimen: Urine albumin 28 mg/L [< 20] (H)

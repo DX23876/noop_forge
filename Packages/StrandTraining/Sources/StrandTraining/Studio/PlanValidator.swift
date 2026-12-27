@@ -475,6 +475,7 @@ struct PlanRepair {
             guard now > Double(day.minutes) + 0.5 else { continue }
             let changed: Bool
             switch inst.content {
+            case _ where Self.isDayChosen(inst): changed = false
             case .endurance: changed = fit(inst.id, week: i, to: Double(day.minutes))
             case .strength: changed = trimStrength(inst.id, week: i, to: day.minutes)
             case .mobility: changed = trimMobility(inst.id, week: i, to: day.minutes)
@@ -572,7 +573,7 @@ struct PlanRepair {
             guard here.count + extra.count >= 2 else { continue }
             for victim in here.dropFirst(extra.isEmpty ? 1 : 0) where !Self.isFixed(victim) {
                 let values = ["day": "\(w.rawValue)"]
-                if let to = move(victim.id, week: i) {
+                if !here.contains(where: Self.isDayChosen), let to = move(victim.id, week: i) {
                     fixed(.doubleDayNotAllowed, week: i, session: victim.id, values.merging(["to": "\(to.rawValue)"]) { a, _ in a })
                 } else {
                     notice(.doubleDayNotAllowed, week: i, session: victim.id, values)
@@ -589,6 +590,7 @@ struct PlanRepair {
         for _ in 0..<20 {
             let hard = events(around: i).filter { $0.session.anchorsKeyDay }
             var pair: (StudioTimeline.Event, Double)?
+            var told: [String: Double] = [:]
             search: for (x, a) in hard.enumerated() {
                 for b in hard[(x + 1)...] {
                     let h = StudioTimeline.hours(a, b)
@@ -597,11 +599,21 @@ struct PlanRepair {
                     // A fixed session (a club training, a match) never moves; two fixed ones are the wearer's own.
                     let aFixed = Self.isFixed(a.session), bFixed = Self.isFixed(b.session)
                     if aFixed && bFixed { continue }
+                    if Self.isDayChosen(a.session) || Self.isDayChosen(b.session) {
+                        let mine = Self.isDayChosen(a.session) ? a : b
+                        if mine.week == i { told[mine.session.id] = h }
+                        continue
+                    }
                     let victim = bFixed ? a : aFixed ? b : (b.session.isKey && !a.session.isKey ? a : b)
                     if victim.week == i { pair = (victim, h); break search }
                 }
             }
-            guard let found = pair else { return }
+            guard let found = pair else {
+                for (id, h) in told.sorted(by: { $0.key < $1.key }) {
+                    notice(.hardDaysTooClose, week: i, session: id, ["hours": "\(Int(h.rounded()))", "limit": "\(Int(limit))"])
+                }
+                return
+            }
             let (victim, h) = found
             let values = ["hours": "\(Int(h.rounded()))", "limit": "\(Int(limit))"]
             if let to = move(victim.session.id, week: i) {
@@ -623,7 +635,7 @@ struct PlanRepair {
             if sharesTheLegs, let hard = events(around: i).first(where: { $0.session.id == inst.id && $0.week == i })
                 .flatMap({ me in events(around: i).first { PlanAudit.dayAfterHard(me, hard: $0) } }) {
                 let values = ["hardSession": hard.session.id]
-                if let to = move(inst.id, week: i) {
+                if !Self.isDayChosen(inst), !Self.isDayChosen(hard.session), let to = move(inst.id, week: i) {
                     fixed(.dayAfterHardNotEasy, week: i, session: inst.id,
                           values.merging(["to": "\(to.rawValue)"]) { a, _ in a })
                     continue
@@ -639,7 +651,7 @@ struct PlanRepair {
                   }) else { continue }
             let values = ["hours": "\(Int(StudioTimeline.hours(me, key).rounded()))", "limit": "\(Int(limit))",
                           "keySession": key.session.id]
-            if let to = move(inst.id, week: i) {
+            if !Self.isDayChosen(inst), !Self.isDayChosen(key.session), let to = move(inst.id, week: i) {
                 fixed(.legsBeforeKeySession, week: i, session: inst.id, values.merging(["to": "\(to.rawValue)"]) { a, _ in a })
             } else {
                 notice(.legsBeforeKeySession, week: i, session: inst.id, values)
@@ -845,6 +857,9 @@ struct PlanRepair {
     }
 
     static func isMain(_ step: StudioStep) -> Bool { step.role == .work || step.role == .steady }
+
+    /// The wearer put it on this day for the week and was told what follows: it is not moved or cut for its day.
+    static func isDayChosen(_ s: StudioSession) -> Bool { s.reasons.contains(.dayChosen) }
 
     /// Movement patterns that are accessory work: dropped first when a session is too long.
     private static let isolation: Set<TrainingMovementPattern> = [

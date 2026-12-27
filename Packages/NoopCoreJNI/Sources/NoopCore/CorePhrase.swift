@@ -41,5 +41,13 @@ struct CoreClock {
         firstWeekday = (1...7).contains(day) ? day : 2
     }
 
+    /// Gregorian, in the zone and with the first day of the week the phone passed in.
+    var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = timeZone
+        c.firstWeekday = firstWeekday
+        return c
+    }
+
     func offset(at ts: Int) -> Int { timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(ts))) }
 }

@@ -1,0 +1,50 @@
+SZPITAL POWIATOWY W GRZĘBOSZOWIE            Zakład Diagnostyki Laboratoryjnej
+ul. Kasztanowa 41, 00-000 Grzęboszów        dyżur całodobowy, wewn. 417
+Pacjent: Miłorada Świętopełkowska           Data ur.: 22.10.1957           Oddział: Kardiologia, sala 7
+Nr zlecenia: 4170226                        Rozpoznanie: I50.0
+Data i godz. pobrania: 17.02.2026 06:45     Data zatwierdzenia: 18.02.2026 09:12
+Badanie                    Wynik  Jednostka   Norma                Wynik poprzedni
+Erytrocyty                 4,08 T/l           [3,70 - 5,10]        3,86 (19.08.2025)
+Hemoglobina                12,2 g/dl          [12,0 - 15,5]        11,4 (19.08.2025)
+Monocyty                   0,61 G/l           [0,20 - 1,00]        0,58 (19.08.2025)
+Odczyn Biernackiego        18 mm/h            [2 - 20]             27 (19.08.2025)
+Kreatynina                 97 µmol/l          [44 - 80]            91 (19.08.2025)
+Mocznik                    8,8 mmol/l         [2,8 - 8,1]          7,9 (19.08.2025)
+Sód                        136 mmol/l         [136 - 145]          138 (19.08.2025)
+Fosfataza zasadowa         83 U/l             [35 - 105]           79 (19.08.2025)
+Amylaza                    64 U/l             [28 - 100]           59 (19.08.2025)
+Kinaza kreatynowa (CK)     118 U/l            [26 - 192]           104 (19.08.2025)
+Albumina                   38,6 g/l           [35,0 - 52,0]        37,1 (19.08.2025)
+Ceruloplazmina             0,31 g/l           [0,16 - 0,45]        0,29 (19.08.2025)
+Wskaźnik albumina/kreatynina   14             [< 30]               17 (19.08.2025)
+Białko w moczu             0,09 g/l           [< 0,15]             0,12 (19.08.2025)
+Zalecenia: ograniczyć sól do 5 g na dobę, kontrola kreatyniny za 14 dni, ważenie codziennie rano.
+Materiał: surowica 2 ml, krew EDTA 3 ml. Kryterium wg KDIGO 2024.
+Zatwierdził: mgr Radosz Ćwiklik, diagn. lab. (PWZDL 00417)                    str. 1/1
+=== expected
+dates: collected 2026-02-17, reported 2026-02-18, column 2025-08-19
+erythrocytes 4.08 10¹²/L ; ref 3,70 - 5,10 ; day 2026-02-17
+erythrocytes 3.86 10¹²/L ; ref 3,70 - 5,10 ; day 2025-08-19
+haemoglobin 122 g/L ; printed 12,2 g/dl ; ref 12,0 - 15,5 g/dl ; day 2026-02-17
+haemoglobin 114 g/L ; printed 11,4 g/dl ; ref 12,0 - 15,5 g/dl ; day 2025-08-19
+monocytes 0.61 10⁹/L ; ref 0,20 - 1,00 ; day 2026-02-17
+monocytes 0.58 10⁹/L ; ref 0,20 - 1,00 ; day 2025-08-19
+esr 18 mm/h ; ref 2 - 20 ; day 2026-02-17
+esr 27 mm/h ; ref 2 - 20 ; day 2025-08-19
+creatinine 97 µmol/L ; ref 44 - 80 ; day 2026-02-17
+creatinine 91 µmol/L ; ref 44 - 80 ; day 2025-08-19
+urea 8.8 mmol/L ; ref 2,8 - 8,1 ; day 2026-02-17
+urea 7.9 mmol/L ; ref 2,8 - 8,1 ; day 2025-08-19
+sodium 136 mmol/L ; ref 136 - 145 ; day 2026-02-17
+sodium 138 mmol/L ; ref 136 - 145 ; day 2025-08-19
+alp 83 U/L ; ref 35 - 105 ; day 2026-02-17
+alp 79 U/L ; ref 35 - 105 ; day 2025-08-19
+amylase 64 U/L ; ref 28 - 100 ; day 2026-02-17
+amylase 59 U/L ; ref 28 - 100 ; day 2025-08-19
+ck 118 U/L ; ref 26 - 192 ; day 2026-02-17
+ck 104 U/L ; ref 26 - 192 ; day 2025-08-19
+albumin 38.6 g/L ; ref 35,0 - 52,0 ; day 2026-02-17
+albumin 37.1 g/L ; ref 35,0 - 52,0 ; day 2025-08-19
+- unknown: Ceruloplazmina 0,31 g/l [0,16 - 0,45] 0,29 (19.08.2025)
+- kind: Wskaźnik albumina/kreatynina 14 [< 30] 17 (19.08.2025)
+- specimen: Białko w moczu 0,09 g/l [< 0,15] 0,12 (19.08.2025)

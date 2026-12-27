@@ -33,7 +33,7 @@ extension StudioController {
         return request
     }
 
-    private func solved(_ request: StudioRequest) async -> StudioPlan? {
+    func solved(_ request: StudioRequest) async -> StudioPlan? {
         let catalog = exercises
         let ways = await Task.detached(priority: .userInitiated) {
             PlanSolver.solve(request, catalog: catalog, now: Int(Date().timeIntervalSince1970))
@@ -106,7 +106,7 @@ extension StudioController {
             if firstSteps != nil { firstSteps = nil }
             return
         }
-        let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7)
+        let end = plan.weekStart(plan.totalWeeks)
         let rows = (try? await store.plannedDays(from: plan.startDay, to: end, source: .studio)) ?? []
         let prefix = StudioMaterialize.rowId(planId: plan.id, week: 0, sessionId: "").dropLast(2)
         let done = Set(rows.filter { StudioMaterialize.belongs($0, to: plan.id) && $0.status == .done }

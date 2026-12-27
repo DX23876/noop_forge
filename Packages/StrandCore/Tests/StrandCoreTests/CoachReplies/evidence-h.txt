@@ -1,0 +1,70 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+
+USER BIOMETRIC SUMMARY (the user's own wearable data):
+Profile: age 30, male, 70 kg, 170 cm, HRmax 190 bpm
+SCORE NAMES — in this app the three daily scores are called "Charge" (the charge figures below), "Effort" (effort) and "Rest" (rest). Use exactly these names when you talk to the user.
+
+Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:
+  2026-12-26:, charge 63, effort 6.2, rest 7.0h, deep 1.3h, REM 1.5h, light 4.3h, eff 86%, HRV 36ms, RHR 60bpm
+  2026-12-25:, charge 58, effort 19.9, rest 5.8h, deep 1.3h, REM 1.3h, light 3.3h, eff 91%, HRV 32ms, RHR 64bpm
+  2026-12-23:, charge 52, effort 30.7, rest 6.3h, deep 1.2h, REM 1.3h, light 3.7h, eff 87%, HRV 35ms, RHR 60bpm
+  2026-12-22:, charge 53, effort 37.6, rest 5.3h, deep 1.2h, REM 1.2h, light 2.9h, eff 90%, HRV 37ms, RHR 63bpm
+  2026-12-21:, charge 58, effort 12.4, rest 6.1h, deep 1.1h, REM 1.5h, light 3.5h, eff 89%, HRV 42ms, RHR 61bpm
+  2026-12-20:, charge 27, effort 16.9, rest 6.1h, deep 1.1h, REM 1.4h, light 3.5h, eff 90%, HRV 41ms, RHR 63bpm
+  2026-12-19:, charge 30, effort 27.0, rest 7.2h, deep 1.2h, REM 1.2h, light 4.7h, eff 89%, HRV 40ms, RHR 60bpm
+  2026-12-18:, charge 79, effort 37.6, rest 6.8h, deep 1.1h, REM 1.3h, light 4.3h, eff 89%, HRV 38ms, RHR 66bpm
+  2026-12-17:, charge 50, effort 41.8, rest 6.5h, deep 1.1h, REM 1.6h, light 3.8h, eff 93%, HRV 38ms, RHR 66bpm
+  2026-12-16:, charge 50, effort 30.8, rest 7.2h, deep 1.4h, REM 1.7h, light 4.2h, eff 88%, HRV 42ms, RHR 64bpm
+  2026-12-15:, charge 54, effort 30.8, rest 6.4h, deep 1.2h, REM 1.4h, light 3.9h, eff 88%, HRV 42ms, RHR 67bpm
+  2026-12-14:, charge 60, effort 37.0, rest 6.5h, deep 1.0h, REM 1.4h, light 4.0h, eff 85%, HRV 40ms, RHR 67bpm
+  2026-12-13:, charge 53, effort 25.8, rest 6.7h, deep 1.3h, REM 1.8h, light 3.7h, eff 86%, HRV 39ms, RHR 63bpm
+  2026-12-12:, charge 47, effort 20.9, rest 6.6h, deep 1.4h, REM 1.6h, light 3.7h, eff 89%, HRV 40ms, RHR 64bpm
+
+30-day averages:
+  charge: 52, effort: 27.7, sleep: 6.4h, HRV: 39 ms, RHR: 64 bpm
+  SpO2: 96%, respiration: 14.7/min, skin-temp deviation: -0.0°C, steps: 8458/day, active energy: —kcal/day
+
+Last trained: 1 day ago (Walking).
+WORKOUT HISTORY: 15 sessions, 2026-11-27 → 2026-12-25, searched 30 days.
+Sports: Walking 8, Yoga 7
+Local sources: Apple Health 15
+Newest sessions:
+  2026-12-25 Walking, 48 min, effort 19.6, avg HR 100, 376 kcal, 3.7 km
+  2026-12-23 Yoga, 24 min, effort 25.3, avg HR 91, 178 kcal
+  2026-12-21 Walking, 35 min, effort 21.9, avg HR 98, 321 kcal, 3.5 km
+  2026-12-19 Yoga, 33 min, effort 28.6, avg HR 96, 317 kcal
+  2026-12-17 Walking, 39 min, effort 32.3, avg HR 97, 392 kcal, 4.4 km
+  2026-12-15 Yoga, 36 min, effort 17.9, avg HR 88, 346 kcal
+
+READINESS (balanced): Balanced
+Nothing's flagging. Train to feel - your body's holding steady.
+Training load lanes (last 7 days vs the wearer's own usual; units never mixed):
+  Strength: above usual, +35 %, monotony 0.9
+  Cardio: no comparison yet (not enough history)
+
+TODAY'S ADVICE: push (reason: behindGoal, state: ready)
+Effort target today: 67 to 86 on NOOP's 0 to 100 scale.
+Focus: cardio health (none), strength health.
+Enough this week: 0 moderate-equivalent minutes of 150 to 300, 2 of 2 strength days.
+Offers the app shows: 30 min brisk walk.
+Signals:
+  HRV: a touch below baseline
+  Resting HR: at or below baseline
+  Training load: above your usual (strength)
+
+Charge confidence today: solid
+
+COACH SUGGESTIONS: nothing has been proposed or agreed in the last 7 days (the user's own training plan, if any, is listed separately).
+
+NOOP TRAINING PLAN (read only; the user changes it in the app):
+  Active programme: (untitled)
+    No weekday has a session in this programme yet.
+  No planned days in the next 7 days.
+
+
+PERSONAL DOSE-RESPONSE (shrunk toward a documented prior until there's enough of the user's own data):
+  • Alcohol: Each extra unit tends to line up with about 5.0 Charge lower for you (n=6).
+
+LAB BOOK (the user's own logged health numbers — not medical advice; do not interpret as clinical findings):
+  LDL cholesterol 3.40 mmol/L, Ferritin 74 µg/L, Uric acid 338 µmol/L, HbA1c 36 mmol/mol

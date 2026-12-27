@@ -196,8 +196,9 @@ final class StudioController: ObservableObject {
     /// Stores the plan and takes it up: the plan before rests, followed programmes and the walking and running plans
     /// stand down (their settings keys are cleared here, the one thing the core cannot reach), the coming weeks are
     /// written and the Today and week readouts refresh.
-    func activate(_ plan: StudioPlan, repo: any StudioRepository) async {
-        guard let store = await repo.studioStore() else { return }
+    @discardableResult
+    func activate(_ plan: StudioPlan, repo: any StudioRepository) async -> Bool {
+        guard let store = await repo.studioStore() else { return false }
         do {
             _ = try await store.saveStudioPlan(plan)
             _ = try await StudioPlanSync.activate(store: store, planId: plan.id, today: today)
@@ -208,8 +209,10 @@ final class StudioController: ObservableObject {
             await repo.studioRefreshGuidance()
             await load(repo: repo)
             await repo.studioRemindersChanged()
+            return true
         } catch {
             lastError = error.localizedDescription
+            return false
         }
     }
 
@@ -227,16 +230,19 @@ final class StudioController: ObservableObject {
     }
 
     /// Saves an edit to the plan being followed and writes its coming weeks again.
-    func update(_ plan: StudioPlan, repo: any StudioRepository) async {
-        guard let store = await repo.studioStore() else { return }
+    @discardableResult
+    func update(_ plan: StudioPlan, repo: any StudioRepository) async -> Bool {
+        guard let store = await repo.studioStore() else { return false }
         do {
             _ = try await store.saveStudioPlan(plan)
             try await StudioPlanSync.refresh(store: store, today: today)
             await repo.studioRefreshGuidance()
             await load(repo: repo)
             await repo.studioRemindersChanged()
+            return true
         } catch {
             lastError = error.localizedDescription
+            return false
         }
     }
 
@@ -340,7 +346,7 @@ final class StudioController: ObservableObject {
         var doneBefore = 0
         let week = sessionWeek ?? plan.weekIndex(of: today)
         // Through the plan's end, so a later week's sessions done ahead count as well.
-        let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7)
+        let end = plan.weekStart(plan.totalWeeks)
         if let store = await repo.studioStore(),
            let rows = try? await store.plannedDays(from: plan.startDay, to: max(today, end), source: .studio) {
             for row in rows where StudioMaterialize.belongs(row, to: plan.id) && row.status == .done {
@@ -714,9 +720,7 @@ final class StudioController: ObservableObject {
 
     /// The plan's week that holds today, or nil before the start or after the end.
     func currentWeekIndex(of plan: StudioPlan) -> Int? {
-        guard let days = StudioDay.days(from: plan.startDay, to: today), days >= 0 else { return nil }
-        let index = days / 7
-        return index < plan.totalWeeks ? index : nil
+        plan.weekIndex(of: today)
     }
 }
 

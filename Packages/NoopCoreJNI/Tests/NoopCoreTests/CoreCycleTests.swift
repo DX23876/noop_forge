@@ -40,6 +40,39 @@ final class CoreCycleTests: XCTestCase {
         XCTAssertEqual(luteal.phase(onDay: 10), .follicular)
     }
 
+    func testTheForecastIsLateUntilAStartIsLoggedAndTheReminderWaitsForTheConfirmation() async throws {
+        let store = try await WhoopStore.inMemory()
+        func call(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
+            let answer = await CoreCycle.run(op, args, store: store)
+            let out = try XCTUnwrap(answer)
+            return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
+        }
+        let none = try await call("cycle.forecast", ["today": "2026-03-01"])
+        XCTAssertEqual(none["state"] as? String, "learning")
+        for day in ["2026-01-01", "2026-01-29", "2026-02-26", "2026-03-26"] {
+            try await CycleTrackingStore.logPeriodStart(store: store, day: day)
+        }
+        let ahead = try await call("cycle.forecast", ["today": "2026-04-01"])
+        XCTAssertEqual(ahead["state"] as? String, "expected")
+        XCTAssertEqual(ahead["earliestDay"] as? String, "2026-04-23")
+        XCTAssertEqual(ahead["latestDay"] as? String, "2026-04-24")
+        let late = try await call("cycle.forecast", ["today": "2026-04-27"])
+        XCTAssertEqual(late["state"] as? String, "late")
+        XCTAssertEqual(late["lateDays"] as? Int, 3)
+        XCTAssertEqual(late["text"] as? String, "Late by 3 days")
+        let shut = await CoreCycle.run("cycle.forecast", ["today": "2026-04-27", "context": "hormonal"], store: store)
+        XCTAssertEqual(shut, "null")
+
+        let args: [String: Any] = ["today": "2026-04-01", "enabled": true]
+        let before = try await call("cycle.fertileReminder", args)
+        XCTAssertEqual(before["verdict"] as? String, "needsConfirmation")
+        let after = try await call("cycle.confirmFertileReminder", args.merging(["confirmed": true, "now": 1_775_000_000]) { $1 })
+        XCTAssertEqual(after["verdict"] as? String, "allowed")
+        XCTAssertEqual(after["confirmedAt"] as? Int, 1_775_000_000)
+        let back = try await call("cycle.confirmFertileReminder", args.merging(["confirmed": false]) { $1 })
+        XCTAssertEqual(back["verdict"] as? String, "needsConfirmation")
+    }
+
     func testOneWarmNightIsNotTheRiseAndADipDoesNotMoveIt() {
         // The shift is "three over six" (`CycleShiftRule`, decision 2026-12-10). The engine's elevation edges it
         // replaced opened on every single warm night, so cycle day 8 here would have been the rise, and a one-night

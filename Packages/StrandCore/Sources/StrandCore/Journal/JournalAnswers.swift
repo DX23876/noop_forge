@@ -84,6 +84,7 @@ public enum JournalAnswers {
 
     /// The journal for the coach: each row named in English (an own entry by its own name), so the model reads the
     /// same words whatever the app's language, and the names of the entries the wearer keeps private from the coach.
+    /// The marks of a medicine on the medication list are left out altogether: the list never reaches the coach.
     public static func coachEntries(_ rows: [JournalEntry], entries: [JournalBook.Entry])
         -> (entries: [JournalEntry], privateNames: Set<String>) {
         let byId = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -91,9 +92,10 @@ public enum JournalAnswers {
             ($0.id, JournalBehaviourSetting(id: $0.id, custom: true, nameOverride: $0.name, updatedTs: 0))
         }, uniquingKeysWith: { a, _ in a })
         var privateNames = Set<String>()
-        let named = rows.map { row -> JournalEntry in
-            let name = displayName(row.question, languageTag: "en", settings: settings)
+        let named = rows.compactMap { row -> JournalEntry? in
             let base = row.question.split(separator: ".").first.map(String.init) ?? row.question
+            if (byId[row.question] ?? byId[base])?.onMedicationList == true { return nil }
+            let name = displayName(row.question, languageTag: "en", settings: settings)
             if byId[row.question]?.coachPrivate == true || byId[base]?.coachPrivate == true { privateNames.insert(name) }
             return JournalEntry(day: row.day, question: name, answeredYes: row.answeredYes, notes: row.notes,
                                 numericValue: row.numericValue)

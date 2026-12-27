@@ -1,0 +1,51 @@
+CENTRO ANALISI SAN BENIGNO S.r.l.
+Via delle Rondini 7 - 00090 Borgo Cerreto (XX)
+Accreditamento regionale n. 000/L
+
+Sig.ra CASTELNOVI LEONTINA             Data di nascita: 25/10/1986      Sesso: F
+Richiesta n. 260218-0044               Medico: Dr. O. Fiorentin
+Data prelievo: 18/02/2026              Data referto: 20/02/2026
+
+ESAME                        ESITO        U.M.        VALORI DI RIFERIMENTO
+
+EMATOLOGIA
+S-GLOBULI BIANCHI            5,31         10^3/uL     4,00 - 10,00
+S-GLOBULI ROSSI              4,33         10^6/uL     M: 4,50 - 5,90   F: 4,00 - 5,20
+S-EMOGLOBINA                 12,7         g/dL        M: 13,5 - 17,5   F: 12,0 - 16,0
+S-PIASTRINE                  187          10^3/uL     150 - 400
+CHIMICA CLINICA
+P-GLICEMIA A DIGIUNO         88           mg/dL       70 - 100
+S-CREATININA                 0,71         mg/dL       M: 0,70 - 1,20   F: 0,50 - 1,00
+S-COLESTEROLO TOTALE         224    *     mg/dL       < 200
+S-COLESTEROLO HDL            71           mg/dL       > 50
+S-TRIGLICERIDI               69           mg/dL       < 150
+S-COLESTEROLO LDL (calcolato)  139  *     mg/dL       < 115
+VITAMINE
+S-FOLATI                     7,4          ng/mL       3,9 - 26,8
+S-VITAMINA D (25-OH)         18,9   *     ng/mL       30,0 - 100,0
+   Carenza: < 10    Insufficienza: 10 - 30    Tossicità: > 100
+S-ACIDO METILMALONICO        0,19         umol/L      < 0,40
+FECI
+ELASTASI PANCREATICA FECALE  412          ug/g        > 200
+URINE
+U-PROTEINE                   6            mg/dL       < 15
+
+S = siero/sangue   P = plasma   U = urine      * = valore fuori intervallo
+Il Direttore: Dott.ssa G. Marangoni                    Pagina 1 di 1
+=== expected
+dates: collected 2026-02-18, reported 2026-02-20
+custom_leukocytes 5.31 10⁹/L ; ref 4,00 - 10,00
+custom_erythrocytes 4.33 10¹²/L ; ref 4,00 - 5,20
+haemoglobin 127 g/L ; printed 12,7 g/dL ; ref 12,0 - 16,0 g/dL
+custom_platelets 187 10⁹/L ; ref 150 - 400
+fasting_glucose 4.889 mmol/L ; printed 88 mg/dL ; ref 70 - 100 mg/dL
+creatinine 62.78 µmol/L ; printed 0,71 mg/dL ; ref 0,50 - 1,00 mg/dL
+total_cholesterol 5.793 mmol/L ; printed 224 mg/dL ; ref < 200 mg/dL ; flag *
+hdl 1.836 mmol/L ; printed 71 mg/dL ; ref > 50 mg/dL
+triglycerides 0.779 mmol/L ; printed 69 mg/dL ; ref < 150 mg/dL
+ldl 3.595 mmol/L ; printed 139 mg/dL ; ref < 115 mg/dL ; flag *
+folate 7.4 µg/L ; ref 3,9 - 26,8
+vitamin_d 47.17 nmol/L ; printed 18,9 ng/mL ; ref 30,0 - 100,0 ng/mL ; flag *
+- unknown: S-ACIDO METILMALONICO 0,19 umol/L < 0,40
+- specimen: ELASTASI PANCREATICA FECALE 412 ug/g > 200
+- specimen: U-PROTEINE 6 mg/dL < 15

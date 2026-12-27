@@ -476,7 +476,7 @@ struct DataSourcesView: View {
     /// A fork's backup: adds what is missing here, never a restore. The words after it are `ImportReportText`'s.
     private var forkBackupCard: some View {
         card(title: String(localized: "Aura backup"), icon: "arrow.right.doc.on.clipboard", tint: StrandPalette.accent,
-             subtitle: String(localized: "Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed.")) {
+             subtitle: String(localized: "Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Only nights you corrected there replace nights here that you never corrected.")) {
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.forkBackup) } label: {
                     Label(forkBackupImporting ? "Importing…" : "Choose Aura backup…", systemImage: "tray.and.arrow.down")

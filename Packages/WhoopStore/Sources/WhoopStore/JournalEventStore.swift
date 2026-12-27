@@ -33,6 +33,8 @@ public struct JournalEvent: Equatable, Codable, Sendable, Identifiable {
         public static let workouts = "workouts"
         public static let breathe = "noop-breathe"
         public static let strap = "strap"
+        /// A dose the wearer ticked in the medication list.
+        public static let medicationPlan = "medication-plan"
         /// The one-time adoption of the older journal stores (caffeine log, dose rows, mood).
         public static let adopted = "adopted"
     }

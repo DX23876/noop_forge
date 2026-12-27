@@ -1,0 +1,62 @@
+LABORATÓRIO DE ANÁLISES CLÍNICAS DO CAIS
+Data de nascimento: 04-11-1984
+Data da colheita: 12-03-2026      Data do relatório: 13-03-2026
+Análise   Resultado   Unidades   Valores de referência
+Eritrócitos 4,66 x10^12/L 4,50 - 5,50
+Hemoglobina 14,0 g/dL 13,0 - 17,0
+Hematócrito 41,9 % 40,0 - 50,0
+Leucócitos 7,1 x10^9/L 4,0 - 10,0
+Plaquetas 266 x10^9/L 150 - 400
+Velocidade de sedimentação 9 mm/h < 15
+Glicose em jejum 102 mg/dL 70 - 99 H
+Hemoglobina glicada (HbA1c) 5,6 % < 5,7
+Ureia 38 mg/dL 17 - 49
+Creatinina 0,95 mg/dL 0,70 - 1,20
+Ácido úrico 6,4 mg/dL 3,4 - 7,0
+Colesterol total 201 mg/dL < 190 H
+Colesterol HDL 55 mg/dL > 40
+Colesterol LDL 126 mg/dL < 115 H
+Triglicerídeos 101 mg/dL < 150
+AST (TGO) 24 U/L < 40
+ALT (TGP) 31 U/L < 41
+Gama GT 27 U/L < 60
+Fosfatase alcalina 71 U/L 40 - 130
+Ferro 88 µg/dL 59 - 158
+Ferritina 96 ng/mL 30 - 400
+Sódio 138 mEq/L 135 - 145
+Potássio 4,5 mEq/L 3,5 - 5,1
+Cálcio 9,4 mg/dL 8,6 - 10,2
+Proteína C reativa 0,3 mg/dL < 0,5
+TSH 1,66 mUI/L 0,27 - 4,20
+T4 livre 1,25 ng/dL 0,93 - 1,70
+Vitamina D 25-OH 22 ng/mL 30 - 100 L
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+erythrocytes 4.66 10¹²/L ; ref 4,50 - 5,50
+haemoglobin 140 g/L ; printed 14,0 g/dL ; ref 13,0 - 17,0 g/dL
+haematocrit 41.9 % ; ref 40,0 - 50,0
+leukocytes 7.1 10⁹/L ; ref 4,0 - 10,0
+platelets 266 10⁹/L ; ref 150 - 400
+esr 9 mm/h ; ref < 15
+fasting_glucose 5.667 mmol/L ; printed 102 mg/dL ; ref 70 - 99 mg/dL ; flag H
+hba1c 37.71 mmol/mol ; printed 5,6 % ; ref < 5,7 %
+urea 6.327 mmol/L ; printed 38 mg/dL ; ref 17 - 49 mg/dL
+creatinine 84 µmol/L ; printed 0,95 mg/dL ; ref 0,70 - 1,20 mg/dL
+uric_acid 380.7 µmol/L ; printed 6,4 mg/dL ; ref 3,4 - 7,0 mg/dL
+total_cholesterol 5.198 mmol/L ; printed 201 mg/dL ; ref < 190 mg/dL ; flag H
+hdl 1.422 mmol/L ; printed 55 mg/dL ; ref > 40 mg/dL
+ldl 3.258 mmol/L ; printed 126 mg/dL ; ref < 115 mg/dL ; flag H
+triglycerides 1.14 mmol/L ; printed 101 mg/dL ; ref < 150 mg/dL
+ast 24 U/L ; ref < 40
+alt 31 U/L ; ref < 41
+ggt 27 U/L ; ref < 60
+alp 71 U/L ; ref 40 - 130
+iron 15.76 µmol/L ; printed 88 µg/dL ; ref 59 - 158 µg/dL
+ferritin 96 µg/L ; ref 30 - 400
+sodium 138 mmol/L ; ref 135 - 145
+potassium 4.5 mmol/L ; ref 3,5 - 5,1
+calcium 2.345 mmol/L ; printed 9,4 mg/dL ; ref 8,6 - 10,2 mg/dL
+crp 3 mg/L ; printed 0,3 mg/dL ; ref < 0,5 mg/dL
+tsh 1.66 mIU/L ; ref 0,27 - 4,20
+free_t4 16.09 pmol/L ; printed 1,25 ng/dL ; ref 0,93 - 1,70 ng/dL
+vitamin_d 54.91 nmol/L ; printed 22 ng/mL ; ref 30 - 100 ng/mL ; flag L
