@@ -46,7 +46,9 @@ final class CoreEnergyPlanTests: XCTestCase {
         let words = try XCTUnwrap(plan.words)
         XCTAssertTrue(words.typedToday)
         XCTAssertEqual(words.nutritionSource, "Source: Manual")
-        XCTAssertEqual(words.macroMismatch, "Macros add up to about 1880 kcal; the logged calorie total remains authoritative.")
+        // The number's grouping follows the machine's region ("1.880", "1,880"), so it is left out of the comparison.
+        XCTAssertEqual(words.macroMismatch?.replacingOccurrences(of: "1[^0-9]880", with: "1880", options: .regularExpression),
+                       "Macros add up to about 1880 kcal; the logged calorie total remains authoritative.")
         XCTAssertEqual(words.levels.map(\.level), ActivityLevel.allCases.map(\.rawValue))
         XCTAssertEqual(Set(words.topics.keys), Set(EnergyPlanWords.Topic.allCases.map(\.rawValue)))
         XCTAssertTrue(try XCTUnwrap(words.target).hasPrefix("\u{2212}"))
