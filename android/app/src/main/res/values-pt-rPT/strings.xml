@@ -9463,7 +9463,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_ahead_dose_hint">Uma dose, por exemplo 1 cápsula</string>
     <string name="food_ahead_sizes">Quantidades habituais</string>
     <string name="food_ahead_in_one_dose">Numa dose</string>
-    <string name="food_ahead_label_note">Copie as quantidades do rótulo. Contam nos seus nutrientes a par do que come e não são escritas no Health Connect.</string>
+    <string name="food_ahead_label_note">Copie as quantidades do rótulo. Contam nos seus nutrientes a par do que come.</string>
     <string name="food_ahead_edit_supplement">Editar suplemento</string>
     <string name="food_ahead_iu">UI</string>
     <string name="food_ahead_with_plan">Com o planeado, o dia chega a %1$s kcal.</string>
@@ -9486,4 +9486,10 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_ahead_eaten">Comido</string>
     <string name="food_ahead_edit">Editar</string>
     <string name="food_ahead_report">De suplementos, incluído acima: %1$s.</string>
+    <string name="food_ahead_all_taken">Todos tomados</string>
+    <string name="food_ahead_add_all">Adicionar todos</string>
+    <string name="food_ahead_write_supplements">Escrever suplementos no Health Connect</string>
+    <string name="food_ahead_write_supplements_note">O que marcar como tomado vai para o Health Connect com as quantidades do rótulo. Deixe desativado se outra app já as escreve lá.</string>
+    <string name="food_ahead_expanded">Expandido</string>
+    <string name="food_ahead_collapsed">Recolhido</string>
 </resources>

@@ -981314,64 +981314,6 @@
         }
       }
     },
-    "Copy the amounts from the label. They count in your nutrients beside what you eat, and stay out of Apple Health." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übernimm die Mengen vom Etikett. Sie zählen in deinen Nährstoffen neben dem Essen und werden nicht in Apple Health geschrieben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia las cantidades de la etiqueta. Cuentan en tus nutrientes junto a lo que comes y no se escriben en Apple Health."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recopiez les quantités de l'étiquette. Elles comptent dans vos nutriments à côté de ce que vous mangez et ne sont pas écrites dans Apple Health."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia le quantità dall'etichetta. Contano nei tuoi nutrienti accanto a ciò che mangi e non vengono scritte in Apple Health."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przepisz ilości z etykiety. Liczą się w składnikach obok jedzenia i nie trafiają do Apple Health."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copie as quantidades do rótulo. Contam nos seus nutrientes a par do que come e não são escritas no Apple Health."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перепишите количества с этикетки. Они учитываются в нутриентах рядом с едой и не записываются в Apple Health."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "照标签填写含量。它们会与饮食一起计入营养素，不会写入 Apple 健康。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "照標籤填寫含量。它們會與飲食一起計入營養素，不會寫入 Apple 健康。"
-          }
-        }
-      }
-    },
     "Edit supplement" : {
       "localizations" : {
         "de" : {
@@ -982296,6 +982238,296 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來自補充劑（已計入上表）：%@。"
+          }
+        }
+      }
+    },
+    "All taken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle genommen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos tomados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous pris"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti presi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie przyjęte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos tomados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все приняты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部已服用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部已服用"
+          }
+        }
+      }
+    },
+    "Add all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir todos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ajouter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi tutti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wszystkie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar todos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить все"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部添加"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部新增"
+          }
+        }
+      }
+    },
+    "Write supplements to Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Präparate an Apple Health schreiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir suplementos en Apple Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire les compléments dans Apple Health"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi gli integratori in Apple Health"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuj suplementy w Apple Health"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever suplementos no Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывать добавки в Apple Health"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将补充剂写入 Apple 健康"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將補充劑寫入 Apple 健康"
+          }
+        }
+      }
+    },
+    "What you mark as taken goes to Apple Health with the amounts on its label. Leave this off if another app already writes them there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du als genommen markierst, geht mit den Mengen vom Etikett an Apple Health. Lass das aus, wenn eine andere App es dort schon einträgt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que marcas como tomado va a Apple Health con las cantidades de su etiqueta. Déjalo desactivado si otra app ya las escribe allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous marquez comme pris est envoyé à Apple Health avec les quantités de l'étiquette. Laissez désactivé si une autre app les y écrit déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che segni come preso va in Apple Health con le quantità dell'etichetta. Lascia disattivato se un'altra app le scrive già lì."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co oznaczysz jako przyjęte, trafia do Apple Health z ilościami z etykiety. Zostaw wyłączone, jeśli inna aplikacja już je tam zapisuje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que marcar como tomado vai para o Apple Health com as quantidades do rótulo. Deixe desativado se outra app já as escreve lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмеченное как принятое попадает в Apple Health с количествами с этикетки. Не включайте, если их туда уже записывает другое приложение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你标记为已服用的补充剂会按标签含量写入 Apple 健康。如果其他 App 已在写入，请保持关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你標記為已服用的補充劑會按標籤含量寫入 Apple 健康。如果其他 App 已在寫入，請保持關閉。"
+          }
+        }
+      }
+    },
+    "Copy the amounts from the label. They count in your nutrients beside what you eat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernimm die Mengen vom Etikett. Sie zählen in deinen Nährstoffen neben dem Essen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia las cantidades de la etiqueta. Cuentan en tus nutrientes junto a lo que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recopiez les quantités de l'étiquette. Elles comptent dans vos nutriments à côté de ce que vous mangez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia le quantità dall'etichetta. Contano nei tuoi nutrienti accanto a ciò che mangi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przepisz ilości z etykiety. Liczą się w składnikach obok jedzenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie as quantidades do rótulo. Contam nos seus nutrientes a par do que come."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепишите количества с этикетки. Они учитываются в нутриентах рядом с едой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照标签填写含量。它们会与饮食一起计入营养素。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照標籤填寫含量。它們會與飲食一起計入營養素。"
           }
         }
       }

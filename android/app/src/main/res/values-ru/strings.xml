@@ -9543,7 +9543,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_ahead_dose_hint">Одна доза, например 1 капсула</string>
     <string name="food_ahead_sizes">Обычные количества</string>
     <string name="food_ahead_in_one_dose">В одной дозе</string>
-    <string name="food_ahead_label_note">Перепишите количества с этикетки. Они учитываются в нутриентах рядом с едой и не записываются в Health Connect.</string>
+    <string name="food_ahead_label_note">Перепишите количества с этикетки. Они учитываются в нутриентах рядом с едой.</string>
     <string name="food_ahead_edit_supplement">Изменить добавку</string>
     <string name="food_ahead_iu">МЕ</string>
     <string name="food_ahead_with_plan">Вместе с планом за день выйдет %1$s ккал.</string>
@@ -9566,4 +9566,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_ahead_eaten">Съедено</string>
     <string name="food_ahead_edit">Изменить</string>
     <string name="food_ahead_report">Из добавок, включено выше: %1$s.</string>
+    <string name="food_ahead_all_taken">Все приняты</string>
+    <string name="food_ahead_add_all">Добавить все</string>
+    <string name="food_ahead_write_supplements">Записывать добавки в Health Connect</string>
+    <string name="food_ahead_write_supplements_note">Отмеченное как принятое попадает в Health Connect с количествами с этикетки. Не включайте, если их туда уже записывает другое приложение.</string>
+    <string name="food_ahead_expanded">Развёрнуто</string>
+    <string name="food_ahead_collapsed">Свёрнуто</string>
 </resources>

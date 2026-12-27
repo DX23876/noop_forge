@@ -108,15 +108,34 @@ public enum FoodSupplements {
         return (try? await store.saveSupplement(made)) == true ? made : nil
     }
 
-    /// Notes `doses` of a product as taken on `day`: now on today, at midday on another day.
+    /// Notes `doses` of a product as taken on `day`: now on today, at midday on another day. `onlyFirst` adds nothing
+    /// when something of it was taken that day. Nil when nothing was noted.
     @discardableResult
-    public static func take(store: WhoopStore, id: String, day: String, doses: Double = 1, now: Date = Date()) async -> Bool {
-        guard let product = ((try? await store.supplements()) ?? []).first(where: { $0.id == id }) else { return false }
-        let at = LogicalDay.key(now) == day ? now : midday(day) ?? now
-        return (try? await store.saveSupplementIntake(SupplementIntake(
-            id: UUID().uuidString, supplementId: id, name: product.name, day: day, takenAt: Int(at.timeIntervalSince1970), doses: doses,
-            totals: product.perDose.mapValues { $0 * doses }))) == true
+    public static func take(store: WhoopStore, id: String, day: String, doses: Double = 1, onlyFirst: Bool = false,
+                            now: Date = Date()) async -> SupplementIntake? {
+        guard let product = ((try? await store.supplements()) ?? []).first(where: { $0.id == id }) else { return nil }
+        return await take(store: store, product, day: day, doses: doses, onlyFirst: onlyFirst, now: now)
     }
+
+    /// One dose of every product nothing was taken of on `day`, for the card's "All taken". Answers what it added.
+    @discardableResult
+    public static func takeAll(store: WhoopStore, day: String, now: Date = Date()) async -> [SupplementIntake] {
+        var out: [SupplementIntake] = []
+        for product in (try? await store.supplements()) ?? [] {
+            if let intake = await take(store: store, product, day: day, doses: 1, onlyFirst: true, now: now) { out.append(intake) }
+        }
+        return out
+    }
+
+    private static func take(store: WhoopStore, _ product: Supplement, day: String, doses: Double, onlyFirst: Bool, now: Date) async -> SupplementIntake? {
+        let at = LogicalDay.key(now) == day ? now : midday(day) ?? now
+        let intake = SupplementIntake(id: UUID().uuidString, supplementId: product.id, name: product.name, day: day,
+                                      takenAt: Int(at.timeIntervalSince1970), doses: doses, totals: product.perDose.mapValues { $0 * doses })
+        return (try? await store.saveSupplementIntake(intake, onlyFirst: onlyFirst)) == true ? intake : nil
+    }
+
+    /// "All taken" is offered from two open products on: for one, its own box is as quick.
+    public static func offersAll(_ rows: [Row]) -> Bool { rows.filter { $0.listed && $0.doses == 0 }.count >= 2 }
 
     private static func midday(_ day: String) -> Date? {
         WeightSeries.date(forDay: day).flatMap { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: $0) }

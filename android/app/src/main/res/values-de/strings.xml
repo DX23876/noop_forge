@@ -9393,7 +9393,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_ahead_dose_hint">Eine Dosis, zum Beispiel 1 Kapsel</string>
     <string name="food_ahead_sizes">Übliche Mengen</string>
     <string name="food_ahead_in_one_dose">In einer Dosis</string>
-    <string name="food_ahead_label_note">Übernimm die Mengen vom Etikett. Sie zählen in deinen Nährstoffen neben dem Essen und werden nicht in Health Connect geschrieben.</string>
+    <string name="food_ahead_label_note">Übernimm die Mengen vom Etikett. Sie zählen in deinen Nährstoffen neben dem Essen.</string>
     <string name="food_ahead_edit_supplement">Präparat bearbeiten</string>
     <string name="food_ahead_iu">IE</string>
     <string name="food_ahead_with_plan">Mit dem Geplanten kommt der Tag auf %1$s kcal.</string>
@@ -9416,4 +9416,10 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_ahead_eaten">Gegessen</string>
     <string name="food_ahead_edit">Bearbeiten</string>
     <string name="food_ahead_report">Aus Ergänzung, oben enthalten: %1$s.</string>
+    <string name="food_ahead_all_taken">Alle genommen</string>
+    <string name="food_ahead_add_all">Alle hinzufügen</string>
+    <string name="food_ahead_write_supplements">Präparate an Health Connect schreiben</string>
+    <string name="food_ahead_write_supplements_note">Was du als genommen markierst, geht mit den Mengen vom Etikett an Health Connect. Lass das aus, wenn eine andere App es dort schon einträgt.</string>
+    <string name="food_ahead_expanded">Ausgeklappt</string>
+    <string name="food_ahead_collapsed">Eingeklappt</string>
 </resources>

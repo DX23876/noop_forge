@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -43,7 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -76,7 +80,8 @@ private fun supplementDetail(row: CoreFoodAhead.Supplement, order: List<String>)
 
 /** The wearer's supplements for the shown day: one tap marks a dose as taken, another takes it back. */
 @Composable
-internal fun FoodSupplementsCard(rows: List<CoreFoodAhead.Supplement>, onToggle: (CoreFoodAhead.Supplement) -> Unit,
+internal fun FoodSupplementsCard(rows: List<CoreFoodAhead.Supplement>, offersAll: Boolean, onTakeAll: () -> Unit,
+                                 onToggle: (CoreFoodAhead.Supplement) -> Unit,
                                  onAnother: (CoreFoodAhead.Supplement) -> Unit, onEdit: (CoreFoodAhead.Supplement) -> Unit,
                                  onDelete: (CoreFoodAhead.Supplement) -> Unit, onAdd: () -> Unit) {
     val colors = Forge.colors
@@ -92,6 +97,15 @@ internal fun FoodSupplementsCard(rows: List<CoreFoodAhead.Supplement>, onToggle:
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.food_cancel)) } })
     }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        if (offersAll) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onTakeAll)
+                    .padding(horizontal = ForgeMetrics.cardPadding), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.food_ahead_all_taken), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.nutritionInk, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.CheckCircle, null, tint = colors.nutritionInk)
+            }
+            HorizontalDivider(color = colors.inset, modifier = Modifier.padding(horizontal = ForgeMetrics.cardPadding))
+        }
         rows.forEach { row ->
             val taken = row.doses > 0
             var menu by remember(row.id) { mutableStateOf(false) }
@@ -125,6 +139,21 @@ internal fun FoodSupplementsCard(rows: List<CoreFoodAhead.Supplement>, onToggle:
             Text(stringResource(R.string.food_ahead_add_supplement), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.Add, null, tint = colors.nutritionInk)
         }
+    }
+}
+
+/** Whether "More" at the end of the Day view stands open, kept as the wearer left it (iOS `food.dayMore.open`). */
+internal const val FOOD_DAY_MORE = "food.dayMore.open"
+
+/** The row that opens what is not needed every day: ideas, the idle fasting timer, a first supplement. */
+@Composable
+internal fun FoodMoreRow(open: Boolean, onToggle: () -> Unit) {
+    val state = stringResource(if (open) R.string.food_ahead_expanded else R.string.food_ahead_collapsed)
+    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggle)
+            .semantics { heading(); stateDescription = state }, verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.nav_more), style = Forge.type.title2, color = Forge.sceneInk.text)
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = Forge.sceneInk.secondary)
     }
 }
 
@@ -358,10 +387,17 @@ private fun <T> ChipRow(options: List<T>, selected: T, label: @Composable (T) ->
 
 /** What the wearer eats at this meal again and again, one tap away with its usual amount. */
 @Composable
-internal fun FoodUsualCard(kind: String, foods: List<CoreFoodAhead.Usual>, onPick: (CoreFoodAhead.Usual) -> Unit, onAdd: (CoreFoodAhead.Usual) -> Unit) {
+internal fun FoodUsualCard(kind: String, foods: List<CoreFoodAhead.Usual>, onPick: (CoreFoodAhead.Usual) -> Unit, onAddAll: () -> Unit,
+                           onAdd: (CoreFoodAhead.Usual) -> Unit) {
     if (foods.isEmpty()) return
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.food_ahead_usual, mealName(kind)), style = Forge.type.overline, color = Forge.colors.textSecondary)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.food_ahead_usual, mealName(kind)), style = Forge.type.overline, color = Forge.colors.textSecondary,
+                 modifier = Modifier.weight(1f))
+            if (foods.size > 1) TextButton(onClick = onAddAll) {
+                Text(stringResource(R.string.food_ahead_add_all), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.food)
+            }
+        }
         foods.forEach { food ->
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).clickable(role = Role.Button) { onPick(food) }) {

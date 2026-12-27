@@ -99,15 +99,19 @@ extension WhoopStore {
         }
     }
 
+    /// `onlyFirst` keeps it only while nothing was taken of the product that day, checked in the same step: a second
+    /// quick tap on a box adds no second dose. False when nothing was written.
     @discardableResult
-    public func saveSupplementIntake(_ i: SupplementIntake) async throws -> Bool {
+    public func saveSupplementIntake(_ i: SupplementIntake, onlyFirst: Bool = false) async throws -> Bool {
         guard Self.isValid(name: i.name, i.totals), i.day.count == 10, i.doses.isFinite, i.doses > 0, i.doses <= 100 else { return false }
-        try syncWrite { db in
+        return try syncWrite { db in
+            if onlyFirst, try Int.fetchOne(db, sql: "SELECT 1 FROM supplementIntake WHERE supplementId = ? AND day = ? LIMIT 1",
+                                           arguments: [i.supplementId, i.day]) != nil { return false }
             try db.execute(sql: """
                 INSERT OR REPLACE INTO supplementIntake (id, supplementId, name, day, takenAt, doses, totals) VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [i.id, i.supplementId, i.name, i.day, i.takenAt, i.doses, Self.encodeNutrients(i.totals)])
+            return true
         }
-        return true
     }
 
     /// What was taken on days in [from, to], in the order it was taken.
@@ -123,10 +127,14 @@ extension WhoopStore {
         }
     }
 
-    /// Takes back everything taken of one product on one day.
-    public func deleteSupplementIntakes(supplementId: String, day: String) async throws {
+    /// Takes back everything taken of one product on one day. Answers the ids it removed, so the same can go from Health.
+    @discardableResult
+    public func deleteSupplementIntakes(supplementId: String, day: String) async throws -> [String] {
         try syncWrite { db in
+            let ids = try String.fetchAll(db, sql: "SELECT id FROM supplementIntake WHERE supplementId = ? AND day = ? ORDER BY takenAt, id",
+                                          arguments: [supplementId, day])
             try db.execute(sql: "DELETE FROM supplementIntake WHERE supplementId = ? AND day = ?", arguments: [supplementId, day])
+            return ids
         }
     }
 }

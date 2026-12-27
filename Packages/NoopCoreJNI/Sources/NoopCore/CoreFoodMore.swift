@@ -89,7 +89,8 @@ enum CoreFoodMore {
         func string(_ k: String) -> String { args[k] as? String ?? "" }
         switch op {
         case "food.supplements":
-            return CoreRead.json(["rows": await FoodSupplements.day(store: store, string("day"))])
+            let rows = await FoodSupplements.day(store: store, string("day"))
+            return CoreRead.json(SupplementDayWire(rows: rows, offersAll: FoodSupplements.offersAll(rows)))
         case "food.supplementForm":
             return CoreRead.json(SupplementForm())
         case "food.supplementSave":
@@ -109,14 +110,20 @@ enum CoreFoodMore {
         case "food.supplementDelete":
             return CoreRead.json(["ok": (try? await store.deleteSupplement(id: string("id"))) != nil])
         case "food.supplementTake":
-            return CoreRead.json(["ok": await FoodSupplements.take(store: store, id: string("id"), day: string("day"),
-                                                                   doses: (args["doses"] as? NSNumber)?.doubleValue ?? 1)])
+            // The intakes come back for Health Connect (`FoodHealthConnect.tookSupplements`).
+            let taken = await FoodSupplements.take(store: store, id: string("id"), day: string("day"),
+                                                   doses: (args["doses"] as? NSNumber)?.doubleValue ?? 1, onlyFirst: args["onlyFirst"] as? Bool ?? false)
+            return CoreRead.json(["intakes": taken.map { [$0] } ?? []])
+        case "food.supplementTakeAll":
+            return CoreRead.json(["intakes": await FoodSupplements.takeAll(store: store, day: string("day"))])
         case "food.supplementUntake":
-            return CoreRead.json(["ok": (try? await store.deleteSupplementIntakes(supplementId: string("id"), day: string("day"))) != nil])
+            return CoreRead.json(["ids": (try? await store.deleteSupplementIntakes(supplementId: string("id"), day: string("day"))) ?? []])
         default:
             return nil
         }
     }
+
+    struct SupplementDayWire: Encodable { var rows: [FoodSupplements.Row], offersAll: Bool }
 
     // MARK: Food planned ahead (2026-12-27). `food.plan…` is the diet plan, hence `food.ahead…`.
 

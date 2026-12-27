@@ -4118,3 +4118,18 @@ Asked for by the owner from a list of what other nutrition apps do. Rules, place
 Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+### 2026-12-27 — Food: supplements to Health, a shorter Day view
+
+Agreed with the owner after the round above; details in
+[`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md).
+
+- Supplements can be written to Apple Health and Health Connect, off by default, since another app may write the same vitamins.
+- Medicines are not written: Apple's medication data is read-only for other apps. Reading it is open, and would show doses only,
+  without interactions or advice.
+- What is not needed every day (ideas, the idle fasting timer, the first supplement) stands behind "More" in the Day view. What is
+  in use stays on the page.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no

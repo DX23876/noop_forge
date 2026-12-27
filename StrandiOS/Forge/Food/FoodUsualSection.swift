@@ -8,6 +8,8 @@ struct FoodUsualSection: View {
     let foods: [FoodUsual.Food]
     let pick: (FoodItem) -> Void
     let add: (FoodItem, Double) -> Void
+    /// Puts every food shown into the cart with its usual amount.
+    let addAll: () -> Void
 
     var body: some View {
         if !foods.isEmpty {
@@ -45,7 +47,16 @@ struct FoodUsualSection: View {
                     }
                 }
             } header: {
-                Text("Usually at this meal: \(FoodText.meal(kind))")
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Usually at this meal: \(FoodText.meal(kind))")
+                    Spacer(minLength: 8)
+                    if foods.count > 1 {
+                        Button("Add all", action: addAll)
+                            .font(ForgeFont.caption.weight(.semibold))
+                            .foregroundStyle(ForgeColor.food)
+                            .frame(minHeight: 44)
+                    }
+                }
             }
         }
     }

@@ -9542,7 +9542,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_ahead_dose_hint">Jedna dawka, na przykład 1 kapsułka</string>
     <string name="food_ahead_sizes">Typowe ilości</string>
     <string name="food_ahead_in_one_dose">W jednej dawce</string>
-    <string name="food_ahead_label_note">Przepisz ilości z etykiety. Liczą się w składnikach obok jedzenia i nie trafiają do Health Connect.</string>
+    <string name="food_ahead_label_note">Przepisz ilości z etykiety. Liczą się w składnikach obok jedzenia.</string>
     <string name="food_ahead_edit_supplement">Edytuj suplement</string>
     <string name="food_ahead_iu">j.m.</string>
     <string name="food_ahead_with_plan">Razem z planem dzień wyniesie %1$s kcal.</string>
@@ -9565,4 +9565,10 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_ahead_eaten">Zjedzone</string>
     <string name="food_ahead_edit">Edytuj</string>
     <string name="food_ahead_report">Z suplementów, uwzględnione wyżej: %1$s.</string>
+    <string name="food_ahead_all_taken">Wszystkie przyjęte</string>
+    <string name="food_ahead_add_all">Dodaj wszystkie</string>
+    <string name="food_ahead_write_supplements">Zapisuj suplementy w Health Connect</string>
+    <string name="food_ahead_write_supplements_note">To, co oznaczysz jako przyjęte, trafia do Health Connect z ilościami z etykiety. Zostaw wyłączone, jeśli inna aplikacja już je tam zapisuje.</string>
+    <string name="food_ahead_expanded">Rozszerzony</string>
+    <string name="food_ahead_collapsed">Zwinięty</string>
 </resources>

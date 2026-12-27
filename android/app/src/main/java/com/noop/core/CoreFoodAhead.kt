@@ -12,6 +12,10 @@ object CoreFoodAhead {
     /** One product with what was taken of it on the day; [listed] is false when the product was deleted since. */
     data class Supplement(val id: String, val name: String, val doseLabel: String?, val perDose: Map<String, Double>, val doses: Double,
                           val listed: Boolean)
+    /** The day's products; [offersAll] when "All taken" saves taps (core `FoodSupplements.offersAll`). */
+    data class SupplementDay(val rows: List<Supplement> = emptyList(), val offersAll: Boolean = false)
+    /** One time something was taken, with the amounts of its label, for Health Connect. */
+    data class Intake(val id: String, val name: String, val takenAt: Long, val totals: Map<String, Double>)
     /** A unit an amount can be typed in; [perStored] of it make one of the stored unit. */
     data class AmountUnit(val name: String, val perStored: Double)
     data class Field(val nutrient: String, val units: List<AmountUnit>)
@@ -50,11 +54,13 @@ object CoreFoodAhead {
 
     // Supplements
 
-    fun supplements(day: String): List<Supplement> =
-        call("food.supplements", JSONObject().put("day", day))?.objects("rows").orEmpty().map {
+    fun supplements(day: String): SupplementDay {
+        val json = call("food.supplements", JSONObject().put("day", day)) ?: return SupplementDay()
+        return SupplementDay(json.objects("rows").map {
             Supplement(it.optString("id"), it.optString("name"), it.text("doseLabel"), numbers(it.optJSONObject("perDose")), it.optDouble("doses", 0.0),
                        it.optBoolean("listed", true))
-        }
+        }, json.optBoolean("offersAll"))
+    }
 
     /** What the edit page offers: the nutrients in their order with the units of each, and the usual sizes. */
     fun form(): Form? = call("food.supplementForm", JSONObject())?.let { json ->
@@ -73,8 +79,19 @@ object CoreFoodAhead {
     }
 
     fun deleteSupplement(id: String) { call("food.supplementDelete", JSONObject().put("id", id)) }
-    fun take(id: String, day: String) { call("food.supplementTake", JSONObject().put("id", id).put("day", day)) }
-    fun untake(id: String, day: String) { call("food.supplementUntake", JSONObject().put("id", id).put("day", day)) }
+    private fun intakes(json: JSONObject?): List<Intake> = json?.objects("intakes").orEmpty().map {
+        Intake(it.optString("id"), it.optString("name"), it.optLong("takenAt"), numbers(it.optJSONObject("totals")))
+    }
+
+    /** One dose; with [onlyFirst] nothing is added when something of it was taken that day. Answers what it added. */
+    fun take(id: String, day: String, onlyFirst: Boolean): List<Intake> =
+        intakes(call("food.supplementTake", JSONObject().put("id", id).put("day", day).put("onlyFirst", onlyFirst)))
+    /** One dose of everything still open that day. */
+    fun takeAll(day: String): List<Intake> = intakes(call("food.supplementTakeAll", JSONObject().put("day", day)))
+    /** Takes back the day's doses of a product and answers the ids of the removed intakes. */
+    fun untake(id: String, day: String): List<String> =
+        call("food.supplementUntake", JSONObject().put("id", id).put("day", day))?.optJSONArray("ids")
+            ?.let { ids -> (0 until ids.length()).map { ids.optString(it) } }.orEmpty()
 
     // Food planned ahead
 

@@ -9273,7 +9273,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_ahead_dose_hint">一份，例如 1 粒胶囊</string>
     <string name="food_ahead_sizes">常见含量</string>
     <string name="food_ahead_in_one_dose">每份含量</string>
-    <string name="food_ahead_label_note">照标签填写含量。它们会与饮食一起计入营养素，不会写入 Health Connect。</string>
+    <string name="food_ahead_label_note">照标签填写含量。它们会与饮食一起计入营养素。</string>
     <string name="food_ahead_edit_supplement">编辑补充剂</string>
     <string name="food_ahead_iu">国际单位</string>
     <string name="food_ahead_with_plan">加上计划，当天共 %1$s 千卡。</string>
@@ -9296,4 +9296,10 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_ahead_eaten">已吃</string>
     <string name="food_ahead_edit">编辑</string>
     <string name="food_ahead_report">来自补充剂（已计入上表）：%1$s。</string>
+    <string name="food_ahead_all_taken">全部已服用</string>
+    <string name="food_ahead_add_all">全部添加</string>
+    <string name="food_ahead_write_supplements">将补充剂写入 Health Connect</string>
+    <string name="food_ahead_write_supplements_note">你标记为已服用的补充剂会按标签含量写入 Health Connect。如果其他 App 已在写入，请保持关闭。</string>
+    <string name="food_ahead_expanded">已展开</string>
+    <string name="food_ahead_collapsed">已折叠</string>
 </resources>

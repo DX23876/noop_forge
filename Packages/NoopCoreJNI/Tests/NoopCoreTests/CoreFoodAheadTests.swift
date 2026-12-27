@@ -98,4 +98,25 @@ final class CoreFoodAheadTests: XCTestCase {
         XCTAssertEqual(answer["kind"] as? String, "breakfast")
         XCTAssertEqual((answer["items"] as? [Any])?.count, 0)
     }
+
+    func testTakingAnswersWhatHealthConnectNeeds() async throws {
+        let store = try await WhoopStore.inMemory()
+        let day = LogicalDay.key(Date())
+        for (name, nutrient) in [("D3", "vitamin_d_ug"), ("Zink", "zinc_mg")] {
+            _ = await CoreFood.run("food.supplementSave", args: ["name": name, "amounts": [["nutrient": nutrient, "text": "10", "unit": 0]]], store: store)
+        }
+        let before = try object(await CoreFood.run("food.supplements", args: ["day": day], store: store))
+        XCTAssertEqual(before["offersAll"] as? Bool, true)
+        let all = try object(await CoreFood.run("food.supplementTakeAll", args: ["day": day], store: store))
+        let intakes = try XCTUnwrap(all["intakes"] as? [[String: Any]])
+        XCTAssertEqual(intakes.count, 2)
+        let zinc = try XCTUnwrap(intakes.first { $0["name"] as? String == "Zink" })
+        XCTAssertEqual((zinc["totals"] as? [String: Double])?["zinc_mg"], 10)
+        XCTAssertNotNil(zinc["takenAt"] as? Int)
+        let id = try XCTUnwrap(zinc["supplementId"] as? String)
+        let twice = try object(await CoreFood.run("food.supplementTake", args: ["id": id, "day": day, "onlyFirst": true], store: store))
+        XCTAssertEqual((twice["intakes"] as? [Any])?.count, 0)
+        let back = try object(await CoreFood.run("food.supplementUntake", args: ["id": id, "day": day], store: store))
+        XCTAssertEqual(back["ids"] as? [String], [zinc["id"] as? String].compactMap { $0 })
+    }
 }

@@ -18,7 +18,8 @@ Then more accuracy, speed and languages (2026-12-27): 378 everyday foods with ch
 all app languages, a wrong food swapped and remembered, migration v135:
 [`food-data/ACCURACY_AND_LANGUAGES.md`](food-data/ACCURACY_AND_LANGUAGES.md). Analysis migration required: no.
 
-Then supplements in the nutrients, the usual foods of a meal and planning ahead (2026-12-27), migrations v136 and v137:
+Then supplements in the nutrients, the usual foods of a meal and planning ahead (2026-12-27), migrations v136 and v137,
+supplements written to Health (switch, off) and a shorter Day view:
 [`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md). Analysis migration required: no.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)

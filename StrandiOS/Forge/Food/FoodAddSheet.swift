@@ -59,7 +59,7 @@ struct FoodAddSheet: View {
                 if search.query.isEmpty {
                     FoodCompanionSection(offers: companions, add: addCompanion)
                     // At breakfast the breakfast foods, above everything that is only recent.
-                    FoodUsualSection(kind: mealKind, foods: usualLeft, pick: pick, add: quickAdd)
+                    FoodUsualSection(kind: mealKind, foods: usualLeft, pick: pick, add: quickAdd, addAll: addUsual)
                     chatSection
                     recipeTextSection
                     if !model.pots.isEmpty { potsSection }
@@ -311,6 +311,7 @@ struct FoodAddSheet: View {
         let ids = Set(cart.map(\.item.id))
         return usual.filter { !ids.contains($0.item.id) }
     }
+    private func addUsual() { for food in usualLeft { quickAdd(food.item, food.grams) } }
     /// The recent foods the list has not shown above already.
     private var recentLeft: [FoodItem] {
         let shown = model.favouriteIds.union(usualLeft.map(\.item.id))

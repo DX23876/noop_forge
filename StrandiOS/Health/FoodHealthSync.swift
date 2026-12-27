@@ -14,6 +14,10 @@ enum FoodHealthSync {
     /// On by default once the wearer allowed Health; Settings › Food can turn it off.
     static let enabledKey = "food.health.write.enabled"
 
+    /// Supplements, off until the wearer turns it on: another app or a smart bottle may already write the same
+    /// vitamins, and Health would then hold them twice.
+    static let supplementsKey = "food.health.supplements.enabled"
+
     private static let store = HKHealthStore()
 
     /// Canonical nutrient -> Health type and unit. Water, alcohol, salt and the omega-3 split have no type
@@ -105,8 +109,13 @@ enum FoodHealthSync {
     static func removed(_ entries: [FoodLogEntry]) async {
         guard !HealthConnectionPolicy.isDisconnected() else { return }
         let ids = entries.compactMap { $0.healthId.flatMap(UUID.init(uuidString:)) }
-        guard !ids.isEmpty, let type = HKObjectType.correlationType(forIdentifier: .food) else { return }
-        let predicate = HKQuery.predicateForObjects(with: Set(ids))
+        guard !ids.isEmpty else { return }
+        await delete(HKQuery.predicateForObjects(with: Set(ids)))
+    }
+
+    /// Deletes the food correlations `predicate` finds, with the samples inside them.
+    private static func delete(_ predicate: NSPredicate) async {
+        guard let type = HKObjectType.correlationType(forIdentifier: .food) else { return }
         let found: [HKSample] = await withCheckedContinuation { continuation in
             let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
                                       sortDescriptors: nil) { _, samples, _ in continuation.resume(returning: samples ?? []) }
@@ -121,15 +130,49 @@ enum FoodHealthSync {
         try? await store.delete(objects)
     }
 
+    // MARK: Supplements
+
+    private static func supplementKey(_ id: String) -> String { "noop:supplement:\(id)" }
+
+    /// Writes what was taken, one record per intake with the amounts of the label. The record is found again by the
+    /// intake's id in its metadata, so nothing about it is kept in NOOP.
+    static func took(_ intakes: [SupplementIntake], store db: WhoopStore) async {
+        guard !HealthConnectionPolicy.isDisconnected(), UserDefaults.standard.bool(forKey: supplementsKey),
+              HKHealthStore.isHealthDataAvailable() else { return }
+        for intake in intakes {
+            guard let record = correlation(totals: intake.totals, at: intake.takenAt, name: intake.name, key: supplementKey(intake.id)),
+                  (try? await store.save(record)) != nil else { continue }
+            // Taken back while Health was still saving: the record goes again.
+            if let kept = try? await db.supplementIntakes(from: intake.day, to: intake.day), !kept.contains(where: { $0.id == intake.id }) {
+                await tookBack([intake.id])
+            }
+        }
+    }
+
+    /// Removes the records of intakes taken back, whether or not the switch is still on.
+    static func tookBack(_ ids: [String]) async {
+        guard !HealthConnectionPolicy.isDisconnected(), HKHealthStore.isHealthDataAvailable(), !ids.isEmpty else { return }
+        await delete(HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: ids.map(supplementKey)))
+    }
+
     /// One meal in Health from `entries` (one entry, or one pot portion's), named `name`; `key` is the entry's or the
     /// portion's id.
     static func correlation(for entries: [FoodLogEntry], name: String, key: String) -> HKCorrelation? {
-        guard let type = HKObjectType.correlationType(forIdentifier: .food),
-              let first = entries.min(by: { $0.loggedAt < $1.loggedAt }) else { return nil }
-        let at = Date(timeIntervalSince1970: TimeInterval(first.loggedAt))
-        let amounts = NutrientAmounts.sum(entries.map { NutrientAmounts(stored: $0.totals) })
+        guard let first = entries.min(by: { $0.loggedAt < $1.loggedAt }) else { return nil }
+        return correlation(NutrientAmounts.sum(entries.map { NutrientAmounts(stored: $0.totals) }), at: first.loggedAt, name: name,
+                           key: "noop:food:\(key)")
+    }
+
+    /// A supplement in Health; nil when nothing on its label has a type there (fish oil).
+    static func correlation(totals: FoodNutrientValues, at: Int, name: String, key: String) -> HKCorrelation? {
+        correlation(NutrientAmounts(stored: totals), at: at, name: name, key: key)
+    }
+
+    private static func correlation(_ amounts: NutrientAmounts, at stamp: Int, name: String, key: String) -> HKCorrelation? {
+        guard let type = HKObjectType.correlationType(forIdentifier: .food) else { return nil }
+        let at = Date(timeIntervalSince1970: TimeInterval(stamp))
         let metadata: [String: Any] = [HKMetadataKeyFoodType: name,
-                                       HKMetadataKeyExternalUUID: "noop:food:\(key)",
+                                       HKMetadataKeyExternalUUID: key,
                                        "com.noop.health.origin": "noop"]
         var samples = Set<HKSample>()
         for (nutrient, id, unit) in types {

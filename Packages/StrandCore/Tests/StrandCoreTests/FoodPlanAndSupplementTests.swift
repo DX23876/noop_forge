@@ -206,4 +206,32 @@ final class FoodPlanAndSupplementTests: XCTestCase {
         let kept = try await store.foodPlan(from: "2026-11-01", to: "2026-12-31")
         XCTAssertEqual(kept.map(\.day), ["2026-12-14", "2026-12-27"])
     }
+
+    func testAllTakenAddsOneDoseOfWhatIsStillOpen() async throws {
+        let store = try await WhoopStore.inMemory()
+        let day = "2026-12-27", now = Date(timeIntervalSince1970: 1_798_369_200)
+        let made = await FoodSupplements.save(store: store, id: nil, name: "D3", doseLabel: nil, perDose: ["vitamin_d_ug": 25])
+        let first = try XCTUnwrap(made)
+        await FoodSupplements.save(store: store, id: nil, name: "Zink", doseLabel: nil, perDose: ["zinc_mg": 10])
+        await FoodSupplements.save(store: store, id: nil, name: "Magnesium", doseLabel: nil, perDose: ["magnesium_mg": 200])
+        var rows = await FoodSupplements.day(store: store, day)
+        XCTAssertTrue(FoodSupplements.offersAll(rows))
+        let single = await FoodSupplements.take(store: store, id: first.id, day: day, onlyFirst: true, now: now)
+        let again = await FoodSupplements.take(store: store, id: first.id, day: day, onlyFirst: true, now: now)
+        XCTAssertNotNil(single)
+        XCTAssertNil(again, "a second quick tap adds no dose")
+
+        let added = await FoodSupplements.takeAll(store: store, day: day, now: now)
+        XCTAssertEqual(added.map(\.name).sorted(), ["Magnesium", "Zink"])
+        let nothing = await FoodSupplements.takeAll(store: store, day: day, now: now)
+        XCTAssertTrue(nothing.isEmpty)
+        rows = await FoodSupplements.day(store: store, day)
+        XCTAssertEqual(rows.map(\.doses), [1, 1, 1])
+        XCTAssertFalse(FoodSupplements.offersAll(rows))
+
+        await FoodSupplements.take(store: store, id: first.id, day: day, now: now)
+        let gone = try await store.deleteSupplementIntakes(supplementId: first.id, day: day)
+        XCTAssertEqual(gone.count, 2)
+        XCTAssertTrue(gone.contains(try XCTUnwrap(single).id))
+    }
 }

@@ -50,7 +50,7 @@ struct FoodSupplementSheet: View {
                 } header: {
                     Text("In one dose")
                 } footer: {
-                    Text("Copy the amounts from the label. They count in your nutrients beside what you eat, and stay out of Apple Health.")
+                    Text("Copy the amounts from the label. They count in your nutrients beside what you eat.")
                 }
             }
             .navigationTitle(target.row == nil ? Text("Add a supplement") : Text("Edit supplement"))

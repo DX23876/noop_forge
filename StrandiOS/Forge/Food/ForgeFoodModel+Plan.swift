@@ -20,15 +20,30 @@ extension ForgeFoodModel {
     /// One tap on a product: taken, or not after all.
     func toggle(_ row: FoodSupplements.Row, repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
-        if row.doses > 0 { try? await store.deleteSupplementIntakes(supplementId: row.id, day: day) }
-        else { await FoodSupplements.take(store: store, id: row.id, day: day) }
-        await supplementsChanged(store: store)
+        if row.doses > 0 {
+            let removed = (try? await store.deleteSupplementIntakes(supplementId: row.id, day: day)) ?? []
+            await supplementsChanged(store: store)
+            await FoodHealthSync.tookBack(removed)
+        } else {
+            await took([await FoodSupplements.take(store: store, id: row.id, day: day, onlyFirst: true)].compactMap { $0 }, store: store)
+        }
     }
 
     func takeAnother(_ row: FoodSupplements.Row, repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
-        await FoodSupplements.take(store: store, id: row.id, day: day)
+        await took([await FoodSupplements.take(store: store, id: row.id, day: day)].compactMap { $0 }, store: store)
+    }
+
+    /// One dose of everything still open on the shown day.
+    func takeAll(repo: Repository) async {
+        guard let store = await repo.storeHandle() else { return }
+        await took(await FoodSupplements.takeAll(store: store, day: day), store: store)
+    }
+
+    /// The page shows it at once; Health follows.
+    private func took(_ intakes: [SupplementIntake], store: WhoopStore) async {
         await supplementsChanged(store: store)
+        await FoodHealthSync.took(intakes, store: store)
     }
 
     func saveSupplement(id: String?, name: String, doseLabel: String, perDose: FoodNutrientValues, repo: Repository) async -> Bool {

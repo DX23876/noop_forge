@@ -6,6 +6,7 @@ import StrandCore
 struct FoodSupplementsCard: View {
     let rows: [FoodSupplements.Row]
     let toggle: (FoodSupplements.Row) -> Void
+    let takeAll: () -> Void
     let another: (FoodSupplements.Row) -> Void
     let edit: (FoodSupplements.Row) -> Void
     let delete: (FoodSupplements.Row) -> Void
@@ -14,6 +15,19 @@ struct FoodSupplementsCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if FoodSupplements.offersAll(rows) {
+                Button(action: takeAll) {
+                    HStack {
+                        Text("All taken").font(ForgeFont.body.weight(.semibold)).foregroundStyle(ForgeColor.nutritionInk)
+                        Spacer()
+                        Image(systemName: "checkmark.circle").font(.title3).foregroundStyle(ForgeColor.nutritionInk)
+                    }
+                    .frame(minHeight: 48)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                Divider()
+            }
             ForEach(rows) { row in
                 product(row)
                 Divider()

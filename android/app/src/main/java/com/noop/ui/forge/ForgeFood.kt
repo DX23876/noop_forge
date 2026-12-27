@@ -63,6 +63,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -183,7 +184,14 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var burnedByDay by remember { mutableStateOf(ForgeTabCache.get<Map<String, Double>>("food.burnedByDay") ?: emptyMap()) }
     var revision by remember { mutableIntStateOf(0) }
     // Supplements and food planned ahead (2026-12-27), as iOS `ForgeFoodModel+Plan`.
-    var supplements by remember { mutableStateOf<List<com.noop.core.CoreFoodAhead.Supplement>>(emptyList()) }
+    var supplements by remember { mutableStateOf(com.noop.core.CoreFoodAhead.SupplementDay()) }
+    var moreOpen by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getBoolean(FOOD_DAY_MORE, false)) }
+    // A fast that runs or ended today or yesterday: the timer is in use and stands beside the meals.
+    var fasted by remember { mutableStateOf(false) }
+    val coreData by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    LaunchedEffect(coreData, revision) {
+        fasted = withContext(Dispatchers.IO) { com.noop.core.CoreFasting.state(context) }?.let { it.running != null || it.ended.isNotEmpty() } == true
+    }
     var planned by remember { mutableStateOf<com.noop.core.CoreFoodAhead.Plan?>(null) }
     // The supplement page: a product being changed, or none for a new one.
     var editingSupplement by remember { mutableStateOf<com.noop.core.CoreFoodAhead.Supplement?>(null) }
@@ -665,6 +673,41 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         0.7f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f), 0.92f to androidx.compose.ui.graphics.Color.Transparent),
                         blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
                 })
+        val fastingInUse = fasted && day == logicalDayNow()
+        val shownDay = day.toString()
+        fun changeSupplements(change: suspend () -> Unit) {
+            scope.launch {
+                withContext(Dispatchers.IO) { change() }
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                reload()
+            }
+        }
+        // The fasting timer (Forge wave 2, as iOS): a plain clock, started and ended here or from Log.
+        val fastingSection: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                FoodSectionHeader(stringResource(R.string.w23_fasting))
+                FoodFastingCard(undo, revision)
+            }
+        }
+        val supplementsSection: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                FoodSectionHeader(stringResource(R.string.food_ahead_supplements))
+                FoodSupplementsCard(supplements.rows, supplements.offersAll, onTakeAll = {
+                    changeSupplements { FoodHealthConnect.tookSupplements(context) { com.noop.core.CoreFoodAhead.takeAll(shownDay) } }
+                }, onToggle = { row ->
+                    changeSupplements {
+                        if (row.doses > 0) FoodHealthConnect.tookSupplementsBack(context) { com.noop.core.CoreFoodAhead.untake(row.id, shownDay) }
+                        else FoodHealthConnect.tookSupplements(context) { com.noop.core.CoreFoodAhead.take(row.id, shownDay, onlyFirst = true) }
+                    }
+                }, onAnother = { row ->
+                    changeSupplements {
+                        FoodHealthConnect.tookSupplements(context) { com.noop.core.CoreFoodAhead.take(row.id, shownDay, onlyFirst = false) }
+                    }
+                }, onEdit = { editingSupplement = it }, onDelete = { row ->
+                    scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodAhead.deleteSupplement(row.id) }; reload() }
+                }, onAdd = { addingSupplement = true })
+            }
+        }
         // Lazy (2026-12-19), as the iPhone's page: a scrolling Column composed every card at once, below the fold
         // included. The top item carries the header and the plate, taller than the picture, so the picture follows
         // the scroll exactly while it can be seen.
@@ -741,59 +784,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                 CoreDietPlan.save(context, next); dietPlan = next
                             }
                         }
-                        // The day's burn and drinking as two rows of one card, as iOS `FoodEnergyWaterCard` (unslop round 2026-12-19).
-                        if (day == logicalDayNow()) {
-                            FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
-                                                onHydration = if (MoreDest.Hydration.shown(context)) {
-                                                    { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
-                                                } else null)
-                        }
                         summary?.otherKcal?.let { kcal -> FoodOtherIntakeNote(kcal, summary?.otherSource ?: "") }
-                    }
-                }
-                if (keptMeals.isNotEmpty() || favouriteFoods.isNotEmpty()) item(key = "day.favourites") {
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        FoodSectionHeader(stringResource(R.string.food_favourites))
-                        FoodFavouritesBar(keptMeals, favouriteFoods, favouriteMotifs, onLogMeal = { kept ->
-                            scope.launch {
-                                val at = if (day == logicalDayNow()) Instant.now().epochSecond
-                                         else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
-                                withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, com.noop.core.CoreFoodNotes.log(kept.id, at)) }
-                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                reload()
-                            }
-                        }, onPickFood = { favouritePick = it }, onEditMeal = { buildingMeal = it }, onRemoveMeal = { kept ->
-                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) }; reload() }
-                        })
-                    }
-                }
-                if (ideas.isNotEmpty()) item(key = "day.ideas") {
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        FoodSectionHeader(stringResource(R.string.food_ideas_title))
-                        FoodIdeasCard(ideas) { idea ->
-                            // The page reads again after each one, so a quick second press would log it twice.
-                            if (!loggingIdea) scope.launch {
-                                loggingIdea = true
-                                val at = Instant.now().epochSecond
-                                withContext(Dispatchers.IO) {
-                                    FoodHealthConnect.wrote(context, if (idea.kind == "pot")
-                                        com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
-                                    else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
-                                }
-                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                reload()
-                                loggingIdea = false
-                            }
-                        }
-                    }
-                }
-                if (day == logicalDayNow()) item(key = "day.fasting") {
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        // The fasting timer beside the meals (Forge wave 2, as iOS): a plain clock, started and ended here or from Log.
-                        if (day == logicalDayNow()) {
-                            FoodSectionHeader(stringResource(R.string.w23_fasting))
-                            FoodFastingCard(undo, revision)
-                        }
                     }
                 }
                 planned?.takeIf { it.meals.isNotEmpty() || (day == logicalDayNow() && it.ahead.isNotEmpty()) }?.let { plan ->
@@ -822,6 +813,23 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         }
                     }
                 }
+                if (keptMeals.isNotEmpty() || favouriteFoods.isNotEmpty()) item(key = "day.favourites") {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                        FoodSectionHeader(stringResource(R.string.food_favourites))
+                        FoodFavouritesBar(keptMeals, favouriteFoods, favouriteMotifs, onLogMeal = { kept ->
+                            scope.launch {
+                                val at = if (day == logicalDayNow()) Instant.now().epochSecond
+                                         else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
+                                withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, com.noop.core.CoreFoodNotes.log(kept.id, at)) }
+                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                reload()
+                            }
+                        }, onPickFood = { favouritePick = it }, onEditMeal = { buildingMeal = it }, onRemoveMeal = { kept ->
+                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) }; reload() }
+                        })
+                    }
+                }
+                if (fastingInUse) item(key = "day.fasting") { fastingSection() }
                 item(key = "day.mealsHeader") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         FoodSectionHeader(stringResource(R.string.food_meals))
@@ -855,25 +863,47 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     }
                     if (s.empty.isNotEmpty()) item(key = "day.empty") { FoodEmptyMealsCard(s.empty) { addTo(it) } }
                 }
-                // Not on a day ahead: nothing can be taken there yet.
-                if (!ahead) item(key = "day.supplements") {
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        FoodSectionHeader(stringResource(R.string.food_ahead_supplements))
-                        FoodSupplementsCard(supplements, onToggle = { row ->
-                            scope.launch {
-                                withContext(Dispatchers.IO) {
-                                    if (row.doses > 0) com.noop.core.CoreFoodAhead.untake(row.id, day.toString())
-                                    else com.noop.core.CoreFoodAhead.take(row.id, day.toString())
-                                }
-                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                                reload()
-                            }
-                        }, onAnother = { row ->
-                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodAhead.take(row.id, day.toString()) }; reload() }
-                        }, onEdit = { editingSupplement = it }, onDelete = { row ->
-                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodAhead.deleteSupplement(row.id) }; reload() }
-                        }, onAdd = { addingSupplement = true })
+                if (!ahead && supplements.rows.isNotEmpty()) item(key = "day.supplements") { supplementsSection() }
+                // The day's burn and drinking as two rows of one card, as iOS `FoodEnergyWaterCard` (unslop round 2026-12-19).
+                if (day == logicalDayNow()) item(key = "day.energy") {
+                    FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
+                                        onHydration = if (MoreDest.Hydration.shown(context)) {
+                                            { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
+                                        } else null)
+                }
+                // What is not needed every day, behind one row (owner, 2026-12-27, as iOS `moreSection`). What is in use
+                // stands on the page itself.
+                val idleFasting = day == logicalDayNow() && !fastingInUse
+                val firstSupplement = supplements.rows.isEmpty()
+                if (!ahead && (ideas.isNotEmpty() || idleFasting || firstSupplement)) {
+                    item(key = "day.more") {
+                        FoodMoreRow(moreOpen) {
+                            moreOpen = !moreOpen
+                            com.noop.ui.NoopPrefs.of(context).edit().putBoolean(FOOD_DAY_MORE, moreOpen).apply()
+                        }
                     }
+                    if (moreOpen && ideas.isNotEmpty()) item(key = "day.ideas") {
+                        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                            FoodSectionHeader(stringResource(R.string.food_ideas_title))
+                            FoodIdeasCard(ideas) { idea ->
+                                // The page reads again after each one, so a quick second press would log it twice.
+                                if (!loggingIdea) scope.launch {
+                                    loggingIdea = true
+                                    val at = Instant.now().epochSecond
+                                    withContext(Dispatchers.IO) {
+                                        FoodHealthConnect.wrote(context, if (idea.kind == "pot")
+                                            com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
+                                        else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
+                                    }
+                                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                    reload()
+                                    loggingIdea = false
+                                }
+                            }
+                        }
+                    }
+                    if (moreOpen && idleFasting) item(key = "day.fastingIdle") { fastingSection() }
+                    if (moreOpen && firstSupplement) item(key = "day.supplementsFirst") { supplementsSection() }
                 }
                 item(key = "day.footer") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -1525,7 +1555,9 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
         if (query.isBlank()) {
             FoodCompanionsCard(companions) { offer -> cart.add(CoreFood.CartLine.quick(offer.item, offer.grams, portionName)) }
             // At breakfast the breakfast foods, above everything that is only recent.
-            FoodUsualCard(usual?.kind ?: mealKind, usualLeft, onPick = { portionFor = it.item }) {
+            FoodUsualCard(usual?.kind ?: mealKind, usualLeft, onPick = { portionFor = it.item }, onAddAll = {
+                cart.addAll(usualLeft.map { CoreFood.CartLine.quick(it.item, it.grams, portionName) })
+            }) {
                 cart.add(CoreFood.CartLine.quick(it.item, it.grams, portionName))
             }
             FoodChatCard(onPaste = { blockText = it })
@@ -1924,6 +1956,10 @@ internal class FoodDataPrefs(context: android.content.Context) {
         get() = prefs.getBoolean(FoodHealthConnect.PREF_WRITE, true)
         set(value) { prefs.edit().putBoolean(FoodHealthConnect.PREF_WRITE, value).apply() }
 
+    var writeSupplements: Boolean
+        get() = prefs.getBoolean(FoodHealthConnect.PREF_WRITE_SUPPLEMENTS, false)
+        set(value) { prefs.edit().putBoolean(FoodHealthConnect.PREF_WRITE_SUPPLEMENTS, value).apply() }
+
     companion object {
         const val NONE = "none"; const val ONLINE = "online"; const val PACKS = "packs"
         /** Region -> Open Food Facts tag for the common countries (the full table is `FoodCountries` in the core). */
@@ -2066,6 +2102,7 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
     val context = LocalContext.current
     val prefs = remember { FoodDataPrefs(context) }
     var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
+    var writeSupplements by remember { mutableStateOf(prefs.writeSupplements) }
     var estimateMissing by remember { mutableStateOf(prefs.estimateMissing) }
     val permissions = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { }
@@ -2091,6 +2128,14 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.food_write_health), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
             Switch(writeHealth, { writeHealth = it; prefs.writeHealth = it })
+        }
+        // In Food data only: the first-visit setup asks for nothing about supplements, as on iOS.
+        if (scroll != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.food_ahead_write_supplements), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                Switch(writeSupplements, { writeSupplements = it; prefs.writeSupplements = it })
+            }
+            Text(stringResource(R.string.food_ahead_write_supplements_note), style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
         ForgeLinkRow(stringResource(R.string.food_allow_health), null) { permissions.launch(FoodHealthConnect.READ + FoodHealthConnect.WRITE) }
     }

@@ -9453,7 +9453,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_ahead_dose_hint">One dose, for example 1 capsule</string>
     <string name="food_ahead_sizes">Usual sizes</string>
     <string name="food_ahead_in_one_dose">In one dose</string>
-    <string name="food_ahead_label_note">Copy the amounts from the label. They count in your nutrients beside what you eat, and stay out of Health Connect.</string>
+    <string name="food_ahead_label_note">Copy the amounts from the label. They count in your nutrients beside what you eat.</string>
     <string name="food_ahead_edit_supplement">Edit supplement</string>
     <string name="food_ahead_iu">IU</string>
     <string name="food_ahead_with_plan">With the plan, the day comes to %1$s kcal.</string>
@@ -9476,4 +9476,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_ahead_eaten">Ate it</string>
     <string name="food_ahead_edit">Edit</string>
     <string name="food_ahead_report">From supplements, included above: %1$s.</string>
+    <string name="food_ahead_all_taken">All taken</string>
+    <string name="food_ahead_add_all">Add all</string>
+    <string name="food_ahead_write_supplements">Write supplements to Health Connect</string>
+    <string name="food_ahead_write_supplements_note">What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.</string>
+    <string name="food_ahead_expanded">Expanded</string>
+    <string name="food_ahead_collapsed">Collapsed</string>
 </resources>
