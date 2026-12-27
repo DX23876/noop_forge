@@ -345,9 +345,13 @@ struct StressView: View {
                         .frame(width: 112, height: 112)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint)
+                        // The night's figure, named as one: the Day chart below has its own readings and may still
+                        // have none, which read as a contradiction beside a bare score.
                         if let asOf = model.staleDateText {
                             Text("Last reading \(asOf)").font(StrandFont.footnote.weight(.semibold))
                                 .foregroundStyle(StrandPalette.statusWarningForeground)
+                        } else {
+                            Text("From last night").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         }
                         Text(model.explanation).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -359,8 +363,8 @@ struct StressView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 forgeBands(score: model.score)
-                if model.sparkValues.count > 1 {
-                    forgeRecent(model.sparkValues)
+                if model.recentDays.filter({ $0.value != nil }).count > 1 {
+                    forgeRecent(model.recentDays)
                 }
             }
         }
@@ -408,22 +412,32 @@ struct StressView: View {
     }
 
     /// The last two weeks as bars on the same three bands, today brightest.
-    private func forgeRecent(_ values: [Double]) -> some View {
+    private func forgeRecent(_ days: [(day: String, value: Double?)]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .bottom, spacing: 4) {
-                ForEach(Array(values.enumerated()), id: \.offset) { i, v in
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(Self.recentBarColor(v, today: i == values.count - 1))
-                        .frame(height: max(4, 54 * CGFloat(min(max(v, 0), 3) / 3)))
-                        .frame(maxWidth: .infinity)
+                ForEach(days, id: \.day) { day in
+                    if let v = day.value {
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(Self.recentBarColor(v, today: day.day == days.last?.day))
+                            .frame(height: max(4, 54 * CGFloat(min(max(v, 0), 3) / 3)))
+                            .frame(maxWidth: .infinity)
+                    } else {
+                        // A day without a reading is a short line on the floor, never a low bar.
+                        Rectangle().fill(StrandPalette.textTertiary).frame(width: 6, height: 1).frame(maxWidth: .infinity)
+                    }
                 }
             }
             .frame(height: 54, alignment: .bottom)
-            Text("The last \(values.count) days").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+            HStack {
+                Text(verbatim: days.first.map { SleepModel.shortDayLabel($0.day) } ?? "")
+                Spacer()
+                Text(verbatim: days.last.map { SleepModel.shortDayLabel($0.day) } ?? "")
+            }
+            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("The last \(values.count) days"))
-        .accessibilityValue(Text(values.map { Self.forgeLevel($0) }.joined(separator: ", ")))
+        .accessibilityLabel(Text("The last \(days.count) days"))
+        .accessibilityValue(Text(days.map { $0.value.map { Self.forgeLevel($0) } ?? String(localized: "No reading") }.joined(separator: ", ")))
     }
 
     private func forgeMarkers(_ model: StressModel) -> some View {
@@ -431,13 +445,13 @@ struct StressView: View {
             VStack(spacing: 0) {
                 forgeMarkerRow(String(localized: "Resting heart rate"), detail: model.staleDateText ?? String(localized: "this morning"),
                                value: model.rhrToday.map { "\($0)" } ?? "—", unit: "bpm",
-                               chip: Self.forgeDeltaChip(model.rhrDelta, higherIsStress: true))
+                               chip: Self.forgeDeltaChip(model.rhrDelta, unit: "bpm", higherIsStress: true))
                 Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
                 forgeMarkerRow(String(localized: "HRV"), detail: model.staleDateText ?? String(localized: "last night"),
                                value: model.hrvToday.map { "\(Int($0.rounded()))" } ?? "—", unit: "ms",
-                               chip: Self.forgeDeltaChip(model.hrvDelta, higherIsStress: false))
+                               chip: Self.forgeDeltaChip(model.hrvDelta, unit: "ms", higherIsStress: false))
                 Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
-                forgeMarkerRow(String(localized: "Calm time"), detail: model.calmTimeCaption,
+                forgeMarkerRow(String(localized: "Calm days"), detail: model.calmTimeCaption,
                                value: model.calmTimeValue, unit: nil, chip: nil)
             }
         }
@@ -445,11 +459,12 @@ struct StressView: View {
 
     /// The same rule as the classic tiles: no chip without a delta, "usual" inside half a unit, otherwise
     /// the change tinted by whether it points toward stress.
-    private static func forgeDeltaChip(_ delta: Double?, higherIsStress: Bool) -> (String, Color)? {
+    private static func forgeDeltaChip(_ delta: Double?, unit: String, higherIsStress: Bool) -> (String, Color)? {
         guard let delta else { return nil }
         guard abs(delta) >= 0.5 else { return (String(localized: "usual"), StrandPalette.textTertiary) }
         let up = delta > 0
-        let text = String(localized: "\(up ? "+" : "−")\(Int(abs(delta).rounded())) vs usual")
+        let amount = "\(Int(abs(delta).rounded())) \(unit)"
+        let text = up ? String(localized: "\(amount) above usual") : String(localized: "\(amount) below usual")
         return (text, up == higherIsStress ? StrandPalette.statusWarning : StrandPalette.statusPositive)
     }
 
@@ -830,7 +845,7 @@ struct StressView: View {
             )
             // Estimated calm time — share of recent days spent in the LOW band.
             StatTile(
-                label: "Calm time",
+                label: "Calm days",
                 value: model.calmTimeValue,
                 caption: model.calmTimeCaption,
                 accent: StressRamp.calm
@@ -1146,6 +1161,14 @@ struct StressModel {
     /// Last up-to-14 trend values, for the hero tile sparkline.
     var sparkValues: [Double] { Array(fullTrend.suffix(14)).map(\.value) }
 
+    /// The fourteen calendar days up to the reading's, a day without a reading as nil: fourteen readings in a row under
+    /// "the last 14 days" hid the days the strap was off.
+    var recentDays: [(day: String, value: Double?)] {
+        guard let last = readings.last?.day else { return [] }
+        let byDay = Dictionary(readings.suffix(14).map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b })
+        return (0..<14).reversed().map { WeeklyDigestEngine.addDays(last, -$0) }.map { ($0, byDay[$0]) }
+    }
+
     private static let dayParser: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -1202,7 +1225,7 @@ struct StressModel {
             let calm = recent.filter { $0.value < 1.0 }.count
             let pct = Int((Double(calm) / Double(recent.count) * 100).rounded())
             self.calmTimeValue = UnitFormatter.percentText("\(pct)")
-            self.calmTimeCaption = String(localized: "low-stress days · \(recent.count)d")
+            self.calmTimeCaption = String(localized: "of your last \(recent.count) days")
         }
     }
 }
@@ -1219,27 +1242,27 @@ extension StressMath {
         switch band {
         case .high:
             if rhrUp && hrvDn {
-                return String(localized: "Resting HR is elevated and HRV is below your baseline, both classic signs of high activation. Prioritise rest, hydration and an easy day.")
+                return String(localized: "Your resting pulse is up and your HRV is below your usual. Rest, drink enough and take it easy today.")
             } else if hrvDn {
-                return String(localized: "HRV has dropped well below your baseline, pointing to elevated stress or fatigue. Ease off and give your body time to recover.")
+                return String(localized: "Your HRV is well below your usual. Ease off and give your body time.")
             } else if rhrUp {
-                return String(localized: "Resting heart rate is running high versus your norm. Your body is under load today. Keep effort light.")
+                return String(localized: "Your resting pulse is above your usual. Your body is busy, so keep today light.")
             }
-            return String(localized: "Your autonomic markers are skewed toward stress today. Treat it as a recovery-focused day.")
+            return String(localized: "Resting pulse and HRV together point to stress. Make today an easy day.")
         case .medium:
             if rhrUp || hrvDn {
                 return rhrUp
-                    ? String(localized: "Slightly off baseline (resting HR is a touch high), so you're moderately activated. Nothing alarming; just don't overreach.")
-                    : String(localized: "Slightly off baseline (HRV is a little low), so you're moderately activated. Nothing alarming; just don't overreach.")
+                    ? String(localized: "Your resting pulse is a little above your usual. Nothing alarming, just don't overdo it.")
+                    : String(localized: "Your HRV is a little below your usual. Nothing alarming, just don't overdo it.")
             }
-            return String(localized: "You're sitting around your typical autonomic baseline: moderate stress, a normal, balanced day.")
+            return String(localized: "Resting pulse and HRV are about where they usually are. A normal day.")
         case .low:
             if rhrDn && hrvUp {
-                return String(localized: "Resting heart rate is low and HRV is up. Your nervous system looks well-recovered and calm. A great day to push if you want to.")
+                return String(localized: "Your resting pulse is low and your HRV is up. You look calm and rested, a good day to push if you want to.")
             } else if hrvUp {
-                return String(localized: "HRV is above baseline, a sign of a relaxed, well-recovered nervous system. Stress is low.")
+                return String(localized: "Your HRV is above your usual, a sign that you are relaxed and rested.")
             }
-            return String(localized: "Resting heart rate and HRV are sitting at or below baseline: low physiological stress. You're in a calm, recovered state.")
+            return String(localized: "Little stress: resting pulse and HRV look calm and rested.")
         }
     }
 }
@@ -1571,7 +1594,7 @@ private struct StressPreviewHarness: View {
                              delta: "+3 vs base", deltaColor: StrandPalette.statusWarning)
                     StatTile(label: "HRV", value: "48 ms", accent: StrandPalette.metricPurple,
                              delta: "−8 vs base", deltaColor: StrandPalette.statusWarning)
-                    StatTile(label: "Calm time", value: "58%", caption: "low-stress days · 30d",
+                    StatTile(label: "Calm days", value: "58%", caption: "of your last 30 days",
                              accent: StressRamp.calm)
                 }
 

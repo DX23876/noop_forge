@@ -502,16 +502,17 @@ private fun ForgeStressHero(model: StressModel) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(model.band.title, style = NoopType.title2.copy(fontWeight = FontWeight.Bold), color = tint)
-                    model.staleDateText?.let {
-                        Text(StudioText.t("Last reading %@", it), style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
-                             color = Palette.statusWarningForeground)
-                    }
+                    // The night's figure, named as one: the Day chart below has its own readings and may still have none.
+                    val stale = model.staleDateText
+                    if (stale != null) Text(StudioText.t("Last reading %@", stale),
+                        style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarningForeground)
+                    else Text(StudioText.t("From last night"), style = NoopType.footnote, color = Palette.textSecondary)
                     Text(model.explanation, style = NoopType.subhead, color = Palette.textSecondary)
                 }
             }
             ForgeStressBands(model.score)
-            val recent = model.fullTrend.takeLast(14).map { it.value }
-            if (recent.size > 1) ForgeStressRecent(recent)
+            val recent = model.recentDays()
+            if (recent.count { it.second != null } > 1) ForgeStressRecent(recent)
         }
     }
 }
@@ -560,19 +561,27 @@ private fun recentBarColor(value: Double, today: Boolean): Color {
 
 /** The last two weeks as bars on the same three bands, today brightest. */
 @Composable
-private fun ForgeStressRecent(values: List<Double>) {
-    val caption = StudioText.t("The last %lld days", values.size)
-    val spoken = values.joinToString(", ") { forgeLevel(it) }
+private fun ForgeStressRecent(days: List<Pair<String, Double?>>) {
+    val caption = StudioText.t("The last %lld days", days.size)
+    val missing = StudioText.t("No reading")
+    val spoken = days.joinToString(", ") { (_, v) -> v?.let(::forgeLevel) ?: missing }
     Column(Modifier.clearAndSetSemantics { contentDescription = caption; stateDescription = spoken },
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            values.forEachIndexed { i, v ->
-                Box(Modifier.weight(1f).height(maxOf(4f, 54f * (v.coerceIn(0.0, 3.0) / 3).toFloat()).dp)
-                    .background(recentBarColor(v, today = i == values.lastIndex), RoundedCornerShape(3.dp)))
+            days.forEachIndexed { i, (_, v) ->
+                if (v == null) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    // A day without a reading is a short line on the floor, never a low bar.
+                    Box(Modifier.width(6.dp).height(1.dp).background(Palette.textTertiary))
+                } else Box(Modifier.weight(1f).height(maxOf(4f, 54f * (v.coerceIn(0.0, 3.0) / 3).toFloat()).dp)
+                    .background(recentBarColor(v, today = i == days.lastIndex), RoundedCornerShape(3.dp)))
             }
         }
-        Text(caption, style = NoopType.footnote, color = Palette.textSecondary)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(days.first().first, days.last().first).forEach {
+                Text(shortDayLabel(it), style = NoopType.caption, color = Palette.textSecondary)
+            }
+        }
     }
 }
 
@@ -582,22 +591,23 @@ private fun ForgeStressMarkers(model: StressModel) {
     NoopCard(padding = 0.dp) {
         Column {
             ForgeMarkerRow(StudioText.t("Resting heart rate"), model.staleDateText ?: StudioText.t("this morning"),
-                           model.rhrToday?.toString() ?: "—", "bpm", forgeDeltaChip(model.rhrDelta, higherIsStress = true))
+                           model.rhrToday?.toString() ?: "—", "bpm", forgeDeltaChip(model.rhrDelta, "bpm", higherIsStress = true))
             HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 16.dp))
             ForgeMarkerRow(StudioText.t("HRV"), model.staleDateText ?: StudioText.t("last night"),
-                           model.hrvToday?.roundToInt()?.toString() ?: "—", "ms", forgeDeltaChip(model.hrvDelta, higherIsStress = false))
+                           model.hrvToday?.roundToInt()?.toString() ?: "—", "ms", forgeDeltaChip(model.hrvDelta, "ms", higherIsStress = false))
             HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 16.dp))
-            ForgeMarkerRow(StudioText.t("Calm time"), model.calmTimeCaption, model.calmTimeValue, null, null)
+            ForgeMarkerRow(StudioText.t("Calm days"), model.calmTimeCaption, model.calmTimeValue, null, null)
         }
     }
 }
 
 /** No chip without a delta, "usual" inside half a unit, otherwise the change tinted by whether it points to stress. */
-private fun forgeDeltaChip(delta: Double?, higherIsStress: Boolean): Pair<String, Color>? {
+private fun forgeDeltaChip(delta: Double?, unit: String, higherIsStress: Boolean): Pair<String, Color>? {
     delta ?: return null
     if (abs(delta) < 0.5) return StudioText.t("usual") to Palette.textTertiary
     val up = delta > 0
-    return StudioText.t("%@%lld vs usual", if (up) "+" else "−", abs(delta).roundToInt()) to
+    val amount = "${abs(delta).roundToInt()} $unit"
+    return StudioText.t(if (up) "%@ above usual" else "%@ below usual", amount) to
         (if (up == higherIsStress) Palette.statusWarningForeground else Palette.statusPositive)
 }
 
@@ -1523,7 +1533,7 @@ private fun StressTiles(model: StressModel) {
             // Estimated calm time — share of recent days spent in the LOW band.
             StatTile(
                 modifier = m,
-                label = uiString(R.string.l10n_stress_screen_calm_time_fa546d52),
+                label = StudioText.t("Calm days"),
                 value = model.calmTimeValue,
                 caption = model.calmTimeCaption,
                 accent = StressRamp.CALM,
@@ -1942,6 +1952,9 @@ internal class StressModel private constructor(
 ) {
     data class TrendPoint(val day: String, val value: Double)
 
+    /** The fourteen calendar days up to the reading's, a day without a reading as null (iOS `StressModel.recentDays`). */
+    fun recentDays(count: Int = 14): List<Pair<String, Double?>> = recentDays(fullTrend, count)
+
     /** The full daily proxy trend, sliced to the selected trailing window (count-based,
      *  matching the day budget). Falls back to ALL when the trailing slice has < 2 points.
      *
@@ -1957,6 +1970,12 @@ internal class StressModel private constructor(
     }
 
     companion object {
+        fun recentDays(trend: List<TrendPoint>, count: Int): List<Pair<String, Double?>> {
+            val last = trend.lastOrNull()?.let { runCatching { java.time.LocalDate.parse(it.day) }.getOrNull() } ?: return emptyList()
+            val byDay = trend.takeLast(count).associate { it.day to it.value }
+            return (count - 1 downTo 0).map { last.minusDays(it.toLong()).toString() }.map { it to byDay[it] }
+        }
+
         /**
          * Today's model for [days] (oldest first) and the stored "stress" series, scored by the core (`stress.daily`,
          * `StressMath.daily`) with the recalibration cut, so a day without a stored row reads the one daily formula
@@ -1971,9 +1990,9 @@ internal class StressModel private constructor(
 
         /**
          * The model for the core's reading; the band, the words and the calm share are presentation. [text] resolves
-         * the explanation's string resources; tests pass their own, the app the localized copy.
+         * the explanation's keys; tests pass their own, the app the localized copy.
          */
-        fun build(daily: CoreStress.Daily?, text: (Int) -> String = { uiString(it) }): StressModel? {
+        fun build(daily: CoreStress.Daily?, text: (String) -> String = { StudioText.t(it) }): StressModel? {
             daily ?: return null
             val band = StressBand.forScore(daily.score)
             val pts = daily.trend.map { (day, value) -> TrendPoint(day, value) }
@@ -1989,7 +2008,7 @@ internal class StressModel private constructor(
                 val calm = recent.count { it.value < 1.0 }
                 val pct = (calm.toDouble() / recent.size * 100).roundToInt()
                 calmValue = "$pct%"
-                calmCaption = com.noop.core.StudioText.t("low-stress days · %lldd", recent.size)
+                calmCaption = com.noop.core.StudioText.t("of your last %lld days", recent.size)
             }
 
             return StressModel(
@@ -1998,8 +2017,8 @@ internal class StressModel private constructor(
                 // The verdicts speak about today ("a great day to push"); an older reading gets a sentence that says what
                 // it is instead, as iOS's `StressModel` (photo round 2026-12-08).
                 explanation = if (daily.day == java.time.LocalDate.now().toString())
-                    text(explanationId(band, daily.rhrDelta, daily.hrvDelta))
-                else text(R.string.stress_expl_stale),
+                    text(explanationKey(band, daily.rhrDelta, daily.hrvDelta))
+                else text("This is your last reading, not today's. Wear the strap tonight for a current one."),
                 rhrToday = daily.rhrToday,
                 hrvToday = daily.hrvToday,
                 rhrDelta = daily.rhrDelta,
@@ -2019,27 +2038,27 @@ internal class StressModel private constructor(
             )
         }
 
-        private fun explanationId(band: StressBand, rhrDelta: Double?, hrvDelta: Double?): Int {
+        private fun explanationKey(band: StressBand, rhrDelta: Double?, hrvDelta: Double?): String {
             val rhrUp = (rhrDelta ?: 0.0) > 1.0
             val hrvDn = (hrvDelta ?: 0.0) < -1.0
             val hrvUp = (hrvDelta ?: 0.0) > 1.0
             val rhrDn = (rhrDelta ?: 0.0) < -1.0
             return when (band) {
                 StressBand.High -> when {
-                    rhrUp && hrvDn -> R.string.stress_expl_high_both
-                    hrvDn -> R.string.stress_expl_high_hrv
-                    rhrUp -> R.string.stress_expl_high_rhr
-                    else -> R.string.stress_expl_high_other
+                    rhrUp && hrvDn -> "Your resting pulse is up and your HRV is below your usual. Rest, drink enough and take it easy today."
+                    hrvDn -> "Your HRV is well below your usual. Ease off and give your body time."
+                    rhrUp -> "Your resting pulse is above your usual. Your body is busy, so keep today light."
+                    else -> "Resting pulse and HRV together point to stress. Make today an easy day."
                 }
                 StressBand.Medium -> when {
-                    rhrUp -> R.string.stress_expl_mid_rhr
-                    hrvDn -> R.string.stress_expl_mid_hrv
-                    else -> R.string.stress_expl_mid_other
+                    rhrUp -> "Your resting pulse is a little above your usual. Nothing alarming, just don't overdo it."
+                    hrvDn -> "Your HRV is a little below your usual. Nothing alarming, just don't overdo it."
+                    else -> "Resting pulse and HRV are about where they usually are. A normal day."
                 }
                 StressBand.Low -> when {
-                    rhrDn && hrvUp -> R.string.stress_expl_low_both
-                    hrvUp -> R.string.stress_expl_low_hrv
-                    else -> R.string.stress_expl_low_other
+                    rhrDn && hrvUp -> "Your resting pulse is low and your HRV is up. You look calm and rested, a good day to push if you want to."
+                    hrvUp -> "Your HRV is above your usual, a sign that you are relaxed and rested."
+                    else -> "Little stress: resting pulse and HRV look calm and rested."
                 }
             }
         }

@@ -218,7 +218,7 @@ private fun DoseResponseCard(card: DoseCardData) {
                 ConfidencePill(r.confidence)
             }
 
-            Text(doseSentence(r, card.outcomeName), style = NoopType.body, color = Palette.textSecondary)
+            Text(doseSentence(r, card.outcomeTitle, card.outcome.amount(r.perUnit)), style = NoopType.body, color = Palette.textSecondary)
 
             // The prior-shrunk curve.
             DoseCurveChart(
@@ -229,6 +229,11 @@ private fun DoseResponseCard(card: DoseCardData) {
                     .height(132.dp)
                     .clearAndSetSemantics { contentDescription = curveDescription(card, r) },
             )
+            // Where the curve begins and ends, in what was drunk.
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("0", style = NoopType.caption, color = Palette.textSecondary)
+                Text(card.stepLabel(card.doseChoices.last()), style = NoopType.caption, color = Palette.textSecondary)
+            }
 
             if (r.priorDominated) {
                 HonestyBanner(
@@ -238,7 +243,7 @@ private fun DoseResponseCard(card: DoseCardData) {
                 )
             } else if (r.contradictsPrior) {
                 HonestyBanner(
-                    StudioText.t("In your data so far, this doesn’t move your %@ the way it typically does.", card.outcomeName),
+                    StudioText.t("In your data so far, this doesn’t move your %@ the way it typically does.", card.outcomeTitle),
                     accent = Palette.statusPositive,
                 )
             }
@@ -281,18 +286,18 @@ private fun DamageForecast(
         )
 
         val perUnitCaption = StudioText.t(if (r.priorDominated) "typical" else "your data")
-        val projectedCaption = if (projected != null) StudioText.t("projected · %@", stepLabel) else StudioText.t("needs a recent day")
+        val projectedCaption = if (projected != null) card.shortStepLabel(previewDose) else StudioText.t("needs a recent day")
         val tiles: @Composable (Modifier) -> Unit = { tile ->
             StatTile(
                 modifier = tile,
                 label = uiString(R.string.l10n_insights_hub_screen_per_extra_card_unitnoun_a92a5e91, card.unitNoun),
-                value = signed(r.perUnit, card.outcomeSuffix),
+                value = (if (r.perUnit < 0) "−" else if (r.perUnit > 0) "+" else "") + card.outcome.amount(r.perUnit),
                 caption = perUnitCaption,
                 accent = if (r.perUnit < 0) Palette.statusCritical else Palette.statusPositive,
             )
             StatTile(
                 modifier = tile,
-                label = uiString(R.string.l10n_insights_hub_screen_tomorrow_s_card_outcomename_ad70b7f9, card.outcomeName),
+                label = uiString(R.string.l10n_insights_hub_screen_tomorrow_s_card_outcomename_ad70b7f9, card.outcomeTitle),
                 value = projected?.let { "${it.roundToInt()}${card.outcomeSuffix}" } ?: "—",
                 caption = projectedCaption,
                 accent = domain.color,
@@ -419,6 +424,16 @@ internal enum class InsightsOutcome(
     val shownLabel: String get() = if (this == Hrv || this == Rhr) label else StudioText.t(label)
     /** The outcome's name in copy, as iOS `Outcome.outcomeName`. */
     val shownName: String get() = if (outcomeName == "HRV") outcomeName else StudioText.t(outcomeName)
+
+    /** A difference in the outcome's own unit: points for the scores (iOS `Outcome.amount`). */
+    fun amount(v: Double, decimals: Int = 1): String {
+        val number = String.format(Locale.getDefault(), "%.${decimals}f", abs(v))
+        return when (this) {
+            Recovery, Sleep -> StudioText.t("%@ points", number)
+            Hrv -> "$number ms"
+            Rhr -> "$number bpm"
+        }
+    }
 }
 
 // MARK: - Dose card view-data
@@ -430,6 +445,15 @@ internal data class DoseCardData(
 ) {
     val id: String get() = behavior.raw
     val outcomeName: String get() = response.outcome
+    val outcome: InsightsOutcome get() = if (outcomeName == "HRV") InsightsOutcome.Hrv else InsightsOutcome.Recovery
+    /** The outcome as the wearer reads it; the engine's own label ("Charge") is an internal name. */
+    val outcomeTitle: String get() = outcome.shownName
+    /** The step on the small tile, where "projected · 200 mg caffeine" was cut off. */
+    fun shortStepLabel(d: Int): String = when {
+        d <= 1 -> StudioText.t("no extra")
+        behavior == DosedBehavior.ALCOHOL -> StudioText.t("with %@", stepLabel(d))
+        else -> StudioText.t("with %@ mg", doseChoiceLabel(d))
+    }
     val title: String get() = StudioText.t(if (behavior == DosedBehavior.ALCOHOL) "Alcohol" else "Caffeine")
     val icon get() = if (behavior == DosedBehavior.ALCOHOL) Icons.Filled.LocalBar else Icons.Filled.Coffee
     val unitNoun: String get() = StudioText.t(if (behavior == DosedBehavior.ALCOHOL) "drink" else "100 mg")
@@ -514,25 +538,24 @@ internal class InsightsHubViewModel {
 
 private fun forecastSentence(card: DoseCardData, previewDose: Int, delta: Double, stepLabel: String): String {
     if (previewDose <= 1) {
-        return StudioText.t("No extra tonight. Your %@ forecast stays where it is.", card.outcomeName)
+        return StudioText.t("No extra tonight. Your %@ forecast stays where it is.", card.outcomeTitle)
     }
     // Whole-phrase variants per direction and basis, as iOS `forecastSentence`.
-    val mag = "${abs(delta).roundToInt()}${card.outcomeSuffix}"
+    val amount = card.outcome.amount(delta, decimals = 0)
     val lower = delta <= 0
     return if (card.response.priorDominated) {
-        StudioText.t(if (lower) "A %@ tonight tends to line up with about %@ lower on tomorrow’s %@ for you, based on typical patterns."
-                     else "A %@ tonight tends to line up with about %@ higher on tomorrow’s %@ for you, based on typical patterns.",
-                     stepLabel, mag, card.outcomeName)
+        StudioText.t(if (lower) "With %@ tonight, tomorrow’s %@ tends to be about %@ lower. A typical pattern, not yet yours."
+                     else "With %@ tonight, tomorrow’s %@ tends to be about %@ higher. A typical pattern, not yet yours.",
+                     stepLabel, card.outcomeTitle, amount)
     } else {
-        StudioText.t(if (lower) "A %@ tonight tends to line up with about %@ lower on tomorrow’s %@ for you, based on %lld of your %@ days."
-                     else "A %@ tonight tends to line up with about %@ higher on tomorrow’s %@ for you, based on %lld of your %@ days.",
-                     stepLabel, mag, card.outcomeName, card.response.nUser, card.unitLabel.lowercase(Locale.getDefault()))
+        StudioText.t(if (lower) "With %@ tonight, tomorrow’s %@ tends to be about %@ lower. Read from %lld of your own days."
+                     else "With %@ tonight, tomorrow’s %@ tends to be about %@ higher. Read from %lld of your own days.",
+                     stepLabel, card.outcomeTitle, amount, card.response.nUser)
     }
 }
 
 /** The dose card's read in the Forge words (iOS `ForgeEffectWording.dose`). */
-private fun doseSentence(r: DoseResponse, outcome: String): String {
-    val amount = String.format(Locale.getDefault(), "%.1f", abs(r.perUnit))
+private fun doseSentence(r: DoseResponse, outcome: String, amount: String): String {
     if (r.contradictsPrior && !r.priorDominated) {
         return StudioText.t("In your data so far, this does not move %@ the way it typically does.", outcome)
     }
@@ -547,7 +570,7 @@ private fun doseSentence(r: DoseResponse, outcome: String): String {
 
 private fun curveDescription(card: DoseCardData, r: DoseResponse): String =
     "Dose-response curve. Each extra ${card.unitNoun} lines up with about " +
-        "${signed(r.perUnit, card.outcomeSuffix)} on ${card.outcomeName}, " +
+        "${signed(r.perUnit, card.outcomeSuffix)} on ${card.outcomeTitle}, " +
         if (r.priorDominated) "typical patterns." else "your own data."
 
 private fun signed(v: Double, suffix: String): String {
@@ -581,8 +604,8 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
     }
     val line = when {
         delta == 0.0 -> StudioText.t("No different on days with this.")
-        delta > 0 -> StudioText.t("%@ higher on days with this.", amount)
-        else -> StudioText.t("%@ lower on days with this.", amount)
+        delta > 0 -> StudioText.t("%@ higher on days with this.", outcome.amount(delta))
+        else -> StudioText.t("%@ lower on days with this.", outcome.amount(delta))
     }
     val lag = when (e.lag) {
         0 -> StudioText.t("same day")

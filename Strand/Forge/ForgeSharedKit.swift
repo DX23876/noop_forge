@@ -334,17 +334,15 @@ enum ForgeEffectWording {
         }
     }
 
-    static func line(delta: Double, percent: Double?) -> String {
+    /// `amount` carries its unit ("13.5 points", "3.0 ms").
+    static func line(delta: Double, amount: String) -> String {
         guard delta != 0 else { return String(localized: "No different on days with this.") }
-        let amount = percent.map { "\(Int(abs($0).rounded()))%" }
-            ?? UnitFormatter.localizedMark(String(format: "%.1f", abs(delta)))
         return delta > 0
             ? String(localized: "\(amount) higher on days with this.")
             : String(localized: "\(amount) lower on days with this.")
     }
 
-    static func dose(_ r: DoseResponse, outcome: String) -> String {
-        let amount = UnitFormatter.localizedMark(String(format: "%.1f", abs(r.perUnit)))
+    static func dose(_ r: DoseResponse, outcome: String, amount: String) -> String {
         if r.contradictsPrior && !r.priorDominated {
             return String(localized: "In your data so far, this does not move \(outcome) the way it typically does.")
         }
