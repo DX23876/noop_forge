@@ -227,7 +227,7 @@ private fun Volume(tonnes: List<Double>, change: Int?, ends: List<Long>) {
                      style = Forge.type.caption, color = colors.textSecondary)
             }
             tonnes.lastOrNull()?.let {
-                Text(String.format(locale, "%.1f t", it), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                Text(StudioText.t("%@ t", String.format(locale, "%.1f", it)), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             }
         }
         change?.let { pct ->
