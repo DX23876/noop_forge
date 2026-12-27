@@ -1047225,7 +1047225,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje leki z godzinami. Forge przypomina, a ty odznaczasz to, co wziąłeś."
+            "value" : "Twoje leki z godzinami. Forge przypomina, a ty zaznaczasz to, co wziąłeś."
           }
         },
         "pt-PT" : {
@@ -1063999,7 +1063999,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если ты принимаешь или пьёшь это каждый день, например снотворное, успокоительное, сильное обезболивающее или алкоголь, внезапный отказ может вызвать симптомы отмены, и некоторые из них опасны."
+            "value" : "Если ты принимаешь или пьёшь это каждый день, например снотворное, успокоительное, сильное обезболивающее или алкоголь, внезапный отказ может вызвать симптомы отмены, и некоторые из них могут быть опасны."
           }
         },
         "zh-Hans" : {
@@ -1064335,7 +1064335,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwa do dwunastu tygodni po ostatnim papierosie krążenie i czynność płuc mogą się poprawić."
+            "value" : "Od dwóch do dwunastu tygodni po ostatnim papierosie krążenie i czynność płuc mogą się poprawić."
           }
         },
         "pt-PT" : {
@@ -1080773,7 +1080773,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這一天的訓練比你計劃的更多。"
+            "value" : "這一天的訓練比你計畫的更多。"
           }
         }
       }
@@ -1081121,7 +1081121,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "訓練只能在計劃所屬的那一週內移動。"
+            "value" : "訓練只能在計畫所屬的那一週內移動。"
           }
         }
       }
@@ -1081237,7 +1081237,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的計劃會等你。暫停期間的日子不算作錯過。"
+            "value" : "你的計畫會等你。暫停期間的日子不算作錯過。"
           }
         }
       }
@@ -1081701,7 +1081701,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你離開了一段時間。請再看看你的計劃，是否仍然適合。"
+            "value" : "你離開了一段時間。請再看看你的計畫，是否仍然適合。"
           }
         }
       }
@@ -1081875,7 +1081875,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的計劃會從你停下的地方繼續。"
+            "value" : "你的計畫會從你停下的地方繼續。"
           }
         }
       }
@@ -1081933,7 +1081933,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫停時間很短，所以你的計劃維持原樣。"
+            "value" : "暫停時間很短，所以你的計畫維持原樣。"
           }
         }
       }
@@ -1081991,7 +1081991,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的比賽日期不變，所以你的計劃無法等待。中間的幾週會在沒有你的情況下過去。"
+            "value" : "你的比賽日期不變，所以你的計畫無法等待。中間的幾週會在沒有你的情況下過去。"
           }
         }
       }
@@ -1082049,7 +1082049,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不會給受傷部位增加負擔的訓練會保留在你的計劃中。"
+            "value" : "不會給受傷部位增加負擔的訓練會保留在你的計畫中。"
           }
         }
       }
@@ -1087907,7 +1087907,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你自己的路線不需要地圖資料。合適的路線會出現在每次計劃的跑步和騎乘中。"
+            "value" : "你自己的路線不需要地圖資料。合適的路線會出現在每次計畫的跑步和騎乘中。"
           }
         }
       }
@@ -1089357,7 +1089357,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的計劃裡沒有需要路線的跑步或騎乘。"
+            "value" : "今天的計畫裡沒有需要路線的跑步或騎乘。"
           }
         }
       }
@@ -1089415,7 +1089415,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的計劃今天給出的是時間，而你的配速還不知道。請記錄一次帶路線的跑步或騎乘。"
+            "value" : "你的計畫今天給出的是時間，而你的配速還不知道。請記錄一次帶路線的跑步或騎乘。"
           }
         }
       }
@@ -1092025,7 +1092025,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比你今天的計劃想要的坡更多。這裡沒有更平的了。"
+            "value" : "比你今天的計畫想要的坡更多。這裡沒有更平的了。"
           }
         }
       }
