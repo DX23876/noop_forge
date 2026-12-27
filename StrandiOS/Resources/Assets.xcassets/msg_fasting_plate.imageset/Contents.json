@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "msg_fasting_plate.heic",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
