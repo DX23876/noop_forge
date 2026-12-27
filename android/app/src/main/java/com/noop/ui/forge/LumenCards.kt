@@ -58,7 +58,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.ui.AppViewModel
 import com.noop.ui.FullDayChartScreen
-import com.noop.ui.NoopPrefs
 import com.noop.ui.StressBand
 import com.noop.ui.TimelineWorkoutSpan
 import com.noop.ui.UnitPrefs
@@ -113,10 +112,8 @@ internal fun LumenRowWidget(piece: LumenPiece, viewModel: AppViewModel, nav: Lum
             val context = LocalContext.current
             val days by viewModel.recentDays.collectAsStateWithLifecycle()
             val spo2 by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
-            val hrvOver by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
-            val counted = remember(days, spo2, hrvOver) {
-                vitalPersonalCount(latestVitals(days, UnitPrefs.temperature(context), spo2,
-                                                NoopPrefs.spo2CandidateDisplay(context), hrvOverCountByDay = hrvOver))
+            val counted = remember(days, spo2) {
+                vitalPersonalCount(latestVitals(days, UnitPrefs.temperature(context), spo2))
             }
             val watch = counted?.let { max(0, it.second - it.first) }
             val tone = if ((watch ?: 0) > 0) colors.effort else colors.accent

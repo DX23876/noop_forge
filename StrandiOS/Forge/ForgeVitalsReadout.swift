@@ -251,13 +251,15 @@ final class ForgeVitalsReadout: ObservableObject {
     }
 
     /// A day key as a short date in the reader's language: day and month, the year only when it is not this one.
-    static func dayText(_ day: String, todayKey: String) -> String? {
+    /// A sentence that goes on with a full stop takes the month in full: "2. Dez.." had two.
+    static func dayText(_ day: String, todayKey: String,
+                        month: Date.FormatStyle.Symbol.Month = .abbreviated) -> String? {
         guard let date = WeightSeries.date(forDay: day) else { return nil }
         let locale = AppLanguage.activeLocale
         if day.prefix(4) == todayKey.prefix(4) {
-            return date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
+            return date.formatted(.dateTime.day().month(month).locale(locale))
         }
-        return date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
+        return date.formatted(.dateTime.day().month(month).year().locale(locale))
     }
 
     /// The quiet line under a vital that is not from last night: "from 3 Dec" under an older value still shown,
@@ -287,7 +289,7 @@ final class ForgeVitalsReadout: ObservableObject {
                 return (String(localized: "Your vitals are being recalculated"),
                         String(localized: "They come back as soon as the update finishes."))
             }
-            if let last = snapshot.newestLastDay, let text = dayText(last, todayKey: snapshot.todayKey) {
+            if let last = snapshot.newestLastDay, let text = dayText(last, todayKey: snapshot.todayKey, month: .wide) {
                 return (String(localized: "No readings in the last week"),
                         String(localized: "Last reading \(text). Wear the strap overnight to fill these in."))
             }

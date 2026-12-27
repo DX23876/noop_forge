@@ -28,11 +28,16 @@ object CoreFood {
         val recipeId: String? = null, val portionId: String? = null,
         /** The amount was read off a meal photo (core `FoodEstimate.amountMark`): the row says "estimated". */
         val amountEstimated: Boolean = false,
+        /** The meal photo it was logged from (core `FoodPhotoStore`), shared by every entry of that meal. */
+        val photoId: String? = null,
     )
 
     /** [motif] names the still life the meal card shows (`FoodGroupMotif`), null without one. */
     data class Meal(val kind: String, val start: Long, val entries: List<Entry>, val totals: Map<String, Double>, val motif: String? = null,
-                    val slot: Slot? = null)
+                    val slot: Slot? = null) {
+        /** The meal's own photo, shown before the still life (iOS `ForgeFoodModel.picture(for:)`). */
+        val photoId: String? get() = entries.firstNotNullOfOrNull { it.photoId }
+    }
     /** Where a food added from a meal's own plus goes (`FoodAddSlot` in the core): its time and the mark it is saved with. */
     data class Slot(val kind: String, val mark: String?, val at: Long)
     data class WeekDay(val day: String, val totals: Map<String, Double>) { val logged get() = totals.isNotEmpty() }
@@ -45,7 +50,7 @@ object CoreFood {
                    val empty: List<Slot> = emptyList())
     data class Pack(val country: String, val iso: String, val rows: Int, val builtAt: String, val sha256: String)
     data class Label(val per100: Map<String, Double>, val servingAmount: Double?, val complete: Boolean)
-    /** [photoId] names a meal photo kept with the entry (core `FoodPhotoStore`); Android keeps none yet.
+    /** [photoId] names a meal photo kept with the entry (core `FoodPhotoStore`).
      *  [estimatedGrams] is the amount the coach read off a photo; while the line still holds it, the entry is saved
      *  as estimated (iOS `FoodCartLine.estimatedGrams`). */
     data class CartLine(val item: Item, val grams: Double, val portionLabel: String? = null, val photoId: String? = null,
@@ -103,6 +108,7 @@ object CoreFood {
         json.optString("name"), json.text("brand"), json.number("grams"), json.text("portionLabel"),
         numbers(json.optJSONObject("totals")), json.optJSONObject("per100g")?.let(::numbers), json.optString("origin"),
         json.text("healthId"), json.text("recipeId"), json.text("portionId"), json.optBoolean("amountEstimated", false),
+        json.text("photoId"),
     )
 
     private fun items(json: JSONObject?, key: String = "items"): List<Item> {
@@ -204,8 +210,16 @@ object CoreFood {
 
     fun delete(ids: List<String>): List<Entry> = entries(call("food.delete", JSONObject().put("ids", JSONArray(ids))), "removed")
 
-    fun copy(ids: List<String>, days: List<String>): List<Entry> =
-        entries(call("food.copy", JSONObject().put("ids", JSONArray(ids)).put("days", JSONArray(days))))
+    /** [withoutPhotos] for "As usual": today's plate is not the photo of the day it is copied from. */
+    fun copy(ids: List<String>, days: List<String>, withoutPhotos: Boolean = false): List<Entry> =
+        entries(call("food.copy", JSONObject().put("ids", JSONArray(ids)).put("days", JSONArray(days)).put("withoutPhotos", withoutPhotos)))
+
+    /** Keeps a meal's photo and its small preview, both base64 JPEG, on the phone; its id, or null when it could not. */
+    fun savePhoto(jpeg: String, preview: String?): String? =
+        call("food.savePhoto", JSONObject().put("jpeg", jpeg).apply { preview?.let { put("preview", it) } })?.text("id")
+
+    /** The file of a kept meal photo, its preview first; null when it is gone. */
+    fun photoPath(id: String): String? = call("food.photoPath", JSONObject().put("id", id))?.text("path")
 
     /** The days after [day] up to and including [until] on one of [weekdays] (Apple numbering, 1 = Sunday), from
      *  the core's `FoodLog.repeatDays`. */

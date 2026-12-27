@@ -1,4 +1,4 @@
-{"open_at_most": 111, "texts": [
+{"open_at_most": 108, "texts": [
   {"text": "Foods you scan or type in, and your recipes.", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Find branded products too", "file": "FoodAddSheet.swift", "why": "open"},
   {"text": "Choose online search or a download for your country. Until then Forge searches the German Nutrient Database and your own foods, offline.", "file": "FoodAddSheet.swift", "why": "open"},
@@ -7,14 +7,11 @@
   {"text": "Only the barcode number goes to Open Food Facts, and only for a product that is not on this iPhone.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "When a product leaves out vitamins and minerals, your coach finds the most similar food in the German Nutrient Database and Forge takes the missing values from it. If none is close enough, your coach estimates them. Label values always stay, and every estimate is marked. The product's name and stated values go to your coach's provider, once per product.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "Each meal goes to Apple Health with its nutrients. Forge does not read its own meals back, so nothing is counted twice.", "file": "FoodDataSettingsView.swift", "why": "open"},
-  {"text": "A picture above each meal: your own photo, or a drawing of its main food.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "Allow notifications for NOOP Forge in the iPhone's Settings to get the reminders.", "file": "FoodDataSettingsView.swift", "why": "open"},
   {"text": "How the goal is set", "file": "FoodDayFigures.swift", "why": "open"},
   {"text": "Your own fixed goal. You can change it in Food data.", "file": "FoodDayFigures.swift", "why": "open"},
-  {"text": "Check before adding", "file": "FoodDescribeSheet.swift", "why": "open"},
-  {"text": "Add these yourself with the search.", "file": "FoodDescribeSheet.swift", "why": "open"},
   {"text": "Edit amount, time or meal", "file": "FoodEntryRow.swift", "why": "open"},
   {"text": "The amount is estimated from your photo. Change it if you know better.", "file": "FoodEntrySheet.swift", "why": "open"},
   {"text": "For the amount above. Nutrients the source does not state are left out.", "file": "FoodEntrySheet.swift", "why": "open"},
@@ -109,5 +106,6 @@
   {"text": "How this works", "file": "DietTrackerCards.swift", "why": "open"},
   {"text": "How your real burn is found", "file": "DietTrackerCards.swift", "why": "open"},
   {"text": "Forge takes what you ate on the completely logged days and what your weight trend did over the same four weeks. Energy you did not burn shows up as weight, energy you burned beyond your food as weight lost. Days with forgotten snacks would make the burn look too low, so a day counts only once it is over and you logged at least 80 % of what you usually eat. Your strap measures heart rate and movement and estimates from them, which can run high or low; the two side by side show which way.", "file": "DietTrackerCards.swift", "why": "open"},
-  {"text": "Measured by your Apple Watch", "file": "DietTrackerCards.swift", "why": "open"}
+  {"text": "Measured by your Apple Watch", "file": "DietTrackerCards.swift", "why": "open"},
+  {"text": "g · {} kcal", "file": "FoodDescribeSheet.swift", "why": "words: g and {} kcal, two texts on the line (ForgeFood.kt)"}
 ]}

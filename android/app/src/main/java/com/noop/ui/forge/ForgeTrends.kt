@@ -177,9 +177,11 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     val all = series
     val hasHistory = all != null && all.values.any { it.isNotEmpty() }
     val digest = if (all != null && hasHistory) rememberWeekDigest(all, today, weekOffset) else null
+    var shareWeek by remember { mutableStateOf(false) }
+    if (shareWeek && digest != null) WeekPictureSheet(digest) { shareWeek = false }
     val share: @Composable () -> Unit = {
         if (digest != null) TrendsShareMenu(canShareWeek = !digest.isEmpty,
-                                            onShareWeek = { shareWeekRecap(context, digest, weekOffset) }, onReport = { reportOpen = true })
+                                            onShareWeek = { shareWeek = true }, onReport = { reportOpen = true })
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
@@ -341,19 +343,6 @@ private fun weekTitle(context: android.content.Context, offset: Int): String = w
     0 -> context.getString(R.string.forge_tr_this_week)
     -1 -> context.getString(R.string.forge_tr_last_week)
     else -> context.getString(R.string.forge_tr_weeks_ago, -offset)
-}
-
-/** "Share recap": iOS shares the shown week as an image; Android hands the same recap to the share sheet as text. */
-private fun shareWeekRecap(context: android.content.Context, digest: com.noop.analytics.WeeklyDigest, offset: Int) {
-    val text = buildString {
-        appendLine("Forge · ${weekTitle(context, offset)} (${weekRange(digest.weekStart, digest.weekEnd)})")
-        listOf(R.string.forge_charge to WeeklyMetric.CHARGE, R.string.forge_effort to WeeklyMetric.EFFORT,
-               R.string.forge_rest to WeeklyMetric.REST).forEach { (label, metric) ->
-            digest.summary(metric)?.thisWeek?.takeIf { it.n > 0 }?.let { appendLine("${context.getString(label)}: ${it.mean.roundToInt()}") }
-        }
-    }.trim()
-    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
-    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.forge_tr_share_recap)))
 }
 
 /** The weeks one by one (`TrendsView.weeklyDigestNav`): the stepper, the rings and the week day by day. */
@@ -595,7 +584,7 @@ private fun weekChip(change: ForgeWeekly.Change, format: (Double) -> String): St
     else -> "±${format(change.amount)}"
 }
 
-private fun weekRange(start: String, end: String): String {
+internal fun weekRange(start: String, end: String): String {
     val locale = Locale.getDefault()
     val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
     return "${LocalDate.parse(start).format(f)}–${LocalDate.parse(end).format(f)}"
@@ -603,7 +592,7 @@ private fun weekRange(start: String, end: String): String {
 
 /** One week mean as Today's organic ring, its label above and its week-over-week change as a chip below. */
 @Composable
-private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric: OrganicMetric, diameter: Dp,
+internal fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric: OrganicMetric, diameter: Dp,
                      labelTint: Color, modifier: Modifier = Modifier, format: (Double) -> String = WHOLE_NUMBER) {
     val colors = Forge.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {

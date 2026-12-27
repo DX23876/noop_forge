@@ -4172,13 +4172,9 @@ struct TodayView: View {
             // IntelligenceEngine) — as a "from the strap" so the tile shows a number instead
             // of "—". Neither candidate is a validated calibration (WHOOP: split cross-device evidence,
             // corr +0.99 on 8 nights but 2 nights moved opposite on the original device; Oura: n=3
-            // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so both ship
-            // behind this one default-off toggle and neither is ever written to `spo2Pct` (CLAUDE.md
-            // derived-biosignal rule). The sparkline switches to the candidate trend when the fallback is
-            // active. When the toggle is ON but NO candidate data exists (no in-band reading for this
-            // owner's device, or the engine hasn't re-scored yet), show "toggle ON · no estimate yet" so
-            // the user can tell "toggle off" apart from "toggle on but no data" — a silent blank reads as
-            // broken.
+            // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so neither
+            // is ever written to `spo2Pct` (CLAUDE.md derived-biosignal rule). The sparkline switches to the
+            // candidate trend when the fallback is active.
             let spo2CandidateOn = PuffinExperiment.spo2CandidateDisplayEnabled
             let candidateTail = spo2CandidateOn ? sparks["spo2_candidate"]?.last : nil
             // The candidate displaced a "—" before, which meant a CARRIED reading of any age kept it
@@ -4194,9 +4190,7 @@ struct TodayView: View {
                 : spo2.value
             let spo2Caption: String = showCandidate
                 ? PuffinExperiment.spo2CandidateCaption
-                : (spo2.value == "—" && spo2CandidateOn
-                   ? String(localized: "toggle ON · no estimate yet")
-                   : (spo2.caption ?? ""))
+                : (spo2.caption ?? "")
             // SpO₂ is the label, "Blood Oxygen" the caption — not the other way round. The full name
             // runs 17-19 characters in es/it/pt-PT (and 14 in de) against a tile that fits ~16, so it
             // truncated in four of the nine shipped languages. The abbreviation is the international

@@ -209,9 +209,22 @@ enum CoreFood {
                 .map(EntryWire.init)])
         case "food.copy":
             let originals = (try? await store.foodLogEntries(ids: args["ids"] as? [String] ?? [])) ?? []
-            let copies = FoodLog.copies(of: originals, toDays: args["days"] as? [String] ?? [])
+            var copies = FoodLog.copies(of: originals, toDays: args["days"] as? [String] ?? [])
+            // "As usual": today's plate is not yesterday's photo, so the copy shows the group's picture (iOS `logHabit`).
+            if args["withoutPhotos"] as? Bool == true { copies = copies.map { var c = $0; c.photoId = nil; return c } }
             guard !copies.isEmpty, await FoodLog.save(store: store, copies) else { return #"{"error":"invalid"}"# }
             return entries(copies)
+        case "food.savePhoto":
+            // The meal's own photo and its preview, kept outside the database and outside backups as on iOS
+            // (`FoodPhotoStore`). Photos of carts that were never saved go here too, once they are a day old.
+            func bytes(_ key: String) -> Data? { (args[key] as? String).flatMap { Data(base64Encoded: $0) } }
+            guard let photos = FoodPhotoStore.appDefault, let jpeg = bytes("jpeg"),
+                  let id = photos.save(jpeg: jpeg, preview: bytes("preview")) else { return #"{"error":"write"}"# }
+            if let kept = try? await store.allFoodPhotoIds() { photos.sweep(keeping: kept.union([id])) }
+            return CoreRead.json(["id": id])
+        case "food.photoPath":
+            guard let url = FoodPhotoStore.appDefault?.existingURL(string("id")) else { return "null" }
+            return CoreRead.json(["path": url.path])
         case "food.repeatDays":
             // `weekdays` in the Apple calendar's numbering, 1 = Sunday to 7 = Saturday.
             let weekdays = Set((args["weekdays"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue })

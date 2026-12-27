@@ -347,11 +347,7 @@ enum BodyVitalSigns {
                 metricColor: StrandPalette.metricCyan,
                 day: spo2Row?.day,
                 source: spo2Row?.source,
-                missingCaption: spo2IsCandidate
-                    ? PuffinExperiment.spo2CandidateCaption
-                    : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
-                       ? String(localized: "toggle ON · no estimate yet")
-                       : String(localized: "No SpO₂ import or Health value")),
+                missingCaption: String(localized: "No SpO₂ import or Health value"),
                 sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points)
             ),
             BodyVitalReading(

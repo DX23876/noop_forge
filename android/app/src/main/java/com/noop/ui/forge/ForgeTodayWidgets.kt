@@ -610,12 +610,11 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     // What the small Today in Settings shows beside the scores.
     androidx.compose.runtime.SideEffect { TodayPreviewFacts.days = dayRows }
     val spo2ByDay by viewModel.spo2CandidateByDay.collectAsState()
-    val hrvOverCount by viewModel.hrvOverCountByDay.collectAsState()
     val vitalPlaced = widgets.any { it.size == TodayWidget.Size.Medium && vitalKeyOf(it.key) != null }
-    val vitals = remember(dayRows, spo2ByDay, hrvOverCount, vitalPlaced) {
+    val vitals = remember(dayRows, spo2ByDay, vitalPlaced) {
         if (!vitalPlaced) emptyList() else com.noop.ui.latestVitals(
-            dayRows, com.noop.ui.UnitPrefs.temperature(context), spo2ByDay, com.noop.ui.NoopPrefs.spo2CandidateDisplay(context),
-            hrvOverCountByDay = hrvOverCount, skinTempPreferred = com.noop.ui.UnitPrefs.skinTempPreferred(context))
+            dayRows, com.noop.ui.UnitPrefs.temperature(context), spo2ByDay,
+            skinTempPreferred = com.noop.ui.UnitPrefs.skinTempPreferred(context))
     }
     // The sleep tile's 30 nights, as iOS draws its trend.
     // Every read below opens on what it held when Today was last shown (`produceCachedState`), so a return to the tab

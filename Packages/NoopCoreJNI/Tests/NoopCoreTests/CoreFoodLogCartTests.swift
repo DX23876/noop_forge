@@ -51,6 +51,18 @@ final class CoreFoodLogCartTests: XCTestCase {
         XCTAssertEqual(stored.map(\.photoId), ["p1"])
     }
 
+    /// "As usual" on Android copies by id: the copy shows the group's picture, a copy the wearer asks for keeps its photo.
+    func testACopyLeavesThePhotoOutOnlyWhenAskedTo() async throws {
+        let store = try await WhoopStore.inMemory()
+        let logged = await CoreFood.run("food.logCart", args: [
+            "items": [try wire(oats, grams: 50, photoId: "p1")], "at": at.timeIntervalSince1970], store: store)
+        let id = try XCTUnwrap(try entries(logged).first?["id"] as? String)
+        let plain = await CoreFood.run("food.copy", args: ["ids": [id], "days": ["2026-11-09"]], store: store)
+        XCTAssertEqual(try entries(plain).first?["photoId"] as? String, "p1")
+        let usual = await CoreFood.run("food.copy", args: ["ids": [id], "days": ["2026-11-10"], "withoutPhotos": true], store: store)
+        XCTAssertNil(try entries(usual).first?["photoId"] as? String)
+    }
+
     func testAnOnlineResultThroughTheOpIsKeptOnceAsTheWearersOwn() async throws {
         let store = try await WhoopStore.inMemory()
         for grams in [60.0, 30.0] {

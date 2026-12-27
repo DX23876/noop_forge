@@ -1668,14 +1668,8 @@ private fun MicComposerRow(
     val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
     ) { uri -> uri?.let { coachJpeg(context, it) }?.let(onPhoto) }
-    val cameraUri = remember {
-        runCatching {
-            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", coachCameraFile(context))
-        }.getOrNull()
-    }
-    val takePhoto = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.TakePicture(),
-    ) { ok -> if (ok && cameraUri != null) coachJpeg(context, cameraUri)?.let(onPhoto) }
+    val cameraFile = remember { coachCameraFile(context) }
+    val takePhoto = rememberCameraPhoto(cameraFile) { uri -> coachJpeg(context, uri)?.let(onPhoto) }
     var plusMenu by remember { mutableStateOf(false) }
 
     // What leaves the device while recording: a voice message goes to the provider, dictation stays here (iOS
@@ -1736,11 +1730,9 @@ private fun MicComposerRow(
                                          pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
                                              androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                                      })
-                    if (cameraUri != null) {
-                        DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
-                                         leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
-                                         onClick = { plusMenu = false; takePhoto.launch(cameraUri) })
-                    }
+                    DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
+                                     leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                                     onClick = { plusMenu = false; takePhoto() })
                 }
             }
         }
