@@ -115,7 +115,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
         // The launcher's "Log water" and "Rate workout" (iOS's two App Intents), kept current with the app.
-        lifecycleScope.launch(Dispatchers.IO) { com.noop.ui.QuickShortcuts.publish(applicationContext) }
+        // The core reads the body unit for the texts it writes itself (the race page, the coach); a restored backup
+        // changes it without the settings page.
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { com.noop.core.CorePrefs.writeBodyUnit(applicationContext) }
+            com.noop.ui.QuickShortcuts.publish(applicationContext)
+        }
         // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
         // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
         lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
@@ -928,6 +933,14 @@ object NoopPrefs {
 
     fun setUnitSystem(context: Context, system: UnitSystem) {
         of(context).edit().putString(KEY_UNIT_SYSTEM, system.raw).apply()
+        // What is written outside the open page follows at once: the core's own texts, the launcher shortcut and the
+        // Log widget's water tile.
+        val app = context.applicationContext
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
+            runCatching { com.noop.core.CorePrefs.writeBodyUnit(app) }
+            QuickShortcuts.publish(app)
+            com.noop.widget.QuickLogWidgets.refreshSoon(app)
+        }
     }
 
     fun setDistanceUnitSystem(context: Context, system: UnitSystem) {

@@ -514,7 +514,7 @@ struct GoalsOverviewView: View {
                 GoalListRow(icon: "drop.fill", tint: goalIdentityColor(.hydrationDays, appleColors: appleColors),
                             title: String(localized: "Hydration"),
                             subtitle: String(localized: "Set from your profile and the day's training"),
-                            value: String(localized: "\((goal / 1000).formatted(.number.precision(.fractionLength(1)))) l"),
+                            value: WaterText.total(goal),
                             progress: hydrationML.map { goal > 0 ? $0 / goal : 0 })
             }
             ForEach(others) { action in

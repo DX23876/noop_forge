@@ -836,6 +836,8 @@ struct ForgeWaterWidget: View {
     var detailed = false
     @WatchedRepository(.refresh, .hydration, .data(.series)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
+    /// Observed, so the tile redraws when the wearer changes the unit.
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     /// nil until the day's first read: the tile then has its loading look, never a "0.0 L" that reads as a real day.
     /// Kept while a later read runs, and from the last build of the tile (`ForgeLastValues`).
     @State private var totalML: Double? = ForgeLastValues.value(ForgeLastValues.dayKey("hydration.total"))
@@ -845,15 +847,15 @@ struct ForgeWaterWidget: View {
         NavigationLink(value: TabRoute.hydration) {
             let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
             ForgeTodayTile(label: String(localized: "Hydration"), symbol: "drop.fill",
-                           value: totalML.map(Self.litres),
-                           unit: "L",
-                           caption: detailed && average > 0 ? String(localized: "\(Self.litres(average) + " L") a day") : nil,
+                           value: totalML.map { WaterText.number(units.total($0)) },
+                           unit: WaterText.unit(units.total(0).measure),
+                           caption: detailed && average > 0 ? String(localized: "\(WaterText.total(average, units: units)) a day") : nil,
                            tint: StrandPalette.metricCyan,
                            trend: week.count > 1 ? week : nil,
                            loading: totalML == nil,
                            foot: detailed && week.count > 1 ? .days(week, goal: goal > 0 ? goal : nil)
                                : goal > 0 ? .share((totalML ?? 0) / goal) : nil,
-                           goalText: goal > 0 ? Self.litres(goal) : nil)
+                           goalText: goal > 0 ? WaterText.number(units.total(goal)) : nil)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.reloadKey(.series)) {
@@ -874,9 +876,7 @@ struct ForgeWaterWidget: View {
         return days.isEmpty ? 0 : days.reduce(0, +) / Double(days.count)
     }
 
-    private static func litres(_ ml: Double) -> String {
-        UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: ml)))
-    }
+    private var units: WaterUnits { WaterUnits(stored: unitSystemRaw) }
 }
 
 /// A heart that beats at the rate it shows, so the figure reads as live. Still and grey without a reading.

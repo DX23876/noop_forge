@@ -28,14 +28,15 @@ import kotlinx.coroutines.withContext
 object QuickShortcuts {
     const val ACTION_WATER = "com.noop.shortcut.LOG_WATER"
     const val ACTION_RATE = "com.noop.shortcut.RATE_WORKOUT"
-    /** The watch's default drink and its plausibility bounds (iOS `LogWaterIntent`). */
-    const val WATER_ML = 250
+    /** One cup in the wearer's unit (core `WaterUnits`): 250 ml or 8 fl oz. */
+    internal fun waterMl(context: Context): Int = com.noop.core.CoreWater.quick(context).cupMl
 
     fun publish(context: Context) {
         runCatching {
             val water = ShortcutInfoCompat.Builder(context, "log-water")
                 .setShortLabel(context.getString(R.string.w2_shortcut_water))
-                .setLongLabel(context.getString(R.string.w2_shortcut_water_long))
+                .setLongLabel(com.noop.core.StudioText.t("Log %@ of water",
+                    com.noop.core.CoreWater.drink(waterMl(context).toDouble(), UnitPrefs.system(context)).text))
                 .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_water))
                 .setIntent(Intent(context, QuickLogActivity::class.java).setAction(ACTION_WATER))
                 .build()
@@ -63,15 +64,18 @@ class QuickLogActivity : Activity() {
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             when (action) {
                 QuickShortcuts.ACTION_WATER -> {
-                    val total = withContext(Dispatchers.IO) {
+                    val said = withContext(Dispatchers.IO) {
                         runCatching {
                             com.noop.core.CoreRead.open(app)
-                            com.noop.analytics.HydrationStore.log((app as NoopApplication).repository, QuickShortcuts.WATER_ML)
+                            val ml = QuickShortcuts.waterMl(app)
+                            val total = com.noop.analytics.HydrationStore.log((app as NoopApplication).repository, ml)
+                            val units = UnitPrefs.system(app)
+                            com.noop.core.StudioText.t("Logged %@ of water. Today: %@.",
+                                com.noop.core.CoreWater.drink(ml.toDouble(), units).text,
+                                com.noop.core.CoreWater.total(total, units).text)
                         }.getOrNull()
                     }
-                    Toast.makeText(app, if (total == null) app.getString(R.string.w2_shortcut_not_saved)
-                                        else app.getString(R.string.w2_shortcut_water_done, QuickShortcuts.WATER_ML,
-                                                           total.toInt()), Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, said ?: app.getString(R.string.w2_shortcut_not_saved), Toast.LENGTH_LONG).show()
                 }
                 QuickShortcuts.ACTION_RATE -> {
                     val session = withContext(Dispatchers.IO) {

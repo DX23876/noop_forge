@@ -145,7 +145,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .skinTemp:    return ""    // value carries the ° itself
         case .sleep:       return ""    // value carries the h/m itself
         case .calories:    return "kcal"
-        case .hydration:   return ""    // value bakes in "<total> / <goal> L" itself
+        case .hydration:   return ""    // the value carries its own unit (`WaterText`)
         case .coupled:     return ""    // a tap-through row, no value, so no unit
         case .weight:      return ""    // UnitFormatter.massFromKilograms bakes the unit in
         case .coach:       return ""    // likewise: a launcher row, no metric of its own

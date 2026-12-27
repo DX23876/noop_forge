@@ -7,7 +7,8 @@ import Foundation
 // the day's Effort (strain) — NEVER medical advice and never an invented measurement. The whole formula
 // lives here so it is headless and unit-tested, and is BYTE-IDENTICAL to the Android twin
 // (com.noop.analytics.HydrationGoal): same Int constants, same round-then-clamp, same integer rounding.
-// Do not change a constant or a rule on one platform without the other.
+// Do not change a constant or a rule on one platform without the other. How an amount is shown and which amounts one
+// tap logs is `WaterUnits` (StrandTraining).
 //
 //   GOAL(ml) = roundToNearest( sexBaseline + effortBump, 50 )
 //     sexBaseline : male 3700, female 2700, unspecified/other 3200 ml
@@ -31,28 +32,6 @@ public enum HydrationGoal {
 
     /// The goal is rounded to the nearest multiple of this (ml) for a clean read-out.
     public static let roundToML = 50
-
-    // MARK: - Quick-log amounts (ml) — the three tap sizes
-
-    public static let sipML = 30
-    public static let cupML = 237     // a US cup (8 fl oz)
-    public static let bottleML = 500  // a standard small water bottle
-    /// A metric glass, the cup outside the regions that measure drinks in US customary units.
-    public static let metricCupML = 250
-
-    /// The regions that measure a drink in US customary units: CLDR's "US" measurement system (the United
-    /// States, Liberia, Myanmar). Every other region is metric.
-    public static let usCustomaryRegions: Set<String> = ["US", "LR", "MM"]
-
-    /// The cup for the reader's region (ISO 3166 code, any case): a US cup of 8 fl oz where drinks are measured
-    /// in US customary units, a 250 ml glass everywhere else and when the region is unknown. The 237 ml cup
-    /// read as a stray figure to a metric reader. A DEFAULT only: the Cup button and the custom size before the
-    /// wearer sets one. An amount the wearer set is never replaced by it.
-    public static func cupML(regionCode: String?) -> Int {
-        guard let code = regionCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
-              usCustomaryRegions.contains(code) else { return metricCupML }
-        return cupML
-    }
 
     // MARK: - Pieces (each pure + independently testable; mirror the Kotlin twin)
 
@@ -92,16 +71,7 @@ public enum HydrationGoal {
         roundToNearest(baselineForSex(sex) + effortBump(effort: effort), step: roundToML)
     }
 
-    // MARK: - Display helpers
-
-    /// Litres (ml / 1000) for the litre read-outs.
-    public static func litres(fromML ml: Double) -> Double { ml / 1000.0 }
-
-    /// "<total> / <goal> L" in litres to 1 dp, e.g. "1.2 / 3.2 L" — the dashboard card value, fixed-locale
-    /// so the string is byte-identical to the Android twin (`String.format(Locale.US, "%.1f / %.1f L")`).
-    public static func cardValueString(totalML: Double, goalML: Int) -> String {
-        String(format: "%.1f / %.1f L", litres(fromML: totalML), litres(fromML: Double(goalML)))
-    }
+    // MARK: - Progress
 
     /// Fraction of the goal met (0…1, clamped) for the progress ring.
     public static func fraction(totalML: Double, goalML: Int) -> Double {

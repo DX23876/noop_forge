@@ -28,8 +28,7 @@ enum RaceUnits {
     static func speed(_ mps: Double) -> String { UnitFormatter.speedFromKilometersPerHour(mps * 3.6, system: distanceSystem) ?? "" }
     static func weight(_ kg: Double) -> String { UnitFormatter.massFromKilograms(kg, system: UnitPrefs.bodySystem) }
     static func drink(_ ml: Double) -> String {
-        UnitPrefs.bodySystem == .imperial ? String(localized: "\(Int((ml / 29.5735).rounded())) fl oz")
-                                          : String(localized: "\(Int((ml / 10).rounded()) * 10) ml")
+        WaterText.text(WaterText.units.drink(ml, nearest: 10))
     }
     static func drink(_ r: ClosedRange<Int>) -> String { String(localized: "\(drink(Double(r.lowerBound))) to \(drink(Double(r.upperBound)))") }
 

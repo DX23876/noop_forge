@@ -34,7 +34,7 @@ object CoreQuickLog {
     /** Everything one tap can log now. Null when the core cannot be read. */
     fun board(context: Context): Board? {
         val args = CoreJournal.base(context)
-        if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterMl", com.noop.analytics.HydrationGoal.localCupMl())
+        if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterUnits", com.noop.ui.UnitPrefs.system(context).raw)
         val o = call("journal.quickBoard", args) ?: return null
         return Board(o.optString("day"), o.optLong("validUntil"), o.optJSONArray("items").objects().map { i ->
             Item(i.optString("id"), i.optString("name"), i.text("detail"), i.optString("symbol"), i.number("amount"), i.text("unit"),
@@ -54,7 +54,7 @@ object CoreQuickLog {
     /** What stands on the plus sheet now. The phone adds a running workout, the weigh-in reminder and whether water is tracked. */
     fun plusSheet(context: Context, workoutRunning: Boolean): PlusSheet? {
         val args = CoreJournal.base(context).put("workoutRunning", workoutRunning)
-        if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterMl", com.noop.analytics.HydrationGoal.localCupMl())
+        if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterUnits", com.noop.ui.UnitPrefs.system(context).raw)
         if (com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)) {
             args.put("weighMinutes", com.noop.notif.BodyMeasurementReminder.dailyMinutes(context))
                 .put("weighDays", JSONArray(com.noop.notif.BodyMeasurementReminder.dailyWeekdays(context).toList()))

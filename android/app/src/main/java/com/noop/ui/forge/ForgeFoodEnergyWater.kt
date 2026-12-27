@@ -55,7 +55,8 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
         withContext(Dispatchers.IO) { runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) }.getOrNull() }
     }
     val number = { v: Double -> NumberFormat.getIntegerInstance(Locale.getDefault()).format(Math.round(v)) }
-    val litres = { ml: Double -> String.format(Locale.getDefault(), "%.1f", ml / 1000) }
+    val units = com.noop.ui.UnitPrefs.system(context)
+    val amount = { ml: Double -> com.noop.core.CoreWater.total(ml, units) }
     val parts = energy?.let { s ->
         if (s.basal == null || s.active == null) null
         else listOfNotNull(
@@ -71,11 +72,11 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
             HorizontalDivider(Modifier.padding(start = 56.dp), color = Forge.colors.divider, thickness = 0.5.dp)
             val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
             val goalLine = water?.takeIf { goalMl > 0 }?.let {
-                stringResource(R.string.forge_w_of_litres, litres(goalMl.toDouble())) + " · " +
+                com.noop.core.StudioText.t("of %@", amount(goalMl.toDouble()).text) + " · " +
                     NumberFormat.getPercentInstance(Locale.getDefault()).format(it / goalMl.toDouble())
             }
             FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
-                          stringResource(R.string.nav_hydration), goalLine, water?.let(litres), "L", onHydration)
+                          stringResource(R.string.nav_hydration), goalLine, water?.let { amount(it).value }, amount(0.0).unit, onHydration)
         }
     }
 }

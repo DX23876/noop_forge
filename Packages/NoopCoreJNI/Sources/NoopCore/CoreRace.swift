@@ -25,8 +25,8 @@ enum CoreRace {
 
     static func run(_ op: String, _ args: [String: Any], studio: StudioController, host: CoreStudio.Host) async -> String? {
         guard op.hasPrefix("studio.race.") else { return nil }
-        // The phone's distance and temperature units live in Kotlin's preferences; the shared words read them here.
-        for (key, stored) in [("distanceUnit", UnitPrefs.distanceSystemKey), ("temperatureUnit", UnitPrefs.temperatureKey)] {
+        // The phone's body, distance and temperature units live in Kotlin's preferences; the shared words read them here.
+        for (key, stored) in [("bodyUnit", UnitPrefs.systemKey), ("distanceUnit", UnitPrefs.distanceSystemKey), ("temperatureUnit", UnitPrefs.temperatureKey)] {
             if let raw = args[key] as? String { UserDefaults.standard.set(raw, forKey: stored) }
         }
         if let answer = await page(op, args, studio: studio, host: host) { return answer }

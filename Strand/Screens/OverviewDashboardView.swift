@@ -517,8 +517,8 @@ struct OverviewDashboardView: View {
         case .stress:
             return stressToday.map { String(format: "%.1f", locale: AppLanguage.activeLocale, $0) } ?? "—"
         case .hydration:
-            return HydrationGoal.cardValueString(totalML: hydrationTotalML ?? 0,
-                                                  goalML: repo.hydrationGoalML(profileSex: profile.sex))
+            return WaterText.total(hydrationTotalML ?? 0,
+                                   of: Double(repo.hydrationGoalML(profileSex: profile.sex)))
         case .weight:
             guard let kg = resolvedWeightKg else { return "—" }
             return UnitFormatter.massFromKilograms(kg, system: unitSystem)
