@@ -2943,7 +2943,7 @@ final class AICoachEngine: ObservableObject {
                 parts.append("bed/wake —")
             }
             parts.append("slept " + (d.totalSleepMin.map { String(format: "%.1fh", $0 / 60) } ?? "—"))
-            parts.append("eff " + efficiencyPercent(d.efficiency))
+            parts.append("eff " + Self.efficiencyPercent(d.efficiency))
             parts.append("deep " + (d.deepMin.map { "\(Int($0.rounded()))m" } ?? "—"))
             parts.append("REM " + (d.remMin.map { "\(Int($0.rounded()))m" } ?? "—"))
             parts.append("light " + (d.lightMin.map { "\(Int($0.rounded()))m" } ?? "—"))
