@@ -66,7 +66,7 @@ internal fun MarkedMomentDialog(moment: CoreMoments.Line, undo: ForgeUndoState, 
         title = { Text(StudioText.t("Marked moment")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                Text(listOfNotNull(momentTime(context, moment.ts, day = true), moment.pulse?.let { "$it bpm" }).joinToString(" · "),
+                Text(listOfNotNull(momentTime(context, moment.ts, day = true), moment.pulse?.let { StudioText.t("%lld bpm", it) }).joinToString(" · "),
                      style = Forge.type.subhead, color = Forge.colors.textSecondary)
                 OutlinedTextField(note, { note = it }, label = { Text(StudioText.t("What was it?")) }, maxLines = 4,
                                   modifier = Modifier.fillMaxWidth())
@@ -101,7 +101,7 @@ internal fun MarkedMomentRows(moments: List<CoreMoments.Line>, undo: ForgeUndoSt
                 Text(momentTime(context, moment.ts, day = namesDay), style = Forge.type.captionNumber, color = Forge.colors.textSecondary)
                 Text(moment.note ?: StudioText.t("Add a note"), style = Forge.type.subhead, maxLines = 2,
                      color = if (moment.note == null) Forge.colors.textTertiary else Forge.colors.text, modifier = Modifier.weight(1f))
-                moment.pulse?.let { Text("$it bpm", style = Forge.type.captionNumber, color = Forge.colors.textSecondary) }
+                moment.pulse?.let { Text(StudioText.t("%lld bpm", it), style = Forge.type.captionNumber, color = Forge.colors.textSecondary) }
             }
         }
     }
