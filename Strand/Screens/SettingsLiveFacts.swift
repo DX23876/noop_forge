@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import StrandCore
 import WhoopProtocol
 
 /// The strap facts the Settings page prints. `LiveState` publishes with every heart rate and R-R value; none of
@@ -14,6 +15,7 @@ struct SettingsLiveFacts: Equatable {
     let deepPacketsThisSession: Int
     let ecgRawDataGate: EcgRawDataGateReport?
     let encryptedBond: Bool
+    let link: StrapLinkState
     let pairingHint: String?
     let puffinCaptureCount: Int
     let puffinCaptureURL: URL?
@@ -34,6 +36,7 @@ struct SettingsLiveFacts: Equatable {
         deepPacketsThisSession = live.deepPacketsThisSession
         ecgRawDataGate = live.ecgRawDataGate
         encryptedBond = live.encryptedBond
+        link = live.link
         pairingHint = live.pairingHint
         puffinCaptureCount = live.puffinCaptureCount
         puffinCaptureURL = live.puffinCaptureURL

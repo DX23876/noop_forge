@@ -1032,26 +1032,10 @@ struct DataSourcesView: View {
         }
     }
     private var liveCard: some View {
-        // Three-state, consistent with the Live screen's connection pill — a connected-but-
-        // not-yet-streaming strap (e.g. an experimental WHOOP 5/MG link) no longer reads as
-        // "Not connected" on one screen and "Connected" on another (issue #8).
-        // Written as statements rather than a ternary chain: five arms of (StrandTone,
-        // LocalizedStringKey) tuples is the shape that pushes this expression past the iOS type-check
-        // budget, and it fails in CI rather than here.
-        let tone: StrandTone
-        let label: LocalizedStringKey
-        if live.encryptedBond {
-            tone = .positive; label = "Bonded, streaming."
-        } else if live.bonded {
-            tone = .warning; label = "Live HR (not fully paired)"
-        } else if live.connected {
-            tone = .warning; label = "Connected."
-        } else {
-            tone = .critical; label = "Not connected. Open Live to pair."
-        }
-        return card(title: String(localized: "WHOOP Strap (Live BLE)"), icon: "antenna.radiowaves.left.and.right",
+        // The link in the words every page uses, so one strap never reads two ways on two screens (issue #8).
+        card(title: String(localized: "WHOOP Strap (Live BLE)"), icon: "antenna.radiowaves.left.and.right",
              tint: StrandPalette.accent,
-             status: StatePill(label, tone: tone, pulsing: live.connected && !live.bonded),
+             status: StatePill(LocalizedStringKey(live.linkWords.title), tone: live.link.tone, pulsing: live.link == .connecting),
              subtitle: String(localized: "Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud.")) {
             Text("Heart rate sharing with other devices is on the Strap page.")
                 .font(StrandFont.footnote)

@@ -100,6 +100,22 @@ final class CoreStrapTests: XCTestCase {
         }
     }
 
+    func testTheLinkIsResolvedAndWordedInTheCore() async {
+        let full = await CoreCall.run("strap.link", #"{"connected":true,"trusted":true,"fullyPaired":true}"#)
+        XCTAssertEqual(full, CoreRead.json(StrapReadingText.link(.connected)))
+        let away = await CoreCall.run("strap.link", #"{"connected":false,"known":true}"#)
+        XCTAssertEqual(away, CoreRead.json(StrapReadingText.link(.notConnected, known: true)))
+        // The link and the reading say the same words for the same state, and a strap that is not paired in full is never
+        // simply "Connected": the features that need the pairing are named instead (#1635).
+        XCTAssertEqual(StrapReadingText.link(.notConnected).title, StrapReadingText.words(.notConnected).title)
+        XCTAssertEqual(StrapReadingText.link(.searching).title, StrapReadingText.words(.searching).title)
+        XCTAssertEqual(StrapReadingText.link(.connecting).title, StrapReadingText.words(.connecting).title)
+        let partly = StrapReadingText.link(.partlyPaired)
+        XCTAssertNotEqual(partly.title, StrapReadingText.link(.connected).title)
+        for lost in ["Motion", "alarms", "sync", "pulse alone"] { XCTAssertTrue(partly.detail.contains(lost), lost) }
+        XCTAssertEqual(Set(StrapLinkState.allCases.map { StrapReadingText.link($0).title }).count, StrapLinkState.allCases.count)
+    }
+
     func testAndroidGetsTheWordsOrNothing() async {
         let off = await CoreCall.run("strap.radioText", #"{"radio":"off","host":"android"}"#)
         XCTAssertEqual(off, CoreRead.json(StrapRadioText.words(.off, host: .android)))

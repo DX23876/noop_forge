@@ -45,7 +45,7 @@ enum StrapSyncWarningText {
         case (.noHistory, _):
             lines.append(since.map { String(localized: "Sleep, steps and recovery need its history, and none has arrived since \($0).") }
                 ?? String(localized: "Sleep, steps and recovery need its history, and none has arrived yet."))
-            lines.append(String(localized: "Reconnecting tries the handshake again."))
+            lines.append(String(localized: "Reconnecting tries the pairing again."))
         }
         if warning.urgent, warning.kind != .outOfRange, warning.radio != .unsupported {
             lines.append(String(localized: "The strap keeps its data for a while, but not forever: reconnect soon."))

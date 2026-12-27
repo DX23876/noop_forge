@@ -1,4 +1,4 @@
-{"open_at_most": 515, "texts": [
+{"open_at_most": 514, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -247,7 +247,6 @@
   {"text": "Fires a test buzz on your strap", "file": "NotificationSettingsView.swift", "why": "open"},
   {"text": "Connect your strap to enable", "file": "NotificationSettingsView.swift", "why": "open"},
   {"text": "Wrist delivery isn't live yet. It needs a small on-device watcher (coming in an update) to read macOS notifications. Everything stays on this Mac. Your choices are saved now and will apply automatically once delivery ships.", "file": "NotificationSettingsView.swift", "why": "open"},
-  {"text": "Strap connected", "file": "NotificationSettingsView.swift", "why": "open"},
   {"text": "Strap idle", "file": "NotificationSettingsView.swift", "why": "open"},
   {"text": "No supported apps found", "file": "NotificationSettingsView.swift", "why": "open"},
   {"text": "Forge looks for known notification apps on {}: Mail, Outlook, WhatsApp, Teams, Messages, Slack and similar. Install one and it'll appear here automatically.", "file": "NotificationSettingsView.swift", "why": "open"},

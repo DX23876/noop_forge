@@ -52,13 +52,7 @@ internal fun SyncStatusSection(vm: AppViewModel, onStrapPage: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         DevicesHead(
             stringResource(R.string.forge_hl_sync),
-            trailing = if (onStrapPage) null else stringResource(
-                if (live.connected) {
-                    if (live.bonded) R.string.forge_strap_connected else R.string.cx_pairing
-                } else {
-                    R.string.forge_first_offline
-                },
-            ),
+            trailing = if (onStrapPage) null else com.noop.ui.forge.rememberLinkWords(live)?.title,
         )
 
         NoopCard(tint = Palette.chargeColor) {
@@ -135,7 +129,7 @@ private fun syncHelperText(live: LiveState): String = when {
     !live.connected -> StudioText.t("Connect your strap to sync its stored history. Until then, only imported data shows here.")
     // historyReady, not `bonded`: the live-HR path sets `bonded` for a 5/MG that never completed a handshake. Same
     // condition as the button and the pill, so all three agree.
-    !live.historyReady -> StudioText.t("Finishing the pairing handshake. Sync now becomes available once the strap is paired.")
+    !live.historyReady -> StudioText.t("Finishing the pairing. Sync now works once the strap is fully paired.")
     else -> StudioText.t("Syncs your strap's stored history right away, instead of waiting for the next automatic sync.")
 }
 

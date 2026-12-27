@@ -255,9 +255,9 @@ struct NOOPWidgetView: View {
             Spacer()
             WidgetScoreAge(snapshot: snap, now: entry.date)
             Circle()
-                .fill(snap.bonded ? StrandPalette.statusPositive : StrandPalette.statusCritical)
+                .fill(snap.bonded ? StrandPalette.statusPositive : StrandPalette.textTertiary)
                 .frame(width: 8, height: 8)
-                .accessibilityLabel(snap.bonded ? Text("Connected") : Text("Disconnected"))
+                .accessibilityLabel(snap.bonded ? Text("Connected") : Text("Not connected"))
         }
     }
 
