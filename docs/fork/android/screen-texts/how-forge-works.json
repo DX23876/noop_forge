@@ -14,5 +14,6 @@
   {"text": "Recompute", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Tomorrow's Charge estimate {} plus or minus {}", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "{}: {} of Charge", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "What each WHOOP can read", "file": "NoopLimitationsView.swift", "why": "open"}
+  {"text": "What each WHOOP can read", "file": "NoopLimitationsView.swift", "why": "open"},
+  {"text": "THE THREE SCORES", "file": "ScoringGuideView.swift", "why": "unshown: drawn only outside the Forge look"}
 ]}

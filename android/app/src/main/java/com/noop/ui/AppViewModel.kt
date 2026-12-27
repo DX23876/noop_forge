@@ -689,8 +689,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Declared BEFORE the init block on purpose: the recentDays collector launched from init
     // runs synchronously on Main.immediate and reads this on its very first (cached) emission —
     // a declaration after init would still be null there (JVM initializes fields in declaration
-    // order) and crash the constructor. Opt-OUT, default ON (Android has always run the watch);
-    // port of macOS behavior.illnessWatch, which is opt-in.
+    // order) and crash the constructor. Opt-in as on the iPhone; an install that ran it before
+    // the default changed keeps it on (`NoopPrefs.migrateIllnessWatchDefault`).
     private val _illnessWatchEnabled = MutableStateFlow(NoopPrefs.illnessWatch(appContext))
     /** Whether the illness early-warning runs (banner + notification). */
     val illnessWatchEnabled: StateFlow<Boolean> = _illnessWatchEnabled.asStateFlow()
@@ -2564,6 +2564,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _smartAlarmEnabled.value = enabled
         NoopPrefs.setSmartAlarmEnabled(appContext, enabled)
         reconcileStrapAlarm()
+        joinWakeTimes()
     }
 
     /** The wearer's yes to the 5.0/MG strap alarm, given beside the alarm itself; it is sent to the strap at once. */
@@ -2573,17 +2574,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         reconcileStrapAlarm()
     }
 
-    fun setSmartAlarmMinutes(minutes: Int) {
-        _smartAlarmMinutes.value = minutes.coerceIn(0, 24 * 60 - 1)
-        NoopPrefs.setSmartAlarmMinutes(appContext, _smartAlarmMinutes.value)
-        reconcileStrapAlarm()
-    }
-
     /** Turn "use the phone's alarm" on or off. On reads the phone's next alarm first; both re-arm the strap. */
     fun setSmartAlarmFollowsPhone(on: Boolean) {
         _smartAlarmFollowsPhone.value = on
         NoopPrefs.setSmartAlarmFollowsPhone(appContext, on)
         if (on) refreshFollowedPhoneAlarm() else reconcileStrapAlarm()
+        joinWakeTimes()
     }
 
     /** Read the phone's next alarm again (the Alarms screen on open, the setting switched on); re-arms when it changed. */
@@ -2617,16 +2613,115 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         reconcileStrapAlarm()
     }
 
-    /** Set a per-weekday wake-time override (#554 reimpl). [minutes] = null clears the override for [dow]
-     *  (that day falls back to the default time). Persists + re-arms immediately so the next occurrence
-     *  uses the new time. */
-    fun setSmartAlarmDayOverride(dow: Int, minutes: Int?) {
-        if (dow !in 1..7) return
-        val next = _smartAlarmDayOverrides.value.toMutableMap()
-        if (minutes == null) next.remove(dow) else next[dow] = minutes.coerceIn(0, 24 * 60 - 1)
-        _smartAlarmDayOverrides.value = next
-        NoopPrefs.setSmartAlarmDayOverrides(appContext, next)
+    // --- One wake schedule for every alarm and the evening reminder (iOS `SmartAlarmView`, `SharedWakeTimes` in the core).
+    // The phone alarm and the strap alarm each kept a wake time and times per day, and the Alarms page asked for both.
+    // The page asks once now and both stores hold the same times. The one exception is a wearer whose two alarms are on
+    // with different times: nothing is moved for them until they join the two. ---
+
+    /** The strap alarm rings at times of its own beside another alarm, so the usual wake time does not speak for it. */
+    fun strapKeepsOwnTimes(): Boolean = strapTimesDiffer(
+        strapRings = _smartAlarmEnabled.value && !_smartAlarmFollowsPhone.value,
+        phoneRings = phoneAlarmStore.enabled || _buzzWhoop4Enabled.value,
+        usual = phoneAlarmStore.targetMinutes to phoneAlarmStore.targetOverrides,
+        strap = _smartAlarmMinutes.value to _smartAlarmDayOverrides.value,
+    )
+
+    /** The stored times as one schedule. Runs when the Alarms page opens and after an alarm is switched; it changes
+     *  nothing where they already are one, and never the moment or the day an alarm that is on goes off. */
+    fun joinWakeTimes() {
+        viewModelScope.launch {
+            val phone = phoneAlarmStore
+            fun stored() = listOf(phone.targetMinutes, phone.targetOverrides, phone.enabled, phone.weekdays,
+                                  _smartAlarmMinutes.value, _smartAlarmDayOverrides.value, _smartAlarmEnabled.value,
+                                  _smartAlarmWeekdays.value, _smartAlarmFollowsPhone.value, _buzzWhoop4Enabled.value)
+            val before = stored()
+            val prefs = NoopPrefs.of(appContext)
+            val joined = withContext(Dispatchers.IO) {
+                CoreAlarm.joined(
+                    phoneMinutes = phone.targetMinutes, phoneOverrides = phone.targetOverrides, phoneOn = phone.enabled,
+                    phoneSet = phone.hasSetWakeTime, phoneDays = phone.weekdays,
+                    strapMinutes = _smartAlarmMinutes.value, strapOverrides = _smartAlarmDayOverrides.value,
+                    strapOn = _smartAlarmEnabled.value,
+                    strapSet = prefs.contains(NoopPrefs.KEY_SMART_ALARM_MINUTES) || prefs.contains(NoopPrefs.KEY_SMART_ALARM_OVERRIDES),
+                    strapDays = _smartAlarmWeekdays.value, strapFollowsPhone = _smartAlarmFollowsPhone.value,
+                    buzzWithPhone = _buzzWhoop4Enabled.value)
+            } ?: return@launch
+            // A setting changed while the core answered: its own setter asks again, with what is true now.
+            if (joined.strapKeepsOwn || stored() != before) return@launch
+            if (joined.minutes != phone.targetMinutes || joined.overrides != phone.targetOverrides) {
+                storeUsualWake(joined.minutes, joined.overrides)
+            }
+            storeStrapTimes(joined.minutes, joined.overrides)
+            if (joined.strapDays != _smartAlarmWeekdays.value) {
+                _smartAlarmWeekdays.value = joined.strapDays
+                NoopPrefs.setSmartAlarmWeekdays(appContext, joined.strapDays)
+            }
+            if (joined.strapFollowsPhone != _smartAlarmFollowsPhone.value) {
+                _smartAlarmFollowsPhone.value = joined.strapFollowsPhone
+                NoopPrefs.setSmartAlarmFollowsPhone(appContext, joined.strapFollowsPhone)
+            }
+            if (joined.strapOn != _smartAlarmEnabled.value) {
+                _smartAlarmEnabled.value = joined.strapOn
+                NoopPrefs.setSmartAlarmEnabled(appContext, joined.strapOn)
+            }
+            if (joined.buzzWithPhone != _buzzWhoop4Enabled.value) {
+                _buzzWhoop4Enabled.value = joined.buzzWithPhone
+                NoopPrefs.setBuzzWhoop4WithAlarm(appContext, joined.buzzWithPhone)
+            }
+            // What the strap holds has not moved, so there is nothing to send it.
+        }
+    }
+
+    /** The usual wake time, asked for in one place: the phone alarm, the strap alarm and the reminder follow it. */
+    fun setUsualWake(minutes: Int) = setWakeTimes(minutes, phoneAlarmStore.targetOverrides)
+
+    /** One weekday's own wake time; null gives the day back to the usual one. */
+    fun setWakeOverride(dayOfWeek: Int, minutes: Int?) {
+        if (dayOfWeek !in 1..7) return
+        val next = phoneAlarmStore.targetOverrides.toMutableMap()
+        if (minutes == null) next.remove(dayOfWeek) else next[dayOfWeek] = minutes
+        setWakeTimes(phoneAlarmStore.targetMinutes, next)
+    }
+
+    /** Every day at the usual time again ("Different wake time per day" switched off). */
+    fun clearWakeOverrides() = setWakeTimes(phoneAlarmStore.targetMinutes, emptyMap())
+
+    /** The strap alarm gives up the times of its own and rings at the usual ones. */
+    fun joinStrapToUsualWake() {
+        storeStrapTimes(phoneAlarmStore.targetMinutes, phoneAlarmStore.targetOverrides)
         reconcileStrapAlarm()
+        joinWakeTimes()
+    }
+
+    private fun setWakeTimes(minutes: Int, overrides: Map<Int, Int>) {
+        val strapToo = !strapKeepsOwnTimes()
+        storeUsualWake(minutes, overrides)
+        if (strapToo) storeStrapTimes(phoneAlarmStore.targetMinutes, phoneAlarmStore.targetOverrides)
+        // Only while the strap has an alarm at all: without one this would send it a needless "off".
+        if (_smartAlarmEnabled.value || _buzzWhoop4Enabled.value) reconcileStrapAlarm()
+    }
+
+    /** Keeps the phone alarm's times and arms what counts back from them: the guaranteed alarm and the evening reminder. */
+    private fun storeUsualWake(minutes: Int, overrides: Map<Int, Int>) {
+        phoneAlarmStore.targetMinutes = minutes
+        phoneAlarmStore.targetOverrides = overrides
+        _phoneAlarmTargetMinutes.value = phoneAlarmStore.targetMinutes
+        _phoneAlarmDayOverrides.value = phoneAlarmStore.targetOverrides
+        if (phoneAlarmStore.enabled) SmartAlarmScheduler.arm(appContext, phoneAlarmStore)
+        if (windDownStore.enabled) WindDownScheduler.schedule(
+            appContext, windDownStore, phoneAlarmStore.targetMinutes, phoneAlarmStore.targetOverrides,
+        )
+    }
+
+    private fun storeStrapTimes(minutes: Int, overrides: Map<Int, Int>) {
+        if (minutes != _smartAlarmMinutes.value) {
+            _smartAlarmMinutes.value = minutes
+            NoopPrefs.setSmartAlarmMinutes(appContext, minutes)
+        }
+        if (overrides != _smartAlarmDayOverrides.value) {
+            _smartAlarmDayOverrides.value = overrides
+            NoopPrefs.setSmartAlarmDayOverrides(appContext, overrides)
+        }
     }
 
     // --- PHONE smart alarm (#207). The setters persist + (re)arm the GUARANTEED OS alarm via
@@ -2645,51 +2740,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _phoneAlarmEnabled.value = enabled
         if (enabled) SmartAlarmScheduler.arm(appContext, phoneAlarmStore)
         else SmartAlarmScheduler.cancel(appContext, phoneAlarmStore)
+        joinWakeTimes()
         return true
-    }
-
-    /** Change the earliest wake time (minutes since midnight). Re-arms while enabled so the new
-     *  window takes effect immediately. */
-    fun setPhoneAlarmTargetMinutes(minutes: Int) {
-        phoneAlarmStore.targetMinutes = minutes
-        _phoneAlarmTargetMinutes.value = phoneAlarmStore.targetMinutes
-        if (phoneAlarmStore.enabled) SmartAlarmScheduler.arm(appContext, phoneAlarmStore)
-        // The wind-down nudge is derived from the wake time, so keep it in step.
-        if (windDownStore.enabled) WindDownScheduler.schedule(
-            appContext, windDownStore, phoneAlarmStore.targetMinutes, phoneAlarmStore.targetOverrides,
-        )
-        // #536: re-arm the strap at the new earliest time when "Buzz WHOOP 4" is on. Routed through the
-        // single reconciler so it can't clobber a smart-alarm the user still has on (#5).
-        reconcileStrapAlarm()
-    }
-
-    /**
-     * #1858: set or clear ONE weekday's wake-time override for the phone alarm.
-     *
-     * `null` clears, so a day can go back to following the single time without a second control. Re-arms
-     * afterwards for the same reason every other alarm edit does: the scheduled deadline is computed from
-     * these values, so leaving it stale would keep waking the user at the old time until something else
-     * happened to re-arm. Mirrors `setSmartAlarmDayOverride` for the strap.
-     */
-    fun setPhoneAlarmDayOverride(dayOfWeek: Int, minutes: Int?) {
-        val next = phoneAlarmStore.targetOverrides.toMutableMap()
-        if (minutes == null) next.remove(dayOfWeek) else next[dayOfWeek] = minutes
-        phoneAlarmStore.targetOverrides = next
-        _phoneAlarmDayOverrides.value = phoneAlarmStore.targetOverrides
-        if (phoneAlarmStore.enabled) SmartAlarmScheduler.arm(appContext, phoneAlarmStore)
-        // The strap-buzz companion derives its buzz time FROM the phone alarm, so an override that moves a
-        // wake time has to move the buzz with it. `setPhoneAlarmWeekdays` already reconciles for exactly
-        // this reason; omitting it here would leave the strap armed for the old time until some unrelated
-        // edit happened to reconcile — a strap buzzing at the wrong hour being worse than one not buzzing.
-        reconcileStrapAlarm()
-        // The wind-down nudge is anchored to the wake time this just moved, so it has to move too —
-        // Apple's WindDownNudge has fanned out per-day since #554. Without this the reminder keeps
-        // pointing at the old wake on exactly the day the user changed.
-        if (windDownStore.enabled) {
-            WindDownScheduler.schedule(
-                appContext, windDownStore, phoneAlarmStore.targetMinutes, phoneAlarmStore.targetOverrides,
-            )
-        }
     }
 
     /** Set the days the phone alarm fires on. EMPTY = every day (see [SmartAlarmStore.weekdays]).
@@ -2712,6 +2764,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _buzzWhoop4Enabled.value = enabled
         NoopPrefs.setBuzzWhoop4WithAlarm(appContext, enabled)
         reconcileStrapAlarm()
+        joinWakeTimes()
     }
 
     /** Change the window length (minutes after the target the hard deadline sits). Re-arms while
@@ -3228,6 +3281,15 @@ internal fun resolveStrapAlarm(enabled: Boolean, follows: Boolean, minutes: Int,
         // A build without the core (the JVM tests) arms the own schedule only, as before the setting existed.
         ?: CoreAlarm.Plan(if (follows) null else schedule, follows)
 }
+
+/**
+ * Whether the strap alarm goes off at times of its own while another alarm is on. Each side is the usual minute and the
+ * days that differ from it; the same times count as one however they were entered.
+ */
+internal fun strapTimesDiffer(strapRings: Boolean, phoneRings: Boolean, usual: Pair<Int, Map<Int, Int>>,
+                              strap: Pair<Int, Map<Int, Int>>): Boolean =
+    strapRings && phoneRings && (usual.first != strap.first ||
+        (1..7).any { (usual.second[it] ?: usual.first) != (strap.second[it] ?: strap.first) })
 
 /**
  * Next strap-alarm fire time as absolute UTC seconds, honouring the weekday selection (#539). Pure +

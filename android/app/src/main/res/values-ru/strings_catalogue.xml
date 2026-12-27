@@ -13,6 +13,7 @@
         <item quantity="many">%1$d дней</item>
         <item quantity="other">%1$d дней</item>
     </plurals>
+    <string name="alerts_reminders_title">Уведомления и напоминания</string>
     <string name="backup_last">Последняя резервная копия: %1$s</string>
     <string name="backup_no_folder">Папка пока не выбрана. Выберите ту, что уже синхронизирует ваше облачное приложение, или любую локальную папку.</string>
     <string name="backup_saving_to">Сохранение в: %1$s</string>
@@ -2806,6 +2807,7 @@
     <string name="forge_health_what_works">Что работает</string>
     <string name="forge_health_what_works_sub">Что помогает, что вредит</string>
     <string name="forge_heart_rate">Пульс</string>
+    <string name="forge_help_bug_details">Сведения для отчёта об ошибке</string>
     <string name="forge_help_subtitle">Где что находится и как это работает</string>
     <string name="forge_help_title">Краткое руководство</string>
     <string name="forge_hevy_auto_12h">Каждые 12 часов</string>
@@ -5298,6 +5300,7 @@
     <string name="fsp6_ack_detail">Сторонний контент, который Forge использует на условиях его собственной лицензии.</string>
     <string name="fsp6_ack_intro">Forge использует следующий сторонний контент на условиях его собственной лицензии. Лицензия в одной области (код, данные, медиа) не считается лицензией в другой.</string>
     <string name="fsp6_ack_theme_based_on">Оформление %1$s основано на %2$s, автор %3$s.</string>
+    <string name="fsp6_alerts_subtitle">Предупреждения о здоровье, уведомления на запястье и напоминания</string>
     <string name="fsp6_coach_coaching">Коучинг</string>
     <string name="fsp6_coach_coaching_detail">Стиль, то, как вы открываете Coach, и ежедневные проверки.</string>
     <string name="fsp6_coach_conn">Подключение и модель</string>
@@ -5317,8 +5320,10 @@
     <string name="fsp6_ss_style">Стиль</string>
     <string name="fsp6_ss_today_cards">Карточки на «Сегодня»</string>
     <string name="fsp6_ss_whoop5">Эксперименты · WHOOP 5 / MG</string>
+    <string name="fsp6_sub_actions">Двойное касание и вибрации</string>
     <string name="fsp6_sub_appearance">Тема, фон, графики и движение</string>
     <string name="fsp6_sub_battery">Экономия энергии и непрерывная ВСР</string>
+    <string name="fsp6_sub_coach">Провайдер, конфиденциальность и память</string>
     <string name="fsp6_sub_language">Язык, часы, начало недели и единицы</string>
     <string name="fsp6_sub_roadmap">План, сообщённые проблемы, пожелания и как помочь</string>
     <string name="fsp6_sub_strap">Подключение, запись, батарея, двойное касание, шаги</string>
@@ -5851,7 +5856,7 @@
     <string name="journal_help_default">Ответы относятся к ночи и дню, предшествующим этому утру, — так же, как в экспорте WHOOP, поэтому записанные и импортированные дни совпадают.</string>
     <string name="journal_help_editing">Переименуйте, перегруппируйте или удалите элемент, чтобы привести в порядок свой список. При переименовании исходный вопрос остается за кадром, поэтому импорт WHOOP по-прежнему выстраивается в очередь. Пользовательские элементы удаляются; встроенные скрыты и их можно восстановить ниже.</string>
     <string name="journal_help_tomorrow">Запись наперёд для завтрашнего дня: сегодняшние активности влияют на завтрашнее восстановление, как вчерашние отражаются на сегодняшнем. Завтрашние ответы будут учтены завтрашним утром.</string>
-    <string name="journal_reminder">Ежедневное напоминание</string>
+    <string name="journal_reminder">Уведомление о дневном плане.</string>
     <string name="journal_reminder_body">Сегодня ещё ничего не записано. Это займёт минуту.</string>
     <string name="journal_reminder_note">Только в дни без записи в дневнике.</string>
     <string name="journal_reminder_time">Время</string>
@@ -5928,7 +5933,7 @@
     <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Дни, которые вы не меняли, используют обычное время подъёма выше.</string>
     <string name="l10n_automations_screen_from_3f66052a">С</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">Напоминание о неактивности</string>
-    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Распознавание дневного сна</string>
+    <string name="l10n_automations_screen_nap_detection_ca2dedf5">Проверка дневного сна</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">Ничего не ждёт. Дневной сон, найденный после синхронизации, появится здесь.</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">Только в часы активности</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Разное время пробуждения по дням</string>
@@ -7057,6 +7062,7 @@
     <string name="nav_hydration">Гидратация</string>
     <string name="nav_intervals">Интервалы</string>
     <string name="nav_live">В реальном времени</string>
+    <string name="nav_mi_band">Ми банд.</string>
     <string name="nav_more">Ещё</string>
     <string name="nav_noop_limitations">Ограничения Forge</string>
     <string name="nav_notifications">Уведомления</string>

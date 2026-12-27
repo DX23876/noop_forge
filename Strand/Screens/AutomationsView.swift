@@ -986,8 +986,8 @@ struct AutomationsView: View {
     // MARK: - Sync reminder (iOS)
 
     #if os(iOS)
-    /// The silent "strap not synced" reminder (`SyncReminderPolicy`). iOS only: a swipe away stops NOOP syncing
-    /// there, while Android's foreground service survives one.
+    /// The silent "strap not synced" reminder (`SyncReminderPolicy`): a swipe away stops the app syncing here.
+    /// Android has the same reminder, for a phone that stops the app in the background.
     private var syncReminderCard: some View {
         Section2(icon: "arrow.triangle.2.circlepath", title: String(localized: "Sync reminder"),
                  blurb: String(localized: "Swiping Forge away stops it syncing your strap until you open it again. This shows a silent notification when Forge hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed."),

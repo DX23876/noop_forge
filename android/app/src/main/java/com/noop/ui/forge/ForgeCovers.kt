@@ -15,8 +15,8 @@ import com.noop.widget.WidgetPage
  * keeps its state in here; `ForgeCoversTest` checks that [close] leaves none open.
  */
 internal class ForgeCovers {
-    /** The More page, with the search. */
-    var more by mutableStateOf(false)
+    /** The search page. */
+    var search by mutableStateOf(false)
     /** The You page, with Settings behind its gear. */
     var settings by mutableStateOf(false)
     var coach by mutableStateOf(false)
@@ -55,11 +55,11 @@ internal class ForgeCovers {
         LargeChartHolder.closeShown()
     }
 
-    internal fun state(): List<Any> = listOf(more, settings, coach, battery, strap, tappedPage.orEmpty(), tappedStack, loggedStack,
+    internal fun state(): List<Any> = listOf(search, settings, coach, battery, strap, tappedPage.orEmpty(), tappedStack, loggedStack,
         pickingWorkout, addingWorkout, liveWorkout, widgetStack, widgetPage?.name.orEmpty(), journal, letter.orEmpty())
 
     internal fun restore(from: List<Any>) {
-        more = from[0] as Boolean
+        search = from[0] as Boolean
         settings = from[1] as Boolean
         coach = from[2] as Boolean
         battery = from[3] as Boolean

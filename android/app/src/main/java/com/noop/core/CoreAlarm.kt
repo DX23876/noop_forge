@@ -1,5 +1,6 @@
 package com.noop.core
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -35,6 +36,31 @@ object CoreAlarm {
         rememberedSec?.let { args.put("remembered", it) }
         val o = CoreMath.call("alarm.follow.remember", args) ?: return null
         return if (o.has("epoch") && !o.isNull("epoch")) o.optLong("epoch") else null
+    }
+
+    /** One wake schedule out of the two stored ones; [strapKeepsOwn] when both alarms are on with different times and
+     *  nothing was changed. */
+    data class Joined(val minutes: Int, val overrides: Map<Int, Int>, val strapOn: Boolean, val strapDays: Set<Int>,
+                      val strapFollowsPhone: Boolean, val buzzWithPhone: Boolean, val strapKeepsOwn: Boolean)
+
+    /** `SharedWakeTimes.joined`; null when the core is not in this build. */
+    fun joined(phoneMinutes: Int, phoneOverrides: Map<Int, Int>, phoneOn: Boolean, phoneSet: Boolean, phoneDays: Set<Int>,
+               strapMinutes: Int, strapOverrides: Map<Int, Int>, strapOn: Boolean, strapSet: Boolean, strapDays: Set<Int>,
+               strapFollowsPhone: Boolean, buzzWithPhone: Boolean): Joined? {
+        fun own(times: Map<Int, Int>) = JSONObject().apply { times.forEach { (day, minute) -> put(day.toString(), minute) } }
+        val o = CoreMath.call("alarm.schedule.joined", JSONObject()
+            .put("phoneMinutes", phoneMinutes).put("phoneOverrides", own(phoneOverrides)).put("phoneOn", phoneOn)
+            .put("phoneSet", phoneSet).put("phoneDays", JSONArray(phoneDays.toList()))
+            .put("strapMinutes", strapMinutes).put("strapOverrides", own(strapOverrides)).put("strapOn", strapOn)
+            .put("strapSet", strapSet).put("strapDays", JSONArray(strapDays.toList()))
+            .put("strapFollowsPhone", strapFollowsPhone).put("buzzWithPhone", buzzWithPhone)) ?: return null
+        val times = o.optJSONObject("times") ?: return null
+        val overrides = times.optJSONObject("overrides") ?: JSONObject()
+        val days = o.optJSONArray("strapDays") ?: JSONArray()
+        return Joined(times.getInt("minutes"),
+                      overrides.keys().asSequence().associate { it.toInt() to overrides.getInt(it) },
+                      o.optBoolean("strapOn"), (0 until days.length()).mapTo(HashSet()) { days.getInt(it) },
+                      o.optBoolean("strapFollowsPhone"), o.optBoolean("buzzWithPhone"), o.optBoolean("strapKeepsOwn"))
     }
 
     /** Whether the core answers at all. */

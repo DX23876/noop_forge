@@ -54,8 +54,9 @@ internal fun NapDetectionCard(viewModel: AppViewModel) {
     ) {
         ToggleRow(
             title = uiString(R.string.l10n_automations_screen_detect_short_naps_bbfd136d),
-            detail = uiString(R.string.fsp3_nap_detail),
+            detail = StudioText.t("Off by default. A found nap waits here for your yes or no."),
             checked = enabled,
+            info = uiString(R.string.fsp3_nap_detail),
             onChange = viewModel::setNapDetectionEnabled,
         )
         if (enabled) {
@@ -126,58 +127,6 @@ private fun napWindowLabel(nap: NapCandidate, ctx: android.content.Context): Str
 
 private fun napDetailLabel(nap: NapCandidate): String =
     if (nap.meanHr != null) uiString(R.string.automations_nap_quiet_mean_hr, nap.meanHr) else uiString(R.string.automations_nap_quiet)
-
-// MARK: - Per-weekday wake-time overrides (PR #554 reimpl under NoopApp)
-
-/**
- * Per-weekday wake-time OVERRIDES for the smart alarm (#554). For each day the alarm fires on, shows the
- * effective wake time (the day's override, else the default) as a [TimeChip]; picking a time sets that
- * day's override, and a "Reset" affordance clears it back to the default. Days the alarm doesn't fire on
- * aren't shown (no point overriding a day it won't ring). Empty enabledDays = every day, so all seven show.
- */
-// internal (not private) so the consolidated Alarms screen (SmartAlarmScreen, #766) can reuse the
-// exact same picker. The strap wake-alarm card moved there but its weekday/override UI is unchanged.
-@Composable
-internal fun AlarmDayOverridePicker(
-    defaultMinutes: Int,
-    enabledDays: Set<Int>,
-    overrides: Map<Int, Int>,
-    onSetOverride: (Int, Int?) -> Unit,
-) {
-    val fireDays = SMART_ALARM_WEEKDAY_ORDER.filter { smartAlarmWeekdayIsSelected(it, enabledDays) }
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(uiString(R.string.l10n_automations_screen_per_day_wake_time_873c81e1), style = NoopType.caption, color = Palette.textTertiary)
-        fireDays.forEach { dow ->
-            val effective = overrides[dow] ?: defaultMinutes
-            val hasOverride = overrides.containsKey(dow)
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(smartAlarmWeekdayName(dow), style = NoopType.body, color = Palette.textPrimary)
-                Spacer(Modifier.weight(1f))
-                if (hasOverride) {
-                    Text(
-                        uiString(R.string.l10n_automations_screen_reset_44c57abd),
-                        style = NoopType.caption,
-                        color = Palette.accent,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .clickable { onSetOverride(dow, null) }
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-                TimeChip(
-                    minutes = effective,
-                    accessibilityLabel = StudioText.t("%@ wake time", smartAlarmWeekdayName(dow)),
-                    onPicked = { onSetOverride(dow, it) },
-                )
-            }
-        }
-        Text(
-            uiString(R.string.l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3),
-            style = NoopType.footnote, color = Palette.textTertiary,
-        )
-    }
-}
 
 /**
  * Weekday selector for the smart alarm (#539). One tappable circle per weekday, Monday-first. An empty

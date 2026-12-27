@@ -8,7 +8,7 @@ import org.junit.Test
 
 class ForgeCoversTest {
     private fun allOpen() = ForgeCovers().apply {
-        more = true; settings = true; coach = true; battery = true; strap = true
+        search = true; settings = true; coach = true; battery = true; strap = true
         tappedPage = "cycle"
         tapped.push(MoreRoute.Dest(MoreDest.Weight))
         logged.push(MoreRoute.Dest(MoreDest.Food))

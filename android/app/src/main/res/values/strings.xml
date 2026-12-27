@@ -1135,10 +1135,7 @@
     <string name="fsp3_hi_cycle_help">Reads a coarse menstrual-cycle phase from your nightly skin temperature, entirely on this phone. Awareness only: not contraception, not a fertility predictor, not a medical service. The card appears in Health.</string>
     <string name="fsp5_repair_day_unchanged">Day %1$d of %2$d · %3$d unchanged</string>
     <string name="fsp5_storage_why_body">When you import an export, Forge works from a temporary copy of the file, saves your data into the health database, then deletes the copy. If an import is interrupted, a copy can be left behind. This screen reclaims anything left behind.</string>
-    <string name="fsp6_alerts_subtitle">Battery, reports, training and health</string>
     <string name="fsp6_wrist_subtitle">App notifications, training and health</string>
-    <string name="fsp6_sub_actions">Double-tap and nap detection</string>
-    <string name="fsp6_sub_coach">Provider, model and memory</string>
     <string name="fsp6_sub_data">Backup, Health Connect, imports and storage</string>
     <string name="fsp6_ss_imports">Health Connect &amp; imports</string>
     <string name="fsp6_ack_unavailable">The credits could not be loaded.</string>

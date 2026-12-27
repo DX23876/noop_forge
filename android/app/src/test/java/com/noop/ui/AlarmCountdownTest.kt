@@ -59,93 +59,47 @@ class AlarmCountdownTest {
         assertEquals(0, next.get(Calendar.MINUTE))
     }
 
-    /**
-     * The countdown must come from the scheduler's own resolver, take the overrides, and carry the gate.
-     *
-     * Source-asserted because a Composable reading `LocalContext` and a live clock has no unit seam, the
-     * same reason `ChargingAndReleaseTest` reads source.
-     *
-     * The gate is the part worth pinning. Without the exact-alarm permission the OS alarm is never
-     * scheduled, and the card already carries a warning saying so. A countdown rendered above that warning
-     * would promise a wake that cannot happen, which is the same defect the Apple twin hit with a 5/MG
-     * that arms nothing.
-     */
-    @Test fun theCountdownResolvesThroughTheSchedulerAndIsGatedOnTheAlarmBeingReal() {
-        val src = screenSource()
-        val start = src.indexOf("private fun alarmCountdown(")
-        if (start < 0) throw AssertionError("alarmCountdown not found in SmartAlarmScreen.kt")
-        val body = src.substring(start, src.indexOf("\n}", start))
-        assertTrue(
-            "the countdown must use the scheduler's own next-deadline resolver:\n$body",
-            body.contains("SmartAlarmScheduler.nextDeadline("),
-        )
-        assertTrue(
-            "the per-day overrides must reach it, or override days count to the wrong time",
-            src.contains("targetForDay = { phoneAlarmDayOverrides[it] ?: targetMinutes }"),
-        )
-        assertTrue(
-            "no countdown without the exact-alarm permission: the OS alarm is not scheduled at all",
-            src.contains("armed = enabled && canSchedule"),
-        )
-        assertTrue(
-            "an unarmed alarm must produce no readout rather than a wrong one",
-            body.contains("if (!armed) return null"),
-        )
+    /** Days, hours and minutes: a weekday alarm can be a week out, and "151 hours" is not an answer. */
+    @Test fun theTimeLeftIsSplitIntoDaysHoursAndMinutes() {
+        assertEquals(Triple(0, 17, 47), countdownParts(17 * 60 + 47))
+        assertEquals(Triple(6, 7, 0), countdownParts(151 * 60))
+    }
+
+    /** The page's large figure is the next wake: today's while it is ahead, then tomorrow's, each with its own time. */
+    @Test fun theNextWakeIsTheNextDaysOwnTime() {
+        val friday = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { set(2026, Calendar.SEPTEMBER, 18, 6, 0, 0) }
+        val own = mapOf(Calendar.SATURDAY to 9 * 60)
+        assertEquals(7 * 60, nextWakeMinutes(7 * 60, own, friday))
+        friday.set(Calendar.HOUR_OF_DAY, 8)
+        assertEquals(9 * 60, nextWakeMinutes(7 * 60, own, friday))
+    }
+
+    /** Two alarms with different times stay two; the same times entered in two ways are one. */
+    @Test fun aStrapAlarmKeepsItsOwnTimesOnlyBesideAnotherAlarm() {
+        val usual = 420 to emptyMap<Int, Int>()
+        val strap = 405 to emptyMap<Int, Int>()
+        assertTrue(strapTimesDiffer(strapRings = true, phoneRings = true, usual = usual, strap = strap))
+        assertFalse(strapTimesDiffer(strapRings = true, phoneRings = false, usual = usual, strap = strap))
+        assertFalse(strapTimesDiffer(strapRings = false, phoneRings = true, usual = usual, strap = strap))
+        assertFalse(strapTimesDiffer(strapRings = true, phoneRings = true, usual = usual, strap = 420 to mapOf(7 to 420)))
     }
 
     /**
-     * The card's window figures and its countdown must resolve from ONE clock.
+     * One wake time on the page, and one resolver for what rings next.
      *
-     * `nextWindowStartMinutes` was keyed only on the settings, so it read the clock once and stayed pinned
-     * to the instant the screen opened while the countdown moved with the tick. Left open across the fire
-     * time, the hero then read "06:30 -> 07:00" for today above a countdown already naming tomorrow. Two
-     * readouts of one fact that can disagree is the defect this whole screen has been fixing.
+     * Source-asserted because a Composable over a live clock has no unit seam. The page once held three time pickers, two
+     * countdowns and two switches, and a wearer could not tell which one wakes them. The countdown comes from
+     * `rememberAlarmStatement`, the reading the Sleep tab and Today name, which knows a missing permission, a strap that
+     * refused the alarm and one that was never allowed to buzz.
      */
-    @Test fun theWindowFiguresAndTheCountdownShareOneClock() {
+    @Test fun thePageHasOneWakeTimeAndOneCountdown() {
         val src = screenSource()
-        assertTrue(
-            "the window figures must re-resolve on the tick, not stay pinned to the opening instant",
-            src.contains("nowMs, targetMinutes, windowMinutes, phoneAlarmWeekdays, phoneAlarmDayOverrides,"),
-        )
-        assertTrue(
-            "and they must resolve FROM that tick, not from a fresh Calendar.getInstance()",
-            src.contains("now = java.util.Calendar.getInstance().apply { timeInMillis = nowMs },"),
-        )
-    }
-
-    /**
-     * The countdown has to tick. Computed once at composition it would freeze at whatever it read when the
-     * screen opened, which is the single failure mode a countdown has.
-     */
-    @Test fun theCountdownIsDrivenByAClockRatherThanComposedOnce() {
-        val src = screenSource()
-        assertTrue(
-            "the hero needs a minute ticker feeding the countdown",
-            src.contains("produceState(initialValue = System.currentTimeMillis())"),
-        )
-        assertTrue("the tick interval must be a minute", src.contains("delay(60_000L)"))
-    }
-
-    /**
-     * The stamp adds the DATE and does not repeat the deadline time.
-     *
-     * That time is already on this card twice, in the figures row and in the "a backup alarm is set for
-     * ..." sentence, so a third copy is noise. The day is the only thing the stamp needs to add, and it is
-     * the half that settles "tonight or tomorrow". The Apple twin had the mirror of this: its alarm figure
-     * was dropped from the hero row once the stamp carried the same time.
-     */
-    @Test fun theStampAddsTheDateWithoutRepeatingTheTime() {
-        val src = screenSource()
-        val start = src.indexOf("private fun alarmCountdown(")
-        val body = src.substring(start, src.indexOf("\n}", start))
-        assertTrue(
-            "the stamp must carry the weekday and date",
-            body.contains("SimpleDateFormat(\"EEE d MMM\""),
-        )
-        assertFalse(
-            "the stamp must not repeat a time the card already shows twice",
-            body.contains("ClockFormat.hourMinutePattern"),
-        )
+        assertEquals("one place for the usual wake time", 1, Regex("vm\\.setUsualWake\\(").findAll(src).count())
+        assertEquals("one countdown", 2, Regex("\\bcountdown\\(").findAll(src).count())
+        assertTrue("the countdown's moment and its clock come from one reading", src.contains("countdown(fire, next.readAtMs)"))
+        assertFalse("no page resolves an alarm of its own", src.contains("nextSmartAlarmEpochSec("))
+        assertTrue("the guaranteed alarm is promised only while the system holds it", src.contains("if (enabled && !canSchedule)"))
+        assertTrue("the stored times are joined when the page opens", src.contains("vm.joinWakeTimes()"))
     }
 
     private fun screenSource(): String {

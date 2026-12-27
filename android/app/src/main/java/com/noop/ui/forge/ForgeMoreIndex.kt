@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.noop.ui.rememberWatchActive
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -37,14 +36,11 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,7 +48,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -67,7 +62,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -249,6 +243,10 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Help(null, R.string.f_you_help, Icons.AutoMirrored.Rounded.HelpOutline, page = "help", searchOnly = true),
     DataSources(null, R.string.nav_data_sources, Icons.Rounded.Download, page = "dataSources", searchOnly = true),
     AppleHealth(null, R.string.nav_apple_health, Icons.Rounded.Favorite, page = "appleHealth", searchOnly = true),
+    // Android's own counterpart of the Apple Health page: what is read there and written back.
+    HealthConnect(null, R.string.l10n_data_sources_screen_health_connect_be6bca3e, Icons.Rounded.FavoriteBorder,
+                  listOf("samsung health", "google fit", "steps", "import"), searchOnly = true),
+    MiBand(null, R.string.nav_mi_band, Icons.Rounded.DirectionsWalk, page = "miBand", searchOnly = true),
     SourceChoice(null, R.string.forge_set_devices_sources, Icons.Rounded.CallSplit, page = "sourceChoice", searchOnly = true),
     Backup(null, R.string.fsw4_backup_sync, Icons.Rounded.CloudSync, page = "backup", searchOnly = true),
     ExportAll(null, R.string.e_export_title, Icons.Rounded.IosShare, page = "exportAll", searchOnly = true),
@@ -296,6 +294,8 @@ internal val MoreDest.settingsSub: ForgeSettingsSub?
         MoreDest.Learned -> ForgeSettingsSub.Learned
         MoreDest.DataSources -> ForgeSettingsSub.DataSources
         MoreDest.AppleHealth -> ForgeSettingsSub.AppleHealth
+        MoreDest.HealthConnect -> ForgeSettingsSub.HealthConnect
+        MoreDest.MiBand -> ForgeSettingsSub.MiBand
         MoreDest.SourceChoice -> ForgeSettingsSub.DevicesSources
         MoreDest.Backup -> ForgeSettingsSub.BackupSync
         MoreDest.ExportAll -> ForgeSettingsSub.ExportEverything
@@ -429,9 +429,6 @@ fun rememberMoreNavigator(): MoreNavigator {
 @Composable
 fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
                       onOpenSettingsPage: (ForgeSettingsPage) -> Unit = { onOpenSettings() }) {
-    val context = LocalContext.current
-    // The one watch-active question, so the Settings results leave out what the hub leaves out.
-    val watchActive = rememberWatchActive()
     var query by rememberSaveable { mutableStateOf("") }
     // Opening a page from the search closes the keyboard first; otherwise it stayed up over the page it opened.
     val focus = LocalFocusManager.current
@@ -441,98 +438,12 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
         dismissKeyboard()
         if (dest == MoreDest.Settings) onOpenSettings() else nav.push(MoreRoute.Dest(dest))
     }
-    // A tab header's magnifier asked for the search: the cursor goes in the field once (`ForgeDesign.focusSearch`).
-    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(ForgeDesign.focusSearch) {
-        if (ForgeDesign.focusSearch) { ForgeDesign.focusSearch = false; runCatching { searchFocus.requestFocus() } }
-    }
-    SearchField(query, Modifier.focusRequester(searchFocus)) { query = it }
+    SearchField(query) { query = it }
     if (query.isNotBlank()) {
-        val q = query.trim()
-        // Metrics first, then screens, then settings pages, as iOS's one search lists them; the core matches them in the
-        // reader's language.
-        val found = rememberSearchResults(q, watchActive)
-        val hits = found.screens
-        val metrics = found.metrics
-        // iOS lists up to six Settings sections, each by its own name with "Settings" under it; here the page it
-        // lives on is the caption, since a tap opens that page.
-        val pages = found.settings
-        if (found.isEmpty) {
-            if (!found.settled) return
-            Text(com.noop.core.StudioText.t("Nothing found for “%@”. Try a shorter word or another one.", q), style = Forge.type.subhead,
-                 color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
-            // Three places most people look for, and the guide, so a search never ends in nothing.
-            DestCard(listOf(MoreDest.Weight, MoreDest.Alarms, MoreDest.Data, MoreDest.Help), ::open)
-            return
-        }
-        if (metrics.isNotEmpty()) {
-            SectionHeader(stringResource(R.string.forge_search_metrics))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                metrics.forEachIndexed { i, (key, title, category) ->
-                    HubRow(Icons.Rounded.ShowChart, Forge.colors.charge, title, category) {
-                        SearchRecents.remember(context, q)
-                        com.noop.ui.ExploreLaunch.pendingKey = key
-                        open(MoreDest.Explore)
-                    }
-                    if (i < metrics.lastIndex) HubDivider()
-                }
-            }
-        }
-        val screens: @Composable () -> Unit = {
-            if (hits.isNotEmpty()) {
-                if (metrics.isNotEmpty() || found.settingsFirst) SectionHeader(stringResource(R.string.forge_search_screens))
-                DestCard(hits) { SearchRecents.remember(context, q); open(it) }
-            }
-        }
-        if (!found.settingsFirst) screens()
-        if (pages.isNotEmpty()) {
-            SectionHeader(stringResource(R.string.nav_settings))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                pages.forEachIndexed { i, e ->
-                    HubRow(e.page.icon, e.page.tint(), e.title(LocalContext.current), stringResource(e.page.titleRes)) {
-                        dismissKeyboard()
-                        SearchRecents.remember(context, q)
-                        onOpenSettingsPage(e.page)
-                    }
-                    if (i < pages.lastIndex) HubDivider()
-                }
-            }
-        }
-        if (found.settingsFirst) screens()
-        if (found.help.isNotEmpty()) {
-            SectionHeader(com.noop.core.StudioText.t("Help"))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                found.help.forEachIndexed { i, topic ->
-                    HelpRow(topic, helpHue(topic.symbol).symbol(), found.showMe) {
-                        dismissKeyboard()
-                        SearchRecents.remember(context, q)
-                        ForgeHelpRequest.target = topic.target
-                    }
-                    if (i < found.help.lastIndex) HubDivider(MenuRowLabelInset)
-                }
-            }
-        }
+        SearchResultsList(query.trim(), ::dismissKeyboard, ::open, onOpenSettingsPage)
         return
     }
-    // The last searches as chips, as iOS keeps them on the search page; one tap searches again.
-    var recents by remember { mutableStateOf(SearchRecents.load(context)) }
-    if (recents.isNotEmpty()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionHeader(stringResource(R.string.forge_search_recent), Modifier.weight(1f))
-            androidx.compose.material3.TextButton(onClick = { SearchRecents.clear(context); recents = emptyList() }) {
-                Text(stringResource(R.string.forge_search_clear), style = Forge.type.subhead, color = Forge.colors.accent)
-            }
-        }
-        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
-                                                   verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            recents.forEach { r ->
-                Text(r, style = Forge.type.subhead, color = Forge.colors.text,
-                     modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(Forge.colors.surfaceTop)
-                         .clickable(role = Role.Button) { query = r }.padding(horizontal = 14.dp, vertical = ForgeMetrics.space2))
-            }
-        }
-    }
+    SearchRecentChips { query = it }
     DestCard(listOf(MoreDest.Goals), ::open)
     SectionHeader(stringResource(R.string.forge_more_browse))
     MoreCategory.entries.forEach { c ->
@@ -632,23 +543,6 @@ internal fun DestCard(dests: List<MoreDest>, onOpen: (MoreDest) -> Unit) {
     }
 }
 
-@Composable
-private fun SearchField(query: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
-    val colors = Forge.colors
-    OutlinedTextField(
-        value = query, onValueChange = onChange, singleLine = true,
-        placeholder = { Text(com.noop.core.StudioText.t("Values, pages, settings")) },
-        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-        shape = RoundedCornerShape(ForgeMetrics.groupedRadius),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface, unfocusedContainerColor = colors.surface,
-            focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent,
-            focusedTextColor = colors.text, unfocusedTextColor = colors.text,
-        ),
-        modifier = modifier.fillMaxWidth(),
-    )
-}
-
 /** A category's menu colour on More's first page (ForgeMenuHues). */
 @Composable
 private fun categoryTint(c: MoreCategory): Color = when (c) {
@@ -697,11 +591,11 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Inbox, MoreDest.Trends, MoreDest.History, MoreDest.SourceChoice, MoreDest.Storage, MoreDest.Help,
         MoreDest.TestCentre, MoreDest.WhatIsRead, MoreDest.ArrangeToday, MoreDest.Status -> MenuTopic.neutral.hue
         MoreDest.Data, MoreDest.Backup -> MenuTopic.water.hue
-        MoreDest.Achievements, MoreDest.StartWorkout -> MenuTopic.training.hue
+        MoreDest.Achievements, MoreDest.StartWorkout, MoreDest.MiBand -> MenuTopic.training.hue
         MoreDest.Strap, MoreDest.PowerSaving, MoreDest.DataSources, MoreDest.ExportAll, MoreDest.AddDevice,
         MoreDest.IntervalsICU, MoreDest.SelfHostedPush -> MenuTopic.device.hue
         MoreDest.Learned -> MenuTopic.coach.hue
-        MoreDest.AppleHealth, MoreDest.DeleteAll -> MenuTopic.heart.hue
+        MoreDest.AppleHealth, MoreDest.HealthConnect, MoreDest.DeleteAll -> MenuTopic.heart.hue
         MoreDest.YourData -> MenuTopic.journal.hue
         MoreDest.AddSleep -> MenuTopic.sleep.hue
         // Round B
@@ -719,7 +613,7 @@ internal val MoreDest.menuHue: MenuHue
     }
 
 @Composable
-private fun destTint(d: MoreDest): Color = d.menuHue.color()
+internal fun destTint(d: MoreDest): Color = d.menuHue.color()
 
 /** Opens one destination: Android's own screen for it, in the Forge frame. */
 @Composable
@@ -936,7 +830,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.Charge, MoreDest.WeekPlan, MoreDest.Routines, MoreDest.Exercises, MoreDest.Muscles, MoreDest.Fitness, MoreDest.EnergyDay,
             MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.TrainingStudio, MoreDest.Race, MoreDest.Devices,
             MoreDest.History, MoreDest.Data, MoreDest.Achievements, MoreDest.Strap, MoreDest.Learned, MoreDest.Help, MoreDest.DataSources,
-            MoreDest.AppleHealth, MoreDest.SourceChoice, MoreDest.Backup, MoreDest.ExportAll, MoreDest.Storage, MoreDest.DeleteAll,
+            MoreDest.AppleHealth, MoreDest.HealthConnect, MoreDest.MiBand, MoreDest.SourceChoice, MoreDest.Backup, MoreDest.ExportAll, MoreDest.Storage, MoreDest.DeleteAll,
             MoreDest.YourData, MoreDest.PowerSaving, MoreDest.IntervalsICU, MoreDest.SelfHostedPush, MoreDest.TestCentre, MoreDest.WhatIsRead,
             MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice, MoreDest.Biomarkers,
             // Opened above ([ForgeNewPage]).
@@ -972,21 +866,6 @@ internal fun ForgeCoachDestination(title: String, onBack: () -> Unit, onOpen: (M
                         onOpenLive = { onOpen(MoreDest.Live) }, onOpenGoals = { sub = "goals" })
         }
     }
-}
-
-/** The last eight searches, newest first, kept on this phone as iOS keeps `forge.search.recent`. */
-internal object SearchRecents {
-    private const val KEY = "forge.search.recent"
-    private fun prefs(context: android.content.Context) =
-        context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
-    fun load(context: android.content.Context): List<String> =
-        prefs(context).getString(KEY, "").orEmpty().split("|").filter { it.isNotBlank() }
-    fun remember(context: android.content.Context, term: String) {
-        val t = term.trim().takeIf { it.isNotEmpty() } ?: return
-        val list = (listOf(t) + load(context).filterNot { it.equals(t, ignoreCase = true) }).take(8)
-        prefs(context).edit().putString(KEY, list.joinToString("|")).apply()
-    }
-    fun clear(context: android.content.Context) { prefs(context).edit().remove(KEY).apply() }
 }
 
 @Composable

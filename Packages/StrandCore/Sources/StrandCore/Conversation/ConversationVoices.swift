@@ -58,10 +58,6 @@ public enum ConversationVoices {
         return inside + pushes + urgent
     }()
 
-    /// Voices only the Apple apps have a sender for: the reminder that the strap has not synced. Android's page leaves
-    /// them out, since their switches would change nothing there.
-    public static let appleOnly: Set<String> = [NotificationVoice.syncReminder.rawValue]
-
     /// One voice as the page shows it.
     public struct Row: Equatable, Sendable, Encodable {
         public let kind: String

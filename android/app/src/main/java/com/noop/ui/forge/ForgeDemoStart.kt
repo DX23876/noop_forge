@@ -329,7 +329,6 @@ object ForgeDemoStart {
                 is Target.More -> nav.push(MoreRoute.Dest(t.dest))
                 Target.You -> onOpenSettings()
                 Target.Log -> ForgeLogRequest.pending = true
-                Target.Search -> { ForgeDesign.focusSearch = true; open = t }
                 null -> Unit
                 else -> open = t
             }
@@ -378,7 +377,7 @@ object ForgeDemoStart {
             is Target.Score -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeScoreToday(t.kind, viewModel, onBack = close) }
             }
-            Target.Search -> ForgeMoreOverlay(viewModel, onDismiss = close)
+            Target.Search -> ForgeSearchOverlay(viewModel, onDismiss = close)
             Target.ThemeEditor -> {
                 val session = remember { ThemeRegistry.byId("lumen")?.let { duplicateTheme(context, it) } }
                 if (session != null) ForgeOverlayPage(onDismiss = close) {

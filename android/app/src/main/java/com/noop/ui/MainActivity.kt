@@ -136,6 +136,8 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         runCatching { com.noop.core.CoreCoachMemory.startWatching(applicationContext) }
         com.noop.core.CoreRouteRefresh.afterLaunch(applicationContext)
+        com.noop.notif.SyncReminder.clearShown(applicationContext)
+        com.noop.notif.SyncReminder.rearmSoon(applicationContext)
         // Food blocks from the agent inbox open in the food preview while NOOP is in front; installing the receiver
         // hands over what waits in the core's queue, where each stays until its preview closed, so none is lost.
         com.noop.push.FoodBlockPreviewHandOff.receiver = { com.noop.ui.forge.FoodBlockShare.syncInbox(it) }
@@ -144,6 +146,7 @@ class MainActivity : ComponentActivity() {
     /** Leaving the app stops the memory's work and releases its model, as iOS does on background. */
     override fun onStop() {
         super.onStop()
+        com.noop.notif.SyncReminder.rearmSoon(applicationContext)
         com.noop.push.FoodBlockPreviewHandOff.receiver = null
         runCatching { com.noop.core.CoreCoachMemory.stopWatching(applicationContext) }
         val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
@@ -1125,12 +1128,25 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_ZONE_COACH_RECOVERY, enabled).apply()
     }
 
-    /** Illness early-warning (banner + notification). Default ON, the watch has always run on
-     *  Android, so this is an opt-OUT; macOS is opt-in (behavior.illnessWatch, default off). */
+    /** Illness early-warning (banner + notification). Off until switched on, as on iOS (`behavior.illnessWatch`). It
+     *  used to run by default here: [migrateIllnessWatchDefault] keeps it on for those installs. */
     const val KEY_ILLNESS_WATCH = "noop.illnessWatch"
 
     fun illnessWatch(context: Context): Boolean =
-        of(context).getBoolean(KEY_ILLNESS_WATCH, true)
+        of(context).getBoolean(KEY_ILLNESS_WATCH, false)
+
+    /** Records the switch's starting value once, at launch, before anything reads it (the #1008 pattern). */
+    fun migrateIllnessWatchDefault(context: Context) {
+        val prefs = of(context)
+        illnessWatchStartingValue(hasChoice = prefs.contains(KEY_ILLNESS_WATCH),
+                                  hasAcceptedTerms = !prefs.getString(KEY_ACCEPTED_TERMS_VERSION, null).isNullOrEmpty())
+            ?.let { prefs.edit().putBoolean(KEY_ILLNESS_WATCH, it).apply() }
+    }
+
+    /** The value to record, or null when the wearer already chose. An install past the terms gate ran with the watch on
+     *  by default, so it keeps it; anything else is a fresh install and starts off. */
+    internal fun illnessWatchStartingValue(hasChoice: Boolean, hasAcceptedTerms: Boolean): Boolean? =
+        if (hasChoice) null else hasAcceptedTerms
 
     fun setIllnessWatch(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_ILLNESS_WATCH, enabled).apply()

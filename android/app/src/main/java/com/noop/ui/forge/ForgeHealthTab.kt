@@ -372,13 +372,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     }
 }
 
-/** The magnifier's action in the new design: the More page, its search focused. Null in the shipped design. */
-@Composable
-internal fun rememberOpenSearch(): (() -> Unit)? {
-    val openMore = LocalForgeOpenMore.current ?: return null
-    return { ForgeDesign.focusSearch = true; openMore() }
-}
-
 /** The pages this tab already opens above its list; a hidden section's page comes back as a row (iOS `pagesAbove`). */
 internal fun healthPagesAbove(visible: List<String>, ageless: Boolean): Set<String> = buildSet {
     if ("vitals" in visible) addAll(listOf("vitals", "weight", "stress", "mood", "breathe"))

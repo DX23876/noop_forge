@@ -37,7 +37,8 @@ struct IntelligenceView: View {
         // `lazy` so the trailing By-Day `ForEach` renders day cards on demand. With an 800+ day
         // imported history, an eager VStack built every card up-front on the main thread and froze
         // the app when ALL was tapped (#345); LazyVStack only materialises what's on screen.
-        ScreenScaffold(title: "Intelligence",
+        // The row that opens it, the search and Android say "Your scoring model".
+        ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "Your scoring model" : "Intelligence",
                        subtitle: "Forge scores your charge, effort and rest itself: on-device, no cloud.",
                        lazy: true,
                        // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid

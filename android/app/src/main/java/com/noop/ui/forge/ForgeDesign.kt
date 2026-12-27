@@ -2,11 +2,6 @@ package com.noop.ui.forge
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -93,9 +88,6 @@ object ForgeDesign {
         com.noop.ingest.DebugHealthConnectSeed.seedIfRequested(context, intent)
     }
 
-    /** Set by a tab header's magnifier: the More page it opens puts the cursor in its search field, once. */
-    var focusSearch by mutableStateOf(false)
-
     /** Set by Today's "What changed" card: the Health tab it selects opens Trends over itself, once. */
     var openTrends by mutableStateOf(false)
 
@@ -122,33 +114,10 @@ object ForgeDesign {
 }
 
 /**
- * In the new design everything the More tab held lives behind the profile button, as iOS's `RootTabView` puts it:
- * a tab header's profile (and Today's strap battery) open the More page over the tabs. Null in the shipped design,
- * where the profile opens Settings and More is a tab.
+ * In the new design everything the More tab held lives behind the profile button, as iOS's `RootTabView` puts it: a jump
+ * to More (Today's strap battery) opens the You page over the tabs. Null in the shipped design, where More is a tab.
  */
 val LocalForgeOpenMore = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
 
 /** Opens the new design's Settings over the tabs, as iOS's profile photo does (`ForgeSettingsView`); null in the shipped design. */
 val LocalForgeOpenSettings = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
-
-/**
- * The More page over the tabs, with its own search, profile, strap and every page it lists.
- *
- * A layer of its own over the tabs, not a [ForgeOverlayPage]: the overlay host holds one page, and the pages More
- * opens (Analysis, Health & Body, Tools, Settings) are overlay pages themselves. As an overlay page More was
- * replaced by the first of them, which then lost its own caller and closed both, leaving the profile dead.
- */
-@androidx.compose.runtime.Composable
-internal fun ForgeMoreOverlay(viewModel: com.noop.ui.AppViewModel, onDismiss: () -> Unit) {
-    androidx.compose.foundation.layout.Box(
-        androidx.compose.ui.Modifier.fillMaxSize()
-            // Takes every touch, so nothing reaches the tab underneath.
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
-    ) {
-        ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-            androidx.activity.compose.BackHandler(onBack = onDismiss)
-            // The system bars' insets, as the tab's Scaffold supplied them: empty padding drew the title under the clock.
-            ForgeMoreScreen(WindowInsets.systemBars.asPaddingValues(), viewModel)
-        }
-    }
-}

@@ -52,6 +52,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.MedicalServices
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.TrackChanges
@@ -156,6 +159,8 @@ import com.noop.ui.AppLanguage
 import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.AppearanceMode
 import com.noop.core.StudioText
+import androidx.compose.material.icons.rounded.Bed
+import androidx.compose.material.icons.rounded.Bedtime
 import com.noop.ui.AppearancePrefs
 import com.noop.ui.ClockPrefs
 import com.noop.ui.EffortScale
@@ -183,14 +188,17 @@ private const val SUPPORT_URL = "https://ko-fi.com/dx23876"
 internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
     SettingsCard(title = stringResource(R.string.forge_settings_guides), blurb = null) {
-        TileLinkRow(Icons.Rounded.HelpOutline, MenuTopic.journal.color(),
-                stringResource(R.string.l10n_settings_screen_how_noop_works_3396b27a),
-                stringResource(R.string.l10n_settings_screen_sleep_sorting_scores_recording_and_where_832378b5)) {
+        TileLinkRow(Icons.Rounded.Map, MenuTopic.journal.color(), stringResource(R.string.forge_help_title), null) {
+            onOpen(ForgeSettingsSub.HowItWorks)
+        }
+        RowDivider()
+        // A guide too, but the Quick guide holds brown on this page; indigo is free (as iOS).
+        TileLinkRow(Icons.Rounded.HelpOutline, MenuHue.indigo.color(),
+                stringResource(R.string.l10n_settings_screen_how_noop_works_3396b27a), null) {
             onOpen(ForgeSettingsSub.HowNoopWorks)
         }
         RowDivider()
-        // journal brown is the guide above; how the scores read is the coach's subject
-        TileLinkRow(Icons.Rounded.HelpOutline, MenuTopic.coach.color(),
+        TileLinkRow(Icons.Rounded.BarChart, MenuTopic.coach.color(),
                 stringResource(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be),
                 null) {
             onOpen(ForgeSettingsSub.ScoringGuide)
@@ -203,7 +211,7 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
         }
     }
     // iOS `testCentreCard`: one row into the Test Centre. Sharing the strap log stays here too (Android-only, A-08).
-    SettingsCard(title = stringResource(R.string.nav_test_centre), blurb = stringResource(R.string.fsp6_help_tc_blurb)) {
+    SettingsCard(title = stringResource(R.string.nav_test_centre), blurb = null) {
         LinkRow(stringResource(R.string.fsp6_help_open_tc), null) { onOpen(ForgeSettingsSub.TestCentre) }
         RowDivider()
         LinkRow(stringResource(R.string.forge_strap_log_share), stringResource(R.string.forge_strap_log_detail),
@@ -223,6 +231,40 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
                 runCatching { com.noop.ingest.RawSensorExport.export(context, viewModel.repo, viewModel.activeStrapId) }
                 exporting = false
             }
+        }
+    }
+    // iOS "This iPhone": what a bug report should say about the phone, to read and to copy.
+    SettingsCard(title = StudioText.t("This phone"), blurb = null) {
+        TileLinkRow(Icons.Rounded.MedicalServices, MenuTopic.heart.color(), stringResource(R.string.forge_help_bug_details),
+                StudioText.t("Your phone, its Android version and what may stop Forge in the background.")) {
+            onOpen(ForgeSettingsSub.PhoneDetails)
+        }
+    }
+}
+
+/** What the strap log's head says about this phone, as lines to read and one button to copy them. */
+@Composable
+internal fun PhoneDetailsPage(title: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val lines by androidx.compose.runtime.produceState<List<String>?>(null) {
+        // The storage line walks the cache folders.
+        value = withContext(Dispatchers.IO) { runCatching { com.noop.testcentre.AndroidDiagnostics.summaryLines(context) }.getOrDefault(emptyList()) }
+    }
+    SettingsColumn {
+        PageTitle(title, onBack)
+        Text(StudioText.t("Attach this to a bug report."), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        lines?.takeIf { it.isNotEmpty() }?.let { read ->
+            SettingsCard(title = null, blurb = null) {
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        read.forEach { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
+                    }
+                }
+            }
+            com.noop.ui.NoopButton(text = StudioText.t("Copy"), leadingIcon = Icons.Rounded.ContentCopy, fullWidth = true, onClick = {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString(read.joinToString("\n")))
+            })
         }
     }
 }
@@ -286,10 +328,24 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             viewModel.setWhoop4Spo2Candidate(it)
         }
     }
-    // Lab "Sleep stages (test)", as on iOS: which recipe stages a night. The flip restages the whole history; the
-    // recorded streams and corrected bed and wake times stay.
-    var sleepRecipe by remember { mutableStateOf(com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe) }
-    SettingsCard(title = null, blurb = stringResource(R.string.forge_lab_sleep_recipe_detail)) {
+    // Lab "Sleep stages (test)", as on iOS: the one place for how a night is found and sorted. "Sleep start" stood under
+    // Calculations before, as V1, V2 and V3. A flip of the recipe restages the whole history; the recorded streams and
+    // corrected bed and wake times stay.
+    val experiment = remember { com.noop.ble.PuffinExperiment.from(context) }
+    var sleepRecipe by remember { mutableStateOf(experiment.sleepStagingRecipe) }
+    var sleepStart by remember { mutableStateOf(experiment.sleepStagerMethod) }
+    val stagesTitle = stringResource(R.string.forge_lab_sleep_recipe)
+    val stagesInfo = StudioText.t("Which method sorts your night into light, deep, REM and awake. Switching recalculates all nights; your recorded data and your sleep corrections stay.")
+    SettingsCard(title = stagesTitle, blurb = null, headerAction = { ExplainerInfoButton(stagesTitle, stagesInfo) {} }) {
+        val starts = mapOf("v3" to StudioText.t("Current"), "v2" to StudioText.t("Previous"), "v1" to StudioText.t("Classic"))
+        SettingRow(StudioText.t("Sleep start"), icon = Icons.Rounded.Bedtime, hue = MenuHue.indigo,
+                   info = StudioText.t("Current waits a little longer before it counts you as asleep. Previous starts the night a little sooner. Classic is the original method with its own stages. Switching recalculates recent nights.")) {
+            MenuPicker(starts.getValue(sleepStart), listOf("v3", "v2", "v1"), label = { starts.getValue(it) }, onSelect = { method ->
+                sleepStart = method
+                viewModel.setSleepStagerMethod(method)
+            })
+        }
+        RowDivider()
         val names = mapOf(
             "standard" to stringResource(R.string.forge_lab_sleep_recipe_standard),
             "restless" to stringResource(R.string.forge_lab_sleep_recipe_restless),
@@ -298,7 +354,7 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             "standard" to stringResource(R.string.forge_lab_sleep_recipe_standard_detail),
             "restless" to stringResource(R.string.forge_lab_sleep_recipe_restless_detail),
             "trained" to stringResource(R.string.forge_lab_sleep_recipe_trained_detail))
-        SettingRow(stringResource(R.string.forge_lab_sleep_recipe)) {
+        SettingRow(StudioText.t("Method"), icon = Icons.Rounded.Bed, hue = MenuHue.purple) {
             MenuPicker(names.getValue(sleepRecipe),
                        com.noop.ble.PuffinExperiment.SLEEP_RECIPES,
                        label = { names.getValue(it) }, onSelect = { recipe ->
@@ -319,6 +375,7 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             com.noop.core.CoreFeatures.setRhythmAge(context, it)
         }
     }
+    RhythmCard(viewModel, onOpen)
     // Parity plan 1.3: the check that the classic screens' rows and the core's agree. Since Android has no Room store
     // the classic rows come from the core as well (CORE-ONLY-PLAN), so the switch is gone.
     SettingsCard(title = null, blurb = null) {

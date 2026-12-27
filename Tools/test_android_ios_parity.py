@@ -47,6 +47,7 @@ def android(path: str) -> str:
 
 MORE = f"{FORGE}/ForgeMoreIndex.kt"
 MORE_TAB = f"{FORGE}/ForgeMore.kt"
+SEARCH = f"{FORGE}/ForgeSearch.kt"
 SETTINGS = f"{FORGE}/ForgeSettings.kt"
 TODAY = f"{FORGE}/ForgeToday.kt"
 SLEEP = f"{FORGE}/ForgeSleep.kt"
@@ -94,10 +95,9 @@ MORE_WITNESS = {
     "testCentre": (SETTINGS, "TestCentreScreen("),
     "powerSaving": (SETTINGS, "ForgeSettingsPage.BatteryRecording"),
     "settings": (MORE, "MoreDest.Settings"),
-    "settingsSearch": (MORE, "rememberSearchResults("),
-    "settingsPage": (MORE_TAB, "initialPage = page"),
-    # iOS's Mi Band screen imports a Mi Fitness export; Android imports it under Settings › Data sources.
-    "miBand": ("android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "XiaomiBandImporter.importExport"),
+    "settingsSearch": (SEARCH, "rememberSearchResults("),
+    "settingsPage": (SEARCH, "initialPage = page"),
+    "miBand": (SETTINGS, "MiBandScreen("),
 }
 MORE_APPLE_ONLY = {
     "appleHealth": "HealthKit; Android reads Health Connect under Data Sources",
@@ -111,7 +111,7 @@ MORE_GAPS: dict[str, str] = {}
 ROUTE_WITNESS = {
     "charge": "ForgeChargePage", "effort": "ForgeEffortPage", "rest": "ForgeRestPage",
     "weeklyReport": "ForgeWeeklyReportPage", "strength": "ForgeStrengthHub", "muscles": "MuscleAnalyticsPage",
-    "workouts": "ForgeWorkoutsPage", "weekPlan": "ForgeWeekPlanPage", "search": "SearchField",
+    "workouts": "ForgeWorkoutsPage", "weekPlan": "ForgeWeekPlanPage", "search": "ForgeSearchOverlay",
     "ageless": "ForgeAgeLessPage", "vitalBands": "ForgeVitalsPage",
     "strengthSession": "ForgeTrainingSessionDetailPage", "inbox": "UpdatesInboxScreen",
     "workout": "ForgeWorkoutDetail", "cycle": "ForgeCyclePage", "food": "ForgeFoodPage", "foodAdd": "ForgeFoodPage",
@@ -196,6 +196,37 @@ class AndroidIOSParityTest(unittest.TestCase):
         src = android(SETTINGS)
         witness = {n: (lambda t=t: f"    {t}" in src) for n, t in SETTINGS_WITNESS.items()}
         self.check(ios, witness, SETTINGS_APPLE_ONLY, set(), "Settings")
+
+    def test_every_settings_page_behind_a_row_is_opened_somewhere(self):
+        """A page nothing opens is a page nobody has. "How Forge scores" lost its switch that way: the page that carried
+        it stood in the list and in the photo run, and no row led to it (found 2026-12-27)."""
+        src = "\n".join(re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S))
+                        for p in sorted((ROOT / "android/app/src/main/java").rglob("*.kt")) if p.name != "ForgeDemoStart.kt")
+        enum = src[src.index("enum class ForgeSettingsSub("):]
+        names = re.findall(r"^    ([A-Z]\w+)\(R\.string\.", enum[:enum.index("\n}")], flags=re.M)
+        self.assertGreater(len(names), 40, "the list of settings pages was not read")
+        for name in names:
+            # Its own branch in the page's `when` ends in "->" or goes on with a comma; anything else opens it.
+            opened = re.search(r"ForgeSettingsSub\.%s\b(?!\s*->)(?!,\s*ForgeSettingsSub)" % name, src)
+            self.assertTrue(opened, f"Settings: nothing on Android opens the page '{name}'")
+
+    # What a page carries that the page list cannot see. Each stood on the iPhone and was missing on Android until
+    # 2026-12-27; the iPhone's half is named so that a removal there is noticed too.
+    CARDS = {
+        "Hevy among the data sources": ("Strand/Screens/DataSourcesView.swift", "hevyCard",
+                                        "android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "ForgeHevyCard("),
+        "quick guide under Help": ("StrandiOS", "Quick guide", f"{FORGE}/ForgeSettingsAbout.kt", "ForgeSettingsSub.HowItWorks"),
+        "scoring model under How Forge scores": ("Strand", "Your scoring model", SETTINGS, "HowScoresPage("),
+        "the coach's page before a key": ("Strand", "CoachSettings", "android/app/src/main/java/com/noop/ui/CoachSettingsScreen.kt", "CoachBeforeAccess("),
+        "the sync reminder": ("Strand", "SyncReminder", f"{FORGE}/ForgeSettingsAlerts.kt", "SyncReminder"),
+    }
+
+    def test_cards_that_were_missing(self):
+        for name, (ios, there, path, token) in self.CARDS.items():
+            root = ROOT / ios
+            texts = [root] if root.is_file() else sorted(root.rglob("*.swift"))
+            self.assertTrue(any(there in f.read_text(encoding="utf-8") for f in texts), f"the iPhone no longer has: {name}")
+            self.assertIn(token, android(path), f"Android no longer has: {name}")
 
     def test_today_sections(self):
         ios = swift_cases("Strand/Data/TodayLayoutPrefs.swift", "TodaySection")

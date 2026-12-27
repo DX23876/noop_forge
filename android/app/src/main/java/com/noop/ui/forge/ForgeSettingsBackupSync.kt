@@ -26,9 +26,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Dangerous
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GppGood
+import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -286,9 +289,29 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
 
     // The state first: when the last backup ran, and what is wrong when something is.
     SettingsCard(title = null, blurb = null) {
-        Text(if (lastMs > 0L) stringResource(R.string.fsw2_bk_last, DateUtils.getRelativeTimeSpanString(lastMs).toString())
-             else stringResource(R.string.cx_backup_none_yet),
-             style = Forge.type.headline, color = colors.text)
+        // The shield says how the backups stand in the status colours, then when the last one ran and whether they run by
+        // themselves (iOS `forgeStateCard`).
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Icon(if (failing) Icons.Rounded.GppMaybe else if (lastMs > 0L) Icons.Rounded.GppGood else Icons.Rounded.Storage,
+                 contentDescription = null, modifier = Modifier.size(28.dp),
+                 tint = when {
+                     failing -> ForgeTokens.StrandPalette.statusCritical.resolve()
+                     lastMs > 0L -> ForgeTokens.StrandPalette.statusPositive.resolve()
+                     else -> colors.textTertiary
+                 })
+            Column {
+                Text(StudioText.t("Last backup"), style = Forge.type.footnote, color = colors.textSecondary)
+                Text(if (lastMs > 0L) DateUtils.formatDateTime(context, lastMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+                     else StudioText.t("None yet"),
+                     style = Forge.type.headline, color = colors.text)
+            }
+        }
+        // The switch below can be on before a folder exists; the line then says what it is waiting for.
+        Text(if (!hasFolder && auto) StudioText.t("Daily backups start once you choose a folder.")
+             else if (!hasFolder) StudioText.t("Automatic backups are off until you choose a folder.")
+             else if (auto) StudioText.t("Automatic backups are on, about once a day.")
+             else StudioText.t("Automatic backups are off."),
+             style = Forge.type.footnote, color = colors.textSecondary)
         if (failing) words["failing"]?.let { StatusLine(it, critical = true) }
         if (listed.any { it.state == "damaged" }) words["damagedInList"]?.let { StatusLine(it, critical = true) }
         // Auto is on but the last successful backup is stale: the daily catch-up is not landing (a lost folder grant, or
@@ -302,10 +325,8 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     SettingsCard(title = stringResource(R.string.l10n_backup_sync_screen_backup_folder_2a33df93), blurb = null) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(treeUri?.let { stringResource(R.string.fsw2_bk_saving_to, folderLabel(context, it)) }
-                     ?: stringResource(R.string.fsw2_bk_no_folder),
+                     ?: StudioText.t("No folder chosen yet."),
                  style = Forge.type.footnote, color = colors.textSecondary)
-            Text(stringResource(R.string.l10n_backup_sync_screen_tip_a_desktop_drive_dropbox_app_2eaff1e3),
-                 style = Forge.type.caption, color = colors.accent)
             // #644: the snapshots are a plain, unencrypted ZIP; a cloud sync app uploads that readable file. Said before
             // anyone turns auto-backup on.
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -326,7 +347,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     SettingsCard(title = words["backingUp"], blurb = null,
                  footer = words["backingUpNote"]?.let { note -> { MarkedNote(note, warning = false) } }) {
         ToggleRow(stringResource(R.string.l10n_backup_sync_screen_daily_auto_backup_e5627357),
-                  stringResource(R.string.l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5, keep),
+                  StudioText.t("About once a day. Older backups beyond the number below are removed, oldest first."),
                   auto, enabled = hasFolder && !busy) {
             auto = it
             BackupSyncPrefs.setAutoEnabled(context, it)
@@ -356,8 +377,6 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                     }
                 }
             }
-            Text(stringResource(R.string.l10n_backup_sync_screen_older_backups_beyond_this_many_are_00b7daa6),
-                 style = Forge.type.footnote, color = colors.textSecondary)
         }
         RowDivider()
         Column {
@@ -369,12 +388,13 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                     runCatching { BackupSync.applyTimeChange(context) }
                 }
             }
-            Text(stringResource(R.string.l10n_backup_sync_screen_roughly_when_the_daily_backup_runs_71de04e1),
+            Text(StudioText.t("Your phone may start it a little earlier or later."),
                  style = Forge.type.footnote, color = colors.textSecondary)
         }
         RowDivider()
         Gated(hasFolder && !busy) {
-            LinkRow(stringResource(if (busy) R.string.cx_working else R.string.cx_back_up_now), null, busy = busy) {
+            LinkRow(stringResource(if (busy) R.string.cx_working else R.string.cx_back_up_now),
+                    StudioText.t("A backup right away, for example before you change phones or try something new."), busy = busy) {
                 busy = true
                 scope.launch {
                     // Cleared in a `finally`: the page stays disabled until the work has genuinely finished.
@@ -434,7 +454,6 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
         MarkedNote(words["otherFilesNote"]
                        ?: stringResource(R.string.l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae),
                    warning = false)
-        MarkedNote(stringResource(R.string.l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d), warning = true)
     }) {
         Gated(!busy) {
             Column {

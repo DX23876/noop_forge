@@ -90,7 +90,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
                                onOpenSub: (ForgeSettingsSub) -> Unit) {
     // As iOS's `ForgeStrapSettingsView`: the connection leads (whether the strap is there, once), then "Sync now", then
     // Continuous HRV and Power saving (no own Battery & Recording row), Strap Actions and Devices, heart-rate sharing last.
-    StrapConnectionSettings(viewModel, onOpenSub, withHeartRateSharing = false)
+    StrapConnectionSettings(viewModel, onOpenSub)
     com.noop.ui.forge.ForgeHostedClassic { com.noop.ui.SyncStatusSection(viewModel, onStrapPage = true) }
     BatteryRecordingSettings(viewModel)
     val openBattery = LocalForgeOpenBattery.current
@@ -103,7 +103,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
         HubDivider()
         // device blue is Strap actions'; the neighbouring cyan
         HubRow(Icons.Rounded.DeviceHub, MenuHue.cyan.color(), stringResource(R.string.nav_devices),
-               stringResource(R.string.fsp2_devices_detail)) { onOpenSub(ForgeSettingsSub.Devices) }
+               com.noop.core.StudioText.t("Strap, chest strap, ring and other devices")) { onOpenSub(ForgeSettingsSub.Devices) }
     }
     HeartRateSharingLink(onOpenSub)
 }
@@ -122,12 +122,11 @@ private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolea
 }
 
 /**
- * The connection page behind the Strap page (iOS `SettingsPage.strap`): the Strap card, the steps card and the
- * way to heart-rate sharing. The Android-only controls that keep the link alive sit in their own card below.
+ * The head of the Strap page (iOS `SettingsPage.strap`): the Strap card and the screen switch. The Android-only
+ * controls that keep the link alive sit in their own cards below. The steps live with the data sources, as on iOS.
  */
 @Composable
-internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit,
-                                     withHeartRateSharing: Boolean = true) {
+internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
     val live = rememberLive(viewModel) { it.steady() }
     val advertisingNameProbe by viewModel.advertisingNameProbe.collectAsStateWithLifecycle()
@@ -165,10 +164,9 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
             }
         }
         RowDivider()
-        LinkRow(stringResource(R.string.forge_strap_health),
-                com.noop.core.StudioText.t("Last night, skin contact, clock and battery")) { onOpen(ForgeSettingsSub.StrapHealth) }
+        LinkRow(stringResource(R.string.forge_strap_health), null) { onOpen(ForgeSettingsSub.StrapHealth) }
         RowDivider()
-        LinkRow(stringResource(R.string.fsp2_diag_title), stringResource(R.string.fsp2_diag_detail)) {
+        LinkRow(stringResource(R.string.fsp2_diag_title), null) {
             onOpen(ForgeSettingsSub.TestCentre)
         }
         RestartStrapRow(viewModel, live)
@@ -231,8 +229,6 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
         }
     }
     KeepConnectedCard(viewModel)
-    // The steps live with the data sources, as on iOS (`SettingsView.stepsSection`).
-    if (withHeartRateSharing) HeartRateSharingLink(onOpen)
 }
 
 /**
@@ -315,13 +311,13 @@ private fun KeepConnectedCard(viewModel: AppViewModel) {
             }
         }
     }
-    SettingsCard(title = null, blurb = stringResource(R.string.fast_history_sync_desc)) {
+    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Your strap hands over what it stored sooner. Uses a little more battery during a sync. If syncing gets worse, turn it off again.")) {
         ToggleRow(stringResource(R.string.fast_history_sync), null, fastHistory) {
             fastHistory = it
             viewModel.setFastHistorySync(it)
         }
     }
-    SettingsCard(title = null, blurb = stringResource(R.string.fast_link_phy_desc)) {
+    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Sends stored data in less time, but only close to the phone and only with a strap that can do it. If syncing breaks off, turn it off again.")) {
         ToggleRow(stringResource(R.string.fast_link_phy), null, fastLink) {
             fastLink = it
             viewModel.setFastLinkPhy(it)

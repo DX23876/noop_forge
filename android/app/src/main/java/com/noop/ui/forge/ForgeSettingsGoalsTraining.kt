@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,7 +29,29 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.material.icons.automirrored.rounded.Help
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.ArrowCircleDown
+import androidx.compose.material.icons.rounded.Cable
+import androidx.compose.material.icons.rounded.Exposure
 import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.Scale
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Whatshot
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.noop.core.CorePrefs
 import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
@@ -127,6 +148,9 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
     }
 }
 
+/** A kind of equipment with a weight step of its own: its key in [TrainingStepPrefs], name and symbol. */
+private class WeightStepKind(val key: String, val name: String, val icon: ImageVector, val hue: MenuHue)
+
 /**
  * Fork (DX23876), Android parity plan 2.3: Settings › Training as iOS has it (`trainingCard`, `guidedTrainingCard`),
  * limited to what Android's training uses: the weight unit, a new exercise's sets and
@@ -136,7 +160,6 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
 internal fun TrainingSettingsSection(
     viewModel: com.noop.ui.AppViewModel,
     scroll: ScrollState,
-    target: NotificationTarget?,
     fromStrapActions: Boolean,
     onOpenMedia: () -> Unit,
     onOpenEquipment: () -> Unit,
@@ -171,35 +194,28 @@ internal fun TrainingSettingsSection(
     var level by remember { mutableStateOf(activityPrefs.getString(com.noop.core.CoreActivity.KEY_LEVEL, "balanced") ?: "balanced") }
     var notify by remember { mutableStateOf(activityPrefs.getBoolean(com.noop.core.CoreActivity.KEY_NOTIFY, true)) }
 
-    // iOS `trainingGroups`: the page's note first, then each sub-group under its header, every explained setting on its
-    // own card with the explanation as the footer under it; settings without one share a card.
-    Text(stringResource(R.string.forge_st_blurb), style = Forge.type.footnote, color = Forge.colors.textSecondary,
-         modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
+    // iOS `trainingGroups`: one titled card per group, every row with its symbol; a setting that is not plain by its name
+    // says in one sentence what it does, the longer explanation behind the info symbol.
     val effortIds = listOf("off", "rir", "rpe")
     val effortLabels = listOf(stringResource(R.string.forge_st_off), StudioText.t("Reps left"), StudioText.t("1 to 10"))
-    SettingsCard(stringResource(R.string.forge_st_logging),
-                 StudioText.t("“Reps left” (RIR) counts how many more you could have done, “1 to 10” (RPE) rates how hard the set was. Off hides the question and keeps the ratings you already logged.")) {
-        SettingRow(stringResource(R.string.forge_st_set_effort), StudioText.t("Asks after each set how hard it was.")) {
-            MenuPicker(effortLabels[effortIds.indexOf(effort).coerceAtLeast(0)], effortLabels.indices.toList(), label = { effortLabels[it] }) { i ->
-                stored.write(context, CorePrefs.EFFORT_SCALE, effortIds[i])
-            }
-        }
-    }
-    val unitIds = listOf("kilograms", "pounds")
-    val unitLabels = listOf(stringResource(R.string.forge_st_kg), stringResource(R.string.forge_st_lb))
-    // The unit has its one place with the other units; people look for it here too.
-    SettingsCard(null, null) {
-        TileLinkRow(Icons.Rounded.FitnessCenter, MenuHue.brown.color(), stringResource(R.string.forge_st_weight_unit), null,
-                    value = unitLabels[unitIds.indexOf(unit).coerceAtLeast(0)], onClick = onOpenUnits)
-    }
     // The step of the minus and plus buttons for dumbbells, machines and cables (iOS "Weight step"); a pound
     // wearer picks from pounds, and the choice is stored in kilograms under the key for that unit.
     val pounds = unit == "pounds"
     val system = if (pounds) com.noop.ui.UnitSystem.IMPERIAL else com.noop.ui.UnitSystem.METRIC
     val stepChoices = if (pounds) TrainingStepPrefs.poundChoicesKg else TrainingStepPrefs.kilogramChoices
     val stepLabels = stepChoices.map { TrainingStepPrefs.label(it, system) }
-    SettingsCard(null, stringResource(R.string.fsp1_weight_step_note)) {
-        SettingRow(stringResource(R.string.fsp1_weight_step), StudioText.t("How much each tap on − and + changes a weight.")) {
+    SettingsCard(stringResource(R.string.forge_st_logging), null) {
+        SettingsChoiceRow(stringResource(R.string.forge_st_set_effort), Icons.Rounded.Speed, effortIds, effort,
+                          label = { effortLabels[effortIds.indexOf(it).coerceAtLeast(0)] }, tint = MenuTopic.training.color(),
+                          caption = StudioText.t("Asks after each set how hard it was."),
+                          info = StudioText.t("“Reps left” (RIR) counts how many more you could have done, “1 to 10” (RPE) rates how hard the set was. Off hides the question and keeps the ratings you already logged.")) {
+            stored.write(context, CorePrefs.EFFORT_SCALE, it)
+        }
+        RowDivider()
+        SessionRatingRow()
+        RowDivider()
+        SettingRow(stringResource(R.string.fsp1_weight_step), StudioText.t("How much each tap on − and + changes a weight."),
+                   icon = Icons.Rounded.Exposure, hue = MenuHue.green, info = stringResource(R.string.fsp1_weight_step_note)) {
             val current = stepChoices.indexOfFirst { kotlin.math.abs(it - weightStepKg) < 1e-6 }.coerceAtLeast(0)
             MenuPicker(stepLabels[current], stepLabels.indices.toList(), label = { stepLabels[it] }) { i ->
                 weightStepKg = stepChoices[i]
@@ -209,68 +225,82 @@ internal fun TrainingSettingsSection(
         // One step per kind of equipment (iOS `trainingWeightStepsRows`); "As above" leaves the kind on the step above.
         var kindSteps by remember(unit) { mutableStateOf(TrainingStepPrefs.kindStepsKg(context, pounds)) }
         val asAbove = StudioText.t("As above")
-        listOf("dumbbellKg" to StudioText.t("Dumbbells"), "machineKg" to StudioText.t("Machines"),
-               "kettlebellKg" to StudioText.t("Kettlebells"), "cableKg" to StudioText.t("Cables")).forEach { (kind, name) ->
+        listOf(WeightStepKind("dumbbellKg", StudioText.t("Dumbbells"), Icons.Rounded.FitnessCenter, MenuHue.indigo),
+               WeightStepKind("machineKg", StudioText.t("Machines"), Icons.Rounded.Settings, MenuHue.blue),
+               WeightStepKind("kettlebellKg", StudioText.t("Kettlebells"), Icons.Rounded.Scale, MenuHue.brown),
+               WeightStepKind("cableKg", StudioText.t("Cables"), Icons.Rounded.Cable, MenuHue.teal)).forEach { kind ->
             RowDivider()
-            SettingRow(name) {
-                val own = kindSteps[kind]?.let { kg -> stepChoices.indexOfFirst { kotlin.math.abs(it - kg) < 1e-6 } } ?: -1
+            SettingRow(kind.name, icon = kind.icon, hue = kind.hue) {
+                val own = kindSteps[kind.key]?.let { kg -> stepChoices.indexOfFirst { kotlin.math.abs(it - kg) < 1e-6 } } ?: -1
                 MenuPicker(stepLabels.getOrNull(own) ?: asAbove, listOf(-1) + stepLabels.indices,
                            label = { stepLabels.getOrNull(it) ?: asAbove }) { i ->
-                    kindSteps = TrainingStepPrefs.setKindStepKg(context, kind, stepChoices.getOrNull(i), pounds)
+                    kindSteps = TrainingStepPrefs.setKindStepKg(context, kind.key, stepChoices.getOrNull(i), pounds)
                 }
             }
         }
-    }
-    SettingsCard(null, null) {
-        SettingRow(stringResource(R.string.forge_st_new_sets, sets), StudioText.t("Ready when you add an exercise.")) {
+        RowDivider()
+        SettingRow(stringResource(R.string.forge_st_new_sets, sets), StudioText.t("Ready when you add an exercise."),
+                   icon = Icons.Rounded.Layers, hue = MenuHue.purple) {
             Stepper("", onMinus = { if (sets > 1) stored.write(context, CorePrefs.NEW_EXERCISE_SETS, sets - 1) },
                     onPlus = { if (sets < 6) stored.write(context, CorePrefs.NEW_EXERCISE_SETS, sets + 1) })
         }
+        RowDivider()
+        // The unit has its one place with the other units; people look for it here too.
+        TileLinkRow(Icons.Rounded.Scale, MenuHue.pink.color(), stringResource(R.string.forge_st_weight_unit), null,
+                    value = stringResource(if (pounds) R.string.forge_st_lb else R.string.forge_st_kg), onClick = onOpenUnits)
     }
     SettingsCard(stringResource(R.string.forge_st_rest_times), null) {
-        SettingRow(stringResource(R.string.forge_st_default_rest, rest)) {
+        SettingRow(stringResource(R.string.forge_st_default_rest, rest), icon = Icons.Rounded.Timer, hue = MenuHue.orange) {
             Stepper("", onMinus = { stored.write(context, CorePrefs.DEFAULT_REST, (rest - 15).coerceAtLeast(0)) },
                     onPlus = { stored.write(context, CorePrefs.DEFAULT_REST, (rest + 15).coerceAtMost(600)) })
         }
         RowDivider()
-        SettingRow(stringResource(R.string.forge_st_warmup_rest, warmupRest)) {
+        SettingRow(stringResource(R.string.forge_st_warmup_rest, warmupRest), icon = Icons.Rounded.LocalFireDepartment,
+                   hue = MenuHue.red) {
             Stepper("", onMinus = { stored.write(context, CorePrefs.WARMUP_REST, (warmupRest - 15).coerceAtLeast(0)) },
                     onPlus = { stored.write(context, CorePrefs.WARMUP_REST, (warmupRest + 15).coerceAtMost(300)) })
         }
         RowDivider()
-        SettingRow(stringResource(R.string.fsp1_rest_pause, restPause), StudioText.t("The short breath inside one hard set.")) {
+        SettingRow(stringResource(R.string.fsp1_rest_pause, restPause), StudioText.t("The short breath inside one hard set."),
+                   icon = Icons.Rounded.Pause, hue = MenuHue.mint) {
             Stepper("", onMinus = { val v = (restPause - 5).coerceAtLeast(5); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) },
                     onPlus = { val v = (restPause + 5).coerceAtMost(60); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) })
         }
         RowDivider()
-        LinkRow(stringResource(R.string.strength_rest_timer), null) { onOpenStrength(ForgeSettingsSub.RestTimer) }
+        TileLinkRow(Icons.Rounded.Timer, MenuHue.teal.color(), stringResource(R.string.strength_rest_timer), null) {
+            onOpenStrength(ForgeSettingsSub.RestTimer)
+        }
         RowDivider()
-        LinkRow(stringResource(R.string.strength_warmup_steps), null) { onOpenStrength(ForgeSettingsSub.WarmupSteps) }
+        TileLinkRow(Icons.Rounded.Whatshot, MenuHue.yellow.color(), stringResource(R.string.strength_warmup_steps), null) {
+            onOpenStrength(ForgeSettingsSub.WarmupSteps)
+        }
     }
-    SettingsCard(stringResource(R.string.forge_st_timer_ends), stringResource(R.string.forge_st_timer_note)) {
-        ToggleRow(stringResource(R.string.forge_st_show_notification), null, feedback) {
+    val timerEnds = stringResource(R.string.forge_st_timer_ends)
+    val timerNote = stringResource(R.string.forge_st_timer_note)
+    SettingsCard(timerEnds, null, headerAction = { ExplainerInfoButton(timerEnds, timerNote) {} }) {
+        ToggleRow(stringResource(R.string.forge_st_show_notification), StudioText.t("Notifies you when rest or a timed set ends"),
+                  feedback, icon = Icons.Rounded.NotificationsActive, hue = MenuHue.red) {
             feedback = it; prefs.edit().putBoolean(RestTimerPrefs.FEEDBACK, it).apply()
         }
-        ToggleRow(stringResource(R.string.forge_st_sound), null, sound, enabled = feedback) {
+        RowDivider()
+        ToggleRow(stringResource(R.string.forge_st_sound), null, sound, enabled = feedback,
+                  icon = Icons.AutoMirrored.Rounded.VolumeUp, hue = MenuHue.pink) {
             sound = it; prefs.edit().putBoolean(RestTimerPrefs.SOUND, it).apply()
         }
-        ToggleRow(stringResource(R.string.forge_st_vibration), null, vibration) { vibration = it; prefs.edit().putBoolean(RestTimerPrefs.HAPTICS, it).apply() }
-        ToggleRow(stringResource(R.string.forge_st_notify_early), null, early) {
+        RowDivider()
+        ToggleRow(stringResource(R.string.forge_st_vibration),
+                  StudioText.t("Vibrates when you complete a set and, with the notification on, when a timer ends"), vibration,
+                  icon = Icons.Rounded.Vibration, hue = MenuHue.blue) {
+            vibration = it; prefs.edit().putBoolean(RestTimerPrefs.HAPTICS, it).apply()
+        }
+        RowDivider()
+        // The iPhone buzzes the strap itself five seconds early. Here the notice comes early and the strap follows it when
+        // the row under it is on, so the switch keeps the name of what it does.
+        ToggleRow(stringResource(R.string.forge_st_notify_early), null, early, icon = Icons.Rounded.GraphicEq, hue = MenuHue.cyan) {
             early = it
             prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
         }
         if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration, RestRules.sound))
-    }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
-    SettingsShortcutTarget(scroll, fromStrapActions) {
-        var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
-        SettingsCard(null, stringResource(R.string.forge_tap_setting_note)) {
-            ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
-                doubleTap = it
-                prefs.edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
-            }
-        }
     }
     val viewIds = listOf("focus", "list", "compact")
     val viewLabels = listOf(stringResource(R.string.forge_wl_focus_short), stringResource(R.string.forge_wl_list_short),
@@ -282,60 +312,90 @@ internal fun TrainingSettingsSection(
     LaunchedEffect(Unit) {
         detail = core(context) { com.noop.core.CoreWorkoutDetail.page(prefs.getString(com.noop.core.CoreWorkoutDetail.KEY, null), null) }
     }
-    detail?.let { d ->
-        val current = d.levels.firstOrNull { it.key == d.level } ?: d.levels.last()
-        SettingsCard(null, d.levels.joinToString("\n") { it.title + ": " + it.line }) {
-            SettingRow(d.menu) {
-                MenuPicker(current.title, d.levels.indices.toList(), label = { d.levels[it].title }) { i ->
-                    prefs.edit().putString(com.noop.core.CoreWorkoutDetail.KEY, d.levels[i].key).apply()
-                    detail = d.copy(level = d.levels[i].key)
+    SettingsShortcutTarget(scroll, fromStrapActions) {
+        var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
+        SettingsCard(stringResource(R.string.forge_st_during), null) {
+            ToggleRow(stringResource(R.string.forge_tap_setting), StudioText.t("One buzz confirms it. A quick second tap is ignored."),
+                      doubleTap, icon = Icons.Rounded.TouchApp, hue = MenuHue.blue) {
+                doubleTap = it
+                prefs.edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
+            }
+            RowDivider()
+            ToggleRow(stringResource(R.string.forge_st_keep_screen),
+                      StudioText.t("Uses more battery and leaves the unlocked screen visible."), keepOn,
+                      icon = Icons.Rounded.LightMode, hue = MenuHue.yellow) {
+                keepOn = it; prefs.edit().putBoolean(RestTimerPrefs.KEEP_SCREEN_ON, it).apply()
+            }
+            detail?.let { d ->
+                RowDivider()
+                SettingsPreviewTiles(d.menu, d.levels.map { it.key }, d.level,
+                    label = { key -> d.levels.first { it.key == key }.title },
+                    info = d.levels.joinToString("\n") { it.title + ": " + it.line },
+                    onSelect = { key ->
+                        prefs.edit().putString(com.noop.core.CoreWorkoutDetail.KEY, key).apply()
+                        detail = d.copy(level = key)
+                    }) { key ->
+                    LayoutPreview(when (key) {
+                        "guided" -> listOf(46)
+                        "normal" -> listOf(14, 14, 14)
+                        else -> listOf(8, 8, 8, 8, 8)
+                    })
                 }
             }
-        }
-    }
-    SettingsCard(stringResource(R.string.forge_st_during), null) {
-        SettingRow(stringResource(R.string.forge_wl_view)) {
-            MenuPicker(viewLabels[viewIds.indexOf(workoutView).coerceAtLeast(0)], viewLabels.indices.toList(), label = { viewLabels[it] }) { i ->
-                workoutView = viewIds[i]
-                prefs.edit().putString(WORKOUT_LAYOUT, workoutView).apply()
+            RowDivider()
+            SettingsPreviewTiles(stringResource(R.string.forge_wl_view), viewIds, workoutView,
+                label = { viewLabels[viewIds.indexOf(it)] },
+                onSelect = {
+                    workoutView = it
+                    prefs.edit().putString(WORKOUT_LAYOUT, it).apply()
+                }) { id ->
+                LayoutPreview(when (id) {
+                    "focus" -> listOf(40, 8, 8)
+                    "list" -> listOf(14, 14, 14)
+                    else -> listOf(7, 7, 7, 7, 7)
+                })
+            }
+            RowDivider()
+            SettingsPreviewTiles(stringResource(R.string.forge_st_media), mediaIds, media,
+                label = { mediaLabels[mediaIds.indexOf(it)] },
+                onSelect = {
+                    media = it
+                    prefs.edit().putString("training.mediaPresentation", it).apply()
+                }) { id ->
+                LayoutPreview(when (id) {
+                    "large" -> listOf(36, 10, 10)
+                    "small" -> listOf(16, 14, 14)
+                    else -> listOf(12, 12)
+                })
+            }
+            RowDivider()
+            TileLinkRow(Icons.Rounded.ArrowCircleDown, MenuHue.teal.color(), stringResource(R.string.forge_st_manage_media), null,
+                        onClick = onOpenMedia)
+            RowDivider()
+            TileLinkRow(Icons.Rounded.FitnessCenter, MenuHue.orange.color(), stringResource(R.string.fsp1_equipment_title), null,
+                        onClick = onOpenEquipment)
+            RowDivider()
+            TileLinkRow(Icons.Rounded.Scale, MenuHue.green.color(), stringResource(R.string.strength_owned_weights), null) {
+                onOpenStrength(ForgeSettingsSub.OwnedWeights)
             }
         }
-        RowDivider()
-        SettingRow(stringResource(R.string.forge_st_media)) {
-            MenuPicker(mediaLabels[mediaIds.indexOf(media).coerceAtLeast(0)], mediaLabels.indices.toList(), label = { mediaLabels[it] }) { i ->
-                media = mediaIds[i]
-                prefs.edit().putString("training.mediaPresentation", media).apply()
-            }
-        }
-        RowDivider()
-        LinkRow(stringResource(R.string.forge_st_manage_media), null, onClick = onOpenMedia)
-        RowDivider()
-        LinkRow(stringResource(R.string.fsp1_equipment_title), null, onClick = onOpenEquipment)
-        RowDivider()
-        LinkRow(stringResource(R.string.strength_owned_weights), null) { onOpenStrength(ForgeSettingsSub.OwnedWeights) }
     }
-    SettingsCard(null, stringResource(R.string.forge_st_keep_screen_note)) {
-        ToggleRow(stringResource(R.string.forge_st_keep_screen), null, keepOn) {
-            keepOn = it; prefs.edit().putBoolean(RestTimerPrefs.KEEP_SCREEN_ON, it).apply()
-        }
-    }
-    SettingsCard(StudioText.t("Around a workout"), stringResource(R.string.forge_st_guided_blurb)) {
+    SettingsCard(StudioText.t("Around a workout"), null) {
         // Live Sessions (beta): the start button on Today, in the coach and in More (iOS "Guided training").
-        ToggleRow(stringResource(R.string.fsp1_guided_switch), stringResource(R.string.fsp1_guided_note), guidedTraining) { on ->
+        ToggleRow(stringResource(R.string.fsp1_guided_switch), StudioText.t("The strap buzzes when you leave your heart-rate range."),
+                  guidedTraining, info = stringResource(R.string.fsp1_guided_note), icon = Icons.Rounded.Shield, hue = MenuHue.green) { on ->
             guidedTraining = on
             com.noop.ui.LiveSessionPrefs.setEnabled(context, on)
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.forge_st_suggestions), stringResource(R.string.forge_st_suggestions_note),
-                  suggestions) { on ->
+        ToggleRow(stringResource(R.string.forge_st_suggestions),
+                  StudioText.t("Asks after a sync what you were doing. Nothing is saved until you answer."), suggestions,
+                  info = stringResource(R.string.forge_st_suggestions_note), icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
+                  hue = MenuHue.orange) { on ->
             suggestions = on
             NoopPrefs.setAutoDetectWorkouts(context, on)
             scope.launch(Dispatchers.IO) { ActivitySuggestionState.reload(context) }
         }
-        RowDivider()
-        // The donation page, reached from the sport settings because that is where the ticks apply. Named for what
-        // it does for the wearer, not for the data it moves.
-        LinkRow(stringResource(R.string.fsp1_help_teach), stringResource(R.string.fsp1_help_teach_note), onClick = onOpenDonation)
         if (suggestions) {
             // Activity detection's own choices (decision 2026-10-31); a WHOOP 4.0 counts no steps.
             // Off the main thread: it asks the core's registry (`runBlocking`), which waits behind the core's work.
@@ -344,30 +404,35 @@ internal fun TrainingSettingsSection(
             }
             RowDivider()
             ToggleRow(stringResource(R.string.forge_st_detect_walks),
-                      if (noSteps) stringResource(R.string.forge_st_no_steps) else null,
-                      walks && !noSteps) { on ->
-                if (!noSteps) {
-                    walks = on
-                    activityPrefs.edit().putBoolean(com.noop.core.CoreActivity.KEY_WALKS, on).apply()
-                }
+                      if (noSteps) stringResource(R.string.forge_st_no_steps) else StudioText.t("Asks about walks as well."),
+                      walks && !noSteps, enabled = !noSteps, icon = Icons.AutoMirrored.Rounded.DirectionsWalk, hue = MenuHue.teal) { on ->
+                walks = on
+                activityPrefs.edit().putBoolean(com.noop.core.CoreActivity.KEY_WALKS, on).apply()
             }
             RowDivider()
             val levelIds = listOf("more", "balanced", "onlyClear")
             val levelLabels = listOf(stringResource(R.string.forge_st_level_more),
                 stringResource(R.string.forge_st_level_balanced), stringResource(R.string.forge_st_level_clear))
-            SettingRow(stringResource(R.string.forge_st_ask_level)) {
+            SettingRow(stringResource(R.string.forge_st_ask_level), icon = Icons.AutoMirrored.Rounded.Help, hue = MenuHue.indigo) {
                 MenuPicker(levelLabels[levelIds.indexOf(level).coerceAtLeast(0)], levelLabels.indices.toList(), label = { levelLabels[it] }) { i ->
                     level = levelIds[i]
                     activityPrefs.edit().putString(com.noop.core.CoreActivity.KEY_LEVEL, level).apply()
                 }
             }
             RowDivider()
-            ToggleRow(stringResource(R.string.forge_st_notify), stringResource(R.string.forge_st_notify_note), notify) { on ->
+            ToggleRow(stringResource(R.string.forge_st_notify), stringResource(R.string.forge_st_notify_note), notify,
+                      icon = Icons.Rounded.NotificationsActive, hue = MenuHue.red) { on ->
                 notify = on
                 activityPrefs.edit().putBoolean(com.noop.core.CoreActivity.KEY_NOTIFY, on).apply()
             }
             if (notify) WristChannelShortcut(ActivitySuggestionNotifier.CHANNEL_ID)
         }
+        RowDivider()
+        // The donation page, reached from the sport settings because that is where the ticks apply. Named for what
+        // it does for the wearer, not for the data it moves.
+        TileLinkRow(Icons.Rounded.School, MenuHue.brown.color(), stringResource(R.string.fsp1_help_teach),
+                    StudioText.t("Send short recordings of how you move, so Forge learns to recognise sports. Off until you tick a sport."),
+                    onClick = onOpenDonation)
     }
 }
 

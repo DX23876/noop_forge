@@ -1,4 +1,4 @@
-{"open_at_most": 256, "strings": [
+{"open_at_most": 253, "strings": [
   {"name": "forge_settings_group_notifications_alerts", "why": "open"},
   {"name": "push_settings_row_detail", "why": "open"},
   {"name": "fast_link_phy", "why": "open"},
@@ -158,10 +158,7 @@
   {"name": "fsp3_hi_cycle_help", "why": "open"},
   {"name": "fsp5_repair_day_unchanged", "why": "open"},
   {"name": "fsp5_storage_why_body", "why": "open"},
-  {"name": "fsp6_alerts_subtitle", "why": "open"},
   {"name": "fsp6_wrist_subtitle", "why": "open"},
-  {"name": "fsp6_sub_actions", "why": "open"},
-  {"name": "fsp6_sub_coach", "why": "open"},
   {"name": "fsp6_sub_data", "why": "open"},
   {"name": "fsp6_ss_imports", "why": "open"},
   {"name": "fsp6_ack_unavailable", "why": "open"},

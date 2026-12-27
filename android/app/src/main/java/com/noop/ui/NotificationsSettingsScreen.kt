@@ -78,8 +78,6 @@ import com.noop.ui.forge.FeatureShortcut
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeBackdrop
 import com.noop.ui.forge.ForgeSceneBackdrop
-import com.noop.ui.forge.ForgeSettings
-import com.noop.ui.forge.ForgeSettingsPage
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.Hosted
 import com.noop.ui.forge.forgeFieldColors
@@ -532,6 +530,8 @@ internal fun WristChannelShortcut(id: String) {
     val context = LocalContext.current
     val app = context.packageName
     val master = rememberWristAlertsEnabled()
+    // Off, nothing on this page can buzz: the master switch says so once, not every row again.
+    if (!master) return
     val label = NoopWristChannels.label(id) { context.getString(it) }
     fun read() = WristAlertChannel(id, label, NotifPrefs.channelEnabled(context, app, id),
         NotifPrefs.channelPattern(context, app, id))
@@ -542,20 +542,12 @@ internal fun WristChannelShortcut(id: String) {
     }
     val shared = NoopWristChannels.shared(id)
     val pattern = if (channel.enabled) channel.pattern.localizedLabel() else stringResource(R.string.forge_st_off)
-    val detail = when {
-        !master -> stringResource(R.string.wrist_master_off)
-        shared -> stringResource(R.string.wrist_shared_pattern, pattern)
-        else -> pattern
-    }
+    val detail = if (shared) stringResource(R.string.wrist_shared_pattern, pattern) else pattern
     FeatureShortcut(R.string.wrist_channel_link, detail = detail) { close ->
         val vm = viewModel<AppViewModel>()
-        if (!master) {
-            ForgeSettings(vm, onClose = close, initialPage = ForgeSettingsPage.WristAlerts)
-        } else {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                Hosted(stringResource(R.string.fsp3_wrist_apps), close) {
-                    NotificationsSettingsScreen(vm, targetChannel = id)
-                }
+        ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+            Hosted(stringResource(R.string.fsp3_wrist_apps), close) {
+                NotificationsSettingsScreen(vm, targetChannel = id)
             }
         }
     }

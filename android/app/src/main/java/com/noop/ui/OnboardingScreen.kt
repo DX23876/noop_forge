@@ -1873,7 +1873,7 @@ private fun PackageCard(p: com.noop.core.CoreOnboarding.Package, rank: Int?, mod
  * gradient, a white symbol, a shadow in the same colour, so each choice reads by its colour before its words.
  */
 @Composable
-private fun OnboardingIcon(symbol: String, role: String, size: androidx.compose.ui.unit.Dp) =
+internal fun OnboardingIcon(symbol: String, role: String, size: androidx.compose.ui.unit.Dp) =
     OnboardingIcon(onboardingSymbol(symbol), role, size)
 
 /** A Forge token in the look the onboarding shows (the app's Appearance choice, as the Forge screens read it). */

@@ -1,5 +1,6 @@
 #if os(iOS)
 import Foundation
+import StrandCore
 @preconcurrency import UserNotifications
 
 /// Keeps the one pending "strap not synced" notification where `SyncReminderPolicy` says: moved ahead at every

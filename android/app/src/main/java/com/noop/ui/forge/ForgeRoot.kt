@@ -70,14 +70,15 @@ fun ForgeRoot(viewModel: AppViewModel) {
         } else null
     ForgeOverlayHost {
         androidx.compose.runtime.CompositionLocalProvider(
-            LocalForgeOpenMore provides (if (ForgeDesign.preview) ({ covers.more = true }) else null),
+            LocalForgeOpenMore provides (if (ForgeDesign.preview) ({ covers.settings = true }) else null),
+            LocalForgeOpenSearch provides (if (ForgeDesign.preview) ({ covers.search = true }) else null),
             LocalForgeOpenSettings provides (if (ForgeDesign.preview) ({ covers.settings = true }) else null),
             LocalForgeOpenCoach provides openCoach,
             LocalForgeOpenBattery provides { covers.battery = true },
             LocalForgeOpenStrap provides { covers.strap = true },
             LocalForgeOpenDest provides { dest -> covers.tapped.push(MoreRoute.Dest(dest)) },
-            // The tabs lie under the More page while it is open.
-            LocalForgeCovered provides (LocalForgeCovered.current || (covers.more && ForgeDesign.preview))) {
+            // The tabs lie under the search while it is open.
+            LocalForgeCovered provides (LocalForgeCovered.current || (covers.search && ForgeDesign.preview))) {
         ForgeShell { tab, padding, width ->
             val asked = askedTab
             val switchTab = LocalForgeTabSelect.current
@@ -218,15 +219,15 @@ fun ForgeRoot(viewModel: AppViewModel) {
         }) {
         // Debug builds only: the start route a screenshot comparison asks for (`ForgeDemoStart`).
         ForgeDemoStart.Host(viewModel, onOpenSettings = { covers.settings = true })
-        androidx.compose.animation.AnimatedVisibility(covers.more && ForgeDesign.preview,
+        androidx.compose.animation.AnimatedVisibility(covers.search && ForgeDesign.preview,
             enter = androidx.compose.animation.slideInHorizontally { it } + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut()) {
-            ForgeMoreOverlay(viewModel, onDismiss = { covers.more = false })
+            ForgeSearchOverlay(viewModel, onDismiss = { covers.search = false })
         }
         // The header's person opens the You page, as on iOS; Settings is the gear at its top.
         if (covers.settings && ForgeDesign.preview) {
             ForgeYouPage(viewModel, onClose = { covers.settings = false },
-                         onSearch = { covers.settings = false; ForgeDesign.focusSearch = true; covers.more = true })
+                         onSearch = { covers.settings = false; covers.search = true })
         }
         // In the new design the coach sits in each main page's header and opens as a sheet, as on iOS; the floating
         // button is for the shipped tabs.

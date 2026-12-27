@@ -2,8 +2,12 @@ package com.noop.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -27,7 +31,6 @@ import com.noop.ui.forge.Forge
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TimeChip(minutes: Int, accessibilityLabel: String, enabled: Boolean = true, onPicked: (Int) -> Unit) {
     val context = LocalContext.current
@@ -39,16 +42,26 @@ internal fun TimeChip(minutes: Int, accessibilityLabel: String, enabled: Boolean
              .clickable(enabled = enabled, role = Role.Button) { open = true }
              .padding(horizontal = Metrics.space12, vertical = Metrics.space8)
              .semantics { contentDescription = accessibilityLabel })
-    if (open) {
-        val state = rememberTimePickerState(minutes / 60, minutes % 60, uses24)
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(accessibilityLabel) },
-            text = { TimePicker(state) },
-            confirmButton = {
-                TextButton(onClick = { open = false; onPicked(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.forge_library_ok)) }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.l10n_backup_sync_screen_cancel_77dfd213)) } },
-        )
-    }
+    if (open) TimeDialog(accessibilityLabel, minutes, onDismiss = { open = false }) { open = false; onPicked(it) }
+}
+
+/** The clock a time is picked on, with a line about what the time is for ([note]). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TimeDialog(title: String, minutes: Int, note: String? = null, onDismiss: () -> Unit, onPicked: (Int) -> Unit) {
+    val state = rememberTimePickerState(minutes / 60, minutes % 60, ClockPrefs.uses24Hour(LocalContext.current))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                TimePicker(state)
+                if (note != null) Text(note, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onPicked(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.forge_library_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.l10n_backup_sync_screen_cancel_77dfd213)) } },
+    )
 }
