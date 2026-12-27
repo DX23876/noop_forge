@@ -25,9 +25,9 @@
     <string name="body_change_since">Variazione dalla prima misurazione</string>
     <string name="body_chart_empty">Servono due misurazioni della stessa grandezza prima che ci sia una variazione da disegnare.</string>
     <string name="body_chart_note">Ogni linea è la variazione di quella misura rispetto alla propria prima lettura in questa finestra, in percentuale. Unità assolute non possono condividere un asse: una vita in centimetri appiattirebbe una percentuale di grasso accanto.</string>
-    <string name="body_ctx_0">Il tuo peso si è mosso appena — %1$s — ma il metro si è mosso in entrambe le direzioni. Scendere in un punto mentre sale in un altro è esattamente l\'aspetto di una ricomposizione, ed è invisibile su una bilancia.</string>
-    <string name="body_ctx_1">Il tuo peso si è mosso appena in questo periodo — %1$s — e il metro è comunque sceso. Ecco l\'aspetto di una bilancia ferma quando qualcosa sta in realtà accadendo.</string>
-    <string name="body_ctx_2">Il tuo peso si è mosso appena in questo periodo — %1$s — e il metro è comunque salito. Il volume guadagnato senza peso sulla bilancia è facile da non notare e facile da abbandonare.</string>
+    <string name="body_ctx_0">Il tuo peso si è mosso appena, %1$s, ma il metro si è mosso in entrambe le direzioni. Scendere in un punto mentre sale in un altro è esattamente l\'aspetto di una ricomposizione, ed è invisibile su una bilancia.</string>
+    <string name="body_ctx_1">Il tuo peso si è mosso appena in questo periodo, %1$s, e il metro è comunque sceso. Ecco l\'aspetto di una bilancia ferma quando qualcosa sta in realtà accadendo.</string>
+    <string name="body_ctx_2">Il tuo peso si è mosso appena in questo periodo, %1$s, e il metro è comunque salito. Il volume guadagnato senza peso sulla bilancia è facile da non notare e facile da abbandonare.</string>
     <string name="body_ctx_3">Il tuo peso è salito di %1$s, e il metro lo conferma: i punti che alleni crescono con lui.</string>
     <string name="body_ctx_4">Il tuo peso è salito di %1$s, e il metro è andato in entrambe le direzioni: alcuni punti crescono mentre altri calano.</string>
     <string name="body_ctx_5">Il tuo peso è salito di %1$s mentre questi punti calavano.</string>
@@ -44,7 +44,7 @@
     <string name="body_info_cmp_title">Perché la variazione percentuale</string>
     <string name="body_info_dev">Un metro ripete una misura con una variabilità di circa mezzo centimetro, secondo quanto è stabile e se ritrovi lo stesso punto. Quindi +0,2 cm non è crescita: è il metro.\n\nInvece di imporre una cifra fissa, Forge la ricava dalla tua serie: la variazione tipica tra misure consecutive in quel punto. Una variazione minore appare attenuata. Non significa che non sia successo nulla, ma che la serie non riesce ancora a distinguerlo da come è stato posizionato il metro.\n\nIl riepilogo conta solo i punti che superano la propria variabilità. Ogni riga confronta lo stesso punto prima e adesso; le misure di punti diversi non vengono mai sommate.</string>
     <string name="body_info_dev_title">Cosa conta come variazione</string>
-    <string name="body_info_navy">Il metodo per circonferenze di Hodgdon e Beckett, pubblicato nel 1984 e ancora oggi la stima con il metro di riferimento. Rispetto a una scansione DEXA porta circa ±4 punti percentuali — e l\'errore è soprattutto una distorsione personale più che rumore casuale: chi legge tre punti in più tende a continuare a leggerne tre in più.\n\nPer questo vale la pena seguirla e non vale la pena confrontarla. Che il tuo numero scenda nell\'arco di due mesi è reale. Il tuo numero accanto a quello di un altro, o a una categoria pubblicata, non lo è.\n\nLe due equazioni sono state adattate su coorti distinte e usano misure diverse, motivo per cui Forge chiede quale applicare invece di deciderlo per te.</string>
+    <string name="body_info_navy">Il metodo per circonferenze di Hodgdon e Beckett, pubblicato nel 1984 e ancora oggi la stima con il metro di riferimento. Rispetto a una scansione DEXA porta circa ±4 punti percentuali, e l\'errore è soprattutto una distorsione personale più che rumore casuale: chi legge tre punti in più tende a continuare a leggerne tre in più.\n\nPer questo vale la pena seguirla e non vale la pena confrontarla. Che il tuo numero scenda nell\'arco di due mesi è reale. Il tuo numero accanto a quello di un altro, o a una categoria pubblicata, non lo è.\n\nLe due equazioni sono state adattate su coorti distinte e usano misure diverse, motivo per cui Forge chiede quale applicare invece di deciderlo per te.</string>
     <string name="body_info_navy_title">La stima della Navy</string>
     <string name="body_last_measured">Ultima misurazione %1$s</string>
     <string name="body_measurements">Misurazioni</string>
@@ -96,22 +96,22 @@
     <string name="breath_proto_bhastrika_edu">Bhastrika (mantice): inspirazione ed espirazione nasale forzate da 1 secondo. Energizzante e intensa. Tieni round corti e riposa tra di essi.</string>
     <string name="breath_proto_bhastrika_subtitle">Forte 1 s in · 1 s out</string>
     <string name="breath_proto_bhastrika_title">Bhastrika</string>
-    <string name="breath_proto_box_4_4_4_4_edu">Respiro a scatola (quadrato): ispira, trattieni, espira, trattieni — 4 secondi ciascuno. Ritmo strutturato per focus e calming sotto stress. Siediti comodo e tieni i conteggi pari.</string>
+    <string name="breath_proto_box_4_4_4_4_edu">Respiro a scatola (quadrato): ispira, trattieni, espira, trattieni, 4 secondi ciascuno. Ritmo strutturato per focus e calming sotto stress. Siediti comodo e tieni i conteggi pari.</string>
     <string name="breath_proto_box_4_4_4_4_session_hint">Circa 5 minuti per sessione; ripeti se serve.</string>
     <string name="breath_proto_box_4_4_4_4_subtitle">Respiro quadrato · focus costante</string>
     <string name="breath_proto_box_4_4_4_4_title">Box 4-4-4-4</string>
     <string name="breath_proto_buteyko_caution">Resta in un range comodo; non forzare mai le trattenute.</string>
-    <string name="breath_proto_buteyko_edu">Respiro ridotto stile Buteyko: piccola inspirazione nasale (~2,5 s), espirazione nasale rilassata (~3,5 s), breve trattenuta comoda (~3,5 s). Calmo e leggero — non un grosso respiro.</string>
+    <string name="breath_proto_buteyko_edu">Respiro ridotto stile Buteyko: piccola inspirazione nasale (~2,5 s), espirazione nasale rilassata (~3,5 s), breve trattenuta comoda (~3,5 s). Calmo e leggero, non un grosso respiro.</string>
     <string name="breath_proto_buteyko_reduced_caution">Non spingere mai fino al panico o a una forte fame d’aria.</string>
     <string name="breath_proto_buteyko_reduced_edu">Stile Buteyko ridotto: ~2 s inspirazione morbida, ~3 s espirazione, poi 3–5 s di trattenuta con solo lieve fame d’aria. Tieni viso e spalle rilassati.</string>
     <string name="breath_proto_buteyko_reduced_subtitle">Più leggero · trattenuta morbida più lunga</string>
     <string name="breath_proto_buteyko_reduced_title">Buteyko ridotto</string>
     <string name="breath_proto_buteyko_subtitle">Nasale morbido · lieve fame d’aria</string>
     <string name="breath_proto_buteyko_title">Buteyko</string>
-    <string name="breath_proto_coherence_5_5_edu">Inspirazione ed espirazione uguali a circa 5,5 respiri al minuto — un punto di partenza comune di coerenza / risonanza. Ritmo stabile ed equilibrato per assestare la variabilità della frequenza cardiaca nella sessione.</string>
+    <string name="breath_proto_coherence_5_5_edu">Inspirazione ed espirazione uguali a circa 5,5 respiri al minuto, un punto di partenza comune di coerenza / risonanza. Ritmo stabile ed equilibrato per assestare la variabilità della frequenza cardiaca nella sessione.</string>
     <string name="breath_proto_coherence_5_5_subtitle">Inspira ed espira per lo stesso tempo, circa 5,5 respiri al minuto</string>
     <string name="breath_proto_coherence_5_5_title">Coerenza 5,5</string>
-    <string name="breath_proto_coherent_6_6_edu">Respiro coerente: sei secondi in e sei out (~5 respiri al minuto). Ritmo lento e uguale per calma e un ritmo amico della HRV — solo stima, non lettura clinica.</string>
+    <string name="breath_proto_coherent_6_6_edu">Respiro coerente: sei secondi in e sei out (~5 respiri al minuto). Ritmo lento e uguale per calma e un ritmo amico della HRV, solo stima, non lettura clinica.</string>
     <string name="breath_proto_coherent_6_6_subtitle">6 s per inspirare, 6 s per espirare, circa 5 respiri al minuto</string>
     <string name="breath_proto_coherent_6_6_title">Coerente 6-6</string>
     <string name="breath_proto_deep_4_2_6_edu">Respiro profondo con breve pausa: ispira 4 s, trattieni 2 s, espira 6 s. Dal naso quando puoi, riempi i polmoni senza forzare e lascia che l’espirazione più lunga ti rallenti.</string>
@@ -127,15 +127,15 @@
     <string name="breath_proto_four_seven_eight_subtitle">Inspira 4 · trattieni 7 · espira 8</string>
     <string name="breath_proto_four_seven_eight_title">4-7-8</string>
     <string name="breath_proto_holotropic_caution">Non per sessioni DIY ad alta intensità con storia di trauma, problemi cardiovascolari o gravidanza senza guida professionale.</string>
-    <string name="breath_proto_holotropic_edu">Il lavoro stile holotropico è continuo, spesso respiro connesso rapido in un setting accompagnato. Forge offre solo timer ed educazione — non un auto-pacer — perché l’intensità varia molto ed è di solito facilitata.</string>
+    <string name="breath_proto_holotropic_edu">Il lavoro stile holotropico è continuo, spesso respiro connesso rapido in un setting accompagnato. Forge offre solo timer ed educazione, non un auto-pacer, perché l’intensità varia molto ed è di solito facilitata.</string>
     <string name="breath_proto_holotropic_session_hint">Le sessioni tradizionali sono lunghe; qui usa un timer corto solo come check-in.</string>
     <string name="breath_proto_holotropic_subtitle">Guidato · connesso continuo</string>
     <string name="breath_proto_holotropic_title">Holotropica</string>
     <string name="breath_proto_kapalabhati_caution">Salta se in gravidanza, con vertigini o ipertensione non controllata. Fermati se forzi.</string>
-    <string name="breath_proto_kapalabhati_edu">Kapalabhati usa espirazioni addominali rapide e attive con inspirazioni passive. Il timing varia — questa modalità dà solo timer e testo di coaching, non un metronomo forzato. Pratica seduto, round corti, riposo tra essi.</string>
+    <string name="breath_proto_kapalabhati_edu">Kapalabhati usa espirazioni addominali rapide e attive con inspirazioni passive. Il timing varia, questa modalità dà solo timer e testo di coaching, non un metronomo forzato. Pratica seduto, round corti, riposo tra essi.</string>
     <string name="breath_proto_kapalabhati_subtitle">Guidato · impulsi addominali rapidi</string>
     <string name="breath_proto_kapalabhati_title">Kapalabhati</string>
-    <string name="breath_proto_nadi_shodhana_edu">Respiro a nari alternate: ispira sinistra, trattieni, espira destra, ispira destra, trattieni, espira sinistra — circa 4 s per passo. Chiudi dolcemente una narice con un dito. Le etichette indicano il lato; ritmo calmo.</string>
+    <string name="breath_proto_nadi_shodhana_edu">Respiro a nari alternate: ispira sinistra, trattieni, espira destra, ispira destra, trattieni, espira sinistra, circa 4 s per passo. Chiudi dolcemente una narice con un dito. Le etichette indicano il lato; ritmo calmo.</string>
     <string name="breath_proto_nadi_shodhana_subtitle">Nadi Shodhana · ciclo sx/dx</string>
     <string name="breath_proto_nadi_shodhana_title">Nari alternata</string>
     <string name="breath_proto_presence_mid_edu">Il tempo Mid (~2,4 s / 2,4 s) è un ritmo di partenza per passaggi successivi; una volta assestato, puoi rallentare e approfondire o passare a Punching Through.</string>
@@ -143,7 +143,7 @@
     <string name="breath_proto_presence_mid_subtitle">CCB · ~2,4 s / 2,4 s · ~12,4 br/min</string>
     <string name="breath_proto_presence_mid_title">Presence Medio</string>
     <string name="breath_proto_presence_punching_caution">Non consigliato come default per principianti salvo che l’obiettivo sia superare la sonnolenza.</string>
-    <string name="breath_proto_presence_punching_edu">Punching Through (~1,9 s / 1,9 s) è per sonnolenza o blocco — non il default per principianti. Quando sei “dentro”, puoi tornare a un respiro connesso più lento e profondo.</string>
+    <string name="breath_proto_presence_punching_edu">Punching Through (~1,9 s / 1,9 s) è per sonnolenza o blocco, non il default per principianti. Quando sei “dentro”, puoi tornare a un respiro connesso più lento e profondo.</string>
     <string name="breath_proto_presence_punching_subtitle">CCB · ~1,9 s / 1,9 s · spingere</string>
     <string name="breath_proto_presence_punching_title">Presence · Punching</string>
     <string name="breath_proto_presence_regular_edu">Il tempo Regular (~3,8 s in / 3,8 s out) è il ritmo sostenibile predefinito per il primo passaggio e per restare i 15 minuti interi.</string>
@@ -158,10 +158,10 @@
     <string name="breath_proto_relax_4_6_subtitle">Espirazione lunga · rallenta verso il riposo</string>
     <string name="breath_proto_relax_4_6_title">Rilassati 4-6</string>
     <string name="breath_proto_shamanic_caution">Preferisci contesti guidati per pratica intensa.</string>
-    <string name="breath_proto_shamanic_edu">Il respiro ritmico stile sciamanico dipende dal contesto ed è spesso facilitato. Usalo come timer quieto con educazione — imposta la tua intensità sicura.</string>
+    <string name="breath_proto_shamanic_edu">Il respiro ritmico stile sciamanico dipende dal contesto ed è spesso facilitato. Usalo come timer quieto con educazione, imposta la tua intensità sicura.</string>
     <string name="breath_proto_shamanic_subtitle">Guidato · ritmico rapido</string>
     <string name="breath_proto_shamanic_title">Respiro sciamanico</string>
-    <string name="breath_proto_soma_edu">Ritmo connesso semplice: 2 secondi in e 2 out — utile quando vuoi un loop stabile con feel musicale senza trattenute.</string>
+    <string name="breath_proto_soma_edu">Ritmo connesso semplice: 2 secondi in e 2 out, utile quando vuoi un loop stabile con feel musicale senza trattenute.</string>
     <string name="breath_proto_soma_session_hint">Spesso 20+ minuti; scegli una durata che stia bene.</string>
     <string name="breath_proto_soma_subtitle">2 s in · 2 s out · ritmico</string>
     <string name="breath_proto_soma_title">Soma</string>
@@ -173,7 +173,7 @@
     <string name="breath_proto_ujjayi_subtitle">Respiro oceano · gola morbida</string>
     <string name="breath_proto_ujjayi_title">Ujjayi</string>
     <string name="breath_proto_wim_hof_caution">Non praticare in acqua né alla guida. Fermati se hai vertigini. Non è un consiglio medico.</string>
-    <string name="breath_proto_wim_hof_edu">I round stile Wim Hof usano tipicamente ~30 respiri più profondi, poi trattenuta vuota, poi trattenuta di inspirazione di recupero (~15 s). Poiché trattenute e intensità sono personali, questa voce è guidata: segui un protocollo fidato che già conosci; Forge cronometra e mostra reminder — non forza le trattenute.</string>
+    <string name="breath_proto_wim_hof_edu">I round stile Wim Hof usano tipicamente ~30 respiri più profondi, poi trattenuta vuota, poi trattenuta di inspirazione di recupero (~15 s). Poiché trattenute e intensità sono personali, questa voce è guidata: segui un protocollo fidato che già conosci; Forge cronometra e mostra reminder, non forza le trattenute.</string>
     <string name="breath_proto_wim_hof_subtitle">Guidato · round + trattenute</string>
     <string name="breath_proto_wim_hof_title">Metodo Wim Hof</string>
     <string name="breath_stage_belly_in">Pancia dentro</string>
@@ -804,6 +804,7 @@
     <string name="explore_description_effort">Carico cardiovascolare giornaliero, su una scala da 0 a 100 (era da 0 a 21).</string>
     <string name="explore_description_rest">Quanto è stato rigenerante il tuo sonno: durata, efficienza, profondo+REM, orari.</string>
     <string name="explore_import_body">Importa prima la tua cronologia. Un\'esportazione WHOOP in Sorgenti dati riempie in circa un minuto ogni metrica che puoi esplorare qui.</string>
+    <string name="explore_import_title">Importa la tua cronologia</string>
     <string name="explore_latest">Più recente</string>
     <string name="explore_max">Max</string>
     <string name="explore_metric_average_heart_rate">Frequenza cardiaca media</string>
@@ -1126,6 +1127,7 @@
     <string name="food_note_too_few">Ancora troppo pochi giorni registrati</string>
     <string name="food_note_uncertain">Il %1$s delle calorie non ha un gruppo alimentare, quindi il voto è incerto.</string>
     <string name="food_note_unplaced">Il %1$s delle calorie non ha un gruppo alimentare.</string>
+    <string name="food_nothing_found">Nessun risultato</string>
     <string name="food_nutrient_mostly_model">Per lo più stimato dal tuo coach.</string>
     <string name="food_nutrient_too_few">Troppo pochi dei tuoi alimenti lo indicano.</string>
     <string name="food_nutrients">Nutrienti</string>
@@ -1174,6 +1176,7 @@
     <string name="food_pot_restate_no">Solo le porzioni future</string>
     <string name="food_pot_restate_title">Modificare anche le porzioni già registrate?</string>
     <string name="food_pot_restate_yes">Modificale anche</string>
+    <string name="food_pot_servings">Porzioni</string>
     <string name="food_pots">Pentole</string>
     <string name="food_previous_day">Giorno precedente</string>
     <string name="food_products">%1$s prodotti</string>
@@ -2195,7 +2198,7 @@
     <string name="forge_energy_over">Circa %1$d kcal al giorno sopra il tuo consumo.</string>
     <string name="forge_energy_own_kg">Con circa %1$d kcal per chilo: quanto contiene un chilo con il tuo grasso corporeo. Le solite 7.700 non vanno bene esattamente per nessuno.</string>
     <string name="forge_energy_pace_from_plan">Il tuo piano stabilisce questo ritmo. Cambialo nella pagina del piano in cima a Nutrizione.</string>
-    <string name="forge_energy_part_measured">in parte misurato, in parte modellato — %1$d giorni su %2$d</string>
+    <string name="forge_energy_part_measured">in parte misurato, in parte modellato, %1$d giorni su %2$d</string>
     <string name="forge_energy_rhb">Harris–Benedict rivista</string>
     <string name="forge_energy_rmr">Metabolismo a riposo misurato</string>
     <string name="forge_energy_rmr_cancel">Annulla</string>
@@ -2656,6 +2659,7 @@
     <string name="forge_goals_over">%1$s oltre l’obiettivo</string>
     <string name="forge_goals_past">Obiettivi passati</string>
     <string name="forge_goals_past_archived">Archiviato</string>
+    <string name="forge_goals_past_reached">Raggiunto</string>
     <string name="forge_goals_past_set_aside">Mettere da parte</string>
     <string name="forge_goals_pause">Pausa</string>
     <string name="forge_goals_pause_life">La vita è diventata impegnativa</string>
@@ -2787,6 +2791,8 @@
     <string name="forge_heart_rate">Frequenza cardiaca</string>
     <string name="forge_help_subtitle">Dove trovare ogni cosa e come funziona</string>
     <string name="forge_help_title">Guida rapida</string>
+    <string name="forge_hevy_auto_12h">Ogni 12 ore</string>
+    <string name="forge_hevy_auto_6h">Ogni 6 ore</string>
     <string name="forge_hevy_auto_daily">Giornalieri</string>
     <string name="forge_hevy_auto_off">Disattivato</string>
     <string name="forge_hevy_auto_title">Importa automaticamente</string>
@@ -2794,11 +2800,12 @@
     <string name="forge_hevy_catalogue">Caricamento dell’elenco esercizi…</string>
     <string name="forge_hevy_connect">Collega</string>
     <string name="forge_hevy_connected">Collegata</string>
-    <string name="forge_hevy_detail">Sincronizza l\'allenamento di forza da Hevy: ogni serie, ripetizione, peso e RPE, oltre all\'elenco degli esercizi. Forge legge i dati e non li scrive mai nel tuo log Hevy. Il volume di allenamento viene riportato separatamente e non diventa Strain cardiovascolare. Richiede Hevy Pro — la chiave è hevy.com/settings?developer.</string>
+    <string name="forge_hevy_detail">Sincronizza l\'allenamento di forza da Hevy: ogni serie, ripetizione, peso e RPE, oltre all\'elenco degli esercizi. Forge legge i dati e non li scrive mai nel tuo log Hevy. Il volume di allenamento viene riportato separatamente e non diventa Strain cardiovascolare. Richiede Hevy Pro, la chiave è hevy.com/settings?developer.</string>
     <string name="forge_hevy_disconnect">Disconnetti</string>
     <string name="forge_hevy_history">Importazione della tua storia di allenamento…</string>
     <string name="forge_hevy_key">Chiave API di Hevy</string>
     <string name="forge_hevy_loading_routines">Caricamento delle tue routine…</string>
+    <string name="forge_hevy_not_connected">Inserisci prima la chiave API di Hevy.</string>
     <string name="forge_hevy_not_pro">L\'API di Hevy è disponibile solo per account Hevy Pro. La tua chiave è valida, ma questo account non può usarla.</string>
     <string name="forge_hevy_remove">Eliminare i dati…</string>
     <string name="forge_hevy_remove_body">Questo elimina le sessioni, gli obiettivi e gli esercizi Forge sincronizzati da Hevy. Il tuo account Hevy rimane invariato.</string>
@@ -2865,7 +2872,7 @@
         <item quantity="other">%1$d giorni non misurati</item>
     </plurals>
     <string name="forge_history_unmeasured">non misurato</string>
-    <string name="forge_history_vo2">VO₂max (ml/kg/min) — linea: stima Forge · punti: Apple Watch</string>
+    <string name="forge_history_vo2">VO₂max (ml/kg/min): linea: stima Forge · punti: Apple Watch</string>
     <string name="forge_history_weighted_sets">serie pesate</string>
     <string name="forge_history_why">Perché le categorie restano separate</string>
     <string name="forge_hl_body_age">Età corporea %1$d</string>
@@ -3523,6 +3530,7 @@
     <string name="forge_next_night">Notte successiva</string>
     <string name="forge_night_range">%1$s → %2$s</string>
     <string name="forge_no_data">Ancora nessun dato</string>
+    <string name="forge_not_enough_days">Non ci sono ancora abbastanza giorni.</string>
     <string name="forge_nut_eaten_of">%1$s di %2$s kcal mangiate</string>
     <string name="forge_nut_title">Nutrizione</string>
     <string name="forge_nut_week">Questa settimana</string>
@@ -3534,7 +3542,10 @@
     <string name="forge_nx_tomorrow">Domani</string>
     <string name="forge_page_race">Gara</string>
     <string name="forge_pair_rescan">Cerca di nuovo</string>
+    <string name="forge_pair_searching">Ricerca del tuo bracciale</string>
+    <string name="forge_pair_title">Aggiungi un dispositivo</string>
     <string name="forge_pair_whoop4">WHOOP 4.0</string>
+    <string name="forge_pair_whoop5">WHOOP 5 / MG</string>
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_percent">%1$d%%</string>
     <string name="forge_percent_value">%1$s %%</string>
@@ -3674,7 +3685,7 @@
     <string name="forge_provider_load">Carica esercizi</string>
     <string name="forge_provider_preview">Anteprima</string>
     <string name="forge_provider_remove_key">Rimuovere la chiave memorizzata</string>
-    <string name="forge_provider_replace_key">Chiave salvata — inseriscila per sostituirla</string>
+    <string name="forge_provider_replace_key">Chiave salvata: inseriscila per sostituirla</string>
     <string name="forge_provider_select_all">Seleziona tutto</string>
     <string name="forge_provider_selected_only">Vengono memorizzate solo le definizioni degli esercizi selezionate. Le righe di allenamento conservano l\'ID dell\'esercizio, non le istruzioni o i file multimediali.</string>
     <string name="forge_provider_title">Fonte ExerciseDB</string>
@@ -3724,6 +3735,7 @@
     <string name="forge_report_balance">Equilibrio</string>
     <string name="forge_report_balance_method">Le serie dirette contano una volta, quelle indirette una metà. È questa distinzione a dare senso ai numeri settimanali per muscolo.</string>
     <string name="forge_report_best_e1rm">Miglior 1RM · stimato</string>
+    <string name="forge_report_best_volume">La migliore sessione</string>
     <string name="forge_report_bests">I tuoi migliori</string>
     <string name="forge_report_bodyweight_volume">Volume del peso corporeo</string>
     <string name="forge_report_cancel">Annulla</string>
@@ -3737,6 +3749,7 @@
     <string name="forge_report_energy">Energia</string>
     <string name="forge_report_exercise">Esercizio</string>
     <string name="forge_report_exercise_progress">Progresso dell\'esercizio</string>
+    <string name="forge_report_failure">Fino al cedimento</string>
     <string name="forge_report_feedback_method">Carico stimato ancora su ciascun muscolo, rispetto a quello che lascia dietro di sé una delle tue sessioni abituali. Si presume quanto velocemente svanisce, non misurato: le tue risposte sono ciò che lo corregge.</string>
     <string name="forge_report_fresh">Fresco</string>
     <string name="forge_report_full_body">Corpo intero</string>
@@ -3863,18 +3876,22 @@
     <string name="forge_roadmap_unvote">Togli il tuo voto</string>
     <string name="forge_roadmap_vote">Vota questo</string>
     <string name="forge_routine_about_minutes">Circa %1$d minuti, con i recuperi così come sono.</string>
+    <string name="forge_routine_add_work_set">Serie di lavoro</string>
     <string name="forge_routine_delete_detail">Gli allenamenti completati rimangono nella tua cronologia.</string>
     <string name="forge_routine_edit">Modifica routine</string>
     <string name="forge_routine_exclude">Escludi dalla progressione automatica</string>
     <string name="forge_routine_goes_into">Va in %1$s.</string>
+    <string name="forge_routine_note">Note esercizi</string>
     <string name="forge_routine_progression">Progressione</string>
     <string name="forge_routine_progression_double">Doppia progressione</string>
     <string name="forge_routine_progression_linear">Lineare</string>
     <string name="forge_routine_progression_off">Disattivato</string>
     <string name="forge_routine_progression_time">Progressione a tempo</string>
     <string name="forge_routine_rest">Riposo %1$d s</string>
+    <string name="forge_routine_rest_short">Riposo %1$d s</string>
     <string name="forge_routine_seconds">%1$d s</string>
     <string name="forge_routine_set_number">Serie %1$d</string>
+    <string name="forge_routine_superset_with_next">Superserie con l\'esercizio successivo</string>
     <string name="forge_routine_warmup_set">Riscaldamento</string>
     <string name="forge_score_missing">%1$s, %2$s</string>
     <string name="forge_score_spoken">%1$s %2$d</string>
@@ -4225,6 +4242,7 @@
     <string name="forge_st_today">Oggi</string>
     <string name="forge_st_trend">Andamento dello stress</string>
     <string name="forge_st_vibration">Vibrazione</string>
+    <string name="forge_st_vs_baseline">vs linea di base a 30 giorni</string>
     <string name="forge_st_warmup_rest">Recupero riscaldamento: %1$d s</string>
     <string name="forge_st_weight_unit">Unità di peso</string>
     <string name="forge_stage_awake">Sveglio</string>
@@ -4534,7 +4552,7 @@
     <string name="forge_tl_empty">Allenamenti, notti e note del coach compaiono qui nel corso della giornata.</string>
     <string name="forge_tl_empty_today">Registra un allenamento e Forge confronterà il tuo allenamento con il carico abituale.</string>
     <string name="forge_tl_evidence_apple">VO₂max misurato dall’Apple Watch: %1$s.</string>
-    <string name="forge_tl_evidence_efficiency">Efficienza cardiaca in %1$s — battiti per chilometro su %2$d sessioni: %3$s.</string>
+    <string name="forge_tl_evidence_efficiency">Efficienza cardiaca in %1$s, battiti per chilometro su %2$d sessioni: %3$s.</string>
     <string name="forge_tl_evidence_none">Ancora nessuna prova di prestazione: un VO₂max recente dell’Apple Watch o almeno quattro sessioni di resistenza con distanza e frequenza cardiaca. Fino ad allora il messaggio descrive solo il carico.</string>
     <string name="forge_tl_excess_strength_strained">Molto più lavoro di forza del solito e il tuo recupero sta calando. Fai qualche giorno più leggero prima di aggiungere altro.</string>
     <string name="forge_tl_falling">In calo</string>
@@ -4562,7 +4580,7 @@
     <string name="forge_tl_maintaining">Mantiene il tuo livello</string>
     <string name="forge_tl_method_adaptation">Il carico relativo è descrittivo. Un verdetto come produttivo, di mantenimento o improduttivo richiede una chiara tendenza delle prestazioni: massimale stimato per una ripetizione nella forza o VO₂max con un metodo di misurazione coerente nell’allenamento cardiovascolare. Senza di essa, il messaggio descrive solo il carico.</string>
     <string name="forge_tl_method_cardio">TRIMP di Banister: ogni minuto conta in base a quanto è entrato nella tua riserva di frequenza cardiaca, con un aumento ripido verso l’alto, usando la frequenza cardiaca a riposo di quella settimana e un coefficiente per il tuo profilo. I dati della fascia Forge hanno la priorità; i dati Salute associati all’allenamento completano solo quando la traccia della fascia è incompleta.</string>
-    <string name="forge_tl_method_comparison" formatted="false">Forge confronta gli ultimi 7 giorni con una base precedente che non si sovrappone: fino a oggi se oggi ti sei già allenato, altrimenti fino a ieri. Un giorno il cui allenamento non si è potuto misurare esce da entrambe le finestre finché sono noti almeno 5 dei 7 giorni e tre quarti della base; altrimenti non c’è confronto. Nelle prime otto settimane «sotto il solito» inizia sotto −25 % e «molto sopra» oltre +44 % — le soglie di Polar riportate su queste finestre —, e il solito arriva a +15 %; poi è la tua variazione settimanale robusta a fissare l’intervallo: «molto sopra» inizia tra +15 % e +44 %, e «sotto il solito» non prima di −10 %. Un intervallo cambia solo quando la variazione supera il suo limite di 5 punti. Con meno di 3 sessioni nella base non c’è intervallo, e una base sotto il minimo settimanale dell’OMS indica al massimo «sopra il solito».</string>
+    <string name="forge_tl_method_comparison" formatted="false">Forge confronta gli ultimi 7 giorni con una base precedente che non si sovrappone: fino a oggi se oggi ti sei già allenato, altrimenti fino a ieri. Un giorno il cui allenamento non si è potuto misurare esce da entrambe le finestre finché sono noti almeno 5 dei 7 giorni e tre quarti della base; altrimenti non c’è confronto. Nelle prime otto settimane «sotto il solito» inizia sotto −25 % e «molto sopra» oltre +44 %, le soglie di Polar riportate su queste finestre, , e il solito arriva a +15 %; poi è la tua variazione settimanale robusta a fissare l’intervallo: «molto sopra» inizia tra +15 % e +44 %, e «sotto il solito» non prima di −10 %. Un intervallo cambia solo quando la variazione supera il suo limite di 5 punti. Con meno di 3 sessioni nella base non c’è intervallo, e una base sotto il minimo settimanale dell’OMS indica al massimo «sopra il solito».</string>
     <string name="forge_tl_method_session">RPE dell\'intera sessione × durata. Aggiungilo dai dettagli di qualsiasi allenamento; i dati mancanti non vengono stimati.</string>
     <string name="forge_tl_method_strength">Serie allenanti ponderate per vicinanza al cedimento. Il tonnellaggio resta una statistica, non il carico.</string>
     <string name="forge_tl_moderate">Moderato</string>
@@ -4796,6 +4814,7 @@
     <string name="forge_training_discard">Scarta allenamento</string>
     <string name="forge_training_exercises_count">%1$d esercizi</string>
     <string name="forge_training_finish">Fine</string>
+    <string name="forge_training_finish_empty">Completa almeno una serie prima di terminare l\'allenamento.</string>
     <string name="forge_training_kg">kg</string>
     <string name="forge_training_new_routine">Nuova routine</string>
     <string name="forge_training_overline">Pianifica e registra</string>
@@ -4955,6 +4974,7 @@
     <string name="forge_woke">Sveglio</string>
     <string name="forge_working">Elaborazione…</string>
     <string name="forge_workout_actions">Azioni dell\'allenamento</string>
+    <string name="forge_workout_remove_import">Elimina da Forge</string>
     <string name="forge_workout_remove_import_apple">Resta in Apple Health. Forge non lo importerà di nuovo.</string>
     <string name="forge_workout_remove_import_file">Il file non viene modificato. Forge non importerà più questa sessione.</string>
     <string name="forge_workout_remove_import_hc">Resta in Health Connect. Forge non lo importerà di nuovo.</string>
@@ -5104,7 +5124,7 @@
     <string name="fsp2_name_current">Attuale: %1$s</string>
     <string name="fsp2_name_field">Nuovo nome della fascia</string>
     <string name="fsp2_name_note">Cambia il nome Bluetooth diffuso dal tuo WHOOP 4.0, quello che vedi durante l\'associazione. La fascia si riavvia per applicarlo, quindi il nuovo nome appare alla connessione successiva. Solo WHOOP 4.0.</string>
-    <string name="fsp2_power_blurb">La fascia continua a memorizzare i dati da sola, quindi non si perde nulla — Forge comunica con lei meno spesso per farla durare finché non puoi caricarla.</string>
+    <string name="fsp2_power_blurb">La fascia continua a memorizzare i dati da sola, quindi non si perde nulla, Forge comunica con lei meno spesso per farla durare finché non puoi caricarla.</string>
     <string name="fsp2_status_connected">Collegata</string>
     <string name="fsp2_status_disconnected">Disconnesso</string>
     <string name="fsp2_status_idle">Associata · inattiva</string>
@@ -5169,7 +5189,7 @@
     <string name="fsp3_in_to">a</string>
     <string name="fsp3_nap_detail">Dopo una sincronizzazione Forge può cercare un pisolino che gli è sfuggito e chiederti se tenerlo. Non ne aggiunge mai uno da solo.</string>
     <string name="fsp3_st_title">Obiettivo di carico</string>
-    <string name="fsp3_st_toggle_help">Arriva dopo che la fascia si sincronizza e Forge calcola il punteggio della giornata — non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
+    <string name="fsp3_st_toggle_help">Arriva dopo che la fascia si sincronizza e Forge calcola il punteggio della giornata, non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
     <string name="fsp3_st_toggle_help_watch">Arriva quando i dati del tuo orologio raggiungono Forge e Forge calcola il punteggio della giornata, non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
     <string name="fsp3_tla_cardio_body">Gli ultimi sette giorni di cardio sono molto sopra il solito. Descrive solo il carico: Carico di allenamento mostra su cosa si basa.</string>
     <string name="fsp3_tla_cardio_title">Carico cardio molto sopra il solito</string>
@@ -5218,7 +5238,7 @@
     <string name="fsp5_repair_reset_done_title">Ricalibrazione della linea di base della Recovery</string>
     <string name="fsp5_repair_reset_note">Riavvia da stanotte la costruzione di circa 4 notti della Recovery e della linea di base HRV. Usalo se una prima settimana storta, come indossarla da malato, ha sfalsato la linea di base. Lo storico resta.</string>
     <string name="fsp5_repair_saving">Salvataggio dei punteggi…</string>
-    <string name="fsp5_repair_saving_reused">Salvataggio dei punteggi — rielaborazione di %1$d di %2$d giorni</string>
+    <string name="fsp5_repair_saving_reused">Salvataggio dei punteggi, rielaborazione di %1$d di %2$d giorni</string>
     <string name="fsp5_repair_seconds">%1$d s</string>
     <string name="fsp5_repair_title">Se i punteggi sembrano sbagliati</string>
     <string name="fsp5_storage_already_clean">Già pulito.</string>
@@ -5330,7 +5350,7 @@
     <string name="fsw4_wake_check">Verifica dei risvegli</string>
     <string name="fsw4_wake_note">Conta un risveglio solo se hai camminato o cambiato posizione. Un aumento del battito da solo resta sonno leggero. Saltato nelle notti con pochi dati di movimento. Vale dalla prossima notte.</string>
     <string name="fsw5_haptics">Feedback aptico</string>
-    <string name="fsw8_power_footer">La fascia continua a memorizzare i dati da sola, quindi non si perde nulla — Forge comunica con lei meno spesso per farla durare finché non puoi caricarla. Rallenta la sincronizzazione in background della fascia (ogni 45 min invece di 15) quando la batteria della fascia è scarica.</string>
+    <string name="fsw8_power_footer">La fascia continua a memorizzare i dati da sola, quindi non si perde nulla, Forge comunica con lei meno spesso per farla durare finché non puoi caricarla. Rallenta la sincronizzazione in background della fascia (ogni 45 min invece di 15) quando la batteria della fascia è scarica.</string>
     <string name="fsw8_restore_from_backup">Ripristina da un backup</string>
     <string name="fsw8_strap_conn_sub">Connessione, passi e condivisione del battito</string>
     <string name="fused_record_contribution_in_use">%1$s, %2$s, in uso</string>
@@ -5377,6 +5397,7 @@
     <string name="fw_tonight_now">È ora di andare a letto</string>
     <string name="fw_weighed">Pesato %1$s</string>
     <string name="fw_workouts_unit">allenamenti</string>
+    <string name="goal_start_date">Data di inizio</string>
     <string name="goal_start_reading">Pesata iniziale: %1$s il %2$s</string>
     <string name="goal_start_weight">Peso iniziale</string>
     <string name="gp_complete">Piano completato. Termina l’allenamento quando sei pronto.</string>
@@ -5887,7 +5908,7 @@
     <string name="l10n_backup_sync_screen_older_backups_beyond_this_many_are_00b7daa6">I backup più vecchi oltre questo numero vengono eliminati, a partire dal più vecchio (≈ altrettanti giorni). Se i dati si danneggiano, ripristina il più recente.</string>
     <string name="l10n_backup_sync_screen_restore_3cbe6d6b">Ripristina</string>
     <string name="l10n_backup_sync_screen_restore_from_a_backup_c28917c6">Ripristina da un backup…</string>
-    <string name="l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8">Anche questi backup non sono cifrati. Se questa cartella si sincronizza con Drive, Dropbox o iCloud, anche il file leggibile finisce lì — punta solo a un servizio di cui ti fidi.</string>
+    <string name="l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8">Anche questi backup non sono cifrati. Se questa cartella si sincronizza con Drive, Dropbox o iCloud, anche il file leggibile finisce lì, punta solo a un servizio di cui ti fidi.</string>
     <string name="l10n_body_clock_dial_card_1_s_earlier_than_your_body_68877f50">%1$s più presto del tuo orologio biologico</string>
     <string name="l10n_body_clock_dial_card_1_s_later_than_your_body_50b7d966">%1$s più tardi del tuo orologio biologico</string>
     <string name="l10n_body_clock_dial_card_body_clock_b0b9b988">Orologio biologico</string>
@@ -5911,7 +5932,7 @@
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Calmami</string>
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Collega la tua fascia. «Calmami» è un ritmo che si sente al polso, quindi serve una fascia collegata.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Collega la tua fascia per la guida aptica, sentirai una vibrazione durante l\'inspirazione, due durante l\'espirazione, così puoi respirare a occhi chiusi.</string>
-    <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Solo una stima — non è un consiglio medico. Fermati se ti senti male.</string>
+    <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Solo una stima, non è un consiglio medico. Fermati se ti senti male.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Fatto</string>
     <string name="l10n_breathe_screen_elapsed_target_b1c2d3e4">%1$s / %2$s</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Stima dagli R-R derivati dalla PPG, una guida al rilassamento, non una lettura clinica. Il tuo ritmo cambia, quindi la datiamo e puoi rimisurare in qualsiasi momento.</string>
@@ -5965,6 +5986,7 @@
     <string name="l10n_caffeine_log_log_a_coffee_tea_or_energy_982bde5b">Registra un caffè, un tè o un energy drink e Forge mostra una stima approssimativa di quanto potrebbe essere ancora attivo. È una guida basata su una tipica emivita di 5-6 ore, non una misurazione.</string>
     <string name="l10n_caffeine_log_logged_today_0071a46c">Registrato oggi</string>
     <string name="l10n_caffeine_log_remove_e963907d">Rimuovi</string>
+    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">Chiedi della tua Recovery, del tuo Strain, del tuo Sleep e dei tuoi allenamenti, partendo dai tuoi numeri.</string>
     <string name="l10n_coach_screen_ask_your_coach_b1577d4c">Chiedi al tuo coach…</string>
     <string name="l10n_coach_screen_cancel_77dfd213">Annulla</string>
     <string name="l10n_coach_screen_coach_b32c9ad3">Coach</string>
@@ -5974,10 +5996,12 @@
     <string name="l10n_coach_screen_connect_b65463cb">Collega</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Disconnetti</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Disconnetti fornitore</string>
+    <string name="l10n_coach_screen_key_header_3f2a9b10">Intestazione della chiave API</string>
     <string name="l10n_coach_screen_let_the_coach_use_my_data_405d1188">Consenti al Coach di usare i miei dati</string>
     <string name="l10n_coach_screen_provider_displayname_model_8b39f761">%1$s · %2$s</string>
     <string name="l10n_coach_screen_reset_to_default_39c90eb7">Ripristina predefiniti</string>
     <string name="l10n_coach_screen_save_key_f5216b3a">Salva chiave</string>
+    <string name="l10n_coach_screen_send_message_c70a890d">Invia</string>
     <string name="l10n_coach_screen_server_url_1d5d1eff">URL del server</string>
     <string name="l10n_coach_screen_suggested_prompt_prompt_379c0b15">Suggerimento proposto: %1$s</string>
     <string name="l10n_coach_screen_thinking_a60d9c9c">Pensando…</string>
@@ -6050,7 +6074,7 @@
     <string name="l10n_devices_screen_devices_df485c87">Dispositivi</string>
     <string name="l10n_devices_screen_disconnect_ed28e068">Disconnetti</string>
     <string name="l10n_devices_screen_feature_flag_probe_761_re_21241d68">Sonda dei flag di funzionalità (#761 RE)…</string>
-    <string name="l10n_devices_screen_feature_flag_probe_explainer_58eec30f">Chiede al bracciale di elencare i NOMI dei flag di funzionalità noti al suo firmware: START_FF_KEY_EXCHANGE (0x75) e poi SEND_NEXT_FF (0x76) finché il bracciale non segnala la fine. Sola lettura — non viene scritto alcun valore e questa sonda non invia mai i comandi SET. L\'elenco viene mostrato qui e scritto nel log del bracciale.</string>
+    <string name="l10n_devices_screen_feature_flag_probe_explainer_58eec30f">Chiede al bracciale di elencare i NOMI dei flag di funzionalità noti al suo firmware: START_FF_KEY_EXCHANGE (0x75) e poi SEND_NEXT_FF (0x76) finché il bracciale non segnala la fine. Sola lettura, non viene scritto alcun valore e questa sonda non invia mai i comandi SET. L\'elenco viene mostrato qui e scritto nel log del bracciale.</string>
     <string name="l10n_devices_screen_feature_flag_probe_result_761_c50ef4d4">Risultato della sonda dei flag di funzionalità (#761)</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Dimentica dispositivo</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Dimentica dispositivo…</string>
@@ -6080,7 +6104,7 @@
     <string name="l10n_devices_screen_save_efc007a3">Salva</string>
     <string name="l10n_devices_screen_send_probe_read_only_36b318bc">Invia sonda (sola lettura)</string>
     <string name="l10n_devices_screen_stop_sync_4a1f2b6e">Interrompi sincronizzazione</string>
-    <string name="l10n_devices_screen_the_whoop_4_0_reboot_frame_690a8ff2">Il frame di riavvio di WHOOP 4.0 non è confermato — un normale Riavvio viene ignorato (#235). Invia ogni candidato e osserva SIA il log della fascia SIA la fascia stessa. “no disconnect within 12s” significa che la fascia ha ignorato il frame. Una riga “link dropped” significa che il frame ha raggiunto la fascia — ma un collegamento interrotto da solo non è un riavvio: un vero riavvio spegne anche la luce del sensore della fascia per qualche secondo, quindi se la luce è rimasta accesa si è trattato solo di una connessione interrotta, non di un riavvio. Non distruttivo — i tuoi dati vengono conservati. Condividi il log così possiamo individuare il frame reale.</string>
+    <string name="l10n_devices_screen_the_whoop_4_0_reboot_frame_690a8ff2">Il frame di riavvio di WHOOP 4.0 non è confermato, un normale Riavvio viene ignorato (#235). Invia ogni candidato e osserva SIA il log della fascia SIA la fascia stessa. “no disconnect within 12s” significa che la fascia ha ignorato il frame. Una riga “link dropped” significa che il frame ha raggiunto la fascia, ma un collegamento interrotto da solo non è un riavvio: un vero riavvio spegne anche la luce del sensore della fascia per qualche secondo, quindi se la luce è rimasta accesa si è trattato solo di una connessione interrotta, non di un riavvio. Non distruttivo, i tuoi dati vengono conservati. Condividi il log così possiamo individuare il frame reale.</string>
     <string name="l10n_devices_screen_waiting_for_the_straps_reply_5a06e7ac">In attesa della risposta della fascia…</string>
     <string name="l10n_devices_screen_whoop_4_0_reboot_probe_b51fb50f">Sonda riavvio WHOOP 4.0</string>
     <string name="l10n_devices_screen_whoop_is_noop_s_primary_fully_1c9e67fd">WHOOP è la fascia principale e pienamente supportata di Forge. Le altre fasce per la frequenza cardiaca sono un\'aggiunta iniziale e in fase di sviluppo, trasmettono la frequenza cardiaca in diretta e l\'HRV, ma non i dati più approfonditi sul sonno e sul recupero di WHOOP.</string>
@@ -6122,12 +6146,12 @@
     <string name="l10n_health_screen_live_vitals_streamed_from_the_strap">Parametri vitali in diretta, trasmessi dalla fascia.</string>
     <string name="l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee">Intervalli più lunghi si sbloccano man mano che lo storico cresce.</string>
     <string name="l10n_health_screen_no_biometrics_yet_7c594a6c">Ancora nessun dato biometrico</string>
-    <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">Nessun valore di temperatura misurato per queste notti — viene visualizzato il valore differenziale rispetto alla tua media. Una ri-valutazione ripristina le temperature per le notti con dati.</string>
+    <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">Nessun valore di temperatura misurato per queste notti, viene visualizzato il valore differenziale rispetto alla tua media. Una ri-valutazione ripristina le temperature per le notti con dati.</string>
     <string name="l10n_health_screen_no_spo_import_or_health_value_408f8c55">Nessuna importazione SpO₂ o valore Health</string>
     <string name="l10n_health_screen_no_strap_connected_fb37b99e">Nessuna fascia connessa</string>
-    <string name="l10n_health_screen_only_nights_with_a_measured_temperature_are_shown_the_others_b6f7c45b">Solo le notti con temperatura misurata sono visualizzate — le altre mostrano solo la differenza rispetto alla media.</string>
+    <string name="l10n_health_screen_only_nights_with_a_measured_temperature_are_shown_the_others_b6f7c45b">Solo le notti con temperatura misurata sono visualizzate, le altre mostrano solo la differenza rispetto alla media.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Conta troppi intervalli R-R, quindi nessun valore</string>
-    <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Solo valori grezzi — richiede un\'importazione</string>
+    <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Solo valori grezzi: richiede un\'importazione</string>
     <string name="l10n_health_screen_raw_spo_ccfe80c1">Grezzo SpO₂</string>
     <string name="l10n_health_screen_recovery_ea924f72">Recupero</string>
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Aggiorna l\'età di fitness adesso</string>
@@ -6471,7 +6495,7 @@
     <string name="l10n_settings_screen_remove_photo_c8f5eda8">Rimuovi foto</string>
     <string name="l10n_settings_screen_rename_d3f4cb89">Rinomina</string>
     <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Riavvia da stanotte la costruzione di circa 4 notti per la carica e la tua linea di base HRV. Usalo se una prima settimana storta ha sballato la tua linea di base. La tua cronologia resta.</string>
-    <string name="l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea">Esamina ogni blocco di veglia con punteggio alla ricerca di prove reali che ti sei alzato (cadenza di camminata, un cambio di posizione del corpo) invece di un semplice aumento della frequenza cardiaca. Un blocco di veglia senza spostamenti e con postura stabile — una notte calda, un breve cambio di lato — viene riclassificato come sonno leggero; un vero risveglio con alzata resta invariato. Verifica da solo quanti dettagli di movimento ha realmente registrato la tua fascia e resta disattivato nelle notti con dati troppo scarsi per essere affidabili (soprattutto firmware WHOOP 4.0 meno recenti). Disattivato per impostazione predefinita; ha effetto sulle prossime notti elaborate.</string>
+    <string name="l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea">Esamina ogni blocco di veglia con punteggio alla ricerca di prove reali che ti sei alzato (cadenza di camminata, un cambio di posizione del corpo) invece di un semplice aumento della frequenza cardiaca. Un blocco di veglia senza spostamenti e con postura stabile, una notte calda, un breve cambio di lato, viene riclassificato come sonno leggero; un vero risveglio con alzata resta invariato. Verifica da solo quanti dettagli di movimento ha realmente registrato la tua fascia e resta disattivato nelle notti con dati troppo scarsi per essere affidabili (soprattutto firmware WHOOP 4.0 meno recenti). Disattivato per impostazione predefinita; ha effetto sulle prossime notti elaborate.</string>
     <string name="l10n_settings_screen_settings_c7f73bb5">Impostazioni</string>
     <string name="l10n_settings_screen_sex_e301dd60">Sesso</string>
     <string name="l10n_settings_screen_show_cycle_awareness_59709019">Mostra consapevolezza del ciclo</string>
@@ -6484,7 +6508,7 @@
     <string name="l10n_settings_screen_strap_name_350de547">Nome della fascia</string>
     <string name="l10n_settings_screen_temperature_0a9062a9">Temperatura</string>
     <string name="l10n_settings_screen_theme_a797e309">Tema</string>
-    <string name="l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d">Questo è un archivio semplice, non cifrato — chiunque ottenga il file può aprirlo con qualsiasi strumento zip. Conservalo in un posto di cui ti fidi.</string>
+    <string name="l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d">Questo è un archivio semplice, non cifrato, chiunque ottenga il file può aprirlo con qualsiasi strumento zip. Conservalo in un posto di cui ti fidi.</string>
     <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Questo riavvia la costruzione di circa 4 notti per la Recovery e la tua linea di base HRV. La tua cronologia rimane. Usalo se una prima settimana storta, come indossarla mentre eri malato, ha sballato la tua linea di base.</string>
     <string name="l10n_settings_screen_units_12748281">Unità</string>
     <string name="l10n_settings_screen_waist_optional_d5356703">Vita (facoltativo)</string>
@@ -6610,6 +6634,7 @@
     <string name="l10n_stress_screen_calm_time_fa546d52">Tempo di calma</string>
     <string name="l10n_stress_screen_hf_power_3a9fd8c9">Segnale di riposo</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sh</string>
+    <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Ancora nessuna cronologia.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Giorni recenti ancora insufficienti per tracciare un andamento. Importa una cronologia o continua a indossare la tua fascia.</string>
     <string name="l10n_stress_screen_of_3_46203495">di 3</string>
     <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">su richiesta · battiti di oggi</string>
@@ -6685,6 +6710,7 @@
     <string name="l10n_trends_explore_screen_sleep_3cac34e6">Sonno</string>
     <string name="l10n_trends_explore_screen_sleep_efficiency_b4b5c293">Efficienza del sonno</string>
     <string name="l10n_trends_report_export_pdf_3dd7d56a">Esporta PDF</string>
+    <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Report degli andamenti</string>
     <string name="l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e">%1$s%2$s</string>
     <string name="l10n_updates_inbox_screen_clear_all_c043160a">Cancella tutto</string>
     <string name="l10n_updates_inbox_screen_earlier_13f7aee7">Prima</string>
@@ -7022,7 +7048,7 @@
     <string name="notif_quiet_follow_sleep">Segui la mia finestra di sonno</string>
     <string name="notif_quiet_follow_sleep_help">Silenzio dalla tua solita ora di andare a letto alla tua solita ora di sveglia, come mostrano le tue notti.</string>
     <string name="notif_quiet_start">Inizio ore di silenzio</string>
-    <string name="notif_strain_target_body">Hai raggiunto l\'obiettivo di carico ottimale di oggi di %1$d. Ottimo lavoro — il tuo recupero te lo ha permesso.</string>
+    <string name="notif_strain_target_body">Hai raggiunto l\'obiettivo di carico ottimale di oggi di %1$d. Ottimo lavoro, il tuo recupero te lo ha permesso.</string>
     <string name="notif_strain_target_title">Carico ottimale raggiunto</string>
     <string name="notif_stress_check_ins">Controlli dello stress</string>
     <string name="notif_winddown_body">Un\'ora tranquilla adesso ti aiuta ad arrivare riposato alla tua ora di risveglio.</string>
@@ -7073,6 +7099,7 @@
     <string name="onboarding_other">Altro</string>
     <string name="onboarding_profile_subtitle">Così zone, calorie e i tuoi valori abituali sono su misura per te.</string>
     <string name="onboarding_recovery_body">Recovery, Strain e Sleep mostrano quanto sei pronto, quanto hai fatto e come hai dormito.</string>
+    <string name="onboarding_rescan">Riscansiona</string>
     <string name="onboarding_ring_connected">Anello collegato</string>
     <string name="onboarding_ring_keep_body">Salta questo passaggio e importa più tardi l’esportazione di Oura in Fonti dati.</string>
     <string name="onboarding_ring_keep_title">Preferisci tenere l’app Oura?</string>
@@ -7112,12 +7139,12 @@
     <string name="phone_alarm_follow_none">Al momento Forge non conosce nessuna sveglia del telefono, quindi la fascia resta ferma.</string>
     <string name="power_saving">Risparmio energetico</string>
     <string name="power_saving_hrv_pause">Metti in pausa l\'acquisizione HRV</string>
-    <string name="power_saving_hrv_pause_desc">Quando la batteria della fascia è scarica, interrompe il flusso HRV in background sempre attivo — il maggiore consumo continuo della fascia. La schermata In diretta mostra comunque la frequenza cardiaca, e il flusso si riattiva automaticamente quando la fascia è carica.</string>
+    <string name="power_saving_hrv_pause_desc">Quando la batteria della fascia è scarica, interrompe il flusso HRV in background sempre attivo, il maggiore consumo continuo della fascia. La schermata In diretta mostra comunque la frequenza cardiaca, e il flusso si riattiva automaticamente quando la fascia è carica.</string>
     <string name="power_saving_kick_in">Attiva a (batteria fascia)</string>
     <string name="power_saving_low_refresh">Aggiornamento ridotto</string>
-    <string name="power_saving_low_refresh_desc">Sincronizza in background ogni ora invece che ogni 15 minuti, qualunque sia la carica della fascia — ridurre le riconnessioni è il risparmio maggiore su WHOOP 4.0. Non si perde nulla: la fascia conserva tutto e lo trasferisce in blocchi più grandi. Trascina per sincronizzare funziona comunque subito, e la frequenza cardiaca in diretta non viene toccata.</string>
+    <string name="power_saving_low_refresh_desc">Sincronizza in background ogni ora invece che ogni 15 minuti, qualunque sia la carica della fascia, ridurre le riconnessioni è il risparmio maggiore su WHOOP 4.0. Non si perde nulla: la fascia conserva tutto e lo trasferisce in blocchi più grandi. Trascina per sincronizzare funziona comunque subito, e la frequenza cardiaca in diretta non viene toccata.</string>
     <string name="power_saving_mode">Modalità risparmio energetico</string>
-    <string name="power_saving_mode_desc">Rallenta la sincronizzazione in background della fascia (ogni 45 min invece di 15) quando la batteria della fascia è scarica. Nessuna perdita di dati — la fascia conserva tutto, quindi la sincronizzazione raggruppa semplicemente i dati in trasferimenti più grandi e meno frequenti.</string>
+    <string name="power_saving_mode_desc">Rallenta la sincronizzazione in background della fascia (ogni 45 min invece di 15) quando la batteria della fascia è scarica. Nessuna perdita di dati, la fascia conserva tutto, quindi la sincronizzazione raggruppa semplicemente i dati in trasferimenti più grandi e meno frequenti.</string>
     <string name="power_saving_pct">%1$d%%</string>
     <string name="project_card_planned">%1$d in programma</string>
     <string name="project_card_problems_line">Cosa è segnalato e cosa è risolto</string>
@@ -7297,7 +7324,7 @@
     <string name="settings_waist_footnote_unset">Facoltativo: il tuo VO₂max si basa su circa 4 notti di frequenza cardiaca; il girovita lo rende più preciso. L\'Età di fitness in sé non ne ha bisogno. Misura intorno al punto vita, all\'altezza dell\'ombelico.</string>
     <string name="settings_wellness_blurb">Letture facoltative, sul dispositivo, dai tuoi segnali notturni. Ognuna è disattivata di default: solo per consapevolezza, mai una diagnosi.</string>
     <string name="skin_temp_delta_title">Temp. pelle Δ</string>
-    <string name="skin_temp_missing_caption">Ancora nessuna temperatura cutanea notturna — servono ~4 notti indossate (o importa un CSV WHOOP)</string>
+    <string name="skin_temp_missing_caption">Ancora nessuna temperatura cutanea notturna, servono ~4 notti indossate (o importa un CSV WHOOP)</string>
     <string name="skin_temp_reason_summary">%1$s: %2$s</string>
     <string name="sleep_carried_metric_caption">Riportato · %1$s</string>
     <string name="sleep_customize_title">Personalizza la pagina Sonno</string>
@@ -7445,13 +7472,16 @@
     <string name="timeline_lane_sleep">Sonno</string>
     <string name="timeline_lane_workouts">Allenamenti</string>
     <string name="timeline_loading_day">Caricamento della giornata…</string>
+    <string name="timeline_max">Max</string>
     <string name="timeline_metric_band_sleep_state">Stato del sonno secondo la fascia</string>
     <string name="timeline_metric_heart_rate">Frequenza cardiaca</string>
     <string name="timeline_metric_motion">Movimento</string>
     <string name="timeline_metric_movement">Movimento</string>
     <string name="timeline_metric_respiration">Respirazione</string>
+    <string name="timeline_metric_rmssd">HRV (RMSSD)</string>
     <string name="timeline_metric_skin_temp">Temp. pelle</string>
     <string name="timeline_metric_spo2">SpO₂</string>
+    <string name="timeline_min">Min</string>
     <string name="timeline_my_whoop">Il mio WHOOP</string>
     <string name="timeline_nothing_offloaded">Ancora niente scaricato per questo intervallo.</string>
     <string name="timeline_other_sources_no_offload">Altre sorgenti non scaricano dati grezzi al secondo sul dispositivo.</string>
@@ -7661,7 +7691,7 @@
     <string name="today_building_moves_with_you">Creazione in corso, si muove con te</string>
     <string name="today_building_wear_tonight">Creazione in corso, indossala stanotte</string>
     <string name="today_calibrating">Calibrazione</string>
-    <string name="today_calibration_restart_cause">Riavviato quando hai ricalibrato il %1$s — non serve toccarlo di nuovo.</string>
+    <string name="today_calibration_restart_cause">Riavviato quando hai ricalibrato il %1$s, non serve toccarlo di nuovo.</string>
     <string name="today_card_blood_oxygen">Ossigeno nel sangue</string>
     <string name="today_card_blood_oxygen_subtitle">Ossigeno nel sangue</string>
     <string name="today_card_calories">Calorie</string>
@@ -7699,6 +7729,7 @@
     <string name="today_driver_above_limiting">sopra la linea di base, limita il recupero</string>
     <string name="today_driver_above_supporting">sopra la linea di base, favorisce il recupero</string>
     <string name="today_driver_above_too_small">sopra la linea di base, differenza troppo piccola per modificare Recovery</string>
+    <string name="today_driver_at_baseline">alla linea di base</string>
     <string name="today_driver_below_good_night">sotto una buona notte, limita il recupero</string>
     <string name="today_driver_below_limiting">sotto la linea di base, limita il recupero</string>
     <string name="today_driver_below_supporting">sotto la linea di base, favorisce il recupero</string>
@@ -7808,6 +7839,7 @@
     <string name="today_what_shaped_it">Cosa l\'ha plasmato</string>
     <string name="today_workouts_14_days">14 giorni</string>
     <string name="today_workouts_activity">Attività</string>
+    <string name="training_wrist_disabled">Gli avvisi al polso sono spenti, quindi per ora non può vibrare.</string>
     <string name="trends_all_history">Tutta la cronologia</string>
     <string name="trends_avg">Media</string>
     <string name="trends_calendar">Calendario</string>

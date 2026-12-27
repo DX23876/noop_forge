@@ -2031,49 +2031,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuerpo / Regular 15 — el hilo de ustedes, leído en su totalidad."
+            "value" : "Cuerpo / Regular 15, el hilo de ustedes, leído en su totalidad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corps / Régulier 15 — le fil de vous, lire en entier."
+            "value" : "Corps / Régulier 15: le fil de vous, lire en entier."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Body / Regular 15 — wątek o Tobie, przeczytaj w całości."
+            "value" : "Body / Regular 15: wątek o Tobie, przeczytaj w całości."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Body / Regular 15 — o vosso tópico, leiam na íntegra."
+            "value" : "Body / Regular 15: o vosso tópico, leiam na íntegra."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corpo / Regolare 15 — il filo del racconto, letto per intero."
+            "value" : "Corpo / Regolare 15: il filo del racconto, letto per intero."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тело / Регулярный 15 — линия вашего здоровья, прочитайте полностью."
+            "value" : "Тело / Регулярный 15, линия вашего здоровья, прочитайте полностью."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "体 / 常规 15 —— 你身上的线条,全读."
+            "value" : "体 / 常规 15，你身上的线条,全读."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "體 / 常規 15 —— 你身上的線條,全讀."
+            "value" : "體 / 常規 15，你身上的線條,全讀."
           }
         }
       }
@@ -4539,7 +4539,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (ms) — 30 Tage"
+            "value" : "HRV (ms): 30 Tage"
           }
         },
         "es" : {
@@ -4551,31 +4551,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (ms) — 30 jours"
+            "value" : "HRV (ms): 30 jours"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (ms) — 30 dni"
+            "value" : "HRV (ms): 30 dni"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC (ms) – 30 dias"
+            "value" : "VFC (ms): 30 dias"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (мс) — 30 дней"
+            "value" : "HRV (мс): 30 дней"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (ms) — 30 giorni"
+            "value" : "HRV (ms): 30 giorni"
           }
         },
         "zh-Hans" : {
@@ -6350,55 +6350,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung — 30 Tage"
+            "value" : "Erholung: 30 Tage"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperación — 30 días"
+            "value" : "Recuperación: 30 días"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récupération — 30 jours"
+            "value" : "Récupération: 30 jours"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regeneracja — 30 dni"
+            "value" : "Regeneracja: 30 dni"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperação – 30 dias"
+            "value" : "Recuperação: 30 dias"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Восстановление — 30 дней"
+            "value" : "Восстановление: 30 дней"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recupero — 30 giorni"
+            "value" : "Recupero: 30 giorni"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "恢复——30天"
+            "value" : "恢复，—30天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "恢復——30天"
+            "value" : "恢復，—30天"
           }
         }
       }
@@ -6409,7 +6409,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rückforderung — vergangenes Jahr"
+            "value" : "Rückforderung: vergangenes Jahr"
           }
         },
         "es" : {
@@ -6421,43 +6421,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relèvement — année écoulée"
+            "value" : "Relèvement: année écoulée"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regeneracja — ubiegły rok"
+            "value" : "Regeneracja: ubiegły rok"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperação – no ano passado"
+            "value" : "Recuperação: no ano passado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Восстановление — прошлый год"
+            "value" : "Восстановление: прошлый год"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recupero — ultimo anno"
+            "value" : "Recupero: ultimo anno"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复原——去年"
+            "value" : "复原，去年"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復原——去年"
+            "value" : "復原，去年"
           }
         }
       }

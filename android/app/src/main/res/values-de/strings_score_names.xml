@@ -9,7 +9,7 @@
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209__native">Forge bietet dir drei tägliche Werte (Erholung, Belastung und Schlaf), jeweils auf einer Skala von 0 bis 100.</string>
     <string name="l10n_today_screen_see_how_charge_effort_and_rest_80243197__native">Sieh, wie Erholung, Belastung und Schlaf berechnet werden und wie sie sich von WHOOP unterscheiden.</string>
     <string name="l10n_workouts_screen_this_session_s_effort_onedecimal_shown_74eed8be__native">Belastung dieser Sitzung: %1$s auf der %2$s-Skala.</string>
-    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4__native">Erholung, Belastung und Schlaf – und wie sie sich von WHOOP unterscheiden</string>
+    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4__native">Erholung, Belastung und Schlaf und wie sie sich von WHOOP unterscheiden</string>
     <string name="l10n_today_screen_each_line_is_how_many_points_dec2c062__native">Jede Zeile gibt an, wie viele Punkte bewegte Erholung im Vergleich zu sitzen an deinem</string>
     <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c__native">Noch keine Cardio-Last. Belastung baut sich auf, sobald deine Herzfrequenz in deine Belastungszone steigt (etwa 50 % deiner Herzfrequenzreserve). Ein ruhiger Tag liest sich ehrlich nahe null.</string>
     <string name="l10n_today_screen_recovery_roundtoint_charge_92fbaa5e__native">%1$s %% Erholung</string>
@@ -36,7 +36,7 @@
     <string name="scoring_guide_rest_body__native">Schlaf kombiniert Schlafdauer im Verhältnis zu deinem Bedarf, Schlafeffizienz, erholsamen Tief- und REM-Schlaf sowie die Regelmäßigkeit deiner Schlaf- und Aufwachzeiten.</string>
     <string name="trends_tl_needs__native">Benötigt %1$d+ aufeinanderfolgende Tage mit Belastung, um zu starten. Bisher %2$d.</string>
     <string name="l10n_settings_screen_effort_exponential_scale__native">Belastung: exponentielle Intensitätsskala</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc__native">Bewertet die Belastung mit einer exponentiellen Intensitätskurve (Banister-TRIMP) statt der voreingestellten Herzfrequenzzonen (Edwards). Die Voreinstellung zählt nichts unter der Hälfte deiner Herzfrequenzreserve, sodass eine Stunde Krafttraining – bei der sich harte Sätze mit den Pausen ausmitteln – nahezu null ergeben kann. Die exponentielle Kurve hat keine Untergrenze und gewichtet kurze, intensive Belastungen deutlich stärker. Bewertet deine Historie neu; beide Skalen erreichen dasselbe Maximum. Standardmäßig aus.</string>
+    <string name="l10n_settings_screen_effort_exponential_scale_desc__native">Bewertet die Belastung mit einer exponentiellen Intensitätskurve (Banister-TRIMP) statt der voreingestellten Herzfrequenzzonen (Edwards). Die Voreinstellung zählt nichts unter der Hälfte deiner Herzfrequenzreserve, sodass eine Stunde Krafttraining, bei der sich harte Sätze mit den Pausen ausmitteln, nahezu null ergeben kann. Die exponentielle Kurve hat keine Untergrenze und gewichtet kurze, intensive Belastungen deutlich stärker. Bewertet deine Historie neu; beide Skalen erreichen dasselbe Maximum. Standardmäßig aus.</string>
     <string name="settings_day_cycle_description__native">Lege fest, wann Schritte und die laufende Belastung neu beginnen. Nickerchen starten keinen neuen Tag.</string>
     <string name="l10n_today_screen_see_the_charge_trend_9dcbcff7__native">Erholungstrend ansehen</string>
     <string name="forge_settings_hrv_rescoring__native">Deine letzten Nächte werden neu bewertet. Erholung aktualisiert sich danach.</string>
@@ -49,7 +49,7 @@
     <string name="forge_ap_rings_colored_detail__native">Flache Ringe in klaren Farben: Erholung rot bis grün nach Wert, Belastung blau, Schlaf hellblau. Sie stehen still und sparen Akku.</string>
     <string name="lw_effort_building__native">Belastung baut sich auf</string>
     <string name="fsw3_diag_detail__native">Strap-Log, Erholung neu kalibrieren, Hauttemperatur nachtragen, Debug-Log</string>
-    <string name="fsp1_zones_note__native">Wo jede Zone beginnt, als Anteil deiner maximalen Herzfrequenz. Ändert die Zonen, die du siehst, und die, in denen dein Coach plant — nicht deinen Belastungswert.</string>
+    <string name="fsp1_zones_note__native">Wo jede Zone beginnt, als Anteil deiner maximalen Herzfrequenz. Ändert die Zonen, die du siehst, und die, in denen dein Coach plant, nicht deinen Belastungswert.</string>
     <string name="fsp3_st_blurb__native">Einmal täglich ein Hinweis, wenn deine Belastung das untere Ende des heutigen optimalen Bereichs erreicht, berechnet aus deiner Erholung.</string>
     <string name="fw_name_charge_week__native">Energie-Woche</string>
     <string name="fw_desc_charge_week__native">Die heutige Energie und die letzten sieben Tage auf einen Blick.</string>

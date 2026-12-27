@@ -1,4 +1,4 @@
-{"open_at_most": 7, "texts": [
+{"open_at_most": 6, "texts": [
   {"text": "Opens Experiments, where this can be switched off.", "file": "ForgeNavigation.swift", "why": "open"},
   {"text": "Strength in Effort", "file": "ForgeNavigation.swift", "why": "open"},
   {"text": "Blood oxygen on a WHOOP 4.0", "file": "ForgeNavigation.swift", "why": "open"},

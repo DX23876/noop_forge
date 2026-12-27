@@ -4,21 +4,18 @@
     <string name="widget_compact_name">Forge 迷你组件</string>
     <string name="widget_compact_description">精简版的 Recovery、Strain 与 Sleep 小组件，带实时心率与手环电量显示。</string>
     <string name="widget_open_to_connect">打开 Forge 以连接</string>
-    <string name="widget_error">Forge 组件渲染失败 — 将在下次刷新时恢复。</string>
+    <string name="widget_error">Forge 组件渲染失败，将在下次刷新时恢复。</string>
     <string name="forge_settings_group_notifications_alerts">通知与提醒</string>
-    <string name="explore_import_title">请先导入您的历史数据</string>
     <string name="explore_pick_metric">选择指标</string>
     <string name="explore_over_visible_window">当前可视窗口内</string>
     <string name="explore_empty_metric">尚未记录到 %1$s 数据。同步手环以生成此趋势。</string>
-    <string name="explore_single_reading">范围内只有一条读数 — 请放大时间窗口以查看连贯趋势。</string>
+    <string name="explore_single_reading">范围内只有一条读数，请放大时间窗口以查看连贯趋势。</string>
     <string name="timeline_subtitle">你一天的每一秒。向回拖拽最多可查看3天。</string>
-    <string name="timeline_min">最小</string>
-    <string name="timeline_max">最大</string>
     <string name="fast_link_phy">高速蓝牙链路 (实验性)</string>
-    <string name="fast_link_phy_desc">在手环同步历史数据时，请求更快的蓝牙传输模式。这能在更短的传输时间内完成同步，不仅加快速度还能略微节省手环电量——但前提是手环必须支持该协议，且会牺牲一部分传输距离。这是一项未经完全验证的新功能：如果手机离手环较远时同步变得不稳定，请将其关闭。</string>
+    <string name="fast_link_phy_desc">在手环同步历史数据时，请求更快的蓝牙传输模式。这能在更短的传输时间内完成同步，不仅加快速度还能略微节省手环电量，但前提是手环必须支持该协议，且会牺牲一部分传输距离。这是一项未经完全验证的新功能：如果手机离手环较远时同步变得不稳定，请将其关闭。</string>
     <string name="fast_history_sync">历史数据高速同步 (实验性)</string>
-    <string name="fast_history_sync_desc">在同步历史数据时请求 Android 系统提供更快的蓝牙连接权重，以便让大量堆积的数据快速同步完毕。仅在同步期间生效——您的实时心率和整夜数据流不受影响。这是一项未经完全验证的新功能：如果它没有改善同步速度，或者耗电过多，请将其关闭，并在我们的 Github 上反馈。</string>
-    <string name="keep_alive_needed_vendor">您的手机 (%1$s) 可能会为了省电而强制杀掉后台应用，这会导致 Forge 漏掉整夜的睡眠和Recovery 数据。请点按“允许”将 Forge 加入系统白名单。\\n\\n系统会弹窗询问“停止优化电池使用？”并警告 Forge 可能会耗电——这是 Android 针对所有后台应用的统一标准话术，请放心点击允许。真正的耗电来自于您此前已开启的整夜同步；此选项仅用于防止 Android 系统中途切断它。</string>
+    <string name="fast_history_sync_desc">在同步历史数据时请求 Android 系统提供更快的蓝牙连接权重，以便让大量堆积的数据快速同步完毕。仅在同步期间生效，您的实时心率和整夜数据流不受影响。这是一项未经完全验证的新功能：如果它没有改善同步速度，或者耗电过多，请将其关闭，并在我们的 Github 上反馈。</string>
+    <string name="keep_alive_needed_vendor">您的手机 (%1$s) 可能会为了省电而强制杀掉后台应用，这会导致 Forge 漏掉整夜的睡眠和Recovery 数据。请点按“允许”将 Forge 加入系统白名单。\\n\\n系统会弹窗询问“停止优化电池使用？”并警告 Forge 可能会耗电，这是 Android 针对所有后台应用的统一标准话术，请放心点击允许。真正的耗电来自于您此前已开启的整夜同步；此选项仅用于防止 Android 系统中途切断它。</string>
     <string name="l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a">WHOOP 手环会与单部手机绑定。要想在这里配对，您需要先在其他设备上解除它的绑定。 to the official WHOOP app, and the other way round. It\'s reversible: pair it in the other app whenever you want it back.</string>
     <string name="l10n_add_device_wizard_one_phone_at_a_time_cff4ff44">一次只能连接一台手机</string>
     <string name="l10n_add_device_wizard_the_ring_is_not_bricked_to_5efd1b3d">戒指没有变砖。如果您想恢复到之前的状态，只需再次将其恢复出厂设置并连接官方 App 即可。 up in the Oura app.</string>
@@ -35,13 +32,10 @@
     <string name="l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900">在您设定的 %1$s 截止时间之后摄入 - 睡觉时可能仍有兴奋作用残留。</string>
     <string name="l10n_caffeine_log_late_caffeine_nudge_6b2ff690">深夜咖啡因提醒</string>
     <string name="l10n_coach_screen_api_key_hidden_f3cde531">API Key (已隐藏)</string>
-    <string name="l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca">你可以问任何关于你近期的身体恢复、负荷、睡眠或 HRV 的问题。</string>
     <string name="l10n_coach_screen_coach_error_error_ad9c8c46">教练开小差了 (Error): %1$s</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">输入该服务商支持的任意模型 ID。</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">从服务商获取模型列表</string>
-    <string name="l10n_coach_screen_key_header_3f2a9b10">密钥请求头</string>
     <string name="l10n_coach_screen_model_selected_tap_to_change_043056c1">当前模型：%1$s (点击更换)</string>
-    <string name="l10n_coach_screen_send_message_c70a890d">发送消息</string>
     <string name="l10n_coach_screen_use_bearer_for_most_local_servers_4429ab64">大多数本地服务器请使用 Bearer；如果网关要求将密钥放在该请求头中，请使用 x-api-key。</string>
     <string name="l10n_coach_screen_use_model_8d558ce2">使用模型</string>
     <string name="l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad">数据对比至少需要两个包含历史记录的指标</string>
@@ -82,7 +76,7 @@
     <string name="l10n_health_screen_loading_33ce4174">加载中…</string>
     <string name="l10n_health_screen_not_enough_history_in_this_range_2da72f80">该时间范围内历史数据不足</string>
     <string name="l10n_health_screen_not_enough_history_yet_0e2f93b6">历史数据不足</string>
-    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">目前只有一条读数 — 当数据积累到一定程度时，您的趋势图将在此处按秒实时渲染。 reading lands.</string>
+    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">目前只有一条读数，当数据积累到一定程度时，您的趋势图将在此处按秒实时渲染。 reading lands.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">/ 100</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">最大摄氧量 (VO₂max) %1$s</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">清空今日记录</string>
@@ -129,7 +123,6 @@
     <string name="l10n_smart_alarm_screen_while_you_re_inside_the_window_8700ca3b">在您设定的唤醒窗口期内，Forge 会通过手环实时监测您的心率。当检测到您离开深睡期时，就会触发唤醒。 sleep sits near your nightly low and stays steady; when your heart rate lifts above that (a sign you\'re sleeping more lightly or starting to stir), Forge wakes you a little early so you come up from a lighter phase.</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">唤醒窗口时长</string>
     <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s 小时</string>
-    <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">暂无压力历史数据</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">同时将手环日志写入系统日志 (logcat)，方便通过 adb 调试。默认关闭。</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android 通过 WorkManager 运行此任务（Doze 机制可能会导致延迟）。</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">调试日志</string>
@@ -435,7 +428,7 @@
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">心律 Rhythm (实验性功能)</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">将过去 24 小时内解码后的传感器样本数据（包括心率、R-R间期、运动、步数，以及您解锁的任何 5.0/MG 深层数据流）保存为一个 CSV 文件，供您自己折腾和分析数据用。除非您主动分享，否则这些数据绝不会离开您的手机。</string>
     <string name="l10n_settings_screen_share_on_device_signals_with_the_b3fd747e">与 AI 教练共享设备端的信号数据</string>
-    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">部分手机还需要手动开启“自启动”权限 — 请前往系统设置中开启</string>
+    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">部分手机还需要手动开启“自启动”权限，请前往系统设置中开启</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_c1fe3e2a">使用 Health Connect 中的体重</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_detail_40238f8a">每次同步后，个人资料中的体重会采用 Health Connect 的最新读数。关闭后可手动设置。</string>
     <string name="l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc">各个型号手环能读取哪些数据，以及为什么有些功能会因设备而异。</string>
@@ -445,14 +438,12 @@
     <string name="l10n_today_screen_baselines_learned_on_device_over_14_359f6812">本地学习超过 14 天生成的个人基准线。条形图是一个相对粗略的范围参考... signal against a typical adult range, not medical advice.</string>
     <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">生成一份简洁清爽且方便分享的一页纸 PDF 报告，包含您的恢复情况、睡眠、HRV 以及静息心率数据。 and strain over a date range. Built and saved on your phone - nothing leaves the device.</string>
     <string name="l10n_trends_report_the_share_sheet_can_save_the_ecddbca7">通过分享面板，您可以将 PDF 保存到文件中，或直接发送给他人。</string>
-    <string name="l10n_trends_report_trends_report_pdf_481e8a5f">趋势报告 (PDF)</string>
     <string name="l10n_wheel_picker_accessibility_tap_to_choose_1314c4ed">%1$s。点击进行选择。</string>
     <string name="live_workout_saved_summary">✓ 已保存 %1$s · %2$s</string>
     <string name="stress_score_accessibility">压力值 %1$s / 3，%2$s</string>
-    <string name="timeline_metric_rmssd">HRV（5 分钟）</string>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"上次分享 "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">分享已暂停——Health Connect 权限已被撤销。点按以重新授予。</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">上次分享未完成——Forge 将自动重试。</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">分享已暂停，Health Connect 权限已被撤销。点按以重新授予。</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">上次分享未完成，Forge 将自动重试。</string>
 
     <!-- 升级电量提醒（临界电量 + 睡前守护）。 -->
 
@@ -492,7 +483,6 @@
     <string name="onboarding_connect_searching_subtitle">此步骤出现后，Forge 会立即开始查找。配对期间你可以继续设置。</string>
     <string name="onboarding_connect_permission_subtitle">允许使用 Bluetooth 并点按“扫描”来查找手环，也可以先继续，稍后再连接。</string>
     <string name="onboarding_state_connected_pairing">已连接 · 配对中</string>
-    <string name="onboarding_rescan">重新扫描</string>
     <string name="onboarding_connect_background_body">如果手环在附近，Forge 会在后台保持 Bluetooth 连接。配对期间，你可以继续设置个人资料和导入数据。</string>
     <string name="onboarding_age_accessibility">年龄，%1$d 岁</string>
     <string name="onboarding_failed">失败</string>
@@ -511,7 +501,7 @@
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">小组件不再编造数字、小睡计入睡眠债，Android 状态提示也终于会说你的语言</string>
     <string name="skin_temp_vs_baseline">相对基线</string>
-    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">把 Forge 变成你的——强调色与自定义背景、新增四十多项运动及 GPS 轨迹，还有卡路里热力图</string>
+    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">把 Forge 变成你的，强调色与自定义背景、新增四十多项运动及 GPS 轨迹，还有卡路里热力图</string>
     <string name="l10n_app_changelog_personalized_heart_rate_zones_compare_and_8d89ee2a">自定义心率区间、比较并切换设备，以及更真实的 HRV、睡眠与 Oura 读数</string>
     <string name="l10n_breathe_screen_locked_pace_o5p6q7r8">你的锁定节奏 · %1$.1f br/min</string>
     <!-- breath protocol catalog (generated) -->
@@ -544,10 +534,10 @@
     <string name="today_card_stress_subtitle">自主神经负荷</string>
     <string name="today_readiness_wear_for_nights">佩戴腕带数晚以建立个人基线。</string>
     <string name="today_readiness_rhr_good">处于或低于基线</string>
-    <string name="today_readiness_load_ramping_down">负荷下降（急性:慢性 %1$s）— 尚有提升空间</string>
+    <string name="today_readiness_load_ramping_down">负荷下降（急性:慢性 %1$s）， 尚有提升空间</string>
     <string name="today_readiness_load_sweet_spot">处于理想区间（急性:慢性 %1$s）</string>
-    <string name="today_readiness_load_building_fast">快速上升（急性:慢性 %1$s）— 留意疲劳</string>
-    <string name="today_readiness_load_spiking">负荷激增（急性:慢性 %1$s）— 受伤风险更高</string>
+    <string name="today_readiness_load_building_fast">快速上升（急性:慢性 %1$s）， 留意疲劳</string>
+    <string name="today_readiness_load_spiking">负荷激增（急性:慢性 %1$s）， 受伤风险更高</string>
     <string name="today_action_show_workout">查看锻炼详情</string>
     <string name="today_unit_rpm">次呼吸/分</string>
     <string name="today_vs_your_baseline">与你的基线相比</string>
@@ -562,7 +552,6 @@
     <string name="today_driver_baseline_ms">基线 %1$d 毫秒</string>
     <string name="today_driver_baseline_bpm">基线 %1$d 次/分</string>
     <string name="today_driver_baseline_br_min">基线 %1$s 次呼吸/分</string>
-    <string name="today_driver_at_baseline">处于基线</string>
     <string name="today_driver_a11y">%1$s，%2$s，%3$s，%4$s 分，%5$s</string>
     <string name="settings_waist_footnote_set">你的 VO₂max 使用腰围来获得更准确的估算</string>
     <string name="l10n_app_changelog_training_load_a_vo_max_without_f9205a67">训练负荷、无需量腰围的 VO₂max，以及大幅降低的重算耗电</string>
@@ -686,7 +675,7 @@
     <string name="coach_voice_error_unavailable">此设备或语言不支持设备端语音识别。</string>
     <string name="l10n_devices_screen_battery_pack_probe_151_re_d722af00">电池盒探测 (151 RE)…</string>
     <string name="l10n_devices_screen_battery_pack_probe_result_151_df43dff2">电池盒探测结果 (151)</string>
-    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">发送只读的电池盒命令 (151) 并解码手环的回复——电池盒的电量、序列号和蓝牙地址。不会向手环写入任何内容，也不会影响您的数据。WHOOP 4.0 没有电池盒命令，预期会保持静默；这种静默本身就是有用的结果。</string>
+    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">发送只读的电池盒命令 (151) 并解码手环的回复，电池盒的电量、序列号和蓝牙地址。不会向手环写入任何内容，也不会影响您的数据。WHOOP 4.0 没有电池盒命令，预期会保持静默；这种静默本身就是有用的结果。</string>
     <string name="l10n_devices_screen_pack_charge_0e9589da">电池盒 %1$.1f%%</string>
     <string name="widget_hr_name">Forge 心率</string>
     <string name="widget_hr_description">实时心率，并显示最近三小时的曲线。</string>
@@ -727,7 +716,6 @@
     <string name="forge_no_nights">还没有夜间数据。睡觉时佩戴 strap，早上同步。</string>
     <string name="forge_average_value">平均 %1$s</string>
     <string name="forge_vs_previous">%1$s，对比前 %2$d 天</string>
-    <string name="forge_not_enough_days">天数还不够，无法显示趋势。</string>
     <string name="forge_backup_exported">备份已保存。</string>
     <string name="forge_backup_imported_body">Forge 将重启以加载恢复的数据。</string>
     <string name="forge_settings_weight_health_connect">来自 Health Connect;请在那里或经典设置中更改。</string>
@@ -742,29 +730,23 @@
     <string name="forge_testing">测试版</string>
     <string name="forge_hr_at">%1$s 时</string>
     <string name="forge_hr_spoken_at">%2$s 心率 每分钟 %1$d 次</string>
-    <string name="forge_pair_title">配对 Strap</string>
-    <string name="forge_pair_whoop5">WHOOP 5.0 或 MG</string>
     <string name="forge_pair_other">其他设备</string>
     <string name="forge_pair_other_detail">心率带、健身器材和戒指</string>
     <string name="forge_pair_prep5">WHOOP 5.0 和 MG 一次只能与一部手机配对：先在官方 WHOOP 应用中取消配对，然后让它进入配对模式，戴在手腕上并保持唤醒。</string>
     <string name="forge_pair_prep4">将 WHOOP 4.0 戴在手腕上，确保它处于唤醒状态，且此刻未连接官方 WHOOP 应用。</string>
-    <string name="forge_pair_searching">正在搜索附近的 Strap…</string>
     <string name="forge_settings_hrv_rescoring">正在重新评估最近几晚，完成后 Recovery 会更新。</string>
     <string name="forge_settings_wellness_detail">可选健康信号，默认关闭</string>
     <string name="forge_settings_advanced_detail">探测、诊断、原始传感器导出与趋势报告</string>
     <string name="forge_more_no_results">没有匹配结果</string>
-    <string name="forge_training_finish_empty">至少完成一组才能保存训练。</string>
     <string name="forge_training_not_saved">这次改动没有保存。请再试一次。</string>
     <string name="forge_training_finish_clock">设备时钟早于这次训练的开始时间，所以它还没有时长。请检查日期和时间后重新保存。</string>
     <string name="forge_training_finish_gone">这次训练已不再处于进行中。它要么已经保存，要么在别处结束了。</string>
     <string name="forge_training_finish_failed">训练未能保存。没有丢失任何内容，请再试一次；如果仍然失败，请分享你的手环日志。</string>
     <string name="forge_report_unattributed">未归类组数</string>
     <string name="forge_report_120_days">120 天</string>
-    <string name="forge_report_best_volume">单次最高训练量</string>
     <string name="forge_report_bodyweight_coverage">%1$d 组已计算 · %2$d 组缺少近期体重</string>
     <string name="forge_report_details_method">添加动作和工作组。时间、时长和心率仍保留在原始导入记录中。</string>
     <string name="forge_report_distance_coverage">%2$d 次训练中有 %1$d 次记录距离</string>
-    <string name="forge_report_failure">力竭</string>
     <string name="forge_report_feedback_prompt">点按记录当前肌肉感受</string>
     <string name="forge_report_invalid_sets">每个动作请输入 1 到 20 个工作组。</string>
     <string name="forge_report_load_share">各运动心肺负荷</string>
@@ -795,7 +777,6 @@
     <string name="forge_lifting_privacy">文件保留在此设备上。没有时区的时间使用设备时区。重新导入同一文件会更新训练。</string>
     <string name="forge_lifting_success">已导入 %1$d 次训练 · 已跳过 %2$d 项</string>
     <string name="forge_lifting_failed">导入失败。请选择小于 64 MB 的有效 Hevy CSV 或 Liftosaur JSON 导出文件。</string>
-    <string name="forge_hevy_not_connected">请先使用 API 密钥连接 Hevy。</string>
     <string name="forge_hevy_rate_limited">Hevy 正在限制请求频率。请稍后重试。</string>
     <string name="forge_hevy_store_failed">无法打开此手机上的数据。没有任何更改，请稍后再试。</string>
     <string name="forge_hevy_network_failed">无法连接 Hevy。请检查网络连接后重试。</string>
@@ -806,8 +787,6 @@
         <item quantity="other">已保存 %1$d 次训练</item>
     </plurals>
     <string name="forge_hevy_last_sync">上次同步：%1$s</string>
-    <string name="forge_hevy_auto_6h">每 6 小时</string>
-    <string name="forge_hevy_auto_12h">每 12 小时</string>
     <string name="forge_hevy_auto_note">连接网络时，新的 Hevy 训练会自动导入。具体时间由 Android 决定。</string>
     <string name="forge_hevy_pages">第 %1$d 页，共 %2$d 页</string>
     <string name="forge_hevy_skipped_exercises">已跳过 %1$d 个动作</string>
@@ -883,9 +862,8 @@
     <string name="coach_more_actions">更多操作</string>
     <string name="coach_stop_reply">停止回复</string>
     <string name="coach_identity_subtitle">名字、图片和语气</string>
-    <string name="coach_identity_photo_note">你的照片只保存在这部手机上。教练从不会看到你的图片——只有它的名字和语气会发送给你的服务商。</string>
+    <string name="coach_identity_photo_note">你的照片只保存在这部手机上。教练从不会看到你的图片，只有它的名字和语气会发送给你的服务商。</string>
     <string name="coach_memory_forget_all_body">教练记住的所有内容都会被删除，且无法撤销。</string>
-    <string name="forge_goals_past_reached">已达成</string>
 
     <string name="forge_st_notify_early">提前 5 秒提醒</string>
     <string name="forge_rest_ending">休息即将结束，请准备下一组。</string>
@@ -908,7 +886,6 @@
     <string name="food_barcode_is">条形码 %1$s</string>
     <string name="food_portion_whole_pack_of">整包（%1$d × %2$s）</string>
     <string name="food_not_found_list">未找到，请自行添加：%1$s</string>
-    <string name="food_nothing_found">这台手机上没有找到。</string>
     <string name="food_mode_none_note">Forge 在这台手机上搜索德国营养数据库和你自己的食物，不会联网。</string>
     <string name="food_mode_packs_note">你下载的国家的产品会在这台手机上离线搜索。</string>
     <string name="food_on_phone">在这台手机上</string>
@@ -982,13 +959,9 @@
     <string name="forge_plan_block_running">训练安排随周期逐周推进。</string>
 
     <!-- The routine editor: sets, rests, progression and supersets. -->
-    <string name="forge_routine_rest_short">休息 %1$d 秒</string>
-    <string name="forge_routine_add_work_set">正式组</string>
     <string name="forge_routine_add_warmup_set">热身组</string>
     <string name="forge_routine_warmup_rest">热身休息 %1$d 秒</string>
-    <string name="forge_routine_superset_with_next">与下一个动作组成超级组</string>
     <string name="forge_routine_superset_remove">取消超级组</string>
-    <string name="forge_routine_note">动作备注</string>
     <string name="forge_routine_remove_set">删除该组</string>
     <string name="forge_routine_no_sets">还没有组</string>
     <string name="forge_import_problems_title">部分数据未能导入</string>
@@ -1019,7 +992,6 @@
     <string name="forge_sl_tonight_target">今晚的目标</string>
     <string name="forge_sl_selected_night">所选的那一夜</string>
     <string name="forge_sl_marker_mean">标记 = 你的平均值</string>
-    <string name="forge_st_vs_baseline">与 30 天基线相比</string>
     <string name="forge_roadmap_suggest_note">这会发给开发者，而不是其他使用 Forge 的人。在公开之前不会有任何内容可见。</string>
     <string name="donation_not_in_it">不包含：姓名、邮箱地址、设备标识符、位置、路线、心脏数据。时间从录制开始起算，而不是一天中的时刻。</string>
     <string name="donation_sports_title">在这些运动期间录制</string>
@@ -1211,7 +1183,6 @@
     <string name="tc_imu_receiving">正在接收 IMU 数据包（类型 %1$s）</string>
     <string name="tc_imu_write_failed">写入失败：%1$s</string>
     <string name="forge_energy_digestion_in_burn">消化食物：每天约 %1$d 千卡，已包含在消耗中</string>
-    <string name="forge_workout_remove_import">从 Forge 删除？</string>
     <string name="forge_hc_disconnect">断开 Health Connect</string>
     <string name="forge_hc_disconnect_title">要断开 Health Connect 吗？</string>
     <string name="forge_hc_disconnect_body">Forge 会立即停止读取和写入，并交还其 Health Connect 权限。Health Connect 和 Forge 中已有的数据会保留。你可以随时重新连接。</string>
@@ -1329,7 +1300,6 @@
     <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
     <string name="food_block_copied">模板已复制</string>
     <string name="food_block_clipboard_empty">剪贴板中没有文本。</string>
-    <string name="food_pot_servings">份数</string>
     <string name="food_block_paste_button">粘贴</string>
     <string name="notif_app_gestures">轻点应用查看通知渠道。长按可移除应用。</string>
     <string name="notif_discovered_apps_empty">轻点 NOOP Forge 查看通知渠道。</string>
@@ -1357,7 +1327,6 @@
     <string name="wrist_master_off">腕部提醒已关闭</string>
     <string name="wrist_shared_pattern">%1$s · 共享渠道</string>
     <string name="wrist_shared_help">更改将应用于此渠道的所有通知。</string>
-    <string name="training_wrist_disabled">请在设置中开启手腕震动提醒以使用这些提示。</string>
     <string name="notif_manage_app_alerts">管理应用通知提醒</string>
     <string name="notif_search_apps">搜索应用</string>
     <string name="notif_enable_new_apps">为新应用启用手腕提醒</string>
@@ -1451,5 +1420,4 @@
     <plurals name="live_session_ease_offs">
         <item quantity="other">%1$d 次放缓提示</item>
     </plurals>
-    <string name="goal_start_date">使用起始日期</string>
 </resources>

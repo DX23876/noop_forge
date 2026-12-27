@@ -1,4 +1,4 @@
-{"open_at_most": 19, "strings": [
+{"open_at_most": 18, "strings": [
   {"name": "l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899", "why": "open"},
   {"name": "l10n_breathe_screen_locked_pace_o5p6q7r8", "why": "open"},
   {"name": "breath_proto_relax_4_6_session_hint", "why": "open"},
@@ -16,6 +16,5 @@
   {"name": "breath_proto_shamanic_session_hint", "why": "open"},
   {"name": "breath_proto_presence_punching_session_hint", "why": "open"},
   {"name": "watch_breathe_haptic_hint", "why": "open"},
-  {"name": "breathing_wrist_alerts", "why": "open"},
-  {"name": "training_wrist_disabled", "why": "open"}
+  {"name": "breathing_wrist_alerts", "why": "open"}
 ]}
