@@ -42,7 +42,7 @@ final class CoreEnergyPlanTests: XCTestCase {
         XCTAssertTrue(typed)
         let plan = await CoreEnergyPlan.plan(reader: reader, settings: settings, activity: .light, targetKgPerWeek: -0.5)
         XCTAssertTrue(plan.hasBody)
-        XCTAssertEqual(plan.proteinG, 180)
+        XCTAssertEqual(plan.todayProteinG, 180)
         let words = try XCTUnwrap(plan.words)
         XCTAssertTrue(words.typedToday)
         XCTAssertEqual(words.nutritionSource, "Source: Manual")
