@@ -51,14 +51,14 @@ import com.noop.ui.forge.ForgeArea
 
 /**
  * The breath before anything is chosen (iOS `BreathOrb`): an orb that swells and settles at a calm pace, so the page
- * invites instead of opening on settings. Still with reduced motion.
+ * invites instead of opening on settings. Still with reduced motion and in battery saver.
  */
 @Composable
 internal fun BreathOrb() {
     // The calm area's colour under a theme that sets one; teal otherwise.
     val tint = ForgeArea.STRESS.accent(or = com.noop.ui.forge.MenuHue.teal.color())
     val deep = com.noop.ui.forge.MenuHue.blue.color()
-    val inhale = if (rememberReduceMotion()) 0f else {
+    val inhale = if (rememberPoseStill()) 0f else {
         val breath = rememberInfiniteTransition()
         val value by breath.animateFloat(0f, 1f, infiniteRepeatable(tween(5_500, easing = Motion.easeInOut), RepeatMode.Reverse))
         value
