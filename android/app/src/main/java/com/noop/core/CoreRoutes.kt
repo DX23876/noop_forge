@@ -16,6 +16,8 @@ object CoreRoutes {
     suspend fun best(context: Context, family: String): CoreAnswer = CoreAsk.ask(context, "routes.best", args("family" to family))
     /** A list ([CoreAnswer.rows]). */
     suspend fun session(context: Context, workout: CoreWorkoutKey): CoreAnswer = CoreAsk.ask(context, "routes.session", workout.into(JSONObject()))
+    /** The way of a session with its metres, to mark a stretch: `meters` and `points` (`lat`, `lon`, `m`); no `json` when it holds none. */
+    suspend fun way(context: Context, workout: CoreWorkoutKey): CoreAnswer = CoreAsk.ask(context, "routes.way", workout.into(JSONObject()))
     suspend fun stretches(context: Context, family: String): CoreAnswer = CoreAsk.ask(context, "routes.stretches", args("family" to family))
 
     /** [stretch] as it came; also renames. */

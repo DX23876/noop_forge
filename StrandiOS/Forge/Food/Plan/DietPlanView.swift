@@ -240,7 +240,7 @@ struct DietPlanView: View {
             }))
             Button { editing = true } label: {
                 Text("Change plan").font(ForgeFont.text(.headline)).frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(ForgeColor.onAccent).background(ForgeColor.accent, in: .capsule)
+                    .foregroundStyle(ForgeColor.onAccent).background(ForgeColor.accentFill, in: .capsule)
             }
             .buttonStyle(.plain)
             Button("End plan", role: .destructive) { confirmEnd = true }.frame(minHeight: 44)
@@ -253,7 +253,7 @@ struct DietPlanView: View {
             DietExplainCard(image: "dietPhoto_entry", title: DietText.explainStartTitle, text: DietText.explainStart)
             Button { editing = true } label: {
                 Text("Plan your diet").font(ForgeFont.text(.headline)).frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(ForgeColor.onAccent).background(ForgeColor.accent, in: .capsule)
+                    .foregroundStyle(ForgeColor.onAccent).background(ForgeColor.accentFill, in: .capsule)
             }
             .buttonStyle(.plain)
         }
@@ -305,7 +305,7 @@ struct DietWeekCard: View {
                         if model.planWeekApplied {
                             Button("Undo") { model.declinePlanChange() }.buttonStyle(.noopBordered)
                         } else {
-                            Button("Change it") { model.acceptPlanChange() }.buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                            Button("Change it") { model.acceptPlanChange() }.buttonStyle(.noopProminent).noopTint(ForgeColor.accent)
                             Button("Keep my goal") { model.declinePlanChange() }.buttonStyle(.noopBordered)
                         }
                     }

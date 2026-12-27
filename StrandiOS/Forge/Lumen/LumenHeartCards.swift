@@ -60,7 +60,7 @@ private struct LumenBigHeartFace: View {
     }
 
     var body: some View {
-        LumenOpening(open: .more(.live)) {
+        LumenOpening(open: .piece(.bigHeart)) {
             VStack(alignment: .leading, spacing: 14) {
                 header
                 if let reading {
@@ -206,7 +206,7 @@ struct LumenStressCard: View {
     private var tone: Color { read?.now.map(LumenStress.color) ?? ForgeColor.accent }
 
     var body: some View {
-        LumenOpening(open: .tab(.stress)) {
+        LumenOpening(open: .piece(.stressCard)) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Image(systemName: "gauge.with.dots.needle.50percent").font(.system(size: 13, weight: .semibold))
@@ -292,7 +292,7 @@ struct LumenOrbCard: View {
     private static let cycle: Double = 16
 
     var body: some View {
-        LumenOpening(open: .breathe) {
+        LumenOpening(open: .piece(.orb)) {
             // The pulse is read around the frames, not inside them: thirty times a second is for the picture alone.
             LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
                 let bpm = hub.live?.bpm

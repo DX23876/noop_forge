@@ -197,7 +197,7 @@ struct TrainingPlanBuilderView: View {
                     .font(.system(.headline, design: .rounded))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(Capsule().fill(PlanTint.accent.gradient))
+                    .background(Capsule().fill(PlanTint.accent.solidFill(under: .white)))
                     .shadow(color: PlanTint.accent.opacity(0.35), radius: 12, y: 4)
                 }
                 .buttonStyle(.plain)
@@ -243,16 +243,16 @@ struct TrainingPlanBuilderView: View {
                     Button { save(follow: adjusting?.isActive ?? false) } label: {
                         Text(PlanBoardText.saveChanges).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .tint(TrainingMuscleMapAppearance.accent).disabled(saving)
+                    .buttonStyle(.noopProminent).controlSize(.large)
+                    .noopTint(TrainingMuscleMapAppearance.accent).disabled(saving)
                     Text(PlanBoardText.adjustNote).font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                 } else {
                     Button { save(follow: true) } label: {
                         Text(PlanBoardText.saveAndStart).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .tint(TrainingMuscleMapAppearance.accent).disabled(saving)
+                    .buttonStyle(.noopProminent).controlSize(.large)
+                    .noopTint(TrainingMuscleMapAppearance.accent).disabled(saving)
                     if let resting {
                         Label(PlanBoardText.restsNotice(resting.title), systemImage: "moon.zzz")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -329,6 +329,7 @@ struct TrainingPlanBuilderView: View {
 /// The ready-made plans. Picking one writes it as a resting plan, so nothing changes in the week
 /// until the wearer takes it up on its page.
 struct TrainingTemplateListView: View {
+    @FollowsSettings("training.equipmentProfiles", TrainingPreferences.equipmentKey) private var followed
     @ObservedObject var model: TrainingHubModel
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss

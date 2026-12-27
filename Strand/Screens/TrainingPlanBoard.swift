@@ -580,7 +580,7 @@ struct PlanTrack<Value: Hashable>: View {
                         .frame(maxWidth: .infinity, minHeight: large ? 56 : 40)
                         .background {
                             if on {
-                                Capsule().fill(tint.gradient).matchedGeometryEffect(id: "pill", in: pill)
+                                Capsule().fill(tint.solidFill(under: .white)).matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
                         .contentShape(Capsule())
@@ -990,7 +990,7 @@ struct PlanFlowChips<Item: Hashable>: View {
                     }
                     .padding(.horizontal, NoopMetrics.space4).frame(minHeight: 40)
                     .foregroundStyle(on ? .white : StrandPalette.textPrimary)
-                    .background(Capsule().fill(on ? AnyShapeStyle(tint.gradient)
+                    .background(Capsule().fill(on ? AnyShapeStyle(tint.solidFill(under: .white))
                                                   : AnyShapeStyle(StrandPalette.surfaceRaised)))
                 }
                 .buttonStyle(.plain)
@@ -1355,7 +1355,7 @@ struct PlanBoardView: View {
                             .font(StrandFont.caption.weight(.bold))
                             .foregroundStyle(StrandPalette.onDarkPrimary)
                             .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
-                            .background(Capsule().fill(tint.gradient))
+                            .background(Capsule().fill(tint.solidFill(under: .white)))
                         if let day, let key = state.endurance[day] {
                             Image(systemName: "figure.run")
                                 .font(.system(size: 12, weight: .bold))
@@ -1483,6 +1483,7 @@ private struct PlanDayDrop: ViewModifier {
 
 /// One lever, opened from its chip on the board: the same controls as its card, plus the Detailed questions.
 struct PlanLeverEditor: View {
+    @FollowsSettings private var followed
     let lever: PlanIntake.Lever
     @ObservedObject var state: PlanBuilderState
 

@@ -102,7 +102,7 @@ struct StudioWeekCard: View {
                             .minimumScaleFactor(0.8)
                             .frame(maxWidth: .infinity, minHeight: 36)
                             .foregroundStyle(picked && minutes > 0 ? ForgeColor.onTrainingAccent : ForgeColor.text)
-                            .background(Capsule().fill(picked && minutes > 0 ? ForgeColor.trainingAccent : ForgeColor.fill))
+                            .background(Capsule().fill(picked && minutes > 0 ? ForgeColor.trainingFill : ForgeColor.fill))
                             .overlay { if picked && minutes == 0 { Capsule().strokeBorder(ForgeColor.secondary, lineWidth: 1.5) } }
                             .tapArea(4)
                     }

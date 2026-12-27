@@ -1,4 +1,4 @@
-{"open_at_most": 31, "texts": [
+{"open_at_most": 29, "texts": [
   {"text": "No real change. Steady is good when the level is where you want it.", "file": "TrendsChangeSummary.swift", "why": "open"},
   {"text": "Strong stretch", "file": "TrendsChangeSummary.swift", "why": "open"},
   {"text": "{} improved the most.", "file": "TrendsChangeSummary.swift", "why": "open"},
@@ -20,9 +20,7 @@
   {"text": "Preparing…", "file": "TrendsReportView.swift", "why": "open"},
   {"text": "The thread of you over time.", "file": "TrendsView.swift", "why": "open"},
   {"text": "Trends need history to draw. Import your WHOOP export in Data Sources to see weeks, months and years instantly.", "file": "TrendsView.swift", "why": "open"},
-  {"text": "Open Data Sources", "file": "TrendsView.swift", "why": "open"},
   {"text": "Loading your history…", "file": "TrendsView.swift", "why": "open"},
-  {"text": "Reading your history", "file": "TrendsView.swift", "why": "open"},
   {"text": "{} of 7 days had data", "file": "TrendsView.swift", "why": "open"},
   {"text": "A shareable one-page PDF of recovery, sleep, HRV, resting HR and strain over a range, saved on your {}.", "file": "TrendsView.swift", "why": "open"},
   {"text": "Charge scale, depleted to peaked", "file": "TrendsView.swift", "why": "open"},

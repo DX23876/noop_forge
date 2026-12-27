@@ -5,6 +5,7 @@ import StrandCore
 
 /// iOS/macOS parity twin of Android's 5/MG Raw Data Collector screen.
 struct RawDataCollectorView: View {
+    @FollowsSettings private var followed
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @StateObject private var store = RawDataSessionStore()

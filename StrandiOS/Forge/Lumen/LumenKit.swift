@@ -532,16 +532,18 @@ struct LumenGlyph: View {
     }
 }
 
-/// Where a piece opens, as the page it belongs to.
-enum LumenOpen {
+/// Where a tile or card opens, as the page it belongs to. Which page that is stands in `TileTargets`.
+enum LumenOpen: Hashable {
     case forge(ForgeRoute)
     case tab(TabRoute)
     case more(MoreDestination)
     case breathe
     case coach
+    /// The card is used where it stands.
+    case nothing
 }
 
-/// Wraps a piece in the tap that opens its page; a press shrinks it as every Today card does.
+/// Wraps a tile or card in the tap that opens its page; a press shrinks it as every Today card does.
 struct LumenOpening<Label: View>: View {
     let open: LumenOpen
     @ViewBuilder var label: () -> Label
@@ -554,6 +556,7 @@ struct LumenOpening<Label: View>: View {
         case .tab(let route): NavigationLink(value: route) { label() }.buttonStyle(LiquidPressStyle())
         case .more(let destination): NavigationLink(value: destination) { label() }.buttonStyle(LiquidPressStyle())
         case .breathe: Button { router.openBreathe() } label: { label() }.buttonStyle(LiquidPressStyle())
+        case .nothing: label()
         case .coach:
             if let openCoach {
                 Button {

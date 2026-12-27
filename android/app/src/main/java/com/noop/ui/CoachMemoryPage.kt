@@ -144,6 +144,7 @@ private fun FactRow(f: CoreCoach.Fact, onEdit: () -> Unit, onExpire: () -> Unit,
  * kind and when it last ran at night. The work itself runs in the shared core.
  */
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun SemanticMemoryCard() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -155,7 +156,7 @@ private fun SemanticMemoryCard() {
     LaunchedEffect(Unit) {
         while (true) {
             status = withContext(Dispatchers.IO) { CoreCoachMemory.status() }
-            kotlinx.coroutines.delay(if (status?.indexing == true || building) 2_000 else 10_000)
+            kotlinx.coroutines.delay(if (status?.indexing == true || building || status?.manual == true) 2_000 else 10_000)
         }
     }
     val st = status ?: return
@@ -164,7 +165,7 @@ private fun SemanticMemoryCard() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.coach_semantic_memory), style = NoopType.body, color = Palette.textPrimary)
-                    Text(stringResource(R.string.coach_semantic_memory_body), style = NoopType.caption, color = Palette.textSecondary)
+                    Text(com.noop.core.StudioText.t("Nomic finds related local text without uploading it. Health measurements still use exact local queries."), style = NoopType.caption, color = Palette.textSecondary)
                 }
                 androidx.compose.material3.Switch(st.enabled, { on ->
                     scope.launch { withContext(Dispatchers.IO) { CoreCoachMemory.setEnabled(on) }?.let { status = it } }
@@ -175,7 +176,7 @@ private fun SemanticMemoryCard() {
             CoachMemoryModelRow(allowsDelete = downloaded, onChanged = ::refresh)
             if (!downloaded) return@Column
             Row {
-                Text(stringResource(if (st.indexing) R.string.coach_semantic_building else R.string.coach_semantic_progress),
+                Text(if (st.indexing) com.noop.core.StudioText.t("Building index…") else com.noop.core.StudioText.t("Indexing progress"),
                      style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                 Text(java.text.NumberFormat.getPercentInstance().format(st.percent / 100.0), style = NoopType.caption,
                      color = Palette.textSecondary)
@@ -186,14 +187,25 @@ private fun SemanticMemoryCard() {
                 st.pending > 0 && !st.indexing -> Text(stringResource(R.string.coach_semantic_rest_at_night),
                                                        style = NoopType.caption, color = Palette.textSecondary)
             }
-            if (st.pending > 0) {
-                TextButton(enabled = !building, onClick = {
+            // The wearer's own hand on the index, as iOS: go on now or stop, build it anew, or delete it.
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (building || st.manual) TextButton(onClick = {
+                    scope.launch { withContext(Dispatchers.IO) { CoreCoachMemory.cancel() }?.let { status = it } }
+                }) {
+                    Text(com.noop.core.StudioText.t("Stop indexing"))
+                } else TextButton(enabled = st.pending > 0, onClick = {
                     building = true
                     scope.launch {
                         withContext(Dispatchers.IO) { CoreCoachMemory.run(context, "user") }?.let { status = it }
                         building = false
                     }
-                }) { Text(stringResource(R.string.coach_semantic_build_now)) }
+                }) { Text(com.noop.core.StudioText.t("Continue indexing")) }
+                TextButton(enabled = !building, onClick = {
+                    scope.launch { withContext(Dispatchers.IO) { CoreCoachMemory.rebuild() }?.let { status = it } }
+                }) { Text(com.noop.core.StudioText.t("Rebuild index")) }
+                TextButton(enabled = !building, onClick = {
+                    scope.launch { withContext(Dispatchers.IO) { CoreCoachMemory.deleteIndex() }?.let { status = it } }
+                }) { Text(com.noop.core.StudioText.t("Delete index"), color = Palette.statusCritical) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -388,9 +400,9 @@ private fun PatternSuggestionsCard() {
 
 @Composable
 private fun SuggestionChoice(title: String, primary: Boolean, onClick: () -> Unit) {
-    Text(title, style = NoopType.caption, color = if (primary) Palette.surfaceBase else Palette.accent,
+    Text(title, style = NoopType.caption, color = if (primary) solidButton().ink else Palette.accent,
          modifier = Modifier.clip(RoundedCornerShape(50))
-             .background(if (primary) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+             .background(if (primary) solidButton().fill else Palette.accent.copy(alpha = 0.12f))
              .clickable(onClick = onClick)
              .padding(horizontal = 10.dp, vertical = 6.dp))
 }
@@ -420,9 +432,9 @@ private fun HiddenPatternRow(row: com.noop.core.CoreHiddenPatterns.Row, w: com.n
 
 @Composable
 private fun PatternChoice(title: String, selected: Boolean, onClick: () -> Unit) {
-    Text(title, style = NoopType.caption, color = if (selected) Palette.surfaceBase else Palette.accent,
+    Text(title, style = NoopType.caption, color = if (selected) solidButton().ink else Palette.accent,
          modifier = Modifier.clip(RoundedCornerShape(50))
-             .background(if (selected) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+             .background(if (selected) solidButton().fill else Palette.accent.copy(alpha = 0.12f))
              .clickable(onClick = onClick)
              .padding(horizontal = 10.dp, vertical = 5.dp))
 }

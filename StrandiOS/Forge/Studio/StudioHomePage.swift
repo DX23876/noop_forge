@@ -102,7 +102,7 @@ struct StudioHomePage: View {
                 Text(kind == .studio ? TrainingFlagshipText.newPlan : String(localized: "Plan a race"))
                     .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(ForgeColor.trainingAccent))
+                    .background(Capsule().fill(ForgeColor.trainingFill))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)

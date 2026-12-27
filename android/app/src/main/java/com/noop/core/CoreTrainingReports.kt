@@ -79,8 +79,6 @@ object CoreTrainingReports {
                        * "comparison", "noHeartRate", "notEnoughWeeks" or "tooFewMeasured".
                        */
                       val loadReadout: String?, val loadReadsLow: Boolean,
-                      /** "Your running times" (`CoreFitness.runTimes` in the core), null without an anchor. */
-                      val runTimes: RunTimes? = null,
                       /** The fitness test row: the last valid test, or the offer. */
                       val fitnessTest: TestRow? = null)
 
@@ -98,13 +96,11 @@ object CoreTrainingReports {
     /** Pass the profile's five zone starts plus HRmax as six edges, matching HRZoneSet on iOS. */
     fun cardio(maxHR: Double, sex: String, zoneBpmEdges: List<Double>?, days: Int = 120,
                weekOffset: Int? = null, sport: String? = null,
-               dismissedWorkouts: List<String> = emptyList(), manualVO2: Double? = null, manualVO2Day: String? = null,
+               dismissedWorkouts: List<String> = emptyList(),
                fitnessTests: String? = null): Cardio? {
         if (!SwiftCore.available) return null
         val args = JSONObject().put("maxHR", maxHR).put("sex", sex).put("days", days)
             .putOpt("weekOffset", weekOffset).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
-        // The measured VO2max's sources the core cannot read itself: an entered value and the fitness tests.
-        if (manualVO2 != null && manualVO2 > 0 && manualVO2Day != null) args.put("manualVO2max", manualVO2).put("manualVO2maxDay", manualVO2Day)
         fitnessTests?.let { args.put(CoreFitness.KEY, it) }
         sport?.let { args.put("sport", it) }
         zoneBpmEdges?.takeIf { it.size == 6 }?.let { args.put("zoneBpmEdges", JSONArray(it)) }
@@ -197,22 +193,23 @@ object CoreTrainingReports {
                     bests.keys().asSequence().associateWith { key -> best(bests.getJSONObject(key)) }
                 }.orEmpty()),
             o.string("loadReadout"), o.optBoolean("loadReadsLow", false),
-            o.objectOrNull("runTimes")?.let { t ->
-                RunTimes(t.getString("title"), t.getString("source"),
-                    t.array("predictions").map { RunPrediction(it.getString("name"), it.getString("time"),
-                        it.getString("range"), it.string("note")) },
-                    t.string("agedNote"), t.getString("pacesTitle"), t.getString("pacesCaption"),
-                    t.array("paces").map { RunPace(it.optString("zone"), it.getString("name"), it.getString("rangeKm"),
-                                                    it.getString("rangeMi"), it.optDouble("fastSecPerKm"),
-                                                    it.optDouble("slowSecPerKm")) })
-            },
             o.objectOrNull("fitnessTest")?.let { TestRow(it.getString("title"), it.getString("subtitle")) })
     }
+
+    /** "Your running times" and the pace zones (`studio.running.paces`). */
+    internal fun runTimes(t: JSONObject): RunTimes? = runCatching {
+        RunTimes(t.optBoolean("fromRuns", true), t.getString("title"), t.getString("source"),
+            t.array("predictions").map { RunPrediction(it.getString("name"), it.getString("time"), it.getString("range"), it.string("note")) },
+            t.string("agedNote"), t.getString("pacesTitle"), t.getString("pacesCaption"),
+            t.array("paces").map { RunPace(it.optString("zone"), it.getString("name"), it.getString("rangeKm"), it.getString("rangeMi"),
+                                           it.optDouble("fastSecPerKm"), it.optDouble("slowSecPerKm")) })
+    }.getOrNull()
 
     data class RunPrediction(val name: String, val time: String, val range: String, val note: String?)
     data class RunPace(val zone: String, val name: String, val rangeKm: String, val rangeMi: String,
                        val fastSecPerKm: Double, val slowSecPerKm: Double)
-    data class RunTimes(val title: String, val source: String, val predictions: List<RunPrediction>,
+    /** [fromRuns] is false while only the measured fitness carries them. */
+    data class RunTimes(val fromRuns: Boolean, val title: String, val source: String, val predictions: List<RunPrediction>,
                         val agedNote: String?, val pacesTitle: String, val pacesCaption: String, val paces: List<RunPace>)
     data class TestRow(val title: String, val subtitle: String)
 

@@ -42,6 +42,7 @@ struct BoardSectionHead<Destination: Hashable>: View {
 
 /// The week's goals: how many are reached as the page's figure, then one line per goal, all in one tone.
 struct GoalsWeekHero: View {
+    @FollowsSettings private var followed
     let snapshots: [PeriodGoalSnapshot]
     /// Calendar days left in the week, today included.
     let daysLeft: Int
@@ -207,6 +208,7 @@ struct DailyGoalRingStrip: View {
 /// A weekly or monthly goal as a quiet tile: its mark in the goal's colour, the name, the count set large
 /// and light, and a hairline of progress. Colour stays in the mark and the line.
 struct GoalPeriodTile: View {
+    @FollowsSettings private var followed
     let snapshot: PeriodGoalSnapshot
     /// A tile alone in its row sizes to its content; in a pair both share one height.
     var wide = false

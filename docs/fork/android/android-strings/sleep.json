@@ -1,4 +1,4 @@
-{"open_at_most": 25, "strings": [
+{"open_at_most": 23, "strings": [
   {"name": "l10n_sleep_screen_hours_vs_needed_progress_bar_score_4baad051", "why": "open"},
   {"name": "l10n_sleep_screen_label_minutes_vs_your_typical_bar_b8f6a482", "why": "open"},
   {"name": "l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d", "why": "open"},
@@ -6,10 +6,8 @@
   {"name": "forge_sl_edit_failed_missing", "why": "open"},
   {"name": "forge_sl_add_blocked", "why": "open"},
   {"name": "forge_sl_add_day", "why": "open"},
-  {"name": "forge_se_deleted_suppressed", "why": "open"},
   {"name": "forge_sl_edit_partial", "why": "open"},
   {"name": "forge_sl_undo_failed", "why": "open"},
-  {"name": "forge_se_delete_msg_suppress", "why": "open"},
   {"name": "forge_sl_tonight_target", "why": "open"},
   {"name": "forge_sl_selected_night", "why": "open"},
   {"name": "forge_sl_marker_mean", "why": "open"},

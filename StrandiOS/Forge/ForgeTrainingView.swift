@@ -356,7 +356,7 @@ struct ForgeTrainingView: View {
                 .frame(maxWidth: .infinity, minHeight: 52)
                 // A flat fill without a glow beneath it (design round 2026-12-02): the button is the tab's one
                 // action and needs no halo to say so.
-                .background(Capsule().fill(ForgeColor.trainingAccent))
+                .background(Capsule().fill(ForgeColor.trainingFill))
                 .contentShape(Capsule())
             }
             .buttonStyle(LiquidPressStyle())

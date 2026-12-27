@@ -12,6 +12,7 @@ import StrandCore
 // Analysis migration required: no.
 
 struct StudioBuilderView: View {
+    @FollowsSettings(EquipmentProfiles.settingsKey, ExerciseSwap.settingsKey) private var followed
     @ObservedObject var studio: StudioController
     let limits: PlanLimits
     /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.
@@ -435,7 +436,7 @@ struct StudioBuilderView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 88)
                     .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
-                        .fill(chosen ? ForgeColor.trainingAccent : ForgeColor.card))
+                        .fill(chosen ? ForgeColor.trainingFill : ForgeColor.card))
                     .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 }
                 .buttonStyle(StudioPressStyle())
@@ -531,7 +532,7 @@ struct StudioBuilderView: View {
                 .font(ForgeFont.calloutStrong)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
+                .background(Capsule().fill(picked ? ForgeColor.trainingFill : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])
@@ -550,7 +551,7 @@ struct StudioBuilderView: View {
                 .font(ForgeFont.calloutStrong)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
+                .background(Capsule().fill(picked ? ForgeColor.trainingFill : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])
@@ -752,7 +753,7 @@ struct StudioBuilderView: View {
                     .font(ForgeFont.headlineFigure)
                     .foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(ForgeColor.trainingAccent))
+                    .background(Capsule().fill(ForgeColor.trainingFill))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(StudioPressStyle())
@@ -764,7 +765,7 @@ struct StudioBuilderView: View {
                         .font(ForgeFont.headlineFigure)
                         .foregroundStyle(canAdvance ? ForgeColor.onTrainingAccent : ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(Capsule().fill(canAdvance ? ForgeColor.trainingAccent : ForgeColor.fill))
+                        .background(Capsule().fill(canAdvance ? ForgeColor.trainingFill : ForgeColor.fill))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(StudioPressStyle())

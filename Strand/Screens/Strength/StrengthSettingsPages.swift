@@ -60,6 +60,7 @@ struct RestRulesSettingsView: View {
 
 /// The dumbbells, kettlebells and fixed barbells that exist at a place, so a target is always one that can be loaded.
 struct OwnedWeightsSettingsView: View {
+    @FollowsSettings private var followed
     @State private var place: EquipmentProfiles.Place?
     @State private var weights = TrainingPreferences.ownedWeights
     @State private var adding: String?

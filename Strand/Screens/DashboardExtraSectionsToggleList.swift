@@ -289,7 +289,7 @@ struct DashboardSupplementSections: View {
     }
 
     private func metricRow(_ card: DashboardCard) -> some View {
-        NavigationLink(value: card.detailRoute(day: day, appleDay: appleDay)) {
+        NavigationLink(value: card.detailRoute) {
             HStack(spacing: 8) {
                 Image(systemName: card.icon).font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(TrendsMetricStrip.tint(card)).frame(width: 20)

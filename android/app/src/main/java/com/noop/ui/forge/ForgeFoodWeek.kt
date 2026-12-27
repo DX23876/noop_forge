@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -99,6 +100,19 @@ internal fun FoodMotifPicture(@DrawableRes res: Int, modifier: Modifier) {
           modifier = modifier.clip(RoundedCornerShape(ForgeMetrics.space4)))
 }
 
+/** The meal's own photo (iOS `FoodMealPicture`, `.photo`), a quiet ground while it is read; decorative like the still life. */
+@Composable
+internal fun FoodPhotoPicture(id: String, modifier: Modifier) {
+    val bitmap by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, id) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            CoreFood.photoPath(id)?.let { android.graphics.BitmapFactory.decodeFile(it) }
+        }
+    }
+    val framed = modifier.clip(RoundedCornerShape(ForgeMetrics.space4)).background(Forge.colors.inset)
+    bitmap?.let { Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = framed) }
+        ?: Box(framed)
+}
+
 /** The evening's one or two observations, under the plate. */
 @Composable
 internal fun FoodSentence(points: List<CoreFood.SentencePoint>) {
@@ -136,8 +150,9 @@ internal fun FoodWeekStrip(days: List<CoreFood.WeekDay>, shownDay: String, fallb
             val shown = d.day == shownDay
             val goals = goalFor(d.day) ?: fallback
             val date = LocalDate.parse(d.day)
-            val label = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()) + ", " +
-                (if (d.logged) "${kcalText(d.totals["energy_kcal"])} kcal" else stringResource(R.string.food_nothing_logged))
+            val name = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            val label = if (d.logged) "$name, ${kcalText(d.totals["energy_kcal"])} kcal"
+                        else com.noop.core.StudioText.t("%@, nothing logged", name)
             Column(Modifier.weight(1f).clickable(role = Role.Button) { onSelect(d.day) }
                     .semantics { contentDescription = label; selected = shown }
                     .padding(vertical = ForgeMetrics.space1),

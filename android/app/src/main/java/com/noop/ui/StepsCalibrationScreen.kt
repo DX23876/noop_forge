@@ -46,6 +46,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -104,6 +107,7 @@ fun StepsCalibrationScreen(
     // engine does (gravity over [localMidnight, +24h)) and run the public StepsEstimateEngine with the
     // live calibration. Reuses the engine, never invents a number, needs no extra storage.
     LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreProfile.refreshStepCalibration(profile) }
         loaded = true
         val coeff = if (profile.stepsManualCoefficient > 0) {
             profile.stepsManualCoefficient
@@ -149,15 +153,17 @@ fun StepsCalibrationScreen(
         if (motions.isNotEmpty()) sampleMotion = motions.sorted()[motions.size / 2]
     }
 
+    // The page's guidance depends on the strap, and on whether it has banked any motion at all: the same stored flag
+    // iOS reads, not the comparison below, which stays empty until a fit exists.
+    val whoop5 = vm.selectedModel.collectAsStateWithLifecycle().value == com.noop.ble.WhoopModel.WHOOP5_MG
+    val noMotion = loaded && !profile.stepsHasBankedMotion
+
     // Fork: inside the Forge Settings only the cards are drawn, in the host's chrome (one look, as on iOS).
     val body: @Composable ColumnScope.() -> Unit = {
-        ExplainerCard()
-        if (loaded && sampleMotion == null) NoMotionNote()
-        // #589: the matched-day count (phone-counted days we could pair with strap motion — the
-        // engine's "usable overlapping days") drives the "Need N more days…" countdown. In the
-        // not-calibrated state the comparison build early-returns on coeff <= 0, so this is 0 and
-        // the headline reads the full MIN_CALIBRATION_DAYS — exactly the Swift behaviour.
-        CurrentFitCard(profile, matchedDays = comparison.size)
+        ExplainerCard(whoop5)
+        if (noMotion) NoMotionNote(whoop5)
+        // #693: the usable days the engine counted, not the comparison, which is not built before a fit exists.
+        CurrentFitCard(profile, matchedDays = profile.stepsCalibrationSampleDays, noMotion = noMotion)
         ComparisonCard(comparison)
         ManualAdjustCard(
             profile = profile,
@@ -213,7 +219,7 @@ private fun Footer(onClose: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
         Button(
             onClick = onClose,
-            colors = ButtonDefaults.buttonColors(containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+            colors = solidButtonColors(),
         ) {
             Text(uiString(R.string.l10n_steps_calibration_screen_done_e9b450d1), modifier = Modifier.padding(horizontal = 24.dp))
         }
@@ -234,7 +240,7 @@ private fun Hairline() {
 
 /** The honest "it's an estimate, not a step counter" framing — reused verbatim from the engine doc. */
 @Composable
-private fun ExplainerCard() {
+private fun ExplainerCard(whoop5: Boolean) {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -242,7 +248,8 @@ private fun ExplainerCard() {
                 Text(uiString(R.string.l10n_steps_calibration_screen_how_this_works_b895a8c3), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(
-                uiString(R.string.l10n_steps_calibration_screen_noop_estimates_your_steps_from_your_d569bc31),
+                if (whoop5) StudioText.t("Forge estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.")
+                else uiString(R.string.l10n_steps_calibration_screen_noop_estimates_your_steps_from_your_d569bc31),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
@@ -255,11 +262,11 @@ private fun ExplainerCard() {
     }
 }
 
-/** Shown when the strap has banked NO motion yet (sampleMotion == null) — the real reason a fresh
+/** Shown when the strap has banked NO motion yet (`stepsHasBankedMotion`) — the real reason a fresh
  *  WHOOP 4.0 reads zero steps (#37 bringiton321). Steps come from the strap's synced motion history,
  *  so without a backfill there's nothing to estimate from — calibration can't help until it syncs. */
 @Composable
-private fun NoMotionNote() {
+private fun NoMotionNote(whoop5: Boolean) {
     NoopCard(padding = 20.dp, tint = Palette.metricAmber) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -267,12 +274,14 @@ private fun NoMotionNote() {
                 Text(uiString(R.string.l10n_steps_calibration_screen_no_motion_synced_yet_65106670), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(
-                uiString(R.string.l10n_steps_calibration_screen_we_re_not_seeing_any_motion_6ac8e092),
+                if (whoop5) StudioText.t("We're not seeing motion from your WHOOP 5.0 / MG yet. Keep Forge connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs.")
+                else uiString(R.string.l10n_steps_calibration_screen_we_re_not_seeing_any_motion_6ac8e092),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
             Text(
-                uiString(R.string.l10n_steps_calibration_screen_open_noop_near_your_strap_and_e08ddd6d),
+                if (whoop5) StudioText.t("Open Forge near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required.")
+                else uiString(R.string.l10n_steps_calibration_screen_open_noop_near_your_strap_and_e08ddd6d),
                 style = NoopType.footnote,
                 color = Palette.textTertiary,
             )
@@ -283,7 +292,7 @@ private fun NoMotionNote() {
 /** The current calibration read-out: coefficient, sample days, and a Low/Medium/High confidence — or
  *  an honest "what we still need" prompt when nothing's fit and no manual value is set. */
 @Composable
-private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int) {
+private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int, noMotion: Boolean) {
     NoopCard(padding = 20.dp, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Overline(uiString(R.string.l10n_steps_calibration_screen_current_calibration))
@@ -294,14 +303,16 @@ private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int) {
                     profile.stepsCalibrationCoefficient
                 }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(String.format(Locale.US, "%.1f", coeff), style = NoopType.number(30f), color = Palette.accent)
+                    Text(String.format(Locale.getDefault(), "%.1f", coeff), style = NoopType.number(30f), color = Palette.accent)
                     Text(uiString(R.string.l10n_steps_calibration_screen_steps_per_motion_unit_a2c2ac56), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(bottom = 4.dp))
                 }
                 if (profile.stepsManualCoefficient > 0) {
                     StatLine(StudioText.t("Source"), StudioText.t("Manual (you set this by hand)"))
                 } else {
                     val days = profile.stepsCalibrationSampleDays
-                    StatLine(StudioText.t("Fitted from"), "$days day${if (days == 1) "" else "s"} your phone also counted")
+                    StatLine(StudioText.t("Fitted from"), 
+                             if (days == 1) StudioText.t("1 day your phone also counted")
+                             else StudioText.t("%lld days your phone also counted", days))
                     StatLine(
                         StudioText.t("Confidence"),
                         "${StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)} · " +
@@ -310,6 +321,9 @@ private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int) {
                 }
             } else {
                 Text(uiString(R.string.l10n_steps_calibration_screen_not_calibrated_yet_30abe0d0), style = NoopType.bodyNumber, color = Palette.textPrimary)
+                // Only ask for days with phone steps when those are what is missing: without strap motion the note above
+                // names the real reason, and a countdown here would point at the half the wearer already has.
+                if (!noMotion) {
                 // #589: a concrete countdown instead of a vague "a few days". Headline comes straight from
                 // the engine's NeedsMoreDays state so the wording matches the Today steps tile + the Swift card.
                 Text(
@@ -326,6 +340,7 @@ private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int) {
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )
+                }
             }
         }
     }

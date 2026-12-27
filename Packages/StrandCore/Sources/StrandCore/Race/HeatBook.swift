@@ -123,6 +123,20 @@ public enum HeatBook {
         return output.map { HeatForm.Effort(id: RouteDigests.id(group[0].key), day: day, family: family, load: load, output: $0, heartRate: Double(hr)) }
     }
 
+    /// The advice for this hour where the wearer trains, from the forecast the app already has for today's session; nil without one.
+    public static func now(_ state: HeatForm.State, store: WhoopStore, now: Int, timeZone: TimeZone) async -> HeatForm.Advice? {
+        let clock = WallClock.reading(now, timeZone: timeZone)
+        guard let saved = await RaceWeatherKeeper.saved(WeatherWish.trainingId, store: store), saved.kind == .forecast, saved.wish.day == clock.day,
+              let hour = saved.answers.first?.hours.first(where: { $0.day == clock.day && $0.hour == clock.minute / 60 }) else { return nil }
+        return advice(hour.conditions, lat: saved.wish.lat, lon: saved.wish.lon, now: now, usedToHeat: state.usedToHeat)?.advice
+    }
+
+    /// Whether the wearer is used to heat today, for readings that take heat out (`RunningBook.fitness`).
+    public static func usedToHeat(store: WhoopStore, weather: [HeatHour], now: Int, timeZone: TimeZone) async -> Bool {
+        guard !weather.isEmpty else { return false }
+        return (try? await page(store: store, weather: weather, now: now, timeZone: timeZone))?.state.usedToHeat ?? false
+    }
+
     /// The advice for training now at a place.
     public static func advice(_ c: RaceConditions, lat: Double, lon: Double, now: Int, usedToHeat: Bool) -> (load: Double, advice: HeatForm.Advice)? {
         HeatLoad.outdoor(c, sunHeightDeg: Daylight.sunHeightDeg(lat: lat, lon: lon, ts: Double(now)))
@@ -150,9 +164,13 @@ public enum HeatText {
         case .fading: return CatalogPhrase("heat.phase.fading", "Used to heat, fading")
         }
     }
-    public static func line(_ s: HeatForm.State) -> CatalogPhrase {
+    /// `advice` is the one for this hour. While it says not to train outside, nothing counts the days still wanted: a figure to
+    /// reach would read as an invitation.
+    public static func line(_ s: HeatForm.State, advice: HeatForm.Advice = .none) -> CatalogPhrase? {
         switch s.phase {
-        case .none, .building:
+        case .none: return CatalogPhrase("heat.line.none", "No hot sessions in the last weeks.")
+        case .building:
+            if advice == .against { return nil }
             return s.daysToGo == 1 ? CatalogPhrase("heat.toGo.one", "About one more day with an hour in the heat.")
                 : CatalogPhrase("heat.toGo", "About %lld more days with an hour in the heat, one after the other.", [.int(s.daysToGo)])
         case .used: return CatalogPhrase("heat.line.used", "You have trained in the heat often enough lately.")
@@ -163,6 +181,10 @@ public enum HeatText {
         n == 1 ? CatalogPhrase("heat.days.one", "1 heat day in the last 14 days") : CatalogPhrase("heat.days", "%lld heat days in the last 14 days", [.int(n)])
     }
     public static let method = CatalogPhrase("heat.method", "Counted from your sessions and the weather, not measured in your body. A heat day has about an hour in the heat.")
+    /// Takes the wearer's answer in the race form back, in favour of the sessions.
+    public static let takeSuggestion = CatalogPhrase("heat.takeSuggestion", "Take it from my sessions")
+    /// Always under the state: this counts, it does not ask for anything.
+    public static let safety = CatalogPhrase("heat.safety", "This counts what you did. It is no reason to look for heat. On very hot days go early, go shorter or leave it out.")
     public static let sunEstimated = CatalogPhrase("heat.sunEstimated", "The sun is estimated for a clear sky.")
     public static let ask = CatalogPhrase("heat.ask", "Was it hot during this session?")
     public static func missing(_ n: Int) -> CatalogPhrase? {

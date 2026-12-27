@@ -13,6 +13,10 @@ import StrandDesign
 /// the date. Where the full phrase does not fit (a long language, a 12-hour clock, a small phone), it first
 /// steps down one text size, then drops the day word and keeps the bell and the time.
 struct TodayNextAlarmLine: View {
+    @FollowsSettings(
+        "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedAt",
+        "alarm.lastReportedDeviceId", "alarm.lastReportedEpoch", "alarm.rejectStreak", NextStrapAlarm.phoneRingsKey,
+        PuffinExperiment.defaultsKey) private var followed
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var behavior: BehaviorStore
 
@@ -48,6 +52,10 @@ struct TodayNextAlarmLine: View {
 /// one minute tick for every card that names the alarm. Its own leaf, so the settings behind it redraw the card and not
 /// the page.
 struct NextAlarmMoment<Content: View>: View {
+    @FollowsSettings(
+        "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedAt",
+        "alarm.lastReportedDeviceId", "alarm.lastReportedEpoch", "alarm.rejectStreak", NextStrapAlarm.phoneRingsKey,
+        PuffinExperiment.defaultsKey) private var followed
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var behavior: BehaviorStore
     @ViewBuilder let content: (Date?, Date) -> Content
@@ -62,9 +70,14 @@ struct NextAlarmMoment<Content: View>: View {
 /// Hands `content` what the alarm does next ("Alarm 7:00", "No alarm set"), for the bedtime cards: Today's Tonight card
 /// and the Sleep page, so no card names an alarm that is switched off and none keeps a time that has passed.
 struct NextAlarmStatement<Content: View>: View {
+    @FollowsSettings(
+        "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedAt",
+        "alarm.lastReportedDeviceId", "alarm.lastReportedEpoch", "alarm.rejectStreak") private var followed
     @ViewBuilder let content: (String) -> Content
 
     var body: some View {
-        NextAlarmMoment { fire, now in content(NextStrapAlarm.statement(for: fire, now: now)) }
+        NextAlarmMoment { fire, now in
+            content(NextStrapAlarm.statement(for: fire, now: now, strapRefuses: NextStrapAlarm.activeStrapRefuses(at: now)))
+        }
     }
 }

@@ -19,6 +19,8 @@ object CoreCoachMemory {
         val enabled: Boolean, val keepReady: Boolean, val hasModel: Boolean, val modelLoaded: Boolean,
         val indexing: Boolean, val indexed: Int, val pending: Int, val percent: Int,
         val pausedText: String?, val chatLine: String?, val lastNightRunMs: Long?, val kinds: List<Kind>,
+        /** A build the wearer started, which "Stop indexing" ends. */
+        val manual: Boolean = false,
     )
 
     fun status(): Status? = call("coach.semantic.status", JSONObject())?.let(::parse)
@@ -30,6 +32,15 @@ object CoreCoachMemory {
     fun removeModel(): Boolean = call("coach.semantic.removeModel", JSONObject())?.optBoolean("ok") ?: false
 
     fun setEnabled(on: Boolean): Status? = call("coach.semantic.setEnabled", JSONObject().put("on", on))?.let(::parse)
+
+    /** Ends the build the wearer started. */
+    fun cancel(): Status? = call("coach.semantic.cancel", JSONObject())?.let(::parse)
+
+    /** Throws the index away and builds it again from what is stored here. */
+    fun rebuild(): Status? = call("coach.semantic.rebuild", JSONObject())?.let(::parse)
+
+    /** Deletes the index; what it was built from stays. */
+    fun deleteIndex(): Status? = call("coach.semantic.deleteIndex", JSONObject())?.let(::parse)
 
     fun setKeepReady(on: Boolean): Status? = call("coach.semantic.setKeepReady", JSONObject().put("on", on))?.let(::parse)
 
@@ -121,6 +132,7 @@ object CoreCoachMemory {
             kinds = (0 until (kinds?.length() ?: 0)).mapNotNull { i ->
                 kinds?.optJSONObject(i)?.let { Kind(it.optString("label"), it.optInt("indexed"), it.optInt("pending")) }
             },
+            manual = o.optBoolean("manual"),
         )
     }
 

@@ -89,7 +89,7 @@ private fun GymOfferCard(icon: ImageVector, title: String, reason: String, basis
             }
             Text(stringResource(R.string.forge_gym_use_it), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.colors.onAccent,
-                 modifier = Modifier.background(Forge.colors.accent, RoundedCornerShape(50)).clickable(onClick = onTake)
+                 modifier = Modifier.background(Forge.colors.accentFill, RoundedCornerShape(50)).clickable(onClick = onTake)
                      .padding(horizontal = 14.dp, vertical = 7.dp))
             Box(Modifier.size(44.dp).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Close, stringResource(R.string.forge_hint_dismiss), tint = Forge.colors.textSecondary)

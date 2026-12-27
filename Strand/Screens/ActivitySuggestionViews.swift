@@ -52,6 +52,7 @@ struct ActivitySuggestionPrompt: View {
 /// sizes, one accent): what was detected, how long as the one large number, when and how hard in one line,
 /// the span's own heart rate as the dashboard's glowing thread, and one row of three compact answers.
 struct ActivitySuggestionCard: View {
+    @FollowsSettings private var followed
     @EnvironmentObject var repo: Repository
     let suggestion: ActivitySuggestions.Suggestion
     var more: Int = 0
@@ -329,6 +330,7 @@ struct ActivitySuggestionInboxSection: View {
 }
 
 struct ActivitySuggestionRow: View {
+    @FollowsSettings private var followed
     let suggestion: ActivitySuggestions.Suggestion
     let onAnswer: () -> Void
     private var center: ActivitySuggestionCenter { .shared }

@@ -31,7 +31,7 @@ struct TrendsMetricStrip: View {
         NoopCard(padding: NoopMetrics.cardPadding) {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(cards) { card in
-                    NavigationLink(value: card.detailRoute(day: day, appleDay: appleDay)) {
+                    NavigationLink(value: card.detailRoute) {
                         VStack(spacing: 4) {
                             HStack(spacing: 4) {
                                 Image(systemName: card.icon)

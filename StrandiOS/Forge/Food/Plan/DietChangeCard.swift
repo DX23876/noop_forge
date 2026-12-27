@@ -33,7 +33,7 @@ struct DietChangeCard: View {
                     if let next { model.savePlan(next) }
                     onDone()
                 }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                .buttonStyle(.noopProminent).noopTint(ForgeColor.accent)
                 Button("Not now", action: onDone).buttonStyle(.borderless).foregroundStyle(ForgeColor.secondary)
             }
             .font(ForgeFont.text(.subheadline, .semibold))

@@ -57,7 +57,16 @@ public enum CoreLongTermGoals {
         public var levelStep: Double, levelLow: Double, levelHigh: Double
         public var perWeekStep: Double, perWeekLow: Double, perWeekHigh: Double
         public var sumStep: Double, weeklyMetricOfGoal: String?
-        public var risky: Bool, requiresReason: Bool, rate: String?
+        public var risky: Bool, requiresReason: Bool, rate: String?, warning: String?
+        /// What the setup says under its value and its weekly goal (`LongTermGoalFacts`).
+        public var valueFacts: [String], noDateFact: String, rhythmFacts: [String]
+        public var bestLately: Bool
+        public var weeklyInstead: String?, weeklyControl: WeeklyControl?, weeklyFact: String?
+        public var previewValue: String, previewCaption: String?
+    }
+
+    public struct WeeklyControl: Encodable {
+        public var title: String, step: Double, low: Double, high: Double, text: String
     }
 
     public struct Created: Encodable {
@@ -101,7 +110,8 @@ public enum CoreLongTermGoals {
     }
 
     /// Applies one setup action to the state: "suggest" (a template was picked or its sport changed), "sum" (the end
-    /// date of a sum goal moved), "weekly" (the weekly goal is suggested again) or "none" (only read).
+    /// date of a sum goal moved), "weekly" (the weekly goal is suggested again), "date" (a goal gets a
+    /// day the pace allows) or "none" (only read).
     @MainActor
     public static func draft(reader: StoreReader, settings: CoreGoals.Settings, profileWeightKg: Double,
                              state: State, action: String, now: Date = Date()) async throws -> Draft {
@@ -123,6 +133,7 @@ public enum CoreLongTermGoals {
             }
         case "sum": d.resuggestSum(); d.suggestWeekly()
         case "weekly": d.suggestWeekly()
+        case "date": d.targetDate = d.safeDate()
         default: break
         }
         return output(d)
@@ -391,6 +402,14 @@ public enum CoreLongTermGoals {
                      perWeekLow: d.perWeekStep.range.lowerBound, perWeekHigh: d.perWeekStep.range.upperBound,
                      sumStep: d.sumStep(d.target), weeklyMetricOfGoal: weekly?.metric.rawValue,
                      risky: d.safety?.warning != nil, requiresReason: d.safety?.requiresReason == true,
-                     rate: d.safety?.rateDescription)
+                     rate: d.safety?.rateDescription, warning: d.safety?.warning,
+                     valueFacts: d.valueFacts, noDateFact: d.noDateFact, rhythmFacts: d.rhythmFacts,
+                     bestLately: d.managedLately,
+                     weeklyInstead: d.weeklyInsteadOfControl,
+                     weeklyControl: d.weeklyControl.map {
+                         WeeklyControl(title: $0.title, step: $0.step, low: $0.range.lowerBound,
+                                       high: $0.range.upperBound, text: $0.text)
+                     },
+                     weeklyFact: d.weeklyFact, previewValue: d.previewValue, previewCaption: d.previewCaption)
     }
 }

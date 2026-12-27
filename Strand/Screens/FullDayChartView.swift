@@ -102,6 +102,10 @@ struct FullDayChartView: View {
     @State private var dayHeart: [TrendPoint] = []
     /// Every sleep touching the shown day, the night and any nap, for the lane view.
     @State private var daySleeps: [OverviewHRChart.SleepSpan] = []
+    /// The day's marked moments, on the lanes and listed below them.
+    @State private var dayMoments: [MarkedMoments.Line] = []
+    @ObservedObject private var markedMoments = MarkedMomentsModel.shared
+    @StateObject private var undo = ForgeUndoQueue()
 
     /// The full clamp the zoom window can never escape — the selected calendar day.
     private var dayBounds: ClosedRange<Date> {
@@ -127,6 +131,7 @@ struct FullDayChartView: View {
                 #endif
                 dayNav
                 wholeDayCard
+                MarkedMomentsCard(moments: shownMoments, undo: undo)
                 metricPills
                 sourcePill
                 chartCard
@@ -135,8 +140,14 @@ struct FullDayChartView: View {
                 dayNav
                 sourcePill
                 chartCard
+                MarkedMomentsCard(moments: shownMoments, undo: undo)
             }
             zoomHint
+        }
+        .forgeUndoBar(undo)
+        .task(id: "\(annotationKey)|\(markedMoments.revision)|\(repo.loaded)") {
+            let read = await markedMoments.lines(from: dayBounds.lowerBound, to: dayBounds.upperBound, repo: repo)
+            if !Task.isCancelled { dayMoments = read }
         }
         .pagePicture("chart.xyaxis.line", accent: "clock.fill", tint: StrandPalette.metricPurple)
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).receive(on: RunLoop.main)) { _ in
@@ -274,6 +285,10 @@ struct FullDayChartView: View {
         let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("EEEdMMM"); return f
     }()
 
+    private var shownMoments: [MarkedMoments.Line] {
+        dayMoments.filter { !markedMoments.hidden.contains($0.ts) && $0.ts < Int(dayBounds.upperBound.timeIntervalSince1970) }
+    }
+
     // MARK: Chart
 
     /// Sleep, heart and sessions on one time axis, so a day reads at a glance before any one signal.
@@ -283,7 +298,8 @@ struct FullDayChartView: View {
                 Text("The whole day")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                DayLanes(day: dayBounds, heart: dayHeart, sleeps: daySleeps, workouts: workoutSpans)
+                DayLanes(day: dayBounds, heart: dayHeart, sleeps: daySleeps, workouts: workoutSpans,
+                         moments: shownMoments.map(\.ts))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -301,10 +317,12 @@ struct FullDayChartView: View {
         let heart: [TrendPoint]
         let sleeps: [OverviewHRChart.SleepSpan]
         let workouts: [OverviewHRChart.WorkoutSpan]
+        let moments: [Int]
 
         var body: some View {
             WholeDayLanes(day: day, heart: heart, sleeps: sleeps.map { $0.start...$0.end },
-                          sessions: workouts.map { (start: $0.start, end: $0.end, symbol: $0.symbol) })
+                          sessions: workouts.map { (start: $0.start, end: $0.end, symbol: $0.symbol) },
+                          moments: moments.map { Date(timeIntervalSince1970: TimeInterval($0)) })
         }
     }
 
@@ -694,6 +712,8 @@ struct WholeDayLanes: View {
     let heart: [TrendPoint]
     let sleeps: [ClosedRange<Date>]
     let sessions: [(start: Date, end: Date, symbol: String)]
+    /// Marked moments: a thin line with a dot on top, across the pulse they were marked at.
+    var moments: [Date] = []
 
     private let labelWidth: CGFloat = 54
     /// How far the day is drawn, 0 to 1: the heart line traces itself and the bars grow in when a day's
@@ -721,6 +741,12 @@ struct WholeDayLanes: View {
             }
             lane("Heart", height: 58) { width in
                 heartLine(width: width)
+                ForEach(moments, id: \.self) { moment in
+                    Rectangle().fill(StrandPalette.accent).frame(width: 1.5)
+                        .overlay(alignment: .top) { Circle().fill(StrandPalette.accent).frame(width: 6, height: 6) }
+                        .opacity(Double(drawn))
+                        .offset(x: min(fraction(moment) * width, width - 2))
+                }
             }
             lane("Workouts", height: 26) { width in
                 ForEach(sessions.indices, id: \.self) { i in

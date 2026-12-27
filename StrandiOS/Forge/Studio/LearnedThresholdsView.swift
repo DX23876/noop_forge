@@ -53,8 +53,8 @@ struct LearnedThresholdsView: View {
 
     @ViewBuilder private func yes(_ c: ThresholdCard, _ title: String) -> some View {
         if filled && c.id == cards.first(where: { $0.accept != nil })?.id {
-            Button { answer(c, .accept) } label: { Text(verbatim: title).foregroundStyle(ForgeColor.onTrainingAccent) }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.trainingAccent).controlSize(.large)
+            Button { answer(c, .accept) } label: { Text(verbatim: title) }
+                .buttonStyle(.noopProminent).noopTint(ForgeColor.trainingAccent).controlSize(.large)
         } else {
             Button(title) { answer(c, .accept) }.buttonStyle(.noopBordered).controlSize(.large)
         }

@@ -1,31 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="icu_intro">把你的数值和训练发送到你自己的 intervals.icu 账户，并取回活动和你的计划。</string>
-    <string name="icu_ds_subtitle">把数值和训练发送到你自己的 intervals.icu 账户，并取回活动和你的计划。</string>
     <string name="icu_open">打开 intervals.icu</string>
-    <string name="icu_error_not_connected">未连接到 intervals.icu。</string>
     <string name="icu_error_busy">另一次发送还在进行。请稍后再试。</string>
-    <string name="icu_error_other">没有成功。请稍后再试。</string>
     <string name="icu_mode_runs">运行</string>
-    <string name="icu_mode_morning">每天早上自动</string>
     <string name="icu_last_run">上次运行 %1$s</string>
     <string name="icu_last_error">上次尝试：%1$s</string>
     <string name="icu_failing_days">这已经三天没有成功了。请检查上方的连接。</string>
     <string name="icu_wellness_blurb">每天一条记录。只发送 Forge 已有且已开启的数值；你自己在 intervals.icu 里填写的内容不会被覆盖。</string>
-    <string name="icu_field_sleeping_hr">睡眠中的心率</string>
     <string name="icu_preview_title">将要发送的内容</string>
     <string name="icu_preview_two_days">昨天和今天</string>
     <string name="icu_preview_nothing_day">这一天没有可发送的内容。</string>
-    <string name="icu_preview_empty">这些天没有可发送的内容。</string>
     <string name="icu_already_sent">已是最新。没有新的内容可发送。</string>
     <plurals name="icu_sent_days">
         <item quantity="other">已发送：%d 天</item>
     </plurals>
     <string name="icu_upload_result">已上传 %1$d 个，跳过 %2$d 个</string>
-    <string name="icu_plan_empty">未来 14 天没有计划中的训练。</string>
-    <string name="icu_plan_guided">Forge 按心率为你引导</string>
-    <string name="icu_reason_unreadable">没有可读取的步骤。</string>
     <string name="icu_ledger_empty">还没有发送任何内容。</string>
     <string name="icu_workout_sent_on">已于 %1$s 发送到 intervals.icu</string>
-    <string name="icu_refused_from_intervals">来自 intervals.icu。</string>
 </resources>

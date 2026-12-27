@@ -125,8 +125,7 @@ struct StrengthEnduranceView: View {
             Button { save(page) } label: {
                 Text("Add to my routines").font(ForgeFont.bodyStrong).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .modifier(StudioProminentText())
+            .buttonStyle(.noopProminent)
         }
         if failed {
             Text("That could not be saved. Nothing was changed.").font(ForgeFont.caption).foregroundStyle(ForgeColor.text)

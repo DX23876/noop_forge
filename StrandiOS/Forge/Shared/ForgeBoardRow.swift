@@ -13,11 +13,12 @@ struct ForgeBoardRow: View {
     var detail: String?
     let value: String
     /// The workout it was reached in; without one the row leads nowhere and shows no arrow.
-    var workout: ForgeRoute?
+    var workout: ShownWay.Workout?
 
     var body: some View {
         if let workout {
-            NavigationLink(value: workout) { row }.buttonStyle(.plain)
+            // Straight to the page: a board can stand in a sheet, whose stack knows no routes.
+            NavigationLink(destination: ForgeWorkoutDetailHost(startTs: workout.startTs, sport: workout.sport)) { row }.buttonStyle(.plain)
         } else {
             row
         }

@@ -6,9 +6,7 @@
     <string name="e_export_done_text">Guardado. Abre o README lá dentro para ver o que cada ficheiro contém.</string>
     <string name="e_export_failed_text">A exportação não terminou (%1$s). Nada foi alterado.</string>
     <string name="e_restore_confirm_text">Substituir todos os dados atuais pela cópia %1$s? O Forge guarda primeiro uma cópia dos teus dados atuais, para poderes anular aqui.</string>
-    <string name="e_safety_failed">O Forge não conseguiu primeiro guardar uma cópia dos teus dados atuais, por isso nada foi restaurado. (%1$s)</string>
     <string name="e_safety_without_note">Sem cópia, o restauro não pode ser anulado.</string>
-    <string name="e_undo_confirm_text">Isto repõe o que o Forge tinha antes do restauro e substitui o que o restauro trouxe. Depois, o Forge reinicia.</string>
     <string name="e_delete_title">Apagar tudo neste telemóvel</string>
     <string name="e_delete_goes">O que desaparece: todos os dados da pulseira, tudo o que registaste (diário, comida, peso, valores de análises, objetivos, importações), o coach com as suas conversas e chaves e todas as definições.</string>
     <string name="e_delete_stays">O que fica: as cópias de segurança na pasta que escolheste e o que o Forge escreveu no Health Connect. Apaga isso lá se também o quiseres eliminar.</string>

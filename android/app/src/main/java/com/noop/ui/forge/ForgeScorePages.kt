@@ -403,7 +403,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
 }
 
 /** The driver's name in the shared core (`ScoreDay.figure`). */
-private fun coreDriverName(label: com.noop.analytics.ChargeDriverLabel): String = when (label) {
+internal fun coreDriverName(label: com.noop.analytics.ChargeDriverLabel): String = when (label) {
     com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY -> "Heart rate variability"
     com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE -> "Resting heart rate"
     com.noop.analytics.ChargeDriverLabel.RESPIRATORY_RATE -> "Respiratory rate"
@@ -415,38 +415,43 @@ private fun coreDriverName(label: com.noop.analytics.ChargeDriverLabel): String 
 @Composable
 internal fun ChargeDriversCard(drivers: List<com.noop.analytics.ChargeDriver>,
                                ranges: Map<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>) {
+    ForgeCard(Modifier.fillMaxWidth()) { ChargeDriverRows(drivers, ranges) }
+}
+
+/** The driver rows without a card of their own, as the Charge page and Today's timeline draw them. */
+@Composable
+internal fun ChargeDriverRows(drivers: List<com.noop.analytics.ChargeDriver>,
+                              ranges: Map<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>) {
     val colors = Forge.colors
-    ForgeCard(Modifier.fillMaxWidth()) {
-        drivers.forEachIndexed { i, d ->
-            if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-            val range = ranges[d.label]
-            val decimals = if (d.label == com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY ||
-                               d.label == com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE) 0 else 1
-            val unit = when (d.label) {
-                com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY -> " ms"
-                com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE -> " bpm"
-                com.noop.analytics.ChargeDriverLabel.RESPIRATORY_RATE -> " /min"
-                else -> " °C"
-            }
-            fun f(x: Double) = String.format(Locale.getDefault(), "%.${decimals}f", x)
-            val usual = range?.let {
-                stringResource(R.string.forge_ch_usually, stringResource(R.string.forge_ch_span, f(it.low), f(it.high)) + unit)
-            }
-            // The value as iOS's `ForgeToday.driverValue` words it: "/min" for breaths, "°C vs usual" for skin.
-            val value = when (d.unit) {
-                com.noop.analytics.ChargeDriverUnit.BREATHS_PER_MINUTE -> f(d.value) + " /min"
-                // The third place this figure is printed, and the third that got it wrong: the
-                // unit comes from the wearer's setting (`UnitFormatter.skinTempDeviation`), as
-                // iOS's `ForgeToday.driverValue` has resolved it since #622.
-                com.noop.analytics.ChargeDriverUnit.CELSIUS_DEVIATION ->
-                    stringResource(R.string.forge_ch_temp_vs_usual,
-                                   com.noop.ui.UnitFormatter.skinTempDeviation(
-                                       d.value, com.noop.ui.UnitPrefs.temperature(LocalContext.current)))
-                else -> driverValue(d)
-            }
-            WhyRow(driverLabel(d.label), value, d.deltaPoints.coerceIn(-1, 1), usual,
-                   range?.let { it.position to null }, range?.let { it.bandLow..it.bandHigh })
+    drivers.forEachIndexed { i, d ->
+        if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+        val range = ranges[d.label]
+        val decimals = if (d.label == com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY ||
+                           d.label == com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE) 0 else 1
+        val unit = when (d.label) {
+            com.noop.analytics.ChargeDriverLabel.HEART_RATE_VARIABILITY -> " ms"
+            com.noop.analytics.ChargeDriverLabel.RESTING_HEART_RATE -> " bpm"
+            com.noop.analytics.ChargeDriverLabel.RESPIRATORY_RATE -> " /min"
+            else -> " °C"
         }
+        fun f(x: Double) = String.format(Locale.getDefault(), "%.${decimals}f", x)
+        val usual = range?.let {
+            stringResource(R.string.forge_ch_usually, stringResource(R.string.forge_ch_span, f(it.low), f(it.high)) + unit)
+        }
+        // The value as iOS's `ForgeToday.driverValue` words it: "/min" for breaths, "°C vs usual" for skin.
+        val value = when (d.unit) {
+            com.noop.analytics.ChargeDriverUnit.BREATHS_PER_MINUTE -> f(d.value) + " /min"
+            // The third place this figure is printed, and the third that got it wrong: the
+            // unit comes from the wearer's setting (`UnitFormatter.skinTempDeviation`), as
+            // iOS's `ForgeToday.driverValue` has resolved it since #622.
+            com.noop.analytics.ChargeDriverUnit.CELSIUS_DEVIATION ->
+                stringResource(R.string.forge_ch_temp_vs_usual,
+                               com.noop.ui.UnitFormatter.skinTempDeviation(
+                                   d.value, com.noop.ui.UnitPrefs.temperature(LocalContext.current)))
+            else -> driverValue(d)
+        }
+        WhyRow(driverLabel(d.label), value, d.deltaPoints.coerceIn(-1, 1), usual,
+               range?.let { it.position to null }, range?.let { it.bandLow..it.bandHigh })
     }
 }
 
@@ -454,16 +459,15 @@ internal fun ChargeDriversCard(drivers: List<com.noop.analytics.ChargeDriver>,
 internal fun scorePercentText(value: Double): String =
     java.text.NumberFormat.getPercentInstance(java.util.Locale.getDefault()).format(value.roundToInt() / 100.0)
 
-/**
- * The new design's Charge page, as iOS `ForgeChargeDetailView`: the ring with its band word, today's Effort target,
- * "Why N %?" with how sure the breakdown is, each driver with its usual range (`DriverUsualRange` in the core) and
- * which way it moved the score, the coach's question, the last 14 days and how Charge is made. The drivers are the
- * ones the breakdown sheet and the ring are scored with (`recoveryChargeDrivers`), against the row the ring shows.
- */
+/** The night the Charge ring shows with what moved its score: today's once scored, else the last scored one. */
+internal class ChargeNight(val row: com.noop.data.DailyMetric?, val baselines: com.noop.analytics.ChargeBaselines.Resolved?,
+                           val drivers: List<com.noop.analytics.ChargeDriver>,
+                           val ranges: Map<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>)
+
+/** One read of the drivers for the Charge page and Today's timeline, so the two name the same figures. */
 @Composable
-internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHistory: () -> Unit) {
+internal fun rememberChargeNight(viewModel: AppViewModel): ChargeNight {
     val context = LocalContext.current
-    val colors = Forge.colors
     val inputs by viewModel.chargeBaselineInputs.collectAsState()
     val today by viewModel.today.collectAsState()
     val recent by viewModel.recentDays.collectAsState()
@@ -471,11 +475,8 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
     val todayKey = LocalDate.now().toString()
     // The row the ring reads: today's once scored, else the last scored night carried over.
     val row = today?.takeIf { it.recovery != null } ?: recent.lastOrNull { it.recovery != null && it.day <= todayKey }
-    val pct = row?.recovery
-    val carried = row != null && row.day != todayKey
     val baselines = remember(inputs, row) { row?.let { inputs?.resolve(it.day) } }
     val drivers = remember(baselines, row, traits) { com.noop.ui.recoveryChargeDrivers(baselines, row, traits) }
-    val tier = remember(baselines, row) { com.noop.ui.chargeConfidenceTier(baselines, row) }
     // Each driver's usual range from the nights before the shown one, read and placed by the shared core.
     val ranges by produceCachedState("score.charge.ranges.${viewModel.activeStrapId}.${row?.day}",
                                      emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
@@ -497,6 +498,25 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
             }.toMap()
         }
     }
+    return remember(row, baselines, drivers, ranges) { ChargeNight(row, baselines, drivers, ranges) }
+}
+
+/**
+ * The new design's Charge page, as iOS `ForgeChargeDetailView`: the ring with its band word, today's Effort target,
+ * "Why N %?" with how sure the breakdown is, each driver with its usual range (`DriverUsualRange` in the core) and
+ * which way it moved the score, the coach's question, the last 14 days and how Charge is made. The drivers are the
+ * ones the breakdown sheet and the ring are scored with (`recoveryChargeDrivers`), against the row the ring shows.
+ */
+@Composable
+internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHistory: () -> Unit) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val night = rememberChargeNight(viewModel)
+    val row = night.row
+    val pct = row?.recovery
+    val carried = row != null && row.day != LocalDate.now().toString()
+    val (drivers, ranges) = night.drivers to night.ranges
+    val tier = remember(night.baselines, row) { com.noop.ui.chargeConfidenceTier(night.baselines, row) }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val daysKey = "score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}"
     val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {

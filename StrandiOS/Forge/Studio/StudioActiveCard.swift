@@ -12,6 +12,8 @@ import StrandAnalytics
 // Analysis migration required: no.
 
 struct StudioActiveCard: View {
+    // The offers come from the controller, which leaves out answered ones by reading these.
+    @FollowsSettings("studio.answeredOffers", BodyCare.settingsKey) private var followed
     @ObservedObject var studio: StudioController
     let plan: StudioPlan
     let limits: PlanLimits

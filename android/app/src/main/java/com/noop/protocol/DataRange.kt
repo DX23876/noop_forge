@@ -48,12 +48,16 @@ object DataRange {
      * immune — the real newest dominates it — which is why [newestUnix] can scan every offset. The aligned
      * grid skips that straddle, so real frames with no distinct oldest word return null here. Do NOT "make
      * this consistent with newestUnix" by scanning every offset without anchoring — see DataRangeScanTest.
-     * Mirrors Swift `DataRange.oldestUnix`.
+     * A full reply has its words at `cmdOff + 4 + 4i`, so one whose ring words check out is read on that grid: on the
+     * grid from 7 a value is made of two neighbouring fields. One of an unknown layout has no oldest at all: without it
+     * there is no window, and nothing is dropped. Only a caller that does not know where the opcode sits ([cmdOff] null)
+     * gets the old grid. Mirrors Swift `DataRange.oldestUnix`.
      */
-    fun oldestUnix(frame: ByteArray): Long? {
+    fun oldestUnix(frame: ByteArray, cmdOff: Int? = null): Long? {
         if (frame.size <= 7) return null
         var oldest: Long? = null
-        var i = 7
+        if (cmdOff != null && pagesBehind(frame, cmdOff) == null) return null
+        var i = cmdOff?.let { it + 4 } ?: 7
         while (i + 4 <= frame.size) {
             val w = (frame[i].toLong() and 0xFFL) or
                 ((frame[i + 1].toLong() and 0xFFL) shl 8) or
@@ -64,6 +68,31 @@ object DataRange {
         }
         return oldest
     }
+
+    /**
+     * The first record the strap still has to send: where a download starts, so what a progress display counts from.
+     * [oldestUnix] is the start of the whole ring, most of which can be sent already. A full reply has the word at
+     * `cmdOff + 44`; a reply of an unknown layout names none. Mirrors Swift `DataRange.firstWaitingUnix`.
+     */
+    fun firstWaitingUnix(frame: ByteArray, cmdOff: Int): Long? {
+        if (pagesBehind(frame, cmdOff) == null) return null
+        val o = cmdOff + 44
+        if (o + 4 > frame.size) return null
+        val w = (0 until 4).fold(0L) { acc, k -> acc or ((frame[o + k].toLong() and 0xFFL) shl (8 * k)) }
+        return w.takeIf { it in 1_700_000_000L..1_900_000_000L }
+    }
+
+    /** What the strap says it holds, as the bounds for the records of one download (#547). */
+    data class SessionWindow(val newest: Long, val oldest: Long?)
+
+    /**
+     * The bounds a range reply gives the download, or null when it gives none. Only the 4.0's reply does, as on Apple
+     * (`feedsSync`): the 5.0/MG range is not confirmed, and a wrong bound drops real history. An [ringStart] that is
+     * missing or not before [newest] leaves the window half open, which the record check then ignores.
+     */
+    fun sessionWindow(family: DeviceFamily?, newest: Long, ringStart: Long?): SessionWindow? =
+        if (family != DeviceFamily.WHOOP4) null
+        else SessionWindow(newest, ringStart?.takeIf { it < newest })
 
     /**
      * #689/#815: the ring-buffer page backlog ("pages behind") the strap reports in a GET_DATA_RANGE

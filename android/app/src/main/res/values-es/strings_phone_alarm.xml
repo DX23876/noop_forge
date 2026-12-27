@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_alarm_follow_next">Próxima vibración: %1$s, por la alarma de tu teléfono.</string>
-    <string name="phone_alarm_follow_none">No hay ninguna alarma en tu teléfono, así que la pulsera no vibrará.</string>
 </resources>

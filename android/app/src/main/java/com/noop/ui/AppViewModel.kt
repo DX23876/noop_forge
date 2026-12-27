@@ -798,13 +798,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** What a strap double-tap triggers. */
     val doubleTapAction: StateFlow<DoubleTapAction> = _doubleTapAction.asStateFlow()
 
-    /** Last strap [LiveState.lastEvent] the double-tap dispatch acted on, so a single physical tap fires
-     *  exactly once: a DOUBLE_TAP event lingers in lastEvent (it's the most-recent event) and the
-     *  collector re-runs on every LiveState emission, so we only dispatch on a FRESH transition into a
-     *  DOUBLE_TAP event. Mirrors the iOS AppModel debounce (lastDoubleTapAt). Seeded with whatever event
-     *  is already current so a ViewModel recreated right after a double-tap (e.g. a screen rotation, the
-     *  process-owned BLE client keeps the old lastEvent) treats it as already-handled, not a fresh tap. */
-    private var lastDispatchedEvent: String? = ble.state.value.lastEvent
+    /** The [LiveState.doubleTaps] this view model has acted on. The collector runs on every change of the live state, so
+     *  only a higher count is a new tap. Starts at the current count: a view model recreated right after a tap (a turned
+     *  screen) must not act on it again. */
+    private var handledDoubleTaps: Long = ble.state.value.doubleTaps
 
     /** Fork: set by the strength session while it is open and Settings › Training lets the strap log a set. */
     @Volatile var strapDoubleTapOverride: (() -> Unit)? = null
@@ -856,41 +853,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  a session saved today is scored against it so it sits on the same yardstick as its day. */
     @Volatile private var effortRestingHRToday: Double = StrainScorer.defaultRestingHR
     val today: StateFlow<DailyMetric?> = _today.asStateFlow()
-
-    /**
-     * #849: Today's heavy history-wide reload guard. The Today screen runs a couple of expensive
-     * history-wide passes (the workouts/sources footer, which derives HR per imported workout from raw strap
-     * samples, and the pinned Stress / Fitness-age / Vitality reads over the whole metric history). Those run
-     * in screen-level `LaunchedEffect(days)` blocks, which re-fire on EVERY re-mount of the screen
-     * (tab-away + return, or an Apple-Health import that recreates it) even when the underlying data is
-     * unchanged (`remember`/`LaunchedEffect` reset on a fresh composition). That repeated full reload is the
-     * lag users see returning to Today after an import. This holds the content signature of the `days` list
-     * the footer was last loaded for; the screen skips the reload when the signature is unchanged. It lives
-     * on the long-lived ViewModel (not in the screen's `remember`), so it SURVIVES the re-mount that resets
-     * the screen's local state. `null` = never loaded this process. Pure load-bookkeeping; never drives UI.
-     */
-    var todayFooterLoadedSig: Int? = null
-
-    /**
-     * #849: the last computed Today footer state, cached so a re-mount can RESTORE it without recomputing.
-     * The Android bottom-tab NavHost disposes + recreates the Today composable on a tab switch (its plain
-     * `remember` state resets), so simply skipping the reload would blank the footer. Seeding the screen's
-     * `footer` from this cache on first composition keeps it populated while the redundant heavy reload is
-     * skipped. Updated in lockstep with [todayFooterLoadedSig]. `null` = nothing cached yet this process.
-     */
-    var todayFooterCache: TodayFooterState? = null
-
-    /**
-     * #849: the same re-mount guard for Today's pinned "Your cards" reads (Stress / Fitness age / Vitality),
-     * which scan the whole metric history. Signature + last-computed values are cached on the ViewModel so a
-     * re-mount restores them and skips the redundant reload, exactly like the footer above. `null` = not yet
-     * loaded this process; the cached triple is restored into the screen's local state on first composition.
-     */
-    var todayCardsLoadedSig: Int? = null
-    var todayStressCache: Double? = null
-    var todayFitnessAgeCache: Double? = null
-    var todayVitalityCache: Double? = null
-    var todayVo2maxCache: Double? = null
 
     /**
      * Whether [recentDays] has answered at least once (W2-7): until then an empty list means "still loading", not "no
@@ -1019,36 +981,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
-     * #103: SpO₂ candidate @82 nightly mean per day, loaded from the "spo2_candidate" metricSeries
-     * key (written by the core's scoring pass when the experimental display toggle is ON). Empty when the
-     * toggle is OFF or no candidate data exists — the Blood O₂ tile then behaves exactly as before.
-     * Mirrors the iOS HealthView loading `spo2_candidate` from the repository.
+     * [recentDays] with the night vitals the core resolves for them, the strap's own blood oxygen included
+     * ([VitalNights]). Read again on every core write and not only when a daily row moved: that oxygen is a series of
+     * its own, so a night can gain it without any row changing.
      */
-    val spo2CandidateByDay: StateFlow<Map<String, Double>> =
-        combine(recentDays, NoopPrefs.spo2CandidateDisplayFlow(appContext)) { days, toggleOn ->
-            if (!toggleOn || days.isEmpty()) emptyMap()
-            else {
-                val from = days.first().day
-                val to = days.last().day
-                repository.metricSeriesComputedUnion(deviceId, "spo2_candidate", from, to)
-                    .associate { it.day to it.value }
+    internal val vitalNights: StateFlow<VitalNights> =
+        combine(recentDays, com.noop.core.CoreShadow.dataRevision) { days, _ -> days }
+            .map { days ->
+                val from = days.firstOrNull()?.day
+                vitalNights(days, NIGHT_VITAL_KEYS.associateWith { com.noop.core.CoreTile.history(it, from = from) })
             }
-        }.flowOn(Dispatchers.IO)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    /**
-     * #1118: per-night HRV over-count flags (1/0), loaded from the "hrv_rr_overcount" metricSeries key
-     * (written by the core's scoring pass for every scored night with in-sleep R-R). Drives the HRV tile's
-     * "unverified · over-reports R-R" caveat on a WHOOP 4.0 over-counted night. Always loaded (no toggle,
-     * unlike the SpO₂ candidate). Mirrors iOS HealthView loading `hrv_rr_overcount`.
-     */
-    val hrvOverCountByDay: StateFlow<Map<String, Double>> =
-        recentDays.map { days ->
-            if (days.isEmpty()) emptyMap()
-            else repository.metricSeriesComputedUnion(deviceId, "hrv_rr_overcount", days.first().day, days.last().day)
-                .associate { it.day to it.value }
-        }.flowOn(Dispatchers.IO)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VitalNights.none)
 
     /**
      * #386 self-heal: a "kick" the app-resume hook sends to wake the 15-min analyze loop early, so an
@@ -1515,42 +1459,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         autoReconnectOnLaunch()
     }
 
-    /** Push the persisted BLE-behaviour prefs to the client. The #477 Power-saving levers: the
-     *  offload-cadence stretch uses the battery-% threshold (0 = off when the master is off); the HRV pause
-     *  is its own Battery-Saver toggle. The riskier connection-priority idle throttle is deliberately NOT
-     *  exposed here — it stays dormant pending on-strap validation (#478). Also pushes the independent
-     *  #533 "Faster history sync" experiment (its own toggle, NOT gated on the Power-saving master: it is a
-     *  sync-speed lever, not a power-saving one). */
-    private fun applyPowerSaving() {
-        val on = NoopPrefs.powerSaving(appContext)
-        // #533: the SAFE half of #477's connection-priority management shipped fully implemented but
-        // DORMANT — nothing ever called this, so refreshConnectionPriority early-returned and EVERY
-        // historical offload ran at the stack default. Behind the experimental toggle it escalates to HIGH
-        // for the bounded offload burst (faster backlog drain). The RISKY idle→LOW_POWER half stays at 0
-        // (still dormant, #478), and live-HR does not escalate (see WhoopBleClient.escalateForLiveHr) —
-        // realtimeArmed covers the overnight capture window, which would otherwise hold HIGH for hours.
-        // #477/#1005: the RISKY idle->LOW_POWER half was hard-coded to 0 here, so it was dormant for
-        // everyone and its own validation plan could never run. Reads the pref now; still 0 by default,
-        // so this changes nothing for anyone who has not deliberately set it.
-        ble.setConnectionPriorityManagement(
-            enabled = NoopPrefs.fastHistorySync(appContext),
-            idleThrottleBatteryPct = NoopPrefs.idleThrottleBatteryPct(appContext),
-        )
-        // #533: the second, orthogonal sync-speed lever — prefer LE 2M around the offload burst. Also
-        // independent of the Power-saving master, and its own toggle so a field report can tell the two
-        // apart (they have opposite battery profiles). No-op unless on.
-        ble.setFastLinkPhy(NoopPrefs.fastLinkPhy(appContext))
-        // Low refresh is a sub-option too: only in effect while the master is on. Unlike the levers
-        // around it, it is NOT battery-gated once chosen — it moves the BASE cadence to hourly.
-        ble.setLowRefreshMode(on && NoopPrefs.lowRefresh(appContext))
-        ble.setLowBatteryOffloadThrottle(if (on) NoopPrefs.powerSavingBatteryPct(appContext) else 0)
-        // HRV pause is a sub-option: only effective while the master is on (defaults on when it is), and
-        // now battery-%-aware like the offload lever — pass the same threshold.
-        ble.setPauseCaptureOnPowerSave(
-            on && NoopPrefs.pauseHrvOnPowerSave(appContext),
-            NoopPrefs.powerSavingBatteryPct(appContext),
-        )
-    }
+    /** Push the persisted BLE-behaviour prefs to the client, as the service does with no page open. */
+    private fun applyPowerSaving() = com.noop.ble.BackgroundReconnect.applyPowerSaving(appContext, ble)
 
     /** Flip "Power saving" (Settings). Persists + applies immediately. */
     fun setPowerSaving(enabled: Boolean) {
@@ -2062,6 +1972,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun disconnect() {
         // User asked to disconnect: drop the foreground promotion first, then the link itself.
+        NoopPrefs.setDisconnectedByWearer(appContext)
         WhoopConnectionService.stop(appContext)
         ble.disconnect()
         hrWindow.clear()
@@ -2919,15 +2830,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** #103: Flip the SpO₂ candidate display toggle. Persists and immediately re-scores so the @82
-     *  candidate is computed and persisted on this flip — without this the user waits up to 15 min
-     *  for the next analyze loop, and the Blood Oxygen tile stays blank in the meantime. Mirrors the
-     *  iOS SettingsView `.onChangeCompat` → `analyzeRecent()` pattern. */
-    fun setSpo2CandidateDisplay(enabled: Boolean) {
-        NoopPrefs.setSpo2CandidateDisplay(appContext, enabled)
-        viewModelScope.launch { rescoreAfterEdit() }
-    }
-
     /**
      * Lab: rated strength sessions add to Effort (#2438). As on iOS the flip scores the whole history again in the
      * core, unchanged days reused, so a store imported from an iPhone moves too, not only the last three weeks.
@@ -2963,7 +2865,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     extras = com.noop.core.CoreShadow.extras(appContext, profileStore,
                         dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
@@ -2992,7 +2893,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     extras = com.noop.core.CoreShadow.extras(appContext, profileStore,
                         dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
@@ -3020,8 +2920,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         rhythmAge = com.noop.core.CoreFeatures.rhythmAge(appContext),
                         extras = com.noop.core.CoreShadow.extras(appContext, profileStore,
                             dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
-                            dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                            spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext)))
+                            dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs }))
                     com.noop.core.CoreShadow.awaitQueuedAnalysis()
                 }
             } else rescoreAfterEdit()
@@ -3194,18 +3093,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun testDoubleTapAction() = runDoubleTapAction(_doubleTapAction.value)
 
     /**
-     * Dispatch the double-tap action when the strap reports a FRESH double-tap. The BLE client already
-     * surfaces the gesture as [LiveState.lastEvent] = "DOUBLE_TAP(14)" (WhoopBleClient onInbound) — it
-     * does NOT change the decode; this just consumes the event it already publishes. Debounced on the
-     * event identity: [lastEvent] keeps its last value across many LiveState emissions, so without the
-     * [lastDispatchedEvent] guard a single tap would fire on every subsequent emission. Mirrors the iOS
-     * AppModel.handleDoubleTap (which debounces on a 1.2s window over the same onDoubleTap closure).
+     * Acts on a new double tap of the strap. The Bluetooth client has already left out an event that came twice and one
+     * that stopped a wrist alert ([LiveState.doubleTaps]), in the iPhone's order (`AppModel.handleDoubleTap`).
      */
     private fun dispatchDoubleTap(state: LiveState) {
-        val ev = state.lastEvent
-        if (ev == lastDispatchedEvent) return       // not a fresh event since we last looked
-        lastDispatchedEvent = ev
-        if (ev == null || !ev.startsWith("DOUBLE_TAP")) return
+        if (state.doubleTaps <= handledDoubleTaps) return
+        handledDoubleTaps = state.doubleTaps
         // Fork: a running strength session claims the gesture to log its next set (iOS strapDoubleTapOverride).
         strapDoubleTapOverride?.let { override ->
             ble.externalLog("Double-tap -> strength session: next set")
@@ -3231,13 +3124,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Record a "moment" (a double-tap marker) with a confirming buzz. The time also goes to [MomentsStore]
-     *  (the "Recent moments" list in Settings); matching the iOS markMoment's user-visible effect (a buzz + a greppable log line)
-     *  — this writes a timestamped line into the shareable strap log and buzzes once. */
+    /** Marks a moment with a confirming buzz: kept in [MomentsStore] at once, then moved into the core, where the
+     *  timeline and the full day read it (iOS `AppModel.markMoment`). */
     private fun markMoment() {
         val clock = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date())
         ble.externalLog("Moment marked @ $clock")
         MomentsStore.add(appContext, System.currentTimeMillis())
+        viewModelScope.launch(Dispatchers.IO) { com.noop.core.CoreMoments.takeOver(appContext) }
         ble.buzz(1)
     }
 

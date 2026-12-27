@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="forge_h_usual_from_nights">
-        <item quantity="one">zwykle %1$s, z %2$d nocy</item>
-        <item quantity="few">zwykle %1$s, z %2$d nocy</item>
-        <item quantity="many">zwykle %1$s, z %2$d nocy</item>
-        <item quantity="other">zwykle %1$s, z %2$d nocy</item>
-    </plurals>
     <plurals name="forge_h_tomorrow_assumes_nights">
         <item quantity="one">Jeśli prześpisz dziś około %1$s, tak jak w ostatniej nocy (%2$d).</item>
         <item quantity="few">Jeśli prześpisz dziś około %1$s, tak jak w ostatnich nocach (%2$d).</item>

@@ -61,20 +61,25 @@ public enum OpenMeteo {
     }
 
     private static func request(_ kind: Kind, lat: Double, lon: Double, from: String, to: String) -> Request? {
+        address(kind == .forecast ? forecastHost : archiveHost, lat: lat, lon: lon, hourly: hourly, timeZone: "auto", from: from, to: to)
+            .map { Request(kind: kind, url: $0, fromDay: from, toDay: to) }
+    }
+
+    static func address(_ host: String, lat: Double, lon: Double, hourly: [String], timeZone: String, from: String, to: String) -> URL? {
         var c = URLComponents()
         c.scheme = "https"
-        c.host = kind == .forecast ? forecastHost : archiveHost
-        c.path = kind == .forecast ? "/v1/forecast" : "/v1/archive"
+        c.host = host
+        c.path = host == forecastHost ? "/v1/forecast" : "/v1/archive"
         c.queryItems = [
             URLQueryItem(name: "latitude", value: String(rounded(lat))),
             URLQueryItem(name: "longitude", value: String(rounded(lon))),
             URLQueryItem(name: "hourly", value: hourly.joined(separator: ",")),
             URLQueryItem(name: "wind_speed_unit", value: "ms"),
-            URLQueryItem(name: "timezone", value: "auto"),
+            URLQueryItem(name: "timezone", value: timeZone),
             URLQueryItem(name: "start_date", value: from),
             URLQueryItem(name: "end_date", value: to),
         ]
-        return c.url.map { Request(kind: kind, url: $0, fromDay: from, toDay: to) }
+        return c.url
     }
 
     // MARK: Answers
@@ -107,6 +112,8 @@ public enum OpenMeteo {
             var precipitation: [Double?]?
             var wind_speed_10m: [Double?]?
             var wind_direction_10m: [Double?]?
+            var shortwave_radiation: [Double?]?
+            var cloud_cover: [Double?]?
         }
         var error: Bool?
         var reason: String?
@@ -128,23 +135,24 @@ public enum OpenMeteo {
         guard let r = try? JSONDecoder().decode(Response.self, from: data) else { throw Failure.unreadable }
         if r.error == true { throw Failure.refused(r.reason ?? "") }
         guard let h = r.hourly else { throw Failure.unreadable }
-        func at(_ list: [Double?]?, _ i: Int) -> Double? {
-            guard let list, i < list.count, let v = list[i], v.isFinite else { return nil }
-            return v
-        }
         let offset = r.utc_offset_seconds ?? 0, zone = r.timezone.flatMap { TimeZone(identifier: $0) }
         var hours: [Hour] = []
         for (i, stamp) in h.time.enumerated() {
             // "2026-12-22T06:00"
-            guard let t = at(h.temperature_2m, i), stamp.count >= 13, stamp.dropFirst(10).first == "T",
+            guard let t = value(h.temperature_2m, i), stamp.count >= 13, stamp.dropFirst(10).first == "T",
                   let hour = Int(stamp.dropFirst(11).prefix(2)), (0...23).contains(hour) else { continue }
             let local = localHour(String(stamp.prefix(10)), hour, offset: offset, zone: zone)
             // Without a dew point the air is taken as moderately dry, about 50 percent at 20 degrees (assumption).
             hours.append(Hour(day: local.day, hour: local.hour, conditions: RaceConditions(
-                temperatureC: t, dewPointC: at(h.dew_point_2m, i) ?? t - 11, windMps: at(h.wind_speed_10m, i) ?? 0,
-                windFromDeg: at(h.wind_direction_10m, i), rainMm: at(h.precipitation, i) ?? 0)))
+                temperatureC: t, dewPointC: value(h.dew_point_2m, i) ?? t - 11, windMps: value(h.wind_speed_10m, i) ?? 0,
+                windFromDeg: value(h.wind_direction_10m, i), rainMm: value(h.precipitation, i) ?? 0)))
         }
         return Answer(hours: hours, utcOffsetSeconds: offset, timeZoneId: zone?.identifier)
+    }
+
+    static func value(_ list: [Double?]?, _ i: Int) -> Double? {
+        guard let list, i < list.count, let v = list[i], v.isFinite else { return nil }
+        return v
     }
 
     /// The hour on the clocks of the place. The service writes every hour with the offset of the day it is asked

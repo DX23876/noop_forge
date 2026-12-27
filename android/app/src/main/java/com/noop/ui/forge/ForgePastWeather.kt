@@ -35,7 +35,7 @@ internal fun PastWeatherConsentPage(onAnswer: (Boolean) -> Unit) {
 
 internal object PastWeatherConsent {
     suspend fun answer(context: Context, yes: Boolean) {
+        // A no also deletes the hours the core kept.
         CorePastWeather.set(context, yes)
-        if (!yes) PastWeatherHours.deleteAll(context)
     }
 }

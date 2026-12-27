@@ -7,7 +7,7 @@ import org.json.JSONObject
 
 /** Used to heat or not (`heat.*`; core-endurance.md, 3). */
 object CoreHeat {
-    /** [weather]: every hour the phone has, `[{lat, lon, ts, conditions}]`, only after the yes of [CorePastWeather]. */
+    /** [weather]: hours beside those the core keeps ([CorePastWeather.fetch]), `[{lat, lon, ts, conditions}]`. */
     suspend fun read(context: Context, weather: JSONArray? = null): CoreAnswer = CoreAsk.ask(context, "heat.read", args("weather" to weather))
 
     /** Whether it was hot; null takes the answer back. */

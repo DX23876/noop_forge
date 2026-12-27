@@ -12,6 +12,7 @@ import StrandDesign
 /// why (a re-created view used to reset the flow to step one, which is what the "goal setup loops back to
 /// 'Let's set a goal'" report actually was). This view only owns transient presentation flags.
 struct CoachGoalOnboardingFlow: View {
+    @FollowsSettings("profile.weightKg", GoalPrefs.longTermLimitKey) private var followed
     @ObservedObject private var store = CoachGoalStore.shared
     @ObservedObject private var draft = GoalOnboardingDraft.shared
     @Environment(\.dismiss) private var dismiss

@@ -83,6 +83,7 @@ import com.noop.core.CoreGoals
 import com.noop.core.CoreRead
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.material.icons.rounded.AutoAwesome
 import kotlinx.coroutines.launch
@@ -337,7 +338,7 @@ private fun GoalNotifyOffer(today: List<CoreGoals.Action>) {
             Text(stringResource(R.string.forge_gn_offer_title), style = Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.text)
             Text(stringResource(R.string.forge_gn_offer_body), style = Forge.type.caption, color = colors.textSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                androidx.compose.material3.Button(onClick = { answer(true) }) { Text(stringResource(R.string.forge_gn_offer_yes), style = Forge.type.footnote) }
+                androidx.compose.material3.Button(colors = solidButtonColors(), onClick = { answer(true) }) { Text(stringResource(R.string.forge_gn_offer_yes), style = Forge.type.footnote) }
                 androidx.compose.material3.OutlinedButton(onClick = { answer(false) }) { Text(stringResource(R.string.forge_gn_offer_no), style = Forge.type.footnote) }
             }
         }
@@ -530,8 +531,8 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, onBack: () ->
         PeriodCountedCard(goal)
 
         ForgeTitledCard(title = stringResource(R.string.forge_goals_target), blurb = null) {
-            SettingRow(stringResource(R.string.forge_goals_per_period,
-                                      stringResource(if (goal.period == "week") R.string.forge_goals_a_week else R.string.forge_goals_a_month))) {
+            SettingRow(com.noop.core.StudioText.t("Target value"),
+                       stringResource(if (goal.period == "week") R.string.forge_goals_a_week else R.string.forge_goals_a_month)) {
                 Stepper(amount(goal.target, goal.metric), enabled = goal.status == "active",
                         onMinus = { change("setTarget", (goal.target - goal.step).coerceAtLeast(goal.rangeLow)) },
                         onPlus = { change("setTarget", (goal.target + goal.step).coerceAtMost(goal.rangeHigh)) })
@@ -675,15 +676,15 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             val high = if (week) choice.weekHigh else choice.monthHigh
             val value = target ?: (if (week) choice.weekDefault else choice.monthDefault)
             ForgeTitledCard(title = stringResource(R.string.forge_goals_target), blurb = null) {
-                SettingRow(stringResource(R.string.forge_goals_per_period,
-                                          stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month))) {
+                SettingRow(com.noop.core.StudioText.t("Target value"),
+                           stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month)) {
                     Stepper(amount(value, choice.metric),
                             onMinus = { target = (value - step).coerceAtLeast(low) },
                             onPlus = { target = (value + step).coerceAtMost(high) })
                 }
                 error?.let { Text(it, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve()) }
                 Spacer(Modifier.height(ForgeMetrics.space2))
-                val limitText = stringResource(R.string.forge_goals_limit, s.periodLimit)
+                val limitText = com.noop.core.StudioText.t("You have reached your limit of %lld weekly and monthly goals. Raise it in goal settings or end one.", s.periodLimit)
                 val duplicateText = stringResource(R.string.forge_goals_duplicate)
                 val failedText = stringResource(R.string.forge_goals_failed)
                 Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(14.dp))
@@ -778,7 +779,7 @@ private fun DailyGoalPage(slot: CoreGoals.DailySlot?, onBack: () -> Unit, onSave
                         val name = java.time.DayOfWeek.of(if (weekday == 1) 7 else weekday - 1)
                             .getDisplayName(TextStyle.NARROW, Locale.getDefault())
                         Box(Modifier.size(36.dp).clip(CircleShape)
-                                .background(if (on) Forge.colors.accent else Forge.colors.inset)
+                                .background(if (on) Forge.colors.accentFill else Forge.colors.inset)
                                 .clickable(role = Role.Checkbox) {
                                     weekdays = if (on) weekdays - weekday else weekdays + weekday
                                 },
@@ -795,7 +796,7 @@ private fun DailyGoalPage(slot: CoreGoals.DailySlot?, onBack: () -> Unit, onSave
         }
         val canSave = runs == "todayOnly" || weekdays.isNotEmpty()
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                .background(if (canSave) Forge.colors.accent else Forge.colors.inset)
+                .background(if (canSave) Forge.colors.accentFill else Forge.colors.inset)
                 .clickable(enabled = canSave, role = Role.Button) {
                     scope.launch {
                         withContext(Dispatchers.IO) {

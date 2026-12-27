@@ -213,7 +213,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {
                     Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.accent)
                 }
-                Button(onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Button(colors = solidButtonColors(), onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.shownSport(selected.name)))
                 }
             }
@@ -309,8 +309,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         // End was reachable here and Pause was not, so the only control this banner
                         // offered without opening the live view was the irreversible one.
-                        Button(
-                            onClick = { vm.toggleWorkoutPause() },
+                        Button(colors = solidButtonColors(), onClick = { vm.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         ) {
@@ -331,9 +330,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                             onClick = { confirmingEnd = true },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
-                            ),
+                            colors = destructiveButtonColors(),
                         ) { Text(uiString(R.string.l10n_workout_start_end_a2bb9d34), style = NoopType.captionNumber) }
                     }
                 }

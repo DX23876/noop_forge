@@ -44,7 +44,9 @@ final class MetricStatesTests: XCTestCase {
         XCTAssertEqual(MetricStates.resolve(.charge, facts(nil, few, charge: .scored(pct: 60))), .estimated(.shortBaseline)); XCTAssertEqual(MetricStates.resolve(.charge, facts(nil, many, charge: .scored(pct: 60))), .measured)
         let r = row("2026-12-01") { $0.respRateBpm = 14; $0.avgHrv = 50; $0.totalSleepMin = 400; $0.sleepHrOnly = true }
         var f = facts(r); f.oxygenCandidate = 95
-        XCTAssertEqual(MetricStates.resolve(.breathing, f), .estimated(.beats)); XCTAssertEqual(MetricStates.resolve(.hrv, f), .estimated(.pulseOnly)); XCTAssertEqual(MetricStates.resolve(.sleep, f), .estimated(.pulseOnly)); XCTAssertEqual(MetricStates.resolve(.bloodOxygen, f), .estimated(.unconfirmed))
+        XCTAssertEqual(MetricStates.resolve(.breathing, f), .estimated(.beats)); XCTAssertEqual(MetricStates.resolve(.hrv, f), .estimated(.pulseOnly)); XCTAssertEqual(MetricStates.resolve(.sleep, f), .estimated(.pulseOnly)); XCTAssertEqual(MetricStates.resolve(.bloodOxygen, f), .measured)
+        f.oxygenUnconfirmed = true
+        XCTAssertEqual(MetricStates.resolve(.bloodOxygen, f), .estimated(.unconfirmed))
         f.watch = true; XCTAssertEqual(MetricStates.resolve(.hrv, f), .estimated(.watch))
         var s = facts(row("2026-12-01") { $0.totalSleepMin = 400 }); s.sparseMotion = true
         XCTAssertEqual(MetricStates.resolve(.sleep, s), .estimated(.partial))

@@ -41,8 +41,11 @@ public enum MetricStates {
         public var breathingFromBeats = true
         /// The device has a blood oxygen reading of its own.
         public var measuresOxygen = true
-        /// The strap's unconfirmed blood oxygen of last night, and whether there ever was one.
+        /// Blood oxygen as the strap gave it itself last night, kept beside the daily row, and whether there ever was one.
         public var oxygenCandidate: Double?
+        /// Nobody has confirmed that figure: a 4.0's, read from one community decode, and a ring's. A 5.0 and an MG
+        /// measure the saturation, so theirs is a measured value like any other.
+        public var oxygenUnconfirmed = false
         public var hadOxygenCandidate = false
         /// Last night was staged from too little motion.
         public var sparseMotion = false
@@ -100,7 +103,7 @@ public enum MetricStates {
             return missing(f, ever: ever { $0.skinTempC ?? $0.skinTempDevC })
         case .bloodOxygen:
             if row?.spo2Pct != nil { return .measured }
-            if f.oxygenCandidate != nil { return .estimated(.unconfirmed) }
+            if f.oxygenCandidate != nil { return f.oxygenUnconfirmed ? .estimated(.unconfirmed) : .measured }
             return f.measuresOxygen ? missing(f, ever: f.hadOxygenCandidate || ever(\.spo2Pct)) : .notSupported
         case .effort:
             if f.effort != nil { return plain }
@@ -151,7 +154,9 @@ public enum MetricStates {
         let device = (try? DeviceRegistryStore(dbQueue: reader.store.registryWriter).all())?.first { $0.id == owner }
         let ring = DeviceBrandCatalog.isOura(owner)
         f.breathingFromBeats = !ring && !f.watch
-        f.measuresOxygen = f.watch || ring || DeviceFamily.forRegistryDevice(model: device?.model, brand: device?.brand) != .whoop4
+        let older = DeviceFamily.forRegistryDevice(model: device?.model, brand: device?.brand) == .whoop4
+        f.measuresOxygen = f.watch || ring || !older
+        f.oxygenUnconfirmed = ring || older
         let oxygen = await reader.unionMetricSeries(key: "spo2_candidate", from: "2000-01-01", to: snapshot.localKey)
         f.hadOxygenCandidate = !oxygen.isEmpty
         f.oxygenCandidate = oxygen.last { $0.day == snapshot.todayRow?.day }?.value

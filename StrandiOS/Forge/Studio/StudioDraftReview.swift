@@ -128,9 +128,8 @@ struct StudioDraftReview: View {
             } label: {
                 Text(String(localized: "Start plan")).frame(maxWidth: .infinity).padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.trainingAccent)
-            .modifier(StudioProminentText())
+            .buttonStyle(.noopProminent)
+            .noopTint(ForgeColor.trainingAccent)
         }
         .disabled(working)
         .padding(.horizontal, 16).padding(.vertical, 10)

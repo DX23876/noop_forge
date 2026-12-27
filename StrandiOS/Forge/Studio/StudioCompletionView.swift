@@ -159,8 +159,8 @@ struct StudioCompletionView: View {
                         Text(option.word)
                             .font(ForgeFont.text(.callout, selected ? .semibold : .regular))
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
-                            .background(Capsule().fill(selected ? tint : ForgeColor.raised))
+                            .foregroundStyle(selected ? tint.solidInk(ForgeColor.onAccent) : ForgeColor.text)
+                            .background(Capsule().fill(selected ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : ForgeColor.raised))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -241,8 +241,8 @@ struct StudioCompletionView: View {
             Text(title)
                 .font(ForgeFont.text(.callout, selected ? .semibold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
-                .background(Capsule().fill(selected ? tint : ForgeColor.raised))
+                .foregroundStyle(selected ? tint.solidInk(ForgeColor.onAccent) : ForgeColor.text)
+                .background(Capsule().fill(selected ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : ForgeColor.raised))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -260,7 +260,7 @@ struct StudioCompletionView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Capsule().fill(ForgeColor.trainingAccent))
+                    .background(Capsule().fill(ForgeColor.trainingFill))
                     .contentShape(Capsule())
             }
             .buttonStyle(StudioPressStyle())
@@ -314,8 +314,8 @@ struct StudioEffortPicker: View {
                 .font(ForgeFont.roundedText(.body, selected ? .bold : .medium))
                 .monospacedDigit()
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
-                .background(Circle().fill(selected ? tint : ForgeColor.raised).frame(width: 44, height: 44))
+                .foregroundStyle(selected ? tint.solidInk(ForgeColor.onAccent) : ForgeColor.text)
+                .background(Circle().fill(selected ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : ForgeColor.raised).frame(width: 44, height: 44))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Effort \(n) of 10"))

@@ -272,6 +272,7 @@ struct ForgeStageLanes: View {
     /// The four clock times the curve and the lanes are ruled at, each centred on its mark, the first and the last kept
     /// inside the card.
     private struct NightClockRow: View {
+        @FollowsSettings private var followed
         let start: Date
         let end: Date
 
@@ -427,6 +428,7 @@ enum ForgeNightChart: String, CaseIterable {
 /// (`StageTypicalRange`, the resolver the Mac card reads). Android draws the same graph from the same core
 /// calls (`ForgeSleepStageGraph.kt`). Calm chrome: sentence-case stage names, no tracked capitals.
 struct ForgeStageGraph: View {
+    @FollowsSettings private var followed
     let night: Night
     @WatchedRepository(.refresh) private var repo: Repository
     /// The tapped stage, local to this card; cleared when the night changes.

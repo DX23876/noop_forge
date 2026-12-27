@@ -48,6 +48,7 @@ struct DevicesView: View {
 /// `@Published devices` / `activeDeviceId` directly — the parent only observes `model.deviceRegistry`
 /// becoming non-nil.
 private struct DevicesContent: View {
+    @FollowsSettings("noop.lastFirmware") private var followed
     @ObservedObject var registry: DeviceRegistry
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var live: LiveState

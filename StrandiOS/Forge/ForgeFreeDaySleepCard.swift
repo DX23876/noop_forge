@@ -88,7 +88,7 @@ struct ForgeFreeDaySleepCard: View {
                             .font(ForgeFont.text(.caption, .semibold))
                             .foregroundStyle(on ? StrandPalette.forgeOnAccent : ForgeColor.secondary)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Circle().fill(on ? StrandPalette.forgeAccent : StrandPalette.surfaceInset))
+                            .background(Circle().fill(on ? StrandPalette.accentFill : StrandPalette.surfaceInset))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: Self.calendar.weekdaySymbols[day - 1]))

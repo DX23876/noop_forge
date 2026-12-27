@@ -120,4 +120,37 @@ object AlarmReadback {
 
     /** Whether this verdict is evidence the strap DID accept, which clears the streak. */
     fun clearsRejectionStreak(verdict: Verdict): Boolean = verdict == Verdict.MATCHES
+
+    /** [heldInstead]'s answer for a strap that says it holds no alarm. */
+    const val HOLDS_NONE: Long = 0L
+
+    /**
+     * What the strap last said it holds, in epoch seconds, [HOLDS_NONE] for no alarm, or null when it says nothing against
+     * the alarm sent last: it names the same time, came from another strap, is older than the alarm, or either time has
+     * passed (an alarm that rang is gone for a good reason). Twin of Swift `heldInstead`.
+     */
+    fun heldInstead(sentEpoch: Long, reportedEpoch: Long?, sentDeviceId: String?, reportedDeviceId: String?,
+                    sentAt: Long, reportedAt: Long, nowEpoch: Long): Long? {
+        if (reportedEpoch == null || sentEpoch <= nowEpoch) return null
+        if (reportedEpoch <= 0L) {
+            val none = noAlarmVerdict(sentDeviceId, reportedDeviceId, sentAt, reportedAt) == Verdict.REPORTS_NO_ALARM
+            return if (none) HOLDS_NONE else null
+        }
+        val other = verdict(sentEpoch, reportedEpoch, sentDeviceId, reportedDeviceId,
+                            sentAt = sentAt, reportedAt = reportedAt) == Verdict.MISMATCH
+        return reportedEpoch.takeIf { other && it > nowEpoch }
+    }
+
+    /** How many refusals in a row the wearer is told about at once. */
+    const val WARN_AT = 2
+
+    /** How long an answer may stand unrepaired, in seconds, before the wearer is told although the count is lower: an
+     *  alarm is sent again within a few seconds, and a link that drops in between would otherwise leave the wanted time
+     *  on screen as if it were set. */
+    const val SETTLED_AFTER_S = 30L
+
+    /** Whether the screens must say that the strap did not take the alarm, and may not show the wanted time as set.
+     *  [answerAgeS] is how many seconds ago the strap answered. Twin of Swift `strapRefuses`. */
+    fun strapRefuses(streak: Int, held: Long?, answerAgeS: Long): Boolean =
+        streak >= WARN_AT || (held != null && answerAgeS >= SETTLED_AFTER_S)
 }

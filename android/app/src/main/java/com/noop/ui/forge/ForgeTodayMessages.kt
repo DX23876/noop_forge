@@ -72,7 +72,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
         value = withContext(Dispatchers.IO) { CoreCoach.adviceWords(adviceKey) }
     }
     // The note behind the advice is not repeated in the timeline.
-    TodayHints.lastCoachHintId = words?.second
+    LaunchedEffect(words?.second) { TodayHints.coachHintId.value = words?.second }
 
     // Momentum: what is not ticked off, a kind with a cooldown only when it was let in (`TodayNotices`).
     val momentumLive = rememberMomentumLive(viewModel)
@@ -266,7 +266,7 @@ private fun rememberJetLagLines(revision: Long, day: String): Pair<String, Strin
 }
 
 /**
- * What the morning's coach card did beside being a card: opening Today runs the day's note once, whenever the coach is on.
+ * What the morning's coach card did beside being a card: opening Today runs the day's notes, whenever the coach is on.
  * What it says stands on the message card (the note as the advice's words, the plan as a message, an unsettled night as the
  * state of the day).
  */
@@ -281,7 +281,12 @@ internal fun ForgeMorningBrief() {
             CoreRead.open(app)
             CoreCoach.configureFromStores(app)
             CoreCoach.morning(scale)
-            if (NoopPrefs.coachEnabled(app)) CoreCoach.morning(scale, generate = true)
+            if (NoopPrefs.coachEnabled(app)) {
+                CoreCoach.morning(scale, generate = true)
+                // Then the note after a workout or the evening recap, whichever is due.
+                com.noop.notif.CoachNoteNotifier.check(app, todayOpen = true)
+                com.noop.core.CoreTimeline.changed()
+            }
         }
     }
 }

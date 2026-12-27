@@ -110,9 +110,6 @@ enum class HrvWindow(val raw: String) {
     }
 }
 
-/** Which stage-colour ramp a sleep chart draws with. Twin of the Swift `SleepStagePalette`. */
-enum class SleepStagePalette { NOOP, OURA, GARMIN }
-
 /**
  * Reads the display preferences and resolves backwards-compatible fallbacks. SharedPreferences isn't
  * reactive, so Compose screens read these once into remembered state (exactly like other toggles).

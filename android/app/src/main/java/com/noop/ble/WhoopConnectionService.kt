@@ -64,8 +64,9 @@ import kotlin.math.roundToInt
  *
  * It does **not** own or drive the connection: it simply holds the process up and mirrors the
  * client's [LiveState] into the notification. Start/stop is gated by a Settings toggle (see
- * `NoopPrefs.backgroundConnection`) and only ever happens from the foreground (on connect / when
- * the user flips the toggle), so we never trip Android 12+'s background-start restriction.
+ * `NoopPrefs.backgroundConnection`). It happens from the foreground (on connect / when the user flips
+ * the toggle) or from the broadcast after a phone restart or an app update ([StrapReconnectReceiver]),
+ * the moments Android 12+ allows it.
  *
  * The matching capability on macOS is free: `AppModel` is an app-level `@StateObject` kept alive by
  * the menu-bar extra, so closing the window leaves the strap connected.
@@ -305,7 +306,10 @@ class WhoopConnectionService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // The notification "Disconnect" action routes back here as a self-intent.
         if (intent?.action == ACTION_STOP) {
-            runCatching { ble.disconnect() }
+            NoopPrefs.setDisconnectedByWearer(this)
+            // Not built means no link: building it here would wait for the core on the main thread.
+            resumeJob?.cancel()
+            runCatching { (application as NoopApplication).bleIfBuilt?.disconnect() }
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -315,11 +319,67 @@ class WhoopConnectionService : Service() {
         // Must call startForeground promptly after startForegroundService(). If it fails (e.g. the
         // API 34 connectedDevice type needs BLUETOOTH_CONNECT and the user denied it) we stop cleanly
         // rather than crash — the connection itself keeps working in the foreground regardless.
-        if (!startForegroundCompat(buildNotification(ble.state.value, null))) {
+        val app = application as NoopApplication
+        if (!startForegroundCompat(buildNotification(app.bleIfBuilt?.state?.value ?: LiveState(), null))) {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_RESUME) {
+            if (resumeJob?.isActive != true) resumeJob = scope.launch { resumeConnection(app, startId) }
+        } else {
+            watchConnection()
+        }
 
+        // START_NOT_STICKY: the FGS's job is to keep this process *alive* (which it does while
+        // running, making OS kills unlikely). We do not resurrect after a kill: Android gives the service back
+        // with no action and at any time, also when the wearer meant the app to be gone. A phone restart and an
+        // app update are answered by [StrapReconnectReceiver], everything else by opening the app.
+        return START_NOT_STICKY
+    }
+
+    /** The connection being brought back with no page open ([ACTION_RESUME]). */
+    private var resumeJob: Job? = null
+
+    /**
+     * After a phone restart or an app update: what the app does when it opens, for the link alone. The process is new, so
+     * the ids come from the core first, off the main thread ([NoopApplication.warmStartupIds]); the notification already
+     * stands. The strap is then waited for by the system without a search, and Bluetooth that is still off is waited for
+     * by [bluetoothStateReceiver].
+     */
+    private suspend fun resumeConnection(app: NoopApplication, startId: Int) {
+        val whoop = runCatching {
+            withContext(Dispatchers.IO) {
+                app.warmStartupIds()
+                val active = app.activeDeviceId
+                val row = app.deviceRegistry.all().firstOrNull { it.id == active }
+                row == null || SourceIdentity.isWhoop(row)
+            }
+        }.getOrElse {
+            if (it is kotlinx.coroutines.CancellationException) throw it
+            android.util.Log.w("WhoopConnectionService", "background reconnect: the active device could not be read", it)
+            false
+        }
+        val saved = NoopPrefs.lastDevice(this)
+        if (!whoop || saved == null || BackgroundReconnect.decide(this) != BackgroundReconnect.Decision.RECONNECT) {
+            // Only this start ends: the app may have opened meanwhile and started the service for itself.
+            stopSelf(startId)
+            return
+        }
+        if (app.bleIfBuilt == null) {
+            BackgroundReconnect.applyStoredLinkSettings(this, app.ble)
+            // The alarm's moment is sent again with the first connection: the strap may have rung while the phone was off.
+            SmartAlarmStore.from(this).strapReplanDue = true
+        }
+        BackgroundReconnect.wireAlarm(app)
+        app.sourceCoordinator.start()
+        watchConnection()
+        ble.externalLog("Background connection resumed after a phone restart or an app update")
+        ble.reconnectToAddress(saved.first, saved.second)
+    }
+
+    /** Follows the link for the notification, the alerts, the widgets, the workout route and the alarm. Runs again with
+     *  every start; each part replaces its earlier run. Reads [ble], so the ids have to be known. */
+    private fun watchConnection() {
         // Listen for the OS Bluetooth radio toggling so turning it off tears the link down at once (#314).
         // Guarded so repeat onStartCommands (every connect / OS restart) don't stack registrations.
         if (!bluetoothReceiverRegistered) {
@@ -777,13 +837,6 @@ class WhoopConnectionService : Service() {
                     }
                 }
         }
-
-        // START_NOT_STICKY: the FGS's job is to keep this process *alive* (which it does while
-        // running, making OS kills unlikely). We deliberately do NOT resurrect after a kill, because
-        // a fresh process has no strap/model context to reconnect with — the user reopening the app
-        // re-establishes it. Resurrecting would only show a "Reconnecting…" notification that never
-        // resolves.
-        return START_NOT_STICKY
     }
 
     /** Promote to the foreground. Returns false (rather than throwing) if the platform refuses. When
@@ -950,6 +1003,18 @@ class WhoopConnectionService : Service() {
         internal const val CHANNEL_ID = "noop_strap_connection"
         private const val NOTIF_ID = 4201
         const val ACTION_STOP = "com.noop.ble.action.STOP_CONNECTION"
+
+        /** Bring the saved strap back with no page open ([BackgroundReconnect]). */
+        const val ACTION_RESUME = "com.noop.ble.action.RESUME_CONNECTION"
+
+        /** [start] for [StrapReconnectReceiver]. A phone maker that refuses the start leaves it to the app's next
+         *  opening, and the refusal goes into the system log. */
+        fun resume(context: Context) {
+            runCatching {
+                ContextCompat.startForegroundService(
+                    context, Intent(context, WhoopConnectionService::class.java).setAction(ACTION_RESUME))
+            }.onFailure { android.util.Log.w("WhoopConnectionService", "background reconnect not started", it) }
+        }
 
         /**
          * Promote the process to the foreground so the strap stays connected. Safe to call when

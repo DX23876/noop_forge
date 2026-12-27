@@ -186,6 +186,7 @@ struct TrainingProgramEditorView: View {
 /// Taking a plan up happens here and nowhere else. That is what makes a prepared plan safe to write:
 /// until this button is pressed it is not in Today, not in the week, and not in the quick start.
 struct TrainingProgramDetailView: View {
+    @FollowsSettings("profile.weightKg") private var followed
     let program: TrainingProgram
     @ObservedObject var model: TrainingHubModel
     /// True when the page is shown as a sheet rather than pushed, which decides whether it needs its

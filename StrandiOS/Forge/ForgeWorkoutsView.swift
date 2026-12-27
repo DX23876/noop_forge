@@ -326,7 +326,7 @@ private struct ForgeWorkoutActionChip: View {
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(Capsule().fill(prominent ? ForgeColor.trainingAccent : ForgeColor.fill))
+            .background(Capsule().fill(prominent ? ForgeColor.trainingFill : ForgeColor.fill))
     }
 }
 

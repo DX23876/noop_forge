@@ -13,4 +13,6 @@
     <cache-path name="food" path="food/" />
     <!-- coach-camera/ : a photo taken for the coach chat, read once and copied into the chat's own store -->
     <cache-path name="coach-camera" path="coach-camera/" />
+    <!-- body-camera/ : a progress photo, re-encoded into the app's private files and deleted right after -->
+    <cache-path name="body-camera" path="body-camera/" />
 </paths>

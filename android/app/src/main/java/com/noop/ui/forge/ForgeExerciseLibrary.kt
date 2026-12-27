@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.noop.R
+import com.noop.core.ChartFigure
 import com.noop.core.CoreCharts
 import com.noop.core.CoreRead
 import com.noop.core.CoreTraining
@@ -62,6 +63,7 @@ import com.noop.ui.ProfileStore
 import com.noop.ui.UnitFormatter
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -318,7 +320,7 @@ internal fun LazyListScope.section(content: @Composable () -> Unit) =
 @Composable
 private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, icon: ImageVector? = null) {
     val colors = Forge.colors
-    Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (selected) colors.accent else colors.surface)
+    Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (selected) colors.accentFill else colors.surface)
             .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         val tint = if (selected) colors.onAccentFixed else colors.textSecondary
@@ -335,7 +337,7 @@ private fun EquipmentMenu(chosen: String?, equipment: List<String>, hasOwn: Bool
     val any = stringResource(R.string.forge_library_any_equipment)
     val own = stringResource(R.string.forge_library_my_equipment)
     Box {
-        Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (chosen != null) colors.accent else colors.surface)
+        Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (chosen != null) colors.accentFill else colors.surface)
                 .clickable(role = Role.DropdownList) { open = true }.padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val tint = if (chosen != null) colors.onAccentFixed else colors.textSecondary
@@ -620,8 +622,8 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
                        else e.equipment.map { equipmentName(it) }.joinToString(", "), null)
         }
         // Before the steps, so it is in reach without reading to the end (iOS keeps it at the screen's bottom edge).
-        if (onPick != null) Button(onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.forge_library_add)) }
-        else if (d.hasDraft && onAdded != null) Button(enabled = !adding, modifier = Modifier.fillMaxWidth(), onClick = {
+        if (onPick != null) Button(colors = solidButtonColors(), onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.forge_library_add)) }
+        else if (d.hasDraft && onAdded != null) Button(colors = solidButtonColors(), enabled = !adding, modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch {
                 adding = true
                 val saved = withContext(Dispatchers.IO) { CoreTraining.addExercise(id) != null }
@@ -791,7 +793,7 @@ private fun CustomExercisePage(catalog: CoreTrainingLibrary.Catalog, onClose: ()
             ReportNote(stringResource(R.string.forge_library_custom_local))
         }
         if (failed) ReportNote(stringResource(R.string.forge_library_save_failed))
-        Button(enabled = !saving && title.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+        Button(colors = solidButtonColors(), enabled = !saving && title.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch {
                 saving = true
                 val id = withContext(Dispatchers.IO) { CoreTrainingLibrary.create(title, mode, primary, equipment, instructions, unilateral) }

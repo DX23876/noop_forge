@@ -1,7 +1,6 @@
 package com.noop.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,9 +13,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import java.util.Calendar
 import kotlin.math.max
 import kotlin.math.min
@@ -299,20 +295,3 @@ fun LiquidSkyStatic(hour: Double? = null, modifier: Modifier = Modifier, settleS
 }
 
 // MARK: - liquidScaffoldSky — the full-bleed header background any screen drops in
-
-/**
- * A subtle full-bleed time-of-day sky for any screen's top background, so the liquid atmosphere carries
- * across EVERY tab. Same static sky as the chart-heavy tabs at a modest header [height], top-aligned,
- * so the charts/cards below sit on the dark canvas — the redesign's "the options change, not the page"
- * feel. Non-interactive + accessibility-hidden (pure decoration). Mirrors the iOS `liquidScaffoldSky`.
- */
-@Composable
-fun liquidScaffoldSky(height: Dp = 240.dp) {
-    LiquidSkyStatic(
-        hour = null,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height)
-            .clearAndSetSemantics {}, // decorative — invisible to TalkBack
-    )
-}

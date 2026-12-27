@@ -288,18 +288,6 @@ struct StudioWeekMix: View {
     }
 }
 
-/// Text on the Studio's prominent buttons: the colour made for the accent fill while the button works, the dimmed
-/// text colour while it is off (the off fill is pale, where the on-accent colour would vanish).
-struct StudioProminentText: ViewModifier {
-    /// The text colour made for the button's fill; Training's orange by default.
-    var on: Color = ForgeColor.onTrainingAccent
-    @Environment(\.isEnabled) private var isEnabled
-
-    func body(content: Content) -> some View {
-        content.foregroundStyle(isEnabled ? on : ForgeColor.secondary)
-    }
-}
-
 /// The press feedback of the Studio's tiles and cards: a slight give under the finger, none with Reduce Motion.
 struct StudioPressStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

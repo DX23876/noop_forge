@@ -72,7 +72,7 @@ struct FoodCartBar: View {
                 }
                 .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(ForgeColor.accent, in: .capsule)
+                .background(ForgeColor.accentFill, in: .capsule)
             }
             .buttonStyle(.plain)
             .disabled(saving)

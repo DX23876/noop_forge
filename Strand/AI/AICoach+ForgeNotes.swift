@@ -1,5 +1,5 @@
 import Foundation
-import UserNotifications
+import StrandAnalytics
 import WhoopStore
 import StrandCore
 
@@ -23,17 +23,18 @@ extension AICoachEngine {
         }
     }
 
-    /// Write whichever redesign note is due right now, at most one per call: the morning note, then a note
-    /// after a workout, then the evening recap. Called when Today loads.
+    /// Write whichever redesign note is due right now, at most one per call: the daily letter where the host writes
+    /// one, the morning note, then a note after a workout, then the evening recap. Both hosts run this one order:
+    /// Apple when Today loads (`runForgeNotesIfDue`), Android through `coach.notes.run`. `firstUseRead` says whether
+    /// the first-use note was acknowledged; `announce` gets the session's start for a note after a workout.
     @discardableResult
-    func runForgeNotesIfDue(workouts: [WorkoutRow], now: Date = Date(), includeMorning: Bool = true) async -> Bool {
+    func writeDueNote(workouts: [WorkoutRow], now: Date = Date(), includeMorning: Bool = true, firstUseRead: Bool,
+                      eveningStart: Date?,
+                      letter: () async -> Bool = { false }, announce: (Int?) -> Void) async -> Bool {
         // Never before the person has read the coach's first-use note (what it is, what it sends): the
         // notes are the coach speaking unasked, so they wait for the same acknowledgement the chat does.
         guard CoachFeaturePrefs.isEnabled, proactiveLevel != .off, isConfigured, dataConsent, !sending,
-              UserDefaults.standard.bool(forKey: CoachFirstUse.acknowledgedKey),
-              !Self.forgeNotesRunning else {
-            return false
-        }
+              firstUseRead, !Self.forgeNotesRunning else { return false }
         // Today hands over the rows it shows, Strava's among them; the notes speak only about what the coach may see.
         let spoken = await CoachWorkouts.read(workouts, store: await repo.storeHandle()).rows
         // One note run at a time: Today reloads when a note lands and would otherwise start a second run
@@ -46,17 +47,8 @@ extension AICoachEngine {
         noteTurn = true
         defer { noteTurn = false }
 
-        // The daily letters (2026-12-12) take the place of the morning note and the evening recap while they are on:
-        // the morning once the night is scored, the evening at wind-down, each announced with its first sentence.
-        if let draft = await dailyLetterIfDue(now: now, eveningStart: ForgeToday.eveningLetterStart(now: now),
-                                              quiet: ForgeCoachNotes.isQuiet(now),
-                                              previous: UpdateStore.shared.messageInbox.recentDailyLetters()) {
-            // The letter always lands on the page; its notification asks the conversation ledger first, so a morning
-            // the app already spoke inside (the morning talk) gets no push (plan "lebendig").
-            let pushes = await AppMessageNotifier.letterMayPush(draft, store: await repo.storeHandle(), now: now)
-            AppMessageNotifier.raiseLetter(draft, now: now, push: pushes)
-            return true
-        }
+        // The daily letters (2026-12-12) take the place of the morning note and the evening recap while they are on.
+        if await letter() { return true }
 
         // The morning note first: the day's first word, once the night has settled. `startBriefIfNeeded`
         // owns the once-a-day stamp and stays silent while the wake time still needs review. It is not
@@ -91,20 +83,20 @@ extension AICoachEngine {
                 prefix: String(localized: "After your workout"),
                 stampKey: ForgeCoachNotes.lastWorkoutNoteKey,
                 stampValue: workoutId, workoutId: workoutId, origin: .afterWorkout)
-            if spoke { announceLatestNote(now: now, afterWorkoutStart: workout.startTs) }
+            if spoke { announce(workout.startTs) }
             return spoke
         }
 
         if !CoachDailyLetters.isEnabled(.evening), !lessOftenHolds(.evening, origin: .evening, now: now),
            ForgeCoachNotes.mayPost(.evening, now: now, enabled: ForgeCoachNotes.isEnabled(.evening),
                                    initiatedToday: used,
-                                   eveningStart: ForgeToday.eveningStart(now: now, bedtime: ForgeToday.plannedBedtime(now: now))),
+                                   eveningStart: eveningStart),
            defaults.string(forKey: ForgeCoachNotes.lastEveningDayKey) != LogicalDay.key(now) {
             let spoke = await runSeededTurnCancellable(
                 instruction: ForgeCoachNotes.eveningInstruction(),
                 prefix: String(localized: "Evening recap"),
                 stampKey: ForgeCoachNotes.lastEveningDayKey, origin: .evening)
-            if spoke { announceLatestNote(now: now) }
+            if spoke { announce(nil) }
             return spoke
         }
         return false
@@ -113,15 +105,81 @@ extension AICoachEngine {
     /// Whether the note after a workout tells the wearer about `row`: it did already, or its rules let it come. The
     /// workout summary says nothing then (`ReportSummary`), so one session is not announced twice. A coach that may
     /// not notify writes its note unheard, and the summary goes out.
-    func speaksAfterWorkout(_ row: WorkoutRow, now: Date = Date()) -> Bool {
-        guard ForgeDesignPrefs.isEnabled(), CoachFeaturePrefs.isEnabled, proactiveLevel != .off, isConfigured, dataConsent,
-              UserDefaults.standard.bool(forKey: CoachFirstUse.acknowledgedKey),
-              ForgeCoachNotes.isEnabled(.afterWorkout), VoiceGate.mayPlan(.coachNote, at: now) else { return false }
+    func noteSpeaks(afterWorkout row: WorkoutRow, firstUseRead: Bool, mayNotify: Bool, now: Date = Date()) -> Bool {
+        guard CoachFeaturePrefs.isEnabled, proactiveLevel != .off, isConfigured, dataConsent, firstUseRead, mayNotify,
+              ForgeCoachNotes.isEnabled(.afterWorkout) else { return false }
         if UserDefaults.standard.string(forKey: ForgeCoachNotes.lastWorkoutNoteKey) == "\(row.startTs)|\(row.sport)" { return true }
         return ForgeCoachNotes.isWorthANote(sport: row.sport, minutes: Self.noteMinutes(row),
                                             isDetected: WorkoutSource.classify(row.source) == .detected)
             && forgeInitiatedToday(now: now) < ForgeCoachNotes.dailyBudget
             && !lessOftenHolds(.afterWorkout, origin: .afterWorkout, now: now)
+    }
+
+    /// The newest thing the coach said, the note a run just wrote.
+    var latestNote: ChatMessage? { conversations.flatMap(\.messages).last(where: { $0.role == .assistant }) }
+
+    /// The notification of a written note: its headline, under its label. After a workout the id ends with the session
+    /// start: the ledger reads the moment's key after the last dot (`ConversationLedger.momentKey(of:)`), as for the
+    /// rating's own id (`NotificationVoice.ratingEntryID`).
+    static func noteAnnouncement(_ message: ChatMessage, afterWorkoutStart: Int?) -> (id: String, title: String, body: String) {
+        let parts = ForgeTimeline.splitNote(message.text)
+        let id = "coach-note.\(message.id.uuidString)" + (afterWorkoutStart.map { ".\($0)" } ?? "")
+        return (id, parts.kicker ?? String(localized: "Coach"), parts.headline)
+    }
+
+    /// The coach's own messages of the timeline's days with what the reader asked under each, what each message stores,
+    /// and the explanations written today by the entry they stand under.
+    struct TimelineNotes {
+        var notes: [ForgeTimeline.CoachNote] = []
+        var messages: [String: ChatMessage] = [:]
+        var explanations: [String: String] = [:]
+    }
+
+    /// `leavingOut`: the message the page already speaks elsewhere (today's advice), which the timeline does not repeat.
+    func timelineNotes(days: Int, now: Date = Date(), leavingOut adviceId: String? = nil) -> TimelineNotes {
+        var out = TimelineNotes()
+        // Answers to "explain this" written today, by entry key; they are not follow-ups of a note.
+        let prefix = ForgeCoachNotes.explanationKey("", day: LogicalDay.key(now))
+        var explained: [String: String] = [:]
+        for (key, value) in UserDefaults.standard.dictionaryRepresentation() where key.hasPrefix(prefix) {
+            if let id = value as? String { explained[id] = String(key.dropFirst(prefix.count)) }
+        }
+        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
+        for conversation in conversations {
+            let thread = conversation.messages
+            for (index, m) in thread.enumerated() where m.role == .assistant && m.date >= cutoff {
+                if let key = explained[m.id.uuidString] { out.explanations[key] = m.text }
+                let origin: ForgeTimeline.CoachNote.Origin
+                switch m.origin {
+                case .brief: origin = .brief
+                case .checkIn: origin = .checkIn
+                case .nudge: origin = ForgeTimeline.CoachNote.Origin.legacy(nudgeText: m.text)
+                case .afterWorkout: origin = .afterWorkout
+                case .evening: origin = .evening
+                case .weeklyReview: origin = .weeklyReview
+                case .reply: continue
+                }
+                if m.id.uuidString == adviceId { continue }
+                // What the reader asked after this note and what the coach answered, until the coach
+                // speaks up on its own again.
+                var followUps: [ForgeTimeline.FollowUp] = []
+                var j = index + 1
+                while j < thread.count, !(thread[j].role == .assistant && thread[j].origin.isCoachInitiated) {
+                    if thread[j].role == .user, j + 1 < thread.count, thread[j + 1].role == .assistant,
+                       explained[thread[j + 1].id.uuidString] == nil {
+                        followUps.append(.init(question: thread[j].text, answer: thread[j + 1].text))
+                        j += 2
+                    } else {
+                        j += 1
+                    }
+                }
+                out.notes.append(.init(id: m.id.uuidString, date: m.date, text: m.text, origin: origin,
+                                       workoutId: m.workoutId, replies: m.replies, basis: m.basis,
+                                       followUps: followUps))
+                out.messages[m.id.uuidString] = m
+            }
+        }
+        return out
     }
 
     /// Open the thread an unprompted note lives in, so a reply to it is read with the note in view. A
@@ -179,50 +237,20 @@ extension AICoachEngine {
         return conversations.contains { $0.messages.contains { $0.origin == origin && LogicalDay.key($0.date) == yesterday } }
     }
 
-    private func lessOftenHolds(_ kind: ForgeCoachNotes.Kind, origin: ChatMessage.Origin, now: Date) -> Bool {
+    func lessOftenHolds(_ kind: ForgeCoachNotes.Kind, origin: ChatMessage.Origin, now: Date) -> Bool {
         ForgeNotices.list(ForgeNotices.lessOftenKey).contains(kind.rawValue) && forgeWroteYesterday(origin, now: now)
     }
 
-    /// After new strap data lands with the app in the background: the note after a workout, the evening recap and
-    /// the daily letters, but only where they would be announced. A note nobody is told about can wait for Today to
-    /// open, and the morning note is never announced, so it is never written here; the morning letter is.
-    func runForgeNotesInBackground(now: Date = Date()) async {
-        guard ForgeDesignPrefs.isEnabled() else { return }
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        guard settings.authorizationStatus == .authorized else { return }
-        let workouts = await repo.workoutRows(days: 2, reconcileHrCap: 0)
-        _ = await runForgeNotesIfDue(workouts: workouts, now: now, includeMorning: false)
-    }
-
-    private static func noteMinutes(_ row: WorkoutRow) -> Int {
+    static func noteMinutes(_ row: WorkoutRow) -> Int {
         Int(((row.durationS ?? Double(row.endTs - row.startTs)) / 60).rounded())
     }
+}
 
-    /// The note just written, as a local notification with its headline. No extra model call: the text
-    /// is the transcript's. Only when notifications are already allowed and outside quiet hours.
-    /// `afterWorkoutStart`: the session a note after a workout is about. Its note then speaks in that session's
-    /// after-workout moment, which the rating question asks in too, so one of the two goes out, not both.
-    private func announceLatestNote(now: Date, afterWorkoutStart: Int? = nil) {
-        guard !ForgeCoachNotes.isQuiet(now),
-              let message = conversations.flatMap(\.messages).last(where: { $0.role == .assistant }) else { return }
-        let parts = ForgeTimeline.splitNote(message.text)
-        // After a workout the id ends with the session start: the ledger reads the moment's key after the last dot
-        // (`ConversationLedger.momentKey(of:)`), as for the rating's own id (`NotificationVoice.ratingEntryID`).
-        let id = afterWorkoutStart.map { "coach-note.\(message.id.uuidString).\($0)" }
-            ?? "coach-note.\(message.id.uuidString)"
-        // The note asks the conversation ledger like every other voice (decision 3, 2026-12-17): the dial, a pause
-        // and the moment's one voice decide whether it goes out.
-        Task { @MainActor in
-            guard await VoiceGate.ask(.coachNote, id: id, momentKey: afterWorkoutStart.map(String.init),
-                                      moment: afterWorkoutStart == nil ? nil : .afterWorkout, at: now) else { return }
-            let center = UNUserNotificationCenter.current()
-            guard await center.notificationSettings().authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            content.title = parts.kicker ?? String(localized: "Coach")
-            content.body = parts.headline
-            VoiceGate.dress(content, .coachNote, id: id)
-            try? await center.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
-                                                       content: content, trigger: nil))
-        }
+extension ChatMessage {
+    /// Whether the coach drew on what it remembers about the reader for this note.
+    var usedMemory: Bool {
+        let memory: Set<ChatMessage.LocalContextCategory> = [.conversationMemory, .semanticMemory, .keywordMemory]
+        return !memoryWrites.isEmpty || localContextUsed.contains(where: memory.contains)
+            || toolsUsed.contains { $0.contains("fact") || $0.contains("memory") }
     }
 }

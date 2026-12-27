@@ -29,14 +29,6 @@
       " · FW $it"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/HealthScreen.kt",
-      "${detail.format(it)} ${detail.unit}"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/HealthScreen.kt",
-      "SOLID"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt",
       "$value $unit"
     ],
@@ -47,14 +39,6 @@
     [
       "android/app/src/main/java/com/noop/ui/InsightsScreen.kt",
       "r = %+.2f"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/PipBar.kt",
-      "$label: $valueText"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/PipBar.kt",
-      "$label: $valueText $unit"
     ],
     [
       "android/app/src/main/java/com/noop/ui/StepsCalibrationScreen.kt",

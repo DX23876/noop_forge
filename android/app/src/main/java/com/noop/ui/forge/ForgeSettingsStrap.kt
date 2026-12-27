@@ -60,6 +60,8 @@ import com.noop.ui.rememberRequestScan
 import com.noop.ui.watchActive
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Settings package 2 (Strap and devices): the grouped Strap page, its connection page, heart-rate sharing, Battery
 // and Recording, and Devices and data sources, built from the shared Forge Settings rows after iOS
@@ -111,7 +113,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
 private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = Forge.colors
     Box(Modifier.weight(1f).heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.45f)
-            .background(if (primary) colors.accent else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
+            .background(if (primary) colors.accentFill else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, textAlign = TextAlign.Center,
@@ -334,6 +336,11 @@ internal fun StepsCard(onOpen: (ForgeSettingsSub) -> Unit) {
     val profile = remember { ProfileStore.from(context) }
     var revision by remember { mutableIntStateOf(0) }
     @Suppress("UNUSED_EXPRESSION") revision
+    // What the last pass fitted, so this row and the page behind it say the same.
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreProfile.refreshStepCalibration(profile) }
+        revision++
+    }
     val summary = when {
         profile.stepsManualCoefficient > 0 -> stringResource(R.string.fsp2_step_manual)
         profile.stepsCalibrationCoefficient > 0 ->

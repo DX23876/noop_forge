@@ -9,6 +9,7 @@ import StrandCore
 /// Point the folder at Google Drive / iCloud / Dropbox for off-device sync with no in-app cloud account.
 /// The Apple mirror of the Android `ForgeSettingsBackupSync`.
 struct BackupSyncView: View {
+    @FollowsSettings("backupSync.useInternalFolder") private var followed
     @EnvironmentObject var model: AppModel
 
     @State private var auto = FolderBackup.autoEnabled
@@ -913,6 +914,7 @@ struct BackupSyncView: View {
 /// Reports the chosen snapshot (or nil if dismissed) back to the host, which then arms the destructive
 /// confirmation.
 private struct RestorePickerSheet: View {
+    @FollowsSettings private var followed
     let snapshots: [FolderBackup.Snapshot]
     let onChoose: (FolderBackup.Snapshot?) -> Void
 

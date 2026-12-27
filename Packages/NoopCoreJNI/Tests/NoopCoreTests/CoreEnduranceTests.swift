@@ -40,6 +40,14 @@ final class CoreEnduranceTests: XCTestCase {
         now = try await page(["weather": weather])
         XCTAssertEqual((now["state"] as? [String: Any])?["heatDays14"] as? Int, 1)
         XCTAssertEqual(((now["sessions"] as? [[String: Any]])?.first?["heat"] as? [String: Any])?["source"] as? String, "weather")
+        XCTAssertNotNil(asked["safetyText"])
+        // The core names the addresses, the phone reads them, the core keeps the hours.
+        let due = try object(await CorePastWeather.run("weather.past.due", ["needs": needs, "now": noon + 20_000], store: store))
+        let requests = try XCTUnwrap(due["requests"] as? [[String: Any]])
+        XCTAssertEqual(requests.count, 1)
+        XCTAssertTrue((requests.first?["url"] as? String)?.hasPrefix("https://api.open-meteo.com/v1/forecast?") == true)
+        let kept = try object(await CorePastWeather.run("weather.past.keep", ["requests": requests, "bodies": [NSNull()], "now": noon + 20_000], store: store))
+        XCTAssertEqual(kept["new"] as? Bool, false)
         let broken = try await heat("heat.read", ["weather": [["lat": 1]]])
         XCTAssertEqual(broken["error"] as? String, "args")
 

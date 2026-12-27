@@ -281,7 +281,7 @@ private fun clockOf(ts: Long): String =
 
 /** The stages side by side in proportion, as iOS's `ForgeStageStrip`: 8 dp tall, 2 dp apart, at least 3 dp each. */
 @Composable
-private fun StageStrip(parts: List<Triple<ThemeStage, Double, Color>>) {
+internal fun StageStrip(parts: List<Triple<ThemeStage, Double, Color>>) {
     val total = parts.sumOf { it.second }.coerceAtLeast(1.0)
     BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {
         val usable = maxWidth - 6.dp

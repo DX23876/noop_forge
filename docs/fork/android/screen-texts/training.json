@@ -1,4 +1,4 @@
-{"open_at_most": 429, "texts": [
+{"open_at_most": 428, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -245,7 +245,6 @@
   {"text": "No VO₂max in this span.", "file": "TrainingHistoryView.swift", "why": "open"},
   {"text": "The plan could not be saved.", "file": "TrainingHubModel.swift", "why": "open"},
   {"text": "The plan could not be deleted.", "file": "TrainingHubModel.swift", "why": "open"},
-  {"text": "The exercise could not be saved.", "file": "TrainingHubModel.swift", "why": "open"},
   {"text": "The routine could not be deleted.", "file": "TrainingHubModel.swift", "why": "open"},
   {"text": "The training plan could not be imported.", "file": "TrainingHubModel.swift", "why": "open"},
   {"text": "The workout history could not be imported.", "file": "TrainingHubModel.swift", "why": "open"},
