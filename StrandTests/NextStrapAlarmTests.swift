@@ -61,10 +61,39 @@ final class NextStrapAlarmTests: XCTestCase {
     /// A bedtime card names the alarm that will ring, never the planned wake time: off reads "No alarm set", and one
     /// that rings later than a day from now carries its weekday.
     func testStatementNamesTheAlarmOrThatNoneIsSet() {
-        XCTAssertEqual(NextStrapAlarm.statement(for: nil, now: date(13, 21), calendar: cal, style: english24), "No alarm set")
-        XCTAssertEqual(NextStrapAlarm.statement(for: date(14, 6), now: date(13, 21), calendar: cal, style: english24), "Alarm 06:00")
-        let later = NextStrapAlarm.statement(for: date(17, 8), now: date(13, 21), calendar: cal, style: english24)
+        XCTAssertEqual(NextStrapAlarm.statement(for: nil, now: date(13, 21), strapRefuses: false, calendar: cal, style: english24), "No alarm set")
+        XCTAssertEqual(NextStrapAlarm.statement(for: nil, now: date(13, 21), strapRefuses: true, calendar: cal, style: english24), "Strap alarm not set")
+        XCTAssertEqual(NextStrapAlarm.statement(for: date(14, 6), now: date(13, 21), strapRefuses: false, calendar: cal, style: english24), "Alarm 06:00")
+        let later = NextStrapAlarm.statement(for: date(17, 8), now: date(13, 21), strapRefuses: false, calendar: cal, style: english24)
         XCTAssertTrue(later.hasPrefix("Alarm Sat"), later)
+    }
+
+    /// DX23876/noop_forge#165: 07:00 was sent, the strap answered 11:00. While it is sent again nothing changes; an
+    /// answer that stands is named with both times, and nothing promises 07:00 any more.
+    func testAStrapThatNamesAnotherTimeIsNotShownAsSet() throws {
+        let suite = "noop.nextstrapalarm.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        let seven = 1_798_059_600, eleven = 1_798_074_000
+        let answered = Date(timeIntervalSince1970: 1_798_037_365)
+        d.set(seven, forKey: "alarm.lastArmSentEpoch")
+        d.set("whoop-a", forKey: "alarm.lastArmDeviceId")
+        d.set(answered.timeIntervalSince1970 - 1, forKey: "alarm.lastArmAt")
+        XCTAssertFalse(NextStrapAlarm.strapRefuses(at: answered, defaults: d), "no answer is no refusal")
+        d.set(eleven, forKey: "alarm.lastReportedEpoch")
+        d.set("whoop-a", forKey: "alarm.lastReportedDeviceId")
+        d.set(answered.timeIntervalSince1970, forKey: "alarm.lastReportedAt")
+
+        XCTAssertFalse(NextStrapAlarm.strapRefuses(at: answered.addingTimeInterval(5), defaults: d))
+        XCTAssertTrue(NextStrapAlarm.strapRefuses(at: answered.addingTimeInterval(31), defaults: d))
+        XCTAssertEqual(NextStrapAlarm.strapAnswer(at: answered, defaults: d),
+                       .init(held: .time(eleven), wanted: Date(timeIntervalSince1970: TimeInterval(seven))))
+        XCTAssertFalse(NextStrapAlarm.willArm(whoop5Detected: false, strapRefuses: true))
+
+        d.set(0, forKey: "alarm.lastReportedEpoch")
+        XCTAssertEqual(NextStrapAlarm.strapAnswer(at: answered, defaults: d)?.held, .nothing)
+        d.set(seven, forKey: "alarm.lastReportedEpoch")
+        XCTAssertFalse(NextStrapAlarm.strapRefuses(at: answered.addingTimeInterval(31), defaults: d))
     }
 
     /// Every alarm readout resolves through `NextStrapAlarm`. A screen that called `nextSmartAlarmDate`

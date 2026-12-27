@@ -7108,6 +7108,10 @@ class WhoopBleClient(
      * of `BLEManager.repeatRefusedArm`. Counting the refusals is [AlarmRefusals]' job.
      */
     private fun repeatRefusedArm(verdict: com.noop.analytics.AlarmReadback.Verdict) {
+        // The Tonight widget names the next alarm with the app closed. Once it is settled whether the strap took the
+        // alarm, it is drawn again, so an alarm the strap refused does not stand there as set.
+        handler.postDelayed({ com.noop.widget.TonightWidget.refreshSoon(context) },
+                            (com.noop.analytics.AlarmReadback.SETTLED_AFTER_S + 1) * 1_000L)
         val prefs = NoopPrefs.of(context)
         val arm = sentArm ?: return
         if (com.noop.analytics.AlarmReadback.clearsRejectionStreak(verdict) && !alarmClearedForRepeat) {
@@ -9825,6 +9829,14 @@ class WhoopBleClient(
                         // "unrecognised payload" hid the single most diagnostic signal in a "didn't buzz"
                         // report: SET went out, strap kept nothing. Name it plainly. Log-only. Twin of Swift.
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
+                        // Kept like any other answer, 0 for "nothing stored": an older time left standing here would
+                        // name an alarm the strap no longer has.
+                        NoopPrefs.of(context).edit()
+                            .putLong("alarm.lastReportedEpoch", 0L)
+                            .putString("alarm.lastReportedDeviceId", deviceId)
+                            .putString("alarm.lastReportedRaw", raw)
+                            .putLong("alarm.lastReportedAt", System.currentTimeMillis())
+                            .apply()
                         val refused = AlarmRefusals.onReadback(NoopPrefs.of(context), null, deviceId, System.currentTimeMillis())
                         log("Alarm: strap reports NO alarm currently stored (epoch 0)" +
                             (if (refused) " — the arm did not persist on the strap (raw $raw)"

@@ -125,7 +125,8 @@ object TonightWidget {
         // takes an alarm only with the protocol probes on, and an alarm it never gets is not named.
         val whoop5 = NoopPrefs.of(app).getString("noop.selectedWhoopModel", null) == WhoopModel.WHOOP5_MG.name ||
             (app as? NoopApplication)?.bleIfBuilt?.state?.value?.whoop5Detected == true
-        val reaches = !watch && (!whoop5 || PuffinExperiment.from(app).isEnabled)
+        val reaches = !watch && (!whoop5 || PuffinExperiment.from(app).isEnabled) &&
+            !com.noop.ble.AlarmRefusals.strapRefuses(NoopPrefs.of(app), nowMs)
         val strap = if (reaches && NoopPrefs.smartAlarmEnabled(app)) resolveStrapAlarm(
             enabled = true, follows = NoopPrefs.smartAlarmFollowsPhone(app), minutes = NoopPrefs.smartAlarmMinutes(app),
             weekdays = NoopPrefs.smartAlarmWeekdays(app), overrides = NoopPrefs.smartAlarmDayOverrides(app),

@@ -150,4 +150,42 @@ public enum AlarmReadback {
 
     /// Whether this verdict is evidence the strap DID accept, which clears the streak.
     public static func clearsRejectionStreak(_ verdict: Verdict) -> Bool { verdict == .matches }
+
+    /// What the strap last said it holds, when that is not the alarm it was sent.
+    public enum Held: Equatable {
+        /// Another time, as the strap named it.
+        case time(Int)
+        /// It says it holds no alarm.
+        case nothing
+    }
+
+    /// The strap's last answer about the alarm sent last, or nil when it says nothing against that alarm: it names the
+    /// same time, came from another strap, is older than the alarm, or either time has passed (an alarm that rang is
+    /// gone for a good reason). A stored answer of 0 is the strap's "nothing stored".
+    public static func heldInstead(sentEpoch: Int, reportedEpoch: Int?, sentDeviceId: String?, reportedDeviceId: String?,
+                                   sentAt: Double?, reportedAt: Double?, now: Int) -> Held? {
+        guard let reportedEpoch, sentEpoch > now else { return nil }
+        if reportedEpoch <= 0 {
+            return noAlarmVerdict(sentDeviceId: sentDeviceId, reportedDeviceId: reportedDeviceId,
+                                  sentAt: sentAt, reportedAt: reportedAt) == .reportsNoAlarm ? .nothing : nil
+        }
+        guard verdict(sentEpoch: sentEpoch, reportedEpoch: reportedEpoch, sentDeviceId: sentDeviceId,
+                      reportedDeviceId: reportedDeviceId, sentAt: sentAt, reportedAt: reportedAt) == .mismatch,
+              reportedEpoch > now else { return nil }
+        return .time(reportedEpoch)
+    }
+
+    /// How many refusals in a row the wearer is told about at once.
+    public static let warnAt = 2
+
+    /// How long an answer may stand unrepaired, in seconds, before the wearer is told although the count is lower: an
+    /// alarm is sent again within a few seconds, and a link that drops in between would otherwise leave the wanted time
+    /// on screen as if it were set.
+    public static let settledAfter = 30
+
+    /// Whether the screens must say that the strap did not take the alarm, and may not show the wanted time as set.
+    /// `answerAge` is how many seconds ago the strap answered.
+    public static func strapRefuses(streak: Int, held: Held?, answerAge: Int) -> Bool {
+        streak >= warnAt || (held != nil && answerAge >= settledAfter)
+    }
 }

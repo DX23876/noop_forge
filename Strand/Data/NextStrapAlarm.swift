@@ -22,9 +22,44 @@ enum NextStrapAlarm {
 
 
     /// Whether an alarm set in NOOP reaches the strap at all. A WHOOP 5/MG only takes one with the Puffin
-    /// experiments on; without them nothing buzzes, so nothing may promise that it will.
-    static func willArm(whoop5Detected: Bool) -> Bool {
-        !(whoop5Detected && !PuffinExperiment.isEnabled)
+    /// experiments on; without them nothing buzzes, so nothing may promise that it will. Neither may a strap that
+    /// answered with another time or none (`strapRefuses`).
+    static func willArm(whoop5Detected: Bool, strapRefuses: Bool) -> Bool {
+        !(whoop5Detected && !PuffinExperiment.isEnabled) && !strapRefuses
+    }
+
+    /// The strap's answer against the alarm sent last, with the time that was wanted.
+    struct StrapAnswer: Equatable {
+        let held: AlarmReadback.Held
+        let wanted: Date
+    }
+
+    /// What the strap last said it holds instead of the alarm it was sent, nil when it says nothing against it.
+    static func strapAnswer(at now: Date, defaults d: UserDefaults = .standard) -> StrapAnswer? {
+        guard let sent = d.object(forKey: "alarm.lastArmSentEpoch") as? Int,
+              let held = AlarmReadback.heldInstead(
+                sentEpoch: sent, reportedEpoch: d.object(forKey: "alarm.lastReportedEpoch") as? Int,
+                sentDeviceId: d.string(forKey: "alarm.lastArmDeviceId"),
+                reportedDeviceId: d.string(forKey: "alarm.lastReportedDeviceId"),
+                sentAt: d.object(forKey: "alarm.lastArmAt") as? Double,
+                reportedAt: d.object(forKey: "alarm.lastReportedAt") as? Double,
+                now: Int(now.timeIntervalSince1970)) else { return nil }
+        return StrapAnswer(held: held, wanted: Date(timeIntervalSince1970: TimeInterval(sent)))
+    }
+
+    /// Whether the strap did not take the alarm, for every screen that names the next one. Reads what the connection
+    /// stored, so it also holds while no strap is connected.
+    static func strapRefuses(at now: Date, defaults d: UserDefaults = .standard) -> Bool {
+        AlarmReadback.strapRefuses(streak: d.integer(forKey: "alarm.rejectStreak"),
+                                   held: strapAnswer(at: now, defaults: d)?.held,
+                                   answerAge: Int(now.timeIntervalSince1970 - d.double(forKey: "alarm.lastReportedAt")))
+    }
+
+    /// `strapRefuses` for the alarm that is on now: one the wearer switched off is refused by nobody, and a watch
+    /// wearer's alarm rings on the watch, whatever a strap said before.
+    @MainActor static func activeStrapRefuses(at now: Date) -> Bool {
+        guard let model = AppModel.shared, model.behavior.smartAlarmEnabled else { return false }
+        return model.deviceRegistry?.activeDeviceId != HealthPlatformDevice.appleWatch && strapRefuses(at: now)
     }
 
     /// Whether this iPhone holds an alarm of its own for the same times, as the system last confirmed it
@@ -73,7 +108,8 @@ enum NextStrapAlarm {
     /// Sleep page). The caller's clock goes in, so lines drawn from one tick name one moment.
     @MainActor static func next(_ behavior: BehaviorStore, whoop5Detected: Bool, from now: Date) -> Date? {
         // The phone's alarm keeps the promise when the strap cannot.
-        date(enabled: behavior.smartAlarmEnabled, willArm: willArm(whoop5Detected: whoop5Detected) || phoneRings,
+        date(enabled: behavior.smartAlarmEnabled,
+             willArm: willArm(whoop5Detected: whoop5Detected, strapRefuses: activeStrapRefuses(at: now)) || phoneRings,
              minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
              overrides: WindDownNudge.perDayWakeOverrides, followsPhone: behavior.smartAlarmFollowsPhone,
              phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: now)
@@ -81,8 +117,12 @@ enum NextStrapAlarm {
 
     /// What a bedtime card says about the alarm: "Alarm 7:00", with the weekday when it rings more than a day from now,
     /// or that none is set. The planned wake time the bedtime counts back from is not an alarm and is never named here.
-    static func statement(for fire: Date?, now: Date, calendar: Calendar = .current, style: Style = .app) -> String {
-        guard let fire else { return String(localized: "No alarm set") }
+    /// `strapRefuses` says why there is none although the wearer set one.
+    static func statement(for fire: Date?, now: Date, strapRefuses: Bool, calendar: Calendar = .current,
+                          style: Style = .app) -> String {
+        guard let fire else {
+            return strapRefuses ? String(localized: "Strap alarm not set") : String(localized: "No alarm set")
+        }
         let soon = fire.timeIntervalSince(now) <= 24 * 3600
         let time = style.format(fire, skeleton: soon ? "" : "EEE", calendar: calendar)
         return String(localized: "Alarm \(time)")
