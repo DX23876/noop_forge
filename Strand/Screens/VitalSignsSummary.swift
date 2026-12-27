@@ -82,9 +82,9 @@ struct BodyVitalReading: Identifiable {
         switch (banding.band, banding.basis) {
         case (.noData, _):               return String(localized: "No data")
         case (.inRange, .personal):      return String(localized: "In your range")
-        case (.outOfRange, .personal):   return String(localized: "Off baseline")
-        case (.inRange, .population):    return String(localized: "Typical range")
-        case (.outOfRange, .population): return String(localized: "Outside range")
+        case (.outOfRange, .personal):   return String(localized: "Outside your range")
+        case (.inRange, .population):    return String(localized: "In the typical range")
+        case (.outOfRange, .population): return String(localized: "Outside the typical range")
         }
     }
 

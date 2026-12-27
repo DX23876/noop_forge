@@ -169,18 +169,38 @@ struct ForgeHealthView: View {
         case "areas":
             // "All in Health": one list of everything the tab holds, in place of the three area pages. It keeps the
             // stored section name, so a wearer's arranged order still finds it.
-            ForgeHealthAllIn()
+            ForgeHealthAllIn(without: pagesAbove)
         default:
             EmptyView()
         }
+    }
+
+    /// The pages this tab already opens above its list; a section the wearer hid takes its door with it, so that page
+    /// comes back as a row (as on Training). Android keeps the same list (`healthPagesAbove`).
+    private var pagesAbove: Set<AppPages.ID> {
+        var above: Set<AppPages.ID> = []
+        let visible = layoutStore.layout.visible
+        if visible.contains("vitals") { above.formUnion([.vitals, .weight, .stress, .mood, .breathe]) }
+        if visible.contains("longTerm"), healthspanEnabled { above.insert(.ageless) }
+        return above
     }
 
     /// The section title and its compact summary, worded by the same resolver as the Heart page.
     private var vitalsHead: some View {
         let head = ForgeVitalsReadout.head(vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
         return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            Text("Your vitals").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Your vitals").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: NoopMetrics.space2)
+                // All of them against the wearer's usual on one page; it was a row at the foot that named the heading again.
+                NavigationLink(value: ForgeRoute.vitalBands) {
+                    Text("All").font(ForgeFont.body).foregroundStyle(ForgeColor.accent)
+                        .padding(.leading, 24).tapArea(12)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Each vital against your usual"))
+            }
             Text(head.title)
                 .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -190,7 +210,6 @@ struct ForgeHealthView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, NoopMetrics.space1)
     }
 
     /// The strap's blood-oxygen figure is an estimate, not a calibrated reading, and the tile says so.
@@ -310,13 +329,12 @@ extension ForgeHealthView {
             }
             if !editingTiles {
                 Button { withAnimation(.snappy) { editingTiles = true } } label: {
-                    Text(tiles.isEmpty ? String(localized: "Edit Vitals") : String(localized: "Hold a tile to edit the grid"))
+                    Text("Edit Vitals")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: NoopMetrics.controlHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Edit Vitals"))
             }
         }
         .strandHaptic(.engage, trigger: editingTiles)

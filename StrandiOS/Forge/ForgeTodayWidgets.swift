@@ -526,7 +526,7 @@ struct ForgeTodayWidgetArea: View {
             // Said in words under the tiles (usability round, 2026-12-26): nobody finds a hold on their own.
             if !editing {
                 Button(action: onEdit) {
-                    Label("Change tiles", systemImage: "square.grid.2x2")
+                    Label("Arrange page", systemImage: "square.grid.2x2")
                         .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -43,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -98,10 +98,40 @@ private fun Modifier.fillMaxWidthHeight(): Modifier = this.then(Modifier.fillMax
 @Composable
 private fun FigureButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     val colors = Forge.colors
-    Box(Modifier.size(44.dp).background(colors.surfaceTop, CircleShape).clickable(role = Role.Button, onClickLabel = label,
+    Box(Modifier.size(48.dp).background(colors.surfaceTop, CircleShape).clickable(role = Role.Button, onClickLabel = label,
                                                                                    onClick = onClick),
         contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = label, tint = Forge.colors.trainingAccent, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Turns the figure, with the side it turns to in a word beside the symbol (iOS `figureControls`). */
+@Composable
+private fun TurnButton(label: String, onClick: () -> Unit) {
+    Row(Modifier.heightIn(min = 48.dp).background(Forge.colors.surfaceTop, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space3),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Rounded.Autorenew, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(18.dp))
+        Text(label, style = Forge.type.caption, color = Forge.colors.trainingAccent)
+    }
+}
+
+/** What the figure's colours mean, one line under it: from little to much, or weaker and stronger (iOS `legend`). */
+@Composable
+private fun MuscleLegend(mode: MuscleMode) {
+    val t = com.noop.core.StudioText
+    val (low, high, colors) = when (mode) {
+        MuscleMode.Balance -> Triple(t.t("Less work"), t.t("More work"), ForgeBodyStyle.scale())
+        MuscleMode.Fatigue -> Triple(t.t("Rested"), t.t("Still tired"), ForgeBodyStyle.fatigueScale())
+        MuscleMode.Strength -> Triple(t.t("Weaker"), t.t("Stronger"),
+            listOf(ForgeTokens.StrandPalette.statusCritical.resolve(), ForgeTokens.StrandPalette.metricCyan.resolve(),
+                   ForgeTokens.StrandPalette.recovery100.resolve()))
+    }
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2, Alignment.CenterHorizontally)) {
+        Text(low, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        Box(Modifier.size(96.dp, 6.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(colors), CircleShape))
+        Text(high, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
 
@@ -139,9 +169,9 @@ fun MuscleAnalyticsSurface(muscles: CoreTraining.MuscleAnalytics, compact: Boole
                              val best = MuscleMapArt.ids(slug, ids).maxByOrNull { score(muscles, mode, it) }
                              if (best != null) onOpen(mode, best)
                          })
-            Column(Modifier.align(Alignment.TopEnd), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                FigureButton(Icons.Rounded.Autorenew,
-                             stringResource(if (back) R.string.forge_th_front else R.string.forge_th_back)) { back = !back }
+            Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End,
+                   verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                TurnButton(stringResource(if (back) R.string.forge_th_front else R.string.forge_th_back)) { back = !back }
                 if (figureIsChosen) {
                     Box {
                         FigureButton(Icons.Rounded.Accessibility,
@@ -163,6 +193,7 @@ fun MuscleAnalyticsSurface(muscles: CoreTraining.MuscleAnalytics, compact: Boole
         if (ids.isEmpty()) {
             Text(stringResource(mode.empty), style = Forge.type.subhead, color = colors.textSecondary)
         } else {
+            MuscleLegend(mode)
             CoverageRow(muscles, mode)
             if (!compact) {
                 Column {
@@ -192,8 +223,11 @@ private fun CoverageRow(muscles: CoreTraining.MuscleAnalytics, mode: MuscleMode)
     }
     val tint = Forge.colors.textSecondary
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Label(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_th_sets_mapped, coverage.mappedSets, coverage.workingSets), tint)
-        Label(Icons.Rounded.Speed, stringResource(R.string.forge_th_rated, coverage.ratedSets), tint)
+        // Only what the wearer can act on, as iOS: sets still without a muscle, not how many were mapped and rated.
+        if (coverage.mappedSets < coverage.workingSets) {
+            Label(Icons.Rounded.FitnessCenter, com.noop.core.StudioText.t("Sets not yet linked to a muscle: %lld",
+                                                                          coverage.workingSets - coverage.mappedSets), tint)
+        }
         if (mode == MuscleMode.Balance && !muscles.personalBaseline) {
             Text(stringResource(R.string.forge_th_baseline_growing), style = Forge.type.caption, color = tint)
         }

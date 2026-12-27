@@ -32,6 +32,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         let exerciseId: String
         let title: String
         let line: String
+        /// What the button does, in its own words: "Take it" said nothing about what is taken.
+        let take: String
         var id: String { offerId }
     }
     struct Eased: Encodable, Equatable, Identifiable {
@@ -44,6 +46,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         let offer: MuscleDoseOffer
         let title: String
         let line: String
+        /// What the button does (see `Stall.take`).
+        let take: String
         var id: String { offer.id }
     }
     struct ChangedDose: Encodable, Equatable, Identifiable {
@@ -93,7 +97,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         stalls = offers.stalls.map {
             Stall(offerId: $0.id, exerciseId: $0.exerciseId,
                   title: String(localized: "\(exercise($0.exerciseId)) stands still"),
-                  line: String(localized: "No new best in \($0.sessions) sessions. Take it easier for a week, only here?"))
+                  line: String(localized: "No new best in \($0.sessions) sessions. A lighter week for this exercise often helps."),
+                  take: String(localized: "Go lighter for a week"))
         }
         eased = offers.eased.map {
             Eased(exerciseId: $0.exerciseId, title: exercise($0.exerciseId),
@@ -329,9 +334,11 @@ enum StrengthRoundText {
         let muscle = TrainingDisplayNames.muscle(offer.muscleId)
         return offer.sets > 0
             ? .init(offer: offer, title: String(localized: "\(muscle): one set more a week?"),
-                    line: String(localized: "You had more in you two sessions in a row."))
+                    line: String(localized: "You had more in you two sessions in a row."),
+                    take: String(localized: "Add one set"))
             : .init(offer: offer, title: String(localized: "\(muscle): one set less a week?"),
-                    line: String(localized: "The last session was too much."))
+                    line: String(localized: "The last session was too much."),
+                    take: String(localized: "Drop one set"))
     }
 
     static func follow(_ next: VolumeRamp.Dose, now: VolumeRamp.Dose?) -> String {

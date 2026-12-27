@@ -22,8 +22,12 @@ struct ForgeWeekInRingsCard: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Trends").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                        Text("Charge, Effort and Rest over months").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .lineLimit(2)
+                        // The names in the rings' colours: what the card is about and its legend in one line.
+                        HStack(spacing: 10) {
+                            legend(DomainTheme.charge.productName, ForgeColor.charge)
+                            legend(DomainTheme.effort.productName, ForgeColor.effort)
+                            legend(DomainTheme.rest.productName, ForgeColor.rest)
+                        }
                     }
                     Spacer(minLength: NoopMetrics.space2)
                     Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
@@ -52,6 +56,14 @@ struct ForgeWeekInRingsCard: View {
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.refreshSeq) { await load() }
+    }
+
+    private func legend(_ name: String, _ color: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 7, height: 7).accessibilityHidden(true)
+            Text(verbatim: name).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
     }
 
     private static let dayKeyParser: DateFormatter = {

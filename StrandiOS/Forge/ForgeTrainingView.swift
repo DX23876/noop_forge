@@ -151,7 +151,11 @@ struct ForgeTrainingView: View {
                         case .history:
                             history
                         }
-                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.groups(.training))
+                        // Every page of the tab has one door: what a card, a heading's link, Analysis or History opens is
+                        // no row down here as well (owner's rule: a control in one place only).
+                        if page == .workouts {
+                            ForgeAllInFooter(tab: .training, groups: ForgeAllIn.groups(.training, without: pagesAbove))
+                        }
                     }
                     .padding(.horizontal, ForgeSpacing.gutter)
                     .offset(x: pageShift)
@@ -194,6 +198,18 @@ struct ForgeTrainingView: View {
         .onChange(of: session.hasLiveSession) { _, live in
             if !live { Task { await load(force: true) } }
         }
+    }
+
+    /// The pages this tab already opens above its list. A section the wearer hid takes its door with it, so that page
+    /// comes back as a row. Android keeps the same list (`trainingPagesAbove`).
+    private var pagesAbove: Set<AppPages.ID> {
+        // The card under the start button, "All" on History, the tiles on Analysis.
+        var above: Set<AppPages.ID> = [.exercises, .workouts, .strength, .endurance, .trainingLoad, .fitness]
+        let visible = layoutStore.layout.visible
+        if visible.contains("plans") { above.insert(.weekPlan) }
+        if visible.contains("week") { above.insert(.goals) }
+        if visible.contains("library"), hub.loaded, !hub.plan.routines.isEmpty { above.insert(.routines) }
+        return above
     }
 
     // MARK: Pages
@@ -638,13 +654,13 @@ struct ForgeTrainingView: View {
     private var analysis: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             analysisTile(TabRoute.trainingLoad, symbol: "chart.bar.fill", tint: ForgeColor.food,
-                         title: String(localized: "Training Load"), caption: String(localized: "How much you train"))
+                         title: AppPages.title(.trainingLoad), caption: String(localized: "How much you train"))
             analysisTile(ForgeRoute.fitnessProgress, symbol: "chart.line.uptrend.xyaxis", tint: ForgeColor.charge,
-                         title: TrainingFlagshipText.fitnessProgress, caption: String(localized: "What your training builds"))
+                         title: AppPages.title(.fitness), caption: String(localized: "What your training builds"))
             analysisTile(ForgeRoute.strength, symbol: "dumbbell.fill", tint: TrainingLane.strength.color,
-                         title: String(localized: "Strength"), caption: String(localized: "Sets, volume and records"))
+                         title: AppPages.title(.strength), caption: String(localized: "Sets, volume and records"))
             analysisTile(TabRoute.cardio, symbol: "figure.run", tint: TrainingLane.cardio.color,
-                         title: String(localized: "Cardio"), caption: String(localized: "Pace, distance and endurance"))
+                         title: AppPages.title(.endurance), caption: String(localized: "Pace, distance and endurance"))
         }
         .padding(.top, 12)
     }

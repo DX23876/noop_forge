@@ -34,7 +34,10 @@ object CoreStrengthRound {
     data class Way(val choice: String, val title: String, val detail: String)
     data class Day(val offerId: String, val title: String, val line: String, val ways: List<Way>)
     /** An offer or something in force, with what the core needs to act on it in [key]. */
-    data class Item(val key: String, val title: String, val line: String, val wire: JSONObject)
+    data class Item(val key: String, val title: String, val line: String, val wire: JSONObject) {
+        /** What accepting it does, in the core's words ("Go lighter for a week"); empty for something in force. */
+        val take: String get() = wire.optString("take")
+    }
     data class WeekRow(val title: String, val sets: Int, val baseSets: Int, val reason: String)
     data class Week(val title: String, val line: String, val rows: List<WeekRow>)
 

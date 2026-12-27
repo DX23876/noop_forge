@@ -74,8 +74,13 @@ private val ACTION_ICONS: Map<String, ImageVector> = mapOf(
  * canvas and not on the scene, so it takes the canvas ink: scene white was all but invisible under a light Today at night.
  */
 @Composable
-internal fun ForgeAllInFooter(tab: AllInTab, actions: Map<String, () -> Unit> = emptyMap(), onOpen: (MoreDest) -> Unit) {
-    val groups = rememberAppPages()?.lists?.get(tab.name) ?: return
+internal fun ForgeAllInFooter(tab: AllInTab, actions: Map<String, () -> Unit> = emptyMap(), without: Set<String> = emptySet(),
+                              onOpen: (MoreDest) -> Unit) {
+    val lists = rememberAppPages()?.lists?.get(tab.name) ?: return
+    // [without] are the pages the tab opens higher up; a single group left needs no heading of its own (as iOS).
+    val left = lists.map { group -> group to group.rows.filter { it.id !in without } }.filter { it.second.isNotEmpty() }
+    if (left.isEmpty()) return
+    val groups = left.map { (group, rows) -> CorePages.Group(group.title.takeIf { left.size > 1 }, rows) }
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Text(stringResource(tab.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text,
              modifier = Modifier.semantics { heading() })

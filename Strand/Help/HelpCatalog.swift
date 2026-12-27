@@ -83,7 +83,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var body: String {
         switch self {
         case .editTiles:
-            return String(localized: "Tap Change tiles under the tiles on Today, or hold any tile. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
+            return String(localized: "Tap Arrange page under the tiles on Today, or hold any tile. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
         case .arrangePages:
             return String(localized: "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.")
         case .rings:

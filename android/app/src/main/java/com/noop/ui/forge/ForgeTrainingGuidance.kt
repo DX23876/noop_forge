@@ -157,8 +157,8 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: 
                 Text(stringResource(R.string.forge_tg_enough_title),
                      style = if (embedded) Forge.type.headline else Forge.type.subhead, color = colors.text,
                      modifier = Modifier.weight(1f))
-                if (embedded) Text(stringResource(if (week.fromOwnGoal) R.string.forge_tg_your_goal_short
-                                                  else R.string.forge_tg_recommended_short),
+                if (embedded) Text(if (week.fromOwnGoal) stringResource(R.string.forge_tg_your_goal_short)
+                                   else com.noop.core.StudioText.t("Recommended goal"),
                                    style = Forge.type.caption, color = colors.textSecondary)
                 if (embedded) Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,
                                    modifier = Modifier.padding(start = 4.dp).size(18.dp))
@@ -175,7 +175,7 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: 
             val daysSpoken = stringResource(R.string.forge_tg_strength_days, week.strengthDays, week.strengthDaysLow)
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 EnoughMeasure(Icons.Rounded.DirectionsRun, green, stringResource(R.string.forge_tg_active_minutes),
-                              week.minutes, stringResource(R.string.forge_tg_of_target_min, week.targetLow), minutesSpoken,
+                              week.minutes, enoughGoal(week.minutes, week.targetLow, minutes = true), minutesSpoken,
                               Modifier.weight(1f)) {
                     val f = (week.minutes.toFloat() / maxOf(1, week.targetLow)).coerceIn(0f, 1f)
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(colors.inset)) {
@@ -183,7 +183,7 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: 
                     }
                 }
                 EnoughMeasure(Icons.Rounded.FitnessCenter, strengthTint, stringResource(R.string.forge_tg_strength_days_label),
-                              week.strengthDays, stringResource(R.string.forge_tg_of_target, week.strengthDaysLow), daysSpoken,
+                              week.strengthDays, enoughGoal(week.strengthDays, week.strengthDaysLow, minutes = false), daysSpoken,
                               Modifier.weight(1f)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         repeat(maxOf(1, week.strengthDaysLow)) { k ->
@@ -436,6 +436,15 @@ internal fun todayEffortTarget(ownCharge: Double?): ClosedFloatingPointRange<Dou
     return target
 }
 
+/** What the week's figure is measured against, in words: "4 / 2" read as a mistake (iOS `goalMinutes`, `goalDays`). */
+private fun enoughGoal(value: Int, target: Int, minutes: Boolean): String {
+    val t = com.noop.core.StudioText
+    return when {
+        minutes -> if (value >= target) t.t("Goal of %lld min reached", target) else t.t("Goal: %lld min", target)
+        else -> if (value >= target) t.t("Goal of %lld reached", target) else t.t("Goal: %lld", target)
+    }
+}
+
 /** One measure of "Enough this week": its symbol tile and label, the number against its target, then its meter. */
 @Composable
 private fun EnoughMeasure(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color,
@@ -449,11 +458,8 @@ private fun EnoughMeasure(icon: androidx.compose.ui.graphics.vector.ImageVector,
             Spacer(Modifier.width(8.dp))
             Text(label, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(value.toString(), style = Forge.type.title2, color = colors.text)
-            Spacer(Modifier.width(4.dp))
-            Text(target, style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
-        }
+        Text(value.toString(), style = Forge.type.title2, color = colors.text)
+        Text(target, style = Forge.type.caption, color = colors.textSecondary)
         meter()
     }
 }

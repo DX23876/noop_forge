@@ -170,6 +170,15 @@ enum TrainingGuidanceText {
     static var activeMinutesLabel: String { String(localized: "Active minutes") }
     static var strengthDaysLabel: String { String(localized: "Strength days") }
 
+    /// What the week's figure is measured against, under the figure: the goal, or that it is reached.
+    static func goalMinutes(_ minutes: Int, _ target: Int) -> String {
+        minutes >= target ? String(localized: "Goal of \(target) min reached") : String(localized: "Goal: \(target) min")
+    }
+
+    static func goalDays(_ days: Int, _ target: Int) -> String {
+        days >= target ? String(localized: "Goal of \(target) reached") : String(localized: "Goal: \(target)")
+    }
+
     static func minutesLine(_ week: EnoughWeek) -> String {
         String(localized: "\(week.equivalentMinutes) of \(week.target.minutesLow) active minutes")
     }
@@ -214,7 +223,7 @@ enum TrainingGuidanceText {
         return String(localized: "Last seven days: about as much training as usual")
     }
     static var ownGoalShort: String { String(localized: "Your goal") }
-    static var recommendedShort: String { String(localized: "Recommended") }
+    static var recommendedGoal: String { String(localized: "Recommended goal") }
     static var ownGoalToggle: String { String(localized: "Set my own goal") }
     static var ownGoalCaption: String {
         String(localized: "Your own goal replaces the recommendation in this card. Your focus still guides the advice.")

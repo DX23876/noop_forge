@@ -171,8 +171,16 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                     "vitals" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                         Column(Modifier.fillMaxWidth().arrangeHold(arrange),
                                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                            Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.headline,
-                                 color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.headline,
+                                     color = Forge.sceneInk.text, modifier = Modifier.weight(1f).semantics { heading() })
+                                // All of them against the wearer's usual on one page (iOS `vitalsHead`).
+                                val each = StudioText.t("Each vital against your usual")
+                                Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = each) { open(MoreDest.Vitals) }
+                                        .padding(start = 24.dp), contentAlignment = Alignment.Center) {
+                                    Text(stringResource(R.string.forge_tr_all_link), style = Forge.type.subhead, color = colors.accent)
+                                }
+                            }
                             if (!daysRead) {
                                 // Loading is not empty (`ForgeLoadPhase`): a quiet bar where the count will stand.
                                 val loadingLabel = stringResource(R.string.forge_a_loading)
@@ -269,7 +277,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                             Box(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
                                 .clickable(role = Role.Button, onClickLabel = editLabel) { editingTiles = true },
                                 contentAlignment = Alignment.Center) {
-                                Text(if (placed.isEmpty()) editLabel else StudioText.t("Hold a tile to edit the grid"),
+                                Text(editLabel,
                                      style = Forge.type.caption, color = Forge.sceneInk.secondary)
                             }
                         }
@@ -303,7 +311,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         // "All in Health" (navigation round 2026-12-17, as iOS's `ForgeHealthAllIn`): everything the tab
                         // holds, in place of the Vitals, Body and Mind area pages. Trends, the weekly report and the
                         // measures side by side stand on "History and comparison" (usability round, 2026-12-26).
-                        ForgeAllInFooter(AllInTab.health) { dest ->
+                        ForgeAllInFooter(AllInTab.health, without = healthPagesAbove(arrange.layout.visible, MoreDest.AgeLess.shown(context))) { dest ->
                             when (dest) {
                                 MoreDest.Cycle -> cycleOpen = true
                                 MoreDest.Mood -> openMeasure("mood")
@@ -371,6 +379,12 @@ internal fun rememberOpenSearch(): (() -> Unit)? {
     return { ForgeDesign.focusSearch = true; openMore() }
 }
 
+/** The pages this tab already opens above its list; a hidden section's page comes back as a row (iOS `pagesAbove`). */
+internal fun healthPagesAbove(visible: List<String>, ageless: Boolean): Set<String> = buildSet {
+    if ("vitals" in visible) addAll(listOf("vitals", "weight", "stress", "mood", "breathe"))
+    if ("longTerm" in visible && ageless) add("ageless")
+}
+
 /** A section's title above its card, as iOS's `ForgeSectionHeading`: bold, sentence case. */
 @Composable
 private fun Heading(text: String) {
@@ -426,8 +440,8 @@ private fun VitalBadge(v: Vital) {
     val inRange = v.banding.band == VitalBands.Band.IN_RANGE
     val (text, tint) = when {
         v.isEstimate -> stringResource(R.string.forge_h_badge_estimated) to colors.textSecondary
-        inRange -> stringResource(if (personal) R.string.forge_h_badge_in_range else R.string.forge_h_badge_typical) to colors.chargeInk
-        else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to forgeWarning(Palette.statusWarningForeground)
+        inRange -> (if (personal) stringResource(R.string.forge_h_badge_in_range) else StudioText.t("In the typical range")) to colors.chargeInk
+        else -> StudioText.t(if (personal) "Outside your range" else "Outside the typical range") to forgeWarning(Palette.statusWarningForeground)
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
     // Words in the state's ink without a chip, as iOS's `ForgeBadge`; a long verdict wraps at a large font scale.

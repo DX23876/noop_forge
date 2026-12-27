@@ -882,7 +882,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.GridView, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(ForgeMetrics.space2))
-                Text(com.noop.core.StudioText.t("Change tiles"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                Text(com.noop.core.StudioText.t("Arrange page"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
             }
         }
     }

@@ -134,9 +134,9 @@ private fun DayOffer(day: CoreStrengthRound.Day, state: StrengthRoundState) {
 private fun Offer(item: CoreStrengthRound.Item, take: () -> Unit, keep: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         StrengthWords(item.title, item.line)
-        val takeIt = StudioText.t("Take it")
+        val takeIt = item.take
         val said = "$takeIt, ${item.title}"
-        // "Keep my plan" keeps its words on one line and "Take it" fills the rest; with large text one stands under
+        // "Keep my plan" keeps its words on one line and the offer fills the rest; with large text one stands under
         // the other.
         if (LocalDensity.current.fontScale > 1.3f) {
             StrengthButton(takeIt, Modifier.fillMaxWidth(), description = said, onClick = take)
