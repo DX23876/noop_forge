@@ -7,6 +7,7 @@ import Foundation
 enum SpokenSetClauseWords {
     static let tables: [String: [(SpokenSetWord, String)]] = [
         "en": [
+            (.result, "had to rack it after|had to rack it at|had to stop at|had to stop after|had to bail at|had to bail after"),
             (.secondsOf(75), "a minute and a quarter|minute and a quarter"), (.result, "grip gave out at|my grip gave out at|grip went at|gave out at|gave out after|died at|it s|its|s"), (.rest, "i rested|had rested"), (.filler, "before that"),
             (.today, "this one|this one was|this was|this set was"),
             (.filler, "exactly|exact|for real"),
@@ -34,6 +35,7 @@ enum SpokenSetClauseWords {
             (.shortOf, "short of|shy of|away from"),
         ],
         "de": [
+            (.result, "aber bei"), (.filler, "war schicht|war schluss|war feierabend|war sense"), (.not, "waren keine|waren übrigens keine|waren doch keine|war doch keine"),
             (.warmup, "zum warmwerden|zum aufwärmen|zum warm werden|warm gemacht mit"), (.result, "wieder nur|nochmal nur|dafür|dafür nur"), (.filler, "s|erstmal|vorher|davor hab ich"), (.secondsOf(75), "eineinviertel minuten|eine minute fünfzehn"), (.rest, "hab pausiert|ausgeruht"),
             (.today, "dieser war|der hier war|dieser|der war jetzt"),
             (.last, "hab mich vertan|vertan|hab mich verzählt|das eben|das eben waren|der eben war"),
@@ -67,6 +69,7 @@ enum SpokenSetClauseWords {
             (.shortOf, "vor der|fehlte zur|fehlte zu|hat gefehlt zu"),
         ],
         "es": [
+            (.other, "el compañero|la compañera|un compañero|el entrenador|el monitor|un colega"), (.filler, "paré porque quise|y paré porque quise"),
             (.reps, "repe|repes"), (.secondsOf(75), "un minuto y cuarto|minuto y cuarto|un minuto y un cuarto"), (.rest, "descansé|he descansado|descansando"), (.filler, "antes de eso"), (.result, "otra vez solo"),
             (.today, "esta|esta era|esta ha sido|esta fue"),
             (.warmup, "no cuentan eran de calentar|de calentar|para calentar|eran de calentar"),
@@ -96,6 +99,7 @@ enum SpokenSetClauseWords {
             (.filler, "le he metido|le he puesto|le puse|le metí|de ellas|me|se|total"),
         ],
         "fr": [
+            (.other, "le coach|un pote|un mec|le voisin"),
             (.filler, "d affilée|affilée|à la suite|avant ça"), (.reserveBefore, "il m en restait encore|il me restait encore|il m en restait|il en restait encore"), (.same, "même nombre|le même nombre|même poids même nombre|même poids mêmes reps|rebelote même poids même nombre"), (.secondsOf(75), "une minute et quart|une minute et quart|minute et quart|une minute quinze"), (.rest, "je me suis reposé|je me suis reposée|reposé|reposée"),
             (.today, "celle ci|celle ci c était|cette série|cette série c était"),
             (.last, "la série d avant|la série d avant c était|celle d avant|celle d avant c était|j avais mal compté|j ai mal compté"),
@@ -125,6 +129,7 @@ enum SpokenSetClauseWords {
             (.less, "j ai enlevé"), (.filler, "j ai mis"),
         ],
         "it": [
+            (.other, "il compagno|un amico|il personal trainer|l istruttore|un tizio"), (.today, "stavolta"),
             (.secondsOf(75), "un minuto e un quarto|minuto e un quarto"), (.rest, "ho riposato|riposato|dopo aver riposato"), (.filler, "prima di questo|di fila"),
             (.today, "questa|questa era|questa qui|questa è stata"),
             (.last, "quella di prima|quella di prima era|quella prima|ho contato male|ho sbagliato a contare"),
@@ -152,6 +157,7 @@ enum SpokenSetClauseWords {
             (.filler, "ho messo"),
         ],
         "pt": [
+            (.other, "o colega|um colega|o treinador|um amigo|o parceiro"),
             (.secondsOf(75), "um minuto e um quarto|minuto e um quarto"), (.rest, "descansei|depois de descansar"), (.filler, "antes disso|seguidas|de seguida"),
             (.today, "esta|esta foi|esta era"),
             (.aim, "ia para|ia para as|ia para os|ia às"),
@@ -180,6 +186,7 @@ enum SpokenSetClauseWords {
             (.less, "tirei"), (.plus, "acrescentei"), (.filler, "pus|meti|à rasca|a custo"),
         ],
         "pl": [
+            (.tens, "dych|dychy|dyszki|dyszek"), (.other, "trener|jakiś gość|asekurant"),
             (.secondsOf(75), "minuta i kwadrans|minutę i kwadrans"), (.rest, "odpoczywałem|odpoczywałam|odpocząłem|odpoczęłam"), (.filler, "przedtem|wcześniej odpocząłem|pod rząd|poszło"), (.result, "znowu tylko"),
             (.today, "ta|ta była|ta seria"),
             (.last, "źle policzyłem|źle policzyłam|ta przed chwilą"),
@@ -207,6 +214,7 @@ enum SpokenSetClauseWords {
             (.less, "zdjąłem|zdjęłam"), (.plus, "dorzuciłem|dorzuciłam"), (.filler, "założyłem|założyłam"), (.minutes, "minutach|minucie"),
         ],
         "ru": [
+            (.result, "вышло|вышло только|получилось|получилось только"), (.other, "тренер|какой то парень|напарник подстраховал"),
             (.secondsOf(75), "минута с четвертью|минуту с четвертью"), (.rest, "отдыхал|отдыхала|отдохнул|отдохнула"), (.filler, "перед этим|подряд"), (.rpe, "по рпе|рпе|на рпе"), (.result, "пусть будет|пусть будут|считаем|опять только|снова только"), (.reserve, "точно бы смог|точно бы смогла|бы ещё смог|смог бы ещё|раза точно бы смог|раз точно бы смог|раза бы смог|раза бы смогла"),
             (.today, "этот|этот был|в этом"),
             (.last, "прошлая|предыдущая|прошлый|я обсчитался|я обсчиталась|обсчитался|ошибся|ошиблась"),
@@ -235,6 +243,7 @@ enum SpokenSetClauseWords {
             (.less, "снял|сняла"),
         ],
         "zh": [
+            (.sameWeight, "一样重|一樣重|跟刚才一样重|跟剛才一樣重|跟上一组一样重|跟上一組一樣重|重量一样|重量一樣"), (.thanEarlier, "比平时|比平時|比往常|比昨天的|比昨天|比上周|比上週|比上次训练|比上次訓練"), (.aim, "教练叫我做|教練叫我做|教练让我做|教練讓我做|教练要我做|教練要我做"), (.result, "拉到|推到|做到|撑到|撐到"), (.filler, "就挂了|就掛了|强多了|強多了|就没力了|就沒力了"),
             (.extra, "比上一组多做了|比上一组多做|比上一组多拉了|比上一组多撑了|比上一组多撐了|比上一组多推了|比上一組多做了|比上一組多做|比上一組多拉了|比上一組多撑了|比上一組多撐了|比上一組多推了|比刚才多做了|比刚才多做|比刚才多拉了|比刚才多撑了|比刚才多撐了|比刚才多推了|比剛才多做了|比剛才多做|比剛才多拉了|比剛才多撑了|比剛才多撐了|比剛才多推了|比刚刚多做了|比刚刚多做|比刚刚多拉了|比刚刚多撑了|比刚刚多撐了|比刚刚多推了|比剛剛多做了|比剛剛多做|比剛剛多拉了|比剛剛多撑了|比剛剛多撐了|比剛剛多推了|比上组多做了|比上组多做|比上组多拉了|比上组多撑了|比上组多撐了|比上组多推了|比上組多做了|比上組多做|比上組多拉了|比上組多撑了|比上組多撐了|比上組多推了|多做了|多做|多拉了|多拉|多推了|多举了|多舉了|多撑了|多撐了|多了"), (.less, "少做了|少做|少拉了|少推了|少举了|少舉了|少撑了|少撐了"), (.secondsOf(75), "一分一刻"), (.filler, "中间没停|中間沒停|没停|沒停|应该|應該|最后一个是教练帮的|最後一個是教練幫的|教练帮的|教練幫的"), (.result, "又只有|还是只有|還是只有"), (.rest, "休息了|歇了"),
             (.other, "旁边那哥们|旁邊那哥們|哥们|哥們|那哥们"),
             (.last, "帮我改一下|幫我改一下|帮我改|幫我改|算错了|算錯了|数错了|數錯了"),

@@ -75,6 +75,7 @@ extension SpokenSet.Reading {
         try joinWords()
         if items.indices.filter({ tag($0) == .nthSet }).count > 1 { throw refuse(.severalSets) }
         dropComparisons()
+        dropTheLastOnes()
         dropRests()
         try dropFailed()
         try takeBack()
@@ -166,6 +167,11 @@ extension SpokenSet.Reading {
             else if case .word(.repsOf(let count)) = items[i].item { put(Double(count), .reps, at: i..<(i + 1)) }
             // Half a kilo by law on the mainland; elsewhere it stays unclear.
             else if let value = value(i), tag(i + 1) == .unclearPound, mainland { put(value / 2, .kg, at: i..<(i + 2)) }
+            else if let value = value(i), tag(i + 1) == .tens, value <= 30 { put(value * 10, .kg, at: i..<(i + 2)) }
+            // "A minute less five".
+            else if let whole = amount(at: i), whole.unit == .seconds, whole.value == 60, tag(whole.to) == .less, let less = value(whole.to + 1), less < 30, tag(whole.to + 2) == nil || tag(whole.to + 2) == .filler || tag(whole.to + 2) == .seconds {
+                put(60 - less, .seconds, at: i..<(whole.to + 2 + (tag(whole.to + 2) == .seconds ? 1 : 0)))
+            }
             else if let value = value(i), tag(i + 1) == .pood { put(value * 16, .kg, at: i..<(i + 2)) }
             else if let value = value(i), tag(i + 1) == .plates, context.unit == .lb, value == value.rounded(), (1...6).contains(value) {
                 put(45 + 90 * value, .lb, at: i..<(i + 2)); likely = true
@@ -210,6 +216,16 @@ extension SpokenSet.Reading {
             if from < at, let step = amount(at: from - 1) ?? amount(at: from - 2), step.to >= from, step.value <= 20 { from = step.from }
         }
         items.replaceSubrange(from..<to, with: [(.mark(","), items[from].start, items[to - 1].end)])
+    }
+
+    /// "80 for 8, the last two were ugly", "a minute twenty, the last ten seconds I was shaking": a part of the set.
+    private mutating func dropTheLastOnes() {
+        guard let at = items.indices.dropFirst(2).first(where: { tag($0) == .last && isComma($0 - 1) && value($0 + 1) != nil }), let part = amount(at: at + 1), part.unit == nil || part.unit == .reps || part.unit == .seconds else { return }
+        let to = items.indices[part.to...].first(where: isComma) ?? items.count
+        guard !(part.to..<to).contains(where: { value($0) != nil }), (part.to..<to).contains(where: { tag($0) != .filler }),
+              (0..<at).compactMap({ amount(at: $0) }).contains(where: { ($0.unit == part.unit || $0.unit == nil || part.unit == nil) && $0.value > part.value && $0.unit != .kg && $0.unit != .lb }) else { return }
+        items.removeSubrange((at - 1)..<to)
+        likely = true
     }
 
     /// "80 for 5, the sixth did not go", "5, the fifth with help, so 4": what became of the next one changes nothing, and
@@ -374,6 +390,11 @@ extension SpokenSet.Reading {
             }
         }
         guard kept.contains(where: numbers) else { throw refuse(.notASet) }
+        // "Eight, but my mate lifted the last three": whose they were is not said.
+        if !turned, let theirs = dropped.last(where: { $0.1 == .someone })?.0, kept.last.map({ $0.upperBound <= theirs.lowerBound }) ?? false {
+            let most = theirs.compactMap { value($0) }.max() ?? 0
+            if kept.flatMap({ $0 }).contains(where: { value($0).map { $0 >= most } ?? false }) { likely = true }
+        }
         let own = kept.flatMap { Array(items[$0]) }
         // "Not", "can't" or a question in what was dropped is only harmless where the sentence clearly turns.
         if !turned, dropped.contains(where: { $0.0.contains { tag($0) == .stop } }) { throw refuse(.notASet) }

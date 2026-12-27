@@ -63,21 +63,35 @@ final class SpokenSetTests: XCTestCase {
 
     /// What matters most: a set that is wrong and carries no doubt is saved with one tap. None, over every phrase there is.
     func testNoWrongSetIsClear() throws {
-        for file in ["spoken-sets", "spoken-sets-blind", "spoken-sets-blind-2", "spoken-sets-review", "spoken-sets-hard", "spoken-sets-hard-2", "spoken-sets-hard-3", "spoken-sets-hard-4"] {
+        for file in ["spoken-sets", "spoken-sets-blind", "spoken-sets-blind-2", "spoken-sets-review", "spoken-sets-hard", "spoken-sets-hard-2", "spoken-sets-hard-3", "spoken-sets-hard-4", "spoken-sets-hard-5"] {
             let count = try Self.count(file)
             XCTAssertEqual(count.wrongAndClear, [], file)
+        }
+    }
+
+    /// "Ten kilos heavier than usual" is no load of ten kilos, in any language.
+    func testAComparisonWithAnotherDayIsNoLoad() {
+        for (language, said) in [("en", "ten kilos heavier than usual, five reps"), ("de", "zehn Kilo schwerer als sonst, fünf Wiederholungen"), ("es", "diez kilos más que de costumbre, cinco repeticiones"),
+                                 ("fr", "dix kilos de plus que d'habitude, cinq répétitions"), ("it", "dieci chili in più del solito, cinque ripetizioni"), ("pt-PT", "dez quilos a mais do que o costume, cinco repetições"),
+                                 ("pl", "dziesięć kilo więcej niż zwykle, pięć powtórzeń"), ("ru", "на десять килограмм тяжелее чем обычно, пять повторений"),
+                                 ("zh", "比平时重了十公斤 推了五个"), ("zh", "比上周轻了五公斤 做了八个"), ("zh-Hant", "比平時重了十公斤 推了五下")] {
+            for context in ["b", "k"] {
+                guard let found = SpokenSet.read(said, context: Self.context(context, language: language)).proposal else { continue }
+                XCTAssertTrue(found.certainty != .clear || !found.missing.isEmpty || !found.notRecorded.isEmpty, "\(language) \(context) \(said)")
+            }
         }
     }
 
     /// Difficult phrases by an author who had not seen the reader.
     func testTheDifficultPhrases() throws { try ask("spoken-sets-hard", atLeast: 30, best: 30) }
 
-    /// Three sets by authors who had not seen the reader either; it learned from each only after it had been measured on it
+    /// Four sets by authors who had not seen the reader either; it learned from each only after it had been measured on it
     /// (`docs/fork/handoff/core-input.md`).
     func testTheLaterDifficultPhrases() throws {
         try ask("spoken-sets-hard-2", atLeast: 50, best: 48)
         try ask("spoken-sets-hard-3", atLeast: 50, best: 47)
         try ask("spoken-sets-hard-4", atLeast: 50, best: 49)
+        try ask("spoken-sets-hard-5", atLeast: 50, best: 33)
     }
 
     /// Right, asked (refused, or offered with a doubt or a gap), and wrong without any doubt.

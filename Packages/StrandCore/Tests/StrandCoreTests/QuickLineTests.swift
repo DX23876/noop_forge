@@ -110,17 +110,18 @@ final class QuickLineTests: XCTestCase {
     /// Difficult lines by an author who had not seen the reader.
     func testTheDifficultLines() throws { try ask("lines-hard", atLeast: 30, best: 29) }
 
-    /// Three sets by authors who had not seen the reader either; it learned from each only after it had been measured on it
+    /// Four sets by authors who had not seen the reader either; it learned from each only after it had been measured on it
     /// (`docs/fork/handoff/core-input.md`).
     func testTheLaterDifficultLines() throws {
         try ask("lines-hard-2", atLeast: 50, best: 50)
         try ask("lines-hard-3", atLeast: 50, best: 46)
         try ask("lines-hard-4", atLeast: 50, best: 43)
+        try ask("lines-hard-5", atLeast: 50, best: 37)
     }
 
     /// What matters most: an entry that is wrong and carries no doubt is saved with one tap. None, over every phrase there is.
     func testNoWrongEntryIsClear() throws {
-        for file in ["lines-blind", "lines-blind-2", "lines-review", "lines-hard", "lines-hard-2", "lines-hard-3", "lines-hard-4"] {
+        for file in ["lines-blind", "lines-blind-2", "lines-review", "lines-hard", "lines-hard-2", "lines-hard-3", "lines-hard-4", "lines-hard-5"] {
             XCTAssertEqual(try count(file).wrongAndClear, [], file)
         }
     }
