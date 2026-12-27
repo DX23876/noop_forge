@@ -70,11 +70,12 @@ extension Repository.TimelineMetric {
 
 extension Repository {
     /// Why today has no value of `metric`, from what is stored (`MetricStates`); nil when there is one, or no store.
-    func missingState(_ metric: MetricStates.Metric, stress: DaytimeStress.Result? = nil) async -> ValueState? {
+    func missingState(_ metric: MetricStates.Metric, stress: DaytimeStress.Result? = nil, connected: Bool? = nil) async -> ValueState? {
         guard let store = await storeHandle() else { return nil }
         let now = Date(), reader = storeReader(store)
         var facts = await MetricStates.facts(reader: reader, snapshot: await TodaySnapshot.read(repo: self, now: now), days: days,
                                              window: SleepWindowProvider.current, now: now)
+        facts.connected = connected
         if let stress { facts = await MetricStates.adding(stress: stress, to: facts, reader: reader, now: now) }
         let state = MetricStates.resolve(metric, facts)
         return state.hasValue ? nil : state

@@ -1,7 +1,7 @@
 {"open_at_most": 0, "texts": [
   {"text": "Hours asleep trend", "file": "AsleepDurationCard.swift", "why": "unshown: no iPhone page opens the classic dashboard that holds this card"},
   {"text": "Last night's deficit", "file": "NightDetailCard.swift", "why": "unshown: no iPhone page opens the classic dashboard that holds this card"},
-  {"text": "Consistency compares your recent bedtimes — a wide spread scores low, even after a good night.", "file": "NightDetailCard.swift", "why": "unshown: no iPhone page opens the classic dashboard that holds this card"},
+  {"text": "Regularity compares your recent bedtimes. A wide spread scores low, even after a good night.", "file": "NightDetailCard.swift", "why": "unshown: no iPhone page opens the classic dashboard that holds this card"},
   {"text": "running balance", "file": "SleepDebtLedgerCard.swift", "why": "unshown: the iPhone draws this card without its section header"},
   {"text": "Couldn't open the database, so the sleep times weren't changed.", "file": "SleepNightEditing.swift", "why": "words: Android gives every night that cannot be reached one sentence, also said to change nothing (forge_sl_edit_failed_missing)"},
   {"text": "This night's stored record couldn't be found, so the times weren't changed.", "file": "SleepNightEditing.swift", "why": "words: This night's stored record couldn't be found, so nothing was changed. (forge_sl_edit_failed_missing)"},

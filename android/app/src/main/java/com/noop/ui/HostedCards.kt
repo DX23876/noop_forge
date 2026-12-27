@@ -72,7 +72,7 @@ enum class HostedCard(
      *  honouring the imported-consistency preference) from the wearer's SleepModel (#today-hosted-cards). The
      *  Sleep tab surfaces this metric only as a StatTile in the Night-detail grid; the Today host gives it a
      *  standalone card (ConsistencyHostCard) reading the SAME metric, so the value can't diverge. */
-    CONSISTENCY("sleep.consistency", "Consistency", "Sleep", Icons.Filled.Repeat),
+    CONSISTENCY("sleep.consistency", "Regularity", "Sleep", Icons.Filled.Repeat),
     /** Stress tab · "Stress" — today's hour-by-hour autonomic-load curve (#2040 follow-up). The FIRST
      *  card hosted from a tab other than Sleep, so [localizedOrigin] gains a branch for it. Read-only,
      *  like the hosted Stages card: the Stress tab keeps the interactive timeline with its scrubbing and
@@ -172,7 +172,7 @@ fun HostedCard.localizedTitle(): String = when (this) {
     HostedCard.SLEEP_DEBT -> stringResource(R.string.l10n_sleep_screen_sleep_debt_ledger_8cc9a992)
     HostedCard.STAGES -> stringResource(R.string.l10n_sleep_screen_stages_c1d33ad5)
     HostedCard.HOURS_VS_NEEDED -> stringResource(R.string.l10n_sleep_screen_hours_vs_needed_500a0aca)
-    HostedCard.CONSISTENCY -> stringResource(R.string.l10n_sleep_screen_consistency_0ea7b95e)
+    HostedCard.CONSISTENCY -> com.noop.core.StudioText.t("Regularity")
     HostedCard.STRESS_TODAY -> stringResource(R.string.hosted_card_stress_title)
     // The SAME titles the Trends tab gives these charts, so a hosted card is recognisably the card it
     // came from rather than a second name for the same thing.

@@ -440,7 +440,7 @@ private data class Shaped(val label: String, val value: Double, val typical: Dou
  */
 @Composable
 internal fun SleepShaped(night: CoreRead.Night, model: com.noop.ui.SleepModel?, row: DailyMetric?,
-                         steadiness: Double?) {
+                         nightRegularity: Double?) {
     val s = SleepSummary.of(night)
     val asleep = s.asleepMin.toDouble()
     val inBed = s.inBedMin.toDouble()
@@ -449,7 +449,7 @@ internal fun SleepShaped(night: CoreRead.Night, model: com.noop.ui.SleepModel?, 
     val regularity = StudioText.t("Regularity")
     val candidates = listOf(
         Shaped(efficiency, if (inBed > 0 && hasStageMinutes(night)) asleep / inBed * 100 else Double.NaN, model?.efficiency?.typical, "%"),
-        Shaped(regularity, steadiness ?: Double.NaN, model?.consistency?.typical, "%"),
+        Shaped(regularity, nightRegularity ?: Double.NaN, model?.consistency?.typical, "%"),
         Shaped(stringResource(R.string.forge_sl_breathing), row?.respRateBpm ?: Double.NaN, model?.respiratory?.typical, perMin),
     )
     // A figure the night lacks is left out, and so is one that never left zero (a measure still without nights).

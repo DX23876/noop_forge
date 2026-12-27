@@ -872,27 +872,7 @@ internal suspend fun nightDetailModel(viewModel: com.noop.ui.AppViewModel,
         consistency = load("sleep_consistency"), needMin = load("sleep_need_min"), debtMin = load("sleep_debt_min"),
         traits = runCatching { repo.restTraits(strap) }.getOrDefault(com.noop.analytics.RestTraitLookup.EMPTY))
     val habitual = runCatching { repo.habitualMidsleepSec(strap) }.getOrNull()
-    return com.noop.ui.fallbackSleepModel(days, imported, com.noop.ui.napSleepMinutesByDay(sleeps, habitual), sessions = sleeps)
-}
-
-/**
- * Steadiness of one night as iOS's `ForgeNightBreakdown.shaped` reads it (`SleepModel.consistencySeries` up to that
- * night): the imported score for the night's wake day when there is one, else the bedtime-onset regularity of the
- * sessions up to the night (`consistencySeries`, the same rule).
- */
-internal suspend fun nightSteadiness(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night, wakeDay: String): Double? {
-    val repo = viewModel.repo
-    val strap = viewModel.activeStrapId
-    val imported = runCatching {
-        repo.resolvedSeries("sleep_consistency", "my-whoop", wakeDay, wakeDay, strapDeviceId = strap).points
-    }.getOrDefault(emptyList()).firstOrNull()?.value
-    if (imported != null) return imported
-    fun localEndDay(ts: Long): String =
-        com.noop.analytics.AnalyticsEngine.dayString(ts, (java.util.TimeZone.getDefault().getOffset(ts * 1000) / 1000).toLong())
-    val sleeps = com.noop.data.WhoopRepository.mergeSleepRichness(
-        repo.sleepSessionsUnion(strap, 0L, night.endTs), repo.computedSleepSessionsUnion(strap, 0L, night.endTs)) { localEndDay(it.endTs) }
-        .filter { it.effectiveStartTs <= night.startTs + 3600 }
-    return com.noop.ui.consistencySeries(sleeps).latest
+    return com.noop.ui.fallbackSleepModel(days, imported, com.noop.ui.napSleepMinutesByDay(sleeps, habitual), regularity = com.noop.ui.nightRegularity(sleeps))
 }
 
 /**
@@ -1068,7 +1048,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
             }
             Column(anchor.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
-                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()))
+                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()),
+                                                                                         shownAsleepMin = SleepSummary.of(night).asleepMin)
                     "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
                         ForgeStageLanes(night, zone, viewModel, days, tiles)
                     }
@@ -1097,12 +1078,12 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         if (hasStageMinutes(night)) {
                             // The lanes above state each stage's length and its usual; the page lists the stages once.
                             if ("stages" !in shown || night.stages.isEmpty()) SleepStagesVsTypical(night, tiles)
-                            // The night's steadiness as last read for it, so a return to the tab draws it at once.
-                            val steadiness by produceCachedState<Double?>("sleep.steadiness.${viewModel.activeStrapId}.${night.startTs}",
+                            // The night's regularity as last read for it, so a return to the tab draws it at once.
+                            val regularity by produceCachedState<Double?>("sleep.regularity.${viewModel.activeStrapId}.${night.startTs}",
                                                                           null, night.startTs) {
-                                withContext(Dispatchers.IO) { runCatching { nightSteadiness(viewModel, night, key) }.getOrNull() }
+                                withContext(Dispatchers.IO) { com.noop.core.CoreNightRegularity.read(key)?.value }
                             }
-                            SleepShaped(night, tiles, days.lastOrNull { it.day == key }, steadiness)
+                            SleepShaped(night, tiles, days.lastOrNull { it.day == key }, regularity)
                         }
                         SleepThisNight(days, key, hasStageMinutes(night))
                         SleepNightHeartRateCard(night.startTs, night.endTs)

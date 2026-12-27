@@ -213,12 +213,14 @@ private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle
         // The menu-colour rule (ForgeMenuHues, revision 2 of 2026-12-18): the symbol on its hue's tile, on every hub row.
         ForgeMenuIcon(icon, tint, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
+        val large = isLargeText()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(title, style = Forge.type.body, color = colors.text)
-            if (subtitle.isNotEmpty()) Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary, maxLines = if (large) Int.MAX_VALUE else 2)
+            if (large && !value.isNullOrEmpty()) Text(value, style = Forge.type.caption, color = colors.textSecondary)
         }
         // The page's current setting at the end, as iOS's `ForgeHubRowLabel` value ("On", "Colorful").
-        if (!value.isNullOrEmpty()) {
+        if (!large && !value.isNullOrEmpty()) {
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(value, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
         }
@@ -403,8 +405,12 @@ internal fun SettingsFold(icon: ImageVector, tint: Color, title: String, value: 
             verticalAlignment = Alignment.CenterVertically) {
             ForgeMenuIcon(icon, tint, SettingsGlyphSize)
             Spacer(Modifier.width(ForgeMetrics.space3))
-            Text(title, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-            if (value != null) {
+            val large = isLargeText()
+            Column(Modifier.weight(1f)) {
+                Text(title, style = Forge.type.body, color = colors.text)
+                if (large && value != null) Text(value, style = Forge.type.body, color = colors.textSecondary)
+            }
+            if (!large && value != null) {
                 Spacer(Modifier.width(ForgeMetrics.space2))
                 Text(value, style = Forge.type.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                      modifier = Modifier.widthIn(max = 160.dp))

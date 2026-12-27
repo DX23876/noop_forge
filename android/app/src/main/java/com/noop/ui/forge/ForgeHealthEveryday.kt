@@ -58,7 +58,8 @@ internal fun ForgeHealthEverydayTiles(viewModel: AppViewModel, onWeight: () -> U
                                       onMood: () -> Unit, onBreathe: () -> Unit) {
     val units = UnitPrefs.system(LocalContext.current)
     val strap = viewModel.activeStrapId
-    val weight = everydaySeries(viewModel, "weight", "noop-weight", 120)
+    // The weigh-ins as Today's tile and the Weight page read them: every source, and a typed one wins its day.
+    val weight = everydaySeries(viewModel, "weight") { com.noop.core.CoreTile.history("weight").let { it.days.zip(it.values) } }
     val stress = everydaySeries(viewModel, "stress", "my-whoop", 60)
     val mood = everydaySeries(viewModel, MoodStore.MOOD_KEY, MoodStore.MOOD_DEVICE_ID, 60)
     fun read(key: String) = ForgeTabCache.isRead(cacheKey(key, strap))
@@ -85,16 +86,20 @@ private fun cacheKey(key: String, strap: String) = "health.everyday.$key.$strap"
 
 /** One measure's days, oldest first; what was read last stays on screen while a refresh reads again. */
 @Composable
-private fun everydaySeries(viewModel: AppViewModel, key: String, source: String, days: Long): List<Pair<String, Double>> {
+private fun everydaySeries(viewModel: AppViewModel, key: String, source: String, days: Long): List<Pair<String, Double>> =
+    everydaySeries(viewModel, key) {
+        val today = LocalDate.now()
+        viewModel.repo.resolvedSeries(key, source, today.minusDays(days).toString(), today.toString(),
+                                      strapDeviceId = viewModel.activeStrapId).points.map { it.day to it.value }
+    }
+
+@Composable
+private fun everydaySeries(viewModel: AppViewModel, key: String, read: suspend () -> List<Pair<String, Double>>): List<Pair<String, Double>> {
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val strap = viewModel.activeStrapId
     val points by produceCachedState(cacheKey(key, strap), emptyList<Pair<String, Double>>(), key, revision) {
         withContext(Dispatchers.IO) {
-            val today = LocalDate.now()
-            runCatching {
-                viewModel.repo.resolvedSeries(key, source, today.minusDays(days).toString(), today.toString(),
-                                              strapDeviceId = strap).points.map { it.day to it.value }
-            }.getOrDefault(emptyList())
+            runCatching { read() }.getOrDefault(emptyList())
         }
     }
     return points

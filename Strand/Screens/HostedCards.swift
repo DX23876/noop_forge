@@ -78,7 +78,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
         case .sleepDebt: return String(localized: "Sleep-debt ledger")
         case .stages: return String(localized: "Stages")
         case .hoursVsNeeded: return String(localized: "Hours vs Needed")
-        case .consistency: return String(localized: "Consistency")
+        case .consistency: return String(localized: "Regularity")
         case .stressToday: return String(localized: "Stress through the day")
         case .trendHRV: return String(localized: "Heart rate variability")
         case .trendRestingHR: return String(localized: "Resting heart rate")

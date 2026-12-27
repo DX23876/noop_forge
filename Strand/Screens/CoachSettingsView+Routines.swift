@@ -15,13 +15,13 @@ extension CoachSettingsView {
     var dataLevelBar: some View {
         NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
+                LargeTextRow(spacing: 10) {
                     Image(systemName: coach.dataConsent ? "lock.open.fill" : "lock.fill")
                         .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
                         .accessibilityHidden(true)
                     Text("What the coach may read")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Spacer(minLength: 8)
+                    LargeTextSpacer(minLength: 8)
                     Picker("What the coach may read", selection: dataLevelBinding) {
                         Text("Off").tag(CoachDataAccessMode?.none)
                         Text("Essentials").tag(CoachDataAccessMode?.some(.essentials))

@@ -231,16 +231,15 @@ final class RepositoryWatchTests: XCTestCase {
 
     // MARK: Prepared values
 
-    func testTheLatestConsistencyIsTheSeriesNewest() {
-        for count in [0, 1, 2, 3, 5, 14, 15, 40] {
-            let sleeps = (0..<count).map { night in
-                let start = 1_780_000_000 + night * 86_400 + (night * 7919 % 97) * 90
-                return CachedSleepSession(startTs: start, endTs: start + 28_000, efficiency: 0.9, restingHr: 50,
-                                          avgHrv: 60, stagesJSON: nil)
-            }
-            XCTAssertEqual(SleepModel.latestConsistency(days: [], sleeps: sleeps, importedSleep: [:]),
-                           SleepModel.consistencySeries(days: [], sleeps: sleeps, importedSleep: [:]).series.last,
-                           "\(count) nights")
+    func testARegularityReadForOneCardIsTheModels() {
+        let sleeps = (0..<20).map { night in
+            let start = 1_780_000_000 + night * 86_400 + (night * 7919 % 97) * 90
+            return CachedSleepSession(startTs: start, endTs: start + 28_000, efficiency: 0.9, restingHr: 50,
+                                      avgHrv: 60, stagesJSON: nil)
+        }
+        for night in sleeps {
+            XCTAssertEqual(SleepModel.regularityValue(night: night, sleeps: sleeps, importedSleep: [:], restTraits: .empty),
+                           SleepModel.regularity(night: night, sleeps: sleeps, importedSleep: [:], restTraits: .empty).latest)
         }
     }
 

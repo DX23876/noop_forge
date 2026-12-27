@@ -100,7 +100,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         },
         { mod ->
             SparkTile(
-                mod, forge = forge, label = stringResource(R.string.l10n_sleep_screen_consistency_0ea7b95e),
+                mod, forge = forge, label = com.noop.core.StudioText.t("Regularity"),
                 value = pctValue(m.consistency.latest),
                 caption = tileCaption(m.consistency.latestDay, m.consistency.latest, m.consistency.typical, "%"),
                 accent = m.consistency.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
@@ -638,7 +638,7 @@ internal fun ConsistencyHostCard(m: SleepModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Overline(uiString(R.string.nav_sleep))
-                    Text(uiString(R.string.l10n_sleep_screen_consistency_0ea7b95e), style = NoopType.headline, color = Palette.textPrimary)
+                    Text(com.noop.core.StudioText.t("Regularity"), style = NoopType.headline, color = Palette.textPrimary)
                 }
                 Text(trendArrow, style = NoopType.title2, color = arrowColor)
                 Spacer(Modifier.width(Metrics.space6))

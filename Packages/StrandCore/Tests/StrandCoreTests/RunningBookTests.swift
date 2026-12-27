@@ -162,4 +162,13 @@ final class RunningBookTests: XCTestCase {
         XCTAssertEqual(RunningText.pace(300, miles: true), "8:03 /mi"); XCTAssertEqual(RunningText.pace(300, miles: false), "5:00 /km")
     }
 }
-private extension Double { var rounded: Double { self.rounded(.toNearestOrAwayFromZero) } }
+private extension Double { var rounded: Double { self.rounded(.toNearestOrAwayFromZero) }
+
+    /// The button that starts the strength test week says why it waits, and only then.
+    func testTheStrengthTestWeekTakesTwoToFourDays() {
+        XCTAssertEqual(StrengthTestText.missing(days: 0)?.key, StrengthTestText.tooFewDays.key)
+        XCTAssertEqual(StrengthTestText.missing(days: 1)?.key, StrengthTestText.tooFewDays.key)
+        for days in 2...4 { XCTAssertNil(StrengthTestText.missing(days: days)) }
+        XCTAssertEqual(StrengthTestText.missing(days: 5)?.key, StrengthTestText.tooManyDays.key)
+    }
+}

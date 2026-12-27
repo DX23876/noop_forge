@@ -27,6 +27,7 @@ public enum ValueStateText {
         case .notSupported: return CatalogPhrase("value.notSupported", "Your strap does not measure this.")
         case .afterNight: return CatalogPhrase("value.afterNight", "Comes after your next night.")
         case .notLoaded: return CatalogPhrase("value.notLoaded", "Still on your strap.")
+        case .notConnected: return CatalogPhrase("value.notConnected", "Your strap is not connected.")
         case .unclear: return CatalogPhrase("value.unclear", "No value today. The app cannot tell why.")
         }
     }
@@ -54,7 +55,7 @@ public enum ValueStateText {
         case .notWorn: return nightly ? CatalogPhrase("value.next.tonight", "Wear your strap tonight.") : CatalogPhrase("value.next.putOn", "Put your strap on.")
         case .neverRecorded: return metric == .trainingLoad ? CatalogPhrase("value.next.train", "It starts with your first workout.") : nightly ? CatalogPhrase("value.next.tonight", "Wear your strap tonight.") : CatalogPhrase("value.next.putOn", "Put your strap on.")
         case .afterNight: return CatalogPhrase("value.next.tonight", "Wear your strap tonight.")
-        case .notLoaded: return CatalogPhrase("value.next.sync", "Keep your strap near your phone with the app open.")
+        case .notLoaded, .notConnected: return CatalogPhrase("value.next.sync", "Keep your strap near your phone with the app open.")
         }
     }
 }

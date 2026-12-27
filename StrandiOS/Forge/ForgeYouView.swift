@@ -31,7 +31,7 @@ struct ForgeYouView: View {
                     head
                     ForgeYouGroundFacts()
                 }
-                HStack(spacing: NoopMetrics.space3) {
+                LargeTextRow(spacing: NoopMetrics.space3, stackedSpacing: NoopMetrics.space3) {
                     ForgeYouFeatureTile(item: .journal)
                     ForgeYouFeatureTile(item: .goals)
                 }
@@ -90,6 +90,8 @@ struct ForgeYouView: View {
             .buttonStyle(.plain)
             ForgeYouStrapRuntime()
             DashboardBatteryButton(size: 52, plainGround: true, showsPercent: false, percentInside: true)
+                // A ring of fixed size: its symbol does not outgrow it.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .forgeGlassCapsule()
         }
     }
@@ -130,11 +132,12 @@ private struct ForgeYouStrapOffline: View {
 /// and the bedtime is `ForgeToday.plannedBedtime`, the one function every screen that names a bedtime reads.
 private struct ForgeYouGroundFacts: View {
     @FollowsSettings private var followed
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         let now = Date()
         let needLearned = WindDownNudge.hasLearnedSleepNeed
         let bed = ForgeToday.plannedBedtime(now: now)
-        HStack(spacing: NoopMetrics.space3) {
+        LargeTextRow(spacing: NoopMetrics.space3, stackedSpacing: NoopMetrics.space3) {
             fact(symbol: "moon.zzz.fill", tint: ForgeColor.rest,
                  label: Text("Sleep need"),
                  value: Text(verbatim: ForgeSleepView.durationText(Double(WindDownNudge.sleepNeedMinutes))),
@@ -166,6 +169,8 @@ private struct ForgeYouGroundFacts: View {
             Image(systemName: symbol)
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(tint)
+                // The circle keeps its size, so the symbol does too.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
                 .accessibilityHidden(true)
@@ -173,7 +178,7 @@ private struct ForgeYouGroundFacts: View {
                 label
                     .font(ForgeFont.text(.caption))
                     .foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isLargeText ? nil : 2)
                 value
                     .font(ForgeFont.rounded(17))
                     .monospacedDigit()
@@ -182,7 +187,7 @@ private struct ForgeYouGroundFacts: View {
                 source
                     .font(ForgeFont.micro)
                     .foregroundStyle(ForgeColor.tertiary)
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isLargeText ? nil : 2)
                     .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
@@ -238,6 +243,7 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
 /// A tile: the item's picture beside its name and one line of what it holds, as low as the rows below it.
 struct ForgeYouFeatureTile: View {
     let item: ForgeYouItem
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous) }
 
@@ -275,11 +281,11 @@ struct ForgeYouFeatureTile: View {
                 Text(item.title)
                     .font(ForgeFont.cardTitle)
                     .foregroundStyle(ForgeColor.text)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .lineLimit(typeSize.isLargeText ? nil : 1).minimumScaleFactor(0.8)
                 Text(item.subtitle)
                     .font(StrandFont.caption)
                     .foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(typeSize.isLargeText ? nil : 2, reservesSpace: !typeSize.isLargeText)
                     .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)

@@ -18,7 +18,7 @@ struct WaysChipRow: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(items) { item in
-                    ForgeChip(title: item.title, prominent: item.id == chosen, tint: ForgeColor.trainingAccent) { onChoose(item.id) }
+                    ForgeChip(title: item.title, chosen: item.id == chosen, tint: ForgeColor.trainingAccent) { onChoose(item.id) }
                         .accessibilityAddTraits(item.id == chosen ? .isSelected : [])
                 }
             }

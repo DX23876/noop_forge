@@ -22,7 +22,7 @@ enum CoreRunWalk {
         case "studio.runWalk.offer":
             let step = try? await studio.olderRunStep(older, repo: host)
             var out: [String: Any] = [
-                "title": CorePhrase.text(RunWalkText.title), "pitch": CorePhrase.text(RunWalkText.pitch),
+                "title": CorePhrase.text(RunWalkText.goal), "pitch": CorePhrase.text(RunWalkText.pitch),
                 "question": CorePhrase.text(RunWalkText.question), "safety": CorePhrase.text(RunWalkText.safety),
                 "easy": CorePhrase.text(RunWalkText.easy), "blocked": host.limits.stop, "clearance": host.limits.clearance,
                 "photo": StudioKind.photo(.running),

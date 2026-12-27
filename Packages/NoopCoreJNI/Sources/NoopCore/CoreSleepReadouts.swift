@@ -20,10 +20,16 @@ enum CoreSleepReadouts {
             return CoreRead.json(await debtHistory(reader: reader, spanNights: span, now: Date()))
         case "sleep.bedtimeRegularity":
             return CoreRead.json(await bedtime(reader: reader, now: Date()))
+        case "sleep.nightRegularity":
+            guard let day = args["day"] as? String, let r = await reader.nightRegularity(day: day) else { return nil }
+            return CoreRead.json(NightRegularityReply(value: r.value, usual: r.usual, series: r.series))
         default:
             return nil
         }
     }
+
+    /// The regularity up to one night (`NightRegularity`): the figure on the Sleep tab and on the Rest page.
+    struct NightRegularityReply: Encodable { let value: Double?; let usual: Double?; let series: [Double] }
 
     // MARK: Sleep debt history
 

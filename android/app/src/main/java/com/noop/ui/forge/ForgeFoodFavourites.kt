@@ -218,13 +218,13 @@ private fun Modifier.bleed(edge: Dp): Modifier = layout { measurable, constraint
 
 @Composable
 private fun FavouriteTile(motif: String?, title: String, detail: String, modifier: Modifier) {
-    Row(modifier.widthIn(max = 240.dp).background(forgeCardSurface(), RoundedCornerShape(ForgeMetrics.cardRadius))
+    Row(modifier.widthIn(max = if (isLargeText()) 320.dp else 240.dp).background(forgeCardSurface(), RoundedCornerShape(ForgeMetrics.cardRadius))
             .padding(start = ForgeMetrics.space2, end = ForgeMetrics.space3, top = ForgeMetrics.space2, bottom = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         FoodThumb(motif, 40.dp)
         Column(Modifier.weight(1f, fill = false)) {
-            Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1)
-            Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1)
+            Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = if (isLargeText()) 2 else 1)
+            Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = if (isLargeText()) 2 else 1)
         }
         Icon(Icons.Rounded.Add, null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(16.dp))
     }

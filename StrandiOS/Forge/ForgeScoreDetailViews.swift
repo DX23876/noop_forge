@@ -216,14 +216,14 @@ struct ForgeRestDetailView: View {
                         // 26's compiler gave up type-checking it ("unable to type-check … in reasonable time").
                         // Last night's efficiency through the night's own resolver (`Night.efficiencyPct`), the
                         // figure the Sleep tab shows for the same night, so the two pages cannot disagree; the
-                        // day rows only give the usual. The steadiness row carries the Sleep tab's name for it.
+                        // day rows only give the usual. Regularity is the Sleep tab's own reading.
                         let efficiency: SleepModel.Metric = (latest: m.night.efficiencyPct ?? m.efficiency.latest,
                                                              latestDay: m.efficiency.latestDay,
                                                              typical: m.efficiency.typical, series: m.efficiency.series)
                         let allFactors: [(String, SleepModel.Metric)] = [
                             (String(localized: "Hours against your need"), m.hoursVsNeeded),
                             (String(localized: "Efficiency"), efficiency),
-                            (String(localized: "Steadiness"), m.consistency),
+                            (String(localized: "Regularity"), m.consistency),
                             (String(localized: "Restorative sleep"), m.restorative)]
                         let factors = allFactors.filter { factor in
                             let latest: Double = factor.1.latest ?? 0

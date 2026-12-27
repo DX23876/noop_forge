@@ -24,9 +24,15 @@ struct ForgeYearInSportPage: View {
 
     private struct Key: Equatable { let year: Int?, attempt: Int, data: Repository.DataReloadKey }
 
+    /// The year alone while its cards are there: the first of them carries the whole name, large, on its picture.
+    private var heading: String {
+        guard let deck else { return AppPages.title(.yearInSport) }
+        return deck.empty == nil ? String(deck.year) : deck.title
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
-            ForgePlainPage(title: deck?.title ?? AppPages.title(.yearInSport), tab: .training, refresh: { await load() }) {
+            ForgePlainPage(title: heading, tab: .training, refresh: { await load() }) {
                 if let deck {
                     if deck.years.count > 1 || (deck.years.first.map { $0 != deck.year } ?? false) { years(deck) }
                     if let empty = deck.empty {

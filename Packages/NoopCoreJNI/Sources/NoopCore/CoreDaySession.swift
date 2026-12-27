@@ -7,7 +7,7 @@ import WhoopStore
 /// The session for a day without a plan on Android (`studio.day.*`) over the shared `StudioController.daySession`.
 ///
 /// Ops: `today` {minutes?, place?} what stands for today: `state` is stop, paused, waiting, planned, done, rest or session, with
-/// the session and up to two others; `start` {session} keeps a strength session as a routine for the logger and answers its
+/// the session and up to two others. On a planned day `plan` says what the plan has: sessions (`planned`), done or rest; `start` {session} keeps a strength session as a routine for the logger and answers its
 /// id, every other session starts the guided player with what `today` gave.
 ///
 /// Analysis migration required: no.
@@ -16,14 +16,20 @@ enum CoreDaySession {
     static func run(_ op: String, _ args: [String: Any], studio: StudioController, host: CoreStudio.Host) async -> String? {
         switch op {
         case "studio.day.today":
-            if let demo = PlanDemoStates.day(args["demo"] as? String) { return CoreStudio.object(answer(demo, studio: studio)) }
+            if let demo = PlanDemoStates.day(args["demo"] as? String) {
+                var out = answer(demo, studio: studio)
+                if demo == .planned { await planned(into: &out, studio: studio, host: host) }
+                return CoreStudio.object(out)
+            }
             let equipment = (args["equipmentProfiles"] as? String) ?? UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey)
             let pain = (args["painReports"] as? String) ?? UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)
             let day = await studio.daySession(guidance: host.guidanceSnapshot, minutes: (args["minutes"] as? NSNumber)?.intValue,
                                               place: (args["place"] as? String).flatMap(PlanIntent.Place.init(rawValue:)),
                                               maxHeartRate: host.maxHeartRate, limits: host.limits,
                                               equipmentProfiles: equipment, painReports: pain, repo: host)
-            return CoreStudio.object(answer(day, studio: studio))
+            var out = answer(day, studio: studio)
+            if day == .planned { await planned(into: &out, studio: studio, host: host) }
+            return CoreStudio.object(out)
         case "studio.day.start":
             guard let session = CoreStudio.decode(StudioSession.self, args["session"]) else { return CoreStudio.error("session") }
             guard session.family.isStrength else {
@@ -35,6 +41,29 @@ enum CoreDaySession {
             }
             return CoreStudio.object(["start": "routine", "routineId": id.uuidString])
         default: return nil
+        }
+    }
+
+    /// What the followed plan has for today (`StudioController.plannedDay`): `plan` is sessions, done or rest.
+    private static func planned(into out: inout [String: Any], studio: StudioController, host: CoreStudio.Host) async {
+        guard let answer = await studio.plannedDay(repo: host) else { return }
+        switch answer {
+        case .done: out["plan"] = "done"; out["text"] = DaySessionText.day(.done).map(CorePhrase.text)
+        case .rest(let words): out["plan"] = "rest"; out["text"] = words
+        case .sessions(let items):
+            out["plan"] = "sessions"
+            out["planId"] = studio.active?.id
+            out["profile"] = studio.active.flatMap { CoreStudio.encode($0.setup.effectiveProfile(studio.profile)) }
+            out["planned"] = items.map { item -> [String: Any] in
+                var row: [String: Any] = ["title": item.title, "photo": StudioKind.photo(item.family)]
+                row["howLong"] = item.howLong
+                switch item.start {
+                case .guided(let session): row["start"] = "guided"; row["session"] = CoreStudio.encode(session)
+                case .routine(let routine): row["start"] = "routine"; row["routineId"] = routine.id.uuidString
+                case .none: break
+                }
+                return row
+            }
         }
     }
 

@@ -59,7 +59,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.repeatOnLifecycle
 import com.noop.analytics.Baselines
 import com.noop.analytics.DaytimeStress
@@ -1722,10 +1725,12 @@ private fun androidx.compose.foundation.layout.RowScope.TrendFooterItem(label: S
 @Composable
 private fun StressDayMissing(day: DaytimeStress.Result) {
     val context = LocalContext.current
+    val live = com.noop.ui.forge.activityViewModel()?.live
+    val connected = live?.let { flow -> remember(flow) { flow.map { it.connected }.distinctUntilChanged() }.collectAsState(flow.value.connected).value }
     val missing by androidx.compose.runtime.produceState(
-        remember { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) }, day,
+        remember { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) }, day, connected,
     ) {
-        withContext(Dispatchers.IO) { com.noop.core.CoreCharts.state(context, "stress") }?.let { value = it }
+        withContext(Dispatchers.IO) { com.noop.core.CoreCharts.state(context, "stress", connected) }?.let { value = it }
     }
     missing?.let { NoopCard { com.noop.ui.forge.MetricMissing(it) } }
 }

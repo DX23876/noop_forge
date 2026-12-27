@@ -49,7 +49,7 @@ enum ScoreDayText {
         switch kind {
         case .need: return String(localized: "Hours against your need")
         case .efficiency: return String(localized: "Efficiency")
-        case .steadiness: return String(localized: "Steadiness")
+        case .steadiness: return String(localized: "Regularity")
         case .restorative: return String(localized: "Restorative sleep")
         }
     }

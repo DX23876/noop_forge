@@ -39,6 +39,9 @@ public enum MetricStates {
         public var watch = false
         /// The active device derives breathing from heartbeats: every strap, but not a ring.
         public var breathingFromBeats = true
+        /// Whether the strap is connected right now, nil where nobody asked. Without it "about five more minutes" is not true:
+        /// nothing the strap measures arrives.
+        public var connected: Bool?
         /// The device has a blood oxygen reading of its own.
         public var measuresOxygen = true
         /// Blood oxygen as the strap gave it itself last night, kept beside the daily row, and whether there ever was one.
@@ -107,6 +110,7 @@ public enum MetricStates {
             return f.measuresOxygen ? missing(f, ever: f.hadOxygenCandidate || ever(\.spo2Pct)) : .notSupported
         case .effort:
             if f.effort != nil { return plain }
+            if f.connected == false, !f.watch { return .notConnected }
             // `StrainScorer.hasEnoughHeartRate`: so many readings at one a second, or a few of them over long enough.
             if f.pulseReadings >= StrainScorer.minSparseReadings {
                 return .wornTooLittle(secondsLeft: max(60, min(StrainScorer.minReadings - f.pulseReadings, Int(StrainScorer.minSpanSeconds) - f.pulseSpan)))
@@ -118,6 +122,7 @@ public enum MetricStates {
             if r.activityMaskedHours > 0 { return .moved }
             // Worn all morning with the phone elsewhere: the hours are there, only not here. More minutes on the wrist would not help.
             if f.stressHoursOnStrap > 0 { return .notLoaded }
+            if f.connected == false, !f.watch { return .notConnected }
             // An hour counts from so many readings in it. A watch needs them spread out, which is no plain amount of time.
             let left = DaytimeStress.minHourHRSamples - f.stressReadings, hour = f.minuteOfDay / 60, rest = 3_600 - f.minuteOfDay % 60 * 60
             guard !f.watch, (DaytimeStress.wakingStartHour..<DaytimeStress.wakingEndHour).contains(hour) else { return .wornTooLittle(secondsLeft: nil) }

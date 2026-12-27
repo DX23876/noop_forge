@@ -708,6 +708,14 @@ struct JournalEntryEditor: View {
 enum JournalProgressText {
     static func line(_ p: JournalInsights.Progress, name: String) -> String {
         let withIt = p.side == "with"
+        if p.daysNeeded == 1 {
+            if p.nextStage == "clear" {
+                return withIt ? String(localized: "\(name): one more day with it until it is clear.")
+                              : String(localized: "\(name): one more day without it until it is clear.")
+            }
+            return withIt ? String(localized: "\(name): one more day with it, then a first tendency.")
+                          : String(localized: "\(name): one more day without it, then a first tendency.")
+        }
         if p.nextStage == "clear" {
             return withIt ? String(localized: "\(name): \(p.daysNeeded) more days with it until it is clear.")
                           : String(localized: "\(name): \(p.daysNeeded) more days without it until it is clear.")

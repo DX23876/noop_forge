@@ -88,12 +88,12 @@ struct ForgeHealthEverydayTiles: View {
 
     /// The three measures are read side by side, and land together.
     private func load() async {
-        async let own = repo.exploreSeries(key: "weight", source: "noop-weight", days: 120)
+        // The weigh-ins as Today's tile and the Weight page read them: every source, and a typed one wins its day. The
+        // typed ones alone hid a newer weigh-in from the scale's app.
+        async let weightRead = repo.tileHistory(key: "weight", days: TileMeasures.windowDays(forKey: "weight"))
         async let stressRead = repo.exploreSeries(key: "stress", source: Repository.whoopSource, days: 60)
         async let moodRead = repo.exploreSeries(key: "mood", source: "noop-mood", days: 60)
-        let ownWeight = await own
-        let nextWeight = ownWeight.isEmpty
-            ? await repo.exploreSeries(key: "weight", source: "apple-health", days: 120) : ownWeight
+        let nextWeight = await weightRead.points.map { (day: $0.day, value: $0.value) }
         let nextStress = await stressRead, nextMood = await moodRead
         guard !Task.isCancelled else { return }
         weight = nextWeight

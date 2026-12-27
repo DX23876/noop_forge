@@ -57,7 +57,7 @@ final class CurveGapsTests: XCTestCase {
     }
 
     func testTheWordsSurviveTheBridge() throws {
-        let all: [ValueState] = [.measured, .estimated(.watch), .learning(daysLeft: 3), .wornTooLittle(secondsLeft: nil), .wornTooLittle(secondsLeft: 900), .moved, .notWorn, .neverRecorded, .notLoaded, .unclear]
+        let all: [ValueState] = [.measured, .estimated(.watch), .learning(daysLeft: 3), .wornTooLittle(secondsLeft: nil), .wornTooLittle(secondsLeft: 900), .moved, .notWorn, .neverRecorded, .notLoaded, .notConnected, .unclear]
         XCTAssertEqual(try JSONDecoder().decode([ValueState].self, from: JSONEncoder().encode(all)), all)
         XCTAssertEqual(try JSONDecoder().decode(ValueState.self, from: Data(#"{"id":"later"}"#.utf8)), .unclear)
     }

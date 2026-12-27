@@ -223,7 +223,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 remember(key) { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) }, key,
             ) {
                 val metric = vitalStateMetric(key)
-                if (metric != null) withContext(Dispatchers.IO) { com.noop.core.CoreCharts.state(context, metric) }?.let { value = it }
+                if (metric != null) withContext(Dispatchers.IO) { com.noop.core.CoreCharts.state(context, metric, vm.live.value.connected) }?.let { value = it }
             }
             var sourcesOpen by remember { mutableStateOf(false) }
             DataPendingNote(title = missing?.text ?: StudioText.t("No data"), body = missing?.hint.orEmpty())

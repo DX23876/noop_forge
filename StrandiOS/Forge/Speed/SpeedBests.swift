@@ -67,7 +67,7 @@ struct StretchesSection: View {
     let onChange: () -> Void
 
     var body: some View {
-        ForgeSectionTitle(title: "Stretches")
+        ForgeSectionTitle(title: "Parts of your routes")
         if let stretches {
             let all = stretches.named + stretches.found
             if all.isEmpty {

@@ -36,9 +36,9 @@ object CoreAgeLess {
         val ranked: List<Detail> get() = details.filter { it.place != null }.sortedBy { it.place }
     }
 
-    /** A next step. [goalId] is the open goal on the same number; without one [goal] is what "Set as goal" opens on. */
+    /** A next step. [goalId] is the open goal on the same number and [goalWords] what it asks for; without one [goal] is what "Set as goal" opens on. */
     data class Lever(val component: String, val currentText: String, val nextText: String, val years: Double,
-                     val goalId: String?, val goal: Goal?)
+                     val goalId: String?, val goal: Goal?, val goalWords: String? = null)
     data class Goal(val template: String, val step: CoreLongTermGoals.Step)
 
     /** One measure in one week. [position] and [recentPosition] lie on [Measure.ticks], 0…1. */
@@ -107,7 +107,7 @@ object CoreAgeLess {
     internal fun lever(l: JSONObject) = Lever(l.getString("component"), l.optString("currentText"), l.optString("nextText"), l.getDouble("years"),
         l.str("goalId"), l.str("goalTemplate")?.let {
             Goal(it, CoreLongTermGoals.Step(l.optDouble("goalValue", 0.0), l.optDouble("goalStep", 0.0), l.optBoolean("goalHigher")))
-        })
+        }, l.str("goalWords"))
 
     private fun week(w: JSONObject) = Week(
         day = w.getString("day"), label = w.optString("label"), provisional = w.optBoolean("provisional"),

@@ -52,6 +52,14 @@ public enum StrengthTestText {
         exercises == 1 ? CatalogPhrase("strengthTest.today.one", "One exercise is open today.") : CatalogPhrase("strengthTest.today", "%lld exercises are open today.", [.int(exercises)])
     }
     public static let days = CatalogPhrase("strengthTest.days", "Choose two to four days. About an hour each is enough.")
+    /// How many days the week takes, and the line under a button that waits for them.
+    public static let dayCount = 2...4
+    public static let tooFewDays = CatalogPhrase("strengthTest.days.tooFew", "Choose at least two days to start.")
+    public static let tooManyDays = CatalogPhrase("strengthTest.days.tooMany", "Choose four days at most to start.")
+    /// Why the week cannot start with `days` chosen, or nil when it can.
+    public static func missing(days: Int) -> CatalogPhrase? {
+        days < dayCount.lowerBound ? tooFewDays : days > dayCount.upperBound ? tooManyDays : nil
+    }
     public static let begin = CatalogPhrase("strengthTest.begin", "Start the test week")
     public static func perSide(_ plates: String) -> CatalogPhrase { CatalogPhrase("strengthTest.perSide", "On each side: %@", [.text(plates)]) }
     public static let bar = CatalogPhrase("strengthTest.bar", "Only the bar, no plates")

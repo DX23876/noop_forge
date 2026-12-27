@@ -32,6 +32,7 @@ struct JournalDayCard: View {
     @State private var editingStack: JournalStack?
     @State private var showMostlySame = false
     @Environment(\.journalStyle) private var style
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -70,7 +71,7 @@ struct JournalDayCard: View {
     // MARK: - Header
 
     private func header(_ page: JournalBook.DayPage) -> some View {
-        HStack(alignment: .center, spacing: 16) {
+        LargeTextRow(spacing: 16, stackedSpacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: title ?? Self.dayTitle(dayOffset))
                     .font(StrandFont.text(.title, weight: .semibold, design: .rounded))
@@ -81,7 +82,7 @@ struct JournalDayCard: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
+            LargeTextSpacer(minLength: 8)
             JournalProgressRing(answered: page.answered, asked: page.asked)
         }
     }
@@ -113,7 +114,9 @@ struct JournalDayCard: View {
 
     /// The days that can still be filled in, newest first, as quiet pills.
     private var dayChoice: some View {
-        HStack(spacing: 8) {
+        // Large text wraps the days onto a second line instead of breaking their names.
+        let layout = typeSize.isLargeText ? AnyLayout(JournalFlowLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             ForEach(Array(0...JournalBookModel.daysBack), id: \.self) { offset in
                 let on = offset == dayOffset
                 Button {
@@ -121,6 +124,7 @@ struct JournalDayCard: View {
                 } label: {
                     Text(verbatim: Self.dayLabel(offset))
                         .font(StrandFont.footnote.weight(on ? .semibold : .regular))
+                        .lineLimit(1)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 32)
                         .background(Capsule().fill(on ? StrandPalette.textPrimary : style.fill))
@@ -278,11 +282,11 @@ struct JournalDayCard: View {
         let steps = JournalTint.lowIsGood.contains(row.id) ? Array((entry?.steps ?? []).reversed()) : (entry?.steps ?? [])
         let chosen = steps.first { $0.value == row.scale }
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            LargeTextRow(alignment: .firstTextBaseline, stackedSpacing: 2) {
                 Text(verbatim: entry?.name ?? row.id)
                     .font(StrandFont.body.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Spacer()
+                LargeTextSpacer()
                 if let chosen {
                     Text(verbatim: chosen.word)
                         .font(StrandFont.footnote.weight(.semibold))
@@ -321,8 +325,10 @@ struct JournalDayCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: first.word)
                     Spacer(minLength: 0)
-                    Text(verbatim: last.word)
+                    Text(verbatim: last.word).multilineTextAlignment(.trailing)
                 }
+                // Two short words at the ends of one row of faces: under each other they would lose which end they name.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -615,8 +621,24 @@ struct JournalProgressRing: View {
 
     private var fraction: Double { asked > 0 ? min(1, Double(answered) / Double(asked)) : 0 }
     private var done: Bool { asked > 0 && answered >= asked }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        HStack(spacing: 12) {
+            ring
+            // Large figures do not fit into the ring: they stand beside it, in words.
+            if typeSize.isLargeText {
+                Text("\(answered) of \(asked) answered")
+                    .font(StrandFont.subhead.monospacedDigit())
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(answered) of \(asked) answered"))
+    }
+
+    private var ring: some View {
         ZStack {
             Circle().stroke(StrandPalette.surfaceInset, lineWidth: 5)
             Circle()
@@ -631,7 +653,7 @@ struct JournalProgressRing: View {
                 Image(systemName: "checkmark")
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(StrandPalette.effortColor)
-            } else {
+            } else if !typeSize.isLargeText {
                 VStack(spacing: 0) {
                     Text(verbatim: "\(answered)")
                         .font(StrandFont.text(.headline, weight: .semibold, design: .rounded).monospacedDigit())
@@ -644,8 +666,6 @@ struct JournalProgressRing: View {
             }
         }
         .frame(width: 52, height: 52)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(answered) of \(asked) answered"))
     }
 }
 
@@ -673,6 +693,7 @@ struct JournalEntryRow: View, Equatable {
     /// Opens the entry's sheet on the entry, on one intake or on a new one.
     let open: (JournalEditTarget.Focus) -> Void
     @Environment(\.journalStyle) private var style
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isYes: Bool { row.state == "answered" && row.answer == true }
     private var isNo: Bool { row.state == "answered" && row.answer == false }
@@ -776,7 +797,7 @@ struct JournalEntryRow: View, Equatable {
     }
 
     private var mainLine: some View {
-        HStack(spacing: 12) {
+        LargeTextRow(spacing: 12) {
             Button { open(.entry) } label: {
                 HStack(spacing: 12) {
                     icon
@@ -785,7 +806,7 @@ struct JournalEntryRow: View, Equatable {
                             Text(verbatim: entry?.name ?? row.id)
                                 .font(StrandFont.body.weight(.semibold))
                                 .foregroundStyle(isNo ? StrandPalette.textSecondary : StrandPalette.textPrimary)
-                                .lineLimit(2)
+                                .lineLimit(typeSize.isLargeText ? nil : 2)
                                 .multilineTextAlignment(.leading)
                             if hasDetails && canEdit {
                                 Image(systemName: "chevron.right")
@@ -797,7 +818,7 @@ struct JournalEntryRow: View, Equatable {
                             Text(verbatim: detail)
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(row.askStillTrue ? StrandPalette.accent : (isYes ? tint : StrandPalette.textSecondary))
-                                .lineLimit(2)
+                                .lineLimit(typeSize.isLargeText ? nil : 2)
                                 .multilineTextAlignment(.leading)
                         }
                     }
@@ -816,6 +837,8 @@ struct JournalEntryRow: View, Equatable {
                 }
             }
             .disabled(!canEdit)
+            // Under a long name the switch starts where the name does.
+            .padding(.leading, typeSize.isLargeText ? 44 : 0)
         }
     }
 

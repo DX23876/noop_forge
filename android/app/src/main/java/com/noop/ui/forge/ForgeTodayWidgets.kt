@@ -575,13 +575,13 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         if (target != null) update(TodayWidgets.move(widgets, id, target))
         dragging = null; dragOffset = androidx.compose.ui.geometry.Offset.Zero
     }
-    // Tiles per row as iOS: the choice shared with Key Metrics (`KeyMetricPrefs`, three until chosen), two at the
-    // largest text sizes where three cut their figures off.
+    // Tiles per row as iOS: the choice shared with Key Metrics (`KeyMetricPrefs`, three until chosen), two with larger
+    // text where three cut their figures off, and one with the largest, where two cut the usual off.
     var columnsChoice by remember(ArrangementReset.count) {
         androidx.compose.runtime.mutableIntStateOf(com.noop.ui.KeyMetricPrefs.columns(com.noop.ui.KeyMetricPrefs.storedColumns(context) ?: 3))
     }
     val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
-    val columns = if (largeText) minOf(columnsChoice, 2) else columnsChoice
+    val columns = if (isLargeText()) 1 else if (largeText) minOf(columnsChoice, 2) else columnsChoice
     val metrics = remember(widgets.toList()) {
         widgets.mapNotNull { w -> w.key?.let { KeyMetric.fromRaw(it) } }.toSet()
     }

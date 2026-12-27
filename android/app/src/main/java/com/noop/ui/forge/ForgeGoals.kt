@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -1405,31 +1406,31 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
     val left = goals.firstOrNull()?.daysLeft ?: 0
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
+            val large = isLargeText()
+            LargeTextPair(Modifier.semantics(mergeDescendants = true) {}, gap = ForgeMetrics.space3, leading = { Row(verticalAlignment = Alignment.Bottom) {
                 Text(reached.toString(), style = forgeFigureStyle(48f),
                      color = colors.text, modifier = Modifier.alignByBaseline())
                 Text(" " + stringResource(R.string.forge_goals_hero_of, goals.size), style = forgeFigureStyle(24f), color = colors.textSecondary,
                      modifier = Modifier.alignByBaseline())
-                Spacer(Modifier.width(ForgeMetrics.space3))
-                Column(Modifier.weight(1f).padding(bottom = 8.dp), horizontalAlignment = Alignment.End) {
+            } }, trailing = {
+                Column(if (large) Modifier else Modifier.widthIn(max = 180.dp), horizontalAlignment = if (large) Alignment.Start else Alignment.End) {
                     Text(stringResource(R.string.forge_goals_hero_title), style = Forge.type.footnote, color = colors.text,
-                         textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                         textAlign = if (large) androidx.compose.ui.text.style.TextAlign.Start else androidx.compose.ui.text.style.TextAlign.End)
                     Text(if (left <= 1) stringResource(R.string.forge_goals_ends_today) else stringResource(R.string.forge_goals_days_left, left),
                          style = Forge.type.footnote, color = colors.textSecondary)
                 }
-            }
+            })
             shown.forEach { g ->
                 Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(shortName(g), style = Forge.type.subhead, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                             modifier = Modifier.weight(1f))
-                        Spacer(Modifier.width(ForgeMetrics.space2))
+                    LargeTextPair(stackedGap = 2.dp, leading = {
+                        Text(shortName(g), style = Forge.type.subhead, color = colors.text, maxLines = if (large) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+                    }, trailing = { Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(progressText(g), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
                         if (g.state == "achieved") {
                             Spacer(Modifier.width(4.dp))
                             Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.accent.legibleOnWash(0.2f), modifier = Modifier.size(16.dp))
                         }
-                    }
+                    } })
                     Box(Modifier.fillMaxWidth().height(4.dp).background(colors.accent.copy(alpha = 0.2f), CircleShape)) {
                         val share = g.fraction.coerceIn(0.0, 1.0).toFloat()
                         if (share >= 0.01f) Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(colors.accent, CircleShape))

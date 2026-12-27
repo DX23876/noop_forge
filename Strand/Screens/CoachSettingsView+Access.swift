@@ -25,10 +25,10 @@ extension CoachSettingsView {
                 Label("What the coach may read", systemImage: "eye")
                     .font(SettingsRowFont.value.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
-                HStack {
+                LargeTextRow(stackedSpacing: NoopMetrics.space1) {
                     Text("Privacy level")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: 8)
+                    LargeTextSpacer(minLength: 8)
                     Picker("Privacy level", selection: previewModeBinding) {
                         Text("Essentials").tag(CoachDataAccessMode.essentials)
                         Text("Personal").tag(CoachDataAccessMode.personal)

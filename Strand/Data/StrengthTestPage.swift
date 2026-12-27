@@ -43,6 +43,11 @@ struct StrengthTestOffer: Encodable, Equatable {
     /// The days without a programme on them, today first.
     var days: [Day]
     var daysText = StrengthTestText.days.words
+    /// Under the button while fewer or more days are chosen than the week takes.
+    var minDays = StrengthTestText.dayCount.lowerBound
+    var maxDays = StrengthTestText.dayCount.upperBound
+    var tooFewText = StrengthTestText.tooFewDays.words
+    var tooManyText = StrengthTestText.tooManyDays.words
     /// Where, only without a followed plan that says which exercises.
     var places: [Place]
     var begin = StrengthTestText.begin.words
@@ -136,7 +141,7 @@ extension StudioController {
         // A second start would write over the sets of the first and leave its plan days held back: end that one first.
         guard try await StrengthTestBook.current(h.store) == nil else { throw StrengthTestRefusal.running }
         guard !h.limits.stop, !h.limits.holdWeights else { throw StrengthTestRefusal.blocked }
-        guard (2...4).contains(weekdays.count) else { throw StrengthTestRefusal.days }
+        guard StrengthTestText.missing(days: weekdays.count) == nil else { throw StrengthTestRefusal.days }
         let days = (0..<7).map { StudioDay.add(today, $0) }.filter { StudioDay.weekday($0).map(weekdays.contains) ?? false }
         // A programme on fixed weekdays keeps its days; the sessions of the followed Studio plan give way below.
         guard try await strengthProgrammeDays(days, store: h.store).isEmpty else { throw StrengthTestRefusal.planned }

@@ -25,9 +25,11 @@ struct ForgeAgeLessHero: View {
                     let age = week.result.healthspanAge, actual = week.result.chronologicalAge
                     let younger = age <= actual
                     let projected = week.pace.map { HealthspanEngine.projectedAge(currentAge: age, pace: $0) }
-                    HStack(spacing: 8) {
+                    LargeTextRow(spacing: 8) {
                         ForgeAgeEmber(actual: actual, age: age, projected: projected,
                                       spoken: ForgeAgeLessView.headlineText(week), compact: true)
+                            // The figure stands inside the ring, which does not grow with the text.
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
                             .frame(width: 150)
                         VStack(alignment: .leading, spacing: 4) {
                             if let pace = week.pace {

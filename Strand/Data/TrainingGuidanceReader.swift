@@ -306,6 +306,11 @@ enum TrainingGuidanceReader {
     /// run plan, walk plan) is the "committed coach session, else routine" rule this reader used to apply by hand.
     /// A routine a saved workout of today was run from is done and no longer the session.
     static func plannedToday(store: WhoopStore, today: String, now: Int, firstWeekday: Int) async -> PlannedDay? {
+        await plannedDay(store: store, today: today, now: now, firstWeekday: firstWeekday)?.primary
+    }
+
+    /// Everything the one plan has for today, with what is done.
+    static func plannedDay(store: WhoopStore, today: String, now: Int, firstWeekday: Int) async -> PlannedWeek.Day? {
         let weekStart = TrainingWeekStart(firstWeekday: firstWeekday)
         guard let plan = try? await store.trainingPlan(weekStartsOn: weekStart) else { return nil }
         let kinds = Dictionary(((try? await store.trainingPrograms()) ?? []).map { ($0.id, $0.kind) },
@@ -315,7 +320,7 @@ enum TrainingGuidanceReader {
         let week = PlannedWeek.resolve(containing: today, weekStart: weekStart, plan: plan, programKinds: kinds,
                                        entries: entries, workouts: workouts, today: today,
                                        paused: await PlanPauseBook.daysAway(store: store, from: today, through: today))
-        return week.days.first { $0.day == today }?.primary
+        return week.days.first { $0.day == today }
     }
 
     /// Fills the options from today's planned entry. Only a coach session can be moved to tomorrow on a tap, so

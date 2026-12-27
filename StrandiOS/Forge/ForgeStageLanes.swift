@@ -227,11 +227,13 @@ struct ForgeStageLanes: View {
                       origin: TimeInterval, span: TimeInterval) -> some View {
         let color = StrandPalette.sleepStageColor(stage)
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(stage.label).font(ForgeFont.rowLabel)
-                    .foregroundStyle(ForgeColor.text)
-                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color.legibleText)
-                Spacer(minLength: 8)
+            LargeTextRow(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(stage.label).font(ForgeFont.rowLabel)
+                        .foregroundStyle(ForgeColor.text)
+                    Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color.legibleText)
+                }
+                LargeTextSpacer(minLength: 8)
                 if let typical = typicalMin[stage] {
                     Text("usually \(DurationText.words(typical))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -598,6 +600,8 @@ struct ForgeSleepWeekStrip: View {
     let days: [DailyMetric]
     /// The nightly need in minutes, the one the head and the Rest score use.
     let needMin: Double
+    /// Time asleep as the head says it. An imported day row can hold another length for the same night.
+    var shownAsleepMin: Double = 0
 
     private static let parser: DateFormatter = {
         let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian)
@@ -616,7 +620,8 @@ struct ForgeSleepWeekStrip: View {
         return (0..<7).reversed().compactMap { back in
             guard let date = Calendar(identifier: .gregorian).date(byAdding: .day, value: -back, to: end) else { return nil }
             let key = Self.parser.string(from: date)
-            return (key, date, (byDay[key] ?? nil).map { $0 / 60 })
+            let minutes = back == 0 && shownAsleepMin > 0 ? shownAsleepMin : byDay[key] ?? nil
+            return (key, date, minutes.map { $0 / 60 })
         }
     }
 

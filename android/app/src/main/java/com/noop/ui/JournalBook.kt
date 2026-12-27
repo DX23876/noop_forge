@@ -158,7 +158,9 @@ import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.analytics.ClockFormat
 import com.noop.core.CoreJournal
+import com.noop.ui.forge.LargeTextPair
 import com.noop.ui.forge.forgeSheetGlow
+import com.noop.ui.forge.isLargeText
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -584,20 +586,29 @@ internal fun journalDateLine(day: String): String = runCatching {
 
 @Composable
 private fun DayHeader(page: CoreJournal.Page, title: String, subtitle: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val said = stringResource(R.string.jb_answered_of, page.answered, page.asked)
+    LargeTextPair(gap = 16.dp, stackedGap = 12.dp, trailing = {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            JournalProgressRing(page.answered, page.asked, said)
+            // Large figures do not fit into the ring: they stand beside it, in words.
+            if (isLargeText()) Text(said, Modifier.clearAndSetSemantics {}, style = NoopType.subhead, color = Palette.textSecondary)
+        }
+    }) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = NoopType.title1, fontWeight = FontWeight.SemiBold, color = Palette.textPrimary)
             Text(subtitle, style = NoopType.subhead, color = Palette.textSecondary)
         }
-        JournalProgressRing(page.answered, page.asked, stringResource(R.string.jb_answered_of, page.answered, page.asked))
     }
 }
 
 /** The days that can still be filled in, newest first, as quiet pills. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayPills(selected: Int, onSelect: (Int) -> Unit) {
     val label = stringResource(R.string.jb_journal_day)
-    Row(Modifier.semantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Large text wraps the days onto a second line instead of breaking their names.
+    FlowRow(Modifier.semantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
         (0..JournalBookState.DAYS_BACK).forEach { offset ->
             val on = offset == selected
             Box(Modifier.clip(RoundedCornerShape(50)).background(if (on) Palette.textPrimary else Palette.surfaceInset)
@@ -705,14 +716,14 @@ internal fun ScaleRow(state: JournalBookState, row: CoreJournal.Row, canEdit: Bo
     val steps = (entry?.steps ?: emptyList()).let { if (row.id in JournalTint.lowIsGood) it.reversed() else it }
     val chosen = steps.firstOrNull { it.value == row.scale }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(entry?.name ?: row.id, style = NoopType.body, fontWeight = FontWeight.SemiBold,
-                color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        LargeTextPair(stackedGap = 2.dp, leading = {
+            Text(entry?.name ?: row.id, style = NoopType.body, fontWeight = FontWeight.SemiBold, color = Palette.textPrimary)
+        }, trailing = {
             if (chosen != null) {
                 Text(chosen.word, style = NoopType.footnote, fontWeight = FontWeight.SemiBold,
                     color = JournalTint.step(row.id, chosen.value))
             }
-        }
+        })
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             steps.forEach { step ->
                 val on = row.scale == step.value
@@ -734,9 +745,9 @@ internal fun ScaleRow(state: JournalBookState, row: CoreJournal.Row, canEdit: Bo
         }
         // What the two ends mean, until one is chosen: the faces alone do not say which end of "Tension" is calm.
         if (chosen == null && steps.size > 1) {
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(steps.first().word, style = NoopType.caption, color = Palette.textTertiary)
-                Text(steps.last().word, style = NoopType.caption, color = Palette.textTertiary)
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(steps.first().word, Modifier.weight(1f), style = NoopType.caption, color = Palette.textTertiary)
+                Text(steps.last().word, Modifier.weight(1f), style = NoopType.caption, color = Palette.textTertiary, textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
         }
     }
@@ -847,8 +858,9 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                 .animateContentSize()
                 .semantics(mergeDescendants = false) { contentDescription = description },
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.weight(1f).clickable(enabled = hasDetails && canEdit) { open(JournalFocus.Entry) },
+            val lines = if (isLargeText()) Int.MAX_VALUE else 2
+            LargeTextPair(gap = 12.dp, stackedGap = 8.dp, indent = 44.dp, leading = {
+                Row(Modifier.fillMaxWidth().clickable(enabled = hasDetails && canEdit) { open(JournalFocus.Entry) },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // The entry's symbol on its section's menu-hue tile (the menu-colour rule of 2026-12-18,
                     // ForgeMenuIcon), faded on a no; it keeps its 32 dp box so the names and the intake chips stay
@@ -858,7 +870,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(entry?.name ?: row.id, style = NoopType.body, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                            Text(entry?.name ?: row.id, style = NoopType.body, fontWeight = FontWeight.SemiBold, maxLines = lines,
                                 color = if (isNo) Palette.textSecondary else Palette.textPrimary,
                                 modifier = Modifier.weight(1f, fill = false))
                             if (hasDetails && canEdit) {
@@ -867,7 +879,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                             }
                         }
                         if (detail != null) {
-                            Text(detail, style = NoopType.footnote, maxLines = 2,
+                            Text(detail, style = NoopType.footnote, maxLines = lines,
                                 color = when {
                                     row.askStillTrue -> Palette.accent
                                     isYes -> tint
@@ -876,6 +888,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                         }
                     }
                 }
+            }, trailing = {
                 val switchState = when {
                     (row.state == "answered" || isSuggested) && row.answer == true -> JournalChoice.Yes
                     (row.state == "answered" || isSuggested) && row.answer == false -> JournalChoice.No
@@ -897,7 +910,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                         JournalChoice.Open -> if (row.state == "answered") clear()
                     }
                 }
-            }
+            })
             if (showsIntakes) {
                 FlowRow(Modifier.padding(start = 44.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1233,6 +1246,9 @@ internal object JournalEffectText {
     /** How far an entry is from its first insight, without streaks or points. */
     fun progress(context: Context, p: CoreJournal.Progress, name: String): String {
         val withIt = p.side == "with"
+        if (p.daysNeeded == 1) return com.noop.core.StudioText.t(
+            if (p.nextStage == "clear") { if (withIt) "%@: one more day with it until it is clear." else "%@: one more day without it until it is clear." }
+            else { if (withIt) "%@: one more day with it, then a first tendency." else "%@: one more day without it, then a first tendency." }, name)
         val res = if (p.nextStage == "clear") {
             if (withIt) R.string.jb_progress_clear_with else R.string.jb_progress_clear_without
         } else {

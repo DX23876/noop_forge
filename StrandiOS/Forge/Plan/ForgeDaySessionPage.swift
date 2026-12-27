@@ -13,12 +13,18 @@ import StrandTraining
 final class DaySessionModel: ObservableObject {
     let studio = StudioController()
     @Published private(set) var day: StudioDaySession.Day?
+    /// What the followed plan has for today, for the page; nil without a plan and while it is read.
+    @Published private(set) var planned: PlannedDaySession.Answer?
     @Published private(set) var failed = false
 
     /// `whole` reads the day even while a plan is followed, for the page, which says so.
     func load(repo: Repository, hrMax: Int, whole: Bool = false) async {
         #if DEBUG
-        if let demo = PlanDemoStates.day(PlanDemoStates.argument("--demo-daysession")) { day = demo; return }
+        if let demo = PlanDemoStates.day(PlanDemoStates.argument("--demo-daysession")) {
+            if whole, demo == .planned { await studio.load(repo: repo); planned = await studio.plannedDay(repo: repo) }
+            day = demo
+            return
+        }
         #endif
         guard let store = await repo.storeHandle() else { failed = day == nil; return }
         failed = false
@@ -30,7 +36,9 @@ final class DaySessionModel: ObservableObject {
                                            limits: PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()),
                                            equipmentProfiles: defaults.string(forKey: EquipmentProfiles.settingsKey),
                                            painReports: defaults.string(forKey: ExerciseSwap.settingsKey), repo: repo)
+        let plan = whole && read == .planned ? await studio.plannedDay(repo: repo) : nil
         guard !Task.isCancelled else { return }
+        planned = plan
         day = read
     }
 
@@ -103,11 +111,11 @@ struct ForgeDaySessionPage: View {
         }
         .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(repo.trainingGuidance?.today ?? "")") { await load() }
         .fullScreenCover(item: $guided) { session in
-            // Without a plan: the session is saved as an ordinary workout and no plan counts it.
-            StudioGuidedSessionView(session: session, profile: model.studio.profile, heartRate: { appModel.bpm },
+            // Without a plan the session is saved as an ordinary workout; the followed plan's own session counts in it.
+            StudioGuidedSessionView(session: session, profile: model.studio.active?.setup.effectiveProfile(model.studio.profile) ?? model.studio.profile, heartRate: { appModel.bpm },
                                     onFinish: { finish in
                                         Task {
-                                            await model.studio.recordGuided(session, plan: nil, finish: finish, repo: repo)
+                                            await model.studio.recordGuided(session, plan: model.studio.active, finish: finish, repo: repo)
                                             withAnimation(.easeOut(duration: 0.2)) { saved = true }
                                             await load()
                                         }
@@ -137,7 +145,15 @@ struct ForgeDaySessionPage: View {
                 instead(gentle, rest: nil)
             }
         case .planned:
-            sentence(day, symbol: "calendar", way: (String(localized: "This week's plan"), .weekPlan))
+            let way = (label: String(localized: "This week's plan"), route: ForgeRoute.weekPlan)
+            switch model.planned {
+            case .sessions(let items):
+                ForEach(items) { plannedSession($0) }
+                link(way)
+            case .done: sentence(DaySessionText.day(.done)?.words, symbol: "checkmark.circle", way: way)
+            case .rest(let words): sentence(words, symbol: "moon.zzz", way: way)
+            case nil: sentence(day, symbol: "calendar", way: way)
+            }
         case .paused(let kind):
             sentence(day, symbol: kind == .doctor ? "stethoscope" : "pause.circle", way: PageReady.planPause ? (AppPages.title(.planPause), .planPause) : nil)
         case .stop: sentence(day, symbol: "stethoscope")
@@ -170,18 +186,7 @@ struct ForgeDaySessionPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 fact(symbol: "gauge.with.dots.needle.33percent", DaySessionText.howHard(c).words)
                 fact(symbol: "lightbulb", DaySessionText.why(c.why).words)
-                Button { start(c) } label: {
-                    HStack(spacing: 8) {
-                        if starting { ProgressView().tint(ForgeColor.onTrainingAccent) } else { Image(systemName: "play.fill").accessibilityHidden(true) }
-                        Text(verbatim: DaySessionText.start.words)
-                    }
-                    .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
-                }
-                .buttonStyle(StudioPressStyle())
-                .disabled(starting)
-                .padding(.top, 4)
+                startButton { start(c) }.padding(.top, 4)
                 if notStarted {
                     Text("This could not be started. Please try again.").font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
@@ -190,6 +195,33 @@ struct ForgeDaySessionPage: View {
             .padding(16)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 0)
+    }
+
+    /// A session of the followed plan: its photo with name and length, and its start where it has one.
+    private func plannedSession(_ item: PlannedDaySession.Item) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StudioPhotoHeader(photo: StudioKind.photo(item.family), eyebrow: item.howLong, title: item.title, height: 220)
+            switch item.start {
+            case .guided(let session): startButton { guided = session }.padding(16)
+            case .routine(let routine): startButton { active.requestStrength(routines: [routine]) }.padding(16)
+            case .none: EmptyView()
+            }
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: 0)
+    }
+
+    private func startButton(_ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            HStack(spacing: 8) {
+                if starting { ProgressView().tint(ForgeColor.onTrainingAccent) } else { Image(systemName: "play.fill").accessibilityHidden(true) }
+                Text(verbatim: DaySessionText.start.words)
+            }
+            .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
+        }
+        .buttonStyle(StudioPressStyle())
+        .disabled(starting)
     }
 
     private func fact(symbol: String, _ text: String) -> some View {
@@ -222,20 +254,26 @@ struct ForgeDaySessionPage: View {
     }
 
     private func sentence(_ day: StudioDaySession.Day, symbol: String, way: (label: String, route: ForgeRoute)? = nil) -> some View {
+        sentence(DaySessionText.day(day)?.words, symbol: symbol, way: way)
+    }
+
+    private func sentence(_ words: String?, symbol: String, way: (label: String, route: ForgeRoute)? = nil) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: symbol).font(ForgeFont.text(.title, .medium)).foregroundStyle(ForgeColor.trainingAccent).accessibilityHidden(true)
-            Text(verbatim: DaySessionText.day(day)?.words ?? "").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+            Text(verbatim: words ?? "").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
-            if let way {
-                NavigationLink(value: way.route) {
-                    Text(verbatim: way.label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.trainingAccent.legibleText)
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
+            if let way { link(way) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    private func link(_ way: (label: String, route: ForgeRoute)) -> some View {
+        NavigationLink(value: way.route) {
+            Text(verbatim: way.label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.trainingAccent.legibleText)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Strength becomes a routine the logger starts; everything else is played step by step.

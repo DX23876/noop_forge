@@ -127,3 +127,20 @@ final class CoreGoalUnitTests: XCTestCase {
         XCTAssertEqual(LongTermFormat.massStep(.weight)!, LongTermFormat.poundKg, accuracy: 1e-9)
     }
 }
+
+/// "What Forge learned": one day is one day, and an amount of one is said without its number in English.
+final class CoreLearnedWordsTests: XCTestCase {
+    func testOneDayIsNotOneDays() {
+        XCTAssertEqual(ForgeUnlocksText.missing(.init(id: "a", capability: .whatWorks, subject: "a", need: .daysWith, count: 1), name: "Sauna"),
+                       "What works for Sauna: needs one more day with it.")
+        XCTAssertEqual(ForgeUnlocksText.missing(.init(id: "a", capability: .whatWorks, subject: "a", need: .daysWithout, count: 5), name: "Sauna"),
+                       "What works for Sauna: needs 5 more days without it.")
+        XCTAssertEqual(JournalWhatWorksText.needs(1, side: "without"), "Needs one more day without it.")
+        XCTAssertEqual(JournalWhatWorksText.needs(2, side: "with"), "Needs 2 more days with it.")
+    }
+
+    func testManyWaitingEntriesAreOneLine() {
+        XCTAssertGreaterThan(ForgeUnlocksText.foldsFrom, 1, "the line's words are for more than one")
+        XCTAssertEqual(ForgeUnlocksText.waiting(20), "20 things in your journal need more days before Forge can say what works.")
+    }
+}

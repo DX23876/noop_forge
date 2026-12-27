@@ -301,7 +301,8 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     .weight(1f)
                     .fillMaxWidth()
                     .fadesTowardFooter()
-                    .verticalScroll(rememberScrollState())
+                    // Each step opens at its top, wherever the one before it was scrolled to.
+                    .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
                     .padding(top = 44.dp, bottom = 18.dp + FOOTER_FADE),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

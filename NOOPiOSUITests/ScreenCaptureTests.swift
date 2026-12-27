@@ -147,8 +147,9 @@ final class ScreenCaptureTests: XCTestCase {
     @MainActor
     private func swipeUp(_ app: XCUIApplication) {
         let window = app.windows.firstMatch
-        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
-        let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.30))
+        // Above any foot with two buttons: from 0.78 the drag began on the setup's progress bar and moved nothing.
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+        let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.22))
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
         Thread.sleep(forTimeInterval: 0.8)
     }

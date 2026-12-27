@@ -27,6 +27,7 @@ enum CoreValues {
             let days = await CoreRead.dailyRows(from: "2000-01-01", to: StoreReader.localDayKey(now.addingTimeInterval(86_400)), reader: reader)
             let window = await SleepWindowRead.current(reader: reader, now: Int(now.timeIntervalSince1970), alarmWakeMinute: int("alarmWakeMinute"), sleepNeedMinutes: int("sleepNeedMinutes"))
             var facts = await MetricStates.facts(reader: reader, snapshot: snapshot, days: days, window: window, effort: double("effort"), now: now)
+            facts.connected = args["connected"] as? Bool
             if wanted.contains(.stress) {
                 let r = await CoreStress.result(reader: reader, personalBaseline: args["personalBaseline"] as? Bool ?? false, now: now).result
                 facts = await MetricStates.adding(stress: r, to: facts, reader: reader, now: now)

@@ -25,6 +25,8 @@ public enum ValueState: Equatable, Sendable {
     case afterNight
     /// Still on the strap.
     case notLoaded
+    /// The strap is not connected, so no time worn can be promised to bring the value.
+    case notConnected
     /// Worn, and no value, and the app cannot say why.
     case unclear
 
@@ -58,6 +60,7 @@ public enum ValueState: Equatable, Sendable {
         case .notSupported: return "notSupported"
         case .afterNight: return "afterNight"
         case .notLoaded: return "notLoaded"
+        case .notConnected: return "notConnected"
         case .unclear: return "unclear"
         }
     }
@@ -93,6 +96,7 @@ extension ValueState: Codable {
         case "notSupported": self = .notSupported
         case "afterNight": self = .afterNight
         case "notLoaded": self = .notLoaded
+        case "notConnected": self = .notConnected
         // A word from a newer version.
         default: self = .unclear
         }

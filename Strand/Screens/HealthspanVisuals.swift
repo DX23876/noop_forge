@@ -239,6 +239,8 @@ struct HealthspanPaceSlider: View {
 struct HealthspanLeversCard: View {
     let week: HealthspanWeek
     @ObservedObject private var goals = CoachGoalStore.shared
+    /// The goal's weight and distance follow the units.
+    @FollowsSettings private var followed
 
     /// The years all levers together would remove, computed on the combined inputs rather than summed,
     /// since the curves do not add up exactly.
@@ -273,7 +275,7 @@ struct HealthspanLeversCard: View {
     /// A running goal on the same number takes the button's place; a measure without a template has neither.
     private func goalAction(_ lever: HealthspanEngine.Lever) -> HealthspanLeverRow.GoalAction? {
         if let running = AgeLessGoalLink.runningGoal(for: lever.component, in: goals.goals) {
-            return .running(running.id)
+            return .running(running.id, words: AgeLessGoalLink.words(running))
         }
         return AgeLessGoalLink.prefill(for: lever).map { .create($0) }
     }
@@ -291,7 +293,7 @@ struct HealthspanLeverRow: View {
     /// What the row offers under its step: setting the lever as a goal, or the goal already on that number.
     enum GoalAction {
         case create(AgeLessGoalPrefill)
-        case running(UUID)
+        case running(UUID, words: String)
     }
 
     static let segments = 24
@@ -322,10 +324,10 @@ struct HealthspanLeverRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-        case .running(let id):
+        case .running(let id, let words):
             NavigationLink { LongTermGoalPage(goalId: id) } label: {
                 HStack(spacing: NoopMetrics.space1) {
-                    Text("Goal running")
+                    Text(verbatim: words).multilineTextAlignment(.leading)
                     Image(systemName: "chevron.right").font(StrandFont.footnote.weight(.semibold))
                 }
                 .font(StrandFont.caption.weight(.semibold))

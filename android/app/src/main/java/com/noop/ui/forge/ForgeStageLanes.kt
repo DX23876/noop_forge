@@ -70,14 +70,17 @@ private fun clockHours(hours: Double): String {
  * the shown night in full colour. Read from the same stored nightly totals the History chart draws.
  */
 @Composable
-internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needMin: Double) {
+internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needMin: Double,
+                                 /** Time asleep as the head says it; an imported day row can hold another length for the same night. */
+                                 shownAsleepMin: Int = 0) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     val end = runCatching { LocalDate.parse(wakeDay) }.getOrNull() ?: return
     val byDay = remember(days) { days.associate { it.day to it.totalSleepMin } }
     val rows = (6 downTo 0).map { back ->
         val date = end.minusDays(back.toLong())
-        Triple(date.toString(), date, byDay[date.toString()]?.let { it / 60 })
+        val minutes = if (back == 0 && shownAsleepMin > 0) shownAsleepMin.toDouble() else byDay[date.toString()]
+        Triple(date.toString(), date, minutes?.let { it / 60 })
     }
     val needH = needMin / 60
     val top = max(needH, rows.mapNotNull { it.third }.maxOrNull() ?: needH) * 1.1
@@ -338,13 +341,15 @@ private fun LaneRow(stage: String, minutes: Int, percent: Int, typical: Double?,
     val usual = typical?.let { com.noop.core.StudioText.t("usually %@", durationWords(it)) }
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = listOfNotNull(label, percentText, duration, usual).joinToString(", ") },
            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color.legibleText(), maxLines = 1)
-            Spacer(Modifier.weight(1f))
+        LargeTextPair(gap = 8.dp, stackedGap = 2.dp, leading = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
+                Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color.legibleText(), maxLines = 1)
+            }
+        }, trailing = { LargeTextRow {
             if (usual != null) Text(usual, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
             Text(duration, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-        }
+        } })
         Canvas(Modifier.fillMaxWidth().height(22.dp)) {
             val w = size.width
             val h = size.height

@@ -215,10 +215,13 @@ struct SettingsLinkLabel: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            SettingsRowLabel(icon: icon, title: title, info: info, caption: caption)
-            Spacer(minLength: 8)
-            if let value {
-                Text(value).font(.system(.body)).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
+            LargeTextRow(spacing: 8, stackedSpacing: 2) {
+                SettingsRowLabel(icon: icon, title: title, info: info, caption: caption)
+                LargeTextSpacer(minLength: 8)
+                if let value {
+                    Text(value).font(.system(.body)).foregroundStyle(StrandPalette.textSecondary)
+                        .settingsStackedValue(besideTile: icon != nil)
+                }
             }
             Image(systemName: "chevron.right")
                 .font(.system(.footnote, weight: .semibold))
@@ -227,6 +230,23 @@ struct SettingsLinkLabel: View {
         }
         .frame(maxWidth: .infinity, minHeight: SettingsListMetrics.rowHeight - 16)
         .contentShape(Rectangle())
+    }
+}
+
+extension View {
+    /// The value of a settings row: one line at the row's end; with large text whole, under the name and starting where it does.
+    func settingsStackedValue(besideTile: Bool) -> some View { modifier(SettingsStackedValue(besideTile: besideTile)) }
+}
+
+private struct SettingsStackedValue: ViewModifier {
+    let besideTile: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(typeSize.isLargeText ? nil : 1)
+            .multilineTextAlignment(typeSize.isLargeText ? .leading : .trailing)
+            .padding(.leading, typeSize.isLargeText && besideTile ? SettingsListMetrics.separatorInset : 0)
     }
 }
 
@@ -305,11 +325,14 @@ struct SettingsFold<Content: View>: View {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { open.toggle() }
             } label: {
                 HStack(spacing: 8) {
-                    SettingsRowLabel(icon: icon, title: Text(title))
-                    Spacer(minLength: 8)
-                    if let value {
-                        value.font(.system(.body)).foregroundStyle(StrandPalette.textSecondary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                    LargeTextRow(spacing: 8, stackedSpacing: 2) {
+                        SettingsRowLabel(icon: icon, title: Text(title))
+                        LargeTextSpacer(minLength: 8)
+                        if let value {
+                            value.font(.system(.body)).foregroundStyle(StrandPalette.textSecondary)
+                                .minimumScaleFactor(0.8)
+                                .settingsStackedValue(besideTile: true)
+                        }
                     }
                     Image(systemName: "chevron.down")
                         .font(.system(.footnote, weight: .semibold))

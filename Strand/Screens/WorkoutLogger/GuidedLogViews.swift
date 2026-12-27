@@ -72,12 +72,15 @@ struct GuidedValueRow<Editor: View>: View {
 struct GuidedButton: View {
     let title: String
     let action: () -> Void
+    /// Off, the button is a quiet capsule with readable words, never its colour faded out.
+    @Environment(\.isEnabled) private var isEnabled
     var body: some View {
         Button(action: action) {
             Label { Text(verbatim: title) } icon: { Image(systemName: "checkmark") }
-                .font(StrandFont.headline).foregroundStyle(StrandPalette.forgeOnTrainingAccent)
+                .font(StrandFont.headline)
+                .foregroundStyle(isEnabled ? StrandPalette.forgeOnTrainingAccent : StrandPalette.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(StrandPalette.forgeTrainingFill, in: Capsule())
+                .background(isEnabled ? StrandPalette.forgeTrainingFill : StrandPalette.surfaceInset, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

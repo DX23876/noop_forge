@@ -30,7 +30,7 @@ public enum MissingValue: Equatable, Sendable {
         switch self {
         case .state(let state, _):
             switch state {
-            case .notLoaded: return .sync
+            case .notLoaded, .notConnected: return .sync
             case .notSupported: return .connect
             case .measured, .estimated, .unclear: return .none
             default: return .wear

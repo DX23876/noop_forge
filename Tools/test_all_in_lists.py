@@ -43,7 +43,7 @@ class AllInLists(unittest.TestCase):
 
     def test_android_hears_of_every_part_that_is_ready(self):
         folder = ROOT / "Strand/Data/PageReady"
-        flags = {f for p in folder.glob("PageReady*.swift") for f in re.findall(r"static let (\w+) = (?:true|false)", p.read_text(encoding="utf-8"))}
+        flags = {f for p in folder.glob("PageReady*.swift") for f in re.findall(r"static let (\w+) = (?:true|false|\w+\.\w+ != nil)", p.read_text(encoding="utf-8"))}
         self.assertGreater(len(flags), 20, "the flags were not read")
         named = re.findall(r'\("(\w+)", (\w+)\)', (folder / "PageReady.swift").read_text(encoding="utf-8"))
         self.assertEqual({a for a, b in named if a == b}, flags, "`PageReady.names` leaves one out")

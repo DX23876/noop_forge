@@ -4,16 +4,16 @@ import WhoopStore
 
 // MARK: - Consistency (#today-hosted-cards)
 //
-// The Sleep tab surfaces "Consistency" only as a StatTile inside the Night-detail metric grid — there is
+// The Sleep tab surfaces "Regularity" only as a StatTile inside the Night-detail metric grid — there is
 // no standalone renderer for it. This card gives that single metric its own hostable view so it can be
 // surfaced in the Today tab on its own. Both the Sleep tab tile and this hosted card read the SAME
 // `SleepModel.consistency` metric (latest / typical / series) — the bedtime-onset-spread score that also
 // honours the imported-consistency preference and is byte-identical to Android's `consistencySeries` — so
 // the number, the vs-typical caption and the sparkline can never diverge between the two surfaces (the
 // parity contract). The tile presentation (value / caption / accent / sparkline) is a verbatim lift of the
-// `NightDetailCard` "Consistency" tile, so the hosted card reads byte-identically to the Sleep-tab tile.
+// `NightDetailCard` "Regularity" tile, so the hosted card reads byte-identically to the Sleep-tab tile.
 
-/// The "Consistency" card. Renders the wearer's latest sleep-consistency percentage against their personal
+/// The "Regularity" card. Renders the wearer's latest sleep-consistency percentage against their personal
 /// typical from the shared [SleepModel], as a single full-width StatTile with its sparkline and vs-typical
 /// caption — the same presentation the Night-detail grid uses for this metric.
 struct ConsistencyCard: View {
@@ -25,11 +25,11 @@ struct ConsistencyCard: View {
         let cons = model.consistency
 
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Consistency", overline: "Sleep")
-            // Verbatim of the NightDetailCard "Consistency" tile so the hosted value matches the Sleep-tab
+            SectionHeader("Regularity", overline: "Sleep")
+            // Verbatim of the NightDetailCard "Regularity" tile so the hosted value matches the Sleep-tab
             // tile exactly; stretched to the card's full width as a single-metric summary.
             StatTile(
-                label: "Consistency",
+                label: "Regularity",
                 value: pctValue(cons.latest),
                 caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
                                      typical: cons.typical, suffix: UnitFormatter.percentSuffix),
@@ -40,7 +40,7 @@ struct ConsistencyCard: View {
         }
     }
 
-    // MARK: - Tile formatting (verbatim lift of the NightDetailCard "Consistency" tile helpers)
+    // MARK: - Tile formatting (verbatim lift of the NightDetailCard "Regularity" tile helpers)
 
     private func pctValue(_ v: Double?) -> String {
         v.map { UnitFormatter.percent($0) } ?? "—"

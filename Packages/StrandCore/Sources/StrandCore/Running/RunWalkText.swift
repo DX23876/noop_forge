@@ -7,6 +7,8 @@ import StrandTraining
 /// Analysis migration required: no. Words only.
 public enum RunWalkText {
     public static let title = CatalogPhrase("runWalk.title", "Run with walking breaks")
+    /// Where the plan leads, over the picture of its first page: the name stands above it already.
+    public static let goal = CatalogPhrase("runWalk.step.fiveK", "Run 5 km in one go")
     public static let pitch = CatalogPhrase("runWalk.pitch", "Run a little, walk a little, up to 5 km in one go. You set the pace of the plan.")
     public static let question = CatalogPhrase("runWalk.question", "What can you do today without stopping?")
     public static let safety = CatalogPhrase("runWalk.safety", "Do you have a heart problem, pain in your chest or have you been ill for long? Then ask a doctor before you start. Stop when something hurts.")
@@ -25,7 +27,7 @@ public enum RunWalkText {
 
     /// What a step holds: "Run 3 min, walk 2 min, 5 times".
     public static func step(_ s: LadderStep) -> CatalogPhrase {
-        if s.id == "run-5k" { return CatalogPhrase("runWalk.step.fiveK", "Run 5 km in one go") }
+        if s.id == "run-5k" { return goal }
         let run = s.blocks.first { $0.kind == .easyRun }
         let minutes = run?.minutes ?? 0
         guard let run, run.repeats > 1, let walk = s.blocks.first(where: { $0.kind == .walk && $0.repeats == run.repeats }) else {

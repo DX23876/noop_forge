@@ -89,8 +89,19 @@ final class MetricStatesTests: XCTestCase {
         }
     }
 
+    /// "About 5 more minutes. Keep your strap on" was said while the strap was not connected.
+    func testAStrapThatIsAwayPromisesNoMinutes() {
+        var f = facts(); f.stress = .empty; f.minuteOfDay = 620; f.stressReadings = 60
+        XCTAssertEqual(MetricStates.resolve(.stress, f), .wornTooLittle(secondsLeft: 240), "nobody asked")
+        f.connected = true; XCTAssertEqual(MetricStates.resolve(.stress, f), .wornTooLittle(secondsLeft: 240))
+        f.connected = false
+        XCTAssertEqual(MetricStates.resolve(.stress, f), .notConnected); XCTAssertEqual(MetricStates.resolve(.effort, f), .notConnected)
+        XCTAssertEqual(ValueStateText.next(.notConnected, metric: .stress)?.id, "value.next.sync")
+        f.watch = true; XCTAssertNotEqual(MetricStates.resolve(.stress, f), .notConnected)
+    }
+
     func testEveryStateHasItsSentence() {
-        let all: [ValueState] = ValueState.From.allCases.map { .estimated($0) } + [.learning(daysLeft: 1), .learning(daysLeft: 3), .wornTooLittle(secondsLeft: nil), .wornTooLittle(secondsLeft: 61), .moved, .notWorn, .neverRecorded, .notSupported, .afterNight, .notLoaded, .unclear]
+        let all: [ValueState] = ValueState.From.allCases.map { .estimated($0) } + [.learning(daysLeft: 1), .learning(daysLeft: 3), .wornTooLittle(secondsLeft: nil), .wornTooLittle(secondsLeft: 61), .moved, .notWorn, .neverRecorded, .notSupported, .afterNight, .notLoaded, .notConnected, .unclear]
         for s in all { for m in MetricStates.Metric.allCases { XCTAssertNotNil(ValueStateText.sentence(s, metric: m), s.id) } }
         XCTAssertNil(ValueStateText.sentence(.measured))
         XCTAssertEqual(ValueStateText.sentence(.wornTooLittle(secondsLeft: 61), metric: .effort)?.args, [.int(2)]); XCTAssertEqual(ValueStateText.sentence(.wornTooLittle(secondsLeft: 7_200))?.id, "value.wornTooLittle.hours")

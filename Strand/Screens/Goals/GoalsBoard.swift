@@ -16,12 +16,14 @@ struct BoardSectionHead<Destination: Hashable>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+            LargeTextRow(alignment: .firstTextBaseline, spacing: NoopMetrics.space2, stackedSpacing: 2) {
             Text(title)
                 .themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold),
                                     color: StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let detail {
                 Text(detail).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+            }
             }
             Spacer(minLength: NoopMetrics.space2)
             if let route {
@@ -46,6 +48,7 @@ struct GoalsWeekHero: View {
     let snapshots: [PeriodGoalSnapshot]
     /// Calendar days left in the week, today included.
     let daysLeft: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var shown: [PeriodGoalSnapshot] { Array(snapshots.prefix(4)) }
     private var reached: Int { snapshots.filter { $0.state == .achieved }.count }
@@ -54,20 +57,22 @@ struct GoalsWeekHero: View {
     var body: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                    Text(reached.formatted())
-                        .font(StrandFont.rounded(48, weight: .light)).monospacedDigit()
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text("of \(snapshots.count)")
-                        .font(StrandFont.rounded(24, weight: .light)).foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: NoopMetrics.space3)
-                    VStack(alignment: .trailing, spacing: 2) {
+                LargeTextRow(alignment: .firstTextBaseline, spacing: NoopMetrics.space2, stackedSpacing: NoopMetrics.space1) {
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                        Text(reached.formatted())
+                            .font(StrandFont.rounded(48, weight: .light)).monospacedDigit()
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text("of \(snapshots.count)")
+                            .font(StrandFont.rounded(24, weight: .light)).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    LargeTextSpacer(minLength: NoopMetrics.space3)
+                    VStack(alignment: typeSize.isLargeText ? .leading : .trailing, spacing: 2) {
                         Text("Weekly goals reached").foregroundStyle(StrandPalette.textPrimary)
                         Text(daysLeft == 1 ? String(localized: "ends today") : String(localized: "\(daysLeft) days left"))
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     .font(StrandFont.footnote)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(typeSize.isLargeText ? .leading : .trailing)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(String(localized: "\(reached) of \(snapshots.count) reached")))
@@ -80,15 +85,17 @@ struct GoalsWeekHero: View {
 
     private func row(_ s: PeriodGoalSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: NoopMetrics.space2) {
+            LargeTextRow(spacing: NoopMetrics.space2, stackedSpacing: 2) {
                 Text(GoalFormat.shortName(s.goal))
-                    .foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
-                Spacer(minLength: NoopMetrics.space2)
-                Text(GoalFormat.progress(s)).monospacedDigit()
-                    .foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
-                if s.state == .achieved {
-                    Image(systemName: "checkmark").font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tone.legibleText)
-                        .accessibilityHidden(true)
+                    .foregroundStyle(StrandPalette.textPrimary).lineLimit(typeSize.isLargeText ? nil : 1)
+                LargeTextSpacer(minLength: NoopMetrics.space2)
+                HStack(spacing: NoopMetrics.space2) {
+                    Text(GoalFormat.progress(s)).monospacedDigit()
+                        .foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
+                    if s.state == .achieved {
+                        Image(systemName: "checkmark").font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tone.legibleText)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
             .font(StrandFont.subhead)
@@ -150,6 +157,7 @@ struct GoalRingStack: View {
 struct DailyGoalRingStrip: View {
     let occurrences: [GoalActionOccurrence]
     var onToggleManual: ((GoalActionOccurrence) -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @AppStorage(AppleInspiredColorsPrefs.enabledKey)
     private var appleColors = AppleInspiredColorsPrefs.defaultEnabled
@@ -196,8 +204,8 @@ struct DailyGoalRingStrip: View {
             Text(occurrence.action.title)
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .frame(width: 80)
+                .lineLimit(typeSize.isLargeText ? nil : 2)
+                .frame(width: typeSize.isLargeText ? 128 : 80)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -212,6 +220,7 @@ struct GoalPeriodTile: View {
     let snapshot: PeriodGoalSnapshot
     /// A tile alone in its row sizes to its content; in a pair both share one height.
     var wide = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let s = snapshot
@@ -223,7 +232,7 @@ struct GoalPeriodTile: View {
                     .foregroundStyle(tint)
                 Text(GoalFormat.shortName(s.goal))
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(typeSize.isLargeText ? nil : 1)
                 Spacer(minLength: 0)
                 if s.state == .achieved {
                     Image(systemName: "checkmark")
@@ -314,11 +323,12 @@ struct GoalPeriodTileGrid<Destination: Hashable, Menu: View>: View {
     let route: (PeriodGoalSnapshot) -> Destination
     /// The same long-press menu the rows had (edit, pause, end).
     @ViewBuilder let menu: (PeriodGoalSnapshot) -> Menu
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         // One goal alone takes the whole width rather than leaving half the row empty.
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: NoopMetrics.space3),
-                                 count: snapshots.count == 1 ? 1 : 2),
+                                 count: snapshots.count == 1 || typeSize.isLargeText ? 1 : 2),
                   spacing: NoopMetrics.space3) {
             ForEach(snapshots) { s in
                 NavigationLink(value: route(s)) { GoalPeriodTile(snapshot: s, wide: snapshots.count == 1) }

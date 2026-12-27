@@ -35,7 +35,6 @@ import com.noop.core.StudioText
 private const val BRAND_NAME = "NOOP Forge"
 
 /** From this text size on the words over a photo take its whole width, as at iOS's accessibility sizes. */
-internal const val LARGE_TEXT = 1.5f
 
 /** The width words over a photo keep to: its quiet left side, or all of it with very large text. */
 @Composable

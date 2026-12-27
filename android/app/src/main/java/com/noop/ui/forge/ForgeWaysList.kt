@@ -96,7 +96,7 @@ internal fun WaysChips(label: String, items: List<Pair<String, String>>, chosen:
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         items.forEach { (id, title) ->
             Box(Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { selected = id == chosen }, contentAlignment = Alignment.Center) {
-                ForgeCapsuleChip(title, prominent = id == chosen) { onChoose(id) }
+                ForgeCapsuleChip(title, chosen = id == chosen) { onChoose(id) }
             }
         }
     }

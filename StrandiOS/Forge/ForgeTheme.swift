@@ -739,23 +739,25 @@ struct ForgeChip: View {
     let title: String
     var systemImage: String? = nil
     var prominent = false
+    /// The answer that is taken among several: a tick and a tinted capsule, so it does not hang on the colour of the words.
+    var chosen = false
     /// A prominent chip's colour; the app accent unless the page has its own action colour (Nutrition).
     var tint: Color = ForgeColor.accent
     let action: () -> Void
 
     /// A prominent chip under a theme with filled controls (`ThemeButtonFill.filledPill`): the tint fills the capsule.
-    private var filled: Bool { prominent && ThemeControls.active.buttons == .filledPill }
+    private var filled: Bool { (prominent || chosen) && ThemeControls.active.buttons == .filledPill }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let systemImage { Image(systemName: systemImage).font(.system(.subheadline, weight: .semibold)) }
+                if let symbol = chosen ? "checkmark" : systemImage { Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)) }
                 Text(title).font(.system(.subheadline, weight: .medium)).lineLimit(1)
             }
-            .foregroundStyle(filled ? tint.solidInk(ForgeColor.onAccent) : prominent ? tint.legibleText : ForgeColor.text)
+            .foregroundStyle(filled ? tint.solidInk(ForgeColor.onAccent) : chosen ? tint.legibleOnWash(0.18) : prominent ? tint.legibleText : ForgeColor.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(Capsule().fill(filled ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : ForgeColor.fill))
+            .background(Capsule().fill(filled ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : chosen ? tint.opacity(0.18) : ForgeColor.fill))
         }
         .buttonStyle(.plain)
     }

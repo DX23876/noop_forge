@@ -83,7 +83,7 @@ public enum RunningText {
             case .noPulseRange: return CatalogPhrase("runFitness.missing.pulse", "Your resting and your highest pulse are not known yet. They come with some nights and a hard session, or enter them in your profile.")
             case .noRuns: return ValueStateText.sentence(.neverRecorded) ?? advice
             case .notRecorded: return CatalogPhrase("runFitness.missing.recorded", "Your runs have no pulse for each kilometre. Record them here in the app with your strap connected.")
-            case .noHeights: return CatalogPhrase("runFitness.missing.heights", "Your runs have no climb, so hills cannot be taken out. Record them outside with this phone.")
+            case .noHeights: return CatalogPhrase("runFitness.missing.heights", "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.")
             case .hilly: return CatalogPhrase("runFitness.missing.hilly", "Your runs were too hilly to compare. A flatter easy run now and then is enough.")
             case .hot: return CatalogPhrase("runFitness.missing.hot", "It was too hot on your runs to compare them. Cooler days count.")
             case .notSteady: return advice
