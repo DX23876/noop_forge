@@ -1,5 +1,6 @@
 import Foundation
 @preconcurrency import UserNotifications
+import StrandAnalytics
 import StrandCore
 
 /// A heads-up before and on the first likely fertile day of the cycle (tester request, 2026-11).
@@ -8,7 +9,9 @@ import StrandCore
 /// keys, **default off**, and a denied authorisation is surfaced rather than scheduled into a void. Unlike the
 /// repeating reminders it arms two one-shot notifications for the current estimate (the evening before and
 /// the morning of the first day) and re-arms them whenever the cycle page or card recomputes, so a window that
-/// moves, closes or disappears takes its notifications with it.
+/// moves, closes or disappears takes its notifications with it. Before every planning the core is asked
+/// (`FertileReminderRule`): nothing comes until the wearer confirmed that this is not their contraception, and
+/// nothing while the cycles differ too much for a prediction.
 ///
 /// A lock screen is read by whoever holds the phone, so the text is **discreet by default**: "Cycle update"
 /// rather than anything about fertility. The wearer can switch to the plain wording.
@@ -37,6 +40,29 @@ enum FertileReminder {
     static let morningMinutes = 8 * 60
     static let eveningMinutes = 20 * 60
 
+    // MARK: - Not for contraception
+
+    /// Whether the wearer confirmed it. An answer that cannot be read counts as none.
+    static func confirmed() async -> Bool {
+        guard let store = await AppModel.shared?.repo.storeHandle() else { return false }
+        return await FertileReminderConsent.confirmedAt(store: store) != nil
+    }
+
+    /// False when it could not be written.
+    static func confirm(_ yes: Bool) async -> Bool {
+        guard let store = await AppModel.shared?.repo.storeHandle() else { return false }
+        return (try? await FertileReminderConsent.set(yes, store: store, now: Int(Date().timeIntervalSince1970))) != nil
+    }
+
+    /// The core's one gate, with what this phone knows now.
+    private static func verdict() async -> FertileReminderRule.Verdict {
+        guard let store = await AppModel.shared?.repo.storeHandle() else { return .needsConfirmation }
+        let confirmed = await FertileReminderConsent.confirmedAt(store: store) != nil
+        let starts = await CycleTrackingStore.periodStarts(store: store)
+        return FertileReminderRule.verdict(enabled: enabled, applies: CycleAwarenessPrefs.phaseApplies(), confirmedNotForContraception: confirmed,
+                                           forecast: CyclePhaseEngine.forecast(loggedPeriodStarts: starts, today: LogicalDay.key(Date())))
+    }
+
     // MARK: - Enabling
 
     /// The last window start the cycle page or card worked out, nil when none lies ahead.
@@ -52,6 +78,7 @@ enum FertileReminder {
     static func setEnabled(_ on: Bool, windowStart: Date? = storedWindowStart, completion: (@MainActor (Outcome) -> Void)? = nil) {
         guard on else {
             UserDefaults.standard.set(false, forKey: K.enabled)
+            planning?.cancel()
             NotificationQueue.removePending([eveId, startId])
             completion?(.off)
             return
@@ -82,22 +109,35 @@ enum FertileReminder {
 
     // MARK: - Scheduling
 
-    /// Arms the two notifications for a window starting on `windowStart` (a local day), or clears them when
-    /// there is no window ahead. Only times still in the future are armed.
     /// Plans the two notes again for the window last planned, under the wearer's current choices (`VoiceGate`).
     static func replan() {
         let stored = UserDefaults.standard.object(forKey: K.windowStart) as? Double
         reschedule(windowStart: stored.map { Date(timeIntervalSince1970: $0) })
     }
 
+    /// Arms the two notifications for a window starting on `windowStart` (a local day), or clears them when
+    /// there is no window ahead. Only times still in the future are armed.
     static func reschedule(windowStart: Date?, now: Date = Date()) {
         if let windowStart {
             UserDefaults.standard.set(windowStart.timeIntervalSince1970, forKey: K.windowStart)
         } else {
             UserDefaults.standard.removeObject(forKey: K.windowStart)
         }
-        NotificationQueue.removePending([eveId, startId])
-        guard enabled, let windowStart else { return }
+        planning?.cancel()
+        guard enabled, let windowStart else { NotificationQueue.removePending([eveId, startId]); return }
+        planning = Task {
+            let answer = await verdict()
+            guard !Task.isCancelled else { return }
+            NotificationQueue.removePending([eveId, startId])
+            if answer == .allowed { plan(windowStart: windowStart, now: now) }
+        }
+    }
+
+    /// The planning under way; a newer one takes its place.
+    private static var planning: Task<Void, Never>?
+
+    /// Only behind `verdict`.
+    private static func plan(windowStart: Date, now: Date) {
         let cal = Calendar.current
         let day = cal.startOfDay(for: windowStart)
         guard let eveDay = cal.date(byAdding: .day, value: -1, to: day) else { return }

@@ -37,7 +37,15 @@ object CoreCycle {
         val fertileStartDayAhead: String?,
         /** The phase each day of the dial is drawn in, day 1 first. */
         val dayPhases: List<String?> = emptyList(),
+        /** The next period, the one prediction of the page, the card and the dial; null when the profile state switches the readings off. */
+        val forecast: Forecast? = null,
     )
+
+    /** [state] is "learning", "expected", "late" or "paused", [text] the core's sentence for it. */
+    data class Forecast(val state: String, val text: String) {
+        /** False while it only says what is still missing. */
+        val predicts: Boolean get() = state != "learning"
+    }
 
     data class Output(val today: String, val starts: List<String>, val todayLog: LogDay, val result: CycleTypes.Result?,
                       val snapshot: Snapshot, val pattern: Pattern?)
@@ -154,7 +162,8 @@ object CoreCycle {
             temps, s.stringOrNull("startDay"), s.optJSONArray("periodDays").strings().toSet(), compare, s.getInt("cyclesSeen"),
             s.stringOrNull("confidence"), moods, fertile, s.optJSONArray("fertileDays").strings().toSet(),
             s.stringOrNull("fertileStartDayAhead"),
-            s.optJSONArray("dayPhases")?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getString(it) } }.orEmpty())
+            s.optJSONArray("dayPhases")?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getString(it) } }.orEmpty(),
+            o.optJSONObject("forecast")?.let { Forecast(it.getString("state"), it.getString("text")) })
         Output(o.getString("today"), o.optJSONArray("starts").strings(),
                LogDay(log.intOrNull("flow"), log.optJSONArray("symptoms").strings().toSet(), log.optJSONArray("moods").strings().toSet(),
                       log.optBoolean("ovulationTest")),
