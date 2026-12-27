@@ -463,5 +463,11 @@
   {"text": "No VO₂max yet", "file": "ForgeTrainingFlagship.swift", "why": "open"},
   {"text": "About this", "file": "ForgeTrainingFlagship.swift", "why": "open"},
   {"text": "No Effort yet", "file": "ForgeWeekPlanView.swift", "why": "open"},
-  {"text": "This workout is no longer stored.", "file": "ForgeWorkoutsView.swift", "why": "open"}
+  {"text": "This workout is no longer stored.", "file": "ForgeWorkoutsView.swift", "why": "open"},
+  {"text": "Content source", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
+  {"text": "This exercise", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
+  {"text": "Created by you", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
+  {"text": "ExerciseDB", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
+  {"text": "Included in the offline starter library.", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"},
+  {"text": "Provider content is shown only under the provider's applicable rights.", "file": "TrainingExerciseLibraryView.swift", "why": "unshown: only the classic design's exercise page draws it (forgeContent leaves it out)"}
 ]}
