@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.StudioText
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -509,6 +511,7 @@ fun JournalDayCard(
         JournalCard {
             DayHeader(page, title ?: journalDayTitle(dayOffset), subtitle ?: journalDateLine(page.day))
             if (!fixedDay) DayPills(dayOffset, onDayOffset)
+            if (page.canEdit) FilledIn(state, page)
         }
         JournalCard {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -609,6 +612,37 @@ private fun DayPills(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
+// MARK: Filled in for you
+
+/**
+ * What the app filled in and the one tap that takes it all, right under the day (iOS `JournalDayCard.filledIn`): the
+ * rows said "like yesterday" nine times and "from your data" twelve times, and the dashed frame was explained nowhere.
+ */
+@Composable
+private fun FilledIn(state: JournalBookState, page: CoreJournal.Page) {
+    val bases = (page.groups.flatMap { it.rows } + page.mostlySame).filter { it.state == "suggested" }.map { it.basis }
+    if (bases.isEmpty()) return
+    val yesterday = bases.count { it == "yesterday" }
+    val line = listOfNotNull(
+        if (yesterday > 0) StudioText.t("Like yesterday: %lld", yesterday) else null,
+        if (bases.size > yesterday) StudioText.t("From your data: %lld", bases.size - yesterday) else null,
+    ).joinToString(" · ")
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(StudioText.t("Filled in for you"), style = NoopType.subhead, fontWeight = FontWeight.SemiBold, color = Palette.textPrimary)
+            Text(line, style = NoopType.footnote, color = Palette.textSecondary)
+            Text(StudioText.t("Answers with a dashed frame count once you confirm them."), style = NoopType.footnote, color = Palette.textSecondary)
+        }
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(Palette.accent)
+                .clickable(enabled = !state.busy) { state.confirmAll() },
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = Palette.surfaceBase, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.jb_confirm_all), style = NoopType.headline, color = Palette.surfaceBase)
+        }
+    }
+}
+
 // MARK: Hints
 
 /** One hint and the buttons that act on it, so a hint is never only a remark. */
@@ -625,15 +659,15 @@ private fun HintCard(state: JournalBookState, openCatalog: (JournalCatalogMode) 
             "welcomeBack" -> HintItem(context.getString(R.string.jb_hint_welcome_back))
             "unsorted" -> HintItem(context.resources.getQuantityString(R.plurals.jb_hint_unsorted, n, n),
                 listOf(context.getString(R.string.jb_tidy_up) to openTidyUp))
-            "newInCatalogue" -> HintItem(context.resources.getQuantityString(R.plurals.jb_hint_new_in_catalogue, n, n),
+            "newInCatalogue" -> HintItem(StudioText.t("There are %lld new questions you can add, each with a source behind it.", n),
                 listOf(context.getString(R.string.jb_show_them) to { openCatalog(JournalCatalogMode.NewInCatalogue); state.catalogueSeen() },
                     context.getString(R.string.jb_not_now) to { state.catalogueSeen() }))
             "manyQuestions" -> HintItem(context.getString(R.string.jb_hint_many_questions, n),
-                listOf(context.getString(R.string.jb_show_least) to { openCatalog(JournalCatalogMode.LeastDifference) }))
+                listOf(StudioText.t("Show the least useful ones") to { openCatalog(JournalCatalogMode.LeastDifference) }))
             "weekdayPattern" -> HintItem(context.getString(R.string.jb_hint_weekday, name))
             "mostlyCarried" -> HintItem(context.getString(R.string.jb_hint_carried, name))
             "unchanged" -> HintItem(context.getString(R.string.jb_hint_unchanged, name),
-                listOf(context.getString(R.string.jb_move_mostly_same) to { hint.behaviourId?.let { state.setSection(it, true) }; Unit }))
+                listOf(StudioText.t("Ask it at the end") to { hint.behaviourId?.let { state.setSection(it, true) }; Unit }))
             "unchangedSeveral" -> HintItem(context.resources.getQuantityString(R.plurals.jb_hint_unchanged_several, n, n),
                 listOf(context.getString(R.string.jb_show_them) to { openCatalog(JournalCatalogMode.LeastDifference) }))
             else -> null
@@ -698,6 +732,13 @@ internal fun ScaleRow(state: JournalBookState, row: CoreJournal.Row, canEdit: Bo
                 }
             }
         }
+        // What the two ends mean, until one is chosen: the faces alone do not say which end of "Tension" is calm.
+        if (chosen == null && steps.size > 1) {
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(steps.first().word, style = NoopType.caption, color = Palette.textTertiary)
+                Text(steps.last().word, style = NoopType.caption, color = Palette.textTertiary)
+            }
+        }
     }
 }
 
@@ -749,7 +790,7 @@ private fun Tiles(state: JournalBookState, rows: List<CoreJournal.Row>, tint: Co
                 // The same ground as the entry rows beside it: the card with its category's faint wash.
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(JournalShape.tileRadius)).background(Palette.surfaceRaised)
                     .background(Brush.horizontalGradient(listOf(tint.copy(alpha = 0.08f), Color.Transparent)))
-                    .padding(12.dp)) { ScaleRow(state, row, page.canEdit) }
+                    .padding(16.dp)) { ScaleRow(state, row, page.canEdit) }
             } else {
                 JournalEntryRow(row, state.entries[row.id], state.intakes[row.id] ?: emptyList(), tint, page.canEdit,
                     confirm = {
@@ -793,7 +834,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
         isSuggested -> stringResource(R.string.jb_suggested)
         else -> null
     }
-    val description = listOfNotNull(entry?.name ?: row.id, stateWord, detail).joinToString(", ")
+    val description = listOfNotNull(entry?.name ?: row.id, stateWord, detail, journalRowSource(row)).joinToString(", ")
     val shape = RoundedCornerShape(JournalShape.cardRadius - 4.dp)
     var menu by remember { mutableStateOf(false) }
     val wash by animateFloatAsState(if (isYes) 0.24f else 0.08f)
@@ -919,7 +960,20 @@ internal fun journalIntakeFigures(context: Context, intake: CoreJournal.Intake, 
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
-/** Amount, time and where a prefill came from, in one short line. */
+/**
+ * Where a prefill came from, for TalkBack: on screen the dashed frame marks it and the line under the day says how many
+ * came from yesterday and how many from the data.
+ */
+@Composable
+private fun journalRowSource(row: CoreJournal.Row): String? = if (row.state != "suggested") null else when (row.basis) {
+    "yesterday" -> stringResource(R.string.jb_like_yesterday)
+    "usual" -> stringResource(R.string.jb_by_default)
+    "measured" -> stringResource(R.string.jb_from_your_data)
+    "derived" -> stringResource(R.string.jb_from_the_times)
+    else -> null
+}
+
+/** Amount and time in one short line. */
 @Composable
 private fun journalRowDetail(row: CoreJournal.Row, entry: CoreJournal.Entry?, showsIntakes: Boolean): String? {
     val context = LocalContext.current
@@ -932,15 +986,8 @@ private fun journalRowDetail(row: CoreJournal.Row, entry: CoreJournal.Entry?, sh
     if (row.count > 1) parts += context.resources.getQuantityString(R.plurals.jb_times, row.count, row.count)
     if (row.minuteOfDay != null && row.answer != false) parts += JournalFormat.time(context, row.minuteOfDay)
     if (row.durationMinutes != null && row.answer != false) parts += JournalFormat.minutes(context, row.durationMinutes)
-    if (row.state == "suggested") {
-        when (row.basis) {
-            "yesterday" -> parts += context.getString(R.string.jb_like_yesterday)
-            "usual" -> parts += context.getString(R.string.jb_by_default)
-            "measured" -> parts += context.getString(R.string.jb_from_your_data)
-            "derived" -> parts += context.getString(R.string.jb_from_the_times)
-        }
-    }
-    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    // The separator starts the next line rather than ending this one alone.
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" ·\u00A0")
 }
 
 // MARK: Actions
@@ -952,15 +999,7 @@ private fun Actions(state: JournalBookState, page: CoreJournal.Page) {
     val open = rows.any { it.state == "open" }
     val enabled = !state.busy
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (page.canEdit && suggested) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(Palette.accent)
-                    .clickable(enabled = enabled) { state.confirmAll() },
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = Palette.surfaceBase, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.jb_confirm_all), style = NoopType.headline, color = Palette.surfaceBase)
-            }
-        }
+        // "Confirm all" stands under the day, beside what it confirms ([FilledIn]).
         if (page.canEdit && open) {
             Box(Modifier.fillMaxWidth().heightIn(min = if (suggested) 44.dp else 48.dp).clip(RoundedCornerShape(50))
                     .background(Palette.surfaceRaised).clickable(enabled = enabled) { state.restNo() },

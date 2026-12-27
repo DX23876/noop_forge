@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,6 +105,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -398,7 +400,8 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
                 value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
             }
             // A full 48 dp target that says whether the sound is on (a switch with its state, not a flipping label).
-            Box(
+            // The first page says it in words, so the symbol starts on the second (iOS).
+            if (page > 1) Box(
                 Modifier.size(48.dp).clip(CircleShape)
                     .toggleable(value = OnboardingAmbience.enabled, role = androidx.compose.ui.semantics.Role.Switch,
                                 onValueChange = { OnboardingAmbience.toggle(context) })
@@ -537,6 +540,8 @@ private fun WelcomeStep() {
                 style = NoopType.title1,
                 color = Palette.textPrimary,
                 textAlign = TextAlign.Center,
+                // Two even lines: across the full width only the last words went onto the second.
+                modifier = Modifier.widthIn(max = 250.dp),
             )
             Spacer(Modifier.height(12.dp))
             Text(
@@ -554,7 +559,7 @@ private fun WelcomeStep() {
             Row(
                 Modifier.clip(CircleShape).background(Palette.surfaceRaised)
                     .clickable(role = androidx.compose.ui.semantics.Role.Switch) { OnboardingAmbience.toggle(context) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .heightIn(min = 48.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -1921,7 +1926,12 @@ private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(DAY_PICTURES[i]), contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
-                modifier = Modifier.fillMaxSize(),
+                // The first photo stands closer, so the runner's face is above the app icon, not behind it (iOS).
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    val closer = if (i == 0 && hero) 1.14f else 1f
+                    scaleX = closer; scaleY = closer
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                },
             )
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops = stops)))

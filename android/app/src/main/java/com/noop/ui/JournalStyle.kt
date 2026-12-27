@@ -156,7 +156,7 @@ internal fun JournalAnswerSwitch(state: JournalChoice, suggested: Boolean, tint:
                 choice == JournalChoice.Yes -> tint.copy(alpha = 0.22f)
                 else -> Palette.surfaceInset
             }
-            Box(Modifier.size(width = 44.dp, height = 36.dp).clip(shape).background(fill)
+            Box(Modifier.size(width = 48.dp, height = 44.dp).clip(shape).background(fill)
                     .then(if (on && suggested) Modifier.dashedBorder(tint.copy(alpha = 0.8f), 10.dp) else Modifier)
                     .clickable(enabled = enabled) { pick(choice) }
                     .semantics { contentDescription = label; selected = on },

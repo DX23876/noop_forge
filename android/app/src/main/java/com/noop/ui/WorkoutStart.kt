@@ -346,7 +346,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         ) {
             NoopButton(
-                text = uiString(R.string.l10n_workout_start_start_workout_d0f3f2cd),
+                text = stringResource(R.string.forge_tr_start_training),
                 kind = NoopButtonKind.Primary,
                 onClick = { showSportPicker = true },
                 modifier = Modifier.weight(1f),

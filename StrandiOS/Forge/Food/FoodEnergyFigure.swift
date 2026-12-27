@@ -14,8 +14,11 @@ struct FoodEnergyFigure: View {
                 if showsInfo { Image(systemName: "info.circle").imageScale(.small) }
             }
             .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
-            Text(value).font(ForgeFont.rounded(17, .semibold)).foregroundStyle(ForgeColor.text)
-                .monospacedDigit().contentTransition(.numericText())
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(value).font(ForgeFont.rounded(17, .semibold)).foregroundStyle(ForgeColor.text)
+                    .monospacedDigit().contentTransition(.numericText())
+                Text(verbatim: "kcal").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }

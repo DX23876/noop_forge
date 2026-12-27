@@ -174,7 +174,7 @@ private sealed interface TrainingPage {
     data object Load : TrainingPage
     data object Strength : TrainingPage
     data object Cardio : TrainingPage
-    /** "Fitness & progress", behind its analysis tile as on iOS. */
+    /** "Fitness and progress", behind its analysis tile as on iOS. */
     data object Fitness : TrainingPage
     data object History : TrainingPage
     data object Workouts : TrainingPage
@@ -402,7 +402,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             hasStrengthToday = plannedToday != null,
             onNewStrength = if (ForgeDesign.preview) { { page = TrainingPage.PlanBuilderFromHub } } else null,
             onOpenStrength = { page = TrainingPage.PlanDetail(it) },
-            onWeek = if (ForgeDesign.preview) { { page = TrainingPage.Schedule } } else null,
+            onWeek = if (ForgeDesign.preview) { { page = TrainingPage.WeekPlan } } else null,
             onAsk = if (hubbed) askCoach else null,
             onStartRoutine = { id -> start(listOf(id)) },
             heartRate = { viewModel.bpm.value },
@@ -563,7 +563,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             TrainingKeyMetrics(s.week, viewModel, onWorkouts = { page = TrainingPage.History }, onCardio = { page = TrainingPage.Cardio })
             TrainingAnalysisGroup(onLoad = { page = TrainingPage.Load }, onFitness = { page = TrainingPage.Fitness },
                                   onStrength = { page = TrainingPage.Strength },
-                                  onCardio = { page = TrainingPage.Cardio }, onGoals = { more.push(MoreRoute.Dest(MoreDest.Goals)) })
+                                  onCardio = { page = TrainingPage.Cardio })
         }
 
         // iOS's Training tab has no year grid; in the new design it stays in the reports (ForgeTrainingReports).
@@ -607,7 +607,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             }
         }
         // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS).
-        if (ForgeDesign.preview) ForgeAllInFooter(AllInTab.training) { dest ->
+        // Every page of the tab has one door: what a card, a heading's link, Analysis or History opens is no row here.
+        if (showW && ForgeDesign.preview) ForgeAllInFooter(AllInTab.training,
+                without = trainingPagesAbove(arrange.layout.visible, hasRoutines = s.routines.isNotEmpty())) { dest ->
             when (dest) {
                 MoreDest.WeekPlan -> page = TrainingPage.WeekPlan
                 MoreDest.Routines -> page = TrainingPage.PlanLibrary
@@ -709,7 +711,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                             .statusBarsPadding().navigationBarsPadding().padding(ForgeMetrics.screenPadding),
                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         // Your fitness with the self tests, then what works for you, compact until opened.
-                        PageTitle(com.noop.core.StudioText.t("Fitness & progress"), close)
+                        PageTitle(com.noop.core.StudioText.t("Fitness and progress"), close)
                         ForgeFitnessProfileCard(flagshipKey, workoutRunning = runningSport != null,
                                                 onStartWalk = { pendingTest = "sixMinuteWalk"; close(); startWithGps() })
                         ForgeWhatWorksCard(flagshipKey)

@@ -68,7 +68,10 @@ struct JournalMorningSheet: View {
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             .forgeUndoBar(model.undo)
             #if os(iOS)
+            .navigationTitle(Text("Journal"))
             .navigationBarTitleDisplayMode(.inline)
+            // The answers reach the right edge, so they pass under a bar with a ground and never under a floating Done.
+            .toolbarBackground(.visible, for: .navigationBar)
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

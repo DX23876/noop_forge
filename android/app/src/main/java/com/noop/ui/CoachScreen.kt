@@ -204,7 +204,7 @@ internal fun CoachSetup(vm: CoachViewModel) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-                Text(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), style = NoopType.headline, color = Palette.textPrimary)
+                Text(com.noop.core.StudioText.t("Connect an AI service"), style = NoopType.headline, color = Palette.textPrimary)
             }
             if (provider != AiProvider.CHATGPT) Text(
                 stringResource(if (isCustom) R.string.coach_connect_custom

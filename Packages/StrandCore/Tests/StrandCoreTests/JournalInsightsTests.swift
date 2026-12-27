@@ -98,6 +98,15 @@ final class JournalInsightsTests: XCTestCase {
         XCTAssertEqual(week.highlight?.behaviourId, "alcohol")
     }
 
+    func testThePageShowsOneHintTasksFirstThenTurnsByDay() {
+        let standing: [JournalInsights.Hint] = [.manyQuestions(30), .unchanged("magnesium")]
+        XCTAssertEqual(JournalInsights.hintOfTheDay([.manyQuestions(30), .newInCatalogue(38)], day: "2026-12-27"), .newInCatalogue(38))
+        // Two days in a row show the two standing remarks, so neither hides the other for good.
+        XCTAssertNotEqual(JournalInsights.hintOfTheDay(standing, day: "2026-12-27"),
+                          JournalInsights.hintOfTheDay(standing, day: "2026-12-28"))
+        XCTAssertNil(JournalInsights.hintOfTheDay([], day: "2026-12-27"))
+    }
+
     func testImportAndCatalogueHintsComeFirstAndLeastDifferenceSortsTheQuestions() {
         let hints = JournalInsights.hints([], dailyQuestionCount: 20, lastAnsweredDay: nil, today: "2026-12-07",
                                           unsortedCount: 3, newInCatalogue: 12)

@@ -52,8 +52,15 @@ struct ForgeWorkoutHeartRecovery: View {
                 }
                 .frame(height: 44, alignment: .bottom)
                 .accessibilityHidden(true)
+                HStack {
+                    Text("Earlier")
+                    Spacer()
+                    Text("Latest")
+                }
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .accessibilityHidden(true)
             }
-            Text("Only sessions that ended hard enough, with the pulse recorded right after, count. Forge reads no fitness verdict from this.")
+            Text("Only sessions that ended hard count, with the heart rate recorded right after. This alone does not say how fit you are.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

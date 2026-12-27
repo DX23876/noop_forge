@@ -83,7 +83,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var body: String {
         switch self {
         case .editTiles:
-            return String(localized: "Tap Change tiles under the tiles on Today, or hold any tile. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
+            return String(localized: "Tap Arrange page under the tiles on Today, or hold any tile. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
         case .arrangePages:
             return String(localized: "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.")
         case .rings:
@@ -125,7 +125,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .setGoal:
             return String(localized: "Tap the person at the top of a page, then My goals. Choose what you want to reach, such as a weight, more strength days or better sleep. Forge shows each day how close you are.")
         case .coach:
-            return String(localized: "The coach needs a key from an AI provider. Tap the person at the top of a page, then the gear and AI Coach to add it. After that, tap the coach button at the top of a main page and ask what you like.")
+            return String(localized: "The coach needs an AI service. Tap the person at the top of a page, then the gear and AI Coach to connect one. After that, tap the coach button at the top of a main page and ask what you like.")
         case .backup:
             return String(localized: "Everything Forge stores stays on this phone. Tap the person at the top of a page, then Data and Backup. Choose a folder there, so a lost or new phone does not mean lost data.")
         case .importHistory:

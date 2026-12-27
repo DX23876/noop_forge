@@ -1139,7 +1139,7 @@ struct RootTabView: View {
             StartWorkoutSheet(session: session)
                 .onAppear { HelpTour.mark(.startWorkout, coachAvailable: CoachFeaturePrefs.isEnabled) }
         case .journal:
-            if NoopVisualStyle.skin == .forge { quickScreen(ForgeJournalView()) } else { quickScreen(InsightsView()) }
+            if NoopVisualStyle.skin == .forge { quickScreen(ForgeJournalView(), title: "Journal", solidBar: true) } else { quickScreen(InsightsView()) }
         case .breathe:
             quickScreen(BreathingView())
         case .forgeLog:
@@ -1167,17 +1167,20 @@ struct RootTabView: View {
 
     /// Wraps a routed quick-action screen in its own nav stack so it has a title bar + the
     /// shared surface background, matching how the More-tab links present these same views.
-    private func quickScreen<V: View>(_ view: V) -> some View {
+    /// `solidBar` gives the bar its own ground for a page whose controls reach the right edge: the journal's answers lay
+    /// under the floating Done and could not be tapped (photo round, 2026-12-27).
+    private func quickScreen<V: View>(_ view: V, title: LocalizedStringKey? = nil, solidBar: Bool = false) -> some View {
         NavigationStack {
             view
                 .background(StrandPalette.surfaceBase.ignoresSafeArea())
+                .navigationTitle(title.map { Text($0) } ?? Text(verbatim: ""))
                 .navigationBarTitleDisplayMode(.inline)
                 // #1027: these screens draw a full-bleed liquid sky (ScreenScaffold topBackground) that runs
                 // edge-to-edge under a transparent bar — exactly how the tab roots present it. An OPAQUE
                 // surfaceBase toolbar background sat on top of that sky and, as the content scrolled up, its
                 // extended status-bar band CLIPPED the sky + the in-content header ("Live Body Console").
                 // Hiding the bar background lets the sky stay continuous under the floating Done button.
-                .toolbarBackground(.hidden, for: .navigationBar)
+                .toolbarBackground(solidBar ? .visible : .hidden, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { quickAction = nil }

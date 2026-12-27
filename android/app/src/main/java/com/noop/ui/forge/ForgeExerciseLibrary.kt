@@ -322,7 +322,7 @@ internal fun LazyListScope.section(content: @Composable () -> Unit) =
 @Composable
 private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, icon: ImageVector? = null) {
     val colors = Forge.colors
-    Row(Modifier.clip(CircleShape).background(if (selected) colors.accent else colors.surface)
+    Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (selected) colors.accent else colors.surface)
             .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         val tint = if (selected) colors.onAccentFixed else colors.textSecondary

@@ -3,6 +3,18 @@ import SwiftUI
 import StrandCore
 import WhoopStore
 
+/// The calories at the end of a food row, with their unit.
+struct FoodRowEnergy: View {
+    let kcal: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(kcal).font(ForgeFont.rounded(17, .medium)).monospacedDigit().foregroundStyle(ForgeColor.text)
+            Text(verbatim: "kcal").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+    }
+}
+
 /// One logged food: name, amount and brand, calories; a tap edits it, a hold offers copy and delete.
 struct FoodEntryRow: View {
     let entry: FoodLogEntry
@@ -18,8 +30,7 @@ struct FoodEntryRow: View {
                     Text(detail).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Text(FoodText.kcal(entry.totals["energy_kcal"])).font(ForgeFont.rounded(17, .medium)).monospacedDigit()
-                    .foregroundStyle(ForgeColor.text)
+                FoodRowEnergy(kcal: FoodText.kcal(entry.totals["energy_kcal"]))
             }
             .padding(.vertical, 12)
             .contentShape(.rect)

@@ -83,6 +83,14 @@ public enum JournalInsights {
         case unsorted(Int)
         /// The catalogue grew since the wearer started; shown once, offers the new entries.
         case newInCatalogue(Int)
+
+        /// Whether acting on it makes it disappear (sorting, looking at the new entries, answering again).
+        var goesAwayWhenDone: Bool {
+            switch self {
+            case .unsorted, .newInCatalogue, .welcomeBack: return true
+            default: return false
+            }
+        }
     }
 
     public static let manyQuestionsAbove = 15
@@ -118,6 +126,14 @@ public enum JournalInsights {
         if unchanged.count == 1 { out.append(.unchanged(unchanged[0])) }
         if unchanged.count > 1 { out.append(.unchangedSeveral(unchanged.count)) }
         return out
+    }
+
+    /// The one hint the page shows: a task that goes away once it is done comes first, the standing remarks take turns
+    /// by the day, so none of them hides the others for good and the page never holds a list of notes.
+    public static func hintOfTheDay(_ hints: [Hint], day: String) -> Hint? {
+        if let task = hints.first(where: \.goesAwayWhenDone) { return task }
+        guard !hints.isEmpty else { return nil }
+        return hints[max(0, daysBetween("2000-01-01", day)) % hints.count]
     }
 
     /// The asked entries ordered by how little they show, for "too many questions": first those unchanged for

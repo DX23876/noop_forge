@@ -659,8 +659,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.food_title), CoachPage("nutrition", day.toString()), date = null,
                                                           onProfile = { openSettings?.invoke() }), viewModel)
                     } else {
+                        // The day stands in the picker right below, not here too.
                         PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
-                        Text(dayTitle(day), style = Forge.type.overline, color = Forge.sceneInk.secondary)
                     }
                     FoodDayJump(day) { day = it }
                     ForgeSegmented(listOf(stringResource(R.string.food_view_day), stringResource(R.string.food_view_history)),
@@ -981,13 +981,14 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
-            EnergyFigure(stringResource(R.string.food_eaten_label), kcalText(eaten))
+            EnergyFigure(stringResource(R.string.food_eaten_label), stringResource(R.string.food_kcal_value, kcalText(eaten)))
             if (goals != null) {
-                EnergyFigure(stringResource(R.string.food_goal_label), kcalText(goals.kcal), info = true,
-                             modifier = Modifier.clickable(role = Role.Button) { showReason = true })
+                EnergyFigure(stringResource(R.string.food_goal_label), stringResource(R.string.food_kcal_value, kcalText(goals.kcal)), info = true,
+                             modifier = Modifier.clickable(role = Role.Button) { showReason = true }.heightIn(min = 48.dp))
             }
-            if (burned != null) {
-                EnergyFigure(stringResource(if (day == logicalDayNow()) R.string.food_burned_so_far else R.string.food_burned), kcalText(burned))
+            // Today's burn stands in the Energy row below (`FoodEnergyWaterCard`), not twice.
+            if (burned != null && day != logicalDayNow()) {
+                EnergyFigure(stringResource(R.string.food_burned), stringResource(R.string.food_kcal_value, kcalText(burned)))
             }
         }
     }
@@ -1151,7 +1152,7 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
                     if (detail.isNotEmpty()) Text(detail.joinToString(" · "), style = Forge.type.footnote, color = Forge.colors.textSecondary,
                                                   maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Text(kcalText(entry.totals["energy_kcal"]), style = Forge.type.bodyNumber, color = Forge.colors.text)
+                Text(stringResource(R.string.food_kcal_value, kcalText(entry.totals["energy_kcal"])), style = Forge.type.bodyNumber, color = Forge.colors.text)
             }
         }
     }
@@ -1418,8 +1419,8 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
                     }, onQuickAdd = { g -> cart.add(CoreFood.CartLine.quick(item, g, portionName)) })
                 }
                 TextButton(onClick = { buildingNew = true }) {
-                    Icon(Icons.Rounded.Add, null, tint = Forge.colors.food)
-                    Text(stringResource(R.string.food_build_meal), color = Forge.colors.food, style = Forge.type.headline)
+                    Icon(Icons.Rounded.Add, null, tint = Forge.colors.nutritionInk)
+                    Text(stringResource(R.string.food_build_meal), color = Forge.colors.nutritionInk, style = Forge.type.headline)
                 }
             }
         }

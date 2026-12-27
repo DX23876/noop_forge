@@ -6,7 +6,7 @@ import StrandCore
 
 struct TrainingLoadView: View {
     /// Which half of the page to show (design round 2026-12-02): the week's load, or what it builds, opened from
-    /// the Training tab as "Fitness & progress". One model, so the two pages never read the data two ways.
+    /// the Training tab as "Fitness and progress". One model, so the two pages never read the data two ways.
     enum Page { case load, fitness }
     var page: Page = .load
     @EnvironmentObject private var repo: Repository
@@ -28,7 +28,7 @@ struct TrainingLoadView: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: page == .fitness ? "Fitness & progress" : "Training Load",
+        ScreenScaffold(title: page == .fitness ? "Fitness and progress" : "Training load",
                        subtitle: page == .fitness ? nil
                                                   : classicOnlySubtitle("Your last seven days, compared with your own training history."),
                        onRefresh: { await model.load(repo: repo) }) {
@@ -236,7 +236,7 @@ struct TrainingLoadView: View {
         }
     }
 
-    /// "Fitness & progress": your fitness and tests, what works and the key values (iPhone), then strength and
+    /// "Fitness and progress": your fitness and tests, what works and the key values (iPhone), then strength and
     /// VO₂max with the performance evidence the verdicts rest on.
     @ViewBuilder private var fitnessBody: some View {
         // Progress leads (owner 2026-12-02): the few lifts and sports the wearer chose, the rest one tap away. Its list

@@ -856,7 +856,9 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                onSize = { update(widgets.map { if (it.id == w.id) it.nextSize() else it }) },
                                onShift = { by -> update(TodayWidgets.shift(widgets, w.id, by, shown.map { it.id })) },
                                onFigure = { update(widgets.map { if (it.id == w.id) it.copy(numbersOnly = !(it.numbersOnly ?: false)) else it }) }) {
-                        drawn(w, columns > 2)
+                        // A small tile left alone in its row draws as one low row (iOS `forgeTileAlone`).
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            LocalTileAlone provides (!editing && row.size == 1 && w.size == TodayWidget.Size.Small)) { drawn(w, columns > 2) }
                     }
                 } }
                 // As iOS: a short last row shares the width by span instead of leaving a hole; while arranging every row
@@ -882,7 +884,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.GridView, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(ForgeMetrics.space2))
-                Text(com.noop.core.StudioText.t("Change tiles"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                Text(com.noop.core.StudioText.t("Arrange page"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
             }
         }
     }
@@ -940,6 +942,9 @@ private fun WidgetCell(w: TodayWidget, editing: Boolean, modifier: Modifier, onR
     }
     }
 }
+
+/** Set on a small tile that has a row to itself. */
+internal val LocalTileAlone = androidx.compose.runtime.compositionLocalOf { false }
 
 /** True while a Today tile is drawn as its figure alone, without the thirty-day line (iOS `numbersOnly`). */
 internal val LocalNumbersOnly = androidx.compose.runtime.compositionLocalOf { false }
@@ -1056,13 +1061,24 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
                    if (detailed) (mark?.second ?: weightLine ?: facts ?: change?.summary?.let { summaryLine(it, t.unit.orEmpty()) }) else null, noData, dense,
                    // Weight opens its own page (trend, forecast, dates, reports), as on iOS.
                    modifier.then(base.opens?.let { m -> Modifier.clickable { onOpen(m) } } ?: openSelf),
-                   delta = change?.text, deltaTone = change?.tone, trend = spark?.takeLast(30),
+                   delta = if (detailed) change?.text else change?.let(::againstUsual), deltaTone = change?.tone, trend = spark?.takeLast(30),
                    foot = stepFoot, goalText = stepGoal?.let(::wholeNumber),
                    below = mark?.takeUnless { LocalNumbersOnly.current }?.let { (band, _) ->
                        { Box(Modifier.fillMaxWidth().height(if (dense) 22.dp else 28.dp), contentAlignment = Alignment.BottomCenter) {
                            UsualBandTrack(band, usesAccent = false)
                        } }
                    })
+}
+
+/**
+ * The small tile's line under its figure: which way it moved and what is usual, "↘ usually 80" (iOS `againstUsual`). A bare
+ * "−23" named neither its unit nor what it was measured against; over two columns the caption says the usual already.
+ */
+internal fun againstUsual(change: CoreTile.Delta): String? {
+    val text = change.text ?: return null
+    val usual = change.summary?.usual ?: return null
+    return if (' ' in text) text.substringBefore(' ') + " " + com.noop.core.StudioText.t("usually %@", usual)
+           else com.noop.core.StudioText.t("as usual")
 }
 
 private fun wholeNumber(v: Double): String =
@@ -1164,7 +1180,7 @@ private fun CatalogMeasureTile(key: String, history: CoreTile.History, today: St
                    noData, dense, modifier,
                    // The word carries no direction, so a change chip beside it would be two readings of one
                    // thing in two languages.
-                   delta = if (key == "stress") null else change?.text,
+                   delta = if (key == "stress") null else if (detailed) change?.text else change?.let(::againstUsual),
                    deltaTone = if (key == "stress") null else change?.tone,
                    trend = series.takeLast(30))
 }

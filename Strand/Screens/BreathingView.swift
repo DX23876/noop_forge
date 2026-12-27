@@ -58,8 +58,9 @@ private struct BreathingContent: View {
         case breathe, resonance, calm
         var label: String {
             switch self {
-            case .breathe:   return String(localized: "Breathe")
-            case .resonance: return String(localized: "Resonance")
+            // Not "Breathe" again: that is the page. Each name says what the tab does.
+            case .breathe:   return String(localized: "Rhythms")
+            case .resonance: return String(localized: "Find my pace")
             case .calm:      return String(localized: "Calm me")
             }
         }
@@ -88,7 +89,7 @@ private struct BreathingContent: View {
 
         var label: String {
             switch self {
-            case .open: return String(localized: "Open")
+            case .open: return String(localized: "No limit")
             case .five: return String(localized: "5 min")
             case .ten: return String(localized: "10 min")
             case .fifteen: return String(localized: "15 min")
@@ -178,7 +179,7 @@ private struct BreathingContent: View {
 
     private var selectedTagline: String {
         if case .resonance = pace {
-            return String(localized: "Your locked pace · \(UnitFormatter.localizedMark(String(format: "%.1f", lockedBpm ?? ResonanceEngine.fallbackBpm))) br/min")
+            return String(localized: "Your own pace · \(UnitFormatter.localizedMark(String(format: "%.1f", lockedBpm ?? ResonanceEngine.fallbackBpm))) breaths a minute")
         }
         return String(localized: String.LocalizationValue(selectedProtocol?.subtitle ?? ""))
     }
@@ -268,8 +269,11 @@ private struct BreathingContent: View {
             controlRow
         }
         if let line = outcomeLine { outcomeCard(line) }
-        readoutRow
-        coherenceCard
+        // The new design shows live readings only while a session measures them: before it they were three empty cards.
+        if running || NoopVisualStyle.skin != .forge {
+            readoutRow
+            coherenceCard
+        }
         if !live.bonded { hapticHint }
     }
 
@@ -425,7 +429,7 @@ private struct BreathingContent: View {
                     }
                     .accessibilityLabel(String(localized: "Protocol info"))
                     if selectedBpm > 0 {
-                        Text(String(localized: "\(UnitFormatter.localizedMark(String(format: "%.1f", selectedBpm))) br/min"))
+                        Text(String(localized: "\(UnitFormatter.localizedMark(String(format: "%.1f", selectedBpm))) breaths a minute"))
                             .font(StrandFont.captionNumber)
                             .foregroundStyle(StrandPalette.textSecondary)
                     } else if isGuided {
@@ -718,18 +722,19 @@ private struct BreathingContent: View {
                         value: liveHR.liveBPM.map { "\($0)" } ?? "—",
                         unit: "bpm",
                         accent: StrandPalette.metricRose,
-                        caption: live.worn ? String(localized: "Live") : String(localized: "Strap not worn"))
+                        caption: !live.worn ? String(localized: "Strap not worn")
+                            : liveHR.liveBPM == nil ? String(localized: "Measuring") : String(localized: "Live"))
 
             // The new design names the measure as every other screen does, without the method.
             readoutTile(label: String(localized: "HRV"),
                         value: rmssd.map { String(format: "%.0f", $0) } ?? "—",
                         unit: "ms",
                         accent: StrandPalette.metricPurple,
-                        caption: rrBuffer.isEmpty ? String(localized: "Waiting for R-R") : String(localized: "Last \(rrBuffer.count) beats"))
+                        caption: rrBuffer.isEmpty ? String(localized: "Measuring") : String(localized: "Last \(rrBuffer.count) beats"))
 
             readoutTile(label: String(localized: "Pace"),
                         value: selectedBpm > 0 ? UnitFormatter.localizedMark(String(format: "%.1f", selectedBpm)) : (isGuided ? "—" : "—"),
-                        unit: "br/min",
+                        unit: String(localized: "/min"),
                         accent: StrandPalette.restBright,
                         caption: paceCaption)
         }
@@ -782,7 +787,7 @@ private struct BreathingContent: View {
         StrandCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Coherence estimate").strandOverline()
+                    Text("How calm you are").strandOverline()
                     Spacer()
                     StatePill("\(coherenceLabel)", tone: coherenceTone, showsDot: true)
                 }
@@ -791,7 +796,7 @@ private struct BreathingContent: View {
                 // Metrics use), Rest-tinted, filling to the RMSSD-derived fraction — replaces the flat
                 // gradient capsule. Live so it sloshes as the reading updates through a session.
                 LiquidTube(frac: coherenceFraction, tint: StrandPalette.restBright, height: 10)
-                    .accessibilityLabel("Coherence estimate")
+                    .accessibilityLabel("How calm you are")
                     .accessibilityValue("\(Int(coherenceFraction * 100)) percent")
 
                 Text("Estimate only: a higher HRV while you breathe slowly usually means your body is switching to rest. It is not a clinical reading; the trend over a session matters more than any single number.")
@@ -812,7 +817,7 @@ private struct BreathingContent: View {
         switch r {
         case ..<20:  return String(localized: "Building")
         case ..<45:  return String(localized: "Settling")
-        case ..<80:  return String(localized: "Coherent")
+        case ..<80:  return String(localized: "Calm")
         default:     return String(localized: "Deep calm")
         }
     }
@@ -1264,13 +1269,13 @@ private struct ResonanceModeView: View {
                                 format: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
                                 font: StrandFont.number(40),
                                 color: StrandPalette.restBright)
-                    Text("br/min")
+                    Text("breaths a minute")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
 
                 if !result.didLock {
-                    Text("Not enough clean beat data to lock a pace today. Try again rested, sitting still with the strap snug. For now we'll pace you at 5.5 br/min (coherence).")
+                    Text("Not enough clean beat data to lock a pace today. Try again rested, sitting still with the strap snug. For now we'll pace you at 5.5 breaths a minute.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1300,7 +1305,7 @@ private struct ResonanceModeView: View {
                                 format: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
                                 font: StrandFont.number(34),
                                 color: StrandPalette.restBright)
-                    Text("br/min")
+                    Text("breaths a minute")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }

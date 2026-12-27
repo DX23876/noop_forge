@@ -339,7 +339,6 @@ enum TrainingFlagshipText {
     static var planSettings: String { String(localized: "Plan settings") }
     static var moreToday: String { String(localized: "More for today") }
     static var trainingSettings: String { String(localized: "Training settings") }
-    static var fitnessProgress: String { String(localized: "Fitness & progress") }
 
     /// The strength plan's progress in words, from the one block rule (`TrainingBlockState`): the block's week, a
     /// lighter week or a finished block; a plan without a block says how many days it trains.

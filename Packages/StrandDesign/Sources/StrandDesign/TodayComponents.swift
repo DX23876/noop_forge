@@ -218,7 +218,7 @@ public struct TodayMetricTile<Accessory: View>: View {
     @ViewBuilder private func deltaView(_ text: String) -> some View {
         if NoopVisualStyle.skin == .forge {
             Text(verbatim: text).font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
-                .lineLimit(1)
+                .lineLimit(1).minimumScaleFactor(0.8)
         } else {
             TrendChip(text: text, color: deltaColor)
         }
@@ -283,7 +283,8 @@ public struct TodayMetricTile<Accessory: View>: View {
                 // leads the caption line instead and keeps its full width; the caption gives way.
                 if dense, let delta {
                     HStack(spacing: 5) {
-                        deltaView(delta).fixedSize()
+                        // Alone on the line it may shrink a little; beside a caption the caption gives way.
+                        if caption == nil { deltaView(delta) } else { deltaView(delta).fixedSize() }
                         if let caption { captionText(caption) }
                         Spacer(minLength: 0)
                     }

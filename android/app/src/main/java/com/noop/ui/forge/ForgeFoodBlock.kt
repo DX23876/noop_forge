@@ -233,7 +233,7 @@ internal fun FoodPortionRow(entries: List<CoreFood.Entry>, potName: String?, onE
                      modifier = Modifier.size(16.dp))
             }
         }
-        Text(kcalText(entries.sumOf { it.totals["energy_kcal"] ?: 0.0 }), style = Forge.type.bodyNumber, color = Forge.colors.text)
+        Text(stringResource(R.string.food_kcal_value, kcalText(entries.sumOf { it.totals["energy_kcal"] ?: 0.0 })), style = Forge.type.bodyNumber, color = Forge.colors.text)
     }
     if (open) entries.forEach { entry ->
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onEdit(entry) }

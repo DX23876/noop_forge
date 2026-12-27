@@ -23,7 +23,7 @@ extension CoachSettingsView {
                     Image(systemName: canReconnectWithoutKey ? "key.fill" : "sparkles")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
-                    Text(canReconnectWithoutKey ? "Reconnect to \(coach.provider.displayName)" : "Connect a provider")
+                    Text(canReconnectWithoutKey ? "Reconnect to \(coach.provider.displayName)" : "Connect an AI service")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }

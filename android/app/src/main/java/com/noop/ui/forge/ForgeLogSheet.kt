@@ -419,10 +419,12 @@ private fun WeightRow(lastKg: Double?, onWeighedIn: (Boolean) -> Unit) {
 
 @Composable
 private fun QuietLink(text: String, label: String? = null, hint: String? = null, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
+    // A quiet capsule in a 48 dp target: as bare small words these did not read as buttons (iOS `pill`).
+    Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
             .then(if (label == null) Modifier else Modifier.semantics { contentDescription = label }),
         contentAlignment = Alignment.Center) {
-        Text(text, style = Forge.type.footnote, color = Forge.colors.accent)
+        Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent,
+             modifier = Modifier.background(Forge.colors.inset, RoundedCornerShape(50)).padding(horizontal = ForgeMetrics.space3, vertical = 7.dp))
     }
 }
 

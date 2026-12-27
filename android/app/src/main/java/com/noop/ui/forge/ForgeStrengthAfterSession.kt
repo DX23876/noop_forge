@@ -154,7 +154,7 @@ private fun Follow(page: CoreStrengthRound.AfterSession, state: AfterSessionStat
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StrengthWords(dose.title, dose.line)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StrengthButton(StudioText.t("Take it"), Modifier.weight(1f)) { state.accept(dose) }
+                StrengthButton(dose.take, Modifier.weight(1f)) { state.accept(dose) }
                 StrengthButton(StudioText.t("Not now"), Modifier.weight(1f), tinted = false) { state.decline(dose) }
             }
         }

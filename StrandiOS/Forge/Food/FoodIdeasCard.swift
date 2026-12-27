@@ -39,7 +39,7 @@ private struct FoodIdeaRow: View {
             }
             Spacer(minLength: 8)
             Button("Log \(idea.name)", systemImage: "plus.circle.fill", action: log)
-                .labelStyle(.iconOnly).font(.title2).tint(ForgeColor.food)
+                .labelStyle(.iconOnly).font(.title2).tint(ForgeColor.nutritionInk)
                 .frame(minWidth: 44, minHeight: 44)
         }
         .accessibilityElement(children: .contain)

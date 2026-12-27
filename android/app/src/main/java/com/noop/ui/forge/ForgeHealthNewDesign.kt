@@ -107,7 +107,12 @@ internal fun HealthWeekInRings(days: List<DailyMetric>, onOpen: () -> Unit) {
             Icon(Icons.Rounded.ShowChart, contentDescription = null, tint = colors.charge, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.nav_trends), style = Forge.type.headline, color = colors.text)
-                Text(stringResource(R.string.forge_hh_trends_sub), style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+                // The names in the rings' colours: what the card is about and its legend in one line (as iOS).
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RingName(stringResource(R.string.trends_charge), colors.charge)
+                    RingName(stringResource(R.string.trends_effort), colors.effort)
+                    RingName(stringResource(R.string.trends_rest), colors.rest)
+                }
             }
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
         }
@@ -151,6 +156,14 @@ internal fun HealthLiveReadingsRow(onClick: () -> Unit) {
         Text(stringResource(R.string.forge_hh_live_readings), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
              color = colors.text, modifier = Modifier.weight(1f))
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun RingName(name: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(7.dp).background(color, androidx.compose.foundation.shape.CircleShape))
+        Text(name, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 1)
     }
 }
 

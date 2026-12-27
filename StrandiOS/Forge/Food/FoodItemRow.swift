@@ -55,7 +55,7 @@ struct FoodItemRow: View {
                         Image(systemName: "plus").fontWeight(.bold)
                     }
                     .font(ForgeFont.caption.weight(.semibold))
-                    .foregroundStyle(ForgeColor.food)
+                    .foregroundStyle(ForgeColor.nutritionInk)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 32)
                     .background(ForgeColor.fill, in: .capsule)
@@ -68,7 +68,7 @@ struct FoodItemRow: View {
                 Button("Choose the amount", systemImage: "plus.circle.fill", action: pick)
                     .labelStyle(.iconOnly)
                     .font(.title2)
-                    .foregroundStyle(ForgeColor.food)
+                    .foregroundStyle(ForgeColor.nutritionInk)
                     .frame(width: 44, height: 44)
                     .buttonStyle(.plain)
             }

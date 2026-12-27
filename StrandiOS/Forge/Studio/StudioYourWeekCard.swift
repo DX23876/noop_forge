@@ -174,7 +174,7 @@ struct StudioYourWeekCard: View {
 
     @ViewBuilder private var actions: some View {
         if let offer = answered?.offer {
-            buttons(primary: String(localized: "Take it"), { onTakeAnswer(offer) },
+            buttons(primary: String(localized: "Change my plan"), { onTakeAnswer(offer) },
                     secondary: String(localized: "Keep my plan"), { onKeepAnswer(offer) })
         } else if behind.offer != nil {
             buttons(primary: String(localized: "Take the smaller week"), onTakeSmaller,

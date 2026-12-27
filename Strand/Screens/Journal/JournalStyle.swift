@@ -99,7 +99,8 @@ struct JournalAnswerSwitch: View {
                         shape.strokeBorder(tint.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
                     }
                 }
-                .contentShape(Rectangle())
+                // 44 points to hit, in a switch that stays 40 high in its row.
+                .contentShape(Rectangle().inset(by: -4))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: label))

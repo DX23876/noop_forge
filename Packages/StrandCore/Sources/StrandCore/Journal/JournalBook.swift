@@ -171,9 +171,11 @@ public enum JournalBook {
         let settings = (try? await reader.store.journalBehaviourSettings()) ?? []
         let answered = Set(observations.filter { $0.provenance != .derived }.map(\.behaviourId))
         let fresh = await newInCatalogueCount(store: reader.store, settings: settings, answered: answered)
-        return JournalInsights.hints(rows, dailyQuestionCount: page.groups.flatMap(\.rows).count,
-                                     lastAnsweredDay: last, today: today,
-                                     unsortedCount: unsorted(observations).count, newInCatalogue: fresh)
+        let all = JournalInsights.hints(rows, dailyQuestionCount: page.groups.flatMap(\.rows).count,
+                                        lastAnsweredDay: last, today: today,
+                                        unsortedCount: unsorted(observations).count, newInCatalogue: fresh)
+        // One at a time: three notes with five buttons between the questions and "Everything else: no" were a wall.
+        return JournalInsights.hintOfTheDay(all, day: today).map { [$0] } ?? []
     }
 
     static let catalogueSeenCursor = "journal.catalogueSeen"

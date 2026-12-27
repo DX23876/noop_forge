@@ -70,7 +70,8 @@ struct StudioHomePage: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if studio.loaded { offer } else { ForgeLinesLoading(lines: 3).forgeCard() }
                 }
-                .padding(16)
+                .padding(.horizontal, ForgeSpacing.gutterDetail)
+                .padding(.vertical, 16)
                 .padding(.top, 8)
             }
         }

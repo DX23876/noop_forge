@@ -119,7 +119,7 @@ enum AppPages {
         case .workouts: return String(localized: "Workouts")
         case .strength: return String(localized: "Strength")
         case .muscles: return String(localized: "Muscles")
-        case .endurance: return String(localized: "Endurance")
+        case .endurance: return String(localized: "Cardio")
         case .trainingLoad: return String(localized: "Training load")
         case .fitness: return String(localized: "Fitness and progress")
         case .trainingSettings: return TrainingFlagshipText.trainingSettings
@@ -225,7 +225,7 @@ enum AppPages {
         case .strength: return ["lifting", "gym", "volume", "routine", "records", "sessions", "muscle load", "strength analysis",
                                 "hevy", "sets", "reps", "1rm", "soreness"]
         case .muscles: return ["body map", "fatigue", "balance", "soreness"]
-        case .endurance: return ["cardio", "running", "pace", "ride", "cycling", "swimming", "rowing", "distance", "speed", "km"]
+        case .endurance: return ["endurance", "cardio", "running", "pace", "ride", "cycling", "swimming", "rowing", "distance", "speed", "km"]
         case .trainingLoad: return ["load", "injury", "acute", "chronic", "session RPE", "training stress", "strength load", "cardio load"]
         case .fitness: return ["fitness test", "walk test", "vo2max", "progress"]
         case .energyDay: return ["calories", "kcal", "food", "eaten", "burned"]
@@ -370,8 +370,8 @@ enum AppPages {
             return [Group(title: String(localized: "Over time"), rows: [
                 Row(id: .trends, subtitle: String(localized: "Charge, Effort and Rest over months"), topic: .heart),
                 Row(id: .weeklyReport, subtitle: String(localized: "Your week read back"), topic: .journal),
-                Row(id: .dailyRhythm, subtitle: String(localized: "Your rhythm age"), topic: .sleep, lab: true),
-            ]), Group(title: String(localized: "Compare"), rows: [
+                Row(id: .dailyRhythm, subtitle: String(localized: "When you move over the day"), topic: .sleep, lab: true),
+            ]), Group(title: String(localized: "Look closer"), rows: [
                 Row(id: .whatWorks, subtitle: String(localized: "What went together with your scores"), topic: .coach),
                 Row(id: .allMetrics, subtitle: String(localized: "Every measure and its history"), topic: .device),
                 Row(id: .compare, subtitle: String(localized: "Measures side by side"), topic: .water),
