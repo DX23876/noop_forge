@@ -48,11 +48,17 @@ public enum DataRange {
     ///
     /// A full reply has its words at `cmdOff + 4 + 4i`, the grid `pagesBehind` reads, and none on the grid from 7: a
     /// value found there is made of two neighbouring fields. It can lie weeks after the first waiting record, and the
-    /// #547 window then drops real history. So a reply whose ring words check out is read on its own grid.
+    /// #547 window then drops real history. So a reply is read on its own grid when its ring words check out, and one of
+    /// an unknown layout has no oldest at all: without it there is no window, and nothing is dropped. Only a caller that
+    /// does not know where the opcode sits (`cmdOff` nil) gets the old grid.
     public static func oldestUnix(from frame: [UInt8], cmdOff: Int? = nil) -> Int? {
         guard frame.count > 7 else { return nil }
         var oldest: Int? = nil
-        var i = cmdOff.flatMap { pagesBehind(from: frame, cmdOff: $0) == nil ? nil : $0 + 4 } ?? 7
+        var i = 7
+        if let cmdOff {
+            guard pagesBehind(from: frame, cmdOff: cmdOff) != nil else { return nil }
+            i = cmdOff + 4
+        }
         while i + 4 <= frame.count {
             let w = Int(frame[i]) | Int(frame[i + 1]) << 8 | Int(frame[i + 2]) << 16 | Int(frame[i + 3]) << 24
             if w >= 1_700_000_000 && w <= 1_900_000_000 { oldest = min(oldest ?? .max, w) }
@@ -63,9 +69,9 @@ public enum DataRange {
 
     /// The first record the strap still has to send: where a download starts, so what a progress display counts from.
     /// `oldestUnix` is the start of the whole ring, most of which can be sent already. A full reply has the word at
-    /// `cmdOff + 44`; any other reply is read as `oldestUnix` reads it.
+    /// `cmdOff + 44`; a reply of an unknown layout names none.
     public static func firstWaitingUnix(from frame: [UInt8], cmdOff: Int) -> Int? {
-        guard pagesBehind(from: frame, cmdOff: cmdOff) != nil else { return oldestUnix(from: frame) }
+        guard pagesBehind(from: frame, cmdOff: cmdOff) != nil else { return nil }
         let o = cmdOff + 44
         guard o + 4 <= frame.count else { return nil }
         let w = Int(frame[o]) | Int(frame[o + 1]) << 8 | Int(frame[o + 2]) << 16 | Int(frame[o + 3]) << 24

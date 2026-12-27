@@ -92,10 +92,24 @@ final class DataRangeTests: XCTestCase {
             XCTAssertTrue(isPlausibleHistoricalUnix(ts, wallNow: newest, sessionOldestUnix: DataRange.oldestUnix(from: f, cmdOff: 6),
                                                     sessionNewestUnix: newest))
         }
-        // Without sane ring words the layout is not the known one: the old scan stays.
+        // Without sane ring words the layout is not the known one: no start is named, so there is no window and even the
+        // record the old grid would have dropped is kept.
         f[31] = 0xFF; f[32] = 0xFF; f[33] = 0xFF
-        XCTAssertEqual(DataRange.oldestUnix(from: f, cmdOff: 6), DataRange.oldestUnix(from: f))
-        XCTAssertEqual(DataRange.firstWaitingUnix(from: f, cmdOff: 6), DataRange.oldestUnix(from: f))
+        XCTAssertNil(DataRange.oldestUnix(from: f, cmdOff: 6))
+        XCTAssertNil(DataRange.firstWaitingUnix(from: f, cmdOff: 6))
+        let guessed = DataRange.oldestUnix(from: f)
+        XCTAssertFalse(isPlausibleHistoricalUnix(first, wallNow: newest, sessionOldestUnix: guessed, sessionNewestUnix: newest))
+        XCTAssertTrue(isPlausibleHistoricalUnix(first, wallNow: newest,
+                                                sessionOldestUnix: DataRange.oldestUnix(from: f, cmdOff: 6),
+                                                sessionNewestUnix: newest))
+    }
+
+    /// A reply too short for the ring words names no start either, whatever stands on the old grid.
+    func testAShortReplyNamesNoStart() {
+        let f = frameWithU32(16, 7, 1_750_000_000)
+        XCTAssertNotNil(DataRange.oldestUnix(from: f))
+        XCTAssertNil(DataRange.oldestUnix(from: f, cmdOff: 6))
+        XCTAssertNil(DataRange.firstWaitingUnix(from: f, cmdOff: 6))
     }
 
     /// The real replies of #791 and #815: the first waiting record is the word before the newest one's pair.

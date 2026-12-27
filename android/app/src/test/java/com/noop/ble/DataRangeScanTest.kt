@@ -1,6 +1,7 @@
 package com.noop.ble
 
 import com.noop.protocol.DataRange
+import com.noop.protocol.DeviceFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,6 +109,39 @@ class DataRangeScanTest {
         assertTrue(DataRange.oldestUnix(frame)!! > first + 9 * 86_400)
         assertEquals(first - 90 * 86_400, DataRange.oldestUnix(frame, 6))
         assertEquals(first, DataRange.firstWaitingUnix(frame, 6))
+        // Without sane ring words the layout is not the known one: no start is named, so there is no window.
+        for (k in 31..33) frame[k] = 0xFF.toByte()
+        assertTrue(DataRange.oldestUnix(frame)!! > first + 9 * 86_400)
+        assertNull(DataRange.oldestUnix(frame, 6))
+        assertNull(DataRange.firstWaitingUnix(frame, 6))
+    }
+
+    /** Twin of Swift `testAShortReplyNamesNoStart`. */
+    @Test
+    fun aShortReplyNamesNoStart() {
+        val frame = frameWithU32(16, 7, 1_750_000_000L)
+        assertEquals(1_750_000_000L, DataRange.oldestUnix(frame))
+        assertNull(DataRange.oldestUnix(frame, 6))
+        assertNull(DataRange.firstWaitingUnix(frame, 6))
+    }
+
+    /** Only the 4.0's reply bounds the records of a download; the 5.0/MG range is not confirmed (Swift `feedsSync`). */
+    @Test
+    fun onlyThe40GivesTheDownloadItsBounds() {
+        val newest = 1_795_600_000L
+        val start = newest - 90 * 86_400
+        assertEquals(DataRange.SessionWindow(newest, start), DataRange.sessionWindow(DeviceFamily.WHOOP4, newest, start))
+        assertNull(DataRange.sessionWindow(DeviceFamily.WHOOP5, newest, start))
+        assertNull(DataRange.sessionWindow(null, newest, start))
+    }
+
+    /** Half open, which the record check ignores: a start that is missing or not before the newest bounds nothing. */
+    @Test
+    fun aStartThatCannotBeRightIsLeftOut() {
+        val newest = 1_795_600_000L
+        for (start in listOf(null, newest, newest + 60)) {
+            assertEquals(DataRange.SessionWindow(newest, null), DataRange.sessionWindow(DeviceFamily.WHOOP4, newest, start))
+        }
     }
 
     // #689/#815 pagesBehind (ring backlog): byte-parity twin of the Swift DataRangeTests cases.
