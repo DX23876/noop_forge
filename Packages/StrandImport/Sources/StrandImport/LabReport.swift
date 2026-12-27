@@ -135,6 +135,9 @@ public enum LabReport {
         return LabReportReading(text, language: language, now: now).answer()
     }
 
+    /// Whether a living person can have this value, in the unit the health records keep. True for a marker without a known span.
+    public static func isPossible(_ value: Double, markerKey: String) -> Bool { LabUnits.specs[markerKey]?.plausible.contains(value) ?? (value >= 0) }
+
     // MARK: - Words
 
     struct Word: Equatable { var word: String; var start: Int; var end: Int }

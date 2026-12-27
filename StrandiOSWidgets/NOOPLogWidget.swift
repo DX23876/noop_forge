@@ -27,7 +27,7 @@ struct LogWidgetEntityQuery: EntityQuery {
 
 struct SelectLogEntriesIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Choose entries"
-    static let description = IntentDescription("Pick up to four entries this widget logs with one tap.")
+    static let description = IntentDescription("Pick up to four entries this widget logs with one tap. Medicines have a number here, in the order of your journal.")
     @Parameter(title: "First entry") var first: LogWidgetEntity?
     @Parameter(title: "Second entry") var second: LogWidgetEntity?
     @Parameter(title: "Third entry") var third: LogWidgetEntity?

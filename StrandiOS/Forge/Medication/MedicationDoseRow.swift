@@ -42,6 +42,17 @@ struct MedicationDoseRow: View {
     }
 }
 
+/// Under doses of which one is late: who knows what to do then, in the core's words. Nothing while none is.
+struct MedicationLateLine: View {
+    let doses: [MedicationPlan.Dose]
+
+    var body: some View {
+        if let words = MedicationText.late(doses, now: Int(Date().timeIntervalSince1970))?.words {
+            Text(verbatim: words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Taken, skipped or open, told apart by its shape as well as its colour.
 struct MedicationMark: View {
     let state: MedicationPlan.DoseState

@@ -933,6 +933,7 @@ struct RootTabView: View {
         case .activeWorkout: router.openActiveWorkout()
         case .cycle: if forgeDesign { openTab(1, pushing: ForgeRoute.cycle) } else { router.requestedDestination = .healthTab }
         case .jetLag: if forgeDesign { openTab(0, pushing: ForgeRoute.jetLag) } else { openTab(3) }
+        case .medication: if forgeDesign { openTab(1, pushing: ForgeRoute.medication) } else { router.requestedDestination = .healthTab }
         case .reports:
             openOnYouStack(MoreDestination.settingsPage(.roadmap))
         }

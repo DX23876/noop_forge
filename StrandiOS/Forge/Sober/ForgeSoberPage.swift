@@ -242,7 +242,9 @@ struct SoberNoticeText: View {
             ForEach(notice.body, id: \.id) { line in
                 Text(verbatim: line.words).font(ForgeFont.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
             }
-            if let url = URL(string: notice.source.url) { ForgeSourceLine(name: notice.source.name, url: url) }
+            ForEach(notice.sources, id: \.url) { source in
+                if let url = URL(string: source.url) { ForgeSourceLine(name: source.name, url: url) }
+            }
         }
     }
 }

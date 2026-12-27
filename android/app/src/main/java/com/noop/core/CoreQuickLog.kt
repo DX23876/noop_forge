@@ -15,7 +15,8 @@ object CoreQuickLog {
     const val MOOD = "mood"
 
     data class Item(
-        val id: String, val name: String, val detail: String?, val symbol: String, val amount: Double?, val unit: String?,
+        /** [outsideName]: what a widget calls it; a medicine is never named there. */
+        val id: String, val name: String, val outsideName: String, val detail: String?, val symbol: String, val amount: Double?, val unit: String?,
         val steps: List<CoreJournal.Step>, val medication: Boolean, val active: Boolean, val loggedAt: Long?,
         val logged: Boolean, val tally: String?, val scale: Int?,
     )
@@ -37,7 +38,7 @@ object CoreQuickLog {
         if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterUnits", com.noop.ui.UnitPrefs.system(context).raw)
         val o = call("journal.quickBoard", args) ?: return null
         return Board(o.optString("day"), o.optLong("validUntil"), o.optJSONArray("items").objects().map { i ->
-            Item(i.optString("id"), i.optString("name"), i.text("detail"), i.optString("symbol"), i.number("amount"), i.text("unit"),
+            Item(i.optString("id"), i.optString("name"), i.optString("outsideName"), i.text("detail"), i.optString("symbol"), i.number("amount"), i.text("unit"),
                 i.optJSONArray("steps").objects().map { CoreJournal.Step(it.optInt("value"), it.optString("emoji"), it.optString("word")) },
                 i.optBoolean("medication"), i.optBoolean("active"), i.number("loggedAt")?.toLong(), i.optBoolean("logged"),
                 i.text("tally"), i.number("scale")?.toInt())

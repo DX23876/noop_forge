@@ -129,6 +129,7 @@ struct ForgeMedicationPage: View {
                         if dose.id != shown.doses.last?.id { ForgeRowDivider(inset: 54) }
                     }
                 }
+                MedicationLateLine(doses: shown.doses)
             }
         }
     }

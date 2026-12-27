@@ -136,7 +136,7 @@ object QuickLogWidgets {
             val mine = old != null && old.token == spent
             val water = i.id == CoreQuickLog.WATER
             val time = if (!water) i.loggedAt else if (mine) at else old?.loggedAt?.takeIf { i.logged && now < (before?.validUntil ?: 0) }
-            JSONObject().put("id", i.id).put("name", i.name).put("detail", i.detail ?: JSONObject.NULL)
+            JSONObject().put("id", i.id).put("name", i.outsideName).put("detail", i.detail ?: JSONObject.NULL)
                 .put("amount", i.amount ?: JSONObject.NULL).put("unit", i.unit ?: JSONObject.NULL).put("medication", i.medication)
                 .put("faces", JSONArray(i.steps.map { JSONObject().put("value", it.value).put("emoji", it.emoji).put("word", it.word) }))
                 .put("loggedAt", time ?: JSONObject.NULL).put("logged", i.logged).put("tally", i.tally ?: JSONObject.NULL)

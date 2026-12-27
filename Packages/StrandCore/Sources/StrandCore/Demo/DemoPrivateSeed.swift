@@ -3,7 +3,8 @@ import Foundation
 import WhoopStore
 
 /// The private pages of the demo account: a counter that holds after one relapse, with urges enough for the look back, a second
-/// one for "less", and three medicines whose last week has a taken, a skipped and an open dose. All made up, the same on both
+/// one for "less", and three medicines whose last week has a taken, a skipped and an open dose. The journal holds one more, for the offer to take
+/// it over. All made up, the same on both
 /// phones and for every run on the same day.
 ///
 /// Analysis migration required: no. Demo inputs only.
@@ -11,6 +12,17 @@ enum DemoPrivateSeed {
     static func write(store: WhoopStore, now: Date, calendar: Calendar) async {
         for change in counters(now: now, calendar: calendar) { try? await SoberCounter.write(change, store: store) }
         for (medication, doses) in medicines(now: now, calendar: calendar) { try? await store.saveMedication(medication, doses: doses) }
+        try? await store.upsertJournalEvents(journalMedicine(now: now, calendar: calendar))
+    }
+
+    /// A medicine logged in the journal on nine evenings at about the same time.
+    static func journalMedicine(now: Date, calendar: Calendar) -> [JournalEvent] {
+        let today = StoreReader.localDayKey(now)
+        return [2, 3, 5, 6, 8, 9, 11, 12, 14].map { back in
+            let ts = moment(back, 22, back % 4 * 5, now, calendar), day = WallClock.shift(today, by: -back)
+            return JournalEvent(id: "demo-sleep-medication-\(day)", behaviourId: "sleep_medication", day: day, ts: ts, answer: true,
+                                source: JournalEvent.Source.manual, prefillOrigin: .new, createdTs: ts, updatedTs: ts)
+        }
     }
 
     private static func moment(_ back: Int, _ hour: Int, _ minute: Int, _ now: Date, _ calendar: Calendar) -> Int {

@@ -10,14 +10,12 @@ enum CoreSober {
         var id: String
         var title: String
         var body: [String]
-        var sourceName: String
-        var sourceUrl: String
+        var sources: [SoberSafety.Source]
         init(_ n: SoberSafety.Notice) {
             id = n.id
             title = CorePhrase.text(n.title)
             body = n.body.map(CorePhrase.text)
-            sourceName = n.source.name
-            sourceUrl = n.source.url
+            sources = n.sources
         }
     }
     struct KindWire: Encodable {

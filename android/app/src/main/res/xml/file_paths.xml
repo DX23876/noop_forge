@@ -13,6 +13,8 @@
     <cache-path name="food" path="food/" />
     <!-- coach-camera/ : a photo taken for the coach chat, read once and copied into the chat's own store -->
     <cache-path name="coach-camera" path="coach-camera/" />
+    <!-- lab-report/ : the pages of a report photographed to be read on the phone, deleted after (ForgeLabReportReader) -->
+    <cache-path name="lab-report" path="lab-report/" />
     <!-- body-camera/ : a progress photo, re-encoded into the app's private files and deleted right after -->
     <cache-path name="body-camera" path="body-camera/" />
 </paths>

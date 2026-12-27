@@ -219,7 +219,7 @@ internal class ForgePoint(val icon: ImageVector, val text: String)
 @Composable
 internal fun ForgeConsentPage(title: String, text: String, points: List<ForgePoint> = emptyList(), source: Pair<String, String>? = null, yes: String,
                               no: String = StudioText.t("No, thanks"), takenBack: String? = null, tint: Color = Forge.colors.accent,
-                              onNo: () -> Unit, onYes: () -> Unit) {
+                              moreSources: List<Pair<String, String>> = emptyList(), onNo: () -> Unit, onYes: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Forge.colors.canvas).statusBarsPadding().navigationBarsPadding().padding(horizontal = ForgeMetrics.gutterDetail)
                .widthIn(max = ForgeMetrics.maxContentWidth)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = ForgeMetrics.space5),
@@ -232,7 +232,7 @@ internal fun ForgeConsentPage(title: String, text: String, points: List<ForgePoi
                     ForgeQuietText(point.text)
                 }
             }
-            source?.let { (name, url) -> ForgeSourceLine(name, url) }
+            (listOfNotNull(source) + moreSources).forEach { (name, url) -> ForgeSourceLine(name, url) }
             takenBack?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
         }
         ForgeCardButtons(yes, no, Modifier.padding(vertical = ForgeMetrics.space3), tint, onSecond = onNo, onFirst = onYes)

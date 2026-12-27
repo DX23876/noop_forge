@@ -94,6 +94,7 @@ private struct SoberNoticePage: View {
         ForgeConsentPage(title: notice.title.words, text: lines.first ?? "",
                          points: zip(["stethoscope", "phone"], lines.dropFirst()).map { .init(symbol: $0, text: $1) },
                          source: URL(string: notice.source.url).map { (notice.source.name, $0) },
+                         moreSources: notice.more.compactMap { s in URL(string: s.url).map { (s.name, $0) } },
                          yes: String(localized: "I have read this"), no: String(localized: "Not now"),
                          onYes: yes, onNo: { dismiss() })
     }

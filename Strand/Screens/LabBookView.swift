@@ -50,12 +50,12 @@ struct LabBookView: View {
     /// refused. One line rather than one per source, so the page cannot say two things at once.
     @State private var lastNotice: String?
     @State private var lastNoticeFailed = false
-    @State private var showingReportImporter = false
-    @State private var reportImporting = false
-    @State private var reportSummary: String?
-    @State private var reportFailed = false
-    @State private var reportCandidates: [LabReportTextCandidate] = []
+    /// "Read a report": the iPhone's page, on the Mac a file and the same review in a sheet.
+    @State private var showingReport = false
+    #if os(macOS)
+    @StateObject private var report = LabReportModel()
     @State private var showingReportReview = false
+    #endif
 
     var body: some View {
         ScreenScaffold(
@@ -132,22 +132,16 @@ struct LabBookView: View {
                 lastNoticeFailed = true
             }
         }
-        .fileImporter(isPresented: $showingReportImporter,
-                      allowedContentTypes: [.pdf, .image],
-                      allowsMultipleSelection: false) { result in
-            switch result {
-            case .success(let urls):
-                if let url = urls.first { prepareLabReport(url: url) }
-            case .failure(let error):
-                reportSummary = said(ImportFailure(error))
-                reportFailed = true
-            }
+        #if os(iOS)
+        .navigationDestination(isPresented: $showingReport) { ForgeLabReportPage() }
+        #else
+        .fileImporter(isPresented: $showingReport, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: false) { result in
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            showingReportReview = true
+            Task { await report.read(file: url, repo: repo) }
         }
-        .sheet(isPresented: $showingReportReview) {
-            LabReportReviewView(candidates: reportCandidates) { date, candidates in
-                await saveReportCandidates(candidates, on: date)
-            }
-        }
+        .sheet(isPresented: $showingReportReview, onDismiss: { report.startOver(); Task { await load() } }) { reportSheet }
+        #endif
     }
 
     // MARK: - Header (count + scope + actions)
@@ -162,25 +156,44 @@ struct LabBookView: View {
         }
     }
 
-    private var forgeImportMenu: some View {
-        Menu {
-            Button { presentCsvImporter() } label: {
-                Label("Choose CSV…", systemImage: "tray.and.arrow.down")
-            }
-            Button { presentReportImporter() } label: {
-                Label("Review PDF or photo…", systemImage: "doc.text.magnifyingglass")
-            }
-        } label: {
-            Label(csvImporting || reportImporting ? "Importing…" : "Import", systemImage: "square.and.arrow.down")
-                .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(StrandPalette.surfaceInset, in: Capsule())
-        }
-        .disabled(csvImporting || reportImporting)
+    private var forgeReportButton: some View {
+        NoopButton("Read a report", systemImage: "doc.text.viewfinder", kind: .secondary, fullWidth: true) { showingReport = true }
     }
+
+    private var forgeImportButton: some View {
+        Button { presentCsvImporter() } label: {
+            Label(csvImporting ? "Importing…" : "Choose CSV…", systemImage: "square.and.arrow.down")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.accent)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(csvImporting)
+    }
+
+    #if os(macOS)
+    /// The review of a file on the Mac, whose rows, reasons and words are the iPhone's (`LabReportReviewView`).
+    private var reportSheet: some View {
+        ScreenScaffold(title: "Read a report") {
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                if report.reading {
+                    ProgressView()
+                    Text(verbatim: report.words.reading).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                } else if report.receipt != nil {
+                    Text(verbatim: report.words.saved).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    Button { Task { await report.undo(repo: repo) } } label: { Text(verbatim: report.words.undo) }.buttonStyle(.noopSecondary)
+                } else if let sheet = report.sheet {
+                    LabReportReviewView(model: report, sheet: sheet) { showingReportReview = false; showingEditor = true }
+                } else if report.unreadable {
+                    Text(verbatim: report.words.unreadable).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                }
+                Button("Close") { showingReportReview = false }.buttonStyle(.noopSecondary)
+            }
+        }
+        .frame(width: 560, height: 680)
+    }
+    #endif
 
     /// What the page is in one line, the two ways in, and the search once there is enough to search.
     private var forgeHead: some View {
@@ -191,17 +204,13 @@ struct LabBookView: View {
                     // Side by side while both names fit whole; stacked when a language's longer name
                     // ("Messwert hinzufügen") would otherwise be cut short in half the card.
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: NoopMetrics.space2) { forgeAddButton; forgeImportMenu }
-                        VStack(spacing: NoopMetrics.space2) { forgeAddButton; forgeImportMenu }
+                        HStack(spacing: NoopMetrics.space2) { forgeAddButton; forgeReportButton }
+                        VStack(spacing: NoopMetrics.space2) { forgeAddButton; forgeReportButton }
                     }
+                    forgeImportButton
                     if let s = lastNotice {
                         Text(s).font(StrandFont.footnote)
                             .foregroundStyle(lastNoticeFailed ? StrandPalette.statusWarningForeground : StrandPalette.statusPositive)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let s = reportSummary {
-                        Text(s).font(StrandFont.footnote)
-                            .foregroundStyle(reportFailed ? StrandPalette.statusWarningForeground : StrandPalette.statusPositive)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -376,22 +385,8 @@ struct LabBookView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
-                    Button {
-                        presentReportImporter()
-                    } label: {
-                        Label(reportImporting ? "Reading…" : "Review PDF or photo…", systemImage: "doc.text.magnifyingglass")
-                    }
+                Button { showingReport = true } label: { Label("Read a report", systemImage: "doc.text.viewfinder") }
                     .buttonStyle(.noopSecondary)
-                    .disabled(reportImporting)
-                    .accessibilityLabel("Choose a lab report PDF or photo to review locally")
-                    if reportImporting { ProgressView().controlSize(.small) }
-                }
-                if let s = reportSummary {
-                    Text(s).font(StrandFont.subhead)
-                        .foregroundStyle(reportFailed ? StrandPalette.statusWarningForeground : StrandPalette.statusPositive)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
         }
     }
@@ -407,104 +402,6 @@ struct LabBookView: View {
         #else
         showingCsvImporter = true
         #endif
-    }
-
-    private func presentReportImporter() {
-        #if os(iOS)
-        Task {
-            guard let url = await DocumentPicker.importFile([.pdf, .image]) else { return }
-            prepareLabReport(url: url)
-        }
-        #else
-        showingReportImporter = true
-        #endif
-    }
-
-    /// Extract text locally from a PDF or a photo, form only conservative known-marker candidates, and
-    /// show the review sheet. The file path/name and extracted prose are never stored or sent to the coach.
-    private func prepareLabReport(url: URL) {
-        reportImporting = true
-        reportSummary = nil
-        reportFailed = false
-        Task {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            do {
-                let type = UTType(filenameExtension: url.pathExtension)
-                let text: String
-                if type?.conforms(to: .pdf) == true {
-                    #if canImport(PDFKit)
-                    text = try LabReportPDFTextExtractor.text(from: url)
-                    #else
-                    reportSummary = String(localized: "PDF text review isn't available in this build.")
-                    reportFailed = true
-                    reportImporting = false
-                    return
-                    #endif
-                } else {
-                    #if canImport(Vision)
-                    text = try await LabReportImageTextExtractor.text(from: url)
-                    #else
-                    reportSummary = String(localized: "Photo text review isn't available in this build.")
-                    reportFailed = true
-                    reportImporting = false
-                    return
-                    #endif
-                }
-                let result = LabReportTextImport.parse(text: text)
-                guard !result.textTooLarge else {
-                    reportSummary = String(localized: "The extracted text is too large to review locally.")
-                    reportFailed = true
-                    reportImporting = false
-                    return
-                }
-                guard !result.candidates.isEmpty else {
-                    reportSummary = String(localized: "No recognisable readings were found. You can add them manually instead.")
-                    reportFailed = true
-                    reportImporting = false
-                    return
-                }
-                reportCandidates = result.candidates
-                showingReportReview = true
-                reportSummary = String(localized: "Found \(result.candidates.count) readings to review. Nothing has been saved yet.")
-            } catch {
-                // The two readers name their own causes; anything else is the file's.
-                reportSummary = (error as? LocalizedError)?.errorDescription ?? said(ImportFailure(error))
-                reportFailed = true
-            }
-            reportImporting = false
-        }
-    }
-
-    /// The review sheet is the only write boundary for a report. The report itself is not retained; only
-    /// user-confirmed marker values enter the existing private Lab Book with generic provenance.
-    private func saveReportCandidates(_ candidates: [LabReportTextCandidate], on date: Date) async {
-        guard !candidates.isEmpty, let store = await repo.storeHandle() else {
-            reportSummary = String(localized: "Couldn't open the local store.")
-            reportFailed = true
-            return
-        }
-        let day = LabBookFormat.dayKey(date)
-        let epoch = LabBookFormat.noonEpoch(day)
-        let rows = candidates.map { candidate in
-            LabMarkerRow(id: "\(candidate.markerKey)-\(epoch)-\(UUID().uuidString.prefix(8))",
-                         deviceId: repo.deviceId, markerKey: candidate.markerKey,
-                         category: candidate.category.rawValue, day: day, takenAt: epoch,
-                         value: candidate.value, valueText: candidate.printed, unit: candidate.unit,
-                         source: LabReportTextImport.sourceId, note: nil, referenceText: candidate.referenceText)
-        }
-        do {
-            try await store.upsertLabMarkers(rows)
-            await repo.refresh()
-            await load()
-            reportSummary = String(localized: "Saved \(rows.count) reviewed readings to your health records.")
-            reportFailed = false
-            logImport("Lab Book PDF: \(rows.count) user-confirmed readings")
-        } catch {
-            reportSummary = String(localized: "Couldn't save the reviewed readings locally.")
-            reportFailed = true
-            logImport("Lab Book PDF save failed")
-        }
     }
 
     /// The words for a failed import, with its technical text put in the log.

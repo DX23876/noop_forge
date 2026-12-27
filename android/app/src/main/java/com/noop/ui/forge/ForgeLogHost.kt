@@ -91,6 +91,7 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
                 ForgeLogChoice.Food -> { FoodArrival.requestAdd(); page(MoreDest.Food) }
                 ForgeLogChoice.Sleep -> { SleepArrival.requestAdd(); select(ForgeTab.Sleep) }
                 ForgeLogChoice.HealthRecords -> page(MoreDest.Biomarkers)
+                ForgeLogChoice.Medication -> page(MoreDest.Medication)
                 ForgeLogChoice.Breathe -> page(MoreDest.Breathe)
                 ForgeLogChoice.LiveHeartRate -> page(MoreDest.Live)
                 // The sheet itself starts and ends a fast.

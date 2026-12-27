@@ -1,3 +1,4 @@
 {"open_at_most": 1, "texts": [
-  {"text": "Coffee", "file": "NOOPLogWidget.swift", "why": "open"}
+  {"text": "Coffee", "file": "NOOPLogWidget.swift", "why": "open"},
+  {"text": "Pick up to four entries this widget logs with one tap. Medicines have a number here, in the order of your journal.", "file": "NOOPLogWidget.swift", "why": "words: Pick up to four entries this widget logs with one tap. / Medicines have a number here, in the order of your journal."}
 ]}

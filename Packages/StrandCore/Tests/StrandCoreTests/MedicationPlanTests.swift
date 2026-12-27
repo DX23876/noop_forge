@@ -223,6 +223,18 @@ final class MedicationPlanTests: XCTestCase {
 
     // MARK: Words
 
+    /// An open dose an hour after its time gets the one line that sends to the leaflet, and no answered one does.
+    func testALateDoseSendsToTheLeafletAndAdvisesNothing() {
+        func dose(_ state: MedicationPlan.DoseState, isDue: Bool, at: Int) -> MedicationPlan.Dose {
+            .init(medicationId: "a", name: "A", day: "2026-12-28", minute: 480, at: at, state: state, isDue: isDue, answeredTs: nil)
+        }
+        XCTAssertNil(MedicationText.late([dose(.open, isDue: true, at: 0)], now: MedicationText.lateAfter - 1))
+        XCTAssertNil(MedicationText.late([dose(.taken, isDue: false, at: 0), dose(.skipped, isDue: false, at: 0)], now: 9_999))
+        let said = MedicationText.late([dose(.taken, isDue: false, at: 0), dose(.open, isDue: true, at: 0)], now: MedicationText.lateAfter)
+        XCTAssertTrue(said?.english.contains("leaflet") == true)
+        XCTAssertFalse(said?.english.lowercased().contains("double") == true)
+    }
+
     func testNoWordOutsideTheAppSaysWhatItIsAbout() {
         for count in 1...3 {
             let words = MedicationText.reminder(count: count)

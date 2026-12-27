@@ -278,8 +278,10 @@ private fun SoberPath(milestones: List<JSONObject>) {
 internal fun SoberNotice(notice: JSONObject) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
     PrivateHeading(notice.getString("title"))
     notice.getJSONArray("body").let { body -> repeat(body.length()) { Text(body.getString(it), style = Forge.type.subhead, color = Forge.colors.text) } }
-    ForgeSourceLine(notice.getString("sourceName"), notice.getString("sourceUrl"))
+    noticeSources(notice).forEach { (name, url) -> ForgeSourceLine(name, url) }
 }
+
+internal fun noticeSources(notice: JSONObject): List<Pair<String, String>> = notice.optJSONArray("sources").jsonItems().map { it.getString("name") to it.getString("url") }
 
 /** What repeats, what followed in the nights, and what is known about it. */
 @Composable
@@ -372,7 +374,7 @@ private fun ColumnScope.SoberHistory(detail: JSONObject?, onOpen: (JSONObject) -
             if (entries.size > FIRST_ENTRIES) {
                 HubDivider(ForgeMetrics.space4)
                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { full = !full }, contentAlignment = Alignment.Center) {
-                    Text(StudioText.t(if (full) "Show less" else "Show all"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent.legibleText())
+                    Text(if (full) StudioText.t("Show less") else StudioText.t("Show all"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent.legibleText())
                 }
             }
         }
@@ -388,7 +390,8 @@ private fun ColumnScope.SoberHistory(detail: JSONObject?, onOpen: (JSONObject) -
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
                     Text(wire.getString("text"), Modifier.weight(1f), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                    Text(stretch.jsonLong("endTs")?.let { StudioText.t("%@ to %@", from, PrivateFormat.day(context, it)) } ?: StudioText.t("Since %@", from),
+                    val until = stretch.jsonLong("endTs")
+                    Text(until?.let { StudioText.t("%@ to %@", from, PrivateFormat.day(context, it)) } ?: StudioText.t("Since %@", from),
                          style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
             }

@@ -67,6 +67,9 @@ import com.noop.data.ImportSummary
 import com.noop.data.LabMarkerRow
 import com.noop.data.WhoopDao
 import com.noop.ingest.LabMarkerCsvImport
+import com.noop.ui.forge.ForgeLabReportPage
+import com.noop.ui.forge.ForgeOverlayPage
+import com.noop.ui.forge.ForgeTextAction
 import com.noop.ui.forge.forgeSheetGlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -97,7 +100,7 @@ import kotlin.math.sqrt
 // Correlation copy says "association, not a medical finding".
 
 /** The strap device id the markers are stored under (matches the rest of the app + Swift test). */
-private const val LAB_STRAP_DEVICE_ID = "my-whoop"
+internal const val LAB_STRAP_DEVICE_ID = "my-whoop"
 
 /** Reading-count floor below which NO conclusion sentence renders (spec default 4). */
 private const val LAB_FLOOR = 4
@@ -114,6 +117,8 @@ fun LabBookScreen(vm: AppViewModel) {
 
     // Sheets.
     var showEditor by remember { mutableStateOf(false) }
+    /** "Read a report": the page over this one. */
+    var readsReport by remember { mutableStateOf(false) }
     var showDisclaimer by remember { mutableStateOf(false) }
     var detailKey by remember { mutableStateOf<String?>(null) }
 
@@ -210,6 +215,7 @@ fun LabBookScreen(vm: AppViewModel) {
                     color = Palette.textSecondary,
                 )
                 PrimaryActionButton(StudioText.t("Add a reading"), Icons.Filled.Add) { showEditor = true }
+                ForgeTextAction(StudioText.t("Read a report")) { readsReport = true }
             }
         }
         }
@@ -308,6 +314,12 @@ fun LabBookScreen(vm: AppViewModel) {
     }
 
     // --- Sheets ---
+    if (readsReport) {
+        ForgeOverlayPage(onDismiss = { readsReport = false; reloadSeq++ }) {
+            ForgeLabReportPage(vm, onBack = { readsReport = false; reloadSeq++ })
+        }
+    }
+
     if (showEditor) {
         MarkerEditorScreen(
             onDismiss = { showEditor = false },

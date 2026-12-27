@@ -39,11 +39,12 @@ internal fun DueDoses() {
     var today by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     // What was due as the plus opened stays with its tick until it closes, so a wrong tap can be taken back.
     var asked by remember { mutableStateOf<Set<String>?>(null) }
+    var late by remember { mutableStateOf<String?>(null) }
     var turn by remember { mutableIntStateOf(0) }
     var problem by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(turn) {
-        CoreMedications.state(context).json?.let { today = it.optJSONArray("doses").jsonItems() }
+        CoreMedications.state(context).json?.let { today = it.optJSONArray("doses").jsonItems(); late = it.str("lateText") }
         if (asked == null) asked = today.filter { it.optBoolean("isDue") }.map(::doseId).toSet()
     }
     val doses = today.filter { it.optBoolean("isDue") || doseId(it) in asked.orEmpty() }
@@ -75,6 +76,7 @@ internal fun DueDoses() {
                 }
             }
         }
+        MedicationLateLine(late)
         problem?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.text) }
     }
 }

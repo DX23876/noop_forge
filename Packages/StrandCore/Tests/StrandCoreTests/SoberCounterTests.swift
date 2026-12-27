@@ -349,6 +349,10 @@ final class SoberCounterTests: XCTestCase {
         let notice = try XCTUnwrap(SoberSafety.notice(beforeStarting: .alcohol))
         XCTAssertEqual(URL(string: notice.source.url)?.host, "www.nhs.uk")
         XCTAssertTrue(notice.body.map(\.key).joined().contains("every day"))
+        // The page about one medicine does not say that withdrawal can be dangerous; the one about alcohol does.
+        let own = try XCTUnwrap(SoberSafety.notice(beforeStarting: .custom))
+        XCTAssertEqual(own.sources.map(\.url), ["https://www.nhs.uk/medicines/diazepam/", notice.source.url])
+        XCTAssertEqual(Set(own.sources.map(\.name)).count, 2)
         for phrase in [notice.title] + notice.body {
             for word in ["step by step", "reduce by", "taper", "units"] { XCTAssertFalse(phrase.key.contains(word)) }
         }

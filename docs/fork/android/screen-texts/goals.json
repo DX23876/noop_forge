@@ -1,4 +1,4 @@
-{"open_at_most": 237, "texts": [
+{"open_at_most": 235, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -167,7 +167,6 @@
   {"text": "Already a goal: {}", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Customize", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "What do you want to reach?", "file": "PeriodGoalSetupView.swift", "why": "open"},
-  {"text": "How much?", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Fine-tune", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "This is how it will look", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Weekly goals shape your week. Monthly goals give it room.", "file": "PeriodGoalSetupView.swift", "why": "open"},
@@ -209,7 +208,6 @@
   {"text": "Plan says {} {} today — {} {} {}. At this pace: {}, about {} days early.", "file": "JourneyView.swift", "why": "open"},
   {"text": "Progress toward your goal", "file": "JourneyView.swift", "why": "open"},
   {"text": "What you did for this goal", "file": "JourneyView.swift", "why": "open"},
-  {"text": "Log it", "file": "JourneyView.swift", "why": "open"},
   {"text": "Log something for this goal", "file": "JourneyView.swift", "why": "open"},
   {"text": "Log something you did for this goal", "file": "JourneyView.swift", "why": "open"},
   {"text": "e.g. 10 min breathing", "file": "JourneyView.swift", "why": "open"},
