@@ -21,7 +21,7 @@ import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.SportsGymnastics
-import androidx.compose.material.icons.rounded.ThreeDRotation
+import androidx.compose.material.icons.rounded._3dRotation
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.ui.draw.clip
@@ -258,7 +258,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
                     item { EquipmentMenu(equipment, c.equipment, available.isNotEmpty(), equipmentLabels) { equipment = it } }
                     if (Exercise3DCatalog.isPartial(context)) item {
-                        LibraryChip(figuresOnly, { figuresOnly = !figuresOnly }, FIGURE_CHIP, Icons.Rounded.ThreeDRotation)
+                        LibraryChip(figuresOnly, { figuresOnly = !figuresOnly }, FIGURE_CHIP, Icons.Rounded._3dRotation)
                     }
                     if (favorites.isNotEmpty()) item {
                         LibraryChip(favoritesOnly, { favoritesOnly = !favoritesOnly }, stringResource(R.string.forge_library_favorites), Icons.Rounded.Star)
