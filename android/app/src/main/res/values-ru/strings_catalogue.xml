@@ -3433,7 +3433,7 @@
     <string name="forge_momentum_all">Все</string>
     <string name="forge_momentum_empty">Ничего нет для опознавания сейчас</string>
     <string name="forge_momentum_hide">Скрыть это сообщение сегодня</string>
-    <string name="forge_momentum_loading">Работайте над тем, что важно</string>
+    <string name="forge_momentum_loading">Ищем главное на сегодня</string>
     <string name="forge_momentum_quiet">Момент стабильности проявляется только при наличии значимых действий. Носите браслет и фиксируйте свой день — это уже будет отражено.</string>
     <string name="forge_momentum_subtitle">Что самое важное сейчас.</string>
     <string name="forge_momentum_swipe_hint">Смахните влево, чтобы скрыть это на сегодня.</string>
@@ -5224,7 +5224,6 @@
     <string name="fsp6_coach_conn_detail">Провайдер, ключ API и какая модель отвечает.</string>
     <string name="fsp6_coach_forget_confirm">Забыть ключ</string>
     <string name="fsp6_coach_forget_key">Забыть сохраненный ключ</string>
-    <string name="fsp6_coach_forget_message">Для повторного подключения вам придется вставить его еще раз. Это отличается от Disconnect, который сохраняет ключ.</string>
     <string name="fsp6_coach_forget_title">Забыли сохраненный ключ %1$s?</string>
     <string name="fsp6_coach_privacy">Конфиденциальность и данные</string>
     <string name="fsp6_coach_privacy_detail">Чем делятся, и указания тренера.</string>
@@ -5940,7 +5939,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">Совпадающих дней: %1$s · корреляция %2$s %3$s</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">Удалить %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s фрагментов получено</string>
     <string name="l10n_components_close_bbfa773e">Закрыть</string>
     <string name="l10n_components_copy_af74f7c5">Копировать</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Калибровка, %1$s из %2$s ночей</string>
@@ -5965,7 +5963,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Удалить</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Удалить импортированные данные</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Это безвозвратно удалит всё, импортированное из Apple Health: пульс, ВСР, сон, шаги, тренировки и другое. Данные, полученные напрямую с браслета, останутся нетронутыми. Это действие нельзя отменить.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Браслет WHOOP (Live BLE)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Браслет WHOOP</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Файл тренировки (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Добавить устройство</string>
     <string name="l10n_devices_screen_battery_4a9be042">Батарея</string>
@@ -7239,10 +7237,10 @@
     <string name="stress_timeline_caption_day">Линия показывает прокси от 0 до 3 для каждого просыпающегося часа, рассчитанный по вашему спокойствию сегодня. Нижняя стрелка разделяет ваш день на периоды спокойствия, умеренной и высокой реакции на стресс.</string>
     <string name="stress_timeline_caption_personal">Эта линия показывает уровень стресса от 0 до 3 для каждого часа сна, рассчитанный по вашему индивидуальному уровню отдыха в течение дня (как обычно проходит ваш день). Нижняя диаграмма разделяет день на периоды спокойствия, умеренного напряжения и высокого напряжения.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d страница отставания при подключении</item>
-        <item quantity="few">%1$d страницы отставания при подключении</item>
-        <item quantity="many">%1$d страниц отставания при подключении</item>
-        <item quantity="other">%1$d страницы отставания при подключении</item>
+        <item quantity="one">%1$d страница ещё на браслете</item>
+        <item quantity="few">%1$d страницы ещё на браслете</item>
+        <item quantity="many">%1$d страниц ещё на браслете</item>
+        <item quantity="other">%1$d страницы ещё на браслете</item>
     </plurals>
     <string name="tc_label_calibration">Калибровка</string>
     <string name="tc_label_charge">Последний разбор Recovery</string>

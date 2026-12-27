@@ -132,7 +132,6 @@
     <string name="l10n_insights_screen_experiment_behaviour_selection_bcb29b58">实验行为：%1$s</string>
     <string name="l10n_insights_screen_experiment_progress_snapshot_dayselapsed_of_snapshot_ff62b228">实验进度：%1$s / %2$s 天</string>
     <string name="l10n_insights_screen_mark_done_0911cce7">标记完成</string>
-    <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">充能 (Recovery) 是通过对比您的心率变异性 (HRV) 与个人历史基线得出的指标，衡量您身体的恢复水平。 (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Strain is a 0 - %1$s cardiovascular load from time spent in each heart-rate zone. Sleep is staged from movement and heart rate. The full on-device recompute from the strap\'s raw streams is a later port; the scores below are read from each day\'s cached metrics.</string>
     <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684">尚未产生评分数据。请同步手环以收集原始数据流；负荷与恢复评分将在数据积累后产生。 scored once a day\'s data is in. Recovery needs about four nights of sleep to learn your baseline (you\'ll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That\'s its sync limit, not a fault. Import your WHOOP export to skip the wait.</string>
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">暂停以修改训练时间、休息时间或组数。</string>
     <string name="l10n_journal_log_group_995a11e5">分组…</string>
@@ -1276,7 +1275,6 @@
     <string name="coach_privacy_default">默认是私密的：只会发出你的问题和一小段指标摘要，而且要等你填了密钥之后。</string>
     <string name="coach_paste_key">粘贴你的 %1$s 密钥</string>
     <string name="live_sync_history">正在同步手环历史…</string>
-    <string name="live_sync_history_chunks">正在同步手环历史…已取 %1$d 段</string>
     <string name="live_zone5_on">当你进入第 5 区（≥ %1$d bpm）时手环会震动。可在手腕震动提醒 → 健康档案里调整。</string>
     <string name="live_zone5_off">在自动化里打开心率区间提示，到达第 5 区（≥ %1$d bpm）时手腕会震动。</string>
     <string name="compare_normalized_within">每条线都按它自己在 %1$s 内的最小值和最大值缩放</string>

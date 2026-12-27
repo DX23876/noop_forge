@@ -833,7 +833,7 @@ extension CoachSettingsView {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("You'll need to paste it again to reconnect. This is different from Disconnect, which keeps the key.")
+                Text("The key is deleted from this phone. You'll need to paste it again to reconnect.")
             }
     }
 

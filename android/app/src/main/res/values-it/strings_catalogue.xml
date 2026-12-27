@@ -3412,7 +3412,7 @@
     <string name="forge_momentum_all">Tutto</string>
     <string name="forge_momentum_empty">Niente da segnalare al momento</string>
     <string name="forge_momentum_hide">Nascondere questo messaggio per oggi</string>
-    <string name="forge_momentum_loading">Scoprire cosa conta</string>
+    <string name="forge_momentum_loading">Ricerca di ciò che conta oggi</string>
     <string name="forge_momentum_quiet">Il tuo Momentum resta in disparte quando non c\'è nulla di significativo da affrontare. Indossa la cinghia e registra la tua giornata, e tutto si riempie.</string>
     <string name="forge_momentum_subtitle">Cosa conta di più per te in questo momento</string>
     <string name="forge_momentum_swipe_hint">Scorri a sinistra per nasconderlo per oggi.</string>
@@ -5195,7 +5195,6 @@
     <string name="fsp6_coach_conn_detail">Fornitore, chiave API e quale modello risponde.</string>
     <string name="fsp6_coach_forget_confirm">Dimentica la chiave</string>
     <string name="fsp6_coach_forget_key">Dimentica la chiave salvata</string>
-    <string name="fsp6_coach_forget_message">Dovrai incollarlo di nuovo per riconnetterti. Questo è diverso da Disconnect, che mantiene la chiave.</string>
     <string name="fsp6_coach_forget_title">Hai dimenticato la chiave %1$s salvata?</string>
     <string name="fsp6_coach_privacy">Privacy e dati</string>
     <string name="fsp6_coach_privacy_detail">Cosa viene condiviso e istruzioni dell\'allenatore.</string>
@@ -5899,7 +5898,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s giorni sovrapposti · correlazione %2$s %3$s</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">Rimuovi %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s blocchi scaricati</string>
     <string name="l10n_components_close_bbfa773e">Chiudi</string>
     <string name="l10n_components_copy_af74f7c5">Copia</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Calibrazione, %1$s di %2$s notti</string>
@@ -5924,7 +5922,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Rimuovi</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Rimuovi i dati importati</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Questo elimina permanentemente tutto ciò che è stato importato da Apple Health, frequenza cardiaca, HRV, sonno, passi, allenamenti e altro ancora. I dati in diretta della tua fascia non vengono toccati. Non può essere annullato.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Fascia WHOOP (BLE dal vivo)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Fascia WHOOP</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">File di allenamento (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Aggiungi un dispositivo</string>
     <string name="l10n_devices_screen_battery_4a9be042">Batteria</string>
@@ -7197,9 +7195,9 @@
     <string name="stress_timeline_caption_day">La linea è l\'indicatore 0-3 di ogni ora di veglia, calcolato rispetto alle tue ore tranquille di oggi. La barra sotto divide la giornata in tempo calmo, di stress moderato e di stress alto.</string>
     <string name="stress_timeline_caption_personal">La linea rappresenta il proxy 0-3 di ogni ora di veglia, valutato rispetto alla tua linea di base personale della giornata (come scorrete le tue giornate). La barra sottostante suddivide la giornata in tempo di calma, moderato e stressante.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d pagina di ritardo alla connessione</item>
-        <item quantity="many">%1$d pagine di ritardo alla connessione</item>
-        <item quantity="other">%1$d pagine di ritardo alla connessione</item>
+        <item quantity="one">%1$d pagina ancora sulla fascia</item>
+        <item quantity="many">%1$d pagine ancora sulla fascia</item>
+        <item quantity="other">%1$d pagine ancora sulla fascia</item>
     </plurals>
     <string name="tc_label_calibration">Calibrazione</string>
     <string name="tc_label_charge">Ultimo dettaglio della Recovery</string>
