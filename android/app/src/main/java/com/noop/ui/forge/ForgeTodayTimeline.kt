@@ -64,6 +64,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Fork (DX23876), Forge parity 2026-11: Today's timeline as the new iOS design draws it (`ForgeTimeline`,
@@ -176,6 +177,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     val workouts by viewModel.workouts.collectAsState()
     var nights by remember { mutableStateOf<List<CoreRead.Night>>(emptyList()) }
     var naps by remember { mutableStateOf<List<CoreRead.Nap>>(emptyList()) }
+    var restByDay by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     // "Now" moves on by the minute and the rail reads again when the core has new data (a night synced while
     // Today stays open), as the Sleep tab does; read once, both stayed where the page was opened.
     val now by androidx.compose.runtime.produceState(System.currentTimeMillis() / 1000) {
@@ -207,6 +209,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
             nights = CoreRead.nights(end - 3 * 86_400, end)
             naps = CoreRead.naps(end - 3 * 86_400, end)
             val today = java.time.LocalDate.now()
+            restByDay = CoreRead.series(CoreRead.Metric.Rest, today.minusDays(3).toString(), today.toString()).associate { it.day to it.value }
             meals = listOf(today.minusDays(1), today).flatMap { com.noop.core.CoreFood.day(it.toString())?.meals.orEmpty() }
             // Only readings that ended in the last three days: the rail shows today and yesterday (`inRange`), each
             // reading starts before it ends, so nothing it shows is left out, and the strips of older ones are not read.
@@ -287,7 +290,9 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
             when (e) {
                 is TodayTimeline.Entry.Workout -> RailRow(time(context, e.endTs), Forge.colors.effort, last,
                                                                 onClick = { openWorkout(e.row) }) { WorkoutEntry(e.row) }
-                is TodayTimeline.Entry.Wake -> RailRow(time(context, e.endTs), Forge.colors.rest, last, onClick = onSleep) { WakeEntry(e) }
+                is TodayTimeline.Entry.Wake -> RailRow(time(context, e.endTs), Forge.colors.rest, last, onClick = onSleep) {
+                    WakeEntry(e, restByDay[day.toString()])
+                }
                 is TodayTimeline.Entry.Walks -> RailRow(time(context, e.endTs), Forge.colors.effort, last) {
                     // Opened, each walk leads to its own page (iOS `walksCard`).
                     var shown by remember(e.endTs) { mutableStateOf(false) }
@@ -439,14 +444,16 @@ private fun WorkoutEntry(row: WorkoutRow) {
 }
 
 @Composable
-private fun WakeEntry(e: TodayTimeline.Entry.Wake) {
+private fun WakeEntry(e: TodayTimeline.Entry.Wake, rest: Double?) {
     val context = LocalContext.current
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         FactRow(if (e.nap) Icons.Rounded.Bedtime else Icons.Rounded.WbTwilight, colors.rest,
                 stringResource(if (e.nap) R.string.forge_timeline_nap else R.string.forge_timeline_woke_up),
-                "${time(context, e.startTs)} – ${time(context, e.endTs)}",
-                durationWords(e.asleepMinutes), StudioText.t("asleep"))
+                // When it ran and its Rest, as iOS's `nightSummary`.
+                listOfNotNull("${time(context, e.startTs)} – ${time(context, e.endTs)}",
+                              rest?.takeIf { !e.nap }?.let { "${stringResource(R.string.forge_rest)} ${it.roundToInt()}" }).joinToString(" · "),
+                durationWords(e.asleepMinutes), StudioText.t("asleep"), figureBelow = true)
         val total = e.deep + e.rem + e.light + e.awake
         if (total > 0 && !e.nap) {
             Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -459,9 +466,11 @@ private fun WakeEntry(e: TodayTimeline.Entry.Wake) {
     }
 }
 
-/** The entry's icon on its wash, its title and detail, and the figure large with its unit small (iOS `factRow`). */
+/** The entry's icon on its wash, its title and detail, and the figure large with its unit small (iOS `factRow`).
+ * [figureBelow]: the detail is said in full (a night's times and its score), so the figure takes the line under it. */
 @Composable
-private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: String, value: String?, unit: String) {
+private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: String, value: String?, unit: String,
+                    figureBelow: Boolean = false) {
     val colors = Forge.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
@@ -471,14 +480,19 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: Strin
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
                  maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(detail, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+            Text(detail, style = Forge.type.caption, color = colors.textSecondary, maxLines = if (figureBelow) Int.MAX_VALUE else 2)
+            if (figureBelow && value != null) FactFigure(value, unit)
         }
-        if (value != null) {
+        if (value != null && !figureBelow) {
             Spacer(Modifier.width(ForgeMetrics.space2))
-            ForgeFigureText(value, Forge.type.bodyNumber.copy(fontSize = Forge.type.title2.fontSize * forgeFigureScale), colors.text, unit = unit)
+            FactFigure(value, unit)
         }
     }
 }
+
+@Composable
+private fun FactFigure(value: String, unit: String) =
+    ForgeFigureText(value, Forge.type.bodyNumber.copy(fontSize = Forge.type.title2.fontSize * forgeFigureScale), Forge.colors.text, unit = unit)
 
 private fun time(context: Context, ts: Long): String {
     val pattern = if (com.noop.ui.ClockPrefs.uses24Hour(context)) "H:mm" else "h:mm a"
