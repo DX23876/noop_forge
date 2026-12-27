@@ -9475,5 +9475,14 @@
   "You tick it in your medication list.": "你在藥物清單中打勾即可。",
   "Not saved. Check the name and the amounts.": "未儲存。請檢查名稱和用量。",
   "Write supplements to Health Connect": "將補充劑寫入 Health Connect",
-  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "你標記為已服用的內容會連同標籤上的用量寫入 Health Connect。如果其他應用程式已經在那裡寫入，請保持關閉。"
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "你標記為已服用的內容會連同標籤上的用量寫入 Health Connect。如果其他應用程式已經在那裡寫入，請保持關閉。",
+  "Not found in your data": "在你的資料中找不到",
+  "The coach was not given this number. It may be a mistake.": "教練沒有收到這個數字，可能是錯誤。",
+  "Your data shows a different number here.": "你的資料在這裡顯示的是另一個數字。",
+  "This number belongs to another day.": "這個數字屬於另一天。",
+  "This number belongs to something else.": "這個數字屬於別的東西。",
+  "This doesn't follow from your data.": "這無法從你的資料中得出。",
+  "The day and the date don't match.": "星期和日期對不上。",
+  "Marks numbers in replies that Forge can't find in your data. It doesn't catch every mistake.": "標出回覆中 Forge 在你的資料裡找不到的數字。它不會發現所有錯誤。",
+  "Only nights you corrected there replace nights here that you never corrected.": "只有你在那邊更正過的夜晚，才會取代這裡從未更正過的夜晚。"
 }

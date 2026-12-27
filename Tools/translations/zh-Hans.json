@@ -9427,5 +9427,14 @@
   "You tick it in your medication list.": "你在药物清单中打勾即可。",
   "Not saved. Check the name and the amounts.": "未保存。请检查名称和用量。",
   "Write supplements to Health Connect": "将补充剂写入 Health Connect",
-  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "你标记为已服用的内容会连同标签上的用量写入 Health Connect。如果其他应用已经在那里写入，请保持关闭。"
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "你标记为已服用的内容会连同标签上的用量写入 Health Connect。如果其他应用已经在那里写入，请保持关闭。",
+  "Not found in your data": "在你的数据中找不到",
+  "The coach was not given this number. It may be a mistake.": "教练没有收到这个数字，可能是错误。",
+  "Your data shows a different number here.": "你的数据在这里显示的是另一个数字。",
+  "This number belongs to another day.": "这个数字属于另一天。",
+  "This number belongs to something else.": "这个数字属于别的东西。",
+  "This doesn't follow from your data.": "这无法从你的数据中得出。",
+  "The day and the date don't match.": "星期和日期对不上。",
+  "Marks numbers in replies that Forge can't find in your data. It doesn't catch every mistake.": "标出回复中 Forge 在你的数据里找不到的数字。它不会发现所有错误。",
+  "Only nights you corrected there replace nights here that you never corrected.": "只有你在那边更正过的夜晚，才会替换这里从未更正过的夜晚。"
 }

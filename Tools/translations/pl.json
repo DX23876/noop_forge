@@ -10492,5 +10492,14 @@
   "You tick it in your medication list.": "Odhaczasz to na swojej liście leków.",
   "Not saved. Check the name and the amounts.": "Nie zapisano. Sprawdź nazwę i ilości.",
   "Write supplements to Health Connect": "Zapisuj suplementy w Health Connect",
-  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "To, co oznaczysz jako przyjęte, trafia do Health Connect z ilościami z etykiety. Zostaw wyłączone, jeśli inna aplikacja już tam to zapisuje."
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "To, co oznaczysz jako przyjęte, trafia do Health Connect z ilościami z etykiety. Zostaw wyłączone, jeśli inna aplikacja już tam to zapisuje.",
+  "Not found in your data": "Nie znaleziono w twoich danych",
+  "The coach was not given this number. It may be a mistake.": "Trener nie otrzymał tej liczby. Może to być błąd.",
+  "Your data shows a different number here.": "Twoje dane pokazują tu inną liczbę.",
+  "This number belongs to another day.": "Ta liczba należy do innego dnia.",
+  "This number belongs to something else.": "Ta liczba dotyczy czegoś innego.",
+  "This doesn't follow from your data.": "To nie wynika z twoich danych.",
+  "The day and the date don't match.": "Dzień i data do siebie nie pasują.",
+  "Marks numbers in replies that Forge can't find in your data. It doesn't catch every mistake.": "Oznacza liczby w odpowiedziach, których Forge nie znajduje w twoich danych. Nie wychwytuje każdego błędu.",
+  "Only nights you corrected there replace nights here that you never corrected.": "Tylko noce, które tam poprawiono, zastępują noce tutaj, których nigdy nie poprawiano."
 }

@@ -9313,5 +9313,14 @@
   "You tick it in your medication list.": "Ты отмечаешь это в своём списке лекарств.",
   "Not saved. Check the name and the amounts.": "Не сохранено. Проверь название и количества.",
   "Write supplements to Health Connect": "Записывать добавки в Health Connect",
-  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "То, что ты отмечаешь как принятое, попадает в Health Connect с количествами с этикетки. Оставь выключенным, если другое приложение уже записывает это туда."
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "То, что ты отмечаешь как принятое, попадает в Health Connect с количествами с этикетки. Оставь выключенным, если другое приложение уже записывает это туда.",
+  "Not found in your data": "Не найдено в твоих данных",
+  "The coach was not given this number. It may be a mistake.": "Коуч не получил это число. Это может быть ошибкой.",
+  "Your data shows a different number here.": "В твоих данных здесь другое число.",
+  "This number belongs to another day.": "Это число относится к другому дню.",
+  "This number belongs to something else.": "Это число относится к чему-то другому.",
+  "This doesn't follow from your data.": "Это не следует из твоих данных.",
+  "The day and the date don't match.": "День и дата не совпадают.",
+  "Marks numbers in replies that Forge can't find in your data. It doesn't catch every mistake.": "Отмечает числа в ответах, которых Forge не находит в твоих данных. Не все ошибки он замечает.",
+  "Only nights you corrected there replace nights here that you never corrected.": "Только ночи, исправленные там, заменяют здешние ночи, которые никогда не исправлялись."
 }
