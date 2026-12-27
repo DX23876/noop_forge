@@ -59,6 +59,9 @@ enum KeyMetric: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The measure this Key Metric shows, whichever kind of tile it becomes.
+    var tileKey: String { measureKey ?? wholeRowMeasureKey ?? rawValue }
+
     /// For Charge, Effort and Rest: the catalogue key of their whole-row tile, nil for every other metric.
     ///
     /// These three are the exact complement of `measureKey`: a metric either becomes an ordinary tile that

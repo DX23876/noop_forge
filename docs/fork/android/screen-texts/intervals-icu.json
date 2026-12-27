@@ -1,16 +1,14 @@
-{"open_at_most": 16, "texts": [
+{"open_at_most": 14, "texts": [
   {"text": "Preparing…", "file": "IntervalsICUPlanOutViews.swift", "why": "open"},
   {"text": "Preview", "file": "IntervalsICUPlanOutViews.swift", "why": "open"},
   {"text": "Fetch", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Fetching…", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Last fetched {}", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "No plan fetched yet.", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Nothing planned for the next 14 days.", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Next 14 days", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Workouts Forge can guide are offered first when you start intervals.", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "This has not worked for three days. {}", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Planned workout", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Forge has nothing to send for these days yet.", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Days sent: {}", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Show the last 7 days", "file": "IntervalsICUView.swift", "why": "open"},
   {"text": "Sent to intervals.icu", "file": "IntervalsICUWorkoutSendRow.swift", "why": "open"},

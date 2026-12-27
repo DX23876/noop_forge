@@ -125,8 +125,6 @@ final class AppModel: ObservableObject {
     /// pausing WHOOP and running the isolated `StandardHRSource`. nil until wired (post store-open).
     private(set) var sourceCoordinator: SourceCoordinator?
 
-    /// Timestamps of moments marked via a double-tap (persisted).
-    @Published var moments: [Date] = []
 
     /// Timestamps of "sleep marks" tapped on the strap (#461) , bedtime / wake / mid-night marks the
     /// user double-taps without screenshots or remembering the time. Persisted; each also writes a
@@ -533,6 +531,17 @@ final class AppModel: ObservableObject {
             AppModel.postSmartAlarm()
             self.applySmartAlarm()
         }
+        #if os(iOS)
+        // The Tonight widget names the next alarm with the app closed. Once it is settled whether the strap took the
+        // alarm, it is written again, so an alarm the strap refused does not stand there as set.
+        ble.onAlarmAnswered = { [weak self] in
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(AlarmReadback.settledAfter + 1) * 1_000_000_000)
+                guard let self else { return }
+                TonightWidgetPublisher.publish(from: self)
+            }
+        }
+        #endif
         // Strap battery alerts (#368): low-battery warning + full-charge note. The notifier self-gates
         // on the user's setting and the OS authorization, and carries its own persisted once-per-
         // crossing state, so feeding it every battery reading is safe.
@@ -690,8 +699,6 @@ final class AppModel: ObservableObject {
             }
             .store(in: &hrCancellables)
 
-        moments = (UserDefaults.standard.array(forKey: "moments") as? [Double] ?? [])
-            .map { Date(timeIntervalSince1970: $0) }
         sleepMarks = (UserDefaults.standard.array(forKey: "sleepMarks") as? [Double] ?? [])
             .map { Date(timeIntervalSince1970: $0) }
         // Rehydrate a manual workout that was in flight when iOS killed the app, so it can still be ended
@@ -3312,9 +3319,7 @@ final class AppModel: ObservableObject {
     /// Record a "moment" at a specific time (used by the Siri/Shortcuts path, which captures the
     /// invocation time even though the app only drains the queue later when it becomes active).
     func markMoment(at date: Date) {
-        moments.append(date)
-        if moments.count > 500 { moments.removeFirst(moments.count - 500) }
-        UserDefaults.standard.set(moments.map(\.timeIntervalSince1970), forKey: "moments")
+        MarkedMomentsModel.shared.mark(at: date, repo: repo)
         buzz(loops: 1)
         live.append(log: "Moment marked")
     }

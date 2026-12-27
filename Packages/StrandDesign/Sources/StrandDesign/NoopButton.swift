@@ -51,9 +51,8 @@ public enum NoopButtonMetrics {
     public static let pressedOpacity: Double = 0.82
     /// Disabled dim, shared so call sites don't invent their own.
     public static let disabledOpacity: Double = 0.4
-    /// The new design's filled buttons are tinted, not solid: the accent washed behind accent text, as iOS
-    /// draws a tinted capsule. A solid accent bar under every page's main action was the loudest thing left
-    /// on the older pages.
+    /// The wash behind a destructive action's red words in the new design. The one main action of a page or sheet is
+    /// solid there; everything beside it is a wash or neutral.
     public static let forgeTintOpacity: Double = 0.16
 }
 
@@ -96,25 +95,19 @@ struct NoopButtonAppearance {
 }
 
 extension NoopButtonAppearance {
-    /// The new design's kinds: primary and destructive as tinted capsules (their colour washed behind the
-    /// label in that colour), secondary as a neutral wash, tertiary as before. The raised panel surface the
+    /// The new design's kinds: primary as a solid capsule, destructive as red words on a red wash (an action nobody
+    /// should be drawn to), secondary as a neutral wash, tertiary as before. The raised panel surface the
     /// shipped design gives secondary is the new design's card colour, so on a card it vanished.
-    init(forgeTinted kind: NoopButtonKind, accent: Color) {
+    init(forge kind: NoopButtonKind, accent: Color) {
         switch kind {
         case .secondary:
             self.init(fill: StrandPalette.textPrimary.opacity(0.07), label: StrandPalette.textPrimary,
                       border: nil, usesPanelSurface: false)
-        // One rule for a tinted button, here and in `noopProminent` / `noopBordered`: the wash keeps the bright
-        // colour, the label darkens in light appearance until it reads on that wash (`legibleOnWash`). The main
-        // action is the coloured one, a quiet action the neutral grey one, in both appearances.
+        // One rule in every theme, here and in `noopProminent`: the main action is solid, its fill as deep as its
+        // words need (`solidFill`). On a wash the words darken in light until they read (`legibleOnWash`).
         case .primary:
-            // A theme with filled buttons (`ThemeButtonFill.filledPill`) fills the capsule with the accent.
-            if ThemeControls.active.buttons == .filledPill {
-                self.init(fill: accent, label: StrandPalette.forgeOnAccent, border: nil, usesPanelSurface: false)
-            } else {
-                self.init(fill: accent.opacity(NoopButtonMetrics.forgeTintOpacity), label: accent.legibleOnWash(NoopButtonMetrics.forgeTintOpacity),
-                          border: nil, usesPanelSurface: false)
-            }
+            let ink = accent.solidInk(StrandPalette.forgeOnAccent)
+            self.init(fill: accent.solidFill(under: ink), label: ink, border: nil, usesPanelSurface: false)
         case .destructive:
             self.init(fill: StrandPalette.statusCritical.opacity(NoopButtonMetrics.forgeTintOpacity),
                       label: StrandPalette.statusCritical.legibleOnWash(NoopButtonMetrics.forgeTintOpacity), border: nil, usesPanelSurface: false)
@@ -169,7 +162,7 @@ public struct NoopButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         let forge = NoopVisualStyle.skin == .forge
         let appearance = forge
-            ? NoopButtonAppearance(forgeTinted: kind, accent: interfaceColor ?? StrandPalette.accent)
+            ? NoopButtonAppearance(forge: kind, accent: interfaceColor ?? StrandPalette.accent)
             : NoopButtonAppearance(kind, accent: interfaceColor ?? StrandPalette.accent)
         let pressed = configuration.isPressed
         // Reduce Motion: no scale, dim only. Otherwise subtle scale + dim.
@@ -329,25 +322,31 @@ private struct NoopTintedButtonLabel: View {
 /// dark) vanished.
 private struct NoopFilledButtonLabel: View {
     let label: PrimitiveButtonStyleConfiguration.Label
+    let ink: Color
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View { label.foregroundStyle(isEnabled ? StrandPalette.forgeOnAccent : StrandPalette.textSecondary) }
+    var body: some View { label.foregroundStyle(isEnabled ? ink : StrandPalette.textSecondary) }
 }
 
-/// A screen's main system button. The shipped design keeps the solid `.borderedProminent`; the new design
-/// draws it as a tinted capsule, the same quiet main action `NoopButtonStyle` gives there, so a page built on
-/// system buttons does not end in a solid bar the rest of the design no longer has.
+/// The one main action of a page, sheet or card: solid in every theme, in the colour of `noopTint(_:)` or the accent,
+/// its fill as deep as the words on it need. A button beside it is `noopBordered`. A destructive action stays quiet:
+/// red words on a wash.
 public struct NoopProminentButtonStyle: PrimitiveButtonStyle {
+    @Environment(\.noopButtonTint) private var tint
+    @Environment(\.appleInspiredControlColor) private var interfaceColor
+
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         #if os(iOS)
-        if NoopVisualStyle.skin == .forge && ThemeControls.active.buttons == .filledPill {
-            // A theme with filled buttons: the accent fills the capsule, its text in the theme's ink.
+        let color = tint ?? interfaceColor ?? StrandPalette.accent
+        if NoopVisualStyle.skin == .forge && configuration.role != .destructive {
+            let ink = color.solidInk(StrandPalette.forgeOnAccent)
             Button(role: configuration.role, action: configuration.trigger) {
-                NoopFilledButtonLabel(label: configuration.label)
+                NoopFilledButtonLabel(label: configuration.label, ink: ink)
             }
             .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+            .tint(color.solidFill(under: ink))
         } else if NoopVisualStyle.skin == .forge {
             Button(role: configuration.role, action: configuration.trigger) {
                 NoopTintedButtonLabel(label: configuration.label, role: configuration.role)
@@ -379,7 +378,7 @@ public struct NoopBorderedButtonStyle: PrimitiveButtonStyle {
 }
 
 public extension PrimitiveButtonStyle where Self == NoopProminentButtonStyle {
-    /// `.borderedProminent` in the shipped design, a tinted capsule in the new one.
+    /// The main action of a page, sheet or card: solid. One per page.
     static var noopProminent: NoopProminentButtonStyle { NoopProminentButtonStyle() }
 }
 

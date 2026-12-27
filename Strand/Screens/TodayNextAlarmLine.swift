@@ -65,6 +65,8 @@ struct NextAlarmStatement<Content: View>: View {
     @ViewBuilder let content: (String) -> Content
 
     var body: some View {
-        NextAlarmMoment { fire, now in content(NextStrapAlarm.statement(for: fire, now: now)) }
+        NextAlarmMoment { fire, now in
+            content(NextStrapAlarm.statement(for: fire, now: now, strapRefuses: NextStrapAlarm.activeStrapRefuses(at: now)))
+        }
     }
 }

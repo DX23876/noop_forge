@@ -21,6 +21,7 @@ import com.noop.R
 import com.noop.core.CoreHevyImport
 import com.noop.core.CoreRead
 import com.noop.core.StudioText
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,7 +77,7 @@ internal fun ForgeHevyCard(onRoutines: () -> Unit) {
                 label = { Text(stringResource(R.string.forge_hevy_key)) }, enabled = !busy, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
-            Button(enabled = !busy && draft.isNotBlank(), onClick = { val key = draft; draft = ""; sync(key) }) {
+            Button(colors = solidButtonColors(), enabled = !busy && draft.isNotBlank(), onClick = { val key = draft; draft = ""; sync(key) }) {
                 Text(stringResource(R.string.forge_hevy_connect))
             }
         } else {
@@ -91,7 +92,7 @@ internal fun ForgeHevyCard(onRoutines: () -> Unit) {
                     Text(stringResource(R.string.forge_hevy_last_sync, date), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
             }
-            Button(enabled = !busy, onClick = { sync() }) { Text(stringResource(R.string.forge_hevy_sync)) }
+            Button(colors = solidButtonColors(), enabled = !busy, onClick = { sync() }) { Text(stringResource(R.string.forge_hevy_sync)) }
             HevyAutoImportChoice()
             TextButton(enabled = !busy, onClick = {
                 scope.launch {
@@ -238,7 +239,7 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
         if (loaded && !remoteFailed && preview?.routines?.isEmpty() == true) {
             Text(stringResource(if (connected) R.string.forge_hevy_routines_empty else R.string.forge_hevy_not_connected),
                 style = Forge.type.body, color = Forge.colors.textSecondary)
-            if (!connected && onConnect != null) Button(onClick = onConnect) { Text(stringResource(R.string.forge_hevy_connect)) }
+            if (!connected && onConnect != null) Button(colors = solidButtonColors(), onClick = onConnect) { Text(stringResource(R.string.forge_hevy_connect)) }
         }
         preview?.let { p ->
             if (p.skipped > 0) Text(stringResource(R.string.forge_hevy_skipped_exercises, p.skipped), style = Forge.type.footnote, color = Forge.colors.textSecondary)
@@ -256,7 +257,7 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
                     }
                 }
             }
-            Button(enabled = !saving && selected.isNotEmpty(), onClick = {
+            Button(colors = solidButtonColors(), enabled = !saving && selected.isNotEmpty(), onClick = {
                 scope.launch {
                     saving = true; saveFailed = false
                     val done = withContext(Dispatchers.IO) { CoreHevyImport.importRoutines(p, selected.toList()) }

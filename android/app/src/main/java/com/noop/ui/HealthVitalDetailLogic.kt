@@ -28,14 +28,8 @@ internal data class VitalReading(
 internal const val VO2_MAX_ATTRIBUTION_PREFIX = "vo2max-estimator:"
 
 /**
- * #103/queue-11a follow-up: display-source token for a `spo2` reading that came from the
- * `spo2_candidate` fallback (WHOOP `spo2_candidate_82` or Oura ceiling@100 `0x6F`, device-conditional)
- * rather than a calibrated `spo2Pct` day. Every OTHER surface with this fallback (the Key Metrics tile
- * via [vitalsFor]) already labels it via `R.string.spo2_strap_estimate_caption` — this vital-detail
- * screen (`VitalDetailScreen`/"Your Cards" drill-in) had no candidate fallback at all until now (found
- * 2026-08-24: an Oura-only or WHOOP-4.0-only install with the toggle ON saw a real number on the tile
- * but nothing here past the last calibrated import). Same prefix-token idiom as
- * [vo2MaxAttributionSource] just above.
+ * Display-source token for a blood oxygen the strap measured itself (`NightVitals.Origin.strapOxygen`), written "from the
+ * strap" (`Spo2CandidateCaption`). Same prefix-token idiom as [vo2MaxAttributionSource] just above.
  */
 internal const val SPO2_CANDIDATE_ATTRIBUTION_SOURCE = "spo2-candidate-estimate"
 
@@ -198,27 +192,16 @@ internal fun vo2MaxTrendSegmentIds(readings: List<VitalReading>): List<String> {
 internal fun vo2MaxTrendHasBreak(readings: List<VitalReading>): Boolean =
     vo2MaxTrendSegmentIds(readings).distinct().size > 1
 
-/** #377: merge the three step stores into one per-day series with the SAME precedence as the Today
- *  Steps tile — a REAL on-device count ([real], WHOOP 5/MG @57 → DailyMetric.steps) wins, else an
- *  [imported] Health Connect / Apple Health count, else the motion-model [est] (`steps_est`). The three
- *  are disjoint stores so the `?:` chain never double-counts. Ascending by day. Pure for testability. */
-internal fun mergeStepsReadings(
-    real: Map<String, VitalReading>,
-    imported: Map<String, VitalReading>,
-    est: Map<String, VitalReading>,
-): List<VitalReading> =
-    (real.keys + imported.keys + est.keys).toSortedSet()
-        .mapNotNull { day ->
-            listOf(real[day], imported[day], est[day])
-                .firstOrNull { it != null && it.value.isFinite() && it.value >= 0.0 }
-        }
-
-/** #616: per-day precedence merge for a metric with disjoint stores (first non-null per day wins),
- *  ascending. The N-store generalisation of [mergeStepsReadings]; calories reuse it as the two-store
- *  on-device (`activeKcalEst`) ?: imported (Apple/Health-Connect `activeKcal`) union. Pure for testability. */
-internal fun mergeReadings(vararg stores: Map<String, VitalReading>): List<VitalReading> =
-    stores.flatMap { it.keys }.toSortedSet()
-        .mapNotNull { day -> stores.firstNotNullOfOrNull { it[day] } }
+/**
+ * The core's days and values ([com.noop.core.CoreTile.history], what the tile stands on), each named after the first of
+ * [named] that holds the same figure for the day. A day none of them holds keeps an empty name, never a guessed one.
+ */
+internal fun coreReadings(history: com.noop.core.CoreTile.History, vararg named: Map<String, VitalReading>): List<VitalReading> =
+    history.days.zip(history.values) { day, value ->
+        VitalReading(day, value, named.firstNotNullOfOrNull { store ->
+            store[day]?.takeIf { kotlin.math.abs(it.value - value) < 0.5 }?.source
+        }.orEmpty())
+    }
 
 /** The rows of a vital detail's readings table: each reading's day (localized), its formatted value with
  *  unit, and a human source label. Plain strings so the composable is a thin renderer and the projection
@@ -474,51 +457,56 @@ internal fun filterVitalReadings(
 /** The vital pages that read the shared core, as the Today tiles that open them do. */
 internal val CORE_READ_VITAL_KEYS = setOf("hrv", "rhr", "resp", "spo2", "sleep", "skin")
 
-/** One vital's history as the core gives it; [skinKind] names the scale of a skin-temperature series. */
-internal data class CoreVitalReadings(val points: List<Pair<String, Double>>, val skinKind: SkinTempDisplay.Kind? = null)
+/**
+ * One vital's history as the core gives it. [skinKind] names the scale of a skin-temperature series, [origins] where
+ * each night vital comes from (`NightVitals.Origin`), one per point or none.
+ */
+internal data class CoreVitalReadings(val points: List<Pair<String, Double>>, val skinKind: SkinTempDisplay.Kind? = null,
+                                      val origins: List<String> = emptyList())
 
 /**
- * The readings of [key] from the reads its Today tile makes: `CoreRead.series` for the nightly vitals and sleep,
- * `CoreTile.history` for skin temperature, which also decides the scale, as the tile's `skinLead` does. Null for a
- * page that does not read the core this way, or without a core; the page then keeps its own rows.
+ * The readings of [key] as its tile reads them (`CoreTile.history`): one resolver decides the source of each night, the
+ * day of the newest and skin temperature's scale. Null for a page that does not read the core this way, or without a
+ * core; the page then keeps its own rows.
  */
 internal fun coreVitalReadings(key: String, skinTempPreferred: SkinTempDisplay.Kind): CoreVitalReadings? {
     if (key !in CORE_READ_VITAL_KEYS || !com.noop.core.SwiftCore.available) return null
-    if (key == "skin") {
-        val h = com.noop.core.CoreTile.history("skin_temp", skinTempPreferred.raw, from = "1970-01-01")
-        return CoreVitalReadings(h.days.zip(h.values), SkinTempDisplay.Kind.fromRaw(h.skinKind))
-    }
-    val metric = when (key) {
-        "hrv" -> com.noop.core.CoreRead.Metric.Hrv
-        "rhr" -> com.noop.core.CoreRead.Metric.RestingHr
-        "resp" -> com.noop.core.CoreRead.Metric.RespRate
-        "spo2" -> com.noop.core.CoreRead.Metric.Spo2
-        else -> com.noop.core.CoreRead.Metric.SleepMinutes
-    }
-    return CoreVitalReadings(com.noop.core.CoreRead.series(metric, "1970-01-01", logicalDayNow().toString())
-                                 .map { it.day to it.value })
+    val h = com.noop.core.CoreTile.history(vitalCatalogKey(key), skinTempPreferred.raw, from = "1970-01-01")
+    return CoreVitalReadings(h.days.zip(h.values), SkinTempDisplay.Kind.fromRaw(h.skinKind), h.origins)
+}
+
+/** The catalogue's key of a single-metric page's measure. */
+internal fun vitalCatalogKey(key: String): String = when (key) {
+    "resp" -> "resp_rate"
+    "sleep" -> "sleep_total_min"
+    "skin" -> "skin_temp"
+    "rest" -> "sleep_performance"
+    "steps_est" -> "steps"
+    "vo2max_est" -> "vo2max"
+    else -> key
 }
 
 /**
- * [base] with its readings replaced by the core's, keeping title, unit and format. A day keeps the source its stored
- * row names; blood oxygen still fills days without a calibrated value from the Lab candidate, as the tile does. A
- * skin-temperature series is written on the scale the core chose for it.
+ * [base] with its readings replaced by the core's, keeping title, unit and format. A day names the source its value came
+ * from: the strap's own blood oxygen and a health platform's night by [CoreVitalReadings.origins], any other the source
+ * of its stored row. A skin-temperature series is written on the scale the core chose for it.
  */
 internal fun withCoreReadings(base: VitalDetailModel, core: CoreVitalReadings?, days: List<com.noop.data.DailyMetric>,
-                              strapId: String?, spo2CandidateByDay: Map<String, Double>,
-                              tempUnit: TemperatureUnit): VitalDetailModel {
+                              strapId: String?, tempUnit: TemperatureUnit): VitalDetailModel {
     if (core == null || base.key !in CORE_READ_VITAL_KEYS) return base
     val sourceByDay = days.associate { it.day to it.deviceId }
-    val readings = core.points.map { (day, value) -> VitalReading(day, value, sourceByDay[day] ?: strapId.orEmpty()) }
-    val filled = if (base.key != "spo2") readings else {
-        val have = readings.map { it.day }.toSet()
-        (readings + spo2CandidateByDay.filterKeys { it !in have }
-            .map { (day, value) -> VitalReading(day, value, SPO2_CANDIDATE_ATTRIBUTION_SOURCE) }).sortedBy { it.day }
+    val readings = core.points.mapIndexed { i, (day, value) ->
+        VitalReading(day, value, when (core.origins.getOrNull(i)) {
+            "strapOxygen" -> SPO2_CANDIDATE_ATTRIBUTION_SOURCE
+            "health" -> sourceByDay[day]?.takeIf { it == com.noop.data.WhoopRepository.APPLE_HEALTH_SOURCE }
+                ?: com.noop.core.CoreHealthPlatform.DEVICE_ID
+            else -> sourceByDay[day] ?: strapId.orEmpty()
+        })
     }
     val kind = core.skinKind
-    if (base.key != "skin" || kind == null) return base.copy(readings = filled)
+    if (base.key != "skin" || kind == null) return base.copy(readings = readings)
     val fahrenheit = tempUnit == TemperatureUnit.FAHRENHEIT
-    return base.copy(readings = filled, unit = SkinTempDisplay.unitSymbol(kind, fahrenheit),
+    return base.copy(readings = readings, unit = SkinTempDisplay.unitSymbol(kind, fahrenheit),
                      title = uiString(if (kind == SkinTempDisplay.Kind.ABSOLUTE) R.string.l10n_health_screen_skin_temperature_f59127f6
                                       else R.string.skin_temp_delta_title),
                      format = { c -> SkinTempDisplay.numberString(c, kind, fahrenheit, decimals = 1) })

@@ -265,6 +265,11 @@ public enum StrandPalette {
         if let hex = ThemeStore.current.colors.onAccent { return Color(light: hex.light, dark: hex.dark) }
         return wearerOnAccent
     }
+    /// The fill of a solid button or a chosen chip in the accent, deep enough for `forgeOnAccent` to read on it. The
+    /// accent itself stays for symbols, lines and rings.
+    public static var accentFill: Color { forgeChrome ? forgeAccent.solidFill(under: forgeOnAccent) : accent }
+    /// The same for Training's orange, under `forgeOnTrainingAccent`.
+    public static var forgeTrainingFill: Color { forgeTrainingAccent.solidFill(under: forgeOnTrainingAccent) }
     /// Text and icons on the wearer's own accent (`accentChoice`), for a theme without an accent of its own. Mint
     /// turns light in Dark, where white would not read on it.
     public static var wearerOnAccent: Color {

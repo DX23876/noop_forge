@@ -137,7 +137,7 @@ internal fun FoodCopyDialog(day: LocalDate, onDismiss: () -> Unit, onCopy: (List
                     order.forEach { dow ->
                         val on = dow in weekdays
                         val name = dow.getDisplayName(TextStyle.FULL_STANDALONE, locale)
-                        Box(Modifier.weight(1f).height(36.dp).clip(CircleShape).background(if (on) colors.accent else colors.inset)
+                        Box(Modifier.weight(1f).height(36.dp).clip(CircleShape).background(if (on) colors.accentFill else colors.inset)
                                 .clickable(role = Role.Checkbox) { if (on) weekdays.remove(dow) else weekdays.add(dow) }
                                 .semantics { contentDescription = name; selected = on },
                             contentAlignment = Alignment.Center) {
@@ -186,7 +186,7 @@ internal fun FoodCopyDialog(day: LocalDate, onDismiss: () -> Unit, onCopy: (List
 @Composable
 private fun DayCell(date: LocalDate, on: Boolean, shown: Boolean, toggle: () -> Unit) {
     val colors = Forge.colors
-    Box(Modifier.fillMaxSize().clip(CircleShape).background(if (on) colors.accent else Color.Transparent)
+    Box(Modifier.fillMaxSize().clip(CircleShape).background(if (on) colors.accentFill else Color.Transparent)
             .clickable(enabled = !shown, role = Role.Checkbox, onClick = toggle).semantics { selected = on },
         contentAlignment = Alignment.Center) {
         Text(date.dayOfMonth.toString(), style = Forge.type.body,

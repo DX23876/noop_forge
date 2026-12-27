@@ -109,15 +109,12 @@ internal fun skinTempLeadsWithAbsolute(
 /** Build the vitals, banded against the user's OWN trailing baseline once 14 trusted
  *  nights exist (population ranges before that — VitalBands does the deciding).
  *
- * #103/queue-11a: [spo2CandidateByDay] carries the nightly SpO₂ candidate mean per day — WHOOP's
- * `spo2_candidate_82` (70–100), or an Oura owner's ceiling@100 `0x6F` mean (device-conditional), loaded from the
- * "spo2_candidate" metricSeries key. When the selected day has no imported `spo2Pct` but does have this one, the
- * Blood O₂ tile shows it. Mirrors the iOS `BodyVitalSigns.readings` fallback. */
+ * [strapOxygenDays] are the nights whose `spo2Pct` the strap measured itself ([VitalNights]). */
 internal fun vitalsFor(
     d: DailyMetric?,
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
+    strapOxygenDays: Set<String> = emptySet(),
     // #1846: the Settings lead-with choice. Travels like tempUnit so the Health tile agrees with Today
     // and the detail screen — a setting that reaches two of three surfaces is worse than none.
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
@@ -176,8 +173,6 @@ internal fun vitalsFor(
     // "/min" as iOS writes it, in the app's language; "rpm" was the only English unit on the German Health tab
     // (design critique 2026-11-28).
     val perMinute = uiString(R.string.forge_sl_per_min)
-    // No imported percentage that night: the strap's own. On a 5.0/MG it is real saturation, on a 4.0 not confirmed.
-    val spo2FromStrap = d?.spo2Pct == null && d?.day?.let { spo2CandidateByDay[it] } != null
     // No raw SpO₂ reading: `spo2Red` / `spo2Ir` are the v24 words @68 / @70, the long-term averages of the strap's
     // capacitive wear sensor (docs/BLE_REVERSE_ENGINEERING.md), not red and infrared light.
     return listOf(
@@ -191,15 +186,15 @@ internal fun vitalsFor(
         ),
         Vital(
             key = "spo2", label = uiString(R.string.today_metric_blood_oxygen), unit = "%",
-            value = d?.spo2Pct ?: d?.day?.let { spo2CandidateByDay[it] },
+            value = d?.spo2Pct,
             format = { String.format("%.0f", it) },
             readingDay = todayKey,
             // Population-only on purpose: an absolute <95% floor is meaningful regardless
             // of personal baseline (no "spo2" MetricCfg exists).
-            banding = VitalBands.band(d?.spo2Pct ?: d?.day?.let { spo2CandidateByDay[it] }, emptyList(), 95.0..100.0, null),
-            sparkline = if (spo2FromStrap) trail(d?.day?.let { spo2CandidateByDay[it] }) { spo2CandidateByDay[it.day] }
-                        else trail(d?.spo2Pct) { it.spo2Pct },
-            unconfirmed = spo2FromStrap && Spo2CandidateCaption.activeIsWhoop4,
+            banding = VitalBands.band(d?.spo2Pct, emptyList(), 95.0..100.0, null),
+            sparkline = trail(d?.spo2Pct) { it.spo2Pct },
+            // On a 5.0/MG the strap's own figure is real saturation, on a 4.0 it is not confirmed.
+            unconfirmed = d != null && d.day in strapOxygenDays && Spo2CandidateCaption.activeIsWhoop4,
         ),
         Vital(
             key = "rhr", label = uiString(R.string.l10n_health_screen_resting_hr_26677094), unit = "bpm",
@@ -236,18 +231,16 @@ internal fun vitalsFor(
 internal fun latestVitals(
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
+    strapOxygenDays: Set<String> = emptySet(),
     // #1846: the Settings lead-with choice. Travels like tempUnit so the Health tile agrees with Today
     // and the detail screen — a setting that reaches two of three surfaces is worse than none.
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
 ): List<Vital> {
-    val emptyByKey = vitalsFor(null, days, tempUnit, spo2CandidateByDay, skinTempPreferred).associateBy { it.key }
+    val emptyByKey = vitalsFor(null, days, tempUnit, strapOxygenDays, skinTempPreferred).associateBy { it.key }
     return listOf(
-        latestVital("resp", days, tempUnit, emptyByKey, spo2CandidateByDay) { it.respRateBpm != null },
-        latestVital("spo2", days, tempUnit, emptyByKey, spo2CandidateByDay) {
-            it.spo2Pct != null || spo2CandidateByDay[it.day] != null
-        },
-        latestVital("rhr", days, tempUnit, emptyByKey, spo2CandidateByDay) { it.restingHr != null },
+        latestVital("resp", days, tempUnit, emptyByKey, strapOxygenDays) { it.respRateBpm != null },
+        latestVital("spo2", days, tempUnit, emptyByKey, strapOxygenDays) { it.spo2Pct != null },
+        latestVital("rhr", days, tempUnit, emptyByKey, strapOxygenDays) { it.restingHr != null },
         latestVital("hrv", days, tempUnit, emptyByKey) { it.avgHrv != null },
         // #1846: pass the preference (the other keys' rows don't read it). The predicate takes EITHER
         // number for the same reason `lastSkinTempReadingRow` does — a calibrating night has a measured
@@ -271,7 +264,7 @@ private fun latestVital(
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit,
     emptyByKey: Map<String, Vital>,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
+    strapOxygenDays: Set<String> = emptySet(),
     todayKey: String = logicalDayKeyNow(),
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,   // #1846
     hasValue: (DailyMetric) -> Boolean,
@@ -283,12 +276,12 @@ private fun latestVital(
         ?: Baselines.freshestCarried(readings.map { it.day to it }, todayKey)?.second
     return row
         ?.let { latestRow ->
-            vitalsFor(latestRow, days, tempUnit, spo2CandidateByDay, skinTempPreferred).firstOrNull { it.key == key }
+            vitalsFor(latestRow, days, tempUnit, strapOxygenDays, skinTempPreferred).firstOrNull { it.key == key }
         }
         ?: emptyByKey.getValue(key).let { empty ->
             // The newest stored night of any age, named beside its date on the blank tile (iOS `lastKnownText`).
             val last = readings.lastOrNull() ?: return@let empty
-            val known = vitalsFor(last, days, tempUnit, spo2CandidateByDay, skinTempPreferred).firstOrNull { it.key == key }
+            val known = vitalsFor(last, days, tempUnit, strapOxygenDays, skinTempPreferred).firstOrNull { it.key == key }
             val figure = known?.value ?: return@let empty
             empty.copy(lastKnownText = "${known.format(figure)} ${known.unit}", lastKnownDay = last.day)
         }

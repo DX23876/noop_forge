@@ -267,9 +267,9 @@ internal fun CoachTopicChipsAndroid(chrome: CoreCoach.Chrome, onPick: (String?) 
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         chrome.topics.forEach { (id, label) ->
             val chosen = chrome.topic == id
-            Text(label, style = NoopType.footnote, color = if (chosen) Palette.surfaceBase else Palette.textSecondary,
+            Text(label, style = NoopType.footnote, color = if (chosen) solidButton().ink else Palette.textSecondary,
                  modifier = Modifier.clip(RoundedCornerShape(50))
-                     .background(if (chosen) Palette.accent else Palette.surfaceInset)
+                     .background(if (chosen) solidButton().fill else Palette.surfaceInset)
                      .clickable { onPick(if (chosen) null else id) }
                      .padding(horizontal = 12.dp, vertical = 7.dp))
         }

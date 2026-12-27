@@ -389,7 +389,7 @@ struct JournalEntryEditor: View {
                     Text("Save")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(StrandPalette.accent))
+                        .background(Capsule().fill(StrandPalette.accentFill))
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                 }
                 .buttonStyle(.plain)
@@ -438,7 +438,7 @@ struct JournalEntryEditor: View {
                 Text("Save")
                     .font(StrandFont.headline)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Capsule().fill(StrandPalette.accent))
+                    .background(Capsule().fill(StrandPalette.accentFill))
                     .foregroundStyle(StrandPalette.forgeOnAccent)
             }
             .buttonStyle(.plain)
@@ -1042,7 +1042,7 @@ struct JournalOwnEntrySheet: View {
                     dismiss()
                 }
             } label: { Text("Add").frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.noopProminent)
             .controlSize(.large)
             .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
         }
@@ -1227,7 +1227,7 @@ struct JournalTidyUpSheet: View {
                             suggestions = []
                         }
                     } label: { Text("Apply \(accepted.count)").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.noopProminent)
                     .disabled(accepted.isEmpty)
                 }
             }
@@ -1409,7 +1409,7 @@ struct JournalStackEditor: View {
                     dismiss()
                 }
             } label: { Text("Save").frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.noopProminent)
             .controlSize(.large)
             .disabled(stack.name.trimmingCharacters(in: .whitespaces).isEmpty || stack.items.isEmpty)
         }

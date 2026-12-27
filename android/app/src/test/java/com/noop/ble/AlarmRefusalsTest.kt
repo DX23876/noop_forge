@@ -105,4 +105,22 @@ class AlarmRefusalsTest {
         assertFalse(answer(elevenFirst, device = "b"))
         assertEquals(0, count)
     }
+
+    /** What the page names, from what the client stored. */
+    @Test fun theHeldTimeIsNamedBesideTheWantedOne() {
+        val answeredMs = 1_798_037_365_000L
+        fun stored(epoch: Long) = prefs.edit().putLong("alarm.lastArmSentEpoch", sevenFirst)
+            .putString("alarm.lastArmDeviceId", "a").putLong("alarm.lastArmAt", answeredMs - 1_000)
+            .putLong("alarm.lastReportedEpoch", epoch).putString("alarm.lastReportedDeviceId", "a")
+            .putLong("alarm.lastReportedAt", answeredMs).commit()
+        assertEquals("nothing stored yet", null, AlarmRefusals.answer(prefs, answeredMs))
+        stored(elevenFirst)
+        assertEquals(AlarmRefusals.Answer(elevenFirst, sevenFirst), AlarmRefusals.answer(prefs, answeredMs))
+        assertFalse(AlarmRefusals.strapRefuses(prefs, answeredMs + 5_000))
+        assertTrue(AlarmRefusals.strapRefuses(prefs, answeredMs + 31_000))
+        stored(0)
+        assertEquals(AlarmRefusals.Answer(null, sevenFirst), AlarmRefusals.answer(prefs, answeredMs))
+        stored(sevenFirst + 1)
+        assertFalse(AlarmRefusals.strapRefuses(prefs, answeredMs + 31_000))
+    }
 }

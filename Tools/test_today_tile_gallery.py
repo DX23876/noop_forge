@@ -248,11 +248,47 @@ class TodayTileGalleryTests(unittest.TestCase):
         """Android asks the core by key (`CoreTile.history`). The moment it passes a source of its own, the
         table above stops being the one answer to "where is this tile's history read from"."""
         text = KOTLIN.read_text(encoding="utf-8")
-        start = text.index("val factSeries by produceCachedState")
-        body = text[start:text.index("\n    val sleepMinutes", start)]
-        self.assertIn("CoreTile.history(", body)
-        self.assertNotIn("resolvedSeries(", body,
-                         "the tile series is read through the core's one door, not by naming a source here")
+        for name in ("ForgeTodayWidgets.kt", "ForgeTodayMetrics.kt", "ForgeTodayExtras.kt", "ForgeHealthTab.kt", "LumenTiles.kt"):
+            body = (KOTLIN.parent / name).read_text(encoding="utf-8")
+            for call in re.findall(r"CoreTile\.history\([^\n]*", body):
+                self.assertNotRegex(call, r"my-whoop|apple-health|health-connect|-noop", f"{name}: {call}")
+        self.assertIn("CoreTile.history(", (KOTLIN.parent / "ForgeTodayMetrics.kt").read_text(encoding="utf-8"))
+
+
+class EveryTileIsOffered(unittest.TestCase):
+    """The owner's test, 2026-12-27: a tile that exists is in Android's gallery, and no tile names its page itself. The
+    iPhone's gallery is walked by `TileProofIOSTests`; Android's is drawn by a composable, so its source is read here."""
+
+    def test_android_offers_every_card(self):
+        text = KOTLIN.read_text(encoding="utf-8")
+        gallery = text[text.index("private fun galleryGroups("):text.index("private fun CardOffer(")]
+        enum = text[text.index("enum class Kind("):]
+        kinds = re.findall(r"(\w+)\(\"[a-zA-Z]+\"\)", enum[:enum.index("}")])
+        self.assertGreater(len(kinds), 20)
+        for kind in kinds:
+            if kind != "Measure":
+                self.assertRegex(gallery, rf"Kind\.{kind}\b", f"Android's gallery does not offer the card {kind}")
+        cards = (KOTLIN.parent / "ForgePageCards.kt").read_text(encoding="utf-8")
+        for card in re.findall(r'^    (\w+)\("[a-zA-Z.]+", "', cards, re.M):
+            self.assertIn(f"page(PageCard.{card})", gallery, f"Android's gallery does not offer the card {card}")
+        self.assertIn("LumenPiece.entries.filter", gallery)
+
+    def test_a_tile_takes_its_page_from_the_table(self):
+        """`TileTargets` says where a tile leads. A tile that names a page itself is how four of them led elsewhere."""
+        android = ["ForgeTodayWidgets.kt", "ForgeTodayMetrics.kt", "LumenTiles.kt", "LumenHeartCards.kt", "ForgePageCards.kt",
+                   "ForgeDashboards.kt"]
+        # A second place inside a card (its list, its stress line), and the opener that carries the table out.
+        second_places = ["Kind.LastWorkout ->", "Kind.DayHeart ->", "MoreDest.Explore)", "TileTarget.LatestWorkout ->"]
+        for name in android:
+            text = (KOTLIN.parent / name).read_text(encoding="utf-8")
+            for line in text.splitlines():
+                if "onOpenDest(MoreDest." in line and not any(part in line for part in second_places):
+                    self.fail(f"{name} names a page itself: {line.strip()}")
+        for path in ["ForgeTodayWidgets.swift", "ForgeHealthTiles.swift", "Lumen/LumenTiles.swift", "Lumen/LumenHeartCards.swift"]:
+            file = ROOT / "StrandiOS/Forge" / path
+            text = file.read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"LumenOpening\(open: \.(forge|tab|more)\(", path)
+
 
 class PageCards(unittest.TestCase):
     """The cards of other pages on Today: the same ones on both phones, in the same words."""
@@ -267,7 +303,6 @@ class PageCards(unittest.TestCase):
         self.assertEqual(ios, [r[0] for r in rows])
         for raw, _, sub in rows:
             self.assertIn(f'"{sub}"', swift, raw)
-
 
 
 if __name__ == "__main__":

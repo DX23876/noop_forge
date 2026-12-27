@@ -154,7 +154,7 @@ extension CoreCall {
             let key = string("key")
             // The window comes from the shared table unless the caller names one, so neither phone decides
             // how much history a tile holds (`TileMeasures.windowDays`).
-            let today = LogicalDay.key(Date())
+            let today = args["today"] as? String ?? LogicalDay.key(Date())
             let from = args["from"] as? String
                 ?? MeasureFacts.dayKey(today, minusDays: TileMeasures.windowDays(forKey: key) - 1)
             let to = args["to"] as? String ?? today
@@ -162,13 +162,25 @@ extension CoreCall {
             // The merged daily rows are Explore's lowest layer as well as skin temperature's only source, so
             // every key needs them.
             let rows = await CoreRead.dailyRows(from: from, to: to, reader: reader)
-            let history = await reader.tileHistory(key: key, from: from, to: to, dailyRows: rows,
+            var history = await reader.tileHistory(key: key, from: from, to: to, dailyRows: rows,
                                                    suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []),
                                                    skinTempPrefer: prefer,
                                                    manualVO2: manualVO2(args))
-            struct Wire: Encodable { let days: [String]; let values: [Double]; let skinKind: String? }
-            return CoreRead.json(Wire(days: history.days, values: history.values,
-                                      skinKind: history.skinKind?.rawValue))
+            if key == "sleep_total_min" {
+                // The latest night as the Sleep tab has it, as the iPhone's tile and page read it.
+                let end = Int(Date().timeIntervalSince1970)
+                func asleep(_ night: CoreRead.Night) -> Double { night.minutes.map { $0.light + $0.deep + $0.rem } ?? 0 }
+                if let night = await CoreRead.nights(from: end - 3 * 86_400, to: end, reader: reader)
+                    .filter({ asleep($0) > 0 }).max(by: { $0.endTs < $1.endTs }) {
+                    let wakeDay = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.endTs)))
+                    if wakeDay <= to {
+                        history = TileHistory(TileHistory.withLatestNight(
+                            zip(history.days, history.values).map { (day: $0, value: $1) }, wakeDay: wakeDay,
+                            asleepMinutes: asleep(night)))
+                    }
+                }
+            }
+            return CoreRead.json(CoreTileReading(history, key: key, todayKey: today))
         case "read.metricSeries":
             // One source's stored series verbatim, as `WhoopStore.metricSeries` holds it. These stored reads answer
             // `null` when the store throws, so Android reads Room instead of showing an empty list (`stored`).

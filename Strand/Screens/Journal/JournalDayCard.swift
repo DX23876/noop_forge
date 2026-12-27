@@ -160,7 +160,7 @@ struct JournalDayCard: View {
                     Label("Confirm all", systemImage: "checkmark")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(StrandPalette.accent))
+                        .background(Capsule().fill(StrandPalette.accentFill))
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                 }
                 .buttonStyle(.plain)

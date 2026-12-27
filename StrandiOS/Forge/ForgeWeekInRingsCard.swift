@@ -12,7 +12,7 @@ struct ForgeWeekInRingsCard: View {
 
     var body: some View {
         let days = Array(repo.days.suffix(7))
-        return NavigationLink(value: TabRoute.trends) {
+        return LumenOpening(open: .page(.week)) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
                     Image(systemName: "chart.line.uptrend.xyaxis")
@@ -54,7 +54,6 @@ struct ForgeWeekInRingsCard: View {
             // No wash: AgeLess right above already carries the green, and two green cards ran together.
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
-        .buttonStyle(LiquidPressStyle())
         .task(id: repo.refreshSeq) { await load() }
     }
 

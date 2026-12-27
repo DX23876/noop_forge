@@ -178,7 +178,7 @@ private fun ChipGrid(items: List<JSONObject>, columns: Int, onPick: (String) -> 
 @Composable
 private fun PrefsChip(title: String, picked: Boolean, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(CircleShape)
-            .background(if (picked) studioTint("trainingAccent") else studioFill())
+            .background(if (picked) Forge.colors.trainingFill else studioFill())
             .semantics { selected = picked }
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center) {

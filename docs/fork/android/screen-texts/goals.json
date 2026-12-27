@@ -1,4 +1,4 @@
-{"open_at_most": 243, "texts": [
+{"open_at_most": 242, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -115,7 +115,6 @@
   {"text": "Opens the AI coach with this goal's figures.", "file": "LongTermGoalPage.swift", "why": "open"},
   {"text": "What are you aiming for?", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Own goal", "file": "LongTermGoalSetupView.swift", "why": "open"},
-  {"text": "Why it matters to you (optional, stays on this device)", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Set goal", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Start from", "file": "LongTermGoalSetupView.swift", "why": "open"},
   {"text": "Start date", "file": "LongTermGoalSetupView.swift", "why": "open"},

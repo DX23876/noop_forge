@@ -57,16 +57,18 @@ internal enum class PageCard(val raw: String, val title: String, val sub: String
 
 /** One of those cards as Today draws it. A key of a newer build draws nothing. */
 @Composable
-internal fun PageCardView(key: String?, days: List<DailyMetric>, onOpenFood: () -> Unit, onOpenDest: (MoreDest) -> Unit) {
-    when (PageCard.of(key)) {
+internal fun PageCardView(key: String?, days: List<DailyMetric>, onOpen: (TileTarget) -> Unit) {
+    val card = PageCard.of(key)
+    val tap = { card?.let { onOpen(TileTargets.pageCard(it)) } ?: Unit }
+    when (card) {
         PageCard.Enough -> EnoughOnToday()
-        PageCard.Muscles -> MusclesOnToday { onOpenDest(MoreDest.Muscles) }
-        PageCard.Nutrients -> NutrientsOnToday(onOpenFood)
+        PageCard.Muscles -> MusclesOnToday(tap)
+        PageCard.Nutrients -> NutrientsOnToday(tap)
         PageCard.Fasting -> FoodFastingCard(undo = null, pageRevision = Unit)
         PageCard.Balance -> SleepBalanceOnToday()
         PageCard.Bedtime -> ForgeBedtimeRegularityCard()
         PageCard.FreeDays -> ForgeFreeDaySleepCard(placed = true)
-        PageCard.Week -> HealthWeekInRings(days) { onOpenDest(MoreDest.Trends) }
+        PageCard.Week -> HealthWeekInRings(days, tap)
         null -> Unit
     }
 }

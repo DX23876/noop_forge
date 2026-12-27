@@ -113,7 +113,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
 private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = Forge.colors
     Box(Modifier.weight(1f).heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.45f)
-            .background(if (primary) colors.accent else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
+            .background(if (primary) colors.accentFill else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, textAlign = TextAlign.Center,

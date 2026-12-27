@@ -933,10 +933,10 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Palette.accent)
+                .background(solidButton().fill)
                 .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_scan_for_type_title_be2c98fb, type.title) },
         ) {
-            Text(uiString(R.string.l10n_add_device_wizard_scan_28cba55d), style = NoopType.headline, color = Palette.goldDeepText)
+            Text(uiString(R.string.l10n_add_device_wizard_scan_28cba55d), style = NoopType.headline, color = solidButton().ink)
         }
     }
 }
@@ -1197,13 +1197,13 @@ private fun OuraGateStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (consent) Palette.accent else Palette.surfaceInset)
+                .background(if (consent) solidButton().fill else Palette.surfaceInset)
                 .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_continue_2e026239) },
         ) {
             Text(
                 uiString(R.string.l10n_add_device_wizard_continue_2e026239),
                 style = NoopType.headline,
-                color = if (consent) Palette.goldDeepText else Palette.textTertiary,
+                color = if (consent) solidButton().ink else Palette.textTertiary,
             )
         }
         // Secondary: keep the Oura app (non-destructive file import) - always one tap away.
@@ -1263,13 +1263,13 @@ private fun OuraAdvancedKeyStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (parsed != null) Palette.accent else Palette.surfaceInset)
+                .background(if (parsed != null) solidButton().fill else Palette.surfaceInset)
                 .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_scan_for_your_ring_e92b3a3b) },
         ) {
             Text(
                 uiString(R.string.l10n_add_device_wizard_scan_for_your_ring_e92b3a3b),
                 style = NoopType.headline,
-                color = if (parsed != null) Palette.goldDeepText else Palette.textTertiary,
+                color = if (parsed != null) solidButton().ink else Palette.textTertiary,
             )
         }
     }
@@ -1309,10 +1309,10 @@ private fun OuraPrepStep(advanced: Boolean, onScan: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Palette.accent)
+                .background(solidButton().fill)
                 .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_scan_for_your_ring_e92b3a3b) },
         ) {
-            Text(uiString(R.string.l10n_add_device_wizard_scan_for_your_ring_e92b3a3b), style = NoopType.headline, color = Palette.goldDeepText)
+            Text(uiString(R.string.l10n_add_device_wizard_scan_for_your_ring_e92b3a3b), style = NoopType.headline, color = solidButton().ink)
         }
     }
 }
@@ -1432,10 +1432,10 @@ private fun OuraConfirmStep(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Palette.accent)
+                    .background(solidButton().fill)
                     .semantics { contentDescription = uiString(R.string.l10n_add_device_wizard_connect_to_this_ring_02b9442b) },
             ) {
-                Text(uiString(R.string.l10n_add_device_wizard_connect_to_this_ring_02b9442b), style = NoopType.headline, color = Palette.goldDeepText)
+                Text(uiString(R.string.l10n_add_device_wizard_connect_to_this_ring_02b9442b), style = NoopType.headline, color = solidButton().ink)
             }
             Text(
                 uiString(R.string.l10n_add_device_wizard_both_noop_and_the_oura_app_4f219db3),
@@ -1507,9 +1507,9 @@ private fun OuraFailedStep(reason: String?, onTryAgain: () -> Unit, onUseFileImp
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Palette.accent),
+                    .background(solidButton().fill),
             ) {
-                Text(uiString(R.string.l10n_add_device_wizard_try_again_042c862e), style = NoopType.headline, color = Palette.goldDeepText)
+                Text(uiString(R.string.l10n_add_device_wizard_try_again_042c862e), style = NoopType.headline, color = solidButton().ink)
             }
             TextButton(
                 onClick = onUseFileImport,
@@ -1738,12 +1738,12 @@ private fun ConfirmStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (name.trim().isNotEmpty()) Palette.accent else Palette.surfaceInset),
+                .background(if (name.trim().isNotEmpty()) solidButton().fill else Palette.surfaceInset),
         ) {
             Text(
                 uiString(R.string.l10n_add_device_wizard_add_61cc55aa),
                 style = NoopType.headline,
-                color = if (name.trim().isNotEmpty()) Palette.goldDeepText else Palette.textTertiary,
+                color = if (name.trim().isNotEmpty()) solidButton().ink else Palette.textTertiary,
             )
         }
     }

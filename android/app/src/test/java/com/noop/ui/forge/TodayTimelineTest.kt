@@ -55,6 +55,17 @@ class TodayTimelineTest {
         assertEquals(110.0, wake.asleepMinutes, 0.001)
     }
 
+    @Test fun aMarkedMomentStandsAtItsTimeAndAFutureOrOldOneDoesNot() {
+        val noted = com.noop.core.CoreMoments.Line(ts(9, 10), "Stairs", 121)
+        val entries = TodayTimeline.entries(
+            workouts = listOf(workout(ts(9, 8), ts(9, 9))), nights = emptyList(), naps = emptyList(),
+            now = ts(9, 12), zone = zone,
+            moments = listOf(noted, com.noop.core.CoreMoments.Line(ts(9, 13), null, null),
+                             com.noop.core.CoreMoments.Line(ts(6, 10), null, null)))
+        assertEquals(listOf(ts(9, 10), ts(9, 9)), entries.map { it.endTs })
+        assertEquals(noted, (entries.first() as TodayTimeline.Entry.Moment).line)
+    }
+
     @Test fun writesHoursAndMinutes() {
         assertEquals("7:26", TodayTimeline.hoursMinutes(446.0))
         assertEquals("0:05", TodayTimeline.hoursMinutes(4.6))

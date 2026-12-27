@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your themes (theme library, editor and font picker): the iOS wording and its translations. -->
 <resources>
-    <string name="tl_note_dark">Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão escura. Se mudares uma cor ou esta escolha, o tema fica escuro.</string>
-    <string name="tl_note_light">Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão clara. Se mudares uma cor ou esta escolha, o tema fica claro.</string>
 </resources>

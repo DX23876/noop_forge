@@ -645,7 +645,7 @@ struct WorkoutRestDock: View {
                     .foregroundStyle(StrandPalette.forgeOnAccent)
                     .padding(.horizontal, NoopMetrics.space3)
                     .frame(minHeight: 44)
-                    .background(StrandPalette.forgeAccent, in: Capsule())
+                    .background(StrandPalette.accentFill, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -788,7 +788,7 @@ struct ForgeRestPage: View {
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(StrandPalette.forgeAccent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(StrandPalette.accentFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

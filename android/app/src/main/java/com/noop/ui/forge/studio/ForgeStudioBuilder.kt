@@ -561,7 +561,7 @@ private fun PlaceTiles(place: String, onPick: (String) -> Unit) {
         for ((key, icon, name) in places) {
             val chosen = place == key
             Column(Modifier.weight(1f).heightIn(min = 88.dp).clip(RoundedCornerShape(studioCardRadius))
-                    .background(if (chosen) builderAccent() else Forge.colors.surface)
+                    .background(if (chosen) Forge.colors.trainingFill else Forge.colors.surface)
                     .clickable(role = Role.RadioButton) {
                         ForgeHaptic.SELECTION.play(view)
                         onPick(key)
@@ -705,7 +705,7 @@ private fun Footer(card: String, canAdvance: Boolean, saving: Boolean, onBack: (
         val headline = Forge.type.headline.copy(fontWeight = FontWeight.Bold, fontSize = ForgeDisplaySize.headline)
         if (card == "review") {
             // While saving the button keeps its colour and only stops taking taps, with a spinner on it.
-            Box(Modifier.weight(1f).height(50.dp).clip(CircleShape).background(builderAccent())
+            Box(Modifier.weight(1f).height(50.dp).clip(CircleShape).background(Forge.colors.trainingFill)
                     .clickable(enabled = !saving, role = Role.Button, onClick = onStart),
                 contentAlignment = Alignment.Center) {
                 Text(StudioText.t("Start plan"), Modifier.alpha(if (saving) 0f else 1f), style = headline, color = studioOnAccent())
@@ -713,7 +713,7 @@ private fun Footer(card: String, canAdvance: Boolean, saving: Boolean, onBack: (
             }
         } else {
             Box(Modifier.weight(1f).height(50.dp).clip(CircleShape)
-                    .background(if (canAdvance) builderAccent() else studioFill())
+                    .background(if (canAdvance) Forge.colors.trainingFill else studioFill())
                     .clickable(enabled = canAdvance, role = Role.Button, onClick = onNext),
                 contentAlignment = Alignment.Center) {
                 Text(StudioText.t("Next"), style = headline, color = if (canAdvance) studioOnAccent() else Forge.colors.textSecondary)

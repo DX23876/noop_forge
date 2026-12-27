@@ -162,8 +162,12 @@ final class CoreJournalTests: XCTestCase {
         _ = try await call("journal.release", ["wording": "Koffein konsumiert?"], reader)
         let back = try await list("journal.unsorted", ["today": day], reader)
         XCTAssertEqual(back.map { $0["wording"] as? String }, ["Koffein konsumiert?"])
-        let hints = try await list("journal.hints", ["day": day, "today": day], reader)
-        XCTAssertTrue(hints.contains { $0["kind"] as? String == "unsorted" && $0["count"] as? Int == 1 })
+        // The page shows one hint a day and the hints take turns (`JournalInsights.hintOfTheDay`).
+        var shown: [[String: Any]] = []
+        for hintDay in ["2026-12-07", "2026-12-08", "2026-12-09"] {
+            shown += try await list("journal.hints", ["day": hintDay, "today": hintDay], reader)
+        }
+        XCTAssertTrue(shown.contains { $0["kind"] as? String == "unsorted" && $0["count"] as? Int == 1 })
 
         _ = try await call("journal.merge", ["id": id, "into": "outdoors"], reader)
         let entries = try await list("journal.entries", ["today": day], reader)

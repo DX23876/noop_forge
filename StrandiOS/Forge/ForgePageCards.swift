@@ -119,7 +119,7 @@ private struct ForgeMusclesOnToday: View {
         Group {
             if let history {
                 ForgeWidgetCard(title: ForgePageCard.muscles.title, symbol: "figure.strengthtraining.traditional",
-                                tint: ForgeColor.trainingAccent, route: ForgeRoute.muscles, bodyOpens: false) {
+                                tint: ForgeColor.trainingAccent, open: .page(.muscles), bodyOpens: false) {
                     MuscleAnalyticsSurface(history: history, compact: true, mode: .balance)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -145,7 +145,7 @@ private struct ForgeNutrientsOnToday: View {
     @AppStorage(FoodTargets.Keys.pinned) private var pinnedRaw: String?
 
     var body: some View {
-        ForgeWidgetCard(title: ForgePageCard.nutrients.title, symbol: "leaf.fill", tint: ForgeColor.food, route: ForgeRoute.food) {
+        ForgeWidgetCard(title: ForgePageCard.nutrients.title, symbol: "leaf.fill", tint: ForgeColor.food, open: .page(.nutrients)) {
             if !logged {
                 Text("Nothing logged today").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             } else if let day {

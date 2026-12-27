@@ -247,7 +247,7 @@ struct StudioPlanView: View {
                 Button(String(localized: "Step up")) {
                     save(StudioBalanceLevel.steppedUp(plan, today: studio.today))
                 }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.trainingAccent)
+                .buttonStyle(.noopProminent).noopTint(ForgeColor.trainingAccent)
                 Button(String(localized: "Not yet")) {
                     save(StudioBalanceLevel.postponed(plan, today: studio.today))
                 }

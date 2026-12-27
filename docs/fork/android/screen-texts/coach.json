@@ -1,4 +1,4 @@
-{"open_at_most": 274, "texts": [
+{"open_at_most": 271, "texts": [
   {"text": "Understood on this device", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Understood by your provider", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Ask coach", "file": "CoachEntry.swift", "why": "open"},
@@ -126,7 +126,6 @@
   {"text": "Check-in timing", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Check-in time", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Plan session reminders", "file": "CoachSettingsView+Routines.swift", "why": "open"},
-  {"text": "What the coach remembers about you, across conversations.", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Collapse coach memory", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Show coach memory", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "The coach hasn't saved anything about you yet. It adds a fact when you tell it something durable — an injury, a constraint, how you like to train — and \"Summarise past chats\" below distils older conversations into facts too. You can also add one yourself.", "file": "CoachSettingsView+Routines.swift", "why": "open"},
@@ -142,7 +141,6 @@
   {"text": "Treated as health information.", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Add a fact to coach memory", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Forget all remembered facts", "file": "CoachSettingsView+Routines.swift", "why": "open"},
-  {"text": "Forget everything the coach remembers?", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "{} fact(s) will be deleted. This can't be undone — the coach will have to learn them again.", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Really forget everything?", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Forget permanently", "file": "CoachSettingsView+Routines.swift", "why": "open"},
@@ -252,7 +250,6 @@
   {"text": "Open settings to turn on data access", "file": "CoachView.swift", "why": "open"},
   {"text": "Add a photo or open a shortcut", "file": "CoachView.swift", "why": "open"},
   {"text": "Shortcuts", "file": "CoachView.swift", "why": "open"},
-  {"text": "Voice input unavailable. Check microphone permission in Settings.", "file": "CoachView.swift", "why": "open"},
   {"text": "Ask privately…", "file": "CoachView.swift", "why": "open"},
   {"text": "Ask Coach about your data…", "file": "CoachView.swift", "why": "open"},
   {"text": "Send after this reply", "file": "CoachView.swift", "why": "open"},

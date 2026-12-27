@@ -2947,10 +2947,28 @@ final class Repository: ObservableObject {
         let now = Date()
         let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
         let to = Self.dayString(now.addingTimeInterval(86_400))
-        return await storeReader(store).tileHistory(key: key, from: from, to: to, dailyRows: self.days,
-                                                    suppressedSleepWakeDays: suppressedSleepWakeDays,
-                                                    skinTempPrefer: skinTempPrefer,
-                                                    manualVO2: Self.enteredVO2max())
+        let history = await storeReader(store).tileHistory(key: key, from: from, to: to, dailyRows: self.days,
+                                                           suppressedSleepWakeDays: suppressedSleepWakeDays,
+                                                           skinTempPrefer: skinTempPrefer,
+                                                           manualVO2: Self.enteredVO2max())
+        guard key == "active_kcal" else { return history }
+        // Active energy a health store has not counted comes from the energy model, the figure the Energy page
+        // shows: without it the tile of a wearer without a watch stayed empty for good.
+        let summaries = await energySummaries(days: days, profile: energyProfile ?? ProfileStore.persistedAnalyticsProfile)
+        return TileHistory(Self.fillingEnergy(zip(history.days, history.values).map { (day: $0, value: $1) }, key: key,
+                                              summaries: summaries), filled: history.filled)
+    }
+
+    /// The nights the tiles read of a vital, and so the stretch its usual range is worked out from.
+    nonisolated static let nightVitalsDays = 120
+
+    /// Every night's value of the four night vitals (`NightVitals`), by catalogue key, oldest first: the one read
+    /// behind the Health tiles, Today's tiles and each vital's page.
+    func nightVitals(days: Int = Repository.nightVitalsDays) async -> [String: [NightVitals.Point]] {
+        guard let store = await ensureStore() else { return [:] }
+        let now = Date()
+        return await storeReader(store).nightVitals(from: Self.dayString(now.addingTimeInterval(-Double(days) * 86_400)),
+                                                    to: Self.dayString(now.addingTimeInterval(86_400)))
     }
 
     /// The one VO₂max every headline shows (`MeasuredVO2`: the entered test while it counts, else Apple Health,

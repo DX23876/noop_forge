@@ -49,6 +49,7 @@ import com.noop.core.CoreRead
 import com.noop.core.CoreTodayStatus
 import com.noop.ui.ProfileStore
 import com.noop.ui.legibleOnWash
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -257,13 +258,13 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
                         val on = duration == raw
                         Text(stringResource(label), style = Forge.type.footnote,
                              color = if (on) colors.onAccentFixed else colors.text,
-                             modifier = Modifier.background(if (on) colors.accent else colors.inset, CircleShape)
+                             modifier = Modifier.background(if (on) colors.accentFill else colors.inset, CircleShape)
                                  .clickable(role = Role.RadioButton) { duration = raw }
                                  .padding(horizontal = 12.dp, vertical = 7.dp))
                     }
                 }
             }
-            Button(onClick = { onApply(picked, duration) }, modifier = Modifier.fillMaxWidth()) {
+            Button(colors = solidButtonColors(), onClick = { onApply(picked, duration) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_as_apply), style = Forge.type.headline)
             }
         }

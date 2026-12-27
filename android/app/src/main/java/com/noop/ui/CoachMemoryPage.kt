@@ -400,9 +400,9 @@ private fun PatternSuggestionsCard() {
 
 @Composable
 private fun SuggestionChoice(title: String, primary: Boolean, onClick: () -> Unit) {
-    Text(title, style = NoopType.caption, color = if (primary) Palette.surfaceBase else Palette.accent,
+    Text(title, style = NoopType.caption, color = if (primary) solidButton().ink else Palette.accent,
          modifier = Modifier.clip(RoundedCornerShape(50))
-             .background(if (primary) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+             .background(if (primary) solidButton().fill else Palette.accent.copy(alpha = 0.12f))
              .clickable(onClick = onClick)
              .padding(horizontal = 10.dp, vertical = 6.dp))
 }
@@ -432,9 +432,9 @@ private fun HiddenPatternRow(row: com.noop.core.CoreHiddenPatterns.Row, w: com.n
 
 @Composable
 private fun PatternChoice(title: String, selected: Boolean, onClick: () -> Unit) {
-    Text(title, style = NoopType.caption, color = if (selected) Palette.surfaceBase else Palette.accent,
+    Text(title, style = NoopType.caption, color = if (selected) solidButton().ink else Palette.accent,
          modifier = Modifier.clip(RoundedCornerShape(50))
-             .background(if (selected) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+             .background(if (selected) solidButton().fill else Palette.accent.copy(alpha = 0.12f))
              .clickable(onClick = onClick)
              .padding(horizontal = 10.dp, vertical = 5.dp))
 }

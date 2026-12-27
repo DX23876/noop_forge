@@ -146,7 +146,7 @@ private fun Actions(page: CoreStrengthRound.EndurancePage, saved: String?, faile
     if (saved != null) ForgeCard(Modifier.fillMaxWidth()) {
         StrengthDoneRow(StudioText.t("In your routines now"), StudioText.t("Undo")) { onUndo(saved) }
     } else if (page.sessions.isNotEmpty()) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(strengthAccent(), RoundedCornerShape(50))
+        Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(Forge.colors.trainingFill, RoundedCornerShape(50))
                 .clickable(role = Role.Button, onClick = onSave), contentAlignment = Alignment.Center) {
             Text(StudioText.t("Add to my routines"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = studioOnAccent())
         }

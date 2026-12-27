@@ -227,7 +227,7 @@ struct StudioSessionSheet: View {
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         // The one colour to press on every Studio page; the kind's colour stays with the data.
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(StudioPressStyle())

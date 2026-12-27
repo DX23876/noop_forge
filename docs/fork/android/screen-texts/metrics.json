@@ -1,4 +1,4 @@
-{"open_at_most": 47, "texts": [
+{"open_at_most": 44, "texts": [
   {"text": "Takes this curve away", "file": "ChartCompanions.swift", "why": "open"},
   {"text": "Lays this curve over the chart", "file": "ChartCompanions.swift", "why": "open"},
   {"text": "Overlay signals, draw conclusions.", "file": "CompareView.swift", "why": "open"},
@@ -13,13 +13,11 @@
   {"text": "{} versus {}, r equals {}, {} days", "file": "CompareView.swift", "why": "open"},
   {"text": "Normalized", "file": "CompareView.swift", "why": "open"},
   {"text": "mid", "file": "CompareView.swift", "why": "open"},
-  {"text": "Steps chart, no data", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Steps chart, {} daily {}, latest {} steps, {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Steps chart, {} weekly {}, latest {} average steps per observed day, {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Steps chart, {} monthly {}, latest {} average steps per observed day, {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "{} weekly {} · average per observed day · {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "{} monthly {} · average per observed day · {}", "file": "MetricExplorerView.swift", "why": "open"},
-  {"text": "{} average steps per observed day", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Search metrics", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Category", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Expanded", "file": "MetricExplorerView.swift", "why": "open"},
@@ -31,7 +29,6 @@
   {"text": "This page shows VO₂ Max readings from Apple Health, for example from an Apple Watch. Forge's own estimate from your heart rate and workouts has its own page.", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "No Apple Health readings yet", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Open VO₂ Max (estimated)", "file": "MetricExplorerView.swift", "why": "open"},
-  {"text": "No measured temperature for these nights — showing the difference from your baseline instead. A re-score refills temperatures for nights that have one.", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "few readings, showing {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "1 reading · few, so showing {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Few readings, so showing {} · {} readings", "file": "MetricExplorerView.swift", "why": "open"},

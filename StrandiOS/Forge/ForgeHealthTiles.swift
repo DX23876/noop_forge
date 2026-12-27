@@ -128,10 +128,8 @@ struct ForgeHealthMeasureTile: View {
     /// The short name the grid uses: a catalog title such as "VO₂ Max (estimated)" is cut off in a tile.
     let label: String
     let compact: Bool
-    @WatchedRepository(.refresh) private var repo: Repository
-    @State private var values: [Double] = []
-    @State private var lastDay: String?
-    @State private var metric: MetricDescriptor?
+    @WatchedRepository(.derived) private var repo: Repository
+    @State private var history = TileHistory.none
     /// The series has been read once: until then the tile is loading, not a dash (W2-7).
     @State private var loaded = false
     /// Not read here: it redraws the tile when the wearer changes their units.
@@ -153,53 +151,32 @@ struct ForgeHealthMeasureTile: View {
 
     var body: some View {
         let seed = loaded ? [] : memorySeries
-        let values = loaded || seed.isEmpty ? self.values : seed.map(\.value)
-        let lastDay = loaded || seed.isEmpty ? self.lastDay : seed.last?.day
-        let m = metric ?? ForgeWidgetMeasures.descriptor(key, source)
+        let shown = loaded || seed.isEmpty ? history : TileHistory(seed)
+        let values = shown.values
+        // The rule Today's tile and the page follow too, so none of them can stand on another day than the others.
+        let todayKey = Repository.logicalDayKey(Date())
+        let reading = shown.reading(key: key, todayKey: todayKey)
+        let m = ForgeWidgetMeasures.descriptor(key, source)
         // Weight has its own page (trend, forecast, dates, reports); every other measure opens its explorer.
-        NavigationLink(value: key == "weight" ? TabRoute.weight
-                                              : TabRoute.metricSourced(key: m?.key ?? key,
-                                                                       source: MetricCatalog.detailSource(key: m?.key ?? key,
-                                                                                                          source: m?.source ?? source))) {
+        LumenOpening(open: .measure(key)) {
             ForgeMetricTile(label: label,
                             value: key == "stress"
-                                ? values.last.map { ForgeMeasureWidget.stressWord($0) }
-                                : key == "steps" && !Repository.isRunningDay(lastDay) ? nil
-                                : m.flatMap { ForgeFocusView.format(values.last, $0) },
+                                ? reading.value.map { ForgeMeasureWidget.stressWord($0) }
+                                : m.flatMap { ForgeFocusView.format(reading.value, $0) },
                             unit: key == "steps" || key == "stress" ? "" : m.map(ForgeFocusView.unit) ?? "",
                             trend: values.count > 1 ? Array(values.suffix(60)) : nil,
                             tint: ForgeMeasureWidget.tint(key),
                             minHeight: compact ? 96 : 132,
+                            note: loaded || !seed.isEmpty ? reading.line(key: key, todayKey: todayKey) : nil,
                             loading: !loaded && seed.isEmpty)
         }
-        .buttonStyle(LiquidPressStyle())
-        .task(id: repo.refreshSeq) { await load() }
+        .task(id: repo.derivedReload) { await load() }
     }
 
-    /// The preferred source first, then any other source of the same measure that has data (the rule
-    /// Today's measure tiles follow, so the two never disagree).
+    /// Through the one door of every measure tile (`StoreReader.tileHistory`).
     private func load() async {
         defer { if !Task.isCancelled { loaded = true } }
-        if key == MeasuredVO2.measuredKey {
-            // The measured VO₂max (`MeasuredVO2`: entered, Apple Health or Health Connect), never the estimate.
-            metric = MetricCatalog.metric(key: key, source: source)
-            values = await repo.measuredVO2Series(days: 60).map(\.value)
-            return
-        }
-        var candidates: [MetricDescriptor] = []
-        if let d = ForgeWidgetMeasures.descriptor(key, source) { candidates.append(d) }
-        candidates += MetricCatalog.all.filter { $0.key == key && !candidates.contains($0) }
-        for d in candidates {
-            let s = await repo.exploreSeries(key: d.key, source: d.source, days: 60)
-            if !s.isEmpty {
-                metric = d
-                values = s.map(\.value)
-                lastDay = s.last?.day
-                return
-            }
-        }
-        metric = candidates.first
-        values = []
+        history = await repo.tileHistory(key: key, days: TileMeasures.windowDays(forKey: key))
     }
 }
 

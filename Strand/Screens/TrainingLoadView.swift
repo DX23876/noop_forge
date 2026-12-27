@@ -110,9 +110,8 @@ struct TrainingLoadView: View {
                             Button("Merge") {
                                 Task { await model.resolve(candidates, merge: true, repo: repo) }
                             }
-                            .buttonStyle(.borderedProminent)
-                            .tint(StrandPalette.forgeTrainingAccent)
-                            .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
+                            .buttonStyle(.noopProminent)
+                            .noopTint(StrandPalette.forgeTrainingAccent)
                         } else {
                             Button("Merge") {
                                 Task { await model.resolve(candidates, merge: true, repo: repo) }

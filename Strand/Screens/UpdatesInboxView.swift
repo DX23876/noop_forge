@@ -619,7 +619,7 @@ extension AppMessageRow {
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 10).padding(.vertical, 5)
             }
-            .buttonStyle(.noopProminent)
+            .buttonStyle(.noopBordered)
             Button(action: onDismiss) {
                 Text("Not now").font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(StrandPalette.textSecondary)

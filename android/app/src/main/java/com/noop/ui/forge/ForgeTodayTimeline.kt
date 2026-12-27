@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.foundation.clickable
@@ -107,6 +108,9 @@ internal object TodayTimeline {
 
         /** An ended fast of the fasting timer at the moment it ended: one line, "Fasted 16 h 10" (iOS `.fast`). */
         data class Fast(override val endTs: Long, val line: com.noop.core.CoreFasting.Line) : Entry
+
+        /** A moment the wearer marked with a double tap (iOS `.moment`). */
+        data class Moment(override val endTs: Long, val line: com.noop.core.CoreMoments.Line) : Entry
     }
 
     /** A walk that bundles: a walk from the strap, Health or detection, not one the wearer started or imported (iOS `bundlesAsWalk`). */
@@ -126,7 +130,8 @@ internal object TodayTimeline {
                 ecgs: List<com.noop.core.CoreEcg.Reading> = emptyList(),
                 weighIns: List<Pair<Long, Double>> = emptyList(), weightChange30: Double? = null,
                 dayEnd: Entry.DayEnd? = null, coachNotes: List<com.noop.core.CoreCoach.Note> = emptyList(),
-                fasts: List<com.noop.core.CoreFasting.Line> = emptyList()): List<Entry> {
+                fasts: List<com.noop.core.CoreFasting.Line> = emptyList(),
+                moments: List<com.noop.core.CoreMoments.Line> = emptyList()): List<Entry> {
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         fun inRange(ts: Long): Boolean {
             val day = Instant.ofEpochSecond(ts).atZone(zone).toLocalDate()
@@ -146,6 +151,7 @@ internal object TodayTimeline {
         dayEnd?.takeIf { inRange(it.endTs) }?.let { out += it }
         coachNotes.filter { inRange(it.date) }.forEach { out += Entry.Coach(it.date, it) }
         fasts.filter { inRange(it.endTs) }.forEach { out += Entry.Fast(it.endTs, it) }
+        moments.filter { inRange(it.ts) }.forEach { out += Entry.Moment(it.ts, it) }
         nights.filter { inRange(it.endTs) }.forEach { n ->
             val m = n.minutes
             val awake = m?.get("wake") ?: 0.0
@@ -171,7 +177,7 @@ internal object TodayTimeline {
 }
 
 @Composable
-internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {}) {
+internal fun ForgeTodayTimeline(viewModel: AppViewModel, undo: ForgeUndoState, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {}) {
     val openWorkout = rememberWorkoutOpener(viewModel)
     val context = LocalContext.current
     val workouts by viewModel.workouts.collectAsState()
@@ -186,6 +192,9 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     var meals by remember { mutableStateOf<List<com.noop.core.CoreFood.Meal>>(emptyList()) }
     var ecgs by remember { mutableStateOf<List<com.noop.core.CoreEcg.Reading>>(emptyList()) }
     var fasts by remember { mutableStateOf<List<com.noop.core.CoreFasting.Line>>(emptyList()) }
+    var moments by remember { mutableStateOf<List<com.noop.core.CoreMoments.Line>>(emptyList()) }
+    val hiddenMoments by MarkedMomentsUi.hidden.collectAsState()
+    var openedMoment by remember { mutableStateOf<com.noop.core.CoreMoments.Line?>(null) }
     var weighIns by remember { mutableStateOf<List<Pair<Long, Double>>>(emptyList()) }
     var weightChange by remember { mutableStateOf<Double?>(null) }
     var tomorrowPlan by remember { mutableStateOf<com.noop.core.CoreCoach.PlanRow?>(null) }
@@ -217,6 +226,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
             // Ended fasts, worded by the core as the Nutrition card words them; the running one keeps its notification.
             val fasting = com.noop.core.CoreFasting.state(context, days = 3)
             fasts = fasting?.ended.orEmpty()
+            moments = com.noop.core.CoreMoments.lines(context, end - 3 * 86_400, end)
             FastingNotification.follow(context, fasting?.running)
             val tomorrowKey = java.time.LocalDate.now().plusDays(1).toString()
             tomorrowPlan = runCatching { com.noop.core.CoreCoach.plan(com.noop.ui.UnitPrefs.effortScale(context).raw) }.getOrNull()
@@ -245,9 +255,9 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
         }, if ("sleepCatchUp" in momentumKinds) bedtime else null)
     } else null
     val hintNoteId = TodayHints.lastCoachHintId
-    val all = remember(workouts, nights, naps, now, meals, ecgs, weighIns, weightChange, dayEnd, coachNotes, hintNoteId, fasts) {
+    val all = remember(workouts, nights, naps, now, meals, ecgs, weighIns, weightChange, dayEnd, coachNotes, hintNoteId, fasts, moments, hiddenMoments) {
         TodayTimeline.entries(workouts, nights, naps, now, zone, meals, ecgs, weighIns, weightChange, dayEnd,
-                              coachNotes.filter { it.id != hintNoteId }, fasts)
+                              coachNotes.filter { it.id != hintNoteId }, fasts, moments.filter { it.ts !in hiddenMoments })
     }
     // "Yesterday" by the logical day, as iOS's rail (`logicalDayKey`): an evening workout seen after midnight
     // still belongs to today.
@@ -320,6 +330,10 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
                     FactRow(Icons.Rounded.Timer, Forge.colors.food, stringResource(R.string.w23_fasted, e.line.durationText),
                             stringResource(R.string.w23_time_range, time(context, e.line.startTs), time(context, e.line.endTs)), null, "")
                 }
+                is TodayTimeline.Entry.Moment -> RailRow(time(context, e.endTs), Forge.colors.accent, last, onClick = { openedMoment = e.line }) {
+                    FactRow(Icons.Rounded.Place, Forge.colors.accent, StudioText.t("Marked moment"), e.line.note.orEmpty(),
+                            e.line.pulse?.toString(), "bpm")
+                }
                 is TodayTimeline.Entry.Ecg -> RailRow(time(context, e.endTs), Forge.colors.accent, last, onClick = { onOpen(MoreDest.Ecg) }) {
                     FactRow(Icons.Rounded.MonitorHeart, Forge.colors.accent, stringResource(R.string.forge_tl_ecg), e.reading.title,
                             e.reading.averageHr?.toString(), "bpm")
@@ -339,6 +353,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
         }
     }
     why?.let { CoachWhySheet(it) { why = null } }
+    openedMoment?.let { MarkedMomentDialog(it, undo) { openedMoment = null } }
 }
 
 /** The coach's note on the rail, as iOS's `coachCard`: its kind, the headline, the body (Read more past four lines), what

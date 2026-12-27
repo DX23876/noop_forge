@@ -6,9 +6,7 @@
     <string name="e_export_done_text">Salvato. Apri il LEGGIMI al suo interno per vedere cosa contiene ogni file.</string>
     <string name="e_export_failed_text">L\'esportazione non è terminata (%1$s). Non è stato modificato nulla.</string>
     <string name="e_restore_confirm_text">Sostituire tutti i dati attuali con %1$s? Forge salva prima una copia dei tuoi dati attuali, così puoi annullare da qui.</string>
-    <string name="e_safety_failed">Forge non è riuscito a salvare prima una copia dei tuoi dati attuali, quindi non è stato ripristinato nulla. (%1$s)</string>
     <string name="e_safety_without_note">Senza una copia il ripristino non può essere annullato.</string>
-    <string name="e_undo_confirm_text">Questo rimette ciò che Forge conteneva prima del ripristino e sostituisce ciò che il ripristino ha portato. Poi Forge si riavvia.</string>
     <string name="e_delete_title">Elimina tutto su questo telefono</string>
     <string name="e_delete_goes">Cosa viene eliminato: tutti i dati del bracciale, tutto ciò che hai registrato (diario, pasti, peso, valori di laboratorio, obiettivi, importazioni), il coach con le sue conversazioni e chiavi, e tutte le impostazioni.</string>
     <string name="e_delete_stays">Cosa resta: i backup nella cartella che hai scelto e ciò che Forge ha scritto in Health Connect. Eliminali lì se vuoi cancellarli anche da lì.</string>

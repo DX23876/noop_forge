@@ -11,9 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.noop.alarm.NextAlarm
 import com.noop.alarm.SmartAlarmStore
+import com.noop.ble.AlarmRefusals
 import com.noop.ble.PuffinExperiment
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
+import com.noop.ui.NoopPrefs
 import com.noop.ui.watchActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,7 +28,9 @@ import java.util.Locale
 /** What the alarm does next, in words: [line] for a card ("Alarm 7:00", "No alarm set"), [row] for the alarm row. */
 internal data class AlarmStatement(val line: String, val row: String,
                                    /** The moment it rings, null when none is set. */
-                                   val fireAt: java.time.ZonedDateTime? = null)
+                                   val fireAt: java.time.ZonedDateTime? = null,
+                                   /** One is switched on, but the strap did not take it. */
+                                   val refused: Boolean = false)
 
 /**
  * The next alarm as every bedtime card and the alarm row state it (iOS `NextAlarmStatement`), through [NextAlarm]. Null
@@ -54,6 +58,7 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() } }
     var read by remember { mutableStateOf<Pair<Boolean, NextAlarm.Fire?>>(false to null) }
+    var refused by remember { mutableStateOf(false) }
     val settings = listOf(phoneOn, phoneTarget, phoneWindow, phoneDays, phoneOverrides, strapOn, strapTime, strapDays,
                           strapOverrides, follows, followed, whoop5, watch)
     LaunchedEffect(now, settings) {
@@ -63,12 +68,15 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
                         else null
             // A 5/MG takes a strap alarm only with the protocol probes on, and a watch wearer has no strap.
             val reaches = !watch && (!whoop5 || PuffinExperiment.from(context).isEnabled)
-            val strap = if (strapOn && reaches) viewModel.strapAlarmPlan(now).fireEpochSec else null
+            // Nor is one named that the strap did not take.
+            refused = strapOn && reaches && AlarmRefusals.strapRefuses(NoopPrefs.of(context), now)
+            val strap = if (strapOn && reaches && !refused) viewModel.strapAlarmPlan(now).fireEpochSec else null
             NextAlarm.resolve(now, phone, strap, liveStream = !watch)
         }
     }
     if (!read.first) return null
-    val fire = read.second ?: return StudioText.t("No alarm set").let { AlarmStatement(it, it) }
+    val fire = read.second
+        ?: return StudioText.t(if (refused) "Strap alarm not set" else "No alarm set").let { AlarmStatement(it, it, refused = refused) }
     val at = Instant.ofEpochMilli(fire.atMs).atZone(ZoneId.systemDefault())
     val time = if (NextAlarm.isSoon(fire, now)) at.format(clock)
                else at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + at.format(clock)

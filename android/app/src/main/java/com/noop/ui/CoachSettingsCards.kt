@@ -229,14 +229,14 @@ private fun CoachEntryCard(labels: Map<String, String>) {
                         val on = c == corner
                         Box(
                             Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                .background(if (on) Palette.accent else Palette.surfaceInset)
+                                .background(if (on) solidButton().fill else Palette.surfaceInset)
                                 .clickable { CoachTodayPrefs.setCorner(context, c) }
                                 .heightIn(min = 48.dp)
                                 .semantics { this.selected = on },
                             contentAlignment = Alignment.Center,
                         ) {
                             androidx.compose.material3.Icon(cornerIcon(c), contentDescription = labels["corner.$c"],
-                                tint = if (on) Color.White else Palette.textSecondary)
+                                tint = if (on) solidButton().ink else Palette.textSecondary)
                         }
                     }
                 }

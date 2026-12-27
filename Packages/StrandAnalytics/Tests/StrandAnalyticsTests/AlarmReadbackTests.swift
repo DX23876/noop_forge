@@ -188,4 +188,37 @@ final class AlarmReadbackTests: XCTestCase {
             XCTAssertFalse(AlarmReadback.shouldRepeatArm(other, sentEpoch: seven, now: now, repeats: 0))
         }
     }
+
+    // MARK: what the wearer is told
+
+    private func held(_ reported: Int?, by strap: String? = "whoop-a", sentAt: Double = 10, reportedAt: Double = 11,
+                      now: Int = 1_798_037_365) -> AlarmReadback.Held? {
+        AlarmReadback.heldInstead(sentEpoch: 1_798_059_600, reportedEpoch: reported, sentDeviceId: "whoop-a",
+                                  reportedDeviceId: strap, sentAt: sentAt, reportedAt: reportedAt, now: now)
+    }
+
+    /// DX23876/noop_forge#165: 07:00 sent, the strap names 11:00, or nothing at all.
+    func testTheOtherTimeIsNamed() {
+        XCTAssertEqual(held(1_798_074_000), .time(1_798_074_000))
+        XCTAssertEqual(held(0), .nothing)
+    }
+
+    func testNothingIsNamedThatTheStrapDidNotSayAboutThisAlarm() {
+        XCTAssertNil(held(nil), "no answer yet")
+        XCTAssertNil(held(1_798_059_601), "the time that was sent")
+        XCTAssertNil(held(1_798_074_000, by: "whoop-b"), "another strap")
+        XCTAssertNil(held(0, by: nil))
+        XCTAssertNil(held(1_798_074_000, reportedAt: 9), "an answer to an earlier alarm")
+        XCTAssertNil(held(0, reportedAt: 9))
+        XCTAssertNil(held(1_797_987_600), "a time that has passed rings no more")
+        XCTAssertNil(held(1_798_074_000, now: 1_798_059_600), "the wanted time has come")
+    }
+
+    func testTheWantedTimeStandsOnlyWhileItIsSentAgain() {
+        XCTAssertFalse(AlarmReadback.strapRefuses(streak: 0, held: nil, answerAge: 9_999))
+        XCTAssertFalse(AlarmReadback.strapRefuses(streak: 1, held: .time(1), answerAge: 5))
+        XCTAssertTrue(AlarmReadback.strapRefuses(streak: 1, held: .time(1), answerAge: 30), "the link dropped before the repeat")
+        XCTAssertTrue(AlarmReadback.strapRefuses(streak: 0, held: .nothing, answerAge: 30))
+        XCTAssertTrue(AlarmReadback.strapRefuses(streak: 2, held: nil, answerAge: 0))
+    }
 }

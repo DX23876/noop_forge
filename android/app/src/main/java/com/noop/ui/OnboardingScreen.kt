@@ -913,10 +913,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
                                 onClick = { requestConnect() },
                                 // With Bluetooth off or missing there is nothing to search; the card above helps.
                                 enabled = radio != com.noop.ble.StrapRadio.OFF && radio != com.noop.ble.StrapRadio.UNSUPPORTED,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Palette.accent,
-                                    contentColor = Palette.surfaceBase,
-                                ),
+                                colors = solidButtonColors(),
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Icon(Icons.Filled.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1681,8 +1678,8 @@ private fun OnboardingActionButton(
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
+            containerColor = solidButton().fill,
+            contentColor = solidButton().ink,
             disabledContainerColor = Palette.surfaceInset,
             disabledContentColor = Palette.textTertiary,
         ),

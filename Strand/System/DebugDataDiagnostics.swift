@@ -611,14 +611,16 @@ enum DebugDataDiagnostics {
                 // leaves the previous one standing, so without the arrival stamps this line compared two
                 // different arms and blamed the strap for the difference.
                 let readAt = d.object(forKey: "alarm.lastReportedAt") as? Double
-                let verdict = AlarmReadback.verdict(
-                    sentEpoch: sent,
-                    reportedEpoch: reported,
-                    sentDeviceId: d.string(forKey: "alarm.lastArmDeviceId"),
-                    reportedDeviceId: d.string(forKey: "alarm.lastReportedDeviceId"),
-                    sentAt: armedAt,
-                    reportedAt: readAt)
-                var rline = "Strap reports: \(alarmStamp(reported))" + AlarmReadback.suffix(verdict)
+                let sentTo = d.string(forKey: "alarm.lastArmDeviceId")
+                let answeredBy = d.string(forKey: "alarm.lastReportedDeviceId")
+                // 0 is the strap's "nothing stored", which has no time to print.
+                let verdict = reported == 0
+                    ? AlarmReadback.noAlarmVerdict(sentDeviceId: sentTo, reportedDeviceId: answeredBy,
+                                                   sentAt: armedAt, reportedAt: readAt)
+                    : AlarmReadback.verdict(sentEpoch: sent, reportedEpoch: reported,
+                                            sentDeviceId: sentTo, reportedDeviceId: answeredBy,
+                                            sentAt: armedAt, reportedAt: readAt)
+                var rline = "Strap reports: \(reported == 0 ? "no alarm" : alarmStamp(reported))" + AlarmReadback.suffix(verdict)
                 // When the readback landed, so a reader can see the provenance of both halves rather than
                 // having to trust that they belong together.
                 if let readAt { rline += " · read \(relTime(Date().timeIntervalSince1970 - readAt))" }

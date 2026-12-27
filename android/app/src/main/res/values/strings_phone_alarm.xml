@@ -2,5 +2,4 @@
 <resources>
     <!-- "Use the phone's alarm": the strap alarm follows the phone's own next alarm (PhoneAlarmFollow). -->
     <string name="phone_alarm_follow_next">Next buzz %1$s, from your phone alarm.</string>
-    <string name="phone_alarm_follow_none">No alarm is set on your phone, so the strap stays quiet.</string>
 </resources>

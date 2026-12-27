@@ -3,6 +3,7 @@
      Change the words in the catalogue, the link in docs/fork/android/string-links.json, then run the script. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,UnusedResources">
     <string name="c_strain_target_title__native">Strain target reached</string>
+    <string name="data_sources_lifting_subtitle__native">Import your strength-training history from a Hevy CSV export or a Liftosaur JSON export. Each workout becomes a Strength session with a training-volume estimate (weight × reps). It\'s a volume figure, not a measured strain. It never changes your Strain.</string>
     <string name="explore_category_charge__native">Recovery</string>
     <string name="explore_category_effort__native">Strain</string>
     <string name="explore_category_rest__native">Sleep</string>
@@ -95,16 +96,20 @@
     <string name="health_connect_type_sleep__native">Sleep</string>
     <string name="jb_outcome_charge__native">Recovery</string>
     <string name="jb_outcome_rest__native">Sleep</string>
+    <string name="l10n_app_changelog_effort_recalibrated_2e0ebab7__native">Strain, recalibrated</string>
     <string name="l10n_health_screen_effort_8c974bc6__native">Strain</string>
     <string name="l10n_health_screen_recovery_ea924f72__native">Recovery</string>
     <string name="l10n_health_screen_rest_b79e5f48__native">Sleep</string>
     <string name="l10n_health_screen_sleep_3cac34e6__native">Sleep</string>
+    <string name="l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you__native">Recovery, Strain and Sleep are scored on your own device from your strap data. Recovery needs about four nights of sleep to learn your baseline (that\'s \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That\'s the strap\'s sync limit, not a fault. Before there\'s a number, Forge shows what it can without faking one.</string>
     <string name="l10n_insights_screen_charge_d4e1aee4__native">Recovery</string>
     <string name="l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39__native">Ranked, lag-aware: which of your habits actually move your Recovery, plus your personal alcohol/caffeine dose-response.</string>
     <string name="l10n_insights_screen_rest_b79e5f48__native">Sleep</string>
     <string name="l10n_insights_screen_rest_baseline_b3ac52a5__native">Sleep baseline</string>
+    <string name="l10n_intelligence_screen_charge_model__native">Recovery model</string>
     <string name="l10n_intelligence_screen_effort_8c974bc6__native">Strain</string>
     <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560__native">Estimate from today\'s effort, your typical sleep and your %1$s-night recovery baseline, not a measurement. Your real Recovery is scored from tomorrow\'s HRV when you wake.</string>
+    <string name="l10n_intelligence_screen_recovery_strain_and_sleep_scored__native">Forge scores your Recovery, Strain and Sleep itself: on-device, no cloud.</string>
     <string name="l10n_intelligence_screen_you_ll_likely_wake_around_charge_ed3abe2e__native">You\'ll likely wake around %1$s ± %2$s Recovery if you sleep about %3$s tonight.</string>
     <string name="l10n_lab_book_screen_pick_a_wearable_signal_resting_hr_8d8b01a2__native">Pick a wearable signal (resting HR, HRV, sleep, Recovery, weight…) to line it up against this marker. Forge averages the signal over the %1$s before each reading.</string>
     <string name="l10n_live_screen_effort_8c974bc6__native">Strain</string>

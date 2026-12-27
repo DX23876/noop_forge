@@ -571,7 +571,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                     Text(stringResource(R.string.forge_ed_kcal, kcalText(r.averageKcal)), style = Forge.type.headline, color = colors.text)
                     Text(effortName(r.effort), style = Forge.type.caption, color = effortTint(r.effortScore))
                 } else Spacer(Modifier.weight(1f))
-                Box(Modifier.clip(CircleShape).background(if (blocked) colors.accent.copy(alpha = 0.4f) else colors.accent)
+                Box(Modifier.clip(CircleShape).background(if (blocked) colors.accent.copy(alpha = 0.4f) else colors.accentFill)
                         .clickable(role = Role.Button, enabled = !blocked) {
                         if (step < steps - 1) { step++; if (skipped(step)) step++ } else {
                             val saved = draft.copy(startWeightKg = person.weightKg,
@@ -606,7 +606,7 @@ private fun FormCard(form: String, draft: CoreDietPlan.Plan, badge: String?, onP
 
 @Composable
 private fun Pill(text: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.clip(CircleShape).background(if (on) Forge.colors.accent else Forge.colors.surface)
+    Box(modifier.clip(CircleShape).background(if (on) Forge.colors.accentFill else Forge.colors.surface)
             .clickable(role = Role.Button, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.subhead, color = if (on) Forge.colors.onAccent else Forge.colors.text)
@@ -761,7 +761,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary)
         }
         CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
-        Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
+        Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
             contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
         var ending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         TextButton(onClick = { ending = true }, modifier = Modifier.fillMaxWidth()) {
@@ -820,7 +820,7 @@ private fun DietChangeCard(change: CoreDietPlan.Change, onApply: () -> Unit, onD
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.diet_change_apply), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.onAccent,
-                     modifier = Modifier.clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onApply)
+                     modifier = Modifier.clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onApply)
                          .padding(horizontal = 16.dp, vertical = 9.dp))
                 Text(stringResource(R.string.diet_change_not_now), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.textSecondary,
@@ -848,9 +848,9 @@ private fun DietAdviceCard(items: List<CoreDietPlan.Advice>, onTake: (CoreDietPl
                     Text(stringResource(adviceTitle(s.kind)), style = Forge.type.headline, color = colors.text)
                     Text(stringResource(adviceReason(s.kind)), style = Forge.type.subhead, color = colors.textSecondary)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.clip(CircleShape).background(colors.accent).clickable(role = Role.Button) { onTake(s) }
+                        Box(Modifier.clip(CircleShape).background(colors.accent.copy(alpha = 0.16f)).clickable(role = Role.Button) { onTake(s) }
                                 .padding(horizontal = 14.dp, vertical = 8.dp)) {
-                            Text(stringResource(adviceAction(s.action)), style = Forge.type.subhead, color = colors.onAccent)
+                            Text(stringResource(adviceAction(s.action)), style = Forge.type.subhead, color = colors.accent.legibleOnWash(0.16f))
                         }
                         TextButton(onClick = { onDismiss(s) }) {
                             Text(stringResource(R.string.diet_adv_not_now), style = Forge.type.subhead, color = colors.textSecondary)

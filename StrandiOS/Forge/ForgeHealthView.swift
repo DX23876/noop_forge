@@ -63,7 +63,7 @@ struct ForgeHealthView: View {
         let line = (r.value == nil && r.lastKnownText == nil) ? nil : vitals.snapshot.flatMap { s in
             ForgeVitalsReadout.recencyLine(s.recency(r.key), todayKey: s.todayKey, lastKnown: r.lastKnownText)
         }
-        return NavigationLink(value: TabRoute.metric(r.key)) {
+        return LumenOpening(open: ForgeVitalTile(rawValue: r.key).map(LumenOpen.vital) ?? .tab(.metric(r.key))) {
             // Three to a row leave no room for the state words; the hero above still names what is out.
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
                             // One colour for the page's lines (owner, 2026-12-18) unless the theme colours each.
@@ -71,7 +71,6 @@ struct ForgeHealthView: View {
                             badge: compact || r.value == nil ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
                             loading: !vitalsCurrent)
         }
-        .buttonStyle(LiquidPressStyle())
     }
 
     /// The measure catalogue's key for a vital's.
@@ -293,7 +292,7 @@ extension ForgeHealthView {
                         Button { withAnimation(.snappy) { editingTiles = false } } label: {
                             Text("Done").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.onAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 36)
-                                .background(Capsule().fill(ForgeColor.accent))
+                                .background(Capsule().fill(ForgeColor.accentFill))
                                 .tapArea(4)
                         }
                         .buttonStyle(.plain)
@@ -346,11 +345,15 @@ extension ForgeHealthView {
             if let r = all.first(where: { $0.key == t.rawValue }) {
                 vitalTile(r, compact: compact)
             } else {
-                ForgeMetricTile(label: tileTitle(t, all: all), value: nil, unit: "", minHeight: compact ? 96 : 132,
-                                loading: !vitalsCurrent)
+                // Without a reading the tile still says why and still opens its page, which holds the past nights.
+                LumenOpening(open: .vital(t)) {
+                    ForgeMetricTile(label: tileTitle(t, all: all), value: nil, unit: "", minHeight: compact ? 96 : 132,
+                                    note: vitalsCurrent ? TileReading.emptyReason(key: Self.measureKey(t.rawValue)) : nil,
+                                    loading: !vitalsCurrent)
+                }
             }
         } else if t == .ageless {
-            NavigationLink(value: ForgeRoute.ageless) {
+            LumenOpening(open: .vital(t)) {
                 ForgeMetricTile(label: "AgeLess",
                                 value: healthspan.map { HealthspanSection.years($0.result.healthspanAge) },
                                 unit: String(localized: "years"),
@@ -362,7 +365,6 @@ extension ForgeHealthView {
                                 },
                                 minHeight: compact ? 96 : 132, loading: !healthspanRead)
             }
-            .buttonStyle(LiquidPressStyle())
         } else if let m = t.measure {
             ForgeHealthMeasureTile(key: m.key, source: m.source, label: tileTitle(t, all: all), compact: compact)
         }

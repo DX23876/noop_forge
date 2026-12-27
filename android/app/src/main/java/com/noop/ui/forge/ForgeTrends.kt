@@ -629,7 +629,7 @@ private fun RangeBar(range: TrendRange, twoYears: Boolean, onPick: (TrendRange) 
         TrendRange.entries.filter { it != TrendRange.TwoYears || twoYears }.forEach { r ->
             val selected = r == range
             Box(Modifier.weight(1f).heightIn(min = 34.dp)
-                    .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(percent = 50))
+                    .background(if (selected) colors.accentFill else Color.Transparent, RoundedCornerShape(percent = 50))
                     .clip(RoundedCornerShape(percent = 50))
                     .clickable(role = Role.Tab) { onPick(r) }
                     .semantics { this.selected = selected },
@@ -787,7 +787,9 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     LaunchedEffect(metric) {
         read = withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            CoreRead.series(metric, "2000-01-01", LocalDate.now().toString())
+            // The tile's own read (`CoreTile.history`), so the page cannot name another day or figure than the tile.
+            com.noop.core.CoreTile.history(metricMeaningKey(metric), from = "2000-01-01")
+                .let { h -> h.days.zip(h.values) { day, value -> CoreRead.Point(day, value) } }
         }
     }
     val all = read.orEmpty()
@@ -804,7 +806,7 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     val curve = rememberDaysCurve(points, window, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY)
     val reader = rememberChartReader(curve)
     val newest = points.lastOrNull()
-    val sentence = rememberUsual(points, metricMeaningKey(metric).orEmpty(), format = said)
+    val sentence = rememberUsual(points, metricMeaningKey(metric), format = said)
     val title = stringResource(titleRes)
     SettingsColumn {
         PageTitle(title, onBack)
@@ -843,14 +845,14 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
                         Text(stringResource(R.string.forge_ask_coach), style = Forge.type.headline, color = tint)
                     }
                 }
-                metricMeaningKey(metric)?.let { MetricMeaning(it) }
+                MetricMeaning(metricMeaningKey(metric))
             }
         }
     }
 }
 
 /** The core's name of a value (`MetricMeaningText`). */
-private fun metricMeaningKey(metric: CoreRead.Metric): String? = when (metric) {
+private fun metricMeaningKey(metric: CoreRead.Metric): String = when (metric) {
     CoreRead.Metric.Charge -> "recovery"
     CoreRead.Metric.Effort -> "strain"
     CoreRead.Metric.Rest -> "sleep_performance"
@@ -1090,7 +1092,7 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
         Spacer(Modifier.height(ForgeMetrics.space3))
         ForgeSegmented(ranges.map { it.label }, ranges.indexOf(range), Modifier.fillMaxWidth()) { range = ranges[it] }
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accent, CircleShape)
+        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accentFill, CircleShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                     com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
                 }, contentAlignment = Alignment.Center) {
