@@ -161,13 +161,16 @@ final class DemoDatasetTests: XCTestCase {
                        "the week references exactly the routines the plan carries")
     }
 
-    /// The goals stand on the history this dataset wrote: the weight goal's baseline IS the last weigh-in.
+    /// The goals stand on the history this dataset wrote: the weight goal's baseline is the weigh-in nearest the day it began.
     func testTheGoalsBaselineIsTheDatasetsOwnHistory() throws {
         let plan = DemoDataset.build(today: day)
         let goals = DemoDataset.goals(today: day)
         XCTAssertEqual(goals.count, 3)
         let weight = try XCTUnwrap(goals.first { $0.kind == .weight })
-        XCTAssertEqual(weight.baseline, plan.weights.last?.weightKg)
+        let began = weight.createdAt.timeIntervalSince1970
+        let weighIn = try XCTUnwrap(plan.weights.min { abs(Double($0.takenAt) - began) < abs(Double($1.takenAt) - began) })
+        XCTAssertLessThan(abs(Double(weighIn.takenAt) - began), 2 * 86_400)
+        XCTAssertEqual(try XCTUnwrap(weight.baseline), weighIn.weightKg, accuracy: 0.6)
         XCTAssertLessThan(try XCTUnwrap(weight.target), try XCTUnwrap(weight.baseline))
         XCTAssertTrue(goals.allSatisfy { $0.targetDate ?? day > day }, "every goal is still ahead")
         XCTAssertTrue(goals.allSatisfy { $0.status == .active })
@@ -343,32 +346,46 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertEqual(low, Double(night.restingHr ?? 0), accuracy: 4, "the chart's low is the night's resting pulse")
     }
 
-    /// The seeded pulse feeds charts only: the pass that runs when the demo opens leaves every day as it was written.
+    /// The seeded pulse feeds charts only: the pass that runs when the demo opens leaves what the pages read as it was
+    /// written. The days and nights are read merged, as the pages read them, and the computed ones on their own as well,
+    /// because AgeLess reads only those. The pass used to drop eighteen of them, set the active minutes of the last
+    /// days to zero and lower the week's Vitality from 80 to 50.
     @MainActor
     func testTheDailyPassLeavesTheDemosDaysAlone() async throws {
         let store = try await WhoopStore.inMemory(), now = Date()
         _ = try await DemoDataset.seedIfEmpty(store: store, today: now)
         let today = DemoDataset.dayKey(now), from = WeeklyDigestEngine.addDays(today, -13)
-        func days() async throws -> [[DailyMetric]] {
-            var out: [[DailyMetric]] = []
-            for id in [DemoDataset.deviceId, DemoDataset.computedDeviceId] {
-                out.append(try await store.dailyMetrics(deviceId: id, from: from, to: today))
+        let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId, registeredWhoopIds: [])
+        func nights() async -> [CachedSleepSession] {
+            await reader.allSleepSessions(from: Int(now.timeIntervalSince1970) - 14 * 86_400,
+                                          to: Int(now.timeIntervalSince1970))
+        }
+        let daysBefore = await reader.dailyRows(from: from, to: today), nightsBefore = await nights()
+        let computedBefore = try await store.dailyMetrics(deviceId: DemoDataset.computedDeviceId, from: from, to: today)
+        func figures() async throws -> [String: [MetricPoint]] {
+            var out: [String: [MetricPoint]] = [:]
+            for key in ["vitality", "body_age", "rhr_primary_session", "active_min_session_moderate",
+                        "active_min_everyday_moderate"] {
+                out[key] = try await store.metricSeries(deviceId: DemoDataset.computedDeviceId, key: key,
+                                                        from: from, to: today)
             }
             return out
         }
-        let before = try await days()
+        let figuresBefore = try await figures()
+        XCTAssertTrue(figuresBefore.values.allSatisfy { !$0.isEmpty })
+        XCTAssertGreaterThan(daysBefore.count, 10)
+        XCTAssertGreaterThan(nightsBefore.count, 10)
         let person = DemoDataset.person(today: now)
         _ = await CoreAnalysis.run(store: store, deviceId: DemoDataset.deviceId,
                                    profile: .init(age: person.ageYears, sex: "male", weightKg: 73, heightCm: 180,
                                                   hrMaxOverride: 0))
-        let after = try await days()
-        XCTAssertEqual(before[0], after[0], "the shown days")
-        for (old, new) in zip(before[1], after[1]) {
-            XCTAssertEqual(old.recovery, new.recovery, old.day)
-            XCTAssertEqual(old.totalSleepMin, new.totalSleepMin, old.day)
-            XCTAssertEqual(old.strain, new.strain, old.day)
-        }
-        XCTAssertEqual(before[1].count, after[1].count)
+        let daysAfter = await reader.dailyRows(from: from, to: today), nightsAfter = await nights()
+        let computedAfter = try await store.dailyMetrics(deviceId: DemoDataset.computedDeviceId, from: from, to: today)
+        XCTAssertEqual(daysBefore, daysAfter, "the days the pages read")
+        XCTAssertEqual(nightsBefore, nightsAfter, "the nights the pages read")
+        XCTAssertEqual(computedBefore, computedAfter, "the computed days AgeLess reads")
+        let figuresAfter = try await figures()
+        XCTAssertEqual(figuresBefore, figuresAfter, "the figures the pages read beside the days")
     }
 
     /// The day's drinks are the day's total, none of them later than now.

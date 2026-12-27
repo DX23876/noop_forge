@@ -1,0 +1,4 @@
+{"open_at_most": 2, "texts": [
+  {"text": "Notifications are off for NOOP Forge. Turn them on in the iPhone Settings app.", "file": "ForgeCycleFertile.swift", "why": "open"},
+  {"text": "Base", "file": "ForgeCycleView.swift", "why": "open"}
+]}

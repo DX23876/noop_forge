@@ -191,7 +191,7 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
             Spacer(Modifier.weight(1f))
             Box(Modifier.size(ForgeMetrics.space2).background(if (bonded) ForgeTokens.Color.systemGreen.resolve() else ForgeTokens.Color.systemOrange.resolve(), CircleShape))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(if (bonded) R.string.fsp3_dt_bonded else R.string.forge_w_strap_not_connected),
+            Text(if (bonded) com.noop.core.StudioText.t("Strap connected") else stringResource(R.string.forge_w_strap_not_connected),
                  style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
         if (moments.isNotEmpty()) {

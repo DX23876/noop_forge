@@ -113,32 +113,6 @@ internal fun pushEndpointProblemMessage(
         context.getString(R.string.push_endpoint_error_http_requires_local)
 }
 
-internal fun pushFailureMessage(context: Context, failure: PushFailure): String {
-    val base = when (failure.code) {
-        PushFailureCode.DNS_LOOKUP -> context.getString(R.string.push_error_dns)
-        PushFailureCode.TLS_CERTIFICATE -> context.getString(R.string.push_error_tls_certificate)
-        PushFailureCode.TLS_HANDSHAKE -> context.getString(R.string.push_error_tls_handshake)
-        PushFailureCode.NETWORK_TIMEOUT -> context.getString(R.string.push_error_network_timeout)
-        PushFailureCode.CONNECTION_REFUSED -> context.getString(R.string.push_error_connection_refused)
-        PushFailureCode.NETWORK_UNREACHABLE -> context.getString(R.string.push_error_network_unreachable)
-        PushFailureCode.CONNECTION_RESET -> context.getString(R.string.push_error_connection_reset)
-        PushFailureCode.NETWORK_IO -> context.getString(R.string.push_error_network_io)
-        PushFailureCode.HTTP_AUTH -> context.getString(R.string.push_error_http_auth, failure.httpStatus ?: 401)
-        PushFailureCode.HTTP_NOT_FOUND -> context.getString(R.string.push_error_http_not_found, failure.httpStatus ?: 404)
-        PushFailureCode.HTTP_TIMEOUT -> context.getString(R.string.push_error_http_timeout, failure.httpStatus ?: 408)
-        PushFailureCode.HTTP_TOO_LARGE -> context.getString(R.string.push_error_http_too_large, failure.httpStatus ?: 413)
-        PushFailureCode.HTTP_MEDIA_TYPE -> context.getString(R.string.push_error_http_media_type, failure.httpStatus ?: 415)
-        PushFailureCode.HTTP_PROTOCOL_REJECTED ->
-            context.getString(R.string.push_error_http_protocol, failure.httpStatus ?: 422)
-        PushFailureCode.HTTP_RATE_LIMIT -> context.getString(R.string.push_error_http_rate_limit, failure.httpStatus ?: 429)
-        PushFailureCode.HTTP_SERVER -> context.getString(R.string.push_error_http_server, failure.httpStatus ?: 500)
-        PushFailureCode.HTTP_CLIENT -> context.getString(R.string.push_error_http_client, failure.httpStatus ?: 400)
-        PushFailureCode.CAPABILITIES_INVALID -> context.getString(R.string.push_error_capabilities_invalid)
-        PushFailureCode.ACK_INVALID -> context.getString(R.string.push_error_ack_invalid)
-        PushFailureCode.LOCAL_DATA -> context.getString(R.string.push_error_local_data)
-        PushFailureCode.LOCAL_DATABASE -> context.getString(R.string.push_error_local_database)
-        PushFailureCode.INBOX_INVALID -> context.getString(R.string.push_error_inbox_invalid)
-        PushFailureCode.LOCAL_DAY_TOO_LARGE -> context.getString(R.string.push_error_local_day_too_large)
-    }
-    return failure.receiverCode?.let { "$base ($it)" } ?: base
-}
+/** The cause and what to check, in the core's words (`PushFailureText`), the same on both phones. */
+internal fun pushFailureMessage(failure: PushFailure): String =
+    CorePushBridge.failureText(failure) ?: failure.safeCode

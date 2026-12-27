@@ -28,7 +28,7 @@ struct ForgeStateLine: View {
             ForgeLinesLoading(lines: lines)
         case .failed(let retry):
             VStack(alignment: .leading, spacing: 4) {
-                sentence(String(localized: "This could not be read. Pull down to try again."))
+                sentence(String(localized: "This could not be read."))
                 step(String(localized: "Try again"), retry)
             }
         case .empty(let text, let next):

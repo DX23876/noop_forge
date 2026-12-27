@@ -2859,7 +2859,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setIllnessWatchEnabled(enabled: Boolean) {
         _illnessWatchEnabled.value = enabled
         NoopPrefs.setIllnessWatch(appContext, enabled)
-        // Recompute now — the recentDays collector only fires on data changes.
+        reevaluateIllness()
+    }
+
+    /** Reads the illness signals again now, because the recentDays collector only fires on data changes: after the watch
+     *  was switched, or a cause was named in the journal (iOS `AppModel.reevaluateIllness`). */
+    fun reevaluateIllness() {
         val days = recentDays.value
         viewModelScope.launch {
             _healthAlert.value = illnessAlertMessage(days)
@@ -2883,10 +2888,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun illnessAlertMessage(days: List<DailyMetric>): String? {
         if (!_illnessWatchEnabled.value || _today.value == null || days.size < 14 ||
             days.lastOrNull()?.day != _today.value?.day) return null
-        val text = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        return kotlinx.coroutines.withContext(Dispatchers.IO) {
             com.noop.core.CoreIllness.alertMessage(appContext, days)
-        } ?: return null
-        return IllnessAlertNotifier.withWindow(appContext, text, days)
+        }
     }
 
     /** #hide-cycle: hide/show the cycle-awareness offer. Hiding also stops active tracking, so "hidden"

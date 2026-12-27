@@ -164,6 +164,14 @@ final class PushSessionTests: XCTestCase {
         XCTAssertEqual(cycle.settle(PushRunResult()), .terminal(.http(422, receiverCode: "bad_row")))
         XCTAssertEqual(cycle.settle(PushRunResult()), .complete)
     }
+
+    func testAStoredSafeCodeGivesItsFailureBack() {
+        for failure in [PushFailure(.dnsLookup), .http(404), .http(422, receiverCode: "bad_row")] {
+            XCTAssertEqual(PushFailure(safeCode: failure.safeCode), failure)
+        }
+        XCTAssertNil(PushFailure(safeCode: "something_new")); XCTAssertNil(PushFailure(safeCode: ""))
+        XCTAssertEqual(PushFailure(safeCode: "http_auth:http_999:receiver_Bad Row"), PushFailure(.httpAuth))
+    }
 }
 
 func foodRecord(_ day: String, _ id: String, grams: Double = 50) -> PushMutableRecord {

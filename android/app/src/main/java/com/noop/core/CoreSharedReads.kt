@@ -49,7 +49,10 @@ internal class CoreSharedReads(private val revision: () -> Long) {
         )
 
         /** Whether [op] only reads. Anything not named here counts as a change. */
-        private fun reads(op: String): Boolean = op.startsWith("read.") || op.startsWith("l10n.") || op == "sql.query" ||
-            op == "strap.clock"   // a pure step: its state travels in the arguments
+        private fun reads(op: String): Boolean = PURE_GROUPS.any(op::startsWith) || op in PURE
+
+        /** Groups that read, or only compute from their arguments (`CoreCall` answers those before anything else). */
+        private val PURE_GROUPS = listOf("read.", "l10n.", "chart.", "water.", "wrist.")
+        private val PURE = setOf("sql.query", "strap.clock", "strap.signal", "strap.link", "strap.radioText")
     }
 }

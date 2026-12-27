@@ -62,10 +62,6 @@ object HydrationGoal {
         return roundToNearest(raw, ROUND_TO)
     }
 
-    /** The share of the goal in whole percent, capped at 100, for every page that prints it (Swift `percent`). */
-    fun percent(totalMl: Double, goalMl: Int): Int =
-        if (goalMl <= 0) 0 else ((totalMl / goalMl).coerceIn(0.0, 1.0) * 100).roundToInt()
-
     /** Round [value] to the nearest multiple of [step] (step > 0). Half rounds up, matching Swift's
      *  `(value / step).rounded() * step`. */
     fun roundToNearest(value: Int, step: Int): Int {

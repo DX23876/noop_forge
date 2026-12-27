@@ -183,8 +183,11 @@ struct RootTabView: View {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
             }
             // "Finish setting up" only holds rows after a finished setup, which demo data never went through. Registered,
-            // not stored: the next start without this route knows nothing of it.
-            if args[i + 1].lowercased() == "finishsetup" { UserDefaults.standard.register(defaults: [FinishSetup.startedKey: true]) }
+            // not stored: the next start without this route knows nothing of it. Once only: every registration, the same
+            // value included, tells the whole app that its settings changed, which builds this view and registers again.
+            if args[i + 1].lowercased() == "finishsetup", !FinishSetup.isStarted() {
+                UserDefaults.standard.register(defaults: [FinishSetup.startedKey: true])
+            }
             switch args[i + 1].lowercased() {
             // "settings" is the You page here and the Settings hub on Android; "you" and "settings-hub" name
             // each page the same way on both (docs/fork/pages.json).

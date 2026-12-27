@@ -1098,7 +1098,7 @@ public final class BLEManager: NSObject, ObservableObject {
                 connectHeard(pick.peripheral, pick.strap)
             }
         case .ask:
-            central.stopScan()
+            stopScanning()
             strapChoice = choice.choices.map {
                 (uuid: $0.address, name: $0.name ?? "", rssi: $0.rssi)
             }
@@ -1120,6 +1120,7 @@ public final class BLEManager: NSObject, ObservableObject {
         persistSelectedModel(selectedModel)
         stampSeededModelIfNeeded()
         log("Connecting to \(LiveState.logSafeDeviceName(heard.name ?? "unknown")) (rssi \(heard.rssi))")
+        // `searching` stays until the link is up: the strap was found, not yet reached.
         central.stopScan()
         preparePeripheral(peripheral)
         central.connect(peripheral, options: nil)
@@ -2129,7 +2130,7 @@ public final class BLEManager: NSObject, ObservableObject {
         if let p = peripheral {
             central.cancelPeripheralConnection(p)   // cancels a live OR a pending (standing) connect
         }
-        central.stopScan()
+        stopScanning()
     }
 
     /// #78: fully RELEASE a strap when the user removes it from the Devices screen. Archiving the registry
@@ -2186,7 +2187,7 @@ public final class BLEManager: NSObject, ObservableObject {
         bondGiveUp.reset()
         autoReconnectPausedForBondLoop = false
         bondLoopPausedAt = nil
-        central.stopScan()
+        stopScanning()
         log("Device removed — released the strap: stopped auto-reconnect, dropped the link, cleared targeting. Put it in pairing mode (blue LEDs) to re-pair if you want it back. (#78)")
     }
 
@@ -2361,7 +2362,7 @@ public final class BLEManager: NSObject, ObservableObject {
             whoopConnectAllowed("scan-off-screen") else { return }
         log("The app left the screen during a scan — asking for the known strap instead")
         cancelScanFallback()
-        central.stopScan()
+        stopScanning()
         connectCore(model: .persisted)
     }
 
@@ -2579,7 +2580,7 @@ public final class BLEManager: NSObject, ObservableObject {
         cancelScanFallback()            // no family-rotation timer should fire during a present-scan
         isPresentingScan = true
         discoveredWhoops = []           // fresh list each time the wizard opens the scan
-        central.stopScan()
+        stopScanning()
         // Allow duplicates so the wizard's RSSI/signal readout updates as straps move.
         central.scanForPeripherals(
             withServices: [selectedModel.scanService],
@@ -2593,7 +2594,7 @@ public final class BLEManager: NSObject, ObservableObject {
     public func stopWhoopScan() {
         guard isPresentingScan else { return }
         isPresentingScan = false
-        central.stopScan()
+        stopScanning()
         log("Add-a-WHOOP scan: stopped")
     }
 
@@ -6041,6 +6042,12 @@ public final class BLEManager: NSObject, ObservableObject {
         whoop5NotifyCharacteristics.removeAll()
     }
 
+    /// End any scan, and with it what the pages say about one (`LiveState.searching`).
+    private func stopScanning() {
+        central.stopScan()
+        if state.searching { state.searching = false }
+    }
+
     /// Start a service-filtered scan for `model`, re-framing the inbound stream for its family (so a
     /// fallback rotation decodes the strap it actually finds, not the family we started from). When
     /// `allowFallback` is true, schedule a one-shot rotation to the other WHOOP family after
@@ -6072,6 +6079,7 @@ public final class BLEManager: NSObject, ObservableObject {
             withServices: diagnosticServices,
             options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
         )
+        if !state.searching { state.searching = true }
         guard allowFallback else { return }
         let fallback = model.fallbackScanModel
         let work = DispatchWorkItem { [weak self] in
@@ -6981,6 +6989,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         unauthorizedSettleWork?.cancel()
         unauthorizedSettleWork = nil
         guard central.state == .poweredOn else {
+            // The system ends a scan with the radio.
+            if state.searching { state.searching = false }
             endLinkForRadioState(central.state, peripheralUUID: peripheral?.identifier.uuidString)
             // A cause named before is not what the system says now; the switch below names the new one, if any.
             endRadioState(.unknown)
@@ -7148,6 +7158,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         persistSelectedModel(selectedModel)
         stampSeededModelIfNeeded()
         log("Discovered \(safeName) (rssi \(RSSI)) — connecting")
+        // `searching` stays until the link is up: the strap was found, not yet reached.
         central.stopScan()
         preparePeripheral(peripheral)
         central.connect(peripheral, options: nil)
@@ -7706,6 +7717,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
                                didFailToConnect peripheral: CBPeripheral,
                                error: Error?) {
         cancelPendingConnectProbe()   // #730: it FAILED rather than pending — this log is the answer
+        if state.searching { state.searching = false }
         pausedRequestOutstanding = false
         log("Failed to connect\(error.map { " — \($0.localizedDescription)" } ?? "")\(BLEManager.bleErrorSuffix(error))")
         // The strap wiped its bond (a firmware update, or the official WHOOP app re-bonding it). macOS keeps

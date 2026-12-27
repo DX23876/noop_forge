@@ -9,14 +9,26 @@ struct FoodDayPicker: View {
     @Bindable var model: ForgeFoodModel
     @State private var choosing = false
 
+    /// The date the page's header says: the shown day while the row below calls it "Today" or "Yesterday", nothing once
+    /// the row names the date itself. Both come from the one day, so they cannot disagree.
+    static func headerDate(_ day: String, now: Date = .now) -> String? {
+        guard relative(day, now: now) != nil else { return nil }
+        return WeightSeries.date(forDay: day).map { ForgeHeaderContent.dateLine($0) }
+    }
+
     static func title(_ day: String, now: Date = .now) -> String {
+        if let name = relative(day, now: now) { return name }
+        guard let date = WeightSeries.date(forDay: day) else { return day }
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.activeLocale))
+    }
+
+    private static func relative(_ day: String, now: Date) -> String? {
         // Today and yesterday by the logical day (04:00 roll), the day the page opens on.
         let today = Repository.logicalDay(now)
         if day == Repository.localDayKey(today) { return String(localized: "Today") }
         if let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today),
            day == Repository.localDayKey(yesterday) { return String(localized: "Yesterday") }
-        guard let date = WeightSeries.date(forDay: day) else { return day }
-        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.activeLocale))
+        return nil
     }
 
     var body: some View {

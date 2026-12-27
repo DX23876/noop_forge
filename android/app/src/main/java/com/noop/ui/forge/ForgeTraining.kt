@@ -901,12 +901,12 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
         // Two buttons with one job each (owner 2026-12-12), as iOS: workout files, and a session that was not recorded.
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ForgeEqualPair(Modifier.fillMaxWidth()) {
             StartChip(stringResource(if (importing) R.string.forge_tr_importing else R.string.forge_tr_import),
-                      Icons.Rounded.Download, Modifier.weight(1f)) {
+                      Icons.Rounded.Download) {
                 if (!importing) picker.launch(arrayOf("*/*"))
             }
-            StartChip(stringResource(R.string.forge_tr_log_past_workout), Icons.Rounded.Add, Modifier.weight(1f), onAdd)
+            StartChip(stringResource(R.string.forge_tr_log_past_workout), Icons.Rounded.Add, onClick = onAdd)
         }
     }
     summary?.let { batch ->
@@ -2126,7 +2126,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         ModalBottomSheet(onDismissRequest = { finishing = false },
                          sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                          containerColor = Forge.colors.canvas) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+            Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                        .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Text(stringResource(R.string.forge_fin_title), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),

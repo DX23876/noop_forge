@@ -1,0 +1,7 @@
+{"open_at_most": 5, "strings": [
+  {"name": "e_export_what_text", "why": "open"},
+  {"name": "e_export_backup_note", "why": "open"},
+  {"name": "e_export_writing", "why": "open"},
+  {"name": "e_export_done_text", "why": "open"},
+  {"name": "e_export_failed_text", "why": "open"}
+]}

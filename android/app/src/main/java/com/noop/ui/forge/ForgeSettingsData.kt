@@ -145,7 +145,6 @@ import com.noop.ui.DataSourcesScreen
 import com.noop.ui.HealthConnectWeightSync
 import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
-import com.noop.ui.NoopLimitationsScreen
 import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
 import com.noop.ui.PowerSavingScreen
@@ -155,7 +154,6 @@ import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.TestCentreScreen
 import com.noop.ui.WhatsNewSheet
-import com.noop.ui.WhoopModelComparisonScreen
 import com.noop.ui.waistCmStep
 import com.noop.ui.watchActive
 import com.noop.ui.waistInchesStep

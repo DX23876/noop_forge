@@ -26,8 +26,11 @@ batch move the counts without the gate ever running. `tools-python.yml` has no p
 from __future__ import annotations
 
 import unittest
-import xml.etree.ElementTree as ET
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_audit import android_values as strings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "android/app/src/main/res"
@@ -42,17 +45,6 @@ MIN_CHARS = 25
 MIN_LENGTH = 60
 
 
-def strings(path: Path) -> dict[str, str]:
-    """The `<string>` entries of one values file, unescaped the way Android renders them."""
-    out: dict[str, str] = {}
-    for el in ET.parse(path).getroot():
-        if el.tag != "string" or el.get("name") is None:
-            continue
-        text = "".join(el.itertext())
-        out[el.get("name")] = text.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n")
-    return out
-
-
 def english_tail(source: str, translation: str) -> str:
     """The longest word-aligned suffix of `translation` that appears verbatim in `source`, or ""."""
     words = translation.split()
@@ -64,7 +56,7 @@ def english_tail(source: str, translation: str) -> str:
 
 
 def tails(locale: Path, source: dict[str, str]) -> list[tuple[str, str]]:
-    """Every (key, tail) in one locale file."""
+    """Every (key, tail) in one locale folder."""
     found = []
     for name, value in strings(locale).items():
         if name not in source or value == source[name] or len(value) < MIN_LENGTH:
@@ -88,11 +80,11 @@ def baseline() -> dict[str, int]:
 
 class TranslationTailTests(unittest.TestCase):
     def test_no_locale_grows_its_half_translated_strings(self):
-        source = strings(RES / "values/strings.xml")
+        source = strings(RES / "values")
         allowed = baseline()
         self.assertTrue(allowed, "the baseline file lists no locales")
-        for locale in sorted(RES.glob("values-*/strings.xml")):
-            target = f"{locale.parent.name}/strings.xml"
+        for locale in sorted(p.parent for p in RES.glob("values-*/strings.xml")):
+            target = locale.name
             with self.subTest(locale=target):
                 self.assertIn(target, allowed,
                               f"{target} has no baseline entry; add one (counted now, ratcheting down)")
@@ -107,7 +99,7 @@ class TranslationTailTests(unittest.TestCase):
 
     def test_the_baseline_does_not_sit_above_what_is_there(self):
         """An allowance nobody lowers after a repair stops the gate from guarding that locale."""
-        source = strings(RES / "values/strings.xml")
+        source = strings(RES / "values")
         for target, count in sorted(baseline().items()):
             locale = RES / target
             with self.subTest(locale=target):

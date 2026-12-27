@@ -122,6 +122,24 @@ enum CoreStrap {
         }, next: plan.next?.rawValue, nothingHelped: plan.next == nil && !plan.items.isEmpty ? CorePhrase.text(StrapHelpText.nothingHelped) : nil))
     }
 
+    /// The words that need nothing but their arguments; `CoreCall` answers them without the settings snapshot.
+    static func words(_ op: String, _ args: [String: Any]) -> String {
+        if op == "strap.signal" || op == "strap.link" {
+            // How the link and the reading are, resolved and worded once for both phones.
+            func flag(_ key: String) -> Bool { args[key] as? Bool ?? false }
+            let facts = StrapReadingState.Facts(
+                connected: flag("connected"), trusted: flag("trusted"), fullyPaired: flag("fullyPaired"),
+                hasPulse: flag("hasPulse"), worn: args["worn"] as? Bool, searching: flag("searching"))
+            if op == "strap.link" { return CoreRead.json(StrapReadingText.link(.resolve(facts), known: flag("known"))) }
+            return CoreRead.json(StrapReadingText.words(.resolve(facts)))
+        }
+        // "strap.radioText", the iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
+        guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),
+              let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)),
+              let words = StrapRadioText.words(radio, host: host) else { return "null" }
+        return CoreRead.json(words)
+    }
+
     static func run(_ op: String, _ args: [String: Any]) async -> String? {
         let now = date(args["nowSec"]) ?? Date()
         switch op {
@@ -160,18 +178,6 @@ enum CoreStrap {
             // What to try when the strap does not connect (`StrapHelp`). The arguments of `strap.health`, and `pairing`, `pairs`, `backgroundLimited`.
             guard let reader = ShadowSession.reader else { return "null" }
             return await help(op, args, reader: reader, now: now)
-        case "strap.signal":
-            // How the link and the reading are, resolved and worded once for both phones.
-            func flag(_ key: String) -> Bool { args[key] as? Bool ?? false }
-            return CoreRead.json(StrapReadingText.words(.resolve(.init(
-                connected: flag("connected"), trusted: flag("trusted"), fullyPaired: flag("fullyPaired"),
-                hasPulse: flag("hasPulse"), worn: args["worn"] as? Bool, searching: flag("searching")))))
-        case "strap.radioText":
-            // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
-            guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),
-                  let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)),
-                  let words = StrapRadioText.words(radio, host: host) else { return "null" }
-            return CoreRead.json(words)
         case "strap.syncProblem":
             // The iPhone's words for a sync that brought nothing (`SyncProblemText`); null for an unknown case.
             guard let problem = SyncProblemText.problem(args, now: Int(now.timeIntervalSince1970)) else { return "null" }

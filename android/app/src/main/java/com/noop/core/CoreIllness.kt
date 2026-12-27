@@ -44,7 +44,10 @@ object CoreIllness {
             "${reading.result.copy} ${context.getString(com.noop.R.string.illness_probably_cycle)}" else reading.result.copy
     }
 
-    /** What the journal adds to the reading: a hard or late day (two or more sessions on the latest day). */
+    /**
+     * What this phone adds to the reading: a hard or late day (two or more sessions on the latest day). What the journal
+     * names (unwell, alcohol, stress, travel) the core reads itself.
+     */
     fun journalContext(days: List<com.noop.data.DailyMetric>): IllnessSignalEngine.Context =
         IllnessSignalEngine.Context(hardOrLateWorkout = (days.lastOrNull()?.exerciseCount ?: 0) >= 2,
                                     alreadyUnwell = false)

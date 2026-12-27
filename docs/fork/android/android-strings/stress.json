@@ -1,0 +1,15 @@
+{"open_at_most": 13, "strings": [
+  {"name": "l10n_stress_screen_band_title_hours_hours_f9779fd3", "why": "open"},
+  {"name": "l10n_stress_screen_no_stress_history_yet_ec962e3c", "why": "open"},
+  {"name": "l10n_stress_screen_not_enough_recent_days_to_chart_c072bade", "why": "open"},
+  {"name": "l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107", "why": "open"},
+  {"name": "stress_score_accessibility", "why": "open"},
+  {"name": "l10n_stress_glance_widget_resumes_in_the_morning_a640b49f", "why": "open"},
+  {"name": "stress_hours_excluded_moving", "why": "open"},
+  {"name": "l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7", "why": "open"},
+  {"name": "trends_complete_04771532", "why": "open"},
+  {"name": "forge_st_vs_baseline", "why": "open"},
+  {"name": "watch_stress_empty", "why": "open"},
+  {"name": "watch_stress_hourly_body", "why": "open"},
+  {"name": "l10n_stress_screen_time_in_band", "why": "open"}
+]}

@@ -53,6 +53,23 @@ class WeeklyDigestTest {
         assertTrue(d.focalPoints.isEmpty())
     }
 
+    /** The wearer's week: one that starts on Sunday runs 7 to 13 June 2026, and last week is the one before that. */
+    @Test fun aWeekThatStartsOnSunday() {
+        val charge = HashMap<String, Double>()
+        for (day in 7..13) charge[fmt(day)] = 70.0
+        for (day in 1..6) charge[fmt(day)] = 60.0
+        val digest = WeeklyDigestEngine.build(mapOf(WeeklyMetric.CHARGE to charge), "2026-06-13", firstWeekday = 1)
+        assertEquals("2026-06-07", digest.weekStart)
+        assertEquals("2026-06-13", digest.weekEnd)
+        val c = digest.summary(WeeklyMetric.CHARGE)!!
+        assertEquals(7, c.thisWeek.n)
+        assertEquals(70.0, c.thisWeek.mean, 1e-9)
+        assertEquals(6, c.weekOverWeek.previous.n)
+        assertEquals("2026-06-14", WeeklyDigestEngine.weekStart("2026-06-14", 1))
+        assertEquals("2026-06-08", WeeklyDigestEngine.weekStart("2026-06-14", 2))
+        assertNull(WeeklyDigestEngine.weekStart("2026-06-14", 0))
+    }
+
     // MARK: - Window split (golden fixture)
 
     @Test fun weekSplitAndWoW() {

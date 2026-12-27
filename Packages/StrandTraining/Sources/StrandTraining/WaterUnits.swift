@@ -76,7 +76,8 @@ public enum WaterUnits: String, Codable, Sendable, CaseIterable {
         return shown.number > last ? shown.with(number: max(0, last)) : shown
     }
 
-    /// The share of the goal in percent, cut off: 100 only once it is reached.
+    /// The share of the goal in percent, for every page of both phones: cut off, so 100 stands only once the goal is
+    /// reached, and past 100 above it, as the amounts beside it say. A ring or bar is then simply full.
     public static func percent(_ ml: Double, of goal: Double) -> Int { goal > 0 ? Int(ml * 100 / goal) : 0 }
 
     private func ounces(_ ml: Double) -> Double { (ml / Self.mlPerFluidOunce).rounded() }

@@ -71,6 +71,10 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual(cpp.evaluate(files, "fix: x\n\nAndroid:   ", self.map), ["food"])
         self.assertEqual(cpp.evaluate(files, "fix: x\n# Android: example", self.map), ["food"])
 
+    def test_an_iphone_only_group_asks_for_no_android_side(self):
+        self.map["groups"]["food"]["iphone_only"] = "no such device"
+        self.assertEqual(cpp.evaluate(["StrandiOS/Forge/Food/X.swift"], "fix: x", self.map), [])
+
     def test_unmapped_files_pass(self):
         self.assertEqual(cpp.evaluate(["Packages/StrandCore/X.swift"], "fix", self.map), [])
 

@@ -1,0 +1,4 @@
+{"open_at_most": 2, "texts": [
+  {"text": "Not set yet", "file": "ForgeYouView.swift", "why": "open"},
+  {"text": "Opens alarms, where the wake time is set.", "file": "ForgeYouView.swift", "why": "open"}
+]}

@@ -1,0 +1,5 @@
+{"open_at_most": 3, "strings": [
+  {"name": "wt_empty_body", "why": "open"},
+  {"name": "wt_basis_low_short", "why": "open"},
+  {"name": "wt_date_in_days", "why": "open"}
+]}

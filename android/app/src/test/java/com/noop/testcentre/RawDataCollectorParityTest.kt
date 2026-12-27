@@ -36,6 +36,7 @@ class RawDataCollectorParityTest {
             "android/app/src/main/java/com/noop/ui/GroundTruthCollectorScreen.kt",
             "android/app/src/main/java/com/noop/ble/WhoopBleClient.kt",
             "android/app/src/main/res/values/strings.xml",
+            "android/app/src/main/res/values/strings_catalogue.xml",
         ).joinToString("\n") { File(root, it).readText() }
         val capabilities = JSONObject(oracleBytes.toString(Charsets.UTF_8)).getJSONObject("capabilities")
         for (name in capabilities.keys()) {

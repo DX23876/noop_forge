@@ -43,6 +43,12 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreStrap.clockStep(args) ?? #"{"error":"unknownEvent"}"#
         }
+        // How the link and the reading are, and what the phone's Bluetooth says: asked while Live draws, on every change
+        // of the live state, and pure.
+        if op == "strap.signal" || op == "strap.link" || op == "strap.radioText" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreStrap.words(op, args)
+        }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         guard sharesReads(op) else { return await perform(op, argsJSON) }

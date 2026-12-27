@@ -53,7 +53,7 @@ final class FastingLiveActivityController {
         let status = FastingTimer.status(fast, now: Int(now.timeIntervalSince1970))
         return .init(startedAt: Date(timeIntervalSince1970: TimeInterval(fast.startTs)),
                      targetEnd: status.targetEndTs.map { Date(timeIntervalSince1970: TimeInterval($0)) },
-                     leftLabel: String(localized: "Left"),
+                     leftLabel: String(localized: "fasting.left", defaultValue: "Left"),
                      reachedLabel: status.targetReached ? String(localized: "Length reached") : nil)
     }
 

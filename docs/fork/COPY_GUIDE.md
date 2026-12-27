@@ -57,6 +57,7 @@ its other uses in that language.
    from the build's `.stringsdata` files (one per source file under the DerivedData `Objects-normal`
    folder), append them to the catalog with Python `json` (`indent=2`, separators `(",", " : ")`, key order
    kept), and add all nine languages: de, es, fr, it, pl, pt-PT, ru, zh-Hans, zh-Hant. Mirror them into
-   `Tools/translations/<lang>.json`. Android: the same meaning in `values*/strings.xml`.
+   `Tools/translations/<lang>.json`. Android takes the same words from the same key:
+   `python3 Tools/gen_android_strings.py --link <resource name> '<key>'`, or `StudioText.t("<key>")`.
 3. Run `python3 Tools/i18n_audit.py --ci origin/main` and `cd Tools && python3 -m unittest test_singular_blind_strings`.
    Judge them by exit code, not by their last line.

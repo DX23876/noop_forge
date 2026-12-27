@@ -654,9 +654,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         }
                     }
                     if (asTab) {
-                        // The day picker below owns the selected date, as on iOS.
+                        // The date as on every tab, while the day row below says "Today" or "Yesterday" (iOS `headerDate`).
                         val openSettings = LocalForgeOpenSettings.current ?: LocalForgeOpenMore.current
-                        ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.food_title), CoachPage("nutrition", day.toString()), date = null,
+                        ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.food_title), CoachPage("nutrition", day.toString()),
+                                                          date = day.takeIf { it == logicalDayNow() || it == logicalDayNow().minusDays(1) },
                                                           onProfile = { openSettings?.invoke() }), viewModel)
                     } else {
                         // The day stands in the picker right below, not here too.

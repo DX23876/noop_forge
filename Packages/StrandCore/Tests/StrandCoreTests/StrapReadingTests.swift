@@ -15,7 +15,8 @@ final class StrapReadingTests: XCTestCase {
         XCTAssertEqual(signal(pulse: false, worn: nil), .waiting)
         XCTAssertEqual(signal(pulse: false, worn: false), .offWrist)
         XCTAssertEqual(signal(trusted: false), .connecting)
-        XCTAssertEqual(signal(connected: false, searching: true), .connecting)
+        XCTAssertEqual(signal(connected: false, searching: true), .searching)
+        XCTAssertEqual(signal(searching: true), .good, "a link ends the search")
         XCTAssertEqual(signal(connected: false), .notConnected)
     }
 
@@ -28,6 +29,20 @@ final class StrapReadingTests: XCTestCase {
     }
 
     func testOnlyAMissingLinkIsUnlinked() {
-        XCTAssertEqual(StrapReadingState.allCases.filter { !$0.isLinked }, [.notConnected])
+        XCTAssertEqual(StrapReadingState.allCases.filter { !$0.isLinked }, [.notConnected, .searching])
+    }
+
+    func testTheLinkFollowsTheSameFacts() {
+        func link(connected: Bool = true, trusted: Bool = true, full: Bool = true, searching: Bool = false) -> StrapLinkState {
+            .resolve(.init(connected: connected, trusted: trusted, fullyPaired: full, hasPulse: false, searching: searching))
+        }
+        XCTAssertEqual(link(), .connected)
+        // The pulse arrives over the open profile, which is not a pairing (#1635).
+        XCTAssertEqual(link(full: false), .partlyPaired)
+        XCTAssertEqual(link(trusted: false, full: false), .connecting)
+        XCTAssertEqual(link(connected: false), .notConnected)
+        XCTAssertEqual(link(connected: false, searching: true), .searching)
+        XCTAssertEqual(link(searching: true), .connected, "a link ends the search")
+        XCTAssertEqual(StrapLinkState.allCases.filter(\.needsAttention), [.connecting, .partlyPaired])
     }
 }

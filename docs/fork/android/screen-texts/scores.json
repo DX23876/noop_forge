@@ -1,0 +1,16 @@
+{"open_at_most": 14, "texts": [
+  {"text": "no change", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "up 1 point", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "down 1 point", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "more overnight wear to unlock your {} baseline", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "Getting to know you, {} of {} nights", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "No deep sleep detected", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "The Deep sleep HRV window needs a night with deep-stage sleep to score Charge. Switch to Whole night in Settings, or wait for a night with more deep sleep.", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "Confidence: calibrating", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "Confidence: estimate", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "Confidence: reliable", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "Skin temperature {}. {}. Reliable.", "file": "ChargeBreakdownFormat.swift", "why": "open"},
+  {"text": "Partly estimated: the minutes between your watch's readings come from its movement.", "file": "ForgeScoreDetailViews.swift", "why": "open"},
+  {"text": "Effort {}, target {} to {}", "file": "ForgeScoreDetailViews.swift", "why": "open"},
+  {"text": "Stretch", "file": "ForgeScoreDetailViews.swift", "why": "open"}
+]}

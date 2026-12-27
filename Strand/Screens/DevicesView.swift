@@ -55,6 +55,8 @@ private struct DevicesContent: View {
     // Sheets / alerts
     @State private var showAddWizard = false
     @State private var switchTarget: PairedDevice?
+    /// Set by "Disconnect" until the link is really gone.
+    @State private var disconnecting = false
     @State private var renameTarget: PairedDevice?
     @State private var renameDraft = ""
     @State private var removeTarget: PairedDevice?
@@ -291,6 +293,7 @@ private struct DevicesContent: View {
                     pairingHint: device.status == .active ? live.pairingHint : nil,
                     // Reboot in flight + link currently down → "Reconnecting…" (#166).
                     isReconnecting: device.status == .active && live.rebootInProgress && !live.connected,
+                    isDisconnecting: device.status == .active && disconnecting && live.connected,
                     // The live battery belongs to whichever device is ACTIVE + connected. A WHOOP, a
                     // generic strap and an FTMS machine all funnel into live.batteryPct, but an Oura ring
                     // does NOT: it reports its own charge, so an active ring row used to draw the strap's
@@ -338,7 +341,7 @@ private struct DevicesContent: View {
                     onRemove: { removeTarget = device },
                     // The strap in use only: the link goes to it, whatever card was tapped.
                     onConnect: device.status == .active && SourceCoordinator.isWhoop(device) ? { model.scan() } : nil,
-                    onDisconnect: device.status == .active && SourceCoordinator.isWhoop(device) ? { model.disconnect() } : nil,
+                    onDisconnect: device.status == .active && SourceCoordinator.isWhoop(device) ? { disconnecting = true; model.disconnect() } : nil,
                     // Restart is offered only for a live-connected WHOOP that is NOT a 4.0: the strap-log
                     // analysis on #275 showed no safe frame reboots a 4.0 (empty bodies are ignored; any
                     // non-empty body just wedges the BLE link for ~7s, sensor stays on), so a 4.0 Restart
@@ -405,6 +408,7 @@ private struct DevicesContent: View {
                 .environmentObject(model.liveHR)
                 .environmentObject(live)
         }
+        .onChangeCompat(of: live.connected) { _ in disconnecting = false }
         // Switch confirm
         .alert("Make this your active strap?",
                isPresented: Binding(get: { switchTarget != nil },
@@ -791,10 +795,10 @@ private struct DeviceSyncStatusCard: View {
             statusCard(
                 systemImage: "arrow.triangle.2.circlepath",
                 detail: chunks > 0
-                    ? String(localized: "Syncing… \(chunks) chunks")
+                    ? String(localized: "Syncing… \(chunks) parts")
                     : String(localized: "Syncing…"),
                 tint: StrandPalette.accent,
-                accessibility: String(localized: "Syncing strap history, \(chunks) chunks")
+                accessibility: String(localized: "Syncing strap history, \(chunks) parts")
             )
         case .synced(let agoText):
             statusCard(
@@ -848,7 +852,7 @@ private struct DeviceSyncStatusCard: View {
 // MARK: - Device card pill state (pure, testable)
 
 /// The device card's state-pill label/tone/pulsing, as a priority-ordered pure decision (#221): archived
-/// beats everything; on the active card, reconnecting > bond-refused > live > strap without a link > plain
+/// beats everything; on the active card, reconnecting > disconnecting > bond-refused > live > strap without a link > plain
 /// active (`expectsLink` is false for an import or a watch, in use without one); a non-active card is "Paired". Mirrors the Kotlin `devicePillState` in DevicesScreen.kt exactly (see
 /// `DevicePillStateTests` / the Kotlin `DevicePillStateTest`), so a future edit to either side can't
 /// silently reorder "Connected · not paired" vs "Active · Live" without a test catching it.
@@ -860,14 +864,15 @@ struct DevicePillState: Equatable {
 
     static func resolve(isArchived: Bool, isActive: Bool, isReconnecting: Bool,
                          bondRefused: Bool, isLiveConnected: Bool,
-                         expectsLink: Bool = false) -> DevicePillState {
+                         expectsLink: Bool = false, isDisconnecting: Bool = false) -> DevicePillState {
         if isArchived { return DevicePillState(label: String(localized: "Removed"), tone: .neutral, showsDot: false) }
         guard isActive else { return DevicePillState(label: String(localized: "Paired"), tone: .neutral) }
         if isReconnecting { return DevicePillState(label: String(localized: "Reconnecting…"), tone: .warning, pulsing: true) }
+        if isDisconnecting { return DevicePillState(label: String(localized: "Disconnecting…"), tone: .neutral) }
         if bondRefused { return DevicePillState(label: String(localized: "Connected · not paired"), tone: .warning) }
         if isLiveConnected { return DevicePillState(label: String(localized: "Active · Live"), tone: .positive, pulsing: true) }
         // A green "Active" on the strap in use read as "connected" while nothing came in (tester, 2026-12-24).
-        if expectsLink { return DevicePillState(label: String(localized: "Not connected"), tone: .warning) }
+        if expectsLink { return DevicePillState(label: String(localized: "Not connected"), tone: StrapLinkState.notConnected.tone) }
         return DevicePillState(label: String(localized: "Active"), tone: .positive)
     }
 }
@@ -893,6 +898,8 @@ private struct DeviceCard: View {
     /// The active strap's link dropped for a user-initiated reboot and NOOP is auto-reconnecting (#166).
     /// Drives the transient "Reconnecting…" pill; false for every non-reboot state.
     var isReconnecting: Bool = false
+    /// "Disconnect" was tapped and the link is still closing.
+    var isDisconnecting: Bool = false
     /// The active+connected device's live battery percent (0–100), surfaced on the card the same way
     /// for WHOOP, a generic strap, or an FTMS machine. nil when not the active/connected device or
     /// the source hasn't reported a battery (e.g. a strap/machine without the 0x180F service).
@@ -1195,7 +1202,7 @@ private struct DeviceCard: View {
         DevicePillState.resolve(isArchived: device.status == .archived, isActive: isActive,
                                  isReconnecting: isReconnecting, bondRefused: bondRefused,
                                  isLiveConnected: isLiveConnected,
-                                 expectsLink: SourceCoordinator.isWhoop(device))
+                                 expectsLink: SourceCoordinator.isWhoop(device), isDisconnecting: isDisconnecting)
     }
 
     private var statePill: some View {
@@ -1484,7 +1491,7 @@ struct DeviceCapabilityProfile {
                 displayModel: "WHOOP 4.0",
                 captures: String(localized: "Heart rate · HRV · Skin temp* · Resp rate* · Sleep · Strain · Battery"),
                 powers: whoopPowers,
-                footnote: String(localized: "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over BLE on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %."))
+                footnote: String(localized: "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over Bluetooth on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %."))
         }
         // Legacy / unknown WHOOP (the seeded device, model just "WHOOP") — show only the common-to-all set.
         return DeviceCapabilityProfile(

@@ -341,6 +341,22 @@ object CoreJournal {
             duration?.let { put("duration", it) }; scale?.let { put("scale", it) }
         })
 
+    /** Something that explains raised signals or a low morning: [id] for [logCause], [title] as its chip says it. */
+    data class Cause(val id: String, val title: String)
+    data class Causes(val question: String, val chips: List<Cause>)
+
+    fun causes(context: Context): Causes? = obj("journal.causes", base(context))?.let { o ->
+        Causes(o.optString("question"), o.optJSONArray("chips").objects().map { Cause(it.optString("cause"), it.optString("title")) })
+    }?.takeIf { it.chips.isNotEmpty() }
+
+    /** One tap on a cause: today's journal entry the illness reading reads and, for "Unwell", the status Sick for today. */
+    fun logCause(context: Context, cause: String): Boolean {
+        val today = com.noop.ui.journalToday()
+        return ok("journal.logCause", base(context, today).put("cause", cause)).also {
+            if (it) com.noop.notif.JournalReminder.noteLogged(context, today)
+        }
+    }
+
     fun addIntake(context: Context, day: String, id: String, amount: Double?, unit: String?, minute: Int?,
                   duration: Double? = null): Boolean =
         ok("journal.add", base(context, day).put("id", id).apply {

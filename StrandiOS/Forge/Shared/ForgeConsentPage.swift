@@ -27,13 +27,12 @@ struct ForgeConsentPage: View {
     var tint: Color = ForgeColor.accent
     var onYes: () -> Void
     var onNo: () -> Void
+    @State private var scrolledPast = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(verbatim: title).font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                ForgeDetailHeader(overline: nil, title: title, scrolledPast: $scrolledPast)
                 Text(verbatim: text).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(points) { point in
@@ -60,6 +59,7 @@ struct ForgeConsentPage: View {
                 .background(ForgeColor.canvas)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
+        .forgeDetailBar(title: title, showsTitle: scrolledPast)
     }
 }
 #endif

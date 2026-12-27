@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.StudioText
 
 // Settings subpages, wave 2: NOOP limitations (iOS `NoopLimitationsView`, Forge body) in the Forge look: what NOOP reads
 // off a WHOOP 4.0, 5.0 and MG. The marks mirror iOS and the decoders and analytics (full = read and shown, partial = an
@@ -33,7 +34,7 @@ import com.noop.R
 
 private enum class Support { FULL, PARTIAL, NONE }
 
-private data class Row(val feature: Int, val whoop4: Support, val whoop5: Support, val mg: Support = whoop5)
+private data class Row(val feature: Int?, val whoop4: Support, val whoop5: Support, val mg: Support = whoop5, val key: String = "")
 
 private val ROWS = listOf(
     Row(R.string.forge_w_live_heart, Support.FULL, Support.FULL),
@@ -53,40 +54,58 @@ private val ROWS = listOf(
     Row(R.string.forge_log_blood_pressure, Support.NONE, Support.NONE),
 )
 
+/** What can be done with each strap beside reading it; until 2026-12-27 a second page (WHOOP 4.0 vs 5.0/MG). */
+private val ACTIONS = listOf(
+    Row(null, Support.FULL, Support.FULL, key = "Broadcast heart rate from this device"),
+    // The 4.0 answers the command, but nothing reads back whether it really advertises (#2400).
+    Row(null, Support.PARTIAL, Support.FULL, key = "Broadcast heart rate from the strap"),
+    Row(null, Support.FULL, Support.FULL, key = "Buzz and alarms"),
+    Row(null, Support.FULL, Support.NONE, key = "Rename the strap"),
+)
+
 @Composable
 internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
-    val colors = Forge.colors
     SettingsColumn {
         PageTitle(title, onBack)
         Text(stringResource(R.string.fsw2_lim_blurb), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         SettingsCard(title = stringResource(R.string.fsw2_lim_title), blurb = null) {
-            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = Forge.type.caption,
-                         color = colors.textTertiary, modifier = Modifier.weight(1f))
-                    Text("4.0", style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
-                    Text("5.0", style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
-                    Text(stringResource(R.string.fsw2_lim_col_mg), style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
-                }
-                ROWS.forEachIndexed { index, row ->
-                    if (index > 0) RowDivider()
-                    val feature = stringResource(row.feature)
-                    val said = stringResource(R.string.fsw2_lim_a11y_mg, feature, row.whoop4.spoken(), row.whoop5.spoken(), row.mg.spoken())
-                    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(feature, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                        Cell(row.whoop4)
-                        Cell(row.whoop5)
-                        Cell(row.mg)
-                    }
-                }
-            }
+            SupportTable(ROWS)
         }
         SettingsCard(title = stringResource(R.string.fsw2_lim_legend), blurb = null) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 LegendRow(Support.FULL, stringResource(R.string.fsw2_lim_legend_full))
                 LegendRow(Support.PARTIAL, stringResource(R.string.fsw2_lim_legend_partial))
                 LegendRow(Support.NONE, stringResource(R.string.fsw2_lim_legend_none))
+            }
+        }
+        SettingsCard(title = StudioText.t("What you can do with it"),
+                     blurb = StudioText.t("A WHOOP 4.0 is asked to broadcast but never confirms that it does.")) {
+            SupportTable(ACTIONS)
+        }
+    }
+}
+
+@Composable
+private fun SupportTable(rows: List<Row>) {
+    val colors = Forge.colors
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = Forge.type.caption,
+                 color = colors.textTertiary, modifier = Modifier.weight(1f))
+            Text("4.0", style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
+            Text("5.0", style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
+            Text(stringResource(R.string.fsw2_lim_col_mg), style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
+        }
+        rows.forEachIndexed { index, row ->
+            if (index > 0) RowDivider()
+            val feature = row.feature?.let { stringResource(it) } ?: StudioText.t(row.key)
+            val said = stringResource(R.string.fsw2_lim_a11y_mg, feature, row.whoop4.spoken(), row.whoop5.spoken(), row.mg.spoken())
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(feature, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                Cell(row.whoop4)
+                Cell(row.whoop5)
+                Cell(row.mg)
             }
         }
     }

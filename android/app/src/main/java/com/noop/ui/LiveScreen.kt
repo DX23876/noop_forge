@@ -169,8 +169,9 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // The new design reads top to bottom as iOS's `forgeBody`: the pulse and whether it can be believed, what can be
     // done with it, everything technical folded under Details (photo round, 2026-12-27).
     val forge = ForgeDesign.preview
-    val signal = if (forge) com.noop.ui.forge.StrapReadingWords.of(live, activeIsWhoop, bpm != null, ouraWear) else null
-    val linked = live.connected
+    val signal = if (forge) com.noop.ui.forge.rememberReadingWords(live, activeIsWhoop, bpm != null, ouraWear) else null
+    // A ring counts as linked once it is let in, not while the radio alone is up (iOS `needsConnection`).
+    val linked = if (activeIsOura) ringPhase == com.noop.ble.OuraLiveSource.LinkPhase.AUTHENTICATED else live.connected
 
     // The runtime Bluetooth permission gates scanning. If it isn't granted, the Connect button
     // REQUESTS it (rather than silently doing nothing), then connects once allowed. Shared with
@@ -299,11 +300,24 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // the radio connects. Mirrors the macOS offlineConnectCallout.
         // WHOOP only (#2305): under a ring this card named the ring over a button that ran a WHOOP
         // connect — the #2303 reporter's Re-scan ran a full 5/MG handshake with the ring active.
+        //
+        // The new design has one such card for every device without a link: a chest strap, a watch or an import had an
+        // empty page here, and a ring no way to the devices.
+        if (forge && !linked) item {
+            when {
+                activeIsWhoop -> com.noop.ui.forge.ForgeLiveConnect(signal?.title ?: StudioText.t("Not connected"), signal?.detail,
+                    if (live.scanning) StudioText.t("Searching…") else StudioText.t("Scan & connect"), enabled = !live.scanning,
+                    onAction = { requestConnect() }, onManageDevices = manageDevices)
+                activeIsOura -> com.noop.ui.forge.ForgeLiveConnect(ringStatusCopy(ringPhase, streaming = false), null,
+                    uiString(R.string.l10n_live_screen_reconnect_ring_3111ab8f), enabled = true,
+                    onAction = { viewModel.reconnectOuraRing() }, onManageDevices = manageDevices)
+                else -> com.noop.ui.forge.ForgeLiveConnect(StudioText.t("Not connected"), null, action = null, enabled = false,
+                    onAction = {}, onManageDevices = manageDevices)
+            }
+        }
         if (activeIsWhoop && !live.connected) {
-            item {
-            if (forge) com.noop.ui.forge.ForgeLiveConnect(signal, live.scanning, onConnect = { requestConnect() },
-                                                          onManageDevices = manageDevices)
-            else OfflineConnectCallout(
+            if (!forge) item {
+            OfflineConnectCallout(
                 scanning = live.scanning,
                 onConnect = { requestConnect() },
             )
@@ -315,7 +329,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         }
         // The ring's own above-the-fold affordance: its link phase and a reconnect, shown until `auth OK`
         // — the same "no link yet" slot the WHOOP callout fills.
-        if (activeIsOura && ringPhase != com.noop.ble.OuraLiveSource.LinkPhase.AUTHENTICATED) {
+        if (!forge && activeIsOura && ringPhase != com.noop.ble.OuraLiveSource.LinkPhase.AUTHENTICATED) {
             item {
             RingConnectCallout(phase = ringPhase, onReconnect = { viewModel.reconnectOuraRing() })
             }
@@ -385,7 +399,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                 )
                 Text(
                     if (live.syncChunksThisSession > 0)
-                        stringResource(R.string.live_sync_history_chunks, live.syncChunksThisSession)
+                        com.noop.core.StudioText.t("Syncing strap history…") + " " +
+                            com.noop.core.StudioText.t("%lld parts loaded", live.syncChunksThisSession)
                     else stringResource(R.string.live_sync_history),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
@@ -448,7 +463,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // Wrapping the whole block in one lazy item, they'd lose that inter-child spacing — so an explicit
         // `Column(spacedBy(20.dp))` inside the item reproduces the exact gaps (the if-branch's single card
         // is unaffected). Spacing to the neighbouring items is the LazyColumn's own `spacedBy(20.dp)`.
-        if (!forge || activeConnection || activeWorkout != null) item {
+        if (!forge || linked || activeWorkout != null) item {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         val w = activeWorkout
         if (w != null) {
@@ -584,11 +599,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
 
             // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R stream,
             // so it's gated on a bonded connection just like the workout/refresh actions above.
-            if (forge) { if (activeConnection) com.noop.ui.forge.ForgeCard(Modifier.fillMaxWidth()) {
-                com.noop.ui.forge.ForgeLinkRow(StudioText.t("HRV reading"),
-                    StudioText.t("Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies."),
-                    onClick = { showHrvSnapshot = true })
-            } } else OutlinedButton(
+            if (forge) com.noop.ui.forge.ForgeHrvReadingRow(enabled = activeConnection, onClick = { showHrvSnapshot = true })
+            else OutlinedButton(
                 onClick = { showHrvSnapshot = true },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = activeConnection,
@@ -636,7 +648,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             // nothing while it's still paired in the official WHOOP app. Shown the moment 5/MG is picked.
             if (selectedModel == WhoopModel.WHOOP5_MG) {
                 Text(
-                    uiString(R.string.l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2),
+                    com.noop.core.StudioText.t("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for Forge."),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -650,7 +662,12 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // `ble.connect(selectedModel)`), so WHOOP only (#2305); a ring gets its own row; any other brand
         // keeps the "Manage devices" row alone.
         if (forge) {
-            if (activeIsOura) item {
+            // The picker above names a model; without this nothing on the page would start looking for it.
+            if (activeIsWhoop && linked && !live.bonded) item {
+                com.noop.ui.forge.ForgeLiveButton(if (live.scanning) StudioText.t("Searching…") else StudioText.t("Re-scan"),
+                    enabled = !live.scanning, onClick = { requestConnect() })
+            }
+            if (activeIsOura && linked) item {
                 RingControls(phase = ringPhase, streaming = live.connected && live.streamingLiveHR,
                     onReconnect = { viewModel.reconnectOuraRing() })
             }
@@ -807,11 +824,11 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             }
         }
 
-        // Foolproof connection walkthrough — detects each blocker (WHOOP app, Bluetooth,
-        // permission) and offers a one-tap fix. Hidden once the strap is bonded.
-        if (!live.bonded) {
+        // What to check when the strap does not connect, as on the iPhone. Hidden once the strap is bonded.
+        // It speaks of the WHOOP app, so the new design keeps it off a ring's and a chest strap's page.
+        if (!live.bonded && (activeIsWhoop || !forge)) {
             item {
-            ConnectionHelp(viewModel, modifier = Modifier.fillMaxWidth())
+            ConnectionHelp(modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -914,28 +931,14 @@ private fun ConsoleHeader(
 ) {
     NoopCard(padding = 14.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Badges row — pill + connection-mode badge + a live SYNCING badge during an offload.
-            val (label, tone) = when {
-                live.encryptedBond && live.backfilling -> "Bonded · syncing" to StrandTone.Accent
-                live.encryptedBond -> StudioText.t("Paired") to StrandTone.Positive
-                live.bonded -> StudioText.t("Live HR (not fully paired)") to StrandTone.Warning
-                ringStreaming(live) -> StudioText.t("Streaming") to StrandTone.Positive   // #56: trusted non-WHOOP stream
-                live.connected -> StudioText.t("Connected") to StrandTone.Warning
-                live.scanning -> StudioText.t("Searching…") to StrandTone.Warning
-                else -> StudioText.t("Disconnected") to StrandTone.Critical
-            }
+            // Badges row — the link in the words every page uses + a live SYNCING badge during an offload.
+            val link = com.noop.ui.forge.rememberLinkWords(live, activeIsWhoop)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                StatePill(label, tone = tone, pulsing = live.bonded || live.scanning)
-                // Suppress the redundant rose "OFFLINE" badge while fully offline — the pill already
-                // reads "Disconnected" in critical/rose. Keep it for every informative state (FULL BOND
-                // / LIVE HR ONLY / CONNECTING / PAIRED). Gate matches exactly the "OFFLINE" branch.
-                if (showsModeBadge(live, activeConnection)) {
-                    SourceBadge(connectionModeBadge(live, activeConnection), tint = connectionModeColor(live, activeConnection))
-                }
+                link?.let { StatePill(it.title, tone = it.tone, pulsing = live.bonded || live.scanning) }
                 if (live.backfilling) {
                     SourceBadge("SYNCING ${live.syncChunksThisSession}", tint = Palette.metricCyan)
                 }
@@ -1148,26 +1151,6 @@ private fun wornLabel(live: LiveState, activeConnection: Boolean, ouraWear: Oura
     }
 }
 
-private fun connectionModeBadge(live: LiveState, activeConnection: Boolean): String = when {
-    activeConnection && live.encryptedBond -> "FULL BOND"
-    activeConnection -> "LIVE HR ONLY"
-    ringStreaming(live) -> "STREAMING"
-    live.connected -> "CONNECTING"
-    live.encryptedBond -> "PAIRED"
-    else -> "OFFLINE"
-}
-
-/** Whether to render the connection-mode badge. False exactly when the badge would read "OFFLINE" —
- *  the pill already says "Disconnected", so the duplicate rose badge is pure redundancy. */
-private fun showsModeBadge(live: LiveState, activeConnection: Boolean): Boolean =
-    !(!activeConnection && !live.connected && !live.encryptedBond)
-
-private fun connectionModeColor(live: LiveState, activeConnection: Boolean): Color = when {
-    (activeConnection && live.encryptedBond) || ringStreaming(live) -> Palette.accent
-    activeConnection || live.connected -> Palette.statusWarning
-    else -> Palette.metricRose
-}
-
 private fun lastSyncLabel(live: LiveState): String =
     live.lastSyncAt?.let { relativeAgo(it) } ?: StudioText.t("Never")
 
@@ -1199,7 +1182,7 @@ private fun BodyConsole(
                     .height(1.dp)
                     .background(Palette.hairline),
             )
-            PhysiologyStack(live = live, activeConnection = activeConnection)
+            PhysiologyStack(live = live, activeConnection = activeConnection, activeIsWhoop = !activeIsOura)
         }
     }
 }
@@ -1282,7 +1265,10 @@ private fun HeartReadout(
             // it, and under a ring parked in the nonce handshake it read "Connected, waiting for a
             // streaming state" for an hour (#2303).
             if (activeIsOura) ringStatusCopy(ringPhase, streaming = live.connected && live.streamingLiveHR)
-            else signalTrustSummary(live, activeConnection),
+            // The state and the step that helps, in the words every page uses.
+            else if (live.connected) com.noop.ui.forge.rememberReadingWords(live, true, bpm != null, null)
+                ?.let { it.detail ?: it.title }.orEmpty()
+            else StudioText.t("Live heart rate appears here once a strap is connected."),
             style = NoopType.footnote,
             color = Palette.textTertiary,
             textAlign = TextAlign.Center,
@@ -1291,13 +1277,13 @@ private fun HeartReadout(
 }
 
 @Composable
-private fun PhysiologyStack(live: LiveState, activeConnection: Boolean) {
+private fun PhysiologyStack(live: LiveState, activeConnection: Boolean, activeIsWhoop: Boolean) {
     val rmssd = rollingRMSSD(live.rrRecent)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
                 Overline(uiString(R.string.l10n_live_screen_live_physiology))
-                Text(connectionModeDetail(live, activeConnection), style = NoopType.headline, color = Palette.textPrimary)
+                Text(com.noop.ui.forge.rememberLinkWords(live, activeIsWhoop)?.title.orEmpty(), style = NoopType.headline, color = Palette.textPrimary)
             }
             if (rmssd != null) {
                 Column(horizontalAlignment = Alignment.End) {
@@ -1408,7 +1394,9 @@ private fun SignalTrustRail(
     ouraBatteryPct: Int?,
 ) {
     val syncProblem = remember(live.lastSyncError) { live.lastSyncError?.text() }
-    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct, syncProblem)
+    val link = com.noop.ui.forge.rememberLinkWords(live, activeIsWhoop)
+    val reading = com.noop.ui.forge.rememberReadingWords(live, activeIsWhoop, bpm != null, null)
+    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct, syncProblem, link, reading)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title = uiString(R.string.l10n_live_screen_signal_trust_4a91fe00), overline = stringResource(R.string.forge_lv_trust_overline))
         // Two tiles per row (a LazyVerticalGrid can't live inside the scrolling ScreenScaffold —
@@ -1439,6 +1427,8 @@ private fun signalTiles(
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
     syncProblem: String?,
+    link: com.noop.ui.forge.StrapLinkWords?,
+    reading: com.noop.ui.forge.StrapReadingWords?,
 ): List<SignalTile> = listOf(
     SignalTile(
         StudioText.t("Heart rate"),
@@ -1454,23 +1444,13 @@ private fun signalTiles(
     ),
     SignalTile(
         StudioText.t("Connection"),
-        when {
-            activeConnection && live.encryptedBond -> StudioText.t("Encrypted")
-            activeConnection -> StudioText.t("Partial")
-            ringStreaming(live) -> StudioText.t("Streaming")
-            live.connected -> StudioText.t("Connected")
-            else -> StudioText.t("Offline")
-        },
-        when {
-            activeConnection && live.encryptedBond -> StudioText.t("Controls unlocked")
-            ringStreaming(live) -> uiString(R.string.live_stream_no_bond)
-            else -> StudioText.t("Standard HR is not a full bond")
-        },
-        connectionModeColor(live, activeConnection),
+        link?.title.orEmpty(),
+        reading?.detail ?: StudioText.t("Streaming now"),
+        (link?.tone ?: StrandTone.Neutral).color,
     ),
     SignalTile(
         StudioText.t("History sync"),
-        if (live.backfilling) "${live.syncChunksThisSession} chunks" else lastSyncLabel(live),
+        if (live.backfilling) StudioText.t("%lld parts loaded", live.syncChunksThisSession) else lastSyncLabel(live),
         when {
             syncProblem != null -> syncProblem
             live.backfilling -> uiString(R.string.live_history_syncing)
@@ -1517,22 +1497,6 @@ private fun SignalTrustTile(tile: SignalTile, modifier: Modifier = Modifier) {
 }
 
 // MARK: - Pure helpers (shared by the body console + the trust rail)
-
-private fun signalTrustSummary(live: LiveState, activeConnection: Boolean): String = when {
-    activeConnection && live.encryptedBond -> uiString(R.string.live_encrypted_stream)
-    activeConnection -> StudioText.t("Live heart rate is flowing; full strap controls need an encrypted bond.")
-    live.connected -> StudioText.t("Connected, waiting for a streaming state.")
-    // The actionable "Scan and connect…" CTA now lives in the above-the-fold OfflineConnectCallout,
-    // so this ring caption stays a calm empty-state descriptor rather than a competing CTA.
-    else -> StudioText.t("Live heart rate appears here once a strap is connected.")
-}
-
-private fun connectionModeDetail(live: LiveState, activeConnection: Boolean): String = when {
-    activeConnection && live.encryptedBond -> StudioText.t("Full strap stream is active.")
-    activeConnection || ringStreaming(live) -> StudioText.t("Heart rate stream is active.")
-    live.connected -> StudioText.t("Radio connected, stream not yet trusted.")
-    else -> StudioText.t("No live stream.")
-}
 
 /** A "feel" RMSSD over the recent R-R buffer — time-gap-unaware on purpose (a live indicator, not a
  *  clinical figure; blanked on disconnect by clearedBiometrics). null until ≥3 intervals land. */

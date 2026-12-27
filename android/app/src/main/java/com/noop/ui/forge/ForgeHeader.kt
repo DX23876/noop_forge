@@ -77,7 +77,7 @@ internal class ForgeHeaderContent(
     val title: String,
     /** The page and the day the coach is asked about; null hides the coach. */
     val page: CoachPage?,
-    /** The date of the second row; null on a page that names its day itself (Nutrition's own day row). */
+    /** The date of the second row; null where the page names it itself (Nutrition's day row on an earlier day). */
     val date: LocalDate? = com.noop.ui.logicalDayNow(),
     /** Only Today's header: the days before and after, the wearer's status and the bell. */
     val days: Days? = null,
@@ -129,7 +129,7 @@ internal fun ForgeTabHeader(content: ForgeHeaderContent, viewModel: AppViewModel
                     HeaderDate(content, shadow)
                     HeaderLine(facts = {
                         if (content.days?.isToday == true) ForgeStatusChip()
-                        viewModel?.let { ForgeHeaderBattery(it, showsRuntime = false, shadow) }
+                        viewModel?.let { ForgeHeaderBattery(it, showsRuntime = false, shadow, alone = content.date == null) }
                     }) {}
                     coach()
                 }
@@ -150,7 +150,7 @@ private fun HeaderLine(facts: @Composable () -> Unit, coach: @Composable () -> U
 private fun HeaderFacts(content: ForgeHeaderContent, shadow: Shadow?, viewModel: AppViewModel?, runtime: Boolean) {
     HeaderDate(content, shadow)
     if (content.days?.isToday == true) ForgeStatusChip()
-    viewModel?.let { ForgeHeaderBattery(it, runtime, shadow) }
+    viewModel?.let { ForgeHeaderBattery(it, runtime, shadow, alone = content.date == null) }
 }
 
 /** The day: on Today the arrows turn it and the date opens the calendar, as iOS's `ForgeTodayDate`. */
@@ -187,10 +187,11 @@ private fun DayArrow(icon: ImageVector, label: String, onClick: () -> Unit) {
  * The strap in a few quiet words (owner, 2026-12-26), in place of the ring that stood in the header: the level with its
  * bolt while it charges, what is left in days or hours, whether data is being fetched and when it last was. A low battery
  * takes the warning colour, but nothing is said by colour alone. A tap opens the strap's page. Nothing for a device whose charge the app does not know. Which arm is drawn is [StrapRowStatus]'s, so a
- * level that outlived the link is not shown.
+ * level that outlived the link is not shown. [alone]: nothing stands beside it, so a strap without a link is said in
+ * words, not by its symbol alone.
  */
 @Composable
-private fun ForgeHeaderBattery(viewModel: AppViewModel, showsRuntime: Boolean, shadow: Shadow?) {
+private fun ForgeHeaderBattery(viewModel: AppViewModel, showsRuntime: Boolean, shadow: Shadow?, alone: Boolean) {
     val battery = rememberHeaderBattery(viewModel) ?: return
     val open = LocalForgeOpenStrap.current
     val pct = battery.pct
@@ -201,7 +202,7 @@ private fun ForgeHeaderBattery(viewModel: AppViewModel, showsRuntime: Boolean, s
                else battery.syncedAt?.let { StudioText.t("Synced %@ ago", shortAgo(maxOf(now, it) - it)) }
     val text = listOfNotNull(pct?.let { stringResource(R.string.forge_percent, it.roundToInt()) },
                              if (showsRuntime && pct != null) runtimeLeftText(battery.charging, hours) else null, sync)
-        .joinToString(" · ").ifEmpty { null }
+        .joinToString(" · ").ifEmpty { if (alone && battery.row == StrapRow.Disconnected) StudioText.t("Not connected") else null }
     val low = pct != null && pct <= 20.0 && !battery.charging
     val tint = if (low) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.sceneInk.secondary
     val icon = when {

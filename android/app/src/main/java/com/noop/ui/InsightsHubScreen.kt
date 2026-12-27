@@ -7,7 +7,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import com.noop.core.StudioText
+import com.noop.ui.forge.Forge
+import com.noop.ui.forge.ForgeArea
 import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.forgePlainIcons
 import com.noop.ui.forge.resolve
 import com.noop.R
 import androidx.compose.ui.res.stringResource
@@ -622,9 +625,11 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
     NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(behaviourTint(r.lookKey)), contentAlignment = Alignment.Center) {
-                    Icon(journalSymbol(r.symbol), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                }
+                // The symbol alone in its colour, no square behind it (iOS `TrendsChangeSummary.categoryMark`); a theme with
+                // plain symbols draws every behaviour's mark in its insights colour, since the hue names no measure.
+                Icon(journalSymbol(r.symbol), contentDescription = null,
+                     tint = if (forgePlainIcons) ForgeArea.INSIGHTS.accent(or = Forge.colors.accent) else behaviourTint(r.lookKey),
+                     modifier = Modifier.size(20.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(r.name, style = NoopType.headline, color = Palette.textPrimary)
                     Text(stringResource(R.string.forge_ih_lag_counts, lag, counts), style = NoopType.footnote, color = Palette.textSecondary)

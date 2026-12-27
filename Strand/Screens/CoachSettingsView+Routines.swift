@@ -249,7 +249,7 @@ extension CoachSettingsView {
                 }
                 if briefOn {
                     HStack {
-                        Text("Time").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        Text(String(localized: "time.clock", defaultValue: "Time")).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         Spacer(minLength: 8)
                         DatePicker("Morning brief time", selection: $briefTime,
                                    displayedComponents: .hourAndMinute)
@@ -330,7 +330,7 @@ extension CoachSettingsView {
                     switch checkInMode {
                     case .fixed:
                         HStack {
-                            Text("Time").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                            Text(String(localized: "time.clock", defaultValue: "Time")).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             Spacer(minLength: 8)
                             DatePicker("Check-in time", selection: $checkInTime, displayedComponents: .hourAndMinute)
                                 .labelsHidden()

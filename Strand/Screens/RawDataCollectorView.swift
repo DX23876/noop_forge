@@ -14,7 +14,9 @@ struct RawDataCollectorView: View {
     @State private var confirmDeleteAll = false
     @State private var exportError: String?
     @State private var deleteError: String?
-    @State private var imuCoverage: [String: String] = [:]
+    @State private var imuCoverage: [String: RawDataCoverage] = [:]
+    /// The newest decoded second in the store: how far the strap's history has come.
+    @State private var latestSensorTs: Int?
     @State private var historicalFrom = Date().addingTimeInterval(-3_600)
     @State private var historicalTo = Date()
     @State private var markerDraft: MarkerDraft?
@@ -31,7 +33,7 @@ struct RawDataCollectorView: View {
     var body: some View {
         ScreenScaffold(
             title: "Raw Data Collector",
-            subtitle: "Record a bounded 100 Hz motion session and export its complete timeline."
+            subtitle: "Record a 100 Hz motion session, fill Bluetooth gaps from the strap's history and export the complete timeline."
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 coverageCard
@@ -45,7 +47,14 @@ struct RawDataCollectorView: View {
             // duplicate arm, so this is safe when capture never stopped.
             if let active = store.active, live.bonded { _ = model.ble.startGroundTruthRawCapture(sessionId: active.id) }
             await refreshImuCoverage()
+            // How far behind the decoded seconds are changes while the page is open.
+            while !Task.isCancelled {
+                await readLatestSensor()
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
         }
+        // A finished sync can have filled a session's gaps.
+        .onChangeCompat(of: live.lastSyncedAt) { _ in Task { await refreshImuCoverage() } }
         .onChangeCompat(of: live.bonded) { bonded in
             if bonded, let active = store.active { _ = model.ble.startGroundTruthRawCapture(sessionId: active.id) }
         }
@@ -90,9 +99,10 @@ struct RawDataCollectorView: View {
                 Text(live.connected ? "Band: connected\(live.bonded ? " + paired" : "; pairing")"
                                     : "Band: disconnected")
                     .foregroundStyle(live.connected ? StrandPalette.statusPositive : StrandPalette.statusCritical)
-                Text(live.backfilling
-                     ? "History sync: running (\(live.syncChunksThisSession) chunks)"
-                     : "History sync: idle")
+                historyLine
+                    .foregroundStyle(StrandPalette.textSecondary)
+                sensorLine
+                    .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
                 if let active = store.active {
                     Text("Realtime IMU: session active since \(Self.time(active.startedAtMs))")
@@ -101,6 +111,19 @@ struct RawDataCollectorView: View {
             }
             .font(StrandFont.subhead)
         }
+    }
+
+    private var historyLine: Text {
+        if live.backfilling { return Text("History sync: running (\(live.syncChunksThisSession) chunks)") }
+        guard let at = live.lastSyncedAt else { return Text("History sync: no completed sync recorded") }
+        return Text("History sync completed: \(Self.time(Int64(at * 1_000)))")
+    }
+
+    private var sensorLine: Text {
+        guard let latestSensorTs else { return Text("Decoded 1 Hz sensors: none") }
+        let seconds = max(0, Int(Date().timeIntervalSince1970) - latestSensorTs)
+        let age = seconds < 60 ? String(localized: "\(seconds) s") : DurationText.words(seconds / 60)
+        return Text("Decoded 1 Hz sensors: \(age) behind")
     }
 
     @ViewBuilder private var controls: some View {
@@ -148,7 +171,8 @@ struct RawDataCollectorView: View {
     }
 
     private func sessionCard(_ session: RawDataSessionStore.Session) -> some View {
-        let coverageText = imuCoverage[session.id, default: "no complete seconds"]
+        let coverage = imuCoverage[session.id] ?? RawDataCoverage(coveredSeconds: 0, expectedSeconds: 0,
+                                                                  startupSeconds: 0, bytes: 0)
         return StrandCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text(Self.range(session)).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -164,10 +188,15 @@ struct RawDataCollectorView: View {
                                               from: Date(timeIntervalSince1970: Double(session.startedAtMs) / 1_000), to: $0) }
                     ))
                 }
-                Text(session.active ? String(localized: "Export status: recording")
-                     : String(localized: "IMU: \(coverageText)"))
+                Text(session.active ? String(localized: "Export status: recording") : exportState(session, coverage))
                     .font(StrandFont.caption)
-                    .foregroundStyle(session.active ? StrandPalette.statusWarningForeground : StrandPalette.statusPositive)
+                    .foregroundStyle(!session.active && coverage.isComplete ? StrandPalette.statusPositive
+                                     : StrandPalette.statusWarningForeground)
+                if !session.active, let line = coverage.line {
+                    Text(String(localized: "IMU: \(line)"))
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
                 if let exportedAt = session.lastExportedAtMs {
                     Text(String(localized: "Last exported \(Self.time(exportedAt)) · export remains available"))
                         .font(StrandFont.caption)
@@ -208,6 +237,17 @@ struct RawDataCollectorView: View {
                     .disabled(session.active || exportingId != nil)
             }
         }
+    }
+
+    private func exportState(_ session: RawDataSessionStore.Session, _ coverage: RawDataCoverage) -> String {
+        guard let end = session.endedAtMs else { return String(localized: "Export status: recording") }
+        return coverage.state(historyReaches: latestSensorTs.map { Int64($0) * 1_000 >= end } ?? false,
+                              end: Self.time(end))
+    }
+
+    private func readLatestSensor() async {
+        guard let store = await model.repo.storeHandle() else { return }
+        latestSensorTs = (try? await store.latestHRSampleTs(deviceId: model.ble.deviceId)) ?? nil
     }
 
     private func markerSheet(_ initial: MarkerDraft) -> some View {
@@ -353,9 +393,9 @@ struct RawDataCollectorView: View {
             let first = stats.firstTs.flatMap { $0 <= Int64(bounds.from + 1) ? Int($0) : nil }
             let from = session.capturedStartedAtMs == nil ? bounds.from : max(bounds.from, first ?? bounds.from)
             let expected = max(0, bounds.to - from + 1)
-            let bytes = ByteCountFormatter.string(fromByteCount: stats.bytes, countStyle: .file)
-            let readiness = expected > 0 && stats.coveredSeconds == expected ? "ready" : "incomplete"
-            imuCoverage[session.id] = "\(stats.coveredSeconds)/\(expected) s · \(bytes) · \(readiness)"
+            imuCoverage[session.id] = RawDataCoverage(coveredSeconds: min(stats.coveredSeconds, expected),
+                                                      expectedSeconds: expected,
+                                                      startupSeconds: max(0, from - bounds.from), bytes: stats.bytes)
         }
     }
 

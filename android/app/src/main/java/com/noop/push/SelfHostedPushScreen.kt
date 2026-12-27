@@ -270,7 +270,7 @@ fun SelfHostedPushScreen() {
                     ?: snapshot.capabilitiesCheckedAt.takeIf { savedEndpointMatches }
                 when (val probe = capabilityProbe) {
                     is CapabilityProbeUi.Failure -> Text(
-                        pushFailureMessage(context, probe.failure),
+                        pushFailureMessage(probe.failure),
                         style = NoopType.footnote,
                         color = Palette.statusWarningForeground,
                     )
@@ -388,7 +388,7 @@ fun SelfHostedPushScreen() {
         SettingsCard(
             icon = Icons.Filled.CloudUpload,
             title = stringResource(R.string.push_status_title),
-            blurb = stringResource(R.string.push_status_detail),
+            blurb = com.noop.core.StudioText.t("The status never shows your token or the address."),
         ) {
             if (active) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Palette.accent)

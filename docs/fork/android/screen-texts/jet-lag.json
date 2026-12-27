@@ -1,0 +1,4 @@
+{"open_at_most": 2, "texts": [
+  {"text": "Day {} of {}: {} compared with before.", "file": "ForgeJetLag.swift", "why": "open"},
+  {"text": "Today: daylight {} to {}, keep the light low {} to {}, bed around {}.", "file": "ForgeJetLag.swift", "why": "open"}
+]}

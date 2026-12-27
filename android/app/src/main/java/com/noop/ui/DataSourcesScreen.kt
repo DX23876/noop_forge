@@ -573,22 +573,9 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
             icon = Icons.Filled.Bluetooth,
             subtitle = uiString(R.string.data_sources_whoop_live_subtitle),
         ) {
-            val (label, tone) = when {
-                // encryptedBond, not bonded — see strapStatusTitle. A 5/MG streaming over the open
-                // profile has bonded == true with no pairing at all, and after #1635 hello suppression it
-                // stays there for good rather than passing through.
-                //
-                // "Live HR" reads a little wide here: bonded means REACHABLE, not currently streaming. It
-                // survives the stream stopping (take the strap off mid-link and it stays true), and the
-                // unbonded offload probe is a second way in — it sets bonded on a strap that answered a
-                // command without ever having sent an HR reading. Both are the same state: reachable over
-                // the open profile, never encrypted.
-                live.encryptedBond -> uiString(R.string.data_sources_status_bonded_streaming) to StrandTone.Positive
-                live.bonded -> uiString(R.string.data_sources_status_live_hr) to StrandTone.Warning
-                live.connected -> uiString(R.string.data_sources_status_connecting) to StrandTone.Warning
-                else -> uiString(R.string.data_sources_status_disconnected) to StrandTone.Critical
+            com.noop.ui.forge.rememberLinkWords(live)?.let {
+                StatePill(title = it.title, tone = it.tone, showsDot = true, pulsing = it.link == "connecting")
             }
-            StatePill(title = label, tone = tone, showsDot = true, pulsing = live.connected && !live.bonded)
             val strapBroadcastTitle = uiString(R.string.raw_diag_broadcast_hr)
             val strapBroadcastDescription = uiString(R.string.data_sources_band_broadcast_description)
             Row(

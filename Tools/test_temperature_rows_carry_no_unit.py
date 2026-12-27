@@ -19,11 +19,15 @@ from __future__ import annotations
 
 import re
 import unittest
-import xml.etree.ElementTree as ET
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_audit import android_values  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "android/app/src/main/res"
+FOLDERS = [RES / "values", *sorted(p.parent for p in RES.glob("values-*/strings.xml"))]
 
 # Every line that states a skin-temperature deviation. The breakdown's two were the first found; the
 # score page and the cycle page printed the same engine figure under their own fixed "°C".
@@ -36,35 +40,32 @@ UNIT = re.compile(r"°|(?:^|[\s(])[CF](?:$|[\s).,·])")
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z@]")
 
 
-def strings(path: Path) -> dict[str, str]:
-    return {el.get("name"): "".join(el.itertext()) for el in ET.parse(path).getroot()
-            if el.tag == "string" and el.get("name")}
 
 
 class TemperatureRowTests(unittest.TestCase):
     def test_no_locale_names_the_unit_in_the_string(self):
-        files = [RES / "values/strings.xml", *sorted(RES.glob("values-*/strings.xml"))]
+        files = FOLDERS
         self.assertGreater(len(files), 1, "no locale files found")
         for path in files:
-            table = strings(path)
+            table = android_values(path)
             for key in KEYS:
-                with self.subTest(locale=path.parent.name, key=key):
-                    self.assertIn(key, table, f"{key} is missing from {path.parent.name}")
+                with self.subTest(locale=path.name, key=key):
+                    self.assertIn(key, table, f"{key} is missing from {path.name}")
                     value = table[key]
                     self.assertIsNone(
                         UNIT.search(value),
-                        f"{path.parent.name}/{key} names a temperature unit itself ({value!r}); the "
+                        f"{path.name}/{key} names a temperature unit itself ({value!r}); the "
                         f"figure carries it, so this one is wrong for a Fahrenheit reader")
 
     def test_each_line_takes_exactly_the_one_figure(self):
         """One placeholder, because the figure arrives whole: number, sign and unit together."""
-        for path in [RES / "values/strings.xml", *sorted(RES.glob("values-*/strings.xml"))]:
-            table = strings(path)
+        for path in FOLDERS:
+            table = android_values(path)
             for key in KEYS:
-                with self.subTest(locale=path.parent.name, key=key):
+                with self.subTest(locale=path.name, key=key):
                     found = PLACEHOLDER.findall(table[key].replace("%%", ""))
                     self.assertEqual(1, len(found),
-                                     f"{path.parent.name}/{key} takes {len(found)} values, not 1")
+                                     f"{path.name}/{key} takes {len(found)} values, not 1")
 
 
 if __name__ == "__main__":

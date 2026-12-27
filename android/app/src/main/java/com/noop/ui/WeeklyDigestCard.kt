@@ -74,6 +74,7 @@ fun buildWeeklyDigest(
     restTraits: com.noop.analytics.RestTraitLookup,
     anchorDay: String = logicalDayKeyNow(),
     effortDisplayFactor: Double = 1.0,
+    firstWeekday: Int = 2,
 ): WeeklyDigest {
     val charge = HashMap<String, Double>()
     val effort = HashMap<String, Double>()
@@ -98,6 +99,7 @@ fun buildWeeklyDigest(
         ),
         anchorDay = anchorDay,
         effortDisplayFactor = effortDisplayFactor,
+        firstWeekday = firstWeekday,
     )
 }
 
@@ -112,7 +114,8 @@ fun WeeklyDigestCard(vm: AppViewModel, modifier: Modifier = Modifier) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
     val factor = effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current))
     val traits by vm.restTraits.collectAsStateWithLifecycle()
-    val digest = buildWeeklyDigest(days, traits, effortDisplayFactor = factor)
+    val sundayFirst = com.noop.ui.forge.WeekStartPrefs.sundayFirst(LocalContext.current)
+    val digest = buildWeeklyDigest(days, traits, effortDisplayFactor = factor, firstWeekday = if (sundayFirst) 1 else 2)
     if (digest.isEmpty) return
     NoopCard(modifier = modifier) {
         WeeklyDigestContent(digest = digest, compact = true)

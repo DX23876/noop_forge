@@ -418,6 +418,7 @@ struct RhythmAgeAboutSheet: View {
     private static let paper = URL(string: "https://doi.org/10.1038/s41746-024-01111-x")!
     /// Cited as published, never translated.
     private static let citation = "Shim, Fleisch & Barata, npj Digital Medicine 2024"
+    @State private var pageTop = PageTop()
 
     var body: some View {
         NavigationStack {
@@ -448,8 +449,10 @@ struct RhythmAgeAboutSheet: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(NoopMetrics.space4)
+                .pageTopColumn(pageTop)
             }
             .background(StrandPalette.surfaceBase)
+            .pageTopBar(Text("Daily rhythm"), pageTop)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .tint(StrandPalette.agelessYoungDeep)

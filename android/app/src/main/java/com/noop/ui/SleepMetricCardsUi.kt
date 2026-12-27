@@ -131,7 +131,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         { mod ->
             SparkTile(
                 mod, forge = forge, label = stringResource(R.string.l10n_health_screen_respiratory_1cd8c175),
-                value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                value = m.respiratory.latest?.let(VitalNumber::breathing) ?: "—",
                 caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
                 accent = Palette.metricPurple,
                 spark = m.respiratory.series, sparkColor = Palette.metricPurple,

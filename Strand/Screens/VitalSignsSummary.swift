@@ -317,7 +317,7 @@ enum BodyVitalSigns {
                 label: String(localized: "Resp Rate"),
                 unit: "/min",
                 value: respRow?.value,
-                format: { VitalNumber.localized(String(format: "%.1f", $0)) },
+                format: { VitalNumber.breathing($0) },
                 banding: VitalBands.band(
                     value: respRow?.value,
                     history: history(before: respRow?.day, respPoints),
@@ -518,4 +518,7 @@ enum VitalNumber {
         let separator = locale.decimalSeparator ?? "."
         return separator == "." ? figure : figure.replacingOccurrences(of: ".", with: separator)
     }
+
+    /// Breaths a minute with one decimal, on every page: Sleep rounded to 15 the night Today and Health called 14.5.
+    static func breathing(_ perMinute: Double) -> String { localized(String(format: "%.1f", perMinute)) }
 }

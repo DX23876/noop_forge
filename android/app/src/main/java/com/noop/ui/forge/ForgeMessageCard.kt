@@ -409,6 +409,8 @@ private val PEEK = 10.dp
 /** How far a finger moves before the card follows, and how much of the page's edge belongs to the way back. */
 private val EDGE = 24.dp
 private val TIP = 11.dp
+/** Milliseconds the old words take to go before new ones come in their place. */
+private const val WORDS_OUT = 120
 
 /**
  * The front card, the edges of the next two behind it, and what a finger does with them (iOS `ForgeMessageStackView`).
@@ -425,7 +427,10 @@ internal fun ForgeMessageStack(centre: ForgeMessageCentre, rings: ForgeMessageRi
     val transition = updateTransition(stage, label = "messages")
     if (transition.currentState == 2 && transition.targetState == 2) return
     transition.AnimatedContent(transitionSpec = {
-        fadeIn(tween(200)) togetherWith fadeOut(tween(if (initialState == 0) 0 else 200)) using
+        // One text gives its place to the other: the old one is gone before the new one comes (iOS `ForgeWordsInTurn`).
+        // The last card left the page already, so nothing of it is waited for.
+        val out = if (initialState == 0) 0 else WORDS_OUT
+        fadeIn(tween(200, delayMillis = out)) togetherWith fadeOut(tween(out)) using
             SizeTransform(clip = false) { _, _ -> spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow) }
     }) { at ->
         when (at) {

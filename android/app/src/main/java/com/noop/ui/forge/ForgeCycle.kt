@@ -309,8 +309,9 @@ private fun CycleOptIn(onTurnOn: () -> Unit, showFertile: Boolean) {
         Spacer(Modifier.height(ForgeMetrics.space3))
         // In the page's own accent, the period red the dial and the log use, not the app's blue (as iOS).
         Text(stringResource(R.string.forge_cy_turn_on_cycle_tracking), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
-             color = colors.onCyclePeriod, textAlign = TextAlign.Center,
-             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).background(colors.cyclePeriod, CircleShape)
+             color = ForgeArea.CYCLE.onAccent(or = colors.onCyclePeriod), textAlign = TextAlign.Center,
+             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                 .background(ForgeArea.CYCLE.accent(or = colors.cyclePeriod), CircleShape)
                  .clickable(role = Role.Button, onClick = onTurnOn).padding(vertical = 14.dp))
         Spacer(Modifier.height(ForgeMetrics.space3))
         CycleFooter(showFertile)
@@ -470,7 +471,8 @@ private fun signed(v: Double, digits: Int): String =
 @Composable
 private fun CycleTopicCard(topic: CycleTopic, phase: CyclePhase, snap: CycleSnapshot, push: CyclePush?, onClick: () -> Unit) {
     val colors = Forge.colors
-    val tint = phase.color()
+    // The topic's symbol is chrome: a theme's cycle colour replaces the phase's hue (the phase stays named).
+    val tint = ForgeArea.CYCLE.accent(or = phase.color())
     ForgeCard(Modifier.width(250.dp).heightIn(min = 190.dp).fillMaxHeight().clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
@@ -509,8 +511,9 @@ private fun CycleTopicPage(topic: CycleTopic, phase: CyclePhase, snap: CycleSnap
                  style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.surface,
                  modifier = Modifier.background(tint, CircleShape).padding(horizontal = ForgeMetrics.space3, vertical = 6.dp))
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.size(84.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(topic.icon, contentDescription = null, tint = tint.legibleOnWash(0.14f), modifier = Modifier.size(40.dp))
+            val symbolTint = ForgeArea.CYCLE.accent(or = tint)
+            Box(Modifier.size(84.dp).background(symbolTint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(topic.icon, contentDescription = null, tint = symbolTint.legibleOnWash(0.14f), modifier = Modifier.size(40.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(stringResource(topic.title), style = Forge.type.title1, color = colors.text)

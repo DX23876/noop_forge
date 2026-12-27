@@ -38,6 +38,9 @@ struct HydrationView: View {
     /// #798 - the user's custom container size (ml), editable from the custom-size sheet. Persisted local-only.
     @AppStorage(HydrationStore.customSizeKey) private var customSizeML = HydrationStore.localCupML
     @State private var showCustomSizeSheet = false
+    @State private var confirmClear = false
+    /// Whether there is water logged by hand to take away. One listed drink has its own trash.
+    private var canClear: Bool { totalML - importedML >= 1 && entries.count != 1 }
     /// Observed, so the page redraws when the wearer changes the unit.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     private var units: WaterUnits { WaterUnits(stored: unitSystemRaw) }
@@ -51,7 +54,7 @@ struct HydrationView: View {
     /// The day's water as it stands beside its goal.
     private var shownTotal: WaterUnits.Figure { units.total(totalML, of: Double(goalML)) }
     private var fraction: Double { HydrationGoal.fraction(totalML: totalML, goalML: goalML) }
-    private var percent: Int { HydrationGoal.percent(totalML: totalML, goalML: goalML) }
+    private var percent: Int { WaterUnits.percent(totalML, of: Double(goalML)) }
 
     var body: some View {
         ScreenScaffold(title: "Hydration",
@@ -102,6 +105,31 @@ struct HydrationView: View {
                 customSizeML = newML
                 showCustomSizeSheet = false
             } onCancel: { showCustomSizeSheet = false }
+        }
+        .confirmationDialog("Clear today's water?", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("Clear today", role: .destructive) {
+                Task {
+                    _ = await repo.clearHydration()
+                    reloadTick &+= 1
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Everything you logged by hand today is removed. Water from other apps stays.")
+        }
+    }
+
+    /// Takes away the whole day's hand-logged water, after a question.
+    @ViewBuilder private var clearButton: some View {
+        if canClear {
+            Button(role: .destructive) { confirmClear = true } label: {
+                Label("Clear today", systemImage: "trash")
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.statusCritical)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -224,6 +252,7 @@ struct HydrationView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                clearButton
             }
         } else {
             entriesSection
@@ -269,7 +298,7 @@ struct HydrationView: View {
     // MARK: - Frosted card helper (matches LiquidTodayView.card: rounded 22 + resting hairline)
 
     private func card<V: View>(padding: CGFloat = 16, @ViewBuilder _ content: () -> V) -> some View {
-        content()
+        VStack(alignment: .leading, spacing: NoopMetrics.gap) { content() }
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
@@ -345,6 +374,7 @@ struct HydrationView: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
+                    clearButton
                 }
             }
         }

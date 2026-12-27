@@ -43,6 +43,8 @@ struct EnergyDetailView: View {
 
     private var isToday: Bool { selectedDay == Repository.localDayKey(Date()) }
 
+    @State private var pageTop = PageTop()
+
     private var selectedSummary: DailyEnergySummary? {
         summaries.last { $0.day == selectedDay }
     }
@@ -81,6 +83,7 @@ struct EnergyDetailView: View {
             // Restrained surfaces (Liquid Today redesign): the cards rest on their fill, without the
             // slate hairline. Presentation only; every value and source below is unchanged.
             .environment(\.noopQuietCardRims, true)
+            .pageTopColumn(pageTop)
         }
         #if os(iOS)
         .modifier(StatusBarContentFade())
@@ -93,6 +96,7 @@ struct EnergyDetailView: View {
             #endif
         }
         .navigationTitle(NoopVisualStyle.skin == .forge ? Text(verbatim: "") : Text("Energy"))
+        .pageTopBar(Text("Energy"), pageTop)
         // The day control belongs in the bar, beside the title it qualifies — a second large
         // "Energy" heading inside the scroll view just to host it printed the screen's name twice.
         .toolbar {

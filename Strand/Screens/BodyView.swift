@@ -64,6 +64,8 @@ struct BodyView: View {
         var id: String { rawValue }
     }
 
+    @State private var pageTop = PageTop()
+
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
@@ -93,11 +95,13 @@ struct BodyView: View {
                 }
             }
             .padding(NoopMetrics.gap)
+            .pageTopColumn(pageTop)
             DemoScrollBottomAnchor()
         }
         #if os(iOS)
         .modifier(StatusBarContentFade())
         #endif
+        .pageTopBar(Text("Body"), pageTop)
         .background {
             #if os(iOS)
             if NoopVisualStyle.skin == .forge { ForgeSharedScreenBackground() }

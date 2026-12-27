@@ -617,7 +617,8 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                     if (ForgeDesign.preview) {
                         // The new design's pacer, as on iOS: a soft disc that widens on the inhale and narrows on the
                         // exhale, with a crisp rim. The same `orbProgress`, so reduced motion parks it at the same size.
-                        val tint = Palette.restColor
+                        // The calm area's colour under a theme that sets one (iOS `ThemeArea.stress`).
+                        val tint = com.noop.ui.forge.ForgeArea.STRESS.accent(or = Palette.restColor)
                         Canvas(Modifier.size(280.dp)) {
                             val radius = size.minDimension / 2 * (0.52f + 0.48f * orbProgress)
                             drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.34f), tint.copy(alpha = 0.10f)),
@@ -1494,7 +1495,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     }
                     when {
                         !canBuzz -> Text(
-                            uiString(R.string.l10n_breathe_screen_connect_your_strap_calm_me_is_71314744),
+                            com.noop.core.StudioText.t("Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap."),
                             style = NoopType.footnote, color = Palette.textTertiary)
                         !canRun -> Text(
                             uiString(R.string.l10n_breathe_screen_waiting_for_a_resting_heart_rate_980cedbf),

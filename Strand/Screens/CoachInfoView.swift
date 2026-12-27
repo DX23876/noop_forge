@@ -34,6 +34,8 @@ struct CoachFirstUseSheet: View {
     /// recolors the More tab and the rest of Coach's screens. See `CoachIconColors`.
     @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var appleHealthColors = AppleInspiredColorsPrefs.defaultEnabled
 
+    @State private var pageTop = PageTop()
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -86,9 +88,11 @@ struct CoachFirstUseSheet: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .pageTopColumn(pageTop)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             .navigationTitle("")
+            .pageTopBar(Text("Before you talk to your coach"), pageTop)
             #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

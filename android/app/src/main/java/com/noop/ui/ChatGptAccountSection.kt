@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.alpha
@@ -38,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
+import com.noop.core.StudioText
+import com.noop.ui.forge.ForgeMetrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -60,6 +64,8 @@ internal fun ChatGptAccountSection(vm: CoachViewModel) {
     }.value
     // OpenAI's guidelines ask for a one-time note on the first sign-in that the plan is now in use.
     var welcomed by rememberSaveable { mutableStateOf(NoopPrefs.chatGptWelcomed(context)) }
+    var askSignOut by rememberSaveable { mutableStateOf(false) }
+    if (askSignOut) SignOutOfChatGptDialog(vm) { askSignOut = false }
     // Neither the account nor the sign-in button before that: a signed-in wearer would see "Continue with ChatGPT".
     if (!read) return
 
@@ -79,7 +85,8 @@ internal fun ChatGptAccountSection(vm: CoachViewModel) {
                      modifier = Modifier.clickable { uri.openUri(CHATGPT_USAGE_URL) })
                 Spacer(Modifier.weight(1f))
                 Text(stringResource(R.string.chatgpt_sign_out), style = NoopType.subhead, color = Palette.statusCritical,
-                     modifier = Modifier.clickable { vm.signOutOfChatGpt(context) })
+                     modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { askSignOut = true }
+                         .heightIn(min = ForgeMetrics.minHitTarget).wrapContentHeight())
             }
         } else {
             Text(stringResource(R.string.chatgpt_intro), style = NoopType.subhead, color = Palette.textSecondary)
@@ -103,6 +110,23 @@ internal fun ChatGptAccountSection(vm: CoachViewModel) {
                 Text(stringResource(R.string.chatgpt_welcome_ok))
             }
         },
+    )
+}
+
+/** Signing out revokes the access at OpenAI, so it asks first, like forgetting a key (iOS `signOutOfChatGPTButton`). */
+@Composable
+internal fun SignOutOfChatGptDialog(vm: CoachViewModel, onClose: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(StudioText.t("Sign out of ChatGPT?")) },
+        text = { Text(StudioText.t("Signs Forge out of your ChatGPT account. Your conversations stay.")) },
+        confirmButton = {
+            TextButton(onClick = { onClose(); vm.signOutOfChatGpt(context) }) {
+                Text(stringResource(R.string.chatgpt_sign_out), color = Palette.statusCritical)
+            }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.forge_cancel)) } },
     )
 }
 

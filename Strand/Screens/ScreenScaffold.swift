@@ -45,6 +45,9 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = false
     @Environment(\.settingsInlineTitle) private var settingsInlineTitle
+    @Environment(\.pageNamedOutside) private var pageNamedOutside
+    /// Held, not observed: scrolling past the title redraws the bar's title and never the page.
+    @State private var pageTop = PageTop()
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -53,6 +56,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             // at-root tab re-tap can bring the screen back to the very top. Layout-neutral.
             Color.clear.frame(height: 0).id(screenScaffoldTopAnchorID)
             column
+            .pageTopColumn(pageTop)
             #if os(iOS)
             // One shared page gutter keeps every screen aligned with Today and the grouped lists.
             .padding(.horizontal, NoopMetrics.pageMargin)
@@ -109,6 +113,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
         }
         .modifier(RefreshableIfNeeded(onRefresh: onRefresh))
         .modifier(SettingsInlineTitle(name: settingsInlineTitle ? title : nil))
+        .pageTopBar(settingsInlineTitle || pageNamedOutside ? nil : title.map { Text($0) }, pageTop)
         .modifier(HardTopEdgeIfPinned(active: pinnedHeader != nil))
         #if DEBUG
         .task {
@@ -481,7 +486,7 @@ struct SyncingHistoryNote: View {
         HStack(spacing: 10) {
             StatePill("Syncing strap history…", tone: .accent, pulsing: true)
             if chunks > 0 {
-                Text("\(chunks) chunks pulled")
+                Text("\(chunks) parts loaded")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
@@ -556,6 +561,76 @@ extension EnvironmentValues {
     }
 }
 
+/// Whether a page's own title has scrolled away under the bar. A class so that only the bar's title follows it: a page
+/// that observed it would rebuild every card at the moment the title passes.
+@MainActor
+final class PageTop: ObservableObject {
+    @Published var titleGone = false
+}
+
+private struct PageNamedOutsideKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Set by a page that names itself in the bar and shows a scaffold screen as one of its parts.
+    var pageNamedOutside: Bool {
+        get { self[PageNamedOutsideKey.self] }
+        set { self[PageNamedOutsideKey.self] = newValue }
+    }
+}
+
+/// The one top every pushed page has (2026-12-27): the page's name stands large in the content; once it has scrolled
+/// away the bar shows it small, and the page fades out under the bar instead of running readable behind the back button
+/// and the clock. `ScreenScaffold` does it for its pages; a page with a `ScrollView` of its own marks its column with
+/// `pageTopColumn` and itself with `pageTopBar` (the iPhone's own pages have `ForgeDetailHeader` and `forgeDetailBar`).
+/// `Tools/test_page_tops.py` refuses a page with neither.
+extension View {
+    @ViewBuilder func pageTopColumn(_ top: PageTop) -> some View {
+        #if os(iOS)
+        modifier(PageTopColumn(top: top))
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder func pageTopBar(_ title: Text?, _ top: PageTop) -> some View {
+        #if os(iOS)
+        if NoopVisualStyle.skin == .forge, let title {
+            toolbar { ToolbarItem(placement: .principal) { PageTopTitle(title: title, top: top) } }
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}
+
+#if os(iOS)
+private struct PageTopColumn: ViewModifier {
+    let top: PageTop
+    /// How far the column has moved up once its title is out of sight.
+    @ScaledMetric(relativeTo: .title) private var titleHeight: CGFloat = 44
+
+    func body(content: Content) -> some View {
+        let height = titleHeight
+        content.onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -height } action: { top.titleGone = $0 }
+    }
+}
+
+private struct PageTopTitle: View {
+    let title: Text
+    @ObservedObject var top: PageTop
+
+    var body: some View {
+        title.font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
+            .opacity(top.titleGone ? 1 : 0)
+            .accessibilityHidden(!top.titleGone)
+    }
+}
+#endif
+
 #if os(iOS)
 /// Fades scroll content out under the top safe area (status bar, Dynamic Island, a transparent navigation
 /// bar). The tab roots hide their navigation bar, so iOS 26's scroll edge effect has no bar to attach to
@@ -565,15 +640,13 @@ extension EnvironmentValues {
 /// to edge.
 struct StatusBarContentFade: ViewModifier {
     var active = true
-    /// More clear room under the status bar, for a page whose floating back button sits there without a bar.
-    var extraTop: CGFloat = 0
 
     func body(content: Content) -> some View {
         if active {
             content.mask {
                 GeometryReader { proxy in
                     VStack(spacing: 0) {
-                        Color.clear.frame(height: proxy.safeAreaInsets.top + extraTop)
+                        Color.clear.frame(height: proxy.safeAreaInsets.top)
                         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                             .frame(height: 18)
                         Color.black

@@ -117,6 +117,7 @@ struct RaceShoesView: View {
     @State private var page: RaceFormPage?
     @State private var open: String?
     @State private var deleting: String?
+    @State private var pageTop = PageTop()
 
     var body: some View {
         ScrollView {
@@ -124,9 +125,11 @@ struct RaceShoesView: View {
                 if let page { RaceFormView(page: page, apply: apply) } else { ForgeLinesLoading(lines: 4).forgeCard() }
             }
             .padding(16)
+            .pageTopColumn(pageTop)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .pageTopBar(page.map { Text(verbatim: $0.title) }, pageTop)
         .task { page = await studio.shoesPage(open: open, repo: repo) }
         .confirmationDialog(String(localized: "Delete these shoes?"), isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
                             titleVisibility: .visible, presenting: deleting) { id in
@@ -154,6 +157,7 @@ struct RaceSweatView: View {
     @State private var form: SweatForm?
     @State private var last: SavedSweatTest?
     @State private var error: String?
+    @State private var pageTop = PageTop()
 
     private var page: RaceFormPage? {
         guard var p = form?.page(last: last) else { return nil }
@@ -165,12 +169,13 @@ struct RaceSweatView: View {
         VStack(spacing: 0) {
             if let page {
                 if let p = page.preview { RacePreviewStrip(title: p.title, value: p.value, detail: p.detail) }
-                ScrollView { RaceFormView(page: page, apply: apply).padding(16) }
+                ScrollView { RaceFormView(page: page, apply: apply).padding(16).pageTopColumn(pageTop) }
                 RaceStepBar(title: page.done ?? "") { save() }
             } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .pageTopBar(page.map { Text(verbatim: $0.title) }, pageTop)
         .task {
             guard form == nil else { return }
             last = await studio.lastSweatTest(repo: repo)

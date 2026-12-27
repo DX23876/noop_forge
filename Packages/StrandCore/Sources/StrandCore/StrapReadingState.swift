@@ -7,7 +7,9 @@ import Foundation
 /// Analysis migration required: no. Presentation only.
 public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     case notConnected
-    /// The radio is up or being looked for, but nothing may be believed yet.
+    /// No link yet, and the phone is looking for the strap.
+    case searching
+    /// The radio link is up, but nothing may be believed yet.
     case connecting
     /// Connected and not on the body, as far as the device says.
     case offWrist
@@ -40,7 +42,7 @@ public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     }
 
     public static func resolve(_ f: Facts) -> StrapReadingState {
-        guard f.connected else { return f.searching ? .connecting : .notConnected }
+        guard f.connected else { return f.searching ? .searching : .notConnected }
         guard f.trusted else { return .connecting }
         // A heartbeat that arrives beats an older "taken off".
         if f.hasPulse { return f.fullyPaired ? .good : .pulseOnly }
@@ -48,5 +50,30 @@ public enum StrapReadingState: String, Codable, CaseIterable, Sendable {
     }
 
     /// Whether the device is there at all. The header shows a level only then, and Live a page of readings.
-    public var isLinked: Bool { self != .notConnected }
+    public var isLinked: Bool { self != .notConnected && self != .searching }
+}
+
+/// Whether the strap is there and how far it can be used, without the reading: what a pill, a row or the Mac's sidebar
+/// says about the link (2026-12-27). Settings said "Bonded · streaming" and a red "Disconnected" where Today and Live said
+/// "Connected" and "Not connected". Every such place asks this, from the same facts as `StrapReadingState`.
+///
+/// Analysis migration required: no. Presentation only.
+public enum StrapLinkState: String, Codable, CaseIterable, Sendable {
+    case notConnected
+    case searching
+    case connecting
+    /// The pulse arrives, but the strap is not paired in full: motion, buzzing, alarms and sync are missing. Never worded
+    /// as plain "Connected", because those features depend on the difference.
+    case partlyPaired
+    case connected
+
+    public static func resolve(_ f: StrapReadingState.Facts) -> StrapLinkState {
+        guard f.connected else { return f.searching ? .searching : .notConnected }
+        guard f.trusted || f.fullyPaired else { return .connecting }
+        return f.fullyPaired ? .connected : .partlyPaired
+    }
+
+    /// Something keeps the strap from being used in full while it is there. A strap that is merely out of reach is
+    /// neither this nor a fault, so no state here is ever drawn in red.
+    public var needsAttention: Bool { self == .partlyPaired || self == .connecting }
 }

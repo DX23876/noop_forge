@@ -1320,4 +1320,6 @@ object ForgeDisplaySize {
     val heroLarge = 48.sp
     /** 52: the largest figure on a page. */
     val heroMax = 52.sp
+    /** 84: the gap in years inside AgeLess's open ring. */
+    val ring = 84.sp
 }

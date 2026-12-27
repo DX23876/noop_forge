@@ -148,8 +148,7 @@ internal fun HealthLiveReadingsRow(onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 24.dp, height = 30.dp), contentAlignment = Alignment.Center) {
-            // A theme with plain symbols (Lumen) draws it in the accent, as iOS's blue pulse; the others keep the heart red.
-            Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = if (forgePlainIcons) colors.accent else colors.food,
+            Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = ForgeArea.HEALTH.accent(or = colors.food),
                  modifier = Modifier.size(17.dp))
         }
         Spacer(Modifier.width(12.dp))

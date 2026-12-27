@@ -136,6 +136,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
     var lastLoggedMl by remember { mutableStateOf<Int?>(null) }
     // The custom-amount dialog (the "custom container size" - log any ml the quick buttons don't cover).
     var showCustom by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
 
     val log: (Int) -> Unit = { amount ->
         scope.launch {
@@ -155,6 +156,8 @@ fun HydrationScreen(viewModel: AppViewModel) {
 
     val fraction = if (goalMl > 0) (totalMl / goalMl).toFloat() else 0f
     val accent = hydrationAccent
+    // The day beside its goal, figure and share from the core, as on Nutrition and the iPhone.
+    val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
 
     // #798 - the custom-amount entry. Logs any whole-ml amount the Sip/Cup/Bottle quick buttons don't
     // cover (a bespoke container), clamped to a sane upper bound, then routed through the SAME
@@ -169,6 +172,20 @@ fun HydrationScreen(viewModel: AppViewModel) {
                 showCustom = false
                 log(ml)
             },
+        )
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(StudioText.t("Clear today's water?")) },
+            text = { Text(StudioText.t("Everything you logged by hand today is removed. Water from other apps stays.")) },
+            confirmButton = {
+                TextButton(onClick = { confirmClear = false; remove((totalMl - importedMl).toInt()) }) {
+                    Text(StudioText.t("Clear today"), color = Palette.statusCritical)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(StudioText.t("Cancel")) } },
         )
     }
 
@@ -222,7 +239,6 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clearAndSetSemantics {},
                         ) {
-                            val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
                             CountUpText(
                                 value = shown.number,
                                 format = { shown.counting(it) },
@@ -253,11 +269,11 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             .fillMaxWidth()
                             .semantics {
                                 contentDescription =
-                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, com.noop.analytics.HydrationGoal.percent(totalMl, goalMl))
+                                    uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889, shown.percent ?: 0)
                             },
                     )
                     Text(
-                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, com.noop.analytics.HydrationGoal.percent(totalMl, goalMl)),
+                        uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, shown.percent ?: 0),
                         style = NoopType.footnote,
                         // On the card, not over the vessel: white vanished on the light hero fill.
                         color = Palette.textSecondary,
@@ -390,11 +406,11 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             val manualMl = (totalMl - importedMl).toInt()
                             if (manualMl > 0) {
                                 NoopButton(
-                                    text = uiString(R.string.l10n_hydration_screen_clear_today_1be870ea),
+                                    text = StudioText.t("Clear today"),
                                     leadingIcon = Icons.Filled.Delete,
                                     kind = NoopButtonKind.Secondary,
                                     modifier = Modifier.weight(1f),
-                                ) { remove(manualMl) }
+                                ) { confirmClear = true }
                             }
                         }
                     }

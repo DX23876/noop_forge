@@ -1590,7 +1590,7 @@ struct ForgeTodayView: View {
         return VStack(spacing: 10) {
             factRow(symbol: "sun.horizon.fill", tint: ForgeColor.rest, title: String(localized: "Woke up"),
                     detail: parts.joined(separator: " · "), value: DurationText.words(night.asleepMinutes),
-                    unit: String(localized: "asleep"))
+                    unit: String(localized: "asleep"), detailWhole: true)
             if night.deep + night.rem + night.light + night.awake > 0 {
                 ForgeStageStrip(deep: night.deep, rem: night.rem, light: night.light, awake: night.awake)
             }
@@ -1612,7 +1612,7 @@ struct ForgeTodayView: View {
         case .drink:
             NavigationLink(value: TabRoute.hydration) {
                 factRow(symbol: "drop.fill", tint: StrandPalette.metricCyan, title: String(localized: "Drink"), detail: String(localized: "Today so far"),
-                        time: time(entry), value: WaterText.number(WaterText.units.total(value)),
+                        time: time(entry), value: WaterText.number(WaterText.units.total(value, of: Double(repo.hydrationGoalML(profileSex: profile.sex)))),
                         unit: WaterText.unit(WaterText.units.total(value).measure))
                     .forgeEventTile()
             }
@@ -1674,14 +1674,27 @@ struct ForgeTodayView: View {
 
     /// The timeline's plain event, laid out like a mail: what happened and its time on the first line,
     /// the detail and its figure on the second, beside a round icon.
+    /// `detailWhole`: the detail is said in full (a night's times and its score), so where it does not fit beside the
+    /// figure, the figure takes the line below. Other details are lists (a meal's foods) and end after two lines.
     private func factRow(symbol: String, tint: Color, title: String, detail: String?, time: String? = nil,
-                         value: String?, unit: String) -> some View {
+                         value: String?, unit: String, detailWhole: Bool = false) -> some View {
         factRow(icon: AnyView(Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(tint)),
-                tint: tint, title: title, detail: detail, time: time, value: value, unit: unit)
+                tint: tint, title: title, detail: detail, time: time, value: value, unit: unit, detailWhole: detailWhole)
+    }
+
+    /// The figure of a timeline row with its unit small behind it.
+    private func factFigure(_ value: String, unit: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
+            if !unit.isEmpty {
+                Text(unit).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondaryOnPicture)
+            }
+        }
+        .lineLimit(1)
     }
 
     private func factRow(icon: AnyView, tint: Color, title: String, detail: String?, time: String?,
-                         value: String?, unit: String) -> some View {
+                         value: String?, unit: String, detailWhole: Bool = false) -> some View {
         HStack(alignment: .center, spacing: 12) {
             icon
                 .frame(width: 34, height: 34)
@@ -1694,22 +1707,27 @@ struct ForgeTodayView: View {
                         Text(time).font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
                     }
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if let detail {
-                        Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture).lineLimit(2)
-                    }
-                    Spacer(minLength: 6)
-                    if let value {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
-                            if !unit.isEmpty {
-                                Text(unit).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondaryOnPicture)
-                            }
+                if detailWhole, let detail, let value {
+                    let words = Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            words.lineLimit(1)
+                            Spacer(minLength: 6)
+                            factFigure(value, unit: unit)
                         }
-                        .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 3) {
+                            words.fixedSize(horizontal: false, vertical: true)
+                            factFigure(value, unit: unit).minimumScaleFactor(0.7)
+                        }
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if let detail {
+                            Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture).lineLimit(2)
+                        }
+                        Spacer(minLength: 6)
                         // The figure is the row's point: the detail beside it wraps, the figure never cuts off.
-                        .fixedSize()
-                        .layoutPriority(1)
+                        if let value { factFigure(value, unit: unit).fixedSize().layoutPriority(1) }
                     }
                 }
             }
@@ -2004,14 +2022,9 @@ struct ForgeTodayView: View {
         next.explanations = next.explanations.filter { !explanationIds.contains($0.value) }
         // The data's own notices: the Momentum signals worth an entry and a night still on the strap, each
         // through the week-long cooldown of its topic.
-        var momentumContext = DashboardMomentum.context(
-            displayDay: displayDay, allDays: allDays, hrvBaseline: repo.chargeBaselines?.hrv, restTraits: repo.restTraits,
-            dayKey: todayKey, isToday: true,
-            steps: DailyStepsReading.resolve(strapSteps: displayDay?.steps, appleSteps: nil, estimatedSteps: nil),
-            stepGoal: momentumStepGoal, live: DashboardMomentum.LiveInput(model: model),
-            trainingGuidance: repo.trainingGuidance)
-        // The morning talk and an honoured workout (memory coach plan, package 7), the same rows Android's feed builds.
-        momentumContext.moments = await repo.livelyMoments(now: now)
+        let momentumContext = await DashboardMomentum.todayContext(repo: repo, model: model, displayDay: displayDay,
+                                                                   allDays: allDays, dayKey: todayKey,
+                                                                   stepGoal: momentumStepGoal, now: now)
         let momentum = MomentumResolver.feed(context: momentumContext, snoozedRaw: momentumSnoozedRaw,
                                              lastKind: momentumLastKind, lastAt: momentumLastAt, retrospective: false)
         // The wake of a night that is still being scored, if there is one, with whether an offload is

@@ -16,6 +16,11 @@ Follow-ups are debt. A later commit settles one with `Android-closes: <sha of th
 `--debt` lists the open ones since the last release tag; `--debt --strict` fails while any is open, and a
 release is cut only when it passes.
 
+`--claims` lists every "Android:" line since the last release tag with the iOS files of its commit, to be read
+before a release. Such a line is somebody's judgement and nothing checks it here: a text missing on Android is a
+question, not an answer, so look at what Android shows in that state. `check_screen_texts.py` compares the texts
+themselves and no line in a message silences it.
+
 Limits, said here so the person holding a failure can tell whose it is: the gate sees file paths only, so it
 cannot tell whether the Android file got the SAME change, and it knows only the files the map names (a new
 iOS screen outside every group is listed by `--unmapped`, not blocked). Merge commits are not checked; their
@@ -25,6 +30,7 @@ Usage:
     check_platform_parity.py --commit-msg FILE    # commit-msg hook: staged files + the message
     check_platform_parity.py --range A..B         # CI: every non-merge commit in the range
     check_platform_parity.py --debt [--since REF] [--strict]
+    check_platform_parity.py --claims [--since REF]
     check_platform_parity.py --check-map          # every glob matches a tracked file
     check_platform_parity.py --unmapped           # iOS screen files in no group
 """
@@ -101,7 +107,7 @@ def evaluate(files, message: str, screen_map: dict) -> list[str]:
         return []
     ios = groups_touched(files, screen_map, "ios")
     android = groups_touched(files, screen_map, "android")
-    return sorted(ios - android)
+    return sorted(name for name in ios - android if not screen_map["groups"][name].get("iphone_only"))
 
 
 def failure_text(missing: list[str], screen_map: dict, where: str) -> str:
@@ -210,6 +216,32 @@ def check_debt(since: str | None, strict: bool) -> int:
     return 1 if strict else 0
 
 
+def claims(rev_range: str, screen_map: dict) -> list[tuple[str, str, str, list[str]]]:
+    """(sha, subject, claim, iOS screen files) for each "Android:" line of a commit that touches a mapped screen."""
+    result = []
+    for sha, _when, parents in commits_in(rev_range):
+        message = git("log", "-1", "--format=%B", sha)
+        lines = trailers(message)["android"]
+        if parents > 1 or not lines:
+            continue
+        changed = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines()
+        screens = [f for f in changed if groups_touched([f], screen_map, "ios")]
+        if screens:
+            result.extend((sha, message.splitlines()[0], line, screens) for line in lines)
+    return result
+
+
+def list_claims(since: str | None, screen_map: dict) -> int:
+    since = since or last_release_tag()
+    rev_range = f"{since}..HEAD" if since else "HEAD"
+    found = claims(rev_range, screen_map)
+    print(f"platform parity: {len(found)} 'Android:' line(s) on iOS screen changes in {rev_range}, to be read before a release:")
+    for sha, subject, line, screens in found:
+        names = ", ".join(Path(f).name for f in screens[:4]) + (f" and {len(screens) - 4} more" if len(screens) > 4 else "")
+        print(f"  {sha[:10]}  {subject}\n              Android: {line}\n              screens: {names}")
+    return 0
+
+
 def tracked_files() -> list[str]:
     return [f for f in git("ls-files").splitlines() if f]
 
@@ -218,7 +250,7 @@ def map_problems(screen_map: dict, files: list[str]) -> list[str]:
     problems = []
     for name, group in screen_map["groups"].items():
         for side in ("ios", "android"):
-            if not group[side]:
+            if not group[side] and not (side == "android" and group.get("iphone_only")):
                 problems.append(f"{name}: no {side} globs")
             for pattern, regex in zip(group[side], group["_" + side]):
                 if not any(regex.match(f) for f in files):
@@ -237,6 +269,7 @@ def main(argv=None) -> int:
     mode.add_argument("--commit-msg", metavar="FILE")
     mode.add_argument("--range", metavar="A..B")
     mode.add_argument("--debt", action="store_true")
+    mode.add_argument("--claims", action="store_true")
     mode.add_argument("--check-map", action="store_true")
     mode.add_argument("--unmapped", action="store_true")
     p.add_argument("--since", metavar="REF")
@@ -249,6 +282,8 @@ def main(argv=None) -> int:
         return check_range(args.range, screen_map)
     if args.debt:
         return check_debt(args.since, args.strict)
+    if args.claims:
+        return list_claims(args.since, screen_map)
     files = tracked_files()
     if args.check_map:
         problems = map_problems(screen_map, files)

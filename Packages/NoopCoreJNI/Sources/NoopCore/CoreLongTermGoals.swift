@@ -37,6 +37,13 @@ public enum CoreLongTermGoals {
         public var threshold: Double = 0, band: Double = 1
         public var habitKey: String?
         public var habitWantsYes = true
+        /// An AgeLess step the setup opens on ("Set as goal"), read by the action `ageless`.
+        public var lever: AgeLessStep?
+    }
+
+    /// `AgeLessGoalPrefill` without its template, which is the state's own.
+    public struct AgeLessStep: Codable {
+        public var value: Double, step: Double, higher: Bool
     }
 
     /// The draft after an action, with what the value and weekly steps show beside the state.
@@ -103,6 +110,17 @@ public enum CoreLongTermGoals {
         d.startEntry = await startEntry(d.startDay, reader: reader, now: now)
         switch action {
         case "suggest": d.suggest()
+        case "ageless":
+            // iOS `LongTermGoalSetupView.applyPrefill`: the suggestion, with the target the step asks for.
+            d.suggest()
+            if let step = state.lever, let id = state.template.flatMap(GoalTemplateID.init(rawValue:)) {
+                let weekly = d.template?.shape == .consistency
+                let grid = weekly ? d.perWeekStep : d.levelStep
+                d.target = AgeLessGoalLink.target(
+                    AgeLessGoalPrefill(template: id, leverValue: step.value, stepSize: step.step, higherIsBetter: step.higher),
+                    goalCurrent: weekly ? d.recentAgeLessPerWeek : d.currentLevel, step: grid.step, range: grid.range)
+                d.suggestWeekly()
+            }
         case "sum": d.resuggestSum(); d.suggestWeekly()
         case "weekly": d.suggestWeekly()
         default: break

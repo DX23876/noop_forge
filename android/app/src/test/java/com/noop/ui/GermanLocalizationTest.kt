@@ -36,7 +36,12 @@ class GermanLocalizationTest {
         ).firstOrNull { it.exists() }
     }
 
-    /** Parse a strings.xml into name -> value (translatable string elements only). */
+    /** Every string of the folder a strings.xml lies in: most are generated from the text catalogue beside it. */
+    private fun parseFolder(strings: File): Map<String, String> = strings.parentFile!!
+        .listFiles { f -> f.name.startsWith("strings") && f.name.endsWith(".xml") }.orEmpty().sortedBy { it.name }
+        .fold(emptyMap<String, String>()) { all, file -> all + parseStrings(file) }
+
+    /** Parse one resource file into name -> value (translatable string elements only). */
     private fun parseStrings(file: File): Map<String, String> {
         val out = LinkedHashMap<String, String>()
         // Construct kXML2's KXmlParser directly (the testImplementation dep). We avoid
@@ -68,8 +73,8 @@ class GermanLocalizationTest {
             "strings.xml not found from user.dir=${System.getProperty("user.dir")}, skipping",
             enFile != null && deFile != null,
         )
-        val en = parseStrings(enFile!!)
-        val de = parseStrings(deFile!!)
+        val en = parseFolder(enFile!!)
+        val de = parseFolder(deFile!!)
 
         // The keys the app externalized (nav + more-group + quick actions) MUST all be translated.
         // widget_* is UI copy too; app_name is the brand and is intentionally English-only.
@@ -90,8 +95,8 @@ class GermanLocalizationTest {
         val enFile = resFile("values/strings.xml")
         val deFile = resFile("values-de/strings.xml")
         assumeTrue("strings.xml not found, skipping", enFile != null && deFile != null)
-        val en = parseStrings(enFile!!)
-        val de = parseStrings(deFile!!)
+        val en = parseFolder(enFile!!)
+        val de = parseFolder(deFile!!)
 
         // A spot-check on terms that MUST differ from English, so a stray English copy can't pass.
         val differs = mapOf(

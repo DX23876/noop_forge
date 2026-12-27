@@ -49,6 +49,7 @@ import com.noop.R
 import com.noop.ble.SourceCoordinator
 import com.noop.ble.WhoopBleClient
 import com.noop.ble.WhoopModel
+import com.noop.core.StudioText
 import com.noop.data.DeviceStatus
 import com.noop.data.PairedDeviceRow
 import com.noop.data.SourceKind
@@ -127,8 +128,21 @@ fun ForgePairing(viewModel: AppViewModel, onClose: () -> Unit, onOtherDevice: ()
                 }
             } else {
                 ForgeCard(Modifier.fillMaxWidth()) {
-                    Text(stringResource(if (chosen == WhoopModel.WHOOP4) R.string.forge_pair_prep4 else R.string.forge_pair_prep5),
-                         style = Forge.type.body, color = colors.textSecondary)
+                    // The iPhone's words (`AddDeviceWizard.singleConnectionWarning`, `prepInstructions`).
+                    Text(StudioText.t("Your WHOOP only talks to one phone at a time."), style = Forge.type.headline,
+                         color = colors.text)
+                    Text(StudioText.t("Force-quit the official WHOOP app first, or pairing may fail."),
+                         style = Forge.type.subhead, color = colors.textSecondary)
+                    Spacer(Modifier.height(ForgeMetrics.space2 + ForgeMetrics.space1))
+                    val steps = if (chosen == WhoopModel.WHOOP4) {
+                        listOf(StudioText.t("Put your WHOOP 4.0 on your wrist and make sure it's awake."))
+                    } else {
+                        listOf(StudioText.t("Keep the strap away from the official WHOOP app. It can install firmware that locks the strap for Forge."),
+                               StudioText.t("Put the band into pairing mode, on your wrist and awake."))
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        steps.forEach { Text(it, style = Forge.type.body, color = colors.textSecondary) }
+                    }
                 }
                 if (hasPairedWhoop) {
                     ForgeCard(Modifier.fillMaxWidth()) {
@@ -156,6 +170,13 @@ fun ForgePairing(viewModel: AppViewModel, onClose: () -> Unit, onOtherDevice: ()
                         }
                         Text(stringResource(if (live.scanning) R.string.forge_pair_searching else R.string.onboarding_state_ready_scan), style = Forge.type.subhead,
                              color = colors.textSecondary)
+                    }
+                    // Only while nothing answers: a scan that stays empty is nearly always the other app holding the strap.
+                    if (found.isEmpty()) {
+                        Text(StudioText.t("Not showing up? The official WHOOP app may still be holding it. Force-quit that app, then tap Rescan."),
+                             style = Forge.type.footnote, color = colors.textSecondary,
+                             modifier = Modifier.padding(start = ForgeMetrics.cardPadding, end = ForgeMetrics.cardPadding,
+                                                         bottom = ForgeMetrics.cardPadding))
                     }
                     found.sortedByDescending { it.rssi }.forEach { strap ->
                         StrapRow(strap) {

@@ -256,8 +256,7 @@ class HomeLocalizationTest(unittest.TestCase):
         self.assertIn("enum class Copy", source)
 
     def test_android_english_home_contract_preserves_head_semantics(self) -> None:
-        root = ET.parse(ROOT / "android/app/src/main/res/values/strings.xml").getroot()
-        strings = {node.attrib["name"]: (node.text or "").replace("\\'", "'") for node in root.findall("string")}
+        strings = audit.android_values(ROOT / "android/app/src/main/res/values")
         expected = {
             "today_card_hrv": "HRV", "today_card_hrv_subtitle": "Heart-rate variability",
             "today_card_resting_hr": "Resting HR", "today_card_resting_hr_subtitle": "Resting heart rate",

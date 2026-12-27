@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
@@ -28,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,6 +45,7 @@ import com.noop.core.SwiftCore
 import com.noop.oura.OuraWearState
 import com.noop.ui.LiquidThread
 import com.noop.ui.LiveConsoleReadout
+import com.noop.ui.StrandTone
 import com.noop.ui.relativeAgoShown
 import org.json.JSONObject
 
@@ -51,7 +55,6 @@ import org.json.JSONObject
  */
 internal data class StrapReadingWords(val signal: String, val title: String, val detail: String?) {
     val good: Boolean get() = signal == "good"
-    val linked: Boolean get() = signal != "notConnected"
 
     companion object {
         fun parse(json: String?): StrapReadingWords? = runCatching {
@@ -64,17 +67,58 @@ internal data class StrapReadingWords(val signal: String, val title: String, val
         fun of(live: LiveState, activeIsWhoop: Boolean, hasPulse: Boolean, ouraWear: OuraWearState?): StrapReadingWords? {
             if (!SwiftCore.available) return null
             val streams = live.connected && live.streamingLiveHR
-            val args = JSONObject()
-                .put("connected", live.connected)
-                .put("trusted", if (activeIsWhoop) live.bonded || streams else streams)
-                .put("fullyPaired", if (activeIsWhoop) live.encryptedBond else true)
+            val args = linkFacts(live, activeIsWhoop)
                 .put("hasPulse", hasPulse)
                 .put("worn", if (ouraWear != null) ouraWear == OuraWearState.WORN else live.worn || streams)
-                .put("searching", live.scanning)
             return parse(runCatching { SwiftCore.call("strap.signal", args.toString()) }.getOrNull())
         }
     }
 }
+
+/** The facts about the link both answers below start from. Full pairing is `encryptedBond`, never `bonded`: a 5.0/MG sets
+ *  that one over the open profile, and buzzing, alarms and sync wait for the full pairing (#69, #1635). */
+private fun linkFacts(live: LiveState, activeIsWhoop: Boolean): JSONObject {
+    val streams = live.connected && live.streamingLiveHR
+    return JSONObject()
+        .put("connected", live.connected)
+        .put("trusted", if (activeIsWhoop) live.bonded || streams else streams)
+        .put("fullyPaired", if (activeIsWhoop) live.encryptedBond else true)
+        .put("searching", live.scanning)
+}
+
+/**
+ * The link alone, in the core's words (`StrapLinkState`, `StrapReadingText.link`): every pill and row that says whether
+ * the strap is there reads this, so no two screens word one link differently.
+ */
+internal data class StrapLinkWords(val link: String, val title: String, val detail: String) {
+    /** Quiet for a strap that is simply out of reach, never red: nothing is broken (iOS `StrapLinkState.tone`). */
+    val tone: StrandTone get() = when (link) {
+        "connected" -> StrandTone.Positive
+        "partlyPaired", "connecting" -> StrandTone.Warning
+        else -> StrandTone.Neutral
+    }
+
+    companion object {
+        fun parse(json: String?): StrapLinkWords? = runCatching {
+            val o = JSONObject(json ?: return null)
+            StrapLinkWords(o.getString("link"), o.getString("title"), o.getString("detail"))
+        }.getOrNull()
+
+        /** Null only without the core. */
+        fun of(live: LiveState, activeIsWhoop: Boolean = true): StrapLinkWords? {
+            if (!SwiftCore.available) return null
+            val args = linkFacts(live, activeIsWhoop).put("known", live.bonded || live.encryptedBond)
+            return parse(runCatching { SwiftCore.call("strap.link", args.toString()) }.getOrNull())
+        }
+    }
+}
+
+/** [StrapLinkWords.of], asked again only when the link changed. */
+@Composable
+internal fun rememberLinkWords(live: LiveState, activeIsWhoop: Boolean = true): StrapLinkWords? =
+    remember(live.connected, live.bonded, live.encryptedBond, live.streamingLiveHR, live.scanning, activeIsWhoop) {
+        StrapLinkWords.of(live, activeIsWhoop)
+    }
 
 /**
  * The pulse now as the page's one large figure, its last minutes as a trace, and whether it can be believed, with the
@@ -116,21 +160,59 @@ internal fun ForgeLiveHero(bpm: Int?, words: StrapReadingWords?) {
     }
 }
 
-/** No link yet: how it is, what helps, one button for it and the way to the devices (iOS `forgeConnectCard`). */
+/** [StrapReadingWords.of], asked again only when one of its facts changed, not with every value the strap sends. */
 @Composable
-internal fun ForgeLiveConnect(words: StrapReadingWords?, scanning: Boolean, onConnect: () -> Unit, onManageDevices: () -> Unit) {
+internal fun rememberReadingWords(live: LiveState, activeIsWhoop: Boolean, hasPulse: Boolean, ouraWear: OuraWearState?): StrapReadingWords? =
+    remember(live.connected, live.bonded, live.encryptedBond, live.streamingLiveHR, live.worn, live.scanning,
+             activeIsWhoop, hasPulse, ouraWear) { StrapReadingWords.of(live, activeIsWhoop, hasPulse, ouraWear) }
+
+/**
+ * No link yet, for whatever device is active: how it is, what helps, one button for it where there is one, and the way
+ * to the devices (iOS `forgeConnectCard`). [action] is null for a device this page cannot connect.
+ */
+@Composable
+internal fun ForgeLiveConnect(title: String, detail: String?, action: String?, enabled: Boolean, onAction: () -> Unit,
+                              onManageDevices: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-            Text(words?.title ?: StudioText.t("Not connected"), style = Forge.type.headline, color = colors.text)
-            words?.detail?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary) }
+            Text(title, style = Forge.type.headline, color = colors.text)
+            detail?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary) }
         }
         Spacer(Modifier.size(ForgeMetrics.space3))
-        Button(onClick = onConnect, enabled = !scanning, modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
-            Text(if (scanning) StudioText.t("Searching…") else StudioText.t("Scan & connect"), style = Forge.type.headline)
-        }
+        if (action != null) ForgeLiveButton(action, enabled, onAction)
         ForgeLinkRow(StudioText.t("Manage devices"), null, onClick = onManageDevices)
+    }
+}
+
+/** The page's one filled button: look for the strap, or reach the ring again. */
+@Composable
+internal fun ForgeLiveButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget),
+        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
+        Text(text, style = Forge.type.headline)
+    }
+}
+
+/** The HRV reading's row, on the page whenever the live readings are: greyed out, with what is missing, until the strap
+ *  is paired (iOS `hrvReadingRow`). */
+@Composable
+internal fun ForgeHrvReadingRow(enabled: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .alpha(if (enabled) 1f else 0.45f).padding(vertical = ForgeMetrics.space1),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(StudioText.t("HRV reading"), style = Forge.type.body, color = colors.text)
+                Text(if (enabled) StudioText.t("Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies.")
+                     else StudioText.t("Works with a strap that is paired with Forge."), style = Forge.type.caption, color = colors.textSecondary)
+            }
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -169,7 +251,7 @@ internal fun ForgeLiveDetails(live: LiveState, words: StrapReadingWords?, device
                     else -> level
                 })
                 DetailRow(StudioText.t("Worn"), when (words?.signal) {
-                    null, "notConnected", "connecting" -> none
+                    null, "notConnected", "searching", "connecting" -> none
                     "offWrist" -> StudioText.t("No")
                     else -> StudioText.t("Yes")
                 })

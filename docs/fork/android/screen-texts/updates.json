@@ -1,0 +1,6 @@
+{"open_at_most": 4, "texts": [
+  {"text": "Waiting for you", "file": "UpdatesInboxView.swift", "why": "open"},
+  {"text": "Waiting for your decision", "file": "UpdatesInboxView.swift", "why": "open"},
+  {"text": "Declined", "file": "UpdatesInboxView.swift", "why": "open"},
+  {"text": "Rescheduled", "file": "UpdatesInboxView.swift", "why": "open"}
+]}

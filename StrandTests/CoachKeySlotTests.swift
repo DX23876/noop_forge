@@ -62,6 +62,18 @@ final class CoachKeySlotTests: XCTestCase {
         }
     }
 
+    /// A sign-in is revoked at OpenAI, never merely deleted with the pasted keys.
+    func testForgettingAllKeysLeavesTheChatGPTSignIn() {
+        AIKeyStore.save("sk-openai", owner: AIProvider.openAI.rawValue)
+        AIKeyStore.save("signed in", owner: AIProvider.chatGPT.rawValue)
+        XCTAssertEqual(AIKeyStore.keyOwners, [.openAI])
+
+        AIKeyStore.clearAll()
+
+        XCTAssertEqual(AIKeyStore.keyOwners, [])
+        XCTAssertEqual(AIKeyStore.read(owner: AIProvider.chatGPT.rawValue), "signed in")
+    }
+
     // MARK: - The move out of the shared slot
 
     private func seedLegacyKey(_ key: String) {

@@ -62,6 +62,15 @@ final class WaterUnitsTests: XCTestCase {
         XCTAssertEqual(WaterUnits.imperial.typed(500), 2_957)
     }
 
+    /// One rule for Drinking, Nutrition and Android: two rules read 43 % on one page and 42 % on the other.
+    func testTheShareOfTheGoalIsCutOffAndGoesPastAHundred() {
+        XCTAssertEqual(WaterUnits.percent(1_700, of: 4_000), 42)
+        XCTAssertEqual(WaterUnits.percent(3_980, of: 4_000), 99, "not there yet")
+        XCTAssertEqual(WaterUnits.percent(4_000, of: 4_000), 100)
+        XCTAssertEqual(WaterUnits.percent(4_800, of: 4_000), 120)
+        XCTAssertEqual(WaterUnits.percent(100, of: 0), 0)
+    }
+
     func testStepsStayInsideTheBounds() {
         XCTAssertEqual(WaterUnits.metric.stepped(237, up: true), 247)
         XCTAssertEqual(WaterUnits.metric.stepped(15, up: false), 10)

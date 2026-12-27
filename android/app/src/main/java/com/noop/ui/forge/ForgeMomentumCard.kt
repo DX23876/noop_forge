@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.OfflineBolt
 import com.noop.R
 import com.noop.core.CoreMomentum
+import com.noop.ui.legibleText
 
 /** The Momentum destinations Android has a page for: the goals, the coach's plan book and Live. */
 internal val MOMENTUM_DESTINATIONS = setOf("goalJourney", "plan", "liveSession", "chargeBreakdown")
@@ -71,13 +72,7 @@ internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean
                                  onDestination: ((String) -> Unit)? = null, onAskCoach: (() -> Unit)? = null,
                                  onAnswered: () -> Unit = {}) {
     val colors = Forge.colors
-    val tint = when (message.tone) {
-        "positive" -> colors.charge
-        "warning" -> colors.effort
-        "critical" -> colors.heart
-        "accent" -> colors.accent
-        else -> colors.textSecondary
-    }
+    val tint = momentumMarkTint(message.tone)
     if (compact) {
         CompactMomentumCard(message, tint, onOpen, onHide)
         return
@@ -87,7 +82,7 @@ internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean
             Row(verticalAlignment = Alignment.Top) {
                 // The kind's own symbol on its tone, as iOS draws the row (`MomentumSymbol` on the tinted tile).
                 androidx.compose.foundation.layout.Box(
-                    Modifier.size(40.dp).background(if (message.tone == "neutral") colors.accent else tint,
+                    Modifier.size(40.dp).background(tint,
                         androidx.compose.foundation.shape.RoundedCornerShape(11.dp)),
                     contentAlignment = Alignment.Center,
                 ) { Icon(momentumIcon(message.kind), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp)) }
@@ -115,7 +110,7 @@ internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean
                 val destination = message.destination
                 if (destination in MOMENTUM_DESTINATIONS && message.actionTitle != null && onDestination != null) {
                     TextButton(onClick = { onDestination(destination!!) }, modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)) {
-                        Text(message.actionTitle, style = Forge.type.headline, color = tint)
+                        Text(message.actionTitle, style = Forge.type.headline, color = tint.legibleText())
                     }
                 }
                 if (onAskCoach != null) {
@@ -176,6 +171,28 @@ private val MOMENTUM_KINDS = setOf(
     "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn", "trainingAdvice", "trainingNote", "morningTalk",
     "workoutMoment", "experimentReminder", "backOnFeet", "caughtUp", "firstCharge", "learnedNew",
 )
+
+/**
+ * The colour of a Momentum message's mark by its tone, `MomentumTone`'s raw value (iOS `ForgeTodayView.momentumMarkTint`):
+ * a theme with plain symbols (Lumen) draws a neutral or positive mark in its accent and a caution or critical one in its
+ * warning and alert chrome; the others the tone's colour, amber without a verdict.
+ */
+@Composable
+internal fun momentumMarkTint(tone: String): androidx.compose.ui.graphics.Color {
+    val status = ForgeTokens.StrandPalette
+    val own = when (tone) {
+        "positive" -> status.statusPositive
+        "caution" -> status.statusWarning
+        "critical" -> status.statusCritical
+        else -> status.metricAmber
+    }.resolve()
+    if (!forgePlainIcons) return own
+    return when (tone) {
+        "caution" -> forgeWarning(or = own)
+        "critical" -> forgeAlert(or = own)
+        else -> Forge.colors.accent
+    }
+}
 
 /**
  * Today's compact Momentum card as iOS draws it (`MomentumCard.compactBody`): the kind's symbol, MOMENTUM, "All" with

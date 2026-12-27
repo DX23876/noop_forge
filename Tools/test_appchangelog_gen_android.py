@@ -31,7 +31,7 @@ class TitleKeyTests(unittest.TestCase):
     def test_that_key_really_is_in_strings_xml(self):
         """If someone renames the key in the resources, this test's premise is gone — say so loudly
         rather than keep asserting against a string nothing uses."""
-        xml = (ROOT / "android/app/src/main/res/values/strings.xml").read_text()
+        xml = "".join(p.read_text() for p in (ROOT / "android/app/src/main/res/values").glob("*.xml"))
         self.assertIn(f'name="{SHIPPED_KEY}"', xml)
 
     def test_editing_the_title_mints_a_new_key(self):

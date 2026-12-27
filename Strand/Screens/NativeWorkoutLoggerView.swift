@@ -2140,7 +2140,7 @@ struct NativeWorkoutLoggerView: View {
                         Text("How hard was the whole session? (1–10)").strandOverline()
                         SessionEffortPicker(value: $sessionRpe)
                         if detail != .guided {
-                            Text("This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training.")
+                            Text("This is session RPE. Multiplied by the session's length it gives session load: the one figure that compares across completely different training.")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)

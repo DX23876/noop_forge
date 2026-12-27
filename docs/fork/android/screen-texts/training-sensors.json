@@ -1,0 +1,5 @@
+{"open_at_most": 3, "texts": [
+  {"text": "Power and form from Apple Health", "file": "HealthMeasuresSetting.swift", "why": "open"},
+  {"text": "Forge asks for running power, running form, cycling power and swim strokes, because the workout page shows them and thresholds are learned from them. The strokes are counted per pool length. Forge only reads them.", "file": "HealthMeasuresSetting.swift", "why": "open"},
+  {"text": "If nothing appears after a workout, check in the Health app what Forge may read.", "file": "HealthMeasuresSetting.swift", "why": "open"}
+]}

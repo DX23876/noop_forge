@@ -326,13 +326,14 @@ private fun TrendsMoreRow(icon: ImageVector, tint: Color, title: String, subtitl
 private fun rememberWeekDigest(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int): com.noop.analytics.WeeklyDigest {
     val factor = effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current))
     val anchor = today.plusWeeks(offset.toLong()).toString()
+    val firstWeekday = if (WeekStartPrefs.sundayFirst(LocalContext.current)) 1 else 2
     // The whole history goes through it, so it runs for another week or other figures and not for every redraw.
-    return remember(all, anchor, factor) {
+    return remember(all, anchor, factor, firstWeekday) {
         fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
         WeeklyDigestEngine.build(mapOf(
             WeeklyMetric.CHARGE to map(CoreRead.Metric.Charge), WeeklyMetric.EFFORT to map(CoreRead.Metric.Effort),
             WeeklyMetric.REST to map(CoreRead.Metric.Rest), WeeklyMetric.RHR to map(CoreRead.Metric.RestingHr),
-            WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor)
+            WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor, firstWeekday)
     }
 }
 

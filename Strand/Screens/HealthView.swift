@@ -12,14 +12,14 @@ struct WearableConnectionStateCard: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
     let actionTitle: LocalizedStringKey
-    /// What the link is actually doing. The pill used to read "Offline" whatever was true, which is right
+    /// What the link is actually doing. The pill used to say the strap was away whatever was true, which is right
     /// where this card is gated on there being no connection and wrong on Today, where it appears because
     /// nothing has been SCORED yet — a strap can be connected and streaming into a store with no day in it,
-    /// and a card claiming Offline there contradicts every other screen. Defaults to the gated case.
+    /// and a card claiming that there contradicts every other screen. Defaults to the gated case.
     var connected: Bool = false
     let action: () -> Void
 
-    private var stateLabel: LocalizedStringKey { connected ? "Connected" : "Offline" }
+    private var stateLabel: LocalizedStringKey { connected ? "Connected" : "Not connected" }
 
     var body: some View {
         if NoopVisualStyle.skin == .forge { forgeBody } else { shippedBody }
@@ -264,7 +264,7 @@ struct SyncStatusSection: View {
     private var section: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Sync", overline: "Strap history",
-                          trailing: live.connected ? (live.bonded ? String(localized: "Connected") : String(localized: "Pairing…")) : String(localized: "Offline"))
+                          trailing: live.linkWords.title)
 
             NoopCard(tint: StrandPalette.chargeColor) {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
@@ -333,7 +333,7 @@ struct SyncStatusSection: View {
         // handshake fell through to the "syncs right away" line, under a Sync-now button that had just
         // been disabled. Same condition as the button and the pill, so all three agree.
         if !live.historyReady {
-            return String(localized: "Finishing the pairing handshake. Sync now becomes available once the strap is paired.")
+            return String(localized: "Finishing the pairing. Sync now works once the strap is fully paired.")
         }
         return String(localized: "Syncs your strap's stored history right away, instead of waiting for the next automatic sync.")
     }
@@ -699,7 +699,7 @@ private struct RecoveryContributorsSection: View {
                 label: "Respiratory",
                 strength: lowerIsBetter(latest?.respRateBpm, base: respBase),
                 word: word(lowerIsBetter(latest?.respRateBpm, base: respBase)),
-                detail: latest?.respRateBpm.map { String(format: "%.1f rpm", $0) } ?? "—",
+                detail: latest?.respRateBpm.map { "\(VitalNumber.breathing($0)) rpm" } ?? "—",
                 tint: StrandPalette.sleepLight),       // respiratory shares the blue world
         ]
     }
@@ -850,12 +850,16 @@ struct FitnessAgeSection: View {
     /// The catalog descriptor backing the trend sheet + accent.
     private var fitnessAgeMetric: MetricDescriptor? { MetricCatalog.all.first { $0.key == "fitness_age" } }
 
+    /// Nights with a resting heart rate and days with a scored load among the last seven stored days.
+    private var coverage: (rhr: Int, activity: Int) {
+        let last7 = repo.days.suffix(7)
+        return (last7.compactMap { $0.restingHr }.count, last7.compactMap { $0.strain }.count)
+    }
+
     /// Build the readiness verdict from the same signals IntelligenceEngine feeds the engine: the last 7
     /// computed/imported days give the resting-HR + activity coverage counts; the profile gives the rest.
     private var readiness: FitnessAgeReadiness {
-        let last7 = repo.days.suffix(7)
-        let rhrDays = last7.compactMap { $0.restingHr }.count
-        let activityDays = last7.compactMap { $0.strain }.count
+        let (rhrDays, activityDays) = coverage
         return FitnessAgeEngine.assessReadiness(
             hasAge: profile.age > 0,
             hasSex: !profile.sex.isEmpty,
@@ -902,7 +906,7 @@ struct FitnessAgeSection: View {
             // the prompt offers to sharpen it to the Nes waist-based estimate, not to reveal a missing number.
             if profile.waistCm <= 0 { vo2maxSharpenPrompt }
             if showReadiness {
-                ReadinessChecklistCard(readiness: readiness,
+                ReadinessChecklistCard(readiness: readiness, coverage: coverage,
                                        lead: nil,
                                        onFix: { fitnessSheet = .settings })
                     .transition(.opacity)
@@ -911,7 +915,7 @@ struct FitnessAgeSection: View {
             // No value yet: lead with a concrete countdown ("N more nights of wear…") so the user knows
             // how far off it is, then the checklist shows exactly what's still needed.
             ReadinessChecklistCard(
-                readiness: readiness,
+                readiness: readiness, coverage: coverage,
                 lead: fitnessReadyLead(),
                 onFix: { fitnessSheet = .settings },
                 onRefresh: {
@@ -930,38 +934,10 @@ struct FitnessAgeSection: View {
         }
     }
 
-    /// The hero vessel's fill (0…1): younger reads FULLER. Maps a fitness age across a 20…70-year span
-    /// onto a full→empty gauge, so a 30-year fitness age fills high and a 65 fills low. Purely a visual
-    /// anchor for the gauge — the number and the ± band carry the real read-out.
-    private func fitnessAgeFraction(_ age: Double) -> Double {
-        let lo = 20.0, hi = 70.0
-        return max(0.05, min(1, (hi - age) / (hi - lo)))
-    }
-
     /// The younger/older-than-your-age subtitle as whole-phrase variants per count and direction, so
     /// translators see complete sentences (never a stitched plural or direction fragment).
     private func ageDeltaLine(years: Int, younger: Bool, bound: String = "") -> String {
-        // A bounded reading can only be stated as a direction, never as a distance: the true age is at
-        // or beyond the bound, so a plain "N years younger" would present a floor as a measurement.
-        // "At least N" is the same number said truthfully, and where there is no safe distance to give
-        // (a chronological age at or inside the bound) the line states the bound on its own.
-        if bound == "≤" {
-            if younger && years == 1 { return String(localized: "At least 1 year younger than your age") }
-            if younger && years > 1 { return String(localized: "At least \(years) years younger than your age") }
-            return String(localized: "\(Int(FitnessAgeEngine.minAge)) or younger")
-        }
-        if bound == "≥" {
-            if !younger && years == 1 { return String(localized: "At least 1 year older than your age") }
-            if !younger && years > 1 { return String(localized: "At least \(years) years older than your age") }
-            return String(localized: "\(Int(FitnessAgeEngine.maxAge)) or older")
-        }
-        if years == 0 { return String(localized: "About the same as your age") }
-        switch (younger, years == 1) {
-        case (true, true):   return String(localized: "1 year younger than your age")
-        case (true, false):  return String(localized: "\(years) years younger than your age")
-        case (false, true):  return String(localized: "1 year older than your age")
-        case (false, false): return String(localized: "\(years) years older than your age")
-        }
+        FitnessAgeText.delta(years: years, younger: younger, bound: bound)
     }
 
     /// The shown-value hero: a scenic Charge-world backdrop, the big Fitness Age number, a
@@ -1005,7 +981,7 @@ struct FitnessAgeSection: View {
                     // up over it. Same HeroScoreCell idiom as Today. tapPassesThrough is what actually makes
                     // taps reach the trend Button: a plain splash gesture on the vessel swallows them.
                     ZStack {
-                        LiquidVessel(value: fitnessAgeFraction(age), tint: StrandPalette.chargeColor,
+                        LiquidVessel(value: FitnessAgeText.fill(age), tint: StrandPalette.chargeColor,
                                      animated: true, tapPassesThrough: true)
                             .frame(width: 96, height: 96)
                         CountUpNumber(value: Double(shown), font: StrandFont.rounded(30), prefix: bound)
@@ -1119,16 +1095,7 @@ struct FitnessAgeSection: View {
 /// tap-through render the SAME copy from one source. Kept WORD-FOR-WORD identical to the Android
 /// `fitnessReadyLead` so the two platforms match.
 func fitnessReadyLeadCopy(rhrDays: Int, hasAge: Bool, hasSex: Bool) -> String {
-    let remaining = FitnessAgeEngine.nightsUntilReady(rhrDays: rhrDays)
-    let needsBasics = !hasAge || !hasSex
-    switch (remaining, needsBasics) {
-    case (0, false): return String(localized: "A few more days and we can show your Fitness Age.")
-    case (0, true):  return String(localized: "Add your age and sex below and we can show your Fitness Age.")
-    case (1, false): return String(localized: "1 more night of wear and we can show your Fitness Age.")
-    case (1, true):  return String(localized: "1 more night of wear, plus your age and sex below, and we can show your Fitness Age.")
-    case (let n, false): return String(localized: "\(n) more nights of wear and we can show your Fitness Age.")
-    case (let n, true):  return String(localized: "\(n) more nights of wear, plus your age and sex below, and we can show your Fitness Age.")
-    }
+    FitnessAgeText.lead(rhrDays: rhrDays, hasAge: hasAge, hasSex: hasSex)
 }
 
 /// The readiness checklist card: an optional lead line, then the engine's `items` as ✓/⚠/○ rows with
@@ -1137,6 +1104,8 @@ func fitnessReadyLeadCopy(rhrDays: Int, hasAge: Bool, hasSex: Bool) -> String {
 /// rows are age/sex; resting-HR can only be earned by wearing the strap, so it gets no fix button).
 private struct ReadinessChecklistCard: View {
     let readiness: FitnessAgeReadiness
+    /// Nights and days of the last seven behind the two coverage rows.
+    let coverage: (rhr: Int, activity: Int)
     /// Optional intro line shown above the groups (e.g. the "a few more days" no-value message).
     /// Already-localized text (from `fitnessReadyLead()`, which returns `String(localized:)`), so it's a
     /// plain `String` rendered verbatim — not a `LocalizedStringKey` (which would re-key a resolved string).
@@ -1217,6 +1186,8 @@ private struct ReadinessChecklistCard: View {
         // coverage come from wearing the strap, so those get no fix button.
         let fixable = item.status != .satisfied
             && (item.key == "age" || item.key == "sex" || item.key == "bodyMetrics" || item.key == "waist")
+        let label = FitnessAgeText.label(item)
+        let detail = FitnessAgeText.detail(item, rhrDays: coverage.rhr, activityDays: coverage.activity)
         let row = HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: statusIcon(item.status))
                 .font(.system(size: 14, weight: .semibold))
@@ -1224,10 +1195,10 @@ private struct ReadinessChecklistCard: View {
                 .frame(width: 18)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.label)
+                Text(label)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text(item.detail)
+                Text(detail)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
@@ -1239,7 +1210,7 @@ private struct ReadinessChecklistCard: View {
                         .foregroundStyle(StrandPalette.accent)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(item.label): \(item.detail). Fix in Settings.")
+                .accessibilityLabel("\(label): \(detail). Fix in Settings.")
             }
         }
         // When a Fix button is present keep it as its own VoiceOver stop (.contain); otherwise fold the
@@ -1249,7 +1220,7 @@ private struct ReadinessChecklistCard: View {
         } else {
             row
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(item.label), \(statusWord(item.status)). \(item.detail)")
+                .accessibilityLabel("\(label), \(statusWord(item.status)). \(detail)")
         }
     }
 
@@ -1267,13 +1238,7 @@ private struct ReadinessChecklistCard: View {
         case .missing:   return StrandPalette.textTertiary
         }
     }
-    private func statusWord(_ s: FitnessReadinessStatus) -> String {
-        switch s {
-        case .satisfied: return String(localized: "ready")
-        case .partial:   return String(localized: "partial")
-        case .missing:   return String(localized: "missing")
-        }
-    }
+    private func statusWord(_ s: FitnessReadinessStatus) -> String { FitnessAgeText.status(s) }
 }
 
 // MARK: - Vitality / Body Age
@@ -1765,7 +1730,5 @@ struct VitalityDemoScreen: View {
 /// A reading that is genuinely 20.0 is therefore also called "20 or younger", which is true of it.
 /// Saying "<20" would need the unclamped value, and that is gone before anything is stored.
 func fitnessAgeBoundSymbol(_ value: Double) -> String {
-    if value <= FitnessAgeEngine.minAge { return "≤" }
-    if value >= FitnessAgeEngine.maxAge { return "≥" }
-    return ""
+    FitnessAgeText.bound(value)
 }

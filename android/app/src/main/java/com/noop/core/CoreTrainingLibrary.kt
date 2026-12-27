@@ -19,7 +19,9 @@ object CoreTrainingLibrary {
     data class Records(val sessions: Int, val heaviestKg: Double?, val estimatedOneRepMaxKg: Double?, val lastPerformedTs: Long?)
     data class Recent(val startTs: Long, val isNative: Boolean, val workingSets: Int, val heaviestKg: Double?)
     data class Detail(val exercise: Row, val instructions: List<String>, val attribution: String?,
-                      val unilateral: Boolean, val hasDraft: Boolean, val records: Records, val recent: List<Recent>)
+                      val unilateral: Boolean, val hasDraft: Boolean, val records: Records, val recent: List<Recent>,
+                      /** Every session, oldest first, for the chart. */ val history: List<Recent>,
+                      /** Whether the optional media pack knows this exercise. */ val hasMedia: Boolean)
 
     fun catalog(availableEquipment: List<String> = emptyList()): Catalog? = call("training.library", JSONObject().put("availableEquipment", JSONArray(availableEquipment)))?.let(::parseCatalog)
     data class Done(val id: String, val sessions: Int, val heaviestKg: Double?)
@@ -52,9 +54,10 @@ object CoreTrainingLibrary {
         Detail(row(o.getJSONObject("exercise")), o.strings("instructions"), o.string("attribution"),
             o.getBoolean("unilateral"), o.getBoolean("hasDraft"),
             Records(r.getInt("sessions"), r.double("heaviestKg"), r.double("estimatedOneRepMaxKg"), r.long("lastPerformedTs")),
-            o.getJSONArray("recent").objects().map { Recent(it.getLong("startTs"), it.getBoolean("isNative"),
-                it.getInt("workingSets"), it.double("heaviestKg")) })
+            o.getJSONArray("recent").objects().map(::recent), o.getJSONArray("history").objects().map(::recent),
+            o.getBoolean("hasMedia"))
     }
+    private fun recent(o: JSONObject) = Recent(o.getLong("startTs"), o.getBoolean("isNative"), o.getInt("workingSets"), o.double("heaviestKg"))
     private fun row(o: JSONObject) = Row(o.getString("id"), o.getString("title"), o.getString("mode"),
         o.getString("source"), o.string("primaryMuscle"), o.strings("aliases"), o.getString("region"),
         o.strings("primary"), o.strings("secondary"), o.strings("equipment"), o.strings("matchingMuscles"),

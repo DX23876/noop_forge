@@ -52,6 +52,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.noop.ui.TemperatureUnit
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
+import com.noop.analytics.SkinTempDisplay
+import com.noop.analytics.VitalBands
+import com.noop.ui.VitalNumber
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -76,7 +79,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -517,7 +519,7 @@ private fun ShapedRow(r: Shaped) {
     val colors = Forge.colors
     @Composable
     fun words(v: Double) = if (r.unit == "%") "${v.roundToInt()} %" else stringResource(R.string.forge_pair_words,
-        v.roundToInt().toString(), r.unit)
+        VitalNumber.breathing(v), r.unit)
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -541,6 +543,12 @@ internal fun SleepThisNight(days: List<DailyMetric>, wakeKey: String, hasStages:
     // As iOS's `nightFacts`: the reader's temperature unit and the app language's decimals ("+0,1 °C"), where a
     // bare "%+.1f" ignored a Fahrenheit choice.
     val tempUnit = UnitPrefs.temperature(LocalContext.current)
+    // The figure Health leads with: the temperature or its difference from the usual, whichever the reader chose in
+    // Settings, the other where the night has only that. The bars keep to the kind on screen.
+    val skinPreferred = UnitPrefs.skinTempPreferred(LocalContext.current)
+    fun skin(day: DailyMetric?) = SkinTempDisplay.leadReading(day?.skinTempC, day?.skinTempDevC, skinPreferred)?.value
+    fun skinKind(v: Double) = if (VitalBands.isAbsoluteSkinTemp(v)) SkinTempDisplay.Kind.ABSOLUTE else SkinTempDisplay.Kind.DEVIATION
+    val skinShown = skin(row)
     val signals = mutableListOf(
         Signal(stringResource(R.string.forge_sl_wakeups), row?.disturbances?.toString(), "", Icons.Rounded.Visibility,
                recent.map { it.disturbances?.toDouble() }),
@@ -548,11 +556,11 @@ internal fun SleepThisNight(days: List<DailyMetric>, wakeKey: String, hasStages:
                recent.map { it.restingHr?.toDouble() }),
         Signal(stringResource(R.string.forge_sl_hrv), row?.avgHrv?.roundToInt()?.toString(), "ms", Icons.Rounded.MonitorHeart,
                recent.map { it.avgHrv }),
-        Signal(stringResource(R.string.forge_sl_skin_temp), row?.skinTempDevC?.let { com.noop.analytics.SkinTempDisplay.numberString(it, com.noop.analytics.SkinTempDisplay.Kind.DEVIATION, tempUnit == TemperatureUnit.FAHRENHEIT, decimals = 1) }, UnitFormatter.temperatureUnit(tempUnit),
-               Icons.Rounded.Thermostat, recent.map { it.skinTempDevC }),
+        Signal(stringResource(R.string.forge_sl_skin_temp), skinShown?.let { SkinTempDisplay.numberString(it, skinKind(it), tempUnit == TemperatureUnit.FAHRENHEIT, decimals = 1) }, UnitFormatter.temperatureUnit(tempUnit),
+               Icons.Rounded.Thermostat, recent.map { d -> skin(d)?.takeIf { v -> skinShown != null && skinKind(v) == skinKind(skinShown) } }),
     )
     if (!hasStages) signals.add(3, Signal(stringResource(R.string.forge_sl_breaths),
-        row?.respRateBpm?.let { "%.1f".format(Locale.getDefault(), it) }, "", Icons.Rounded.Air, recent.map { it.respRateBpm }))
+        row?.respRateBpm?.let(VitalNumber::breathing), "", Icons.Rounded.Air, recent.map { it.respRateBpm }))
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         // It continues "What shaped the night" right above it, so it carries no title of its own (iOS `nightFacts`).
         if (!hasStages) SleepSectionTitle(stringResource(R.string.forge_sl_shaped))

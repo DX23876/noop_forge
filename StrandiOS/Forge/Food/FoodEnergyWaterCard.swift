@@ -51,7 +51,7 @@ struct FoodEnergyWaterCard: View {
     /// "of 4.2 L · 38 %" or "of 142 fl oz · 38 %", from the same goal the Drinking page uses.
     private var waterGoalLine: String? {
         guard let totalML, goal > 0 else { return nil }
-        // Cut off, as on the Drinking page: 100 % only when it is there.
+        // The Drinking page's own share: 100 % only when it is there, more above the goal.
         let share = (Double(WaterUnits.percent(totalML, of: goal)) / 100).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
         return String(localized: "of \(WaterText.total(goal, units: units))") + " · " + share
     }

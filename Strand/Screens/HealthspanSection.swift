@@ -116,20 +116,12 @@ struct HealthspanSection: View {
 
     // MARK: Formatting (shared by the AgeLess screens)
 
-    static func years(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1))) }
+    static func years(_ v: Double) -> String { HealthspanText.years(v) }
 
     /// "−0.9" / "+1.2" / "0.0": a signed figure for places where the unit is printed beside it.
-    static func signedNumber(_ v: Double) -> String {
-        let n = abs(v).formatted(.number.precision(.fractionLength(1)))
-        if abs(v) < 0.05 { return n }
-        return v < 0 ? "−" + n : "+" + n
-    }
+    static func signedNumber(_ v: Double) -> String { HealthspanText.signedNumber(v) }
 
-    static func signedYears(_ v: Double) -> String {
-        let n = abs(v).formatted(.number.precision(.fractionLength(1)))
-        if abs(v) < 0.05 { return String(localized: "\(n) yrs") }
-        return v < 0 ? String(localized: "−\(n) yrs") : String(localized: "+\(n) yrs")
-    }
+    static func signedYears(_ v: Double) -> String { HealthspanText.signedYears(v) }
 
     static func sinceLine(_ change: Double, since: Date?) -> String {
         let n = abs(change).formatted(.number.precision(.fractionLength(1)))
@@ -150,64 +142,12 @@ struct HealthspanSection: View {
     /// Under a measure's bar: what it stands on, or how to supply a missing VO₂max or lean mass. An entered
     /// VO₂max older than six months asks to be measured again.
     static func note(_ c: HealthspanEngine.Component, week: HealthspanWeek, today: String) -> String? {
-        if c == .vo2max, week.inputs.vo2max == nil || week.vo2Source == nil {
-            guard let floor = week.vo2Floor else {
-                return String(localized: "Wear your Apple Watch on walks, or enter a lab value.")
-            }
-            return String(localized: "Wear your Apple Watch on walks, or enter a lab value. Your long walks put it at \(value(.vo2max, floor)) or more.")
-        }
-        if c == .leanMass, week.inputs.leanMassPct == nil {
-            return String(localized: "Add your body fat on the Body page.")
-        }
-        // Every week since the AI-23 to AI-26 rebuilds carries its basis.
-        guard let line = week.basis(c, today: today) else { return nil }
-        let window = String(localized: "6 months")
-        switch line.kind {
-        case .days(let count, let of):
-            switch c {
-            case .dailySteps: return String(localized: "Days: \(count) of \(of) · \(window)")
-            default: return String(localized: "Nights: \(count) of \(of) · \(window)")
-            }
-        case .zoneDays(let count):
-            return String(localized: "Days measured: \(count) · \(window)")
-        case .sessions(let count):
-            return String(localized: "Sessions: \(count) · \(window)")
-        case .vo2max(let source, let readings, let latestDay):
-            let date = shortDate(latestDay)
-            // A measured value below what the long walks allow is worth saying, not correcting.
-            let line = vo2Line(source: source, readings: readings, date: date, latestDay: latestDay, today: today)
-            if let floor = week.vo2Floor, let v = week.inputs.vo2max, floor > v + 0.5 {
-                return String(localized: "\(line) · long walks suggest at least \(value(.vo2max, floor))")
-            }
-            return line
-        case .bodyFat(let day):
-            return String(localized: "Body fat from \(shortDate(day))")
-        }
-    }
-
-    /// Where a week's VO₂max came from, with its day. From Apple Health the value is the median of the six
-    /// months' readings (`HealthspanVO2.resolve`), so with more than one reading the line says so: a bare
-    /// "From Apple Health, 15 Dec" read as if the figure beside it were that day's reading.
-    private static func vo2Line(source: HealthspanVO2.Source, readings: Int, date: String, latestDay: String,
-                                today: String) -> String {
-        switch source {
-        case .manual:
-            let stale = latestDay < HealthspanWindow.dayKey(today, plus: -HealthspanWindow.ageWindowDays)
-            return stale ? String(localized: "Entered \(date) · measure again?")
-                : String(localized: "Entered \(date)")
-        case .appleHealth:
-            return readings > 1 ? String(localized: "Median over 6 months from Apple Health · newest \(date)")
-                : String(localized: "From Apple Health, \(date)")
-        }
+        HealthspanText.note(c, week: week, today: today)
     }
 
     /// Whether the measure's basis is too thin to lean on (`HealthspanBasis`).
     static func isThin(_ c: HealthspanEngine.Component, week: HealthspanWeek, today: String) -> Bool {
-        week.inputs.value(c) != nil && week.basis(c, today: today)?.isThin == true
-    }
-
-    private static func shortDate(_ day: String) -> String {
-        date(day)?.formatted(.dateTime.day().month(.abbreviated)) ?? day
+        HealthspanText.isThin(c, week: week, today: today)
     }
 
     static func domainName(_ d: HealthspanDomain) -> String {
@@ -220,18 +160,7 @@ struct HealthspanSection: View {
 
     static func componentName(_ c: HealthspanEngine.Component) -> String { HealthspanComponentText.name(c) }
 
-    static func value(_ c: HealthspanEngine.Component, _ v: Double) -> String {
-        let whole = v.formatted(.number.precision(.fractionLength(0)))
-        let one = v.formatted(.number.precision(.fractionLength(1)))
-        switch c {
-        case .sleepDuration: return String(localized: "\(one) h")
-        case .sleepConsistency, .leanMass: return UnitFormatter.percent(v)
-        case .dailySteps: return whole
-        case .zone13, .zone45, .strength: return String(localized: "\(whole) min/wk")
-        case .vo2max: return one
-        case .restingHR: return String(localized: "\(whole) bpm")
-        }
-    }
+    static func value(_ c: HealthspanEngine.Component, _ v: Double) -> String { HealthspanText.value(c, v) }
 
     private static let dayFormatter: DateFormatter = {
         let f = DateFormatter()

@@ -72,13 +72,6 @@ class HydrationGoalTest {
         assertEquals(3300, HydrationGoal.dailyGoalMl("nonbinary", 13.0))
     }
 
-    @Test fun percent_rounds_and_caps() {
-        assertEquals(43, HydrationGoal.percent(1700.0, 4000))
-        assertEquals(42, HydrationGoal.percent(1690.0, 4000))
-        assertEquals(100, HydrationGoal.percent(9000.0, 4000))
-        assertEquals(0, HydrationGoal.percent(100.0, 0))
-    }
-
     @Test fun goal_round_half_up() {
         // 3225 is exactly between 3200 and 3250 → rounds up to 3250.
         assertEquals(3250, HydrationGoal.roundToNearest(3225, 50))

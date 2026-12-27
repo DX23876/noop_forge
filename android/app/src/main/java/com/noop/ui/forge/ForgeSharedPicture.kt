@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -49,6 +51,7 @@ internal fun ForgeShareSheet(fileName: String, onDismiss: () -> Unit, options: L
     var on by rememberSaveable { mutableStateOf(options.filter { it.startsOn }.map { it.id }) }
     var format by rememberSaveable { mutableStateOf(formats.first()) }
     val recording = remember { Picture() }
+    val formatWord = StudioText.t("Format")
     StrengthSheet(title, onDismiss, confirm = StudioText.t("Share"), canConfirm = allowed, onConfirm = {
         // Outlives the sheet, which closes with the press.
         CoroutineScope(Dispatchers.Main.immediate).launch { sharePicture(context, recording, fileName) }
@@ -57,7 +60,7 @@ internal fun ForgeShareSheet(fileName: String, onDismiss: () -> Unit, options: L
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)) { picture(on.toSet(), format) }
         }
         note?.let { ForgeQuietText(it) }
-        if (formats.size > 1) ForgeSegmented(formats.map { it.label }, formats.indexOf(format), Modifier.fillMaxWidth()) { format = formats[it] }
+        if (formats.size > 1) ForgeSegmented(formats.map { it.label }, formats.indexOf(format), Modifier.fillMaxWidth().semantics { contentDescription = formatWord }) { format = formats[it] }
         if (options.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
             options.forEachIndexed { i, option ->
                 if (i > 0) RowDivider()

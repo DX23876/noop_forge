@@ -67,7 +67,7 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
 
     ScreenScaffold(
         title = stringResource(R.string.ground_truth_title),
-        subtitle = stringResource(R.string.ground_truth_subtitle),
+        subtitle = com.noop.core.StudioText.t("Record a 100 Hz motion session, fill Bluetooth gaps from the strap's history and export the complete timeline."),
     ) {
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -113,6 +113,35 @@ enum DashboardMomentum {
         return c
     }
 
+    /// Today's context with the lively moments (the morning talk and an honoured workout), the same rows Android's feed
+    /// builds. One assembly for the Forge Today and for the Momentum page when it is opened first.
+    static func todayContext(repo: Repository, model: AppModel?, displayDay: DailyMetric?, allDays: [DailyMetric],
+                             dayKey: String, stepGoal: Int, now: Date) async -> MomentumBuilder.Context {
+        var c = context(displayDay: displayDay, allDays: allDays, hrvBaseline: repo.chargeBaselines?.hrv,
+                        restTraits: repo.restTraits, dayKey: dayKey, isToday: true,
+                        steps: DailyStepsReading.resolve(strapSteps: displayDay?.steps, appleSteps: nil, estimatedSteps: nil),
+                        stepGoal: stepGoal, live: LiveInput(model: model), trainingGuidance: repo.trainingGuidance)
+        c.moments = await repo.livelyMoments(now: now)
+        return c
+    }
+
+    /// Works today's feed out for a page that was opened before Today was. Nothing while the store is still being read
+    /// or when Today published the day's feed already.
+    static func publishToday(repo: Repository, model: AppModel?, now: Date = Date()) async {
+        let dayKey = Repository.logicalDayKey(now)
+        guard repo.loaded, MomentumStore.shared.updatedAt == nil || MomentumStore.shared.day != dayKey else { return }
+        let allDays = repo.days
+        let row = TodaySnapshot.resolveTodayRow(days: allDays, logicalKey: dayKey, localKey: Repository.localDayKey(now))
+        let defaults = UserDefaults.standard
+        let context = await todayContext(repo: repo, model: model, displayDay: row, allDays: allDays, dayKey: dayKey,
+                                         stepGoal: defaults.integer(forKey: Keys.stepGoal), now: now)
+        // Today was opened meanwhile: its feed stands.
+        guard !Task.isCancelled, MomentumStore.shared.updatedAt == nil || MomentumStore.shared.day != dayKey else { return }
+        publish(context: context, allDays: allDays, snoozedRaw: defaults.string(forKey: Keys.snoozed) ?? "",
+                lastKind: defaults.string(forKey: Keys.lastKind) ?? "", lastAt: defaults.double(forKey: Keys.lastAt),
+                retrospective: false)
+    }
+
     /// The same wording `MenstrualCycleHomeCard` and both dashboards' cycle sections use — one vocabulary
     /// for a phase name, not a second guess at what to call each `CyclePhaseEngine.Phase`.
     static func cyclePhaseTitle(_ phase: CyclePhaseEngine.Phase) -> String {

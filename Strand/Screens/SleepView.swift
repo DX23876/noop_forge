@@ -1074,7 +1074,7 @@ struct SleepView: View {
         NoopCard(padding: NoopMetrics.cardInnerPadding, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 HStack(spacing: 0) {
-                    sleepTime(icon: "moon.zzz.fill", label: "Asleep", value: night.onsetText)
+                    sleepTime(icon: "moon.zzz.fill", label: "sleep.time.asleep", value: night.onsetText)
                     Spacer(minLength: 12)
                     Rectangle().fill(StrandPalette.hairline).frame(width: 1, height: 30)
                     Spacer(minLength: 12)
@@ -2255,7 +2255,7 @@ struct SleepFreshnessWords {
     }
     var message: LocalizedStringKey? {
         switch status {
-        case .syncing: return chunks > 0 ? "\(chunks) chunks pulled" : nil
+        case .syncing: return chunks > 0 ? "\(chunks) parts loaded" : nil
         case .calculating: return "Your strap history is in. Forge is detecting and staging the night now."
         case .syncFailed: return "The history sync stopped before it finished. Keep the strap nearby and try Sync again."
         case .awaitingSync:
@@ -2436,7 +2436,7 @@ struct SleepTimeEditor: View {
     init(bedTs: Int, wakeTs: Int,
          title: LocalizedStringKey = "Edit sleep times",
          blurb: LocalizedStringKey = "Correct when you went to bed and woke. Stages are re-derived from your data; the edit is kept through the next strap sync.",
-         bedLabel: LocalizedStringKey = "Asleep",
+         bedLabel: LocalizedStringKey = "sleep.time.asleep",
          wakeLabel: LocalizedStringKey = "Woke",
          deleteLabel: LocalizedStringKey = "Delete this sleep",
          coverage: ClosedRange<Int>? = nil,

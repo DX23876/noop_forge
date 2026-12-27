@@ -229,14 +229,7 @@ struct ForgeAgeLessDriverView: View {
     }
 
     private func sentence(years: Double, rank: (place: Int, of: Int)?) -> String {
-        let name = HealthspanSection.componentName(component)
-        let first = rank?.place == 1
-        switch (years <= 0, first) {
-        case (true, true): return String(localized: "\(name) takes more years off than anything else.")
-        case (true, false): return String(localized: "\(name) is helping your AgeLess age.")
-        case (false, true): return String(localized: "\(name) holds your AgeLess age up more than anything else.")
-        case (false, false): return String(localized: "\(name) is holding your AgeLess age up a little.")
-        }
+        HealthspanText.driverSentence(component, years: years, leads: rank?.place == 1)
     }
 
     /// Where the measure stands against its six-month average, on the same curve the age is priced on.

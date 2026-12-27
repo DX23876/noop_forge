@@ -30,6 +30,8 @@ class CoreTrainingLibraryTest {
         assertNotNull(detail.records.estimatedOneRepMaxKg)
         assertEquals(listOf(true, false), detail.recent.map { it.isNative })
         assertEquals(listOf(1, 1), detail.recent.map { it.workingSets })
+        assertEquals(listOf(85.0, 80.0), detail.history.map { it.heaviestKg })
+        assertFalse(detail.hasMedia)
         assertFalse(detail.hasDraft)
     }
 

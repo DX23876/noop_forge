@@ -34,14 +34,6 @@ internal fun regionName(id: String): String = stringResource(when (id) {
     else -> R.string.forge_library_region_other
 })
 
-@Composable
-internal fun librarySourceName(source: String): String = when (source) {
-    "user" -> stringResource(R.string.forge_library_created_by_you)
-    "exercise_db" -> "ExerciseDB"
-    "imported" -> stringResource(R.string.forge_library_imported)
-    else -> "Forge"
-}
-
 private val EQUIPMENT_NAMES = mapOf(
     "barbell" to R.string.forge_library_eq_barbell,
     "dumbbell" to R.string.forge_library_eq_dumbbell,

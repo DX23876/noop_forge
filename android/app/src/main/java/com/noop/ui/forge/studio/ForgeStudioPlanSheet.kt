@@ -57,6 +57,7 @@ import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.forgeSwitchColors
 import com.noop.ui.forge.resolve
 import kotlinx.coroutines.Dispatchers
@@ -116,7 +117,7 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Forge.colors.canvas, dragHandle = null) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().forgeSheetGlow()) {
             // The photo carries the title; the bar keeps only Cancel and Done.
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = dismiss) { Text(StudioText.t("Cancel"), color = accent()) }

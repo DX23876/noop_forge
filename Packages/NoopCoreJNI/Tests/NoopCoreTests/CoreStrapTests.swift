@@ -92,10 +92,28 @@ final class CoreStrapTests: XCTestCase {
         XCTAssertEqual(good, CoreRead.json(StrapReadingText.words(.good)))
         let off = await CoreCall.run("strap.signal", #"{"connected":true,"trusted":true,"fullyPaired":true,"worn":false}"#)
         XCTAssertEqual(off, CoreRead.json(StrapReadingText.words(.offWrist)))
+        let looking = await CoreCall.run("strap.signal", #"{"connected":false,"searching":true}"#)
+        XCTAssertEqual(looking, CoreRead.json(StrapReadingText.words(.searching)))
         // Whenever something is missing there is a step that helps, and only then.
         for signal in StrapReadingState.allCases {
             XCTAssertEqual(StrapReadingText.words(signal).detail == nil, signal == .good)
         }
+    }
+
+    func testTheLinkIsResolvedAndWordedInTheCore() async {
+        let full = await CoreCall.run("strap.link", #"{"connected":true,"trusted":true,"fullyPaired":true}"#)
+        XCTAssertEqual(full, CoreRead.json(StrapReadingText.link(.connected)))
+        let away = await CoreCall.run("strap.link", #"{"connected":false,"known":true}"#)
+        XCTAssertEqual(away, CoreRead.json(StrapReadingText.link(.notConnected, known: true)))
+        // The link and the reading say the same words for the same state, and a strap that is not paired in full is never
+        // simply "Connected": the features that need the pairing are named instead (#1635).
+        XCTAssertEqual(StrapReadingText.link(.notConnected).title, StrapReadingText.words(.notConnected).title)
+        XCTAssertEqual(StrapReadingText.link(.searching).title, StrapReadingText.words(.searching).title)
+        XCTAssertEqual(StrapReadingText.link(.connecting).title, StrapReadingText.words(.connecting).title)
+        let partly = StrapReadingText.link(.partlyPaired)
+        XCTAssertNotEqual(partly.title, StrapReadingText.link(.connected).title)
+        for lost in ["Motion", "alarms", "sync", "pulse alone"] { XCTAssertTrue(partly.detail.contains(lost), lost) }
+        XCTAssertEqual(Set(StrapLinkState.allCases.map { StrapReadingText.link($0).title }).count, StrapLinkState.allCases.count)
     }
 
     func testAndroidGetsTheWordsOrNothing() async {
