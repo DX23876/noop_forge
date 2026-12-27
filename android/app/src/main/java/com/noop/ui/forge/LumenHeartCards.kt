@@ -126,7 +126,7 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
     Column(Modifier.fillMaxWidth()
                .background(Brush.verticalGradient(listOf(tone.copy(alpha = if (bpm != null) 0.18f else 0.08f), surface)), shape)
                .border(0.5.dp, tone.copy(alpha = 0.25f), shape)
-               .clickable(role = Role.Button) { nav.openDest(MoreDest.Live) }
+               .clickable(role = Role.Button) { nav.open(LumenPiece.BigHeart) }
                .semantics(mergeDescendants = true) {}.padding(18.dp),
            verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -233,7 +233,7 @@ internal fun LumenStressCard(nav: LumenNav) {
     Column(Modifier.fillMaxWidth()
                .background(Brush.verticalGradient(listOf(tone.copy(alpha = 0.16f), surface)), shape)
                .border(0.5.dp, tone.copy(alpha = 0.25f), shape)
-               .clickable(role = Role.Button) { nav.openDest(MoreDest.Stress) }
+               .clickable(role = Role.Button) { nav.open(LumenPiece.StressCard) }
                .semantics(mergeDescendants = true) {}.padding(18.dp),
            verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -340,8 +340,8 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
     val hint = stringResource(R.string.lumen_opens_breathe)
     Box(Modifier.fillMaxWidth().height(318.dp)
             .onGloballyPositioned { val r = it.boundsInWindow(); onScreen = r.width > 0f && r.height > 0f }
-            .clickable(role = Role.Button) { nav.openDest(MoreDest.Breathe) }
-            .clearAndSetSemantics { contentDescription = title; role = Role.Button; onClick(hint) { nav.openDest(MoreDest.Breathe); true } },
+            .clickable(role = Role.Button) { nav.open(LumenPiece.Orb) }
+            .clearAndSetSemantics { contentDescription = title; role = Role.Button; onClick(hint) { nav.open(LumenPiece.Orb); true } },
         contentAlignment = Alignment.Center) {
         // The dial: 41 ticks over 250 degrees, every fifth longer.
         Canvas(Modifier.size(300.dp)) {

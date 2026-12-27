@@ -80,12 +80,13 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
         }
         effortRead = true
     }
-    val vo2max by produceState(emptyList<Double>(), coreRevision) {
+    val vo2max by produceState(com.noop.core.CoreTile.History.none, coreRevision) {
         value = withContext(Dispatchers.IO) {
             // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
             runCatching {
-                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values
-            }.getOrDefault(emptyList())
+                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context),
+                                               today = com.noop.ui.logicalDayKeyNow())
+            }.getOrDefault(com.noop.core.CoreTile.History.none)
         }
         vo2Read = true
     }
@@ -121,6 +122,7 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
     }
     val distanceSystem = remember { com.noop.ui.UnitPrefs.distanceSystem(context) }
     var open by remember { mutableStateOf<CoreRead.Metric?>(null) }
+    var vo2Open by remember { mutableStateOf(false) }
     val decimal = remember { NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 } }
     val mean = weekEffort.filterNotNull().takeIf { it.isNotEmpty() }?.average()
 
@@ -142,9 +144,9 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
                            below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.map { -it }, Forge.colors.accent) } }) }
             }
             add { m -> LoadingTile(!vo2Read) { MetricTile(Icons.Rounded.Air, Forge.colors.charge, stringResource(R.string.forge_th_vo2max),
-                       vo2max.lastOrNull()?.let { decimal.format(it) }, null,
-                       stringResource(R.string.forge_vo2_no_measurement), m,
-                       below = vo2max.takeLast(30).takeIf { it.size > 1 }?.let { values ->
+                       vo2max.reading?.value?.let { decimal.format(it) }, null,
+                       vo2max.reading?.line ?: stringResource(R.string.forge_vo2_no_measurement), m.clickable { vo2Open = true }, dated = vo2max.reading?.line,
+                       below = vo2max.values.takeLast(30).takeIf { it.size > 1 }?.let { values ->
                            @Composable { KeyTileSpark(values, Forge.colors.charge) }
                        }) } }
             add { m -> LoadingTile(!workoutsRead) { MetricTile(Icons.Rounded.History, Forge.colors.accent, stringResource(R.string.forge_th_last30),
@@ -161,7 +163,7 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
             }
         }
     }
-    ForgeMetricDetail(open) { open = null }
+    ForgeMetricDetail(open, viewModel, vital = vitalPageKey("vo2max").takeIf { vo2Open }) { open = null; vo2Open = false }
 }
 
 /** One tile that shows its loading bar while [loading] ([LocalForgeLoading]), whatever its neighbours have read. */

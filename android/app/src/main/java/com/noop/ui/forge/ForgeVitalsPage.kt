@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -18,10 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
-import com.noop.ui.NoopPrefs
-import com.noop.ui.UnitPrefs
 import com.noop.ui.displayDatePattern
-import com.noop.ui.latestVitals
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -34,15 +30,9 @@ import java.util.Locale
  */
 @Composable
 internal fun ForgeVitalsPage(viewModel: AppViewModel, onBack: () -> Unit) {
-    val context = LocalContext.current
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
     val daysRead by viewModel.recentDaysRead.collectAsStateWithLifecycle()
-    val spo2CandidateByDay by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
-    val hrvOverCountByDay by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
-    val vitals = remember(days, spo2CandidateByDay, hrvOverCountByDay) {
-        latestVitals(days, UnitPrefs.temperature(context), spo2CandidateByDay, NoopPrefs.spo2CandidateDisplay(context),
-                     hrvOverCountByDay = hrvOverCountByDay)
-    }
+    val vitals = com.noop.ui.rememberLatestVitals(viewModel)
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_hh_your_vitals), onBack)
         // Loading is not empty (W2-7): "No readings yet" only once the days were read.

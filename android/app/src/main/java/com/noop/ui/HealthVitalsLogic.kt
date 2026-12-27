@@ -33,10 +33,9 @@ internal data class Vital(
     /** Trailing values (oldest → newest) for the tile's metric-tinted sparkline trail, matching
      *  Today's Key-Metrics tiles. Presentation-only; defaulted so existing call sites compile. */
     val sparkline: List<Double> = emptyList(),
-    /** #103: true when [value] is the spo2_candidate_82 strap estimate (not a calibrated spo2Pct).
-     *  Drives the "Estimate (unverified)" caption so the user knows this is an unverified value.
-     *  Defaulted false so every other vital is unaffected. */
-    val isEstimate: Boolean = false,
+    /** The words for a blood oxygen the strap measured itself ("from the strap", on a WHOOP 4.0 "unconfirmed"), in the
+     *  caption's place; null for every other reading (iOS `spo2CandidateCaption`). */
+    val strapCaption: String? = null,
     /** #1118: an "unverified" caveat appended to the caption when the value is present but the strap's own
      *  capture is known-unreliable for it (a WHOOP 4.0 R-R over-count contaminating HRV). null = none.
      *  Kotlin twin of `BodyVitalReading.caveat` (VitalSignsSummary.swift). Defaulted so other vitals are
@@ -69,9 +68,7 @@ internal data class Vital(
     /** The in-range caption that stands in for a StatePill inside the fixed-height tile.
      *  The wording says which yardstick judged it: your baseline vs typical ranges. */
     private val baseCaption: String = when {
-        // #103: when the Blood O₂ tile is showing the spo2_candidate_82 strap estimate (not a
-        // calibrated spo2Pct), label it "estimate" so the user knows this is an unverified value.
-        isEstimate && banding.band != VitalBands.Band.NO_DATA -> "Estimate (unverified)"
+        strapCaption != null && banding.band != VitalBands.Band.NO_DATA -> strapCaption
         // Nothing resolved: say WHY this tile is empty rather than a bare "No data", which reads as a
         // bug for metrics NOOP cannot derive from a strap at all (the calibrated SpO₂ % is import-only:
         // AnalyticsEngine writes spo2Pct = null on purpose, see Spo2ReTrace). Ports the Apple behaviour
@@ -220,21 +217,12 @@ internal enum class VitalCaptionMode {
 /** Build the vitals, banded against the user's OWN trailing baseline once 14 trusted
  *  nights exist (population ranges before that — VitalBands does the deciding).
  *
- * #103/queue-11a: [spo2CandidateByDay] carries the nightly SpO₂ candidate mean per day — WHOOP's
- * `spo2_candidate_82` (70–100), or an Oura owner's ceiling@100 `0x6F` mean (device-conditional, see
- * IntelligenceEngine) — loaded from the "spo2_candidate" metricSeries key when the experimental
- * display toggle is ON. When the selected day has no calibrated `spo2Pct` but DOES have a candidate,
- * the Blood O₂ tile falls back to the candidate with an "estimate" caption. [spo2ToggleOn]
- * distinguishes "toggle ON, no estimate yet" from "toggle OFF" so the missingCaption can tell the
- * user which — a silent blank reads as broken.
- * Empty map = toggle off or no candidate data → the tile behaves exactly as before. Mirrors the iOS
- * `BodyVitalSigns.readings` candidate fallback. */
+ * [strapOxygenDays] are the nights whose `spo2Pct` the strap measured itself, for the caption alone. */
 internal fun vitalsFor(
     d: DailyMetric?,
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
-    spo2ToggleOn: Boolean = false,
+    strapOxygenDays: Set<String> = emptySet(),
     hrvOverCountByDay: Map<String, Double> = emptyMap(),   // #1118
     // #1846: the Settings lead-with choice. Travels like tempUnit so the Health tile agrees with Today
     // and the detail screen — a setting that reaches two of three surfaces is worse than none.
@@ -342,16 +330,8 @@ internal fun vitalsFor(
         ),
         Vital(
             key = "spo2", label = uiString(R.string.today_metric_blood_oxygen), unit = "%",
-            // #103: fall back to the spo2_candidate_82 strap estimate when no calibrated spo2Pct exists
-            // and the experimental display toggle is ON (candidate map is non-empty). The candidate is
-            // an unverified strap-computed value (split cross-device evidence), so it ships behind a
-            // default-off toggle and is labelled "estimate" — never fed into a downstream gate.
-            missingCaption = if (d?.spo2Pct == null && d?.day?.let { spo2CandidateByDay[it] } != null)
-                uiString(Spo2CandidateCaption.res)
-            else if (d?.spo2Pct == null && spo2ToggleOn && spo2CandidateByDay.isEmpty())
-                uiString(R.string.spo2_toggle_on_no_data)
-            else uiString(R.string.l10n_health_screen_no_spo_import_or_health_value_408f8c55),
-            value = d?.spo2Pct ?: d?.day?.let { spo2CandidateByDay[it] },
+            missingCaption = uiString(R.string.l10n_health_screen_no_spo_import_or_health_value_408f8c55),
+            value = d?.spo2Pct,
             format = { String.format("%.0f", it) },
             deltaText = deltaText(d?.spo2Pct, previous { it.spo2Pct }, decimals = 0),
             readingDay = todayKey,
@@ -359,11 +339,10 @@ internal fun vitalsFor(
             rangeCaption = spo2RangeCaption,
             // Population-only on purpose: an absolute <95% floor is meaningful regardless
             // of personal baseline (no "spo2" MetricCfg exists).
-            banding = VitalBands.band(d?.spo2Pct ?: d?.day?.let { spo2CandidateByDay[it] }, emptyList(), 95.0..100.0, null),
+            banding = VitalBands.band(d?.spo2Pct, emptyList(), 95.0..100.0, null),
             metricColor = Palette.metricCyan,
             sparkline = trail(d?.spo2Pct) { it.spo2Pct },
-            // #103: mark as estimate when the value came from the candidate, not a calibrated spo2Pct.
-            isEstimate = d?.spo2Pct == null && d?.day?.let { spo2CandidateByDay[it] } != null,
+            strapCaption = if (d != null && d.day in strapOxygenDays) uiString(Spo2CandidateCaption.res) else null,
         ),
         Vital(
             key = "rhr", label = uiString(R.string.l10n_health_screen_resting_hr_26677094), unit = "bpm",
@@ -434,21 +413,18 @@ internal fun vitalsFor(
 internal fun latestVitals(
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
-    spo2ToggleOn: Boolean = false,
+    strapOxygenDays: Set<String> = emptySet(),
     hrvOverCountByDay: Map<String, Double> = emptyMap(),   // #1118
     // #1846: the Settings lead-with choice. Travels like tempUnit so the Health tile agrees with Today
     // and the detail screen — a setting that reaches two of three surfaces is worse than none.
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
 ): List<Vital> {
-    val emptyByKey = vitalsFor(null, days, tempUnit, spo2CandidateByDay, spo2ToggleOn, hrvOverCountByDay,
+    val emptyByKey = vitalsFor(null, days, tempUnit, strapOxygenDays, hrvOverCountByDay,
                                skinTempPreferred).associateBy { it.key }
     return listOf(
-        latestVital("resp", days, tempUnit, emptyByKey, spo2CandidateByDay, spo2ToggleOn) { it.respRateBpm != null },
-        latestVital("spo2", days, tempUnit, emptyByKey, spo2CandidateByDay, spo2ToggleOn) {
-            it.spo2Pct != null || spo2CandidateByDay[it.day] != null
-        },
-        latestVital("rhr", days, tempUnit, emptyByKey, spo2CandidateByDay, spo2ToggleOn) { it.restingHr != null },
+        latestVital("resp", days, tempUnit, emptyByKey, strapOxygenDays) { it.respRateBpm != null },
+        latestVital("spo2", days, tempUnit, emptyByKey, strapOxygenDays) { it.spo2Pct != null },
+        latestVital("rhr", days, tempUnit, emptyByKey, strapOxygenDays) { it.restingHr != null },
         latestVital("hrv", days, tempUnit, emptyByKey, hrvOverCountByDay = hrvOverCountByDay) { it.avgHrv != null },
         // #1846: pass the preference (the other keys' rows don't read it). The predicate takes EITHER
         // number for the same reason `lastSkinTempReadingRow` does — a calibrating night has a measured
@@ -472,8 +448,7 @@ private fun latestVital(
     days: List<DailyMetric>,
     tempUnit: TemperatureUnit,
     emptyByKey: Map<String, Vital>,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
-    spo2ToggleOn: Boolean = false,
+    strapOxygenDays: Set<String> = emptySet(),
     hrvOverCountByDay: Map<String, Double> = emptyMap(),   // #1118
     todayKey: String = logicalDayKeyNow(),
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,   // #1846
@@ -486,7 +461,7 @@ private fun latestVital(
         ?: Baselines.freshestCarried(readings.map { it.day to it }, todayKey)?.second
     return row
         ?.let { latestRow ->
-            vitalsFor(latestRow, days, tempUnit, spo2CandidateByDay, spo2ToggleOn, hrvOverCountByDay,
+            vitalsFor(latestRow, days, tempUnit, strapOxygenDays, hrvOverCountByDay,
                       skinTempPreferred).firstOrNull { it.key == key }
         }
         ?.copy(asOfLabel = asOfLabel(row.day))

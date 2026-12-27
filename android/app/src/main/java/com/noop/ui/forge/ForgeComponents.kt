@@ -262,7 +262,9 @@ internal val METRIC_TILE_MIN_HEIGHT = 132.dp
 /** A key metric tile: icon plate, small caps label, the value with its unit. */
 @Composable
 fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, unit: String?, noData: String,
-               modifier: Modifier = Modifier, delta: String? = null, below: (@Composable () -> Unit)? = null) {
+               modifier: Modifier = Modifier, delta: String? = null,
+               /** The day an older figure was measured (`CoreTile.Reading.line`), under the figure. */
+               dated: String? = null, below: (@Composable () -> Unit)? = null) {
     val colors = Forge.colors
     val newDesignTile = ForgeDesign.preview
     ForgeCard(modifier, contentPadding = 14.dp) {
@@ -328,6 +330,9 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
             Text(delta, style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 1, softWrap = false,
                  modifier = Modifier.background(colors.inset.copy(alpha = 0.6f), RoundedCornerShape(ForgeMetrics.mRadius))
                      .padding(horizontal = 6.dp, vertical = 2.dp))
+        }
+        if (dated != null && value != null) {
+            Text(dated, style = Forge.type.footnote, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (below != null) {
             Spacer(Modifier.padding(top = ForgeMetrics.space2))

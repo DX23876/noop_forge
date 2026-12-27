@@ -234,7 +234,7 @@ internal object TrendsMetricSlots {
     val KEYS = listOf("trendsDashboard.slot1", "trendsDashboard.slot2", "trendsDashboard.slot3", "trendsDashboard.slot4")
     val DEFAULTS = listOf(DashboardCard.HRV, DashboardCard.RESTING_HR, DashboardCard.STEPS, DashboardCard.BLOOD_OXYGEN)
     fun slots(c: Context): List<DashboardCard> = KEYS.mapIndexed { i, k ->
-        DashboardCard.entries.firstOrNull { it.raw == NoopPrefs.of(c).getString(k, null) } ?: DEFAULTS[i]
+        DashboardCard.offered.firstOrNull { it.raw == NoopPrefs.of(c).getString(k, null) } ?: DEFAULTS[i]
     }
 }
 
@@ -249,7 +249,7 @@ internal object OverviewPrefs {
     fun health(c: Context): List<DashboardCard> {
         val raw = NoopPrefs.of(c).getString(HEALTH_KEY, null).orEmpty()
         val ids = raw.trim('[', ']').split(',').map { it.trim().trim('"') }
-        val cards = ids.mapNotNull { id -> DashboardCard.entries.firstOrNull { it.raw == id } }.distinct()
+        val cards = ids.mapNotNull { id -> DashboardCard.offered.firstOrNull { it.raw == id } }.distinct()
         return cards.ifEmpty { HEALTH_DEFAULTS }
     }
 }
@@ -633,7 +633,7 @@ internal fun DashboardFocusRow(items: List<String>, d: DashboardDay, stepGoal: I
         Text(stringResource(R.string.forge_db_focus), style = Forge.type.overline, color = Forge.sceneInk.secondary)
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items.forEach { item ->
-                val card = DashboardCard.entries.firstOrNull { it.raw == item }
+                val card = DashboardCard.offered.firstOrNull { it.raw == item }
                 when {
                     item == "steps" -> MiniCard(Icons.Rounded.DirectionsWalk, colors.charge, stringResource(R.string.forge_db_w_activity), { card?.let(onOpen) }) {
                         Text(d.day?.steps?.let { java.text.NumberFormat.getIntegerInstance().format(it.toLong()) } ?: "—",
@@ -739,8 +739,8 @@ private fun healthStatus(card: DashboardCard, day: CoreRead.Day?, history: List<
 @Composable
 internal fun ForgeStyledDashboard(
     style: String, revision: Int, date: LocalDate, day: CoreRead.Day?, viewModel: AppViewModel,
-    onSection: @Composable (TodaySection) -> Unit,
-    onHealth: () -> Unit, onSleep: () -> Unit, onStress: () -> Unit, onCoach: () -> Unit, onActivity: () -> Unit,
+    onOpenTarget: (TileTarget) -> Unit, onSection: @Composable (TodaySection) -> Unit,
+    onHealth: () -> Unit, onSleep: () -> Unit, onCoach: () -> Unit, onActivity: () -> Unit,
 ) {
     val context = LocalContext.current
     val isToday = date == com.noop.ui.logicalDayNow()
@@ -771,12 +771,7 @@ internal fun ForgeStyledDashboard(
         }
     }
     val stepGoal = rememberCorePrefs(revision).int(CorePrefs.STEP_GOAL, 0)
-    fun open(card: DashboardCard) = when (card) {
-        DashboardCard.SLEEP -> onSleep()
-        DashboardCard.STRESS -> onStress()
-        DashboardCard.COACH -> onCoach()
-        else -> onHealth()
-    }
+    fun open(card: DashboardCard) = onOpenTarget(TileTargets.dashboard(card))
     ForgeArrangeHint(style)
     sections.forEach { section ->
         when (section) {

@@ -37,7 +37,7 @@ struct ForgeLastNightWidget: View {
                           caption: compact == .medium ? night.flatMap { n in
                               ForgeMeasureWidget.joined(["\(Self.time(n.start)) – \(Self.time(n.end))", againstUsual])
                           } : nil,
-                          tint: ForgeColor.rest, route: ForgeRoute.rest(nil), loading: !loaded)
+                          tint: ForgeColor.rest, open: .card(.lastNight), loading: !loaded)
                 .task(id: repo.reloadKey(.sleep, .daily)) { await load() }
         } else {
             full
@@ -46,7 +46,7 @@ struct ForgeLastNightWidget: View {
 
     @ViewBuilder private var full: some View {
         ForgeWidgetCard(title: String(localized: "Last night"), symbol: "moon.fill", tint: ForgeColor.rest,
-                        route: ForgeRoute.rest(nil)) {
+                        open: .card(.lastNight)) {
             if let night, let asleep {
                 VStack(alignment: .leading, spacing: 2) {
                     ForgeDurationFigure(minutes: asleep)
@@ -192,7 +192,7 @@ struct ForgeSleepWeekWidget: View {
     var body: some View {
         let glance = ForgeSleepGlance.make(repo: repo, asleep: night.map { Int($0.asleepMinutes.rounded()) }, wake: night?.end)
         ForgeWidgetCard(title: String(localized: "Sleep duration"), symbol: "bed.double.fill", tint: ForgeColor.rest,
-                        route: ForgeRoute.rest(nil)) {
+                        open: .card(.sleepWeek)) {
             if let average = glance.averageMinutes {
                 VStack(alignment: .leading, spacing: 2) {
                     ForgeDurationFigure(minutes: average)

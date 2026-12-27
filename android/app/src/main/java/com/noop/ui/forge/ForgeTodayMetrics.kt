@@ -35,10 +35,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.analytics.SkinTempDisplay
-import com.noop.core.CoreBody
 import com.noop.core.CoreCoach
 import com.noop.core.CoreEnergyDetail
 import com.noop.core.CoreRead
+import com.noop.core.CoreTile
 import com.noop.ui.KeyMetric
 import com.noop.ui.KeyMetricPrefs
 import com.noop.ui.TemperatureUnit
@@ -54,39 +54,6 @@ import kotlin.math.roundToInt
 /** Text at or above this scale draws one tile per row, as iOS does at the accessibility sizes. */
 private const val LARGE_TEXT_SCALE = 1.5f
 
-/** The trend series behind a tile, where the core keeps one. */
-private val KeyMetric.series: CoreRead.Metric?
-    get() = when (this) {
-        KeyMetric.CHARGE -> CoreRead.Metric.Charge
-        KeyMetric.EFFORT -> CoreRead.Metric.Effort
-        KeyMetric.REST -> CoreRead.Metric.Rest
-        KeyMetric.HRV -> CoreRead.Metric.Hrv
-        KeyMetric.RESTING_HR -> CoreRead.Metric.RestingHr
-        KeyMetric.RESPIRATORY -> CoreRead.Metric.RespRate
-        KeyMetric.BLOOD_OXYGEN -> CoreRead.Metric.Spo2
-        KeyMetric.STEPS -> CoreRead.Metric.Steps
-        KeyMetric.SKIN_TEMP -> CoreRead.Metric.SkinTemp
-        else -> null
-    }
-
-/**
- * The metric page behind a "Your cards" row, by the key the card resolver gives it
- * (`dashboardCardMetricKey`). Null for the rows that carry a screen of their own, or whose figure the core
- * keeps no day series for — those keep opening Health.
- *
- * Without this every card on Today opened the Health page, whichever figure it showed, because the Forge
- * shell threw the key away (#40).
- */
-internal fun forgeMetricForCardKey(key: String): CoreRead.Metric? = when (key) {
-    "hrv" -> CoreRead.Metric.Hrv
-    "rhr" -> CoreRead.Metric.RestingHr
-    "resp" -> CoreRead.Metric.RespRate
-    "spo2" -> CoreRead.Metric.Spo2
-    "skin" -> CoreRead.Metric.SkinTemp
-    "steps_est" -> CoreRead.Metric.Steps
-    else -> null
-}
-
 /**
  * The detailed tile's line (`LiquidTodayView.windowedSpark`): the points inside the window, or, when that cannot
  * draw a line, the last [maxPoints] measurements of the whole series, so a sparse series such as weight never
@@ -98,9 +65,10 @@ internal fun windowedSpark(points: List<Pair<String, Double>>, cutoff: String, m
     return points.takeLast(maxPoints).map { it.second }
 }
 
-/** One tile's figures: the value, its unit, the change against the week before and where a tap goes. */
-internal class KeyTile(val value: String?, val unit: String?, val delta: String? = null, val opens: CoreRead.Metric? = null,
-                      val opensEnergy: Boolean = false, val opensWeight: Boolean = false)
+/** One tile's figures: the value, its unit, and the change against the week before. */
+internal class KeyTile(val value: String?, val unit: String?, val delta: String? = null,
+                      /** The date under an older figure, or why there is none (`CoreTile.Reading.line`). */
+                      val note: String? = null)
 
 /**
  * Fork (DX23876), Android parity: Key Metrics after the Liquid `keyMetricsSection`. The tiles are the editor's
@@ -109,7 +77,7 @@ internal class KeyTile(val value: String?, val unit: String?, val delta: String?
  * lone last tile in two columns takes the full row. Detailed tiles draw the metric's trend over the chosen window.
  */
 @Composable
-internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Unit) {
+internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onOpenTarget: (TileTarget) -> Unit, onEdit: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val selection = remember(revision) { TodayLayoutDefaults.keyMetricSelection(KeyMetricPrefs.enabledRaw(context)) }
@@ -119,16 +87,11 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
         remember(revision) { KeyMetricPrefs.storedColumns(context) },
         largeText = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE,
     )
-    // The shipped design's tiles also carry the latest value past the day's rollover (owner, 2026-11-11), as the new
-    // design's do, instead of a dash and "No data yet" until the morning's sync.
-    val keyTiles = rememberKeyTiles(model, selection.metrics, detailed, windowDays, latestFallback = true)
+    val keyTiles = rememberKeyTiles(model, selection.metrics, detailed, windowDays)
     val tiles = keyTiles.tiles
     val sparks = keyTiles.sparks
     val ordered = TodayLayoutDefaults.arrangedKeyMetrics(selection) { tiles.getValue(it).value != null }
 
-    var open by remember { mutableStateOf<CoreRead.Metric?>(null) }
-    var energyOpen by remember { mutableStateOf(false) }
-    var weightOpen by remember { mutableStateOf(false) }
     val noData = stringResource(R.string.forge_no_data)
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         val editLabel = stringResource(R.string.forge_lay_edit_key_metrics)
@@ -153,14 +116,8 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
         fun Tile(metric: KeyMetric, modifier: Modifier) {
             val t = tiles.getValue(metric)
             val tint = metric.tileTint()
-            val tap = when {
-                t.opens != null -> Modifier.clickable { open = t.opens }
-                t.opensEnergy && t.value != null -> Modifier.clickable { energyOpen = true }
-                // Weight opens its own page (trend, forecast, dates, reports), as on iOS.
-                t.opensWeight -> Modifier.clickable { weightOpen = true }
-                else -> Modifier
-            }
-            MetricTile(metric.icon, tint, metric.tileLabel(), t.value, t.unit, noData, modifier.then(tap), t.delta,
+            val tap = Modifier.clickable(role = Role.Button) { onOpenTarget(TileTargets.measure(TileTargets.shownMeasure(metric.raw))) }
+            MetricTile(metric.icon, tint, metric.tileLabel(), t.value, t.unit, t.note ?: noData, modifier.then(tap), t.delta, dated = t.note,
                        below = sparks[metric]?.let { values -> @Composable {
                            KeyTileSpark(values, forgeLineTint(ForgeTab.Today, tint), lineWidth = 1.5.dp) } })
         }
@@ -172,17 +129,6 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
         }
         if (spansLast) Tile(ordered.last(), Modifier.fillMaxWidth())
     }
-    ForgeMetricDetail(open) { open = null }
-    if (weightOpen) {
-        ForgeOverlayPage(onDismiss = { weightOpen = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeightPage(onBack = { weightOpen = false }) }
-        }
-    }
-    if (energyOpen) {
-        ForgeOverlayPage(onDismiss = { energyOpen = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeEnergyDetailPage(onBack = { energyOpen = false }) }
-        }
-    }
 }
 
 /**
@@ -190,151 +136,121 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
  * [read] is false until the day and its latest values have come back once (W2-7): an empty tile is loading until then.
  */
 internal class KeyTiles(val tiles: Map<KeyMetric, KeyTile>, val sparks: Map<KeyMetric, List<Double>>,
-                        val read: Boolean = true)
+                        val read: Boolean = true,
+                        /** What each tile stands on, a mass already in the wearer's unit. */
+                        val histories: Map<KeyMetric, CoreTile.History> = emptyMap())
 
 /**
  * Reads every [KeyMetric]'s tile for [model]'s day: the value, unit, change against the week before and where a tap
- * goes, plus the trend over [windowDays] for the [metrics] chosen while [detailed]. Weight and today's burn come from
- * their own stores, read only while their tile is among [metrics].
+ * goes, plus the trend over [windowDays] for the [metrics] chosen while [detailed].
+ *
+ * A figure and its day come from the core's one reading of the measure (`CoreTile.history`, `TileReading`), which the
+ * page behind the tile reads too. Until 2026-12-27 a tile filled a missing day by itself with the newest value of the
+ * last sixty days and wrote no date under it, and the strap's own blood oxygen, which stands in no daily row, never
+ * reached it at all.
  */
 @Composable
 internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>, detailed: Boolean,
-                              windowDays: Int, latestFallback: Boolean = false): KeyTiles {
+                              windowDays: Int): KeyTiles {
     val context = LocalContext.current
     // The logical day, as Today's own date (#144): past midnight the evening's row is still today's.
     val date = model?.date ?: com.noop.ui.logicalDayNow()
-    val isToday = date == com.noop.ui.logicalDayNow()
-    // Weight and today's burn come from their own stores, read only while their tile is chosen.
-    // Every figure below opens on what it was when the tab was last shown (`produceCachedState`).
-    val tilesKey = "tiles.$date.${metrics.joinToString(",")}.$detailed.$windowDays.$latestFallback"
-    val weightKg by produceCachedState<Double?>("$tilesKey.weight", null, date, metrics) {
-        if (KeyMetric.WEIGHT !in metrics) null else withContext(Dispatchers.IO) {
-            CoreBody.snapshot(context)?.weight?.lastOrNull { it.day <= date.toString() }?.value
-        }
-    }
-    val energyTotal by produceCachedState<Double?>("$tilesKey.energy", null, date, metrics) {
-        if (KeyMetric.CALORIES !in metrics || !isToday) null else withContext(Dispatchers.IO) {
-            CoreEnergyDetail.today(context, dismissedTrainingWorkouts(context))?.total
-        }
-    }
+    val units = remember { UnitPrefs.system(context) }
+    val skinTempPreferred = remember { UnitPrefs.skinTempPreferred(context) }   // #1846
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val sparks by produceCachedState<Map<KeyMetric, List<Double>>>("$tilesKey.sparks", emptyMap(),
-                                                                    date, metrics, detailed, windowDays, coreRevision) {
-        if (!detailed) emptyMap() else withContext(Dispatchers.IO) {
-            val cutoff = date.minusDays(windowDays - 1L).toString(); val to = date.toString()
-            // The whole history up to the day, so a sparse series can fall back to its latest measurements.
-            val dismissed = if (KeyMetric.CALORIES in metrics) dismissedTrainingWorkouts(context) else emptyList()
-            fun history(metric: KeyMetric): List<Pair<String, Double>>? = when (metric) {
-                KeyMetric.WEIGHT -> CoreBody.snapshot(context)?.weight?.filter { it.day <= to }?.map { it.day to it.value }
-                KeyMetric.CALORIES -> CoreEnergyDetail.read(context, to, "sevenDay", dismissed)
-                    ?.summaries?.mapNotNull { s -> s.total?.let { s.day to it } }
-                else -> metric.series?.let { s -> CoreRead.series(s, "1970-01-01", to).map { it.day to it.value } }
-            }
-            // The window alone first: with two points in it `windowedSpark` uses nothing else, so the whole history
-            // (every day since the first, for every tile, again after every data change) is read only when the
-            // window is too sparse and the tile falls back to its latest measurements. Same figures, far less work.
-            fun spark(metric: KeyMetric): List<Double>? {
-                val series = metric.series
-                if (series != null && metric != KeyMetric.WEIGHT && metric != KeyMetric.CALORIES) {
-                    val window = CoreRead.series(series, cutoff, to).map { it.day to it.value }
-                    if (window.count { it.first >= cutoff } >= 2) return windowedSpark(window, cutoff, windowDays)
-                }
-                return history(metric)?.let { windowedSpark(it, cutoff, windowDays) }
-            }
-            metrics.mapNotNull { m -> spark(m)?.let { m to it } }
-                .filter { it.second.size >= 2 }.toMap()
+    // Every figure below opens on what it was when the tab was last shown (`produceCachedState`).
+    val tilesKey = "tiles.$date.${metrics.joinToString(",")}.$units.${skinTempPreferred.raw}"
+    val histories by produceCachedState<Map<KeyMetric, CoreTile.History>>("$tilesKey.read", emptyMap(),
+                                                                          date, metrics, coreRevision) {
+        withContext(Dispatchers.IO) {
+            metrics.associateWith { m -> keyMetricHistory(context, m, date.toString(), skinTempPreferred.raw, units) }
         }
     }
-
-    // With [latestFallback] (the new design's tiles, as iOS's `ForgeMeasureWidget` reads `values.last`), a measure
-    // the day has no value for yet shows its latest one, so the small hours and a morning before the sync read a
-    // figure, not "No data yet". Steps are a day total: yesterday's count is not today's (DX23876/noop#63).
-    val latest by produceCachedState<Map<KeyMetric, Double>>("$tilesKey.latest", emptyMap(),
-                                                              date, metrics, latestFallback, coreRevision) {
-        if (!latestFallback) emptyMap() else withContext(Dispatchers.IO) {
-            val to = date.toString()
-            metrics.mapNotNull { m ->
-                m.series?.let { s -> CoreRead.series(s, date.minusDays(60).toString(), to).lastOrNull()?.let { m to it.value } }
+    val sparks by produceCachedState<Map<KeyMetric, List<Double>>>("$tilesKey.sparks.$detailed.$windowDays", emptyMap(),
+                                                                    date, metrics, detailed, windowDays, histories, coreRevision) {
+        if (!detailed) emptyMap() else withContext(Dispatchers.IO) {
+            val cutoff = date.minusDays(windowDays - 1L).toString()
+            histories.mapNotNull { (m, h) ->
+                val points = h.days.zip(h.values)
+                // Two points in the window draw a line. Only a sparser series is read back to its first day, so that
+                // it can fall back to its latest measurements.
+                val source = if (points.count { it.first >= cutoff } >= 2 || m == KeyMetric.CALORIES) points else
+                    keyMetricHistory(context, m, date.toString(), skinTempPreferred.raw, units, from = "1970-01-01")
+                        .let { it.days.zip(it.values) }
+                windowedSpark(source, cutoff, windowDays).takeIf { it.size >= 2 }?.let { m to it }
             }.toMap()
         }
     }
-    // The wrist temperature's own latest, since it is not a Key Metric of its own: it shares the skin
-    // tile with the deviation and only decides which of the two that tile leads with.
-    val latestSkinAbs by produceCachedState<Double?>("$tilesKey.skinAbs", null, date, latestFallback, coreRevision) {
-        if (!latestFallback) null else withContext(Dispatchers.IO) {
-            CoreRead.series(CoreRead.Metric.SkinTempAbs, date.minusDays(60).toString(), date.toString()).lastOrNull()?.value
-        }
-    }
-    // No row for the day yet (the small hours, a morning before the sync): an empty one the latest values fill.
-    val dayRow = model?.day ?: if (latestFallback) CoreRead.Day(date.toString(), null, null, null, null, null, null, null,
-                                                              null, null, null, null, null, null, null) else null
-    val day = if (!latestFallback || dayRow == null) dayRow else dayRow.copy(
-        charge = dayRow.charge ?: latest[KeyMetric.CHARGE], effort = dayRow.effort ?: latest[KeyMetric.EFFORT],
-        rest = dayRow.rest ?: latest[KeyMetric.REST], hrv = dayRow.hrv ?: latest[KeyMetric.HRV],
-        restingHr = dayRow.restingHr ?: latest[KeyMetric.RESTING_HR]?.roundToInt(),
-        spo2 = dayRow.spo2 ?: latest[KeyMetric.BLOOD_OXYGEN], respRate = dayRow.respRate ?: latest[KeyMetric.RESPIRATORY],
-        steps = dayRow.steps, skinTempDev = dayRow.skinTempDev ?: latest[KeyMetric.SKIN_TEMP],
-        skinTempAbs = dayRow.skinTempAbs ?: latestSkinAbs,
-    )
+    // Until the readings are here the day's own row says what it can; it is the same day the readings will name.
+    val day = model?.day
     val base = model?.baselines.orEmpty()
     val effortFormat = rememberEffortFormat()
-    val units = remember { UnitPrefs.system(context) }
     val fahrenheit = remember { UnitPrefs.temperature(context) == TemperatureUnit.FAHRENHEIT }
-    val skinTempPreferred = remember { UnitPrefs.skinTempPreferred(context) }   // #1846
     val whole = remember { java.text.NumberFormat.getIntegerInstance(Locale.getDefault()) }
+    fun value(metric: KeyMetric, fromRow: Double?): Double? = histories[metric].let { if (it?.reading == null) fromRow else it.reading.value }
+    fun note(metric: KeyMetric): String? = histories[metric]?.reading?.line
     val tiles: Map<KeyMetric, KeyTile> = KeyMetric.entries.associateWith { metric ->
+        val note = note(metric)
         when (metric) {
-            KeyMetric.CHARGE -> KeyTile(day?.charge?.roundToInt()?.toString(), "%",
-                                        deltaText(day?.charge, base[CoreRead.Metric.Charge], 0), CoreRead.Metric.Charge)
-            KeyMetric.EFFORT -> KeyTile(day?.effort?.let(effortFormat), null, opens = CoreRead.Metric.Effort)
-            KeyMetric.REST -> KeyTile(day?.rest?.roundToInt()?.toString(), "%",
-                                      deltaText(day?.rest, base[CoreRead.Metric.Rest], 0), CoreRead.Metric.Rest)
-            KeyMetric.HRV -> KeyTile(day?.hrv?.roundToInt()?.toString(), stringResource(R.string.forge_unit_ms),
-                                     deltaText(day?.hrv, base[CoreRead.Metric.Hrv], 0), CoreRead.Metric.Hrv)
-            KeyMetric.RESTING_HR -> KeyTile(day?.restingHr?.toString(), stringResource(R.string.forge_unit_bpm),
-                                            deltaText(day?.restingHr?.toDouble(), base[CoreRead.Metric.RestingHr], 0),
-                                            CoreRead.Metric.RestingHr)
-            KeyMetric.BLOOD_OXYGEN -> KeyTile(day?.spo2?.roundToInt()?.toString(), "%", opens = CoreRead.Metric.Spo2)
-            KeyMetric.RESPIRATORY -> KeyTile(day?.respRate?.let(com.noop.ui.VitalNumber::breathing), stringResource(R.string.forge_sl_per_min),
-                                             deltaText(day?.respRate, base[CoreRead.Metric.RespRate], 1), CoreRead.Metric.RespRate)
-            KeyMetric.STEPS -> KeyTile(day?.steps?.let { whole.format(it.toLong()) }, null, opens = CoreRead.Metric.Steps)
-            KeyMetric.WEIGHT -> KeyTile(weightKg?.let { "%.1f".format(if (units == UnitSystem.IMPERIAL) UnitFormatter.kgToPounds(it) else it) },
-                                        UnitFormatter.massUnit(units), opensWeight = true)
-            KeyMetric.CALORIES -> KeyTile(energyTotal?.let { whole.format(kotlin.math.round(it).toLong()) }, "kcal", opensEnergy = true)
-            // The wrist temperature where the night measured one, the ±baseline move where it did not, and
-            // the wearer's own choice of which to try first (`SkinTempDisplay.leadReading`, #1844/#1846) —
-            // the same rule the classic cards and iOS apply. Both numbers come off the same row. Until the
-            // core carried the absolute (2026-11-19) this tile could only ever say "+0.1 Δ°C".
-            KeyMetric.SKIN_TEMP -> SkinTempDisplay.leadReading(absC = day?.skinTempAbs, devC = day?.skinTempDev,
-                                                               prefer = skinTempPreferred).let { reading ->
-                // The figure and its unit apart, as every other tile has them (iOS's `leadFigure` and
-                // `leadUnit`): a card that prints "usually ..." beside the tile needs the scale's unit as
-                // a unit, not baked into the value.
-                KeyTile(reading?.let { SkinTempDisplay.numberString(it.value, it.kind, fahrenheit) },
-                        reading?.let { SkinTempDisplay.unitSymbol(it.kind, fahrenheit) })
+            KeyMetric.CHARGE -> value(metric, day?.charge).let { v ->
+                KeyTile(v?.roundToInt()?.toString(), "%", deltaText(v, base[CoreRead.Metric.Charge], 0), note = note) }
+            KeyMetric.EFFORT -> KeyTile(value(metric, day?.effort)?.let(effortFormat), null, note = note)
+            KeyMetric.REST -> value(metric, day?.rest).let { v ->
+                KeyTile(v?.roundToInt()?.toString(), "%", deltaText(v, base[CoreRead.Metric.Rest], 0), note = note) }
+            KeyMetric.HRV -> value(metric, day?.hrv).let { v ->
+                KeyTile(v?.roundToInt()?.toString(), stringResource(R.string.forge_unit_ms), deltaText(v, base[CoreRead.Metric.Hrv], 0), note = note) }
+            KeyMetric.RESTING_HR -> value(metric, day?.restingHr?.toDouble()).let { v ->
+                KeyTile(v?.roundToInt()?.toString(), stringResource(R.string.forge_unit_bpm),
+                        deltaText(v, base[CoreRead.Metric.RestingHr], 0), note = note) }
+            KeyMetric.BLOOD_OXYGEN -> KeyTile(value(metric, day?.spo2)?.roundToInt()?.toString(), "%", note = note)
+            KeyMetric.RESPIRATORY -> value(metric, day?.respRate).let { v ->
+                KeyTile(v?.let(com.noop.ui.VitalNumber::breathing), stringResource(R.string.forge_sl_per_min),
+                        deltaText(v, base[CoreRead.Metric.RespRate], 1), note = note) }
+            KeyMetric.STEPS -> KeyTile(value(metric, day?.steps?.toDouble())?.let { whole.format(kotlin.math.round(it).toLong()) }, null, note = note)
+            KeyMetric.WEIGHT -> KeyTile(value(metric, null)?.let { "%.1f".format(it) }, UnitFormatter.massUnit(units), note = note)
+            KeyMetric.CALORIES -> KeyTile(value(metric, null)?.let { whole.format(kotlin.math.round(it).toLong()) }, "kcal", note = note)
+            // The wrist temperature where the night measured one, the ±baseline move where it did not, and the wearer's
+            // own choice of which to try first (`SkinTempDisplay.leadReading`, #1844/#1846), decided by the newest night.
+            KeyMetric.SKIN_TEMP -> {
+                val lead = histories[metric]?.let { h ->
+                    SkinTempDisplay.Kind.fromRaw(h.skinKind)?.let { kind -> h.reading?.value?.let { SkinTempDisplay.Reading(it, kind) } }
+                } ?: if (histories[metric]?.reading != null) null
+                     else SkinTempDisplay.leadReading(absC = day?.skinTempAbs, devC = day?.skinTempDev, prefer = skinTempPreferred)
+                // The figure and its unit apart, as every other tile has them (iOS's `leadFigure` and `leadUnit`): a card
+                // that prints "usually ..." beside the tile needs the scale's unit as a unit, not baked into the value.
+                KeyTile(lead?.let { SkinTempDisplay.numberString(it.value, it.kind, fahrenheit) },
+                        lead?.let { SkinTempDisplay.unitSymbol(it.kind, fahrenheit) }, note = note)
             }
         }
     }
-    // Read once the day is here and, where the latest values fill it, they are too (`ForgeLoadPhase`).
-    val read = model != null && (!latestFallback || ForgeTabCache.isRead("$tilesKey.latest")) &&
-        (KeyMetric.WEIGHT !in metrics || ForgeTabCache.isRead("$tilesKey.weight")) &&
-        (KeyMetric.CALORIES !in metrics || ForgeTabCache.isRead("$tilesKey.energy"))
-    return KeyTiles(tiles, sparks, read)
+    // Read once the day and its readings are here (`ForgeLoadPhase`).
+    return KeyTiles(tiles, sparks, read = model != null && ForgeTabCache.isRead("$tilesKey.read"), histories = histories)
 }
+
+/** What a Key Metric's tile stands on for [today], by the core's route for the measure. Blocking. */
+internal fun keyMetricHistory(context: android.content.Context, metric: KeyMetric, today: String, skinTempPrefer: String,
+                             units: UnitSystem, from: String? = null): CoreTile.History = runCatching {
+    // The day's whole burn, as the Energy page behind the tile has it; that page knows today's alone.
+    if (metric == KeyMetric.CALORIES) {
+        if (today != com.noop.ui.logicalDayNow().toString()) return@runCatching CoreTile.History.none
+        return@runCatching CoreEnergyDetail.read(context, today, "sevenDay", dismissedTrainingWorkouts(context))?.tile ?: CoreTile.History.none
+    }
+    val history = CoreTile.history(metric.catalogKey(), skinTempPrefer, from = from, today = today)
+    if (metric == KeyMetric.WEIGHT) history.inMass(units) else history
+}.getOrDefault(CoreTile.History.none)
 
 /**
  * A metric's trend page over the screen, from a Key Metric tile or a hero ring ([metric] null while closed), with
  * "Ask coach" handing the page to the chat, which then opens in its place.
  */
 @Composable
-internal fun ForgeMetricDetail(metric: CoreRead.Metric?, viewModel: com.noop.ui.AppViewModel? = null, onDismiss: () -> Unit) {
+internal fun ForgeMetricDetail(metric: CoreRead.Metric?, viewModel: com.noop.ui.AppViewModel,
+                               /** The single-metric page's own key, for a measure without a [CoreRead.Metric]. */
+                               vital: String? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     var coachOpen by remember { mutableStateOf(false) }
-    if (metric != null) {
-        val unitMs = stringResource(R.string.forge_unit_ms)
-        val unitBpm = stringResource(R.string.forge_unit_bpm)
-        val unitBreaths = stringResource(R.string.forge_unit_breaths)
+    if (metric != null || vital != null) {
         // "Ask coach" while the coach is on: the metric goes to the chat, which opens in place of the trend page.
         // Hidden without data access or its purposes, as iOS hides its card buttons: a card read sends the card's
         // figures, and the shared coach would drop a read its purposes do not cover without a word.
@@ -344,17 +260,18 @@ internal fun ForgeMetricDetail(metric: CoreRead.Metric?, viewModel: com.noop.ui.
         val ask: ((String, String) -> Unit)? = if (!coachOn || !purposesOn) null
             else { title, summary -> com.noop.ui.CoachHandoff.pendingCard = title to summary; onDismiss(); coachOpen = true }
         // As iOS's measure tiles open `TabRoute.metricSourced`: a measure the single-metric page knows opens that page,
-        // the one Health's vital tiles open; the scores and sleep keep their trend page until it knows them.
-        val vitalKey = when (metric) {
+        // the one Health's vital tiles open; the three scores keep their trend page.
+        val vitalKey = vital ?: when (metric) {
             CoreRead.Metric.Hrv -> "hrv"
             CoreRead.Metric.RestingHr -> "rhr"
             CoreRead.Metric.RespRate -> "resp"
             CoreRead.Metric.Spo2 -> "spo2"
             CoreRead.Metric.Steps -> "steps_est"
             CoreRead.Metric.SleepMinutes -> "sleep"
-            else -> null
+            CoreRead.Metric.SkinTemp, CoreRead.Metric.SkinTempAbs -> "skin"
+            CoreRead.Metric.Charge, CoreRead.Metric.Effort, CoreRead.Metric.Rest, null -> null
         }
-        if (viewModel != null && vitalKey != null) {
+        if (vitalKey != null) {
             ForgeOverlayPage(onDismiss = onDismiss) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                     Hosted(null, onBack = onDismiss) { com.noop.ui.VitalDetailScreen(viewModel, vitalKey, ask) }
@@ -363,24 +280,10 @@ internal fun ForgeMetricDetail(metric: CoreRead.Metric?, viewModel: com.noop.ui.
         } else ForgeOverlayPage(onDismiss = onDismiss) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 when (metric) {
-                    CoreRead.Metric.Hrv -> ForgeMetricTrendPage(metric, R.string.forge_hrv_long, unitMs, colors.accent, true, ask, onDismiss)
-                    CoreRead.Metric.RestingHr -> ForgeMetricTrendPage(metric, R.string.forge_rhr_long, unitBpm, colors.heart, false, ask, onDismiss)
-                    CoreRead.Metric.RespRate -> ForgeMetricTrendPage(metric, R.string.forge_breathing, unitBreaths, colors.sleepRem, false, ask, onDismiss)
                     CoreRead.Metric.Charge -> ForgeMetricTrendPage(metric, R.string.forge_charge, "%", colors.charge, true, ask, onDismiss)
                     CoreRead.Metric.Effort -> ForgeMetricTrendPage(metric, R.string.forge_effort, "", colors.effort, true, ask, onDismiss)
                     CoreRead.Metric.Rest -> ForgeMetricTrendPage(metric, R.string.forge_rest, "%", colors.rest, true, ask, onDismiss)
-                    CoreRead.Metric.SleepMinutes -> ForgeMetricTrendPage(metric, R.string.forge_sleep,
-                        stringResource(R.string.forge_unit_min), colors.rest, true, ask, onDismiss)
-                    // SpO2 and steps open their trend as on iOS (`MetricDetailView`); skin temperature's tile reads a
-                    // deviation, which this page cannot chart, so it opens none.
-                    CoreRead.Metric.Spo2 -> ForgeMetricTrendPage(metric, R.string.today_metric_blood_oxygen, "%",
-                        KeyMetric.BLOOD_OXYGEN.tileTint(), true, ask, onDismiss)
-                    CoreRead.Metric.Steps -> ForgeMetricTrendPage(metric, R.string.today_metric_steps, "",
-                        KeyMetric.STEPS.tileTint(), true, ask, onDismiss)
-                    // Neither skin-temperature series opens a trend page: the tile leads with whichever of
-                    // the two the night measured, and a page charting one of them would be a second,
-                    // quieter answer to the same tap.
-                    CoreRead.Metric.SkinTemp, CoreRead.Metric.SkinTempAbs -> Unit
+                    else -> Unit
                 }
             }
         }

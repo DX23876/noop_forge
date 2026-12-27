@@ -103,13 +103,11 @@ import com.noop.core.CoreEnergyPlan
 import com.noop.core.CoreRead
 import com.noop.core.CoreStress
 import com.noop.core.CoreTile
-import com.noop.analytics.SkinTempDisplay
 import com.noop.ui.AppViewModel
 import com.noop.ui.watchActive
 import com.noop.ui.KeyMetric
 import com.noop.ui.KeyMetricPrefs
 import com.noop.ui.NoopPrefs
-import com.noop.ui.UnitPrefs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -531,13 +529,9 @@ internal object TodayWidgets {
  */
 @Composable
 internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, width: ForgeWidth, editing: Boolean,
-                                  onEditing: (Boolean) -> Unit, onOpenTrainingLoad: () -> Unit, onOpenSleep: () -> Unit = {},
-                                  onOpenWeight: () -> Unit = {},
-                                  onOpenAlarms: () -> Unit = {}, onOpenTraining: () -> Unit = {},
-                                  onOpenBreathe: () -> Unit = {}, onOpenStrap: () -> Unit = {},
-                                  onOpenInsights: () -> Unit = {}, onOpenTrends: () -> Unit = {},
-                                  onOpenHydration: () -> Unit = {}, onOpenAgeLess: () -> Unit = {},
-                                  onOpenFood: () -> Unit = {}, onOpenDest: (MoreDest) -> Unit = {}) {
+                                  onEditing: (Boolean) -> Unit, onOpenSleep: () -> Unit = {},
+                                  onOpenTraining: () -> Unit = {}, onOpenStrap: () -> Unit = {},
+                                  onOpenDest: (MoreDest) -> Unit = {}) {
     val context = LocalContext.current
     // Read again once the core named its retired measures, should the board be drawn before that.
     val widgets = remember(CoreTile.retiredAges, ArrangementReset.count) { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
@@ -578,54 +572,21 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     val metrics = remember(widgets.toList()) {
         widgets.mapNotNull { w -> w.key?.let { KeyMetric.fromRaw(it) } }.toSet()
     }
-    val keyTiles = rememberKeyTiles(model, metrics, detailed = true, windowDays = 30, latestFallback = true)
-    var open by remember { mutableStateOf<CoreRead.Metric?>(null) }
-    // A tile without a trend of its own opens its measure's page, as iOS's `ForgeMeasureWidget.route` and as the
-    // Health tab's tiles here: the measure's own screen, the single-metric page, else Explore on that measure.
-    var vitalKey by remember { mutableStateOf<String?>(null) }
-    val openMeasure: (String, String) -> Unit = { key, label ->
-        val catalogKey = KeyMetric.fromRaw(key)?.catalogKey() ?: key
-        // Charge, Effort and Rest open the page their Key Metric opens, under the same name.
-        val score = wholeRowMetric(catalogKey)?.let { keyTiles.tiles[it]?.opens }
-        if (score != null) open = score else when (measureDestination(catalogKey)) {
-            MeasureDestination.Stress -> onOpenDest(MoreDest.Stress)
-            MeasureDestination.Energy -> onOpenDest(MoreDest.Energy)
-            MeasureDestination.Weight -> onOpenWeight()
-            MeasureDestination.Vital -> vitalKey = vitalPageKey(catalogKey)
-            MeasureDestination.Explore -> {
-                com.noop.ui.ExploreLaunch.pendingKey = catalogKey
-                com.noop.ui.ExploreLaunch.pendingTitle = label
-                onOpenDest(MoreDest.Explore)
-            }
-        }
-    }
-    val lumenNav = LumenNav(openDest = onOpenDest, openMeasure = openMeasure, openTraining = onOpenTraining)
+    val keyTiles = rememberKeyTiles(model, metrics, detailed = true, windowDays = 30)
+    val openTarget = rememberTileOpener(viewModel, onOpenDest, onOpenSleep, onOpenStrap)
+    val lumenNav = LumenNav(openTarget = openTarget, openTraining = onOpenTraining)
     val noData = stringResource(R.string.forge_no_data)
     val date = model?.date ?: com.noop.ui.logicalDayNow()
-    // The latest night as the Sleep tab shows it, read only while a sleep tile is placed (iOS `withLatestNight`).
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     // The day rows the Sleep page reads its usual from, and the night vitals of the Health tab: the sleep cards and the
     // usual-range scale state the same usual as the pages they open.
     val dayRows by viewModel.recentDays.collectAsState()
     // What the small Today in Settings shows beside the scores.
     androidx.compose.runtime.SideEffect { TodayPreviewFacts.days = dayRows }
-    val spo2ByDay by viewModel.spo2CandidateByDay.collectAsState()
-    val hrvOverCount by viewModel.hrvOverCountByDay.collectAsState()
     val vitalPlaced = widgets.any { it.size == TodayWidget.Size.Medium && vitalKeyOf(it.key) != null }
-    val vitals = remember(dayRows, spo2ByDay, hrvOverCount, vitalPlaced) {
-        if (!vitalPlaced) emptyList() else com.noop.ui.latestVitals(
-            dayRows, com.noop.ui.UnitPrefs.temperature(context), spo2ByDay, com.noop.ui.NoopPrefs.spo2CandidateDisplay(context),
-            hrvOverCountByDay = hrvOverCount, skinTempPreferred = com.noop.ui.UnitPrefs.skinTempPreferred(context))
-    }
-    // The sleep tile's 30 nights, as iOS draws its trend.
+    val vitals = if (vitalPlaced) com.noop.ui.rememberLatestVitals(viewModel) else emptyList()
     // Every read below opens on what it held when Today was last shown (`produceCachedState`), so a return to the tab
     // draws the tiles at once and reads again behind them.
-    val sleepPlaced = widgets.any { it.key == TodayWidget.SLEEP_KEY }
-    val sleepTrend by produceCachedState("today.w.sleepTrend.$date.$sleepPlaced", emptyList<Double>(), coreRevision) {
-        if (!sleepPlaced) emptyList() else withContext(Dispatchers.IO) {
-            CoreRead.series(CoreRead.Metric.SleepMinutes, date.minusDays(29).toString(), date.toString()).map { it.value / 60 }
-        }
-    }
     // The measures whose two-column form says a fact about the wearer's own recent past rather than the
     // usual-and-range line (owner, 2026-11-18). Read with their days, because "last weighed" is a date.
     // EVERY placed measure, not only the ones with a fact line: the change chip is read from this series
@@ -634,17 +595,14 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     // different histories and the two phones printed different chips for the same measure (+25 against
     // +26 for HRV, on identical data). Same window, same answer.
     val factPlaced = widgets.mapNotNull { it.key }
-        .filter { KeyMetric.fromRaw(it) != null || it in TodayWidgets.catalogMeasures || it == TodayWidget.SLEEP_KEY }
+        .filter { it in TodayWidgets.catalogMeasures || it == TodayWidget.SLEEP_KEY }
         .distinct().sorted()
-    val skinTempPreferred = remember { com.noop.ui.UnitPrefs.skinTempPreferred(context) }
     val massUnits = com.noop.ui.UnitPrefs.system(context)
     // Whether the measures' histories and the last night have come back once in this process (W2-7): until then an
     // empty tile is loading, not "No data yet" (`ForgeLoadPhase`, provided to every tile below as `LocalForgeLoading`).
     val factsKey = "today.w.facts.$date.${factPlaced.joinToString(",")}.$massUnits"
-    val sleepKey = "today.w.sleepMinutes.$date.$sleepPlaced"
     val factsRead = ForgeTabCache.isRead(factsKey)
-    val sleepRead = ForgeTabCache.isRead(sleepKey)
-    val factSeries by produceCachedState(factsKey, emptyMap<String, CoreTile.History>(), coreRevision) {
+    val catalogSeries by produceCachedState(factsKey, emptyMap<String, CoreTile.History>(), coreRevision) {
         if (factPlaced.isEmpty()) emptyMap() else withContext(Dispatchers.IO) {
             factPlaced.associateWith { raw ->
                 // One door, one route per measure, decided in the core (`StoreReader.tileHistory`). Asking
@@ -652,58 +610,56 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 // at all while the iPhone's said "Weighed today · ±0,0 kg this week", and how steps were
                 // read here by a different layering than the steps page uses.
                 runCatching {
-                    CoreTile.history(KeyMetric.fromRaw(raw)?.catalogKey() ?: raw, skinTempPreferred.raw,
-                                     manualVO2 = CoreTile.manualVO2(context))
-                        .let { if (CoreTile.units[KeyMetric.fromRaw(raw)?.catalogKey() ?: raw] == "kg") it.inMass(massUnits) else it }
+                    CoreTile.history(raw, manualVO2 = CoreTile.manualVO2(context), today = date.toString())
+                        .let { if (CoreTile.units[raw] == "kg") it.inMass(massUnits) else it }
                 }.getOrDefault(CoreTile.History.none)
             }
         }
     }
-    val sleepMinutes by produceCachedState<Double?>(sleepKey, null, coreRevision) {
-        if (!sleepPlaced) null else withContext(Dispatchers.IO) {
-            val end = date.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toEpochSecond()
-            CoreRead.nights(end - 3 * 86_400, end).maxByOrNull { it.endTs }?.minutes
-                ?.let { m -> (m["light"] ?: 0.0) + (m["deep"] ?: 0.0) + (m["rem"] ?: 0.0) }?.takeIf { it > 0 }
-        }
+    // The Key Metrics' own readings beside them: the figure, the fact under it and the change stand on one read.
+    val factSeries = remember(catalogSeries, keyTiles.histories) {
+        catalogSeries + keyTiles.histories.mapKeys { it.key.raw }
     }
 
     // One widget as it stands on Today; the gallery shows the very same as its preview.
     val drawn: @Composable (TodayWidget, Boolean) -> Unit = { w, dense ->
+        // The card's own page, from the one table; a card that opens it itself (goals, energy, momentum) needs no tap here.
+        val tap = { TileTargets.card(w.kind, wide = w.size == TodayWidget.Size.Wide)?.let(openTarget) ?: Unit }
         when (w.kind) {
-            TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles, sleepMinutes, sleepTrend,
+            TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles,
                                                      factSeries, date.toString(), noData, dayRows, vitals,
                                                      dense = dense, Modifier.fillMaxSize(),
                                                      detailed = w.size == TodayWidget.Size.Medium,
                                                      wide = w.size == TodayWidget.Size.Wide,
-                                                     onOpenSleep = onOpenSleep, onOpenMeasure = openMeasure) { open = it }
-            TodayWidget.Kind.TrainingLoad -> TodayTrainingLoadForge(onOpenTrainingLoad)
+                                                     onOpenTarget = openTarget)
+            TodayWidget.Kind.TrainingLoad -> TodayTrainingLoadForge(tap)
             TodayWidget.Kind.Goals -> TodayGoals(forge = true)
             TodayWidget.Kind.Energy -> TodayEnergy(w.compactSize)
-            TodayWidget.Kind.Nutrition -> TodayNutrition(w.compactSize, onOpenFood)
+            TodayWidget.Kind.Nutrition -> TodayNutrition(w.compactSize, tap)
             TodayWidget.Kind.LiveHeart ->
                 if (w.size == TodayWidget.Size.Wide) HeartCard(viewModel, date, live = date == com.noop.ui.logicalDayNow())
                 else LiveHeartTile(viewModel, showsCurve = w.size == TodayWidget.Size.Medium, dense = dense,
-                                   modifier = Modifier.fillMaxSize(), onOpen = { onOpenDest(MoreDest.Live) })
+                                   modifier = Modifier.fillMaxSize(), onOpen = tap)
             TodayWidget.Kind.Momentum -> ForgeTodayMomentum(viewModel)
             TodayWidget.Kind.LastWorkout -> TodayWorkoutsForge(viewModel, w.compactSize) { onOpenDest(MoreDest.Workouts) }
             TodayWidget.Kind.Cycle -> TodayCycleForge(viewModel)
-            TodayWidget.Kind.LastNight -> TodayLastNightForge(dayRows, onOpenSleep, w.compactSize)
-            TodayWidget.Kind.SleepWeek -> TodaySleepWeekForge(dayRows, onOpenSleep)
-            TodayWidget.Kind.Tonight -> TodayTonightForge(viewModel, onOpenAlarms, w.compactSize)
-            TodayWidget.Kind.WeekPlan -> TodayWeekPlanForge(viewModel, onOpenTraining)
-            TodayWidget.Kind.Breathe -> TodayBreatheTile(onOpenBreathe, dense = dense, modifier = Modifier.fillMaxSize())
-            TodayWidget.Kind.NextSession -> TodayNextSessionForge(onOpenTraining)
-            TodayWidget.Kind.WhatWorks -> TodayWhatWorksForge(viewModel, onOpenInsights)
-            TodayWidget.Kind.Changes -> TodayChangesForge(viewModel, onOpenTrends)
-            TodayWidget.Kind.Strap -> TodayStrapTile(viewModel, onOpenStrap, dense = dense, modifier = Modifier.fillMaxSize(), detailed = w.size == TodayWidget.Size.Medium)
-            TodayWidget.Kind.Water -> WaterTile(viewModel, dense = dense, modifier = Modifier.fillMaxSize(), onOpen = onOpenHydration, detailed = w.size == TodayWidget.Size.Medium)
-            TodayWidget.Kind.AgeLess -> if (w.size == TodayWidget.Size.Wide) AgeLessWideCard(onOpenAgeLess)
-                else AgeLessTile(dense = dense, modifier = Modifier.fillMaxSize(), onOpen = onOpenAgeLess, detailed = w.size == TodayWidget.Size.Medium)
-            TodayWidget.Kind.CoachNote -> ForgeCoachNoteCard { onOpenDest(MoreDest.Coach) }
-            TodayWidget.Kind.DietGoal -> TodayDietGoalCard(onOpenFood)
+            TodayWidget.Kind.LastNight -> TodayLastNightForge(dayRows, tap, w.compactSize)
+            TodayWidget.Kind.SleepWeek -> TodaySleepWeekForge(dayRows, tap)
+            TodayWidget.Kind.Tonight -> TodayTonightForge(viewModel, tap, w.compactSize)
+            TodayWidget.Kind.WeekPlan -> TodayWeekPlanForge(viewModel, tap)
+            TodayWidget.Kind.Breathe -> TodayBreatheTile(tap, dense = dense, modifier = Modifier.fillMaxSize())
+            TodayWidget.Kind.NextSession -> TodayNextSessionForge(tap)
+            TodayWidget.Kind.WhatWorks -> TodayWhatWorksForge(viewModel, tap)
+            TodayWidget.Kind.Changes -> TodayChangesForge(viewModel, tap)
+            TodayWidget.Kind.Strap -> TodayStrapTile(viewModel, tap, dense = dense, modifier = Modifier.fillMaxSize(), detailed = w.size == TodayWidget.Size.Medium)
+            TodayWidget.Kind.Water -> WaterTile(viewModel, dense = dense, modifier = Modifier.fillMaxSize(), onOpen = tap, detailed = w.size == TodayWidget.Size.Medium)
+            TodayWidget.Kind.AgeLess -> if (w.size == TodayWidget.Size.Wide) AgeLessWideCard(tap)
+                else AgeLessTile(dense = dense, modifier = Modifier.fillMaxSize(), onOpen = tap, detailed = w.size == TodayWidget.Size.Medium)
+            TodayWidget.Kind.CoachNote -> ForgeCoachNoteCard(tap)
+            TodayWidget.Kind.DietGoal -> TodayDietGoalCard(tap)
             TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel) { onOpenDest(MoreDest.Stress) }
             TodayWidget.Kind.Lumen -> LumenPieceView(w.key, viewModel, lumenNav)
-            TodayWidget.Kind.Page -> PageCardView(w.key, dayRows, onOpenFood, onOpenDest)
+            TodayWidget.Kind.Page -> PageCardView(w.key, dayRows, openTarget)
         }
     }
 
@@ -714,7 +670,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     val ink = SceneInk(colors.text, colors.textSecondary, colors.textTertiary, colors.dark)
     androidx.compose.runtime.CompositionLocalProvider(
         LocalSceneInk provides ink,
-        LocalForgeLoading provides !(keyTiles.read && factsRead && sleepRead)) {
+        LocalForgeLoading provides !(keyTiles.read && factsRead)) {
     // Arranging is watched on the whole area, not on one tile: a tile that trades places mid-drag moves to another
     // slot (or row), and a gesture on the tile itself would end there.
     var areaOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
@@ -889,22 +845,6 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         }
     }
     }
-    ForgeMetricDetail(open, viewModel) { open = null }
-    vitalKey?.let { key ->
-        ForgeOverlayPage(onDismiss = { vitalKey = null }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                Hosted(null, onBack = { vitalKey = null }) { com.noop.ui.VitalDetailScreen(viewModel, key) }
-            }
-        }
-    }
-    if (gallery) {
-        ForgeOverlayPage(onDismiss = { gallery = false }) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalSceneInk provides ink) {
-                WidgetGallery(cycleOn = viewModel.cycleTrackingEnabled.collectAsState().value, placed = widgets, preview = { drawn(it, false) },
-                              onAdd = { update(widgets + it); gallery = false }, onClose = { gallery = false })
-            }
-        }
-    }
 }
 
 @Composable
@@ -962,51 +902,33 @@ private fun EditButton(icon: ImageVector, label: String, onClick: () -> Unit,
 }
 
 /**
- * Skin temperature's figure and unit from the window the card draws, or null for any other measure and for
- * an empty window.
- *
- * One resolver for both the small and the row-wide form (owner's rule, and the fork's): the scale is carried
- * by the history rather than guessed from the size of the number, and the figure is then the newest reading
- * ON that scale, which is also the last point of the chart and the subject of its caption.
- */
-@Composable
-private fun skinLead(history: CoreTile.History?): KeyTile? {
-    val context = LocalContext.current
-    val fahrenheit = remember { UnitPrefs.temperature(context) == com.noop.ui.TemperatureUnit.FAHRENHEIT }
-    val kind = SkinTempDisplay.Kind.fromRaw(history?.skinKind) ?: return null
-    val value = history?.values?.lastOrNull() ?: return null
-    return KeyTile(SkinTempDisplay.numberString(value, kind, fahrenheit),
-                   SkinTempDisplay.unitSymbol(kind, fahrenheit))
-}
-
-/**
  * A measure's tile, drawn as iOS's `ForgeMeasureWidget`: the figure from the same reading as Key Metrics, the change
  * against the wearer's usual and its colour from the shared core, the last 30 values as the trend. Sleep reads the
  * latest night as the Sleep tab does.
  */
 @Composable
-private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?, sleepTrend: List<Double>,
+private fun MeasureTile(key: String?, keyTiles: KeyTiles,
                         factSeries: Map<String, CoreTile.History>, today: String, noData: String,
                         dayRows: List<com.noop.data.DailyMetric>, vitals: List<com.noop.ui.Vital>,
                         dense: Boolean, modifier: Modifier, detailed: Boolean = false, wide: Boolean = false,
-                        onOpenSleep: () -> Unit = {}, onOpenMeasure: (String, String) -> Unit = { _, _ -> },
-                        onOpen: (CoreRead.Metric) -> Unit) {
+                        onOpenTarget: (TileTarget) -> Unit) {
     val label = measureLabel(key.orEmpty())
     // Every form of the tile opens the measure: before 2026-12-03 stress, calories, skin temperature, the catalogue
     // measures and every row-wide card drew a tile that did nothing (reported from Android).
-    val openSelf = Modifier.clickable(role = Role.Button) { if (key != null) onOpenMeasure(key, label) }
+    val openSelf = Modifier.clickable(role = Role.Button) {
+        if (key != null) onOpenTarget(TileTargets.measure(TileTargets.shownMeasure(key)))
+    }
     // The row-wide form, and its two named exceptions (2026-11-18). For sleep and stress thirty days is
     // the weaker answer, so each shows the card this app already draws for it: a choice of card, not a
     // second way of drawing the same thing.
     if (wide) {
         when (key) {
-            TodayWidget.SLEEP_KEY -> TodayLastNightForge(dayRows, onOpenSleep)
+            TodayWidget.SLEEP_KEY -> TodayLastNightForge(dayRows, { onOpenTarget(TileTarget.Rest) })
             "stress" -> StressDayWideCard(openSelf)
             // Width, not size: the row-wide form is as tall as what it holds. With `fillMaxSize` a measure
             // with nothing stored stretched into a tall empty card, which reads as broken rather than empty.
             else -> WideMeasureCard(key, keyTiles, factSeries[key] ?: CoreTile.History.none, today, noData,
-                                    Modifier.fillMaxWidth().then(KeyMetric.fromRaw(key)?.let { keyTiles.tiles[it]?.opens }
-                                        ?.let { m -> Modifier.clickable(role = Role.Button) { onOpen(m) } } ?: openSelf))
+                                    Modifier.fillMaxWidth().then(openSelf))
         }
         return
     }
@@ -1014,23 +936,21 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
         CatalogMeasureTile(key, factSeries[key] ?: CoreTile.History.none, today, noData, dense, modifier.then(openSelf), detailed)
         return
     }
+    val reading = factSeries[key]?.reading
     if (key == TodayWidget.SLEEP_KEY) {
-        val sleepSummary = if (detailed) rememberTileDelta("sleep_total_min", sleepTrend.takeLast(60))?.summary else null
+        val nights = factSeries[key]?.values.orEmpty()
+        val sleepSummary = if (detailed) rememberTileDelta("sleep_total_min", nights)?.summary else null
         // The nights' own fact first, as every other measure has it; the range line stays as the fallback.
         val sleepFacts = if (detailed) rememberFactsLine(key, factSeries[key], today, "") else null
         ForgeTodayTile(Icons.Rounded.Bedtime, Forge.colors.rest, stringResource(R.string.forge_sleep),
-                       sleepMinutes?.let { durationWords(it) }, "",
-                       if (detailed) (sleepFacts ?: sleepSummary?.let { summaryLine(it, "") }) else null, noData, dense,
-                       modifier.clickable { onOpen(CoreRead.Metric.SleepMinutes) }, trend = sleepTrend.takeLast(30))
+                       reading?.value?.let { durationWords(it) }, "",
+                       reading?.line ?: if (detailed) (sleepFacts ?: sleepSummary?.let { summaryLine(it, "") }) else null, noData, dense,
+                       modifier.then(openSelf), trend = nights.takeLast(30))
         return
     }
     val metric = KeyMetric.fromRaw(key) ?: return
     val base = keyTiles.tiles[metric] ?: return
-    // Skin temperature leads with the newest reading of the scale the card is DRAWN on, not with today's
-    // row read on its own. Both go through `SkinTempDisplay.leadReading`, but a row that measured only the
-    // baseline move while the window is on wrist temperature would otherwise put a Δ figure over a °C
-    // caption and chart — one fact, two readouts, which is the thing the fork rules forbid first.
-    val t = if (key == KeyMetric.SKIN_TEMP.raw) skinLead(factSeries[key]) ?: base else base
+    val t = base
     val spark = keyTiles.sparks[metric]
     // The 60-day series where it was read, the drawn spark otherwise: the chip must not depend on how
     // many days the wearer chose to SEE.
@@ -1058,9 +978,10 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
                    else factSeries[key]?.let { ForgeTileFoot.Days(weekValues(it, today), stepGoal) }
     val mark = if (detailed) rememberUsualMark(vitals.firstOrNull { it.key == vitalKeyOf(key) }, t.value) else null
     ForgeTodayTile(metric.icon, metric.tileTint(), metric.tileLabel(), t.value, t.unit.orEmpty(),
-                   if (detailed) (mark?.second ?: weightLine ?: facts ?: change?.summary?.let { summaryLine(it, t.unit.orEmpty()) }) else null, noData, dense,
+                   // An older figure always says from when, and an empty tile why: both come from the reading itself.
+                   t.note ?: if (detailed) (mark?.second ?: weightLine ?: facts ?: change?.summary?.let { summaryLine(it, t.unit.orEmpty()) }) else null, noData, dense,
                    // Weight opens its own page (trend, forecast, dates, reports), as on iOS.
-                   modifier.then(base.opens?.let { m -> Modifier.clickable { onOpen(m) } } ?: openSelf),
+                   modifier.then(openSelf),
                    delta = if (detailed) change?.text else change?.let(::againstUsual), deltaTone = change?.tone, trend = spark?.takeLast(30),
                    foot = stepFoot, goalText = stepGoal?.let(::wholeNumber),
                    below = mark?.takeUnless { LocalNumbersOnly.current }?.let { (band, _) ->
@@ -1131,7 +1052,9 @@ private fun CatalogMeasureTile(key: String, history: CoreTile.History, today: St
                                dense: Boolean, modifier: Modifier, detailed: Boolean) {
     val colors = Forge.colors
     val series = history.values
-    val latest = series.lastOrNull()
+    // Its figure and the day it was measured, from the core's one reading; an older day total is no figure of today's.
+    val reading = history.reading
+    val latest = if (reading == null) null else reading.value
     val decimal = remember { java.text.DecimalFormat("#.#") }
     // One facts read for the whole tile: the figure, the caption and the goal all stand on it.
     val tileFacts = rememberFacts(key, history, today)
@@ -1176,7 +1099,7 @@ private fun CatalogMeasureTile(key: String, history: CoreTile.History, today: St
     // columns it stands where the calm share cannot be read yet.
     val stressSource = if (key == "stress" && value != null) stringResource(R.string.unslop_d_stress_from_heart_rate) else null
     ForgeTodayTile(measureIcon(key), tint, measureLabel(key), value, if (key == "stress") "" else unit,
-                   if (detailed) (factsLine ?: stressSource ?: change?.summary?.let { summaryLine(it, unit) }) else stressSource,
+                   reading?.line ?: if (detailed) (factsLine ?: stressSource ?: change?.summary?.let { summaryLine(it, unit) }) else stressSource,
                    noData, dense, modifier,
                    // The word carries no direction, so a change chip beside it would be two readings of one
                    // thing in two languages.
@@ -1202,8 +1125,7 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
     // trend window, and reading the change from it made this tile print +26 where the small one beside it
     // printed +25, on the same measure and the same day.
     val series = catalog.ifEmpty { keyTiles.sparks[metric].orEmpty() }
-    val tile = (if (key == KeyMetric.SKIN_TEMP.raw) skinLead(history) else null)
-        ?: metric?.let { keyTiles.tiles[it] }
+    val tile = metric?.let { keyTiles.tiles[it] }
     // The Key Metric's own unit where it has one, else the catalogue's, which is where a measure that is
     // not a Key Metric keeps it. Without the second half this card wrote a bare "91" where the iPhone
     // wrote "91 g", and its caption said "130 a day" (2026-11-19).
@@ -1219,8 +1141,9 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
     val facts = rememberFacts(key, history, today)
     // The figure as the CORE writes it, which decides the decimals per measure; the local format is only
     // what stands there until the core answers.
-    // Steps have no older figure to fall back on: yesterday's total is not today's (DX23876/noop#63).
-    val value = if (key == KeyMetric.STEPS.raw) tile?.value else tile?.value ?: facts?.todayText ?: facts?.lastValueText ?: series.lastOrNull()?.let {
+    // Whether there is a figure at all is the reading's answer: yesterday's total is not today's (DX23876/noop#63).
+    val standing = history.reading?.value
+    val value = if (metric != null) tile?.value else if (standing == null) null else facts?.todayText ?: facts?.lastValueText ?: standing.let {
         if (whole) kotlin.math.round(it).toInt().toString() else java.text.DecimalFormat("#.#").format(it)
     }
     // The caption describes the picture under it. Thirty days of line keep the usual and the range; the
@@ -1237,11 +1160,12 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
             ForgeTileHeader(measureLabel(key.orEmpty()), measureIcon(key.orEmpty()), tint)
             if (value == null) {
                 if (LocalForgeLoading.current) ForgeLoadingBar(120.dp, 12.dp)
-                else Text(noData, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                else Text(history.reading?.line ?: noData, style = Forge.type.caption, color = Forge.colors.textSecondary)
             } else Column {
                 val goal = facts?.target?.takeIf { key == KeyMetric.STEPS.raw && it > 0 }?.let(::wholeNumber)
                 val beside = listOfNotNull(goal?.let { "/ $it" }, unit.takeIf { it.isNotEmpty() }).joinToString(" ")
                 ForgeLeadFigure(value, beside, trailing = change?.text)
+                history.reading?.line?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
                 if (caption != null) Text(caption, style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
             if (value != null && shown.size > 1) {
@@ -1552,20 +1476,67 @@ private fun sectionTitle(section: TodayWidgets.Section): Int = when (section) {
     TodayWidgets.Section.Mind -> R.string.forge_sec_mind
 }
 
-/** Where a measure's tile leads when it has no trend page of its own. */
-internal enum class MeasureDestination { Stress, Energy, Weight, Vital, Explore }
+/**
+ * Opens what a tile leads to ([TileTargets]), with the pages it lays over the screen itself. Every tile of Today opens
+ * through this, whichever design draws it.
+ */
+@Composable
+internal fun rememberTileOpener(viewModel: AppViewModel, onOpenDest: (MoreDest) -> Unit, onOpenSleep: () -> Unit,
+                                onOpenStrap: () -> Unit): (TileTarget) -> Unit {
+    var trend by remember { mutableStateOf<CoreRead.Metric?>(null) }
+    var score by remember { mutableStateOf<com.noop.core.CoreScoreDay.Kind?>(null) }
+    var vitalKey by remember { mutableStateOf<String?>(null) }
+    val names = TodayWidgets.catalogMeasures.associateWith { measureLabel(it) }
+    ForgeMetricDetail(trend, viewModel, vital = vitalKey) { trend = null; vitalKey = null }
+    score?.let { kind -> LumenScorePage(kind, viewModel, LocalLumenRings.current.rest) { score = null } }
+    return { target ->
+        when (target) {
+            is TileTarget.Page -> onOpenDest(target.dest)
+            // Charge, Effort and Rest open the trend their Key Metric opens; a measure the single-metric page knows opens
+            // that page; every other one its place in All metrics.
+            is TileTarget.Measure -> when (val place = measurePlace(target.key)) {
+                is MeasurePlace.Trend -> trend = place.metric
+                is MeasurePlace.Vital -> vitalKey = place.key
+                MeasurePlace.Explore -> {
+                    com.noop.ui.ExploreLaunch.pendingKey = target.key
+                    // Under the tile's own name, and read as the tile reads it.
+                    com.noop.ui.ExploreLaunch.pendingTitle = names[target.key]
+                    onOpenDest(MoreDest.Explore)
+                }
+            }
+            TileTarget.Effort -> score = com.noop.core.CoreScoreDay.Kind.Effort
+            TileTarget.Rest -> score = com.noop.core.CoreScoreDay.Kind.Rest
+            TileTarget.Battery -> onOpenStrap()
+            TileTarget.Sleep -> onOpenSleep()
+            // The card itself knows the session or the balance it shows, and opens it.
+            TileTarget.LatestWorkout -> onOpenDest(MoreDest.Workouts)
+            TileTarget.TodaysSession, TileTarget.SleepBalance, TileTarget.Coupled, TileTarget.Here -> Unit
+        }
+    }
+}
+
+/** The page behind [TileTarget.Measure] on this phone. */
+internal sealed interface MeasurePlace {
+    /** The trend page of one of the three scores. */
+    data class Trend(val metric: CoreRead.Metric) : MeasurePlace
+    /** The single-metric page, by its own key. */
+    data class Vital(val key: String) : MeasurePlace
+    /** The measure's place in All metrics. */
+    data object Explore : MeasurePlace
+}
 
 /** The single-metric page's key for a shared catalogue key, null when that page does not know the measure. */
-internal fun vitalPageKey(catalogKey: String): String? =
-    CATALOG_VITAL_PAGES[if (catalogKey == "vo2max") "vo2max_est" else catalogKey]
+internal fun vitalPageKey(catalogKey: String): String? = when (catalogKey) {
+    "vo2max" -> CATALOG_VITAL_PAGES["vo2max_est"]
+    "sleep_total_min" -> "sleep"
+    else -> CATALOG_VITAL_PAGES[catalogKey]
+}
 
-internal fun measureDestination(catalogKey: String): MeasureDestination = when {
-    catalogKey == "stress" -> MeasureDestination.Stress
-    // The whole day's burn is the Energy page's figure; the single-metric page knows only the active part.
-    catalogKey == "active_kcal" -> MeasureDestination.Energy
-    catalogKey == "weight" -> MeasureDestination.Weight
-    vitalPageKey(catalogKey) != null -> MeasureDestination.Vital
-    else -> MeasureDestination.Explore
+internal fun measurePlace(catalogKey: String): MeasurePlace = when (catalogKey) {
+    "recovery" -> MeasurePlace.Trend(CoreRead.Metric.Charge)
+    "strain" -> MeasurePlace.Trend(CoreRead.Metric.Effort)
+    "sleep_performance" -> MeasurePlace.Trend(CoreRead.Metric.Rest)
+    else -> vitalPageKey(catalogKey)?.let { MeasurePlace.Vital(it) } ?: MeasurePlace.Explore
 }
 
 /**
@@ -1620,8 +1591,11 @@ private fun String.inMass(context: android.content.Context): String =
     if (this == "kg") com.noop.ui.UnitFormatter.massUnit(com.noop.ui.UnitPrefs.system(context)) else this
 
 /** A history stored in kilograms, in the wearer's unit: the change, the range and the facts all read from here. */
-internal fun CoreTile.History.inMass(system: com.noop.ui.UnitSystem): CoreTile.History =
-    if (system == com.noop.ui.UnitSystem.IMPERIAL) copy(values = values.map { com.noop.ui.UnitFormatter.mass(it, system) }) else this
+internal fun CoreTile.History.inMass(system: com.noop.ui.UnitSystem): CoreTile.History {
+    if (system != com.noop.ui.UnitSystem.IMPERIAL) return this
+    fun mass(kg: Double) = com.noop.ui.UnitFormatter.mass(kg, system)
+    return copy(values = values.map(::mass), reading = reading?.copy(value = reading.value?.let(::mass), lastValue = reading.lastValue?.let(::mass)))
+}
 
 @Composable
 private fun rememberFactsLine(key: String?, history: CoreTile.History?, today: String,

@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import StrandImport
 import WhoopStore
 
 /// The measures Today's tile gallery offers, in its order, and the source each one is READ from.
@@ -96,6 +97,32 @@ enum TileMeasures {
         }
     }
 
+    /// How long a measure's newest value may stand on a tile.
+    enum Standing: Sendable {
+        /// A day's total: yesterday's is not today's, so without a value today the tile has none.
+        case dayTotal
+        /// A night's or a day's reading: an older one stands for a week, with its date (`Baselines.vitalCarryDays`).
+        case night
+        /// Measured now and then: the last one stands until the next, with its date.
+        case lasting
+    }
+
+    static func standing(forKey key: String) -> Standing {
+        if ["strain", "energy_kcal"].contains(key) || MeasureFacts.drawsTheWeek(forKey: key) { return .dayTotal }
+        switch key {
+        case "weight", "body_fat", "lean_mass", "vo2max", "vo2max_est", "vitality", "fitness_age", "body_age", "mood":
+            return .lasting
+        default: return .night
+        }
+    }
+
+    /// Whether the page of `key` under `source` is the one its tile opens, and so reads the tile's own history
+    /// (`StoreReader.tileHistory`). The catalogue's entry of the same measure from another single source keeps that
+    /// source's readings alone.
+    static func isTilePage(key: String, source: String) -> Bool {
+        all.contains { $0.key == key && MetricCatalog.detailSource(key: key, source: $0.source) == source }
+    }
+
     /// The keys alone, in the same order.
     static var keys: [String] { all.map(\.key) }
 
@@ -106,12 +133,12 @@ enum TileMeasures {
 
     /// How far back a tile reads, decided here so both phones hold the same history in their hands.
     ///
-    /// Sixty days covers the thirty a tile draws plus the thirty its change chip is read against. Four
-    /// measures need a year instead: VO2max, the fitness age and the two body ages move too slowly for a
-    /// month to show anything, and their own row-wide form is a year (owner, 2026-11-19). Reading them over
-    /// sixty days was why their wider forms could say nothing about a change at all.
+    /// Sixty days covers the thirty a tile draws plus the thirty its change chip is read against. What is
+    /// measured now and then needs a year instead: VO2max, the fitness age and the two body ages move too
+    /// slowly for a month to show anything, and their own row-wide form is a year (owner, 2026-11-19), and a
+    /// weigh-in of three months ago still stands on the Weight page, so its tile must find it too.
     static func windowDays(forKey key: String) -> Int {
-        ["vo2max", "vo2max_est", "fitness_age", "vitality", "body_age"].contains(key) ? 365 : 60
+        standing(forKey: key) == .lasting ? 365 : 60
     }
 }
 
@@ -122,9 +149,42 @@ struct TileHistory: Sendable {
     let values: [Double]
     /// Which of skin temperature's two scales these values are on, nil for every other measure.
     let skinKind: SkinTempDisplay.Kind?
+    /// Where each day's value comes from, for the night vitals (`NightVitals`); empty for every other measure.
+    let origins: [NightVitals.Origin]
+    /// The source behind a day that the measure's own source does not have, by day key; empty where none was filled.
+    let filled: [String: String]
 
-    init(days: [String], values: [Double], skinKind: SkinTempDisplay.Kind? = nil) {
-        self.days = days; self.values = values; self.skinKind = skinKind
+    init(days: [String], values: [Double], skinKind: SkinTempDisplay.Kind? = nil, origins: [NightVitals.Origin] = [],
+         filled: [String: String] = [:]) {
+        self.days = days; self.values = values; self.skinKind = skinKind; self.origins = origins; self.filled = filled
+    }
+
+    init(_ nights: [NightVitals.Point]) {
+        self.init(days: nights.map(\.day), values: nights.map(\.value), origins: nights.map(\.origin))
+    }
+
+    init(_ points: [(day: String, value: Double)], filled: [String: String] = [:]) {
+        self.init(days: points.map(\.day), values: points.map(\.value), filled: filled)
+    }
+
+    /// One value a day, oldest first: the first of `lanes` that has the day gives it. What any lane after the first
+    /// gave is named in `filled`.
+    init(lanes: [(source: String, points: [(day: String, value: Double)])]) {
+        var byDay: [String: Double] = [:], filled: [String: String] = [:]
+        for (index, lane) in lanes.enumerated() {
+            for p in lane.points where byDay[p.day] == nil {
+                byDay[p.day] = p.value
+                if index > 0 { filled[p.day] = lane.source }
+            }
+        }
+        self.init(byDay.keys.sorted().map { (day: $0, value: byDay[$0]!) }, filled: filled)
+    }
+
+    /// `series` with the day of the newest night taken from the night itself: the daily row can hold another total
+    /// for it (another source, a nap folded in), and the Sleep page and the timeline show the night.
+    static func withLatestNight(_ series: [(day: String, value: Double)], wakeDay: String,
+                                asleepMinutes: Double) -> [(day: String, value: Double)] {
+        series.filter { $0.day < wakeDay } + [(day: wakeDay, value: asleepMinutes)] + series.filter { $0.day > wakeDay }
     }
 
     var points: [MeasureFacts.Point] {
@@ -138,7 +198,10 @@ extension StoreReader {
 
     /// Read a tile's history for `key`, by the route that measure needs.
     ///
-    /// Three measures do not come from the plain Explore read, and each is a case where reading the stored
+    /// The page a tile opens reads the same (`MetricExplorerView`, Android's `VitalDetailScreen` and Explore), so a
+    /// tile and its page cannot hold different days.
+    ///
+    /// Some measures do not come from the plain Explore read, and each is a case where reading the stored
     /// column instead prints a plausible figure that is not the one the rest of the app shows:
     ///
     /// - **Steps** go through the app's one step resolver and the source the wearer chose (`StepsSource`),
@@ -149,8 +212,13 @@ extension StoreReader {
     ///   baseline move from the computed pipeline (#1705), so the pair is read per night and reduced to the
     ///   newest night's scale. Averaging across the two is arithmetic on two scales and looks entirely
     ///   plausible.
-    /// - Everything else takes its gallery source, then any other catalogue source of the same measure that
-    ///   has days, which is how a measure only an import carries still fills its tile.
+    /// - **Heart rate variability, resting heart rate, breathing and blood oxygen** are a night's readings, one
+    ///   value a night from the strongest source that has it (`NightVitals`), the strap's own saturation included.
+    /// - **Weight** is the wearer's weigh-ins over the health store's (`WeightSeries`), as the Weight page has it.
+    /// - **Body fat and lean mass** take what the wearer typed on the Body page over the health store's.
+    /// - Everything else takes each day from its gallery source, and a day that source lacks from any other
+    ///   catalogue source of the same measure. Until 2026-12-27 another source was asked only when the first was
+    ///   empty, so one old import hid every later day of the source in use.
     ///
     /// - **VO₂max** is the measured value only (`MeasuredVO2`: the entered test while it counts, else Apple Health,
     ///   else Health Connect), as the line of the source that heads it. NOOP's estimate never fills a tile, and a
@@ -198,16 +266,35 @@ extension StoreReader {
             let kept = readings.filter { $0.reading.kind == kind }
             return TileHistory(days: kept.map(\.day), values: kept.map(\.reading.value), skinKind: kind)
         }
+        if NightVitals.keys.contains(key) {
+            return TileHistory(await nightVital(key: key, from: from, to: to))
+        }
+        if key == WhoopStore.bodyWeightMetricKey {
+            return TileHistory(await WeightSeries.series(reader: self, from: from, to: to).map { (day: $0.day, value: $0.value) })
+        }
+        if BodyMetricsReader.appleHealthBodyKeys.contains(key) {
+            var typed: [LabMarkerRow] = []
+            for scope in Set([activeDeviceId, MetricResolver.appleHealthSource]) {
+                typed += ((try? await store.labMarkers(deviceId: scope, category: LabMarkerCategory.bodyMeasurement.rawValue)) ?? [])
+                    .filter { $0.markerKey == key && $0.day >= from && $0.day <= to }
+            }
+            // The day's last entry, as the Body page reads it.
+            var lanes = [(source: activeDeviceId,
+                          points: typed.sorted { $0.takenAt > $1.takenAt }.compactMap { row in row.value.map { (day: row.day, value: $0) } })]
+            for source in [MetricResolver.appleHealthSource, MetricResolver.healthConnectSource] {
+                lanes.append((source, await series(key: key, source: source, from: from, to: to, suppressedSleepWakeDays: [])))
+            }
+            return TileHistory(lanes: lanes)
+        }
         var sources = [TileMeasures.source(forKey: key)]
         sources += MetricCatalog.all.filter { $0.key == key && !sources.contains($0.source) }.map { $0.source }
+        if sources.contains(MetricResolver.appleHealthSource) { sources.append(MetricResolver.healthConnectSource) }
+        var lanes: [(source: String, points: [(day: String, value: Double)])] = []
         for source in sources {
-            let series = await exploreSeries(key: key, source: source, from: from, to: to,
-                                            dailyRows: dailyRows,
-                                            suppressedSleepWakeDays: suppressedSleepWakeDays)
-            if !series.isEmpty {
-                return TileHistory(days: series.map { $0.day }, values: series.map { $0.value })
-            }
+            lanes.append((source, await exploreSeries(key: key, source: source, from: from, to: to,
+                                                      dailyRows: dailyRows,
+                                                      suppressedSleepWakeDays: suppressedSleepWakeDays)))
         }
-        return .none
+        return TileHistory(lanes: lanes)
     }
 }

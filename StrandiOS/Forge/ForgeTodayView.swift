@@ -2247,10 +2247,7 @@ enum ForgeRecentSleep {
                                 repo: Repository) async -> [(day: String, value: Double)] {
         guard let night = await load(repo: repo, days: 3).nights.max(by: { $0.end < $1.end })
         else { return series }
-        let wakeDay = Repository.localDayKey(night.end)
-        var out = series.filter { $0.day != wakeDay && $0.day < wakeDay }
-        out.append((day: wakeDay, value: night.asleepMinutes))
-        return out + series.filter { $0.day > wakeDay }
+        return TileHistory.withLatestNight(series, wakeDay: Repository.localDayKey(night.end), asleepMinutes: night.asleepMinutes)
     }
 
     struct Night: Equatable {

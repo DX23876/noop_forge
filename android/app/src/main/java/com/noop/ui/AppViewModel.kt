@@ -858,41 +858,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val today: StateFlow<DailyMetric?> = _today.asStateFlow()
 
     /**
-     * #849: Today's heavy history-wide reload guard. The Today screen runs a couple of expensive
-     * history-wide passes (the workouts/sources footer, which derives HR per imported workout from raw strap
-     * samples, and the pinned Stress / Fitness-age / Vitality reads over the whole metric history). Those run
-     * in screen-level `LaunchedEffect(days)` blocks, which re-fire on EVERY re-mount of the screen
-     * (tab-away + return, or an Apple-Health import that recreates it) even when the underlying data is
-     * unchanged (`remember`/`LaunchedEffect` reset on a fresh composition). That repeated full reload is the
-     * lag users see returning to Today after an import. This holds the content signature of the `days` list
-     * the footer was last loaded for; the screen skips the reload when the signature is unchanged. It lives
-     * on the long-lived ViewModel (not in the screen's `remember`), so it SURVIVES the re-mount that resets
-     * the screen's local state. `null` = never loaded this process. Pure load-bookkeeping; never drives UI.
-     */
-    var todayFooterLoadedSig: Int? = null
-
-    /**
-     * #849: the last computed Today footer state, cached so a re-mount can RESTORE it without recomputing.
-     * The Android bottom-tab NavHost disposes + recreates the Today composable on a tab switch (its plain
-     * `remember` state resets), so simply skipping the reload would blank the footer. Seeding the screen's
-     * `footer` from this cache on first composition keeps it populated while the redundant heavy reload is
-     * skipped. Updated in lockstep with [todayFooterLoadedSig]. `null` = nothing cached yet this process.
-     */
-    var todayFooterCache: TodayFooterState? = null
-
-    /**
-     * #849: the same re-mount guard for Today's pinned "Your cards" reads (Stress / Fitness age / Vitality),
-     * which scan the whole metric history. Signature + last-computed values are cached on the ViewModel so a
-     * re-mount restores them and skips the redundant reload, exactly like the footer above. `null` = not yet
-     * loaded this process; the cached triple is restored into the screen's local state on first composition.
-     */
-    var todayCardsLoadedSig: Int? = null
-    var todayStressCache: Double? = null
-    var todayFitnessAgeCache: Double? = null
-    var todayVitalityCache: Double? = null
-    var todayVo2maxCache: Double? = null
-
-    /**
      * Whether [recentDays] has answered at least once (W2-7): until then an empty list means "still loading", not "no
      * readings", and a page says so with placeholders (`ForgeLoadPhase`) rather than an empty-state sentence.
      */
@@ -1019,31 +984,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
-     * #103: SpO₂ candidate @82 nightly mean per day, loaded from the "spo2_candidate" metricSeries
-     * key (written by the core's scoring pass when the experimental display toggle is ON). Empty when the
-     * toggle is OFF or no candidate data exists — the Blood O₂ tile then behaves exactly as before.
-     * Mirrors the iOS HealthView loading `spo2_candidate` from the repository.
+     * [recentDays] with the night vitals the core resolves for them, the strap's own blood oxygen included
+     * ([VitalNights]). Read again on every core write and not only when a daily row moved: that oxygen is a series of
+     * its own, so a night can gain it without any row changing.
      */
-    val spo2CandidateByDay: StateFlow<Map<String, Double>> =
-        combine(recentDays, NoopPrefs.spo2CandidateDisplayFlow(appContext)) { days, toggleOn ->
-            if (!toggleOn || days.isEmpty()) emptyMap()
-            else {
-                val from = days.first().day
-                val to = days.last().day
-                repository.metricSeriesComputedUnion(deviceId, "spo2_candidate", from, to)
-                    .associate { it.day to it.value }
+    internal val vitalNights: StateFlow<VitalNights> =
+        combine(recentDays, com.noop.core.CoreShadow.dataRevision) { days, _ -> days }
+            .map { days ->
+                val from = days.firstOrNull()?.day
+                vitalNights(days, NIGHT_VITAL_KEYS.associateWith { com.noop.core.CoreTile.history(it, from = from) })
             }
-        }.flowOn(Dispatchers.IO)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VitalNights.none)
 
     /**
      * #1118: per-night HRV over-count flags (1/0), loaded from the "hrv_rr_overcount" metricSeries key
      * (written by the core's scoring pass for every scored night with in-sleep R-R). Drives the HRV tile's
-     * "unverified · over-reports R-R" caveat on a WHOOP 4.0 over-counted night. Always loaded (no toggle,
-     * unlike the SpO₂ candidate). Mirrors iOS HealthView loading `hrv_rr_overcount`.
+     * "unverified · over-reports R-R" caveat on a WHOOP 4.0 over-counted night. Mirrors iOS HealthView loading `hrv_rr_overcount`.
      */
     val hrvOverCountByDay: StateFlow<Map<String, Double>> =
-        recentDays.map { days ->
+        combine(recentDays, com.noop.core.CoreShadow.dataRevision) { days, _ -> days }.map { days ->
             if (days.isEmpty()) emptyMap()
             else repository.metricSeriesComputedUnion(deviceId, "hrv_rr_overcount", days.first().day, days.last().day)
                 .associate { it.day to it.value }

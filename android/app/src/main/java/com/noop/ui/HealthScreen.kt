@@ -101,8 +101,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 // MARK: - Health Monitor (ported from Strand/Screens/HealthView.swift)
 //
@@ -156,10 +154,7 @@ fun HealthScreen(
     // Mirrors the shipped Today liveSnap fix. Appearance-preserving.
     val live by vm.live.collectAsStateWithLifecycle()
     val bpm by vm.bpm.collectAsStateWithLifecycle()
-    // #103: collect reactively (not .value) so the Latest-readings card recomposes on its own when the
-    // SpO₂ candidate map updates, matching VitalSignsScreen — not only incidentally via `days`.
-    val spo2CandidateByDay by vm.spo2CandidateByDay.collectAsStateWithLifecycle()
-    val hrvOverCountByDay by vm.hrvOverCountByDay.collectAsStateWithLifecycle()   // #1118
+    val latestVitals = rememberLatestVitals(vm)
     val hasLiveHr by remember { derivedStateOf { displayHr(bpm, live) != null } }
 
     // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles into
@@ -199,13 +194,7 @@ fun HealthScreen(
                     title = uiString(R.string.l10n_health_screen_vital_signs_e7d9e1b1),
                     overline = stringResource(R.string.forge_hl_latest_readings),
                     trailing = null,
-                    vitals = latestVitals(
-                        days,
-                        UnitPrefs.temperature(LocalContext.current),
-                        spo2CandidateByDay,
-                        NoopPrefs.spo2CandidateDisplay(LocalContext.current),
-                        hrvOverCountByDay = hrvOverCountByDay,   // #1118
-                    ),
+                    vitals = latestVitals,
                     onVitalClick = onVitalClick,
                     captionMode = VitalCaptionMode.AS_OF,
                 )
@@ -1747,22 +1736,6 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     val tempUnit = UnitPrefs.temperature(context)
     // The Effort detail renders per the user's Effort display scale (0-100 vs 0-21), like the Today tile.
     val effortScale = UnitPrefs.effortScale(context)
-    // #103/queue-11a follow-up: same reactive source the Key Metrics tile already collects (empty when
-    // the toggle is OFF, since the engine writes nothing) — reused here so this screen's spo2 candidate
-    // fallback (in buildVitalDetail) stays in sync with the tile it drills in from.
-    //
-    // The FLOW is swapped per metric, not the collect call. Only the Blood Oxygen detail reads this map,
-    // but this composable serves every vital, and subscribing the real flow runs a database union
-    // (`metricSeriesComputedUnion`) that Resting HR / HRV / Skin Temp would pay for and discard —
-    // `WhileSubscribed(5_000)` means arriving more than five seconds after the tile unsubscribed re-runs
-    // it, which is the normal Today → Health → tap path. Gating the CALL instead (`key == "spo2" && …`)
-    // would put a composable in a conditionally-evaluated position and corrupt the slot table when the
-    // key changes; swapping the flow keeps exactly one unconditional call site. It also keeps the
-    // `remember` below stable for every other vital, since the map is then a constant.
-    val candidateFlow: StateFlow<Map<String, Double>> = remember(key) {
-        if (key == "spo2") vm.spo2CandidateByDay else MutableStateFlow(emptyMap())
-    }
-    val spo2CandidateByDay by candidateFlow.collectAsStateWithLifecycle()
     // Profile drives the Fitness Age readiness/countdown shown when that vital has no value yet.
     val profile = remember { ProfileStore.from(context.applicationContext) }
     val isSeriesBacked = key in SERIES_BACKED_VITAL_KEYS
@@ -1811,11 +1784,10 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     // and make it a KEY, so flipping the setting rebuilds the model instead of serving a cached one.
     val skinTempPreferred = UnitPrefs.skinTempPreferred(LocalContext.current)
     val roomDetail = if (isSeriesBacked) seriesDetail
-    else remember(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred) {
-        buildVitalDetail(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred)
+    else remember(days, key, tempUnit, effortScale, skinTempPreferred) {
+        buildVitalDetail(days, key, tempUnit, effortScale, skinTempPreferred)
     }
-    // The Today tile that opens this page reads the shared core (`CoreRead.day`, `CoreRead.series`,
-    // `CoreTile.history`), and the page reads the same rather than `recentDays`, which falls back to the app's own
+    // The Today tile that opens this page reads the shared core (`CoreTile.history`), and the page reads the same rather than `recentDays`, which falls back to the app's own
     // merge of the daily rows until the core's input lanes are ready. A tester saw blood oxygen at 93 % on the tile
     // and 95 % on the page it opened (2026-12-16).
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -1823,8 +1795,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         value = withContext(Dispatchers.IO) { coreVitalReadings(key, skinTempPreferred) }
     }
     val coreLoaded = key !in CORE_READ_VITAL_KEYS || !com.noop.core.SwiftCore.available || coreReadings != null
-    val detail = remember(roomDetail, coreReadings, days, spo2CandidateByDay, tempUnit) {
-        roomDetail?.let { withCoreReadings(it, coreReadings, days, activeStrapId, spo2CandidateByDay, tempUnit) }
+    val detail = remember(roomDetail, coreReadings, days, tempUnit) {
+        roomDetail?.let { withCoreReadings(it, coreReadings, days, activeStrapId, tempUnit) }
     }
     var range by remember { mutableStateOf(VitalDetailRange.MONTH) }
     // The new design's span and how far back its chart is turned, for as long as the page is open.
@@ -2388,7 +2360,6 @@ private fun buildVitalDetail(
     key: String,
     tempUnit: TemperatureUnit,
     effortScale: EffortScale = EffortScale.HUNDRED,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
     // #1846: travels like tempUnit — read from prefs by the caller, never defaulted quietly here, so the
     // setting cannot look wired while doing nothing.
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,
@@ -2422,25 +2393,15 @@ private fun buildVitalDetail(
         readings = days.mapNotNull { row -> row.respRateBpm?.let { VitalReading(row.day, it, row.deviceId) } },
         format = { String.format(Locale.US, "%.1f", it) },
     )
-    "spo2" -> {
-        // #103/queue-11a follow-up: fill in the spo2 candidate fallback for any day with no calibrated
-        // spo2Pct — the SAME fallback the Key Metrics tile already shows (found 2026-08-24: an
-        // Oura-only or WHOOP-4.0-only install with the toggle ON saw a real number on the tile but an
-        // empty/stale screen here, since this branch never got #1568's candidate wiring). Calibrated
-        // days always win; this only ADDS days the calibrated column is missing, never overwrites one.
-        val calibrated = days.mapNotNull { row -> row.spo2Pct?.let { row.day to VitalReading(row.day, it, row.deviceId) } }.toMap()
-        val candidateOnly = spo2CandidateByDay
-            .filterKeys { it !in calibrated }
-            .map { (day, value) -> day to VitalReading(day, value, SPO2_CANDIDATE_ATTRIBUTION_SOURCE) }
-        VitalDetailModel(
-            key = key,
-            title = uiString(R.string.l10n_health_screen_blood_oxygen_a8ad9ff5),
-            unit = "%",
-            color = Palette.metricCyan,
-            readings = (calibrated.values + candidateOnly.map { it.second }).sortedBy { it.day },
-            format = { String.format(Locale.US, "%.0f", it) },
-        )
-    }
+    "spo2" -> VitalDetailModel(
+        key = key,
+        title = uiString(R.string.l10n_health_screen_blood_oxygen_a8ad9ff5),
+        unit = "%",
+        color = Palette.metricCyan,
+        // The strap's own reading stands in no daily row; `withCoreReadings` brings it from the tile's read.
+        readings = days.mapNotNull { row -> row.spo2Pct?.let { VitalReading(row.day, it, row.deviceId) } },
+        format = { String.format(Locale.US, "%.0f", it) },
+    )
     "rhr" -> VitalDetailModel(
         key = key,
         title = uiString(R.string.l10n_health_screen_resting_heart_rate_9700f4d8),
@@ -2568,7 +2529,9 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         readings = vm.repo.resolvedSeries("sleep_performance", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
             .let { r -> val named = daySources("sleep_performance", r.points)
-                r.points.map { VitalReading(it.day, it.value, named[it.day] ?: it.source) } },
+                // The ring's and the tile's own Rest (`CoreTile.history`); the store only names each night's source.
+                coreReadings(com.noop.core.CoreTile.history("sleep_performance", from = "0000-01-01"),
+                             r.points.associateBy({ it.day }, { VitalReading(it.day, it.value, named[it.day] ?: it.source) })) },
         format = { it.roundToInt().toString() },
     )
     "fitness_age" -> VitalDetailModel(
@@ -2621,16 +2584,8 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         )
     }
     "steps_est" -> {
-        // #377: the Today Steps tile resolves a REAL step count FIRST — the WHOOP 5/MG on-device @57
-        // counter (DailyMetric.steps) ?: imported Health Connect / Apple Health ?: the motion-model
-        // estimate (TodayScreen: `day?.steps ?: importedStepsForDay ?: estimatedStepsForDay`). This
-        // detail read the estimate ALONE, so a WHOOP 5.0 with a real count saw the estimate history —
-        // clamped flat at StepsEstimateEngine.MAX_DAILY_STEPS = 60,000 when the motion fit over-shoots —
-        // instead of its real steps. Resolve per day with the SAME precedence so the graph + Readings
-        // match the card. iOS already routes this detail through the real "steps" metric (not the
-        // estimate); this brings Android to parity. Real strap steps live in DailyMetric.steps; imported
-        // steps in AppleDaily; the estimate in the "steps_est" series — three disjoint stores, so the
-        // per-day `?:` chain never double-counts.
+        // The tile's own read (`CoreTile.history`, the core's one steps resolver): the strap's count, the phone's and the
+        // estimate in the wearer's chosen order, never a second layering here. The stores below only name each day's source.
         val realResolved = vm.repo.resolvedSeries("steps", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
         val realNamed = daySources("steps", realResolved.points)
@@ -2654,24 +2609,12 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
             title = uiString(R.string.l10n_health_screen_steps_cdde4f20),
             unit = uiString(R.string.steps_unit),
             color = Palette.metricCyan,
-            // The wearer's steps source, as the core's `MetricResolver.resolvedSteps` layers it: the strap's count then
-            // the estimate, the phone's alone, or (automatic) strap, phone, estimate.
-            readings = when (com.noop.core.CorePrefs.stepsSource()) {
-                "strap" -> mergeStepsReadings(real, emptyMap(), est)
-                "phone" -> mergeStepsReadings(emptyMap(), imported, emptyMap())
-                else -> mergeStepsReadings(real, imported, est)
-            },
+            readings = coreReadings(com.noop.core.CoreTile.history("steps", from = "0000-01-01"), real, imported, est),
             format = { java.text.NumberFormat.getIntegerInstance().format(it.roundToInt()) },
         )
     }
     "active_kcal" -> {
-        // #616: calories, like steps (#377), come from TWO disjoint stores — the on-device HR estimate
-        // (DailyMetric.activeKcalEst, exposed by resolvedSeries("active_kcal")) and imported Apple/Health-
-        // Connect active energy (AppleDaily.activeKcal, where Health Connect writes it — NOT an active_kcal
-        // metricSeries row). Reading imports ALONE opened an empty / HealthConnect-only detail for a WHOOP
-        // 5.0 user whose calories are on-device, and disagreed with the Key-Metrics tile. Resolve per day
-        // IMPORTED-FIRST (the phone's activeKcal, else NOOP's on-device estimate) — matching the tile + card
-        // so the chart + Readings agree, while keeping every imported day in the union.
+        // The core's own read of the active part (`CoreTile.history`); the stores below only name each day's source.
         val realResolved = vm.repo.resolvedSeries("active_kcal", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
         val realNamed = daySources("active_kcal", realResolved.points)
@@ -2687,7 +2630,7 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
             title = uiString(R.string.l10n_health_screen_active_energy_2d3288f9),
             unit = "kcal",
             color = Palette.metricAmber,
-            readings = mergeReadings(imported, real),   // imported wins its day, else on-device estimate
+            readings = coreReadings(com.noop.core.CoreTile.history("active_kcal", from = "0000-01-01"), imported, real),
             format = { it.roundToInt().toString() },
         )
     }

@@ -9,8 +9,8 @@ import WhoopStore
 /// bands on the heart page. One resolve per data refresh, logical day and unit choice, shared, so the screens
 /// cannot hold different values, days or verdicts for the same night.
 ///
-/// The values and their verdicts are `BodyVitalSigns.readings`, the resolver the Health tiles always read. On
-/// top of it the snapshot carries the one logical day everything is read against, the newest stored day per
+/// The nights are `Repository.nightVitals`, the one read behind these tiles, Today's lines and each vital's page
+/// (`NightVitals`); the verdicts are `BodyVitalSigns.readings`. On top of them the snapshot carries the one logical day everything is read against, the newest stored day per
 /// vital (so a blank tile can say when it last had a reading) and each vital's usual band (`VitalReadout`).
 @MainActor
 final class ForgeVitalsReadout: ObservableObject {
@@ -31,10 +31,13 @@ final class ForgeVitalsReadout: ObservableObject {
 
     /// Everything a resolve depends on: the key plus the source rows. `refreshSeq` stands for the rows: the
     /// Repository assigns `vitalRows` only in the publish that bumps it; `dayCount` covers previews, which set
-    /// `days` alone.
+    /// `days` alone. `analysis` stands for what an analysis pass writes beside the rows: the strap's own blood
+    /// oxygen is a series, so a night whose row did not change again could land without a new `refreshSeq`, and the
+    /// tile then said "No data yet" for the rest of the run while the page had the night (13.2.0, strap 5.0).
     struct Revision: Hashable {
         let key: Key
         let refreshSeq: Int
+        let analysis: Int
         let dayCount: Int
     }
 
@@ -50,6 +53,9 @@ final class ForgeVitalsReadout: ObservableObject {
         let lastDay: [String: String]
         /// Each shown vital's usual band, by reading key. Missing where it could not be placed.
         let bands: [String: VitalReadout.UsualBand]
+        /// The four night vitals behind the readings, by catalogue key: a tile draws its line from the very nights
+        /// its figure comes from.
+        let nights: [String: [NightVitals.Point]]
 
         func reading(_ key: String) -> BodyVitalReading? { readings.first { $0.key == key } }
 
@@ -97,7 +103,8 @@ final class ForgeVitalsReadout: ObservableObject {
     private var generation = 0
 
     private func revision(repo: Repository, now: Date) -> Revision {
-        Revision(key: key(repo: repo, now: now), refreshSeq: repo.refreshSeq, dayCount: repo.days.count)
+        Revision(key: key(repo: repo, now: now), refreshSeq: repo.refreshSeq,
+                 analysis: repo.analysisRevision, dayCount: repo.days.count)
     }
 
     /// The snapshot for `now`, resolved at most once per revision however many screens ask at the same moment.
@@ -126,7 +133,8 @@ final class ForgeVitalsReadout: ObservableObject {
         guard followedRepo !== repo else { return }
         followedRepo = repo
         following = repo.$refreshSeq.removeDuplicates()
-            .combineLatest(repo.$days.map(\.count).removeDuplicates())
+            .combineLatest(repo.$days.map(\.count).removeDuplicates(),
+                           repo.revisions.$analysis.removeDuplicates())
             .dropFirst()
             .sink { [weak self, weak repo] _ in
                 Task { @MainActor in
@@ -137,22 +145,21 @@ final class ForgeVitalsReadout: ObservableObject {
     }
 
     private static func build(repo: Repository, revision: Revision, now: Date) async -> Snapshot {
-        // The flags the shipped Health tiles read, so an over-counted night is captioned identically, and the
-        // strap's own nightly blood-oxygen estimate.
+        // The flags the shipped Health tiles read, so an over-counted night is captioned identically.
         let overCount = await repo.exploreSeries(key: "hrv_rr_overcount", source: "my-whoop", days: 14)
-        let candidates = await repo.exploreSeries(key: "spo2_candidate", source: "my-whoop", days: 30)
+        let nights = await repo.nightVitals()
         let overCountByDay = Dictionary(overCount.map { ($0.day, $0.value) }, uniquingKeysWith: { a, _ in a })
-        let candidateByDay = Dictionary(candidates.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         let rows = repo.vitalMetricRows
         // The readings, bands and history walk every vital row of every day: off the main thread.
         return await Task.detached(priority: .userInitiated) {
-            compute(rows: rows, revision: revision, now: now, candidateByDay: candidateByDay,
-                    overCountByDay: overCountByDay)
+            // Previews hold rows without a store.
+            compute(rows: rows, nights: nights.isEmpty ? BodyVitalSigns.nights(sourceRows: rows) : nights,
+                    revision: revision, now: now, overCountByDay: overCountByDay)
         }.value
     }
 
-    nonisolated private static func compute(rows: [SourcedDailyMetric], revision: Revision, now: Date,
-                                            candidateByDay: [String: Double],
+    nonisolated private static func compute(rows: [SourcedDailyMetric], nights: [String: [NightVitals.Point]],
+                                            revision: Revision, now: Date,
                                             overCountByDay: [String: Double]) -> Snapshot {
         let key = revision.key
         let system = UnitSystem(rawValue: key.unitSystem) ?? .metric
@@ -160,20 +167,21 @@ final class ForgeVitalsReadout: ObservableObject {
             sourceRows: rows,
             temperatureUnit: UnitPrefs.resolveTemperature(system: system, override: key.temperature),
             now: now,
-            spo2CandidateByDay: candidateByDay,
+            nights: nights,
             hrvOverCountByDay: overCountByDay,
             skinTempPreferred: SkinTempDisplay.Kind(rawValue: key.skinTemp) ?? .absolute)
         var lastDay = lastDays(rows)
-        if let newest = candidateByDay.keys.max(), newest > (lastDay["spo2"] ?? "") { lastDay["spo2"] = newest }
+        for (measure, points) in nights { lastDay[readingKey(forMeasure: measure) ?? measure] = points.last?.day }
         var bands: [String: VitalReadout.UsualBand] = [:]
         for r in readings {
-            if let band = usualBand(r, rows: rows) { bands[r.key] = band }
+            if let band = usualBand(r, rows: rows, nights: nights) { bands[r.key] = band }
         }
-        return Snapshot(revision: revision, readings: readings, lastDay: lastDay, bands: bands)
+        return Snapshot(revision: revision, readings: readings, lastDay: lastDay, bands: bands, nights: nights)
     }
 
     // MARK: - The newest stored day per vital
 
+    /// Skin temperature's; the four night vitals take theirs from their nights.
     nonisolated private static func lastDays(_ rows: [SourcedDailyMetric]) -> [String: String] {
         var out: [String: String] = [:]
         func note(_ key: String, _ day: String, _ has: Bool) {
@@ -182,10 +190,6 @@ final class ForgeVitalsReadout: ObservableObject {
         }
         for row in rows {
             let m = row.metric
-            note("hrv", m.day, m.avgHrv != nil)
-            note("rhr", m.day, m.restingHr != nil)
-            note("resp", m.day, m.respRateBpm != nil)
-            note("spo2", m.day, m.spo2Pct != nil)
             // Skin temperature has no Apple Health stand-in (`BodyVitalSigns`), so an Apple row does not count.
             note("skin", m.day, row.source != .appleHealth && (m.skinTempC != nil || m.skinTempDevC != nil))
         }
@@ -195,22 +199,22 @@ final class ForgeVitalsReadout: ObservableObject {
     // MARK: - The usual band behind each verdict
 
     /// The usual band for a shown reading, from the nights before it, in the source order `BodyVitalSigns`
-    /// resolves (import, then computed, then Apple Health). The band is kept only when its verdict equals the
+    /// resolves. The band is kept only when its verdict equals the
     /// reading's own: a band that disagreed with the tile's "In your range" would be a second answer to one
     /// question, so a vital whose history cannot be rebuilt exactly shows its value without a band.
-    nonisolated private static func usualBand(_ r: BodyVitalReading, rows: [SourcedDailyMetric]) -> VitalReadout.UsualBand? {
+    nonisolated private static func usualBand(_ r: BodyVitalReading, rows: [SourcedDailyMetric],
+                                              nights: [String: [NightVitals.Point]]) -> VitalReadout.UsualBand? {
         guard let value = r.value, let day = r.day else { return nil }
         let series: [(day: String, value: Double)]
         switch r.key {
-        case "hrv": series = points(rows) { $0.avgHrv }
-        case "rhr": series = points(rows) { $0.restingHr.map(Double.init) }
-        case "resp": series = points(rows) { $0.respRateBpm }
+        case "hrv", "rhr": series = (nights[r.key] ?? []).map { ($0.day, $0.value) }
+        case "resp": series = (nights["resp_rate"] ?? []).map { ($0.day, $0.value) }
         case "spo2": series = []
         case "skin":
-            let absPoints = points(rows, skin: true) { $0.skinTempC }
+            let absPoints = skinPoints(rows) { $0.skinTempC }
             // The series the tile is showing: the absolute column when that night's absolute is the figure.
             let fromAbsolute = absPoints.last(where: { $0.day == day })?.value == value
-            series = fromAbsolute ? absPoints : points(rows, skin: true) { $0.skinTempDevC }
+            series = fromAbsolute ? absPoints : skinPoints(rows) { $0.skinTempDevC }
         default:
             return nil
         }
@@ -218,10 +222,9 @@ final class ForgeVitalsReadout: ObservableObject {
         return band.result == r.banding ? band : nil
     }
 
-    nonisolated private static func points(_ rows: [SourcedDailyMetric], skin: Bool = false,
-                               _ value: (DailyMetric) -> Double?) -> [(day: String, value: Double)] {
-        let order: [DailyMetricSource] = skin ? [.whoopImport, .noopComputed, .localCache]
-                                              : [.whoopImport, .noopComputed, .appleHealth, .localCache]
+    nonisolated private static func skinPoints(_ rows: [SourcedDailyMetric],
+                                               _ value: (DailyMetric) -> Double?) -> [(day: String, value: Double)] {
+        let order: [DailyMetricSource] = [.whoopImport, .noopComputed, .localCache]
         var byDay: [String: Double] = [:]
         for source in order {
             for row in rows where row.source == source {
@@ -239,7 +242,7 @@ final class ForgeVitalsReadout: ObservableObject {
     // MARK: - Words
 
     /// The reading key of a Today measure, for the measures that are nightly vitals.
-    static func readingKey(forMeasure key: String) -> String? {
+    nonisolated static func readingKey(forMeasure key: String) -> String? {
         switch key {
         case "hrv": return "hrv"
         case "rhr": return "rhr"
@@ -252,12 +255,7 @@ final class ForgeVitalsReadout: ObservableObject {
 
     /// A day key as a short date in the reader's language: day and month, the year only when it is not this one.
     static func dayText(_ day: String, todayKey: String) -> String? {
-        guard let date = WeightSeries.date(forDay: day) else { return nil }
-        let locale = AppLanguage.activeLocale
-        if day.prefix(4) == todayKey.prefix(4) {
-            return date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
-        }
-        return date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
+        TileReading.dayText(day, todayKey: todayKey)
     }
 
     /// The quiet line under a vital that is not from last night: "from 3 Dec" under an older value still shown,

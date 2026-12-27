@@ -149,9 +149,10 @@ internal data class LumenRings(
 
 internal val LocalLumenRings = compositionLocalOf { LumenRings() }
 
-/** Where the set's pieces open, handed in by the widget area: its page routes, a measure's page and the Training tab. */
-internal class LumenNav(val openDest: (MoreDest) -> Unit, val openMeasure: (String, String) -> Unit,
-                        val openTraining: () -> Unit)
+/** Where the set's pieces open, handed in by the widget area: a tile's place ([TileTargets]) and the Training tab. */
+internal class LumenNav(val openTarget: (TileTarget) -> Unit, val openTraining: () -> Unit) {
+    fun open(piece: LumenPiece) = openTarget(TileTargets.piece(piece))
+}
 
 /** One placed piece, drawn by its own composable (iOS `LumenPieceView`); an unknown key draws nothing. */
 @Composable

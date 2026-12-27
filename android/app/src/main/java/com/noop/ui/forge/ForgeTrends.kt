@@ -798,7 +798,9 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     LaunchedEffect(metric) {
         read = withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            CoreRead.series(metric, "2000-01-01", LocalDate.now().toString())
+            // The tile's own read (`CoreTile.history`), so the page cannot name another day or figure than the tile.
+            com.noop.core.CoreTile.history(metricMeaningKey(metric), from = "2000-01-01")
+                .let { h -> h.days.zip(h.values) { day, value -> CoreRead.Point(day, value) } }
         }
     }
     val all = read.orEmpty()
@@ -815,7 +817,7 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     val curve = rememberDaysCurve(points, window, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY)
     val reader = rememberChartReader(curve)
     val newest = points.lastOrNull()
-    val sentence = rememberUsual(points, metricMeaningKey(metric).orEmpty(), format = said)
+    val sentence = rememberUsual(points, metricMeaningKey(metric), format = said)
     val title = stringResource(titleRes)
     SettingsColumn {
         PageTitle(title, onBack)
@@ -854,14 +856,14 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
                         Text(stringResource(R.string.forge_ask_coach), style = Forge.type.headline, color = tint)
                     }
                 }
-                metricMeaningKey(metric)?.let { MetricMeaning(it) }
+                MetricMeaning(metricMeaningKey(metric))
             }
         }
     }
 }
 
 /** The core's name of a value (`MetricMeaningText`). */
-private fun metricMeaningKey(metric: CoreRead.Metric): String? = when (metric) {
+private fun metricMeaningKey(metric: CoreRead.Metric): String = when (metric) {
     CoreRead.Metric.Charge -> "recovery"
     CoreRead.Metric.Effort -> "strain"
     CoreRead.Metric.Rest -> "sleep_performance"

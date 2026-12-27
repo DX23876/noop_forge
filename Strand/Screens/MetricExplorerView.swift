@@ -1152,8 +1152,6 @@ struct MetricDetailView: View {
     let metric: MetricDescriptor
     /// The readout at the originating tap; the history below remains independently explorable.
     var effortReadout: DashboardEffortReadout? = nil
-    /// The vitals whose Today tile fills a day without a strap value from Apple Health.
-    private static let appleFilledVitals: Set<String> = ["hrv", "rhr", "resp_rate", "spo2"]
     /// The days of the shown series that came from Apple Health because the strap had none.
     @State private var appleFilledDays: Set<String> = []
     @EnvironmentObject var repo: Repository
@@ -1433,7 +1431,11 @@ struct MetricDetailView: View {
     /// The wearer's usual range for the area behind the line and the sentence above it: the one the Health tab's tile
     /// and the Charge reasons give the newest night (`VitalReadout.personalRange`).
     private var normalBand: ClosedRange<Double>? {
-        VitalReadout.readingKey(measure: metric.key).flatMap { VitalReadout.personalRange(key: $0, readings: series) }
+        // From the same stretch of nights the tiles fold it from, so page and tile name one range.
+        let from = strandDayParser.string(from: Date().addingTimeInterval(-Double(Repository.nightVitalsDays) * 86_400))
+        return VitalReadout.readingKey(measure: metric.key).flatMap {
+            VitalReadout.personalRange(key: $0, readings: series.filter { $0.day >= from })
+        }
     }
 
     /// The full history as dates, for the mean line and the direction sentence.
@@ -1690,8 +1692,8 @@ struct MetricDetailView: View {
         let requestedRange = range
         let resolution: MetricSeriesResolution
         let loadedSeries: [(day: String, value: Double)]
-        // Days a vital's tile took from Apple Health; set only by the vitals branch below, empty for any other read.
-        var filledFromApple: Set<String> = []
+        // Set only where the page reads its tile's history.
+        var tile = TileHistory.none
         if isStepsDetail {
             // Steps have one authoritative daily input for values and provenance. ALL deliberately reads
             // the store-backed full-history resolver instead of the bounded in-memory Explore cache.
@@ -1710,33 +1712,31 @@ struct MetricDetailView: View {
             // name another value than the tile it was opened from (reported from Android, 46.0 against 52.8).
             loadedSeries = await repo.measuredVO2Series(days: 4000)
             resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
-        } else if metric.source == Repository.whoopSource, Self.appleFilledVitals.contains(metric.key) {
-            // A vital's Today tile takes each day from the strap first and from Apple Health where the strap has
-            // nothing (`BodyVitalSigns.tileSeries`, the same resolver). The page reads the same, so a night only the
-            // watch measured does not leave the page on an older strap figure than the tile it was opened from
-            // (reported from Android: blood oxygen 93 % on the tile, 95 % on its page).
-            let tile = BodyVitalSigns.tileSeries(metricKey: metric.key, sourceRows: repo.vitalMetricRows) ?? []
-            loadedSeries = tile.map { (day: $0.day, value: $0.value) }
-            filledFromApple = Set(tile.filter(\.fromAppleHealth).map(\.day))
+        } else if TileMeasures.isTilePage(key: metric.key, source: metric.source) {
+            // The history the measure's tile draws (`StoreReader.tileHistory`): the same days, the same value on each
+            // and so the same newest one. A page with a read of its own could name another day or value than the tile
+            // it was opened from (blood oxygen 93 % on the tile, 95 % on its page; a tile saying "No data yet" over a
+            // page with 94 %).
+            tile = await repo.tileHistory(key: metric.key, days: 4000, skinTempPrefer: skinTempPreferred)
+            var points = zip(tile.days, tile.values).map { (day: $0, value: $1) }
+            #if os(iOS)
+            if metric.key == "sleep_total_min" {
+                // The newest night as the time-asleep tile states it (`ForgeRecentSleep`).
+                points = await ForgeRecentSleep.withLatestNight(points, repo: repo)
+            }
+            #endif
+            loadedSeries = points
             resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
         } else {
             // Preserve the generic explorer's established value path and load order.
-            var plain = await repo.exploreSeries(key: metric.key, source: metric.source)
-            #if os(iOS)
-            if metric.key == "sleep_total_min" {
-                // The newest night as the time-asleep tile states it (`ForgeRecentSleep`), so the page that tile
-                // opens cannot show another figure for that night.
-                plain = await ForgeRecentSleep.withLatestNight(plain, repo: repo)
-            }
-            #endif
-            loadedSeries = plain
+            loadedSeries = await repo.exploreSeries(key: metric.key, source: metric.source)
             resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
         }
         // A range tap changes the task identity. Do not let a cancelled bounded read overwrite a newer
         // full-history ALL read (or vice versa) if the underlying store await completes late.
         guard !Task.isCancelled, !isStepsDetail || requestedRange == range else { return }
         series = loadedSeries
-        appleFilledDays = filledFromApple
+        appleFilledDays = Set(zip(tile.days, tile.origins).filter { $0.1 == .health }.map(\.0))
         // Per-day provenance for the readings table (task #8). resolvedSeries names the source that
         // actually supplied each day (imported strap / on-device / Apple Health / Health Connect).
         if metric.key == "vo2max_est" {
@@ -1750,7 +1750,16 @@ struct MetricDetailView: View {
         } else {
             var bySource = Dictionary(resolution.points.map { ($0.day, $0.source) },
                                       uniquingKeysWith: { first, _ in first })
-            for day in appleFilledDays where bySource[day] == nil { bySource[day] = Repository.appleHealthSource }
+            for (day, source) in tile.filled { bySource[day] = source }
+            for (day, origin) in zip(tile.days, tile.origins) {
+                switch origin {
+                case .health: bySource[day] = Repository.appleHealthSource
+                // The strap's own saturation, kept beside the daily row.
+                case .strapOxygen: bySource[day] = spo2CandidateAttributionSource
+                case .band: bySource[day] = NightVitals.bandSource
+                case .imported, .computed: break
+                }
+            }
             // A score NOOP computed from a watch's readings names the watch, as the hero does: the
             // stored input provenance says which device fed that day, so a strap day keeps "On-device".
             for computed in Set(bySource.values) where computed.hasSuffix("-noop") {
@@ -1763,109 +1772,30 @@ struct MetricDetailView: View {
             }
             sourceByDay = bySource
         }
-        // #103/queue-11a follow-up: fill in the spo2 candidate fallback for any day this Explorer's
-        // calibrated `spo2` series has no reading for — the SAME fallback Today's Key Metrics tile,
-        // `VitalSignsSummary`, and `LiquidTodayView` already show, which this generic catalog-driven
-        // screen never got when #1568 added it everywhere else (found 2026-08-24: an Oura-only or
-        // WHOOP-4.0-only install with the toggle ON saw a real number on the tile but an empty/stale
-        // screen here). Calibrated days always win — this only ADDS days the calibrated series is
-        // missing, never overwrites one. Gated on the same toggle every other candidate site checks.
-        //
-        // The source is part of the gate, not just the key. The catalog carries TWO `spo2` descriptors —
-        // `my-whoop` and `xiaomi-band` — and `MetricDescriptor.id` is `source + ":" + key`, so they are
-        // different metrics that happen to share a key. Only the WHOOP/Oura partition has a candidate
-        // series behind it; without this a Xiaomi Band's Blood Oxygen card would be asking for a strap
-        // estimate that is not its own.
-        if metric.key == "spo2", metric.source == "my-whoop", PuffinExperiment.spo2CandidateDisplayEnabled {
-            let candidateSeries = await repo.exploreSeries(key: "spo2_candidate", source: metric.source)
-            if !candidateSeries.isEmpty {
-                // `uniquingKeysWith`, matching the `sourceByDay` build above — NOT
-                // `uniqueKeysWithValues`, which TRAPS on a duplicate day. `exploreSeries` collapses by day
-                // on the `my-whoop` path it takes here, but `series(key:source:)` — the path every other
-                // source falls through to — ends `pts.map { … }` with no collapsing at all, so the
-                // guarantee is the caller's, not the type's. The Kotlin twin uses `.toMap()`, which keeps
-                // the last value silently; a trap here would mean the same input crashes one platform and
-                // not the other.
-                var byDay = Dictionary(series.map { ($0.day, $0.value) },
-                                       uniquingKeysWith: { first, _ in first })
-                for point in candidateSeries where byDay[point.day] == nil {
-                    byDay[point.day] = point.value
-                    sourceByDay[point.day] = spo2CandidateAttributionSource
-                }
-                series = byDay.sorted { $0.key < $1.key }.map { (day: $0.key, value: $0.value) }
-            }
-        }
-        // #1848: skin-temp explorer — give it a skin-temp-specific branch mirroring the Android
-        // `buildVitalDetail` "skin" case, rather than the shared `dailyColumn` → `skinTempDevC` path.
-        //
-        // The shared mapper returns `skinTempDevC` only, so the explorer never leads with the measured
-        // absolute (`skinTempC`) and ignores the Settings choice (#1846). Repointing `dailyColumn`'s
-        // `skin_temp` case would change which series Trends plots and what the band is computed against
-        // (its callers include the trend series and the metric-catalog availability check), so the fix
-        // is a branch HERE, not a change to the shared mapper.
-        //
-        // The preference applies across the WINDOW (#1850), not just the newest row: a wearer with
-        // twenty stored temperatures and one recent night without saw twenty-three deltas — the setting
-        // says Temperature and the app HAS temperatures. `leadReading`'s rule lifted to the window: the
-        // chosen kind wins whenever any night carries it, the other is still the fallback, so a choice
-        // can never empty the screen.
-        //
-        // An absolute may live in EITHER column (#622: a WHOOP CSV import writes absolute °C into
-        // `skinTempDevC`), so both count here and in the series below.
+        // Skin temperature has two scales: the temperature itself and the difference from the wearer's usual. The newest
+        // night that has either decides which of them the page is on, as on its tile, and the setting decides that
+        // night's when it has both (#1846). Nights on the other scale are left out rather than mixed in.
         skinTempNote = nil
-        if metric.key == "skin_temp" {
-            let days = repo.days
-            let anyAbsolute = days.contains { row in
-                row.skinTempC != nil
-                    || row.skinTempDevC.map(VitalBands.isAbsoluteSkinTemp) == true
-            }
-            let anyDeviation = days.contains { row in
-                row.skinTempDevC.map { !VitalBands.isAbsoluteSkinTemp($0) } == true
-            }
-            if anyAbsolute || anyDeviation {
-                let leadsAbsolute: Bool
-                switch skinTempPreferred {
-                case .absolute:   leadsAbsolute = anyAbsolute
-                case .deviation:  leadsAbsolute = !anyDeviation && anyAbsolute
-                }
-                if leadsAbsolute {
-                    // An absolute-led series takes EVERY absolute reading, whichever column holds it.
-                    // `skinTempC` is the on-device computed absolute; `skinTempDevC` may hold a CSV-imported
-                    // absolute (#622 bimodal). Mixing is only unsound ACROSS scales; these are the same scale.
-                    series = days.compactMap { row in
-                        let v = row.skinTempC
-                            ?? row.skinTempDevC.flatMap { VitalBands.isAbsoluteSkinTemp($0) ? $0 : nil }
-                        return v.map { (day: row.day, value: $0) }
-                    }.sorted { $0.day < $1.day }
-                } else {
-                    // Genuine deviations only — an imported absolute sitting in `skinTempDevC` belongs to
-                    // the other scale and is excluded, exactly as before.
-                    series = days.compactMap { row in
-                        row.skinTempDevC.flatMap { !VitalBands.isAbsoluteSkinTemp($0) ? $0 : nil }
-                            .map { (day: row.day, value: $0) }
-                    }.sorted { $0.day < $1.day }
-                }
-                // The merged `days` cache supplies values but no provenance. Resolve the matching
-                // column from the source-tagged rows already used by the vital cards (#2603).
-                sourceByDay = skinTempSourceByDay(repo.vitalMetricRows, leadsAbsolute: leadsAbsolute)
-                // The two #1847 notes — both cases exist on Apple too:
-                // (1) Settings asked for a temperature and none of these nights has one → say so, because
-                //     silently falling back is why the setting reads as broken. Nights scored before
-                //     `skinTempC` shipped kept only the deviation; a scoring pass refills them.
-                // (2) Leading with the absolute drops deviation-only nights from the series — which can
-                //     now include the most recent one. Say why rather than letting history look like it
-                //     vanished. (Deviation-led drops are the OPPOSITE kind, so the note is gated to
-                //     absolute-led only — see `shouldExplainShortenedSkinTempSeries`.)
-                let shownReadings = series.count
-                let rowsWithEither = days.count { $0.skinTempC != nil || $0.skinTempDevC != nil }
-                if shouldExplainSkinTempFallback(prefer: skinTempPreferred, leadsAbsolute: leadsAbsolute,
-                                                 anyAbsoluteInWindow: anyAbsolute) {
-                    skinTempNote = String(localized: "No measured temperature for these nights — showing the difference from your baseline instead. A re-score refills temperatures for nights that have one.")
-                } else if shouldExplainShortenedSkinTempSeries(leadsAbsolute: leadsAbsolute,
-                                                                shownReadings: shownReadings,
-                                                                rowsWithEitherNumber: rowsWithEither) {
-                    skinTempNote = String(localized: "Only nights with a measured temperature are shown — the others only have a baseline difference.")
-                }
+        if metric.key == "skin_temp", let kind = tile.skinKind {
+            let leadsAbsolute = kind == .absolute
+            // The merged `days` cache supplies values but no provenance. Resolve the matching
+            // column from the source-tagged rows already used by the vital cards (#2603).
+            sourceByDay = skinTempSourceByDay(repo.vitalMetricRows, leadsAbsolute: leadsAbsolute)
+            // The two #1847 notes:
+            // (1) Settings asked for a temperature and the newest night has none → say so, because silently
+            //     falling back is why the setting reads as broken. Nights scored before `skinTempC` shipped kept
+            //     only the deviation; a scoring pass refills them.
+            // (2) Leading with the absolute drops deviation-only nights from the series. Say why rather than
+            //     letting history look like it vanished. (Deviation-led drops are the OPPOSITE kind, so the note is
+            //     gated to absolute-led only — see `shouldExplainShortenedSkinTempSeries`.)
+            let rowsWithEither = repo.days.count { $0.skinTempC != nil || $0.skinTempDevC != nil }
+            if shouldExplainSkinTempFallback(prefer: skinTempPreferred, leadsAbsolute: leadsAbsolute,
+                                             anyAbsoluteInWindow: false) {
+                skinTempNote = String(localized: "No measured temperature for these nights — showing the difference from your baseline instead. A re-score refills temperatures for nights that have one.")
+            } else if shouldExplainShortenedSkinTempSeries(leadsAbsolute: leadsAbsolute,
+                                                            shownReadings: series.count,
+                                                            rowsWithEitherNumber: rowsWithEither) {
+                skinTempNote = String(localized: "Only nights with a measured temperature are shown — the others only have a baseline difference.")
             }
         }
         // #943 selection seam: a locked default (.month with under a week of history) no longer
