@@ -196,3 +196,13 @@ committed before its first run. **These are the figures to quote.** "Not read" i
 
 - Two tables side by side on one line are not a table for the reader; such lines are handed back.
 - A name whose value is only words ("Sample haemolysed, not reported") is not listed.
+
+## Joined with round B on 2026-12-27
+
+- **Nothing was solved twice.** `LabReport`, its columns and `LabReferenceRanges` read numbers and ranges with the one `LabLexer`. `CoachFigureCheck` marks numbers in replies,
+  `ForgeNoteFigures` strikes sentences in unasked texts: two jobs, both stay.
+- **Right and wrong numbers** through the bridge on the joined state: the stored HRV is `covered`, the same with 31 added is `notCovered` (`CoachEvidenceDumpTests`). All sets of replies pass.
+- **A leak was found and closed.** A medicine taken over from the journal still reached the coach through its marks there, in seven places. See "What the coach never gets" in
+  [`round-b-index.md`](round-b-index.md). On the iPhone the memory also took the raw journal after every entry, without knowing which names are private; it takes the coach's reading now
+  (`Repository.scheduleJournalIndexRefresh`, not compiled here).
+- The suggestions for the journal no longer name entries that are kept from the coach.

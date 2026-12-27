@@ -32,6 +32,9 @@ the planned time keeps its own moment, a later one the planned time, since nobod
 A mark from the list cannot be edited on the journal page. It is taken back in the list. When a medication is deleted,
 its marks stay and become ordinary entries. On the iPhone delete through `MedicationJournal.delete`.
 
+**Never for the coach.** An entry on the list carries `onMedicationList` in the answers of the journal and is left out of everything the coach reads, whatever its own switch says.
+Leave it out of the pickers for a habit goal too.
+
 ## 2. One card after a workout
 
 Swift: `AfterWorkout.read`. Android: `afterWorkout.read` with `deviceId`, `startTs`, `sport`, `source`, `lastActionTs`? and the arguments of `training.guidance`.

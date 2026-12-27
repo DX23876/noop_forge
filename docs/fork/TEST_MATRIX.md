@@ -95,6 +95,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 
 | File | Count |
 |---|---|
+| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoachEvidenceDumpTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 2 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreFontInspectTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreReadMeasurementTests.swift` | 2 |
@@ -103,6 +104,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `Packages/StrandAnalytics/Tests/StrandAnalyticsTests/EnergyBatteryCheckTests.swift` | 1 |
 | `Packages/StrandAnalytics/Tests/StrandAnalyticsTests/EnergyBatteryTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/BackupRoundTripBenchTests.swift` | 1 |
+| `Packages/StrandCore/Tests/StrandCoreTests/CoachFigureCheckTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/EnergyRealDataComparisonTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/FontFileInfoTests.swift` | 2 |
 | `Packages/StrandCore/Tests/StrandCoreTests/ProjectFeedTests.swift` | 1 |

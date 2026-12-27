@@ -91,6 +91,14 @@ public enum MedicationJournal {
         return out
     }
 
+    /// Every journal entry a medicine of the list writes to, whatever its dates: what the coach never gets.
+    static func listed(_ store: WhoopStore) async -> Set<String> {
+        // One small question for everybody without a medicine taken over.
+        guard let rows = try? await store.raceRecords(.medicationLink), !rows.isEmpty else { return [] }
+        guard let links = try? await links(store) else { return Set(rows.compactMap { (RaceLibrary.read($0) as Link?)?.behaviourId }) }
+        return Set(links.values.map(\.behaviourId))
+    }
+
     /// The journal entries the list asks for on `day`: leave them out of the quick log and the journal page. One whose medication has not
     /// begun or has ended is logged in the journal again.
     public static func covered(on day: String, store: WhoopStore) async throws -> Set<String> {

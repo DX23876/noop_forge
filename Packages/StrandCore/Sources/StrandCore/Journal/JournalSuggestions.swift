@@ -234,6 +234,8 @@ public enum JournalSuggestions {
                                mentioned: Set<String> = []) async -> Context {
         let page = await JournalBook.dayPage(reader: reader, day: today, today: today, languageTag: languageTag)
         let asked = page.entries.filter { $0.active && !$0.archived && !$0.derived }.map(\.id)
+        // What the prompt names is only what the coach may know; the rest still counts as asked.
+        let kept = Set(page.entries.filter { $0.coachPrivate || $0.onMedicationList == true }.map(\.id))
         let settings = (try? await reader.store.journalBehaviourSettings()) ?? []
         let from = WeeklyDigestEngine.addDays(today, -(lookbackDays - 1))
         let dailyRows = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today),
@@ -249,8 +251,8 @@ public enum JournalSuggestions {
         let questions = page.groups.flatMap(\.rows).count
         let summary = sourceSummary(observations.filter { $0.day >= from }, days: lookbackDays)
         return Context(candidates: candidates(settings: settings, asked: Set(asked), mentioned: mentioned),
-                       unexplained: unexplained, dailyQuestionCount: questions, asked: asked,
-                       leastDifference: JournalInsights.leastDifferenceFirst(page.groups.flatMap(\.rows).map(\.id),
+                       unexplained: unexplained, dailyQuestionCount: questions, asked: asked.filter { !kept.contains($0) },
+                       leastDifference: JournalInsights.leastDifferenceFirst(page.groups.flatMap(\.rows).map(\.id).filter { !kept.contains($0) },
                                                                              rows: effects),
                        foodLog: summary.foodLog, workouts: summary.workouts)
     }

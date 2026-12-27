@@ -304,7 +304,7 @@ extension AICoachEngine {
         let entries = Dictionary(page.entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let open = page.groups.flatMap(\.rows).filter { $0.state != "answered" }
         return open.compactMap { row -> (id: String, name: String)? in
-            guard let e = entries[row.id], e.active, !e.archived, !e.isFeeling, !e.coachPrivate, !e.derived else {
+            guard let e = entries[row.id], e.active, !e.archived, !e.isFeeling, !e.coachPrivate, e.onMedicationList != true, !e.derived else {
                 return nil
             }
             return (e.id, e.name)
