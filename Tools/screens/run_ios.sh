@@ -9,6 +9,8 @@
 # Usage: Tools/screens/run_ios.sh [--run NAME] [--tier core|extended|all | --pages "tab:today goals ..."]
 #          [--langs "de ru" | all] [--pseudo] [--appearance light|dark|both] [--shots "en de" | all | none]
 #          [--simulator "iPhone 17 Pro"] [--derived DIR] [--attach] [--skip-build] [--max-viewports N]
+#          [--theme colorful|lumen|anvil] [--text normal|largest] [--units metric|imperial] [--state NAME]
+#          (the look of one run, see Tools/screens/looks.py; name the run after it)
 #
 # Then: python3 Tools/i18n_screen_scan.py artifacts/screens/<run> --platform ios
 #
@@ -32,8 +34,9 @@ ATTACH=""
 SKIP_BUILD=0
 SIGN=0
 MAX_VIEWPORTS=10
+LOOK=()
 
-usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,6 +53,7 @@ while [ $# -gt 0 ]; do
     --skip-build) SKIP_BUILD=1; shift ;;
     --sign) SIGN=1; shift ;;
     --max-viewports) MAX_VIEWPORTS="$2"; shift 2 ;;
+    --theme|--text|--units|--state) LOOK+=("$1" "$2"); shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "run_ios: unknown argument $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -90,6 +94,7 @@ PLAN_ARGS=(--out "$OUT" --tier "$TIER" --langs "$LANGS" --max-viewports "$MAX_VI
 [ -n "$SHOTS" ] && PLAN_ARGS+=(--shots "$SHOTS")
 [ -n "$PSEUDO" ] && PLAN_ARGS+=("$PSEUDO")
 [ -n "$ATTACH" ] && PLAN_ARGS+=("$ATTACH")
+[ ${#LOOK[@]} -gt 0 ] && PLAN_ARGS+=("${LOOK[@]}")
 
 STATUS=0
 for appearance in $APPEARANCES; do

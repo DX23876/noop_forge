@@ -66,9 +66,10 @@ def prefs_xml(existing: str | None, strings: dict[str, str | None] | None = None
     return "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + body + "\n"
 
 
-def capture_prefs(existing: str | None, language: str | None) -> str:
+def capture_prefs(existing: str | None, language: str | None, extra: dict[str, str | None] | None = None) -> str:
     """The prefs a capture starts from: gates passed, and `language` as the app language (None: follow the
-    phone, which the pseudo-locale run needs)."""
+    phone, which the pseudo-locale run needs). `extra` adds string preferences of the run's look (theme, units)."""
     return prefs_xml(existing,
-                     strings={KEY_LANGUAGE: language, KEY_TERMS: terms_version(), KEY_CHANGELOG: changelog_version()},
+                     strings={KEY_LANGUAGE: language, KEY_TERMS: terms_version(), KEY_CHANGELOG: changelog_version(),
+                              **(extra or {})},
                      booleans={KEY_ONBOARDED: True})
