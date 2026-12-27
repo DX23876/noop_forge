@@ -49,6 +49,7 @@ struct ForgeLogSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                ForgeQuickLineField(coachOn: coachFeatureEnabled, onPick: onPick)
                 if fastNoteOnTop { fastNoteLine }
                 // The due parts keep their full look below; a line above each says why it stands first.
                 ForEach(content.due) { due in

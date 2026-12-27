@@ -7,7 +7,7 @@ import org.json.JSONObject
 
 /** What was said, typed or printed, read by the core (`input.*`; core-input.md). Every answer is a proposal; nothing here is stored. */
 object CoreInput {
-    /** A word a reader found on a photo, with its place on the page from 0 to 1. */
+    /** A word a reader found on a photo, with its place in pixels of the picture, y from its top, and the reader's confidence from 0 to 100. */
     data class Word(val text: String, val x: Double, val y: Double, val width: Double, val height: Double, val confidence: Double? = null, val page: Int = 0)
 
     /** A spoken set, from what the phone heard, best guess first. [lastSet] is a `NativeWorkoutSet` as it came. */
@@ -18,6 +18,17 @@ object CoreInput {
 
     /** One line for anything. */
     suspend fun line(context: Context, text: String, pounds: Boolean): CoreAnswer = CoreAsk.ask(context, "input.line", args("text" to text, "pounds" to pounds))
+
+    /** The line as cards (`QuickLineSheet`): `items` to keep, `cards` to draw and `leftover`, in the same order. */
+    suspend fun cards(context: Context, text: String): CoreAnswer = CoreAsk.ask(context, "input.cards", args("text" to text))
+    /** What the wearer chose or typed for one card: the new `item` and `card`, or a `refusal`. */
+    suspend fun fill(context: Context, item: JSONObject, field: String, value: String): CoreAnswer =
+        CoreAsk.ask(context, "input.fill", args("item" to item, "field" to field, "value" to value))
+    /** Stores one card: `receipt`, or a `refusal`. Weight, food and workouts are the caller's. */
+    suspend fun save(context: Context, item: JSONObject, token: String, deviceId: String): CoreAnswer =
+        CoreAsk.ask(context, "input.save", args("item" to item, "token" to token, "deviceId" to deviceId))
+    suspend fun undo(context: Context, receipt: JSONObject): Boolean =
+        CoreAsk.ask(context, "input.undo", args("receipt" to receipt)).json?.optBoolean("ok") == true
 
     suspend fun lab(context: Context, text: String): CoreAnswer = CoreAsk.ask(context, "input.lab", args("text" to text))
     /** A photo wants two [readings] of the same sheet; with one, every value asks. */

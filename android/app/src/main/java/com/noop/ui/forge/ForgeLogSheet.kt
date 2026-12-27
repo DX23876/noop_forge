@@ -124,7 +124,9 @@ internal enum class ForgeLogChoice(val id: String? = null, val icon: ImageVector
     // Purple and indigo belong to the journal and the sleep, so the lab values take pink, as on iOS.
     HealthRecords("healthRecords", Icons.Rounded.Science, MenuHue.pink),
     Breathe("breathe", Icons.Rounded.Air, MenuHue.cyan),
-    LiveHeartRate("liveHeartRate", Icons.Rounded.MonitorHeart, MenuTopic.heart.hue);
+    LiveHeartRate("liveHeartRate", Icons.Rounded.MonitorHeart, MenuTopic.heart.hue),
+    /** The medicine list, from a typed line that named a medicine; no entry of the sheet itself. */
+    Medication;
 
     companion object {
         fun of(id: String?): ForgeLogChoice? = id?.let { i -> entries.firstOrNull { it.id == i } }
@@ -198,6 +200,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
                     "quickLog" -> ForgeQuickLogCard()
                 }
             }
+            ForgeQuickLineField(viewModel, coachOn, onPick)
             if (fastNoteOnTop) fastNote?.let { NoteLine(it) }
             sheet?.due?.forEach { (name, line) ->
                 // A line above each due part says why it stands first; the parts keep their full look below.

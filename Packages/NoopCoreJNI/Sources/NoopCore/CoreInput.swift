@@ -106,7 +106,45 @@ enum CoreInput {
                 names: Dictionary(uniqueKeysWithValues: keys.compactMap { key in
                     MarkerCatalog.definition(for: key).map { (key, .init(name: $0.displayName.localizedCatalogValue, decimals: $0.decimals)) }
                 })))
+        case "input.cards", "input.fill", "input.save", "input.undo": return await sheet(op, args, language: language, store: store)
         default: return nil
+        }
+    }
+
+    // MARK: "Type anything" (`QuickLineSheet`)
+
+    private struct FillWire: Encodable { var item: QuickLineSheet.Item?; var card: QuickLineSheet.Card?; var refusal: String? }
+    private struct SavedWire: Encodable { var receipt: QuickLineSheet.Receipt?; var refusal: String? }
+
+    private static func sheet(_ op: String, _ args: [String: Any], language: String, store: WhoopStore?) async -> String? {
+        let body: UnitSystem = args["imperial"] as? Bool == true ? .imperial : .metric
+        let units = QuickLineSheet.Units(body: body, distance: UnitPrefs.resolveDistance(system: body, override: args["distanceUnit"] as? String ?? ""))
+        let now = (args["now"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } ?? Date()
+        if op == "input.cards" {
+            // {text}
+            guard let text = args["text"] as? String else { return failed("no text in the request") }
+            return CoreRead.json(await QuickLineSheet.read(text, store: store, language: language, units: units, now: now))
+        }
+        if op == "input.undo" {
+            // {receipt}
+            guard let receipt = CoreMath.decode(QuickLineSheet.Receipt.self, args["receipt"]), let store else { return failed("receipt could not be read") }
+            return CoreRead.json(["ok": await QuickLineSheet.undo(receipt, store: store)])
+        }
+        guard let item = CoreMath.decode(QuickLineSheet.Item.self, args["item"]) else { return failed("item could not be read") }
+        if op == "input.fill" {
+            // {item, field, value}
+            switch QuickLineSheet.fill(item, field: args["field"] as? String ?? "", value: args["value"] as? String ?? "", units: units, language: language, now: now) {
+            case .refused(let why): return CoreRead.json(FillWire(refusal: why))
+            case .item(let next): return CoreRead.json(FillWire(item: next, card: QuickLineSheet.card(next, units: units, language: language)))
+            }
+        }
+        // {item, token, deviceId}: one card the wearer said yes to.
+        guard let store else { return CoreRead.json(["error": "noStore"]) }
+        guard let token = args["token"] as? String, let deviceId = args["deviceId"] as? String else { return failed("token or deviceId is missing") }
+        switch await QuickLineSheet.save(item, token: token, store: store, deviceId: deviceId, units: units, language: language, now: now) {
+        case .stored(let receipt): return CoreRead.json(SavedWire(receipt: receipt))
+        case .refused(let why): return CoreRead.json(SavedWire(refusal: why))
+        case .failed: return CoreRead.json(["error": "write"])
         }
     }
 }

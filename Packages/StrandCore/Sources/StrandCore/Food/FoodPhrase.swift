@@ -39,6 +39,16 @@ public enum FoodPhrase {
         /// Other foods the word could mean, best first.
         public var alternatives: [Choice]
 
+        /// A food chosen for a word that named none for certain. Its amount is still to be said.
+        public init(asking item: FoodItem, word: String) {
+            self.init(item: item, grams: 0, portionLabel: nil, assumed: true, word: word, alternatives: [])
+        }
+
+        init(item: FoodItem, grams: Double, portionLabel: String?, assumed: Bool, word: String, alternatives: [Choice]) {
+            self.item = item; self.grams = grams; self.portionLabel = portionLabel
+            self.assumed = assumed; self.word = word; self.alternatives = alternatives
+        }
+
         /// The line with one of its other foods instead, weighed for that food; the old one stays on offer.
         public func swapped(to id: String) -> Line {
             guard let next = alternatives.first(where: { $0.item.id == id }) else { return self }
