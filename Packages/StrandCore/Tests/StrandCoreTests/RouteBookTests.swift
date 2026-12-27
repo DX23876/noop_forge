@@ -78,7 +78,7 @@ final class RouteBookTests: XCTestCase {
             XCTAssertEqual(own.map(\.sessions), [3, 3, 3])
             let line = try XCTUnwrap(RouteBook.headline(own))
             XCTAssertEqual(line.mark.distanceM, 5_000, "the longest of the equal places")
-            XCTAssertEqual(RouteText.headline(line, distance: "5 km")?.key, "routes.headline.second")
+            XCTAssertEqual(RouteText.headline(line, distance: "5 km")?.key, "%@ in %@, your second fastest")
         }
         let unknown = try await RouteDigests.put([], for: WorkoutKey(deviceId: "x", startTs: 1, sport: "Running"), store: store, now: 2)
         XCTAssertFalse(unknown)
