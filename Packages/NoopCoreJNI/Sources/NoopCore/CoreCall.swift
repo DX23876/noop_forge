@@ -604,6 +604,7 @@ public enum CoreCall {
         if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
         // Best times and stretches (endurance package), read from the cleaned routes.
         if op == "routes.suggest" { return await CoreRouteSuggestions.run(args, store: store) }
+        if op == "routes.own" { return await CoreOwnRoutes.run(args, store: store) }
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // New loops out of a region of map data on the phone, and those regions.
         if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }

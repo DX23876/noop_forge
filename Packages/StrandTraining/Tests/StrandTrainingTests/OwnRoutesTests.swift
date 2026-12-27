@@ -135,4 +135,26 @@ final class OwnRoutesTests: XCTestCase {
         print("own routes: \(r.ways) ways of 1500 sessions in \(took) s")
         XCTAssertLessThanOrEqual(r.ways, 40); XCTAssertLessThan(took, 20)
     }
+
+    func testTheListOfAllWays() {
+        let all = [past(loop(10_000, 0), day: "2026-05-01", climb: 40), past(loop(10_000, 0, backwards: true), day: "2026-05-20", climb: 60),
+                   past(loop(5_000, 180), day: "2026-06-01"), past(loop(8_000, 90), day: "2026-04-01"), past(loop(300, 90), day: "2026-06-02")]
+        let own = OwnRoutes.own(all, family: .running)
+        XCTAssertEqual(own.map(\.times), [2, 1, 1], "the often used first, and nothing too short to be a way")
+        XCTAssertEqual(own.map(\.lastDay), ["2026-05-20", "2026-06-01", "2026-04-01"])
+        XCTAssertEqual(own[0].climbM, 60); XCTAssertNil(own[1].climbM); XCTAssertTrue(own.allSatisfy(\.isLoop))
+        XCTAssertLessThan(own[0].line.count, 400); XCTAssertEqual(RouteMatch.length(own[0].line), 10_000, accuracy: 150)
+        XCTAssertEqual(OwnRoutes.own([], family: .running), [])
+    }
+
+    func testTheMapOpensWhereMostWaysLie() {
+        func way(_ line: [RouteFix], _ day: String) -> WayMap.Way { .init(family: .running, day: day, pieces: [line]) }
+        let holiday = loop(8_000, 0, from: RouteFix(lat: 28.1, lon: -16.6))
+        let map = WayMap.build((1...4).map { way(loop(10_000, Double($0) * 90), "2026-05-0\($0)") } + [way(holiday, "2026-06-01")])
+        let all = map.bounds ?? [], usual = map.usualBounds ?? []
+        XCTAssertLessThan(all[0], 29)
+        XCTAssertGreaterThan(usual[0], 47.8); XCTAssertLessThan(usual[2], 48.2); XCTAssertGreaterThan(usual[1], 10.8); XCTAssertLessThan(usual[3], 11.2)
+        XCTAssertNil(WayMap.build([]).usualBounds)
+        XCTAssertEqual(WayMap.build([way(holiday, "2026-06-01")]).usualBounds, WayMap.build([way(holiday, "2026-06-01")]).bounds)
+    }
 }

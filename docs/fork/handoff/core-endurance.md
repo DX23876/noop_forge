@@ -63,7 +63,7 @@ Swift: `WayBook`, `WayText` (StrandCore); `WayMap`, `PrivacyPlace`, `RoutePrivac
 
 | Operation | Arguments | Answer |
 |---|---|---|
-| `ways.map` | `families`, `year`, `detailM` (coarser when zoomed out), `forSharing` | `page.map.lines` (`polyline`, `uses`, `level` for the colour), `bounds`, `sessions`, `maxUses`; `page.years` and `page.families` for the filters; `emptyText` |
+| `ways.map` | `families`, `year`, `detailM` (coarser when zoomed out), `forSharing` | `page.map.lines` (`polyline`, `uses`, `level` for the colour), `bounds`, `sessions`, `maxUses`; `page.years` and `families` (with words) for the filters; `usualBounds`, where most of it lies and the map opens; `emptyText` |
 | `ways.places` | | `places`, the smallest, largest and usual radius, `text`, `limitText`; `unreadableIds` with `unreadableText` |
 | `ways.savePlace` | `id` (to change one), `name`, `lat`, `lon`, `radiusM` | the place |
 | `ways.deletePlace` | `id` | `ok` |

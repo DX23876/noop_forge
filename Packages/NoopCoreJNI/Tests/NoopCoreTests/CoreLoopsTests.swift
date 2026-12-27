@@ -40,6 +40,9 @@ final class CoreLoopsTests: XCTestCase {
         page = try await object("loops.find", wish.merging(["longer": true, "looser": true]) { $1 }); XCTAssertNil(page["missing"])
         page = try await object("loops.find", ["here": here, "kind": "easy", "family": "running", "minutes": 40]); XCTAssertEqual(page["missing"] as? String, "noPace")
 
+        // Nothing is published. Whoever sets an address has to look at both pages first, and at this line.
+        page = try await object("regions.host"); XCTAssertNil(page["address"]); XCTAssertNotNil(page["notYetText"] as? String); XCTAssertNil(page["servedByText"])
+        XCTAssertTrue(RouteRegionHost.isOld("2025-12-01", today: "2026-12-27")); XCTAssertFalse(RouteRegionHost.isOld("2026-12-01", today: "2026-12-27")); XCTAssertFalse(RouteRegionHost.isOld(nil, today: "2026-12-27"))
         page = try await object("loops.choices"); XCTAssertEqual((page["hills"] as? [[String: Any]])?.count, 3)
         page = try await object("regions.credits"); XCTAssertEqual((page["sources"] as? [Any])?.count, RouteCredits.sources.count)
         let some = try await call("regions.installed") as? [[String: Any]]; XCTAssertEqual(some?.count, 1)
