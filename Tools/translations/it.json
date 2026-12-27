@@ -7060,7 +7060,7 @@
   "+15": "+15",
   "Off": "Disattivo",
   "Session": "Sessione",
-  "Set": "Serie",
+  "Set": "Imposta",
   "Seconds": "Secondi",
   "After your correction: %@": "Dopo la tua correzione: %@",
   "Rest %lld instead of %lld": "Sleep %1$lld invece di %2$lld",
@@ -9045,5 +9045,11 @@
   "Syncing strap history, %lld parts, %@": "Sincronizzazione della cronologia della fascia, %lld parti, %@",
   "%lld pages still on the strap": "%lld pagine ancora sulla fascia",
   "%lld parts loaded": "%lld parti caricate",
-  "WHOOP strap": "Fascia WHOOP"
+  "WHOOP strap": "Fascia WHOOP",
+  "fasting.left": "Rimasto",
+  "time.clock": "Ora",
+  "time.end": "Fine",
+  "sleep.time.asleep": "Addormentato",
+  "journal.stack.set": "Gruppo",
+  "Contributors": "Fattori"
 }

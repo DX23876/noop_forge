@@ -8957,5 +8957,12 @@
   "Syncing strap history, %lld parts, %@": "Synchronisation de l'historique du bracelet, %lld parties, %@",
   "%lld pages still on the strap": "%lld pages encore sur le bracelet",
   "%lld parts loaded": "%lld parties chargées",
-  "WHOOP strap": "Bracelet WHOOP"
+  "WHOOP strap": "Bracelet WHOOP",
+  "fasting.left": "Restant",
+  "time.clock": "Heure",
+  "time.end": "Fin",
+  "sleep.time.asleep": "Endormi",
+  "journal.stack.set": "Ensemble",
+  "Contributors": "Facteurs",
+  "Heart": "Cœur"
 }

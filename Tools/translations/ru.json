@@ -8936,5 +8936,11 @@
   "Syncing strap history, %lld parts, %@": "Синхронизация истории браслета, %lld части, %@",
   "%lld pages still on the strap": "%lld страницы ещё на браслете",
   "%lld parts loaded": "загружено %lld части",
-  "WHOOP strap": "Браслет WHOOP"
+  "WHOOP strap": "Браслет WHOOP",
+  "fasting.left": "Осталось",
+  "time.clock": "Время",
+  "time.end": "Конец",
+  "sleep.time.asleep": "Засыпание",
+  "journal.stack.set": "Набор",
+  "Contributors": "Факторы"
 }

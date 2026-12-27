@@ -7067,7 +7067,7 @@
   "+15": "+15",
   "Off": "关",
   "Session": "训练",
-  "Set": "组",
+  "Set": "设定",
   "Seconds": "秒",
   "After your correction: %@": "修正后：%@",
   "Rest %lld instead of %lld": "Sleep %1$lld（原为 %2$lld）",
@@ -9050,5 +9050,11 @@
   "Syncing strap history, %lld parts, %@": "正在同步手环历史，%lld 部分，%@",
   "%lld pages still on the strap": "手环上还有 %lld 页",
   "%lld parts loaded": "已加载 %lld 部分",
-  "WHOOP strap": "WHOOP 手环"
+  "WHOOP strap": "WHOOP 手环",
+  "fasting.left": "剩余",
+  "time.clock": "时间",
+  "time.end": "结束",
+  "sleep.time.asleep": "入睡",
+  "journal.stack.set": "组合",
+  "Contributors": "影响因素"
 }

@@ -7231,7 +7231,7 @@
   "Treadmill": "Laufband",
   "Rowing machine": "Rudergerät",
   "Speed": "Geschwindigkeit",
-  "Cadence": "Frequenz",
+  "Cadence": "Kadenz",
   "%lld a minute": "%lld pro Minute",
   "Pedal turns": "Kurbelumdrehungen",
   "Wheel turns": "Radumdrehungen",
@@ -8935,5 +8935,11 @@
   "Syncing strap history, %lld parts, %@": "Strap-Verlauf wird synchronisiert, %lld Teile, %@",
   "%lld pages still on the strap": "%lld Seiten noch auf dem Strap",
   "%lld parts loaded": "%lld Teile geladen",
-  "WHOOP strap": "WHOOP Strap"
+  "WHOOP strap": "WHOOP Strap",
+  "fasting.left": "Übrig",
+  "time.clock": "Uhrzeit",
+  "time.end": "Ende",
+  "sleep.time.asleep": "Eingeschlafen",
+  "journal.stack.set": "Gruppe",
+  "Contributors": "Einflüsse"
 }

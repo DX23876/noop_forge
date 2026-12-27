@@ -21,7 +21,6 @@
     </plurals>
     <string name="forge_h_tomorrow_estimate_from_last_night">Szacunek na podstawie dzisiejszego Strain i ostatniej ocenionej nocy, nie pomiar.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, szacunek. %2$s. %3$s</string>
-    <string name="forge_h_hr_asleep">Podczas snu</string>
     <plurals name="forge_h_hr_pre_about">
         <item quantity="one">Mniej więcej twoje zwykłe %1$d w pół godziny przed snem, z %2$d nocy.</item>
         <item quantity="few">Mniej więcej twoje zwykłe %1$d w pół godziny przed snem, z %2$d nocy.</item>

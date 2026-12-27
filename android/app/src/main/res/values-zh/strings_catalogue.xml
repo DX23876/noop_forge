@@ -257,6 +257,7 @@
     <string name="coach_memory_unexpire">移除有效期</string>
     <string name="coach_morning_brief">晨间简报</string>
     <string name="coach_morning_brief_off">关闭：不会按计划生成或发送任何内容。</string>
+    <string name="coach_morning_brief_time">时间</string>
     <string name="coach_new_chat">新聊天</string>
     <string name="coach_new_models">新模型：%1$s</string>
     <string name="coach_no_reply">（无回复）</string>
@@ -298,6 +299,7 @@
     <string name="coach_setup_provider">服务商</string>
     <string name="coach_setup_server_url">服务器 URL</string>
     <string name="coach_share_action">分享</string>
+    <string name="coach_voice_grounded">接地</string>
     <string name="coach_voice_neutral">中性</string>
     <string name="coach_voice_warm">温暖</string>
     <string name="coach_you_said">你说：%1$s</string>
@@ -1371,6 +1373,7 @@
     <string name="forge_as_valid_for">有效期为</string>
     <string name="forge_as_week">本周</string>
     <string name="forge_ask_coach">询问教练</string>
+    <string name="forge_asleep">入睡</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
     <string name="forge_b_amount_estimated">%1$s，估算值</string>
     <string name="forge_b_delete_meal_title">删除%1$s？</string>
@@ -1593,7 +1596,7 @@
     <string name="forge_cp_move">移动</string>
     <string name="forge_cp_not_this">不是这个</string>
     <string name="forge_cp_remove_time">移除时间</string>
-    <string name="forge_cp_set">套装</string>
+    <string name="forge_cp_set">设定</string>
     <string name="forge_cp_set_time">设定时间</string>
     <string name="forge_cp_swap">互换</string>
     <string name="forge_cp_swapped">从 %1$s 交换</string>
@@ -2594,6 +2597,7 @@
     <string name="forge_goals_over">超出目标 %1$s</string>
     <string name="forge_goals_past">过往目标</string>
     <string name="forge_goals_past_archived">已存档</string>
+    <string name="forge_goals_past_set_aside">放在一边</string>
     <string name="forge_goals_pause">暂停</string>
     <string name="forge_goals_pause_life">生活变得忙碌起来</string>
     <string name="forge_goals_pause_other">其他的东西</string>
@@ -2686,6 +2690,7 @@
     <string name="forge_gym_use_it">使用</string>
     <string name="forge_h_badge_estimated">估计的</string>
     <string name="forge_h_badge_in_range">在你的范围内</string>
+    <string name="forge_h_hr_asleep">已入睡</string>
     <string name="forge_h_hr_before_sleep">入睡前</string>
     <string name="forge_h_hr_footnote">这只是对这一晚的描述。仅凭一晚看不出原因。</string>
     <string name="forge_h_hr_settling">你的平常值仍在形成中。</string>
@@ -2800,6 +2805,7 @@
     <string name="forge_history_weighted_sets">加权组数</string>
     <string name="forge_history_why">为什么各类别分开显示</string>
     <string name="forge_hl_body_age">身体年龄 %1$d</string>
+    <string name="forge_hl_contributors">影响因素</string>
     <string name="forge_hl_from_rr">来自 R-R</string>
     <string name="forge_hl_records">记录与来源</string>
     <string name="forge_hl_strap_history">手环历史</string>
@@ -2846,6 +2852,7 @@
     <string name="forge_in_pearson">皮尔逊 r</string>
     <string name="forge_in_personal_experiment">个人实验</string>
     <string name="forge_in_protocol">单人 (N-of-1) 试验方案</string>
+    <string name="forge_in_setup">设置</string>
     <string name="forge_in_still_exploring">仍在观察</string>
     <string name="forge_join_arrow">%1$s → %2$s</string>
     <string name="forge_join_dot">%1$s · %2$s</string>
@@ -3506,6 +3513,7 @@
     <string name="forge_plan_finding_over_time">%1$s 大约需要 %2$d 分钟，超过你给的 %3$d 分钟。</string>
     <string name="forge_plan_finding_untrained">本周没有 %1$s 的内容。</string>
     <string name="forge_plan_follow">执行此计划</string>
+    <string name="forge_plan_following">执行中</string>
     <string name="forge_plan_kind">类型</string>
     <string name="forge_plan_kind_conditioning">体能训练</string>
     <string name="forge_plan_kind_mobility">灵活性</string>
@@ -4841,6 +4849,7 @@
     <string name="forge_wo_n_total">共 %1$d 条</string>
     <string name="forge_wo_this_session">本次会话</string>
     <string name="forge_woke">已醒来</string>
+    <string name="forge_working">处理中…</string>
     <string name="forge_workout_actions">训练操作</string>
     <string name="forge_workout_remove_import_apple">它会保留在 Apple 健康中。Forge 不会再次导入。</string>
     <string name="forge_workout_remove_import_file">你的文件不会改变。Forge 不会再导入这次训练。</string>
@@ -5568,6 +5577,7 @@
     <string name="jb_search">搜索</string>
     <string name="jb_sentence_example">我睡前服用 2 克甘氨酸</string>
     <string name="jb_separate">分开</string>
+    <string name="jb_set">组合</string>
     <string name="jb_set_logs_all">立即记录这一组中的每一项</string>
     <string name="jb_set_name_hint">名称，例如：早上</string>
     <string name="jb_share_with_coach">与教练共享</string>
@@ -5576,6 +5586,7 @@
     <string name="jb_side_body">身体</string>
     <string name="jb_side_feelings">感受</string>
     <string name="jb_source_journal">日志</string>
+    <string name="jb_stage_clear">清除</string>
     <string name="jb_stage_collecting">收集中</string>
     <string name="jb_stage_tendency">初步趋势</string>
     <string name="jb_step_100mg">100 毫克</string>
@@ -5590,6 +5601,7 @@
     <string name="jb_tidy_up">整理</string>
     <string name="jb_tidy_up_count">整理（%1$d）</string>
     <string name="jb_tidy_up_lead">这些问题来自导入，还没有对应的项目。每个只需归类一次，所有回答都会随之归类。</string>
+    <string name="jb_time">时间</string>
     <plurals name="jb_times">
         <item quantity="other">%1$d 次</item>
     </plurals>
@@ -6123,6 +6135,7 @@
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
     <string name="l10n_live_session_screen_session_summary_f9418e16">本次训练总结</string>
     <string name="l10n_live_workout_screen_avg_cdc93143">平均</string>
+    <string name="l10n_live_workout_screen_cadence_68af11f0">步频或踏频</string>
     <string name="l10n_live_workout_screen_cancel_77dfd213">取消</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_workout_screen_end_this_workout_4869c76a">结束此次锻炼？</string>
@@ -7167,6 +7180,7 @@
     <string name="timeline_all">全部</string>
     <string name="timeline_avg">平均</string>
     <string name="timeline_empty_metric">这里没有 %1$s</string>
+    <string name="timeline_lane_heart">心</string>
     <string name="timeline_lane_sleep">睡眠</string>
     <string name="timeline_lane_workouts">锻炼</string>
     <string name="timeline_loading_day">正在加载当天…</string>
@@ -7414,6 +7428,7 @@
     <string name="today_card_weight_subtitle">当前体重</string>
     <string name="today_charge_carried">Recovery · %1$s</string>
     <string name="today_confidence_calibrating">校准中</string>
+    <string name="today_contributors">影响因素</string>
     <string name="today_customize_action">自定义</string>
     <string name="today_day_yesterday">昨天</string>
     <string name="today_driver_above_limiting">高于基线，限制恢复</string>
@@ -7472,6 +7487,7 @@
     <string name="today_readiness_normal_range">处于正常范围内</string>
     <string name="today_readiness_primed">已就绪</string>
     <string name="today_readiness_primed_summary">各项指标一致，你的负荷也有支撑。今天适合安排一次更高强度的训练。</string>
+    <string name="today_readiness_push">加大强度</string>
     <string name="today_readiness_resp_bad">高于基线——有时是即将生病的早期迹象</string>
     <string name="today_readiness_resp_watch">略高于基线</string>
     <string name="today_readiness_rest">休息</string>
@@ -7573,6 +7589,7 @@
     <string name="w23_fasting_timer">断食计时器</string>
     <string name="w23_hours">%1$d 小时</string>
     <string name="w23_keep_fasting">继续断食</string>
+    <string name="w23_left">剩余</string>
     <string name="w23_length">时长：%1$s</string>
     <string name="w23_length_reached">已达到时长</string>
     <string name="w23_meal_question">这一餐结束了你的断食吗？</string>
@@ -7764,6 +7781,7 @@
     <string name="wt_stops">途中站点</string>
     <string name="wt_stops_reached">已达到 %1$d / %2$d 站</string>
     <string name="wt_this_week">本周</string>
+    <string name="wt_time">时间</string>
     <string name="wt_title">体重</string>
     <string name="wt_to_go">还差 %1$s</string>
     <string name="wt_today">今天</string>

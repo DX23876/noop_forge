@@ -263,6 +263,7 @@
     <string name="coach_memory_unexpire">Убрать срок</string>
     <string name="coach_morning_brief">Утренняя сводка</string>
     <string name="coach_morning_brief_off">Выключено: ничего не генерируется и не отправляется по расписанию.</string>
+    <string name="coach_morning_brief_time">Время</string>
     <string name="coach_new_chat">Новый чат</string>
     <string name="coach_new_models">Новые модели: %1$s</string>
     <string name="coach_no_reply">(нет ответа)</string>
@@ -304,6 +305,7 @@
     <string name="coach_setup_provider">Провайдер</string>
     <string name="coach_setup_server_url">URL сервера</string>
     <string name="coach_share_action">Поделиться</string>
+    <string name="coach_voice_grounded">Заземленный</string>
     <string name="coach_voice_neutral">Нейтрально</string>
     <string name="coach_voice_warm">Теплый</string>
     <string name="coach_you_said">Вы сказали: %1$s</string>
@@ -1392,6 +1394,7 @@
     <string name="forge_as_valid_for">Действительно для</string>
     <string name="forge_as_week">На этой неделе</string>
     <string name="forge_ask_coach">Спросить тренера</string>
+    <string name="forge_asleep">Засыпание</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
     <string name="forge_b_amount_estimated">%1$s, оценка</string>
     <string name="forge_b_delete_meal_title">Удалить %1$s?</string>
@@ -2639,6 +2642,7 @@
     <string name="forge_goals_over">%1$s сверх цели</string>
     <string name="forge_goals_past">Прошлые цели</string>
     <string name="forge_goals_past_archived">В архиве</string>
+    <string name="forge_goals_past_set_aside">Отложить</string>
     <string name="forge_goals_pause">Пауза</string>
     <string name="forge_goals_pause_life">Жизнь стала занятой</string>
     <string name="forge_goals_pause_other">Что-то еще</string>
@@ -2737,6 +2741,7 @@
     <string name="forge_gym_use_it">Использовать</string>
     <string name="forge_h_badge_estimated">Оцененный</string>
     <string name="forge_h_badge_in_range">В вашем диапазоне</string>
+    <string name="forge_h_hr_asleep">Сон</string>
     <string name="forge_h_hr_before_sleep">Перед сном</string>
     <string name="forge_h_hr_footnote">Это описывает ночь. Одна ночь не показывает, что её вызвало.</string>
     <string name="forge_h_hr_settling">Твоя норма ещё устанавливается.</string>
@@ -2854,6 +2859,7 @@
     <string name="forge_history_weighted_sets">взвешенные подходы</string>
     <string name="forge_history_why">Почему категории не объединяются</string>
     <string name="forge_hl_body_age">Возраст тела %1$d</string>
+    <string name="forge_hl_contributors">Факторы</string>
     <string name="forge_hl_from_rr">из R-R</string>
     <string name="forge_hl_records">Записи и источники</string>
     <string name="forge_hl_strap_history">История браслета</string>
@@ -2903,6 +2909,7 @@
     <string name="forge_in_pearson">r Пирсона</string>
     <string name="forge_in_personal_experiment">Личный эксперимент</string>
     <string name="forge_in_protocol">Протокол N-of-1</string>
+    <string name="forge_in_setup">Настройка</string>
     <string name="forge_in_still_exploring">Пока неясно</string>
     <string name="forge_join_arrow">%1$s → %2$s</string>
     <string name="forge_join_dot">%1$s · %2$s</string>
@@ -3572,6 +3579,7 @@
     <string name="forge_plan_finding_over_time">%1$s выходит примерно на %2$d минут, больше запрошенных %3$d.</string>
     <string name="forge_plan_finding_untrained">Ничего для %1$s на этой неделе.</string>
     <string name="forge_plan_follow">Взять этот план</string>
+    <string name="forge_plan_following">Выполняется</string>
     <string name="forge_plan_kind">Вид</string>
     <string name="forge_plan_kind_conditioning">Общая физическая подготовка</string>
     <string name="forge_plan_kind_mobility">Мобильность</string>
@@ -4928,6 +4936,7 @@
     <string name="forge_wo_n_total">%1$d всего</string>
     <string name="forge_wo_this_session">Эта тренировка</string>
     <string name="forge_woke">Подъём</string>
+    <string name="forge_working">Обработка…</string>
     <string name="forge_workout_actions">Действия с тренировкой</string>
     <string name="forge_workout_remove_import_apple">Она останется в Apple Health. Forge больше не импортирует её.</string>
     <string name="forge_workout_remove_import_file">Файл не изменится. Forge больше не будет импортировать эту тренировку.</string>
@@ -5685,6 +5694,7 @@
     <string name="jb_search">Поиск</string>
     <string name="jb_sentence_example">Я принимаю 2 г глицина перед сном</string>
     <string name="jb_separate">Разделить</string>
+    <string name="jb_set">Набор</string>
     <string name="jb_set_logs_all">Записывает сейчас все пункты этого набора</string>
     <string name="jb_set_name_hint">Название, например Утро</string>
     <string name="jb_share_with_coach">Делиться с коучем</string>
@@ -5693,6 +5703,7 @@
     <string name="jb_side_body">Тело</string>
     <string name="jb_side_feelings">Ощущения</string>
     <string name="jb_source_journal">Дневник</string>
+    <string name="jb_stage_clear">Сбросить</string>
     <string name="jb_stage_collecting">Сбор данных</string>
     <string name="jb_stage_tendency">Первая тенденция</string>
     <string name="jb_step_100mg">100 мг</string>
@@ -5707,6 +5718,7 @@
     <string name="jb_tidy_up">Навести порядок</string>
     <string name="jb_tidy_up_count">Навести порядок (%1$d)</string>
     <string name="jb_tidy_up_lead">Эти вопросы пришли с импортом и пока не подходят ни к одному пункту. Распределите каждый один раз; все ответы последуют за ним.</string>
+    <string name="jb_time">Время</string>
     <plurals name="jb_times">
         <item quantity="one">%1$d раз</item>
         <item quantity="few">%1$d раза</item>
@@ -6246,6 +6258,7 @@
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
     <string name="l10n_live_session_screen_session_summary_f9418e16">Итоги сессии</string>
     <string name="l10n_live_workout_screen_avg_cdc93143">Сред.</string>
+    <string name="l10n_live_workout_screen_cadence_68af11f0">Каденс</string>
     <string name="l10n_live_workout_screen_cancel_77dfd213">Отмена</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_workout_screen_end_this_workout_4869c76a">Завершить эту тренировку?</string>
@@ -7296,6 +7309,7 @@
     <string name="timeline_all">Все</string>
     <string name="timeline_avg">СРЕД</string>
     <string name="timeline_empty_metric">Здесь нет %1$s</string>
+    <string name="timeline_lane_heart">Сердце</string>
     <string name="timeline_lane_sleep">Сон</string>
     <string name="timeline_lane_workouts">Тренировки</string>
     <string name="timeline_loading_day">Загружаем день…</string>
@@ -7543,6 +7557,7 @@
     <string name="today_card_weight_subtitle">Текущая масса тела</string>
     <string name="today_charge_carried">Recovery · %1$s</string>
     <string name="today_confidence_calibrating">КАЛИБРОВКА</string>
+    <string name="today_contributors">Факторы</string>
     <string name="today_customize_action">Настроить</string>
     <string name="today_day_yesterday">Вчера</string>
     <string name="today_driver_above_limiting">выше нормы, ограничивает восстановление</string>
@@ -7601,6 +7616,7 @@
     <string name="today_readiness_normal_range">в пределах вашей нормы</string>
     <string name="today_readiness_primed">Готов</string>
     <string name="today_readiness_primed_summary">Ваши сигналы согласованы, и нагрузка поддержана. Сегодня более тяжёлая тренировка хорошо обоснована.</string>
+    <string name="today_readiness_push">Вперёд</string>
     <string name="today_readiness_resp_bad">выше нормы - иногда ранний признак болезни</string>
     <string name="today_readiness_resp_watch">слегка повышено относительно нормы</string>
     <string name="today_readiness_rest">Отдохните</string>
@@ -7711,6 +7727,7 @@
     <string name="w23_fasting_timer">Таймер поста</string>
     <string name="w23_hours">%1$d ч</string>
     <string name="w23_keep_fasting">Продолжить пост</string>
+    <string name="w23_left">Осталось</string>
     <string name="w23_length">Длительность: %1$s</string>
     <string name="w23_length_reached">Длительность достигнута</string>
     <string name="w23_meal_question">Этот приём пищи завершил ваш пост?</string>
@@ -7914,6 +7931,7 @@
     <string name="wt_stops">Этапы</string>
     <string name="wt_stops_reached">Пройдено этапов: %1$d из %2$d</string>
     <string name="wt_this_week">На этой неделе</string>
+    <string name="wt_time">Время</string>
     <string name="wt_title">Вес</string>
     <string name="wt_to_go">Осталось %1$s</string>
     <string name="wt_today">сегодня</string>

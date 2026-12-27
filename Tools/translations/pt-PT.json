@@ -8955,5 +8955,11 @@
   "Syncing strap history, %lld parts, %@": "A sincronizar o histórico da pulseira, %lld partes, %@",
   "%lld pages still on the strap": "%lld páginas ainda na pulseira",
   "%lld parts loaded": "%lld partes carregadas",
-  "WHOOP strap": "Pulseira WHOOP"
+  "WHOOP strap": "Pulseira WHOOP",
+  "fasting.left": "Restante",
+  "time.clock": "Hora",
+  "time.end": "Fim",
+  "sleep.time.asleep": "Adormecido",
+  "journal.stack.set": "Conjunto",
+  "Contributors": "Fatores"
 }

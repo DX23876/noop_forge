@@ -99,7 +99,6 @@
     <string name="explore_single_reading">В диапазоне только одно измерение — расширьте окно, чтобы увидеть тренд.</string>
     <string name="timeline_subtitle">Каждая секунда вашего дня. Прокрутка назад до 3 дней.</string>
     <string name="timeline_zoomed_in">Увеличено · перетащите для панорамирования · удерживайте, чтобы считать</string>
-    <string name="timeline_lane_heart">Пульс</string>
     <string name="timeline_min">Мин.</string>
     <string name="timeline_max">Макс.</string>
     <string name="fast_link_phy">Ускоренное соединение Bluetooth (эксперимент)</string>
@@ -230,7 +229,6 @@
     <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Под наблюдением %1$s</string>
     <string name="l10n_live_session_screen_session_ring_statelabel_long_press_to_42ac1b3b">Кольцо сессии. %1$s. Долгое нажатие — показать пульс.</string>
     <string name="l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead">Сигнал браслета отсутствовал 10 минут, поэтому сессия завершилась сама.</string>
-    <string name="l10n_live_workout_screen_cadence_68af11f0">КАДЕНС</string>
     <string name="l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c">Лабораторный журнал хранит ваши собственные числа — он не проводит анализы, не трактует и не оценивает их, и это не медицинская advice. Everything stays on this phone.</string>
     <string name="l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702">Сохранено как %1$s.</string>
     <string name="l10n_marker_editor_screen_type_in_a_number_from_your_c2f4ffb8">Введите число из вашего собственного отчёта. Оно останется на этом телефоне.</string>
@@ -597,7 +595,6 @@
     <string name="coach_token_warning">" · может превысить небольшой контекст"</string>
     <string name="coach_settings_subtitle">Что тренер может читать, как ему отвечать и когда он вам пишет.</string>
     <string name="coach_morning_brief_desc">Локальное уведомление с сегодняшней готовностью и планом тренировок, генерируется на устройстве каждое утро.</string>
-    <string name="coach_morning_brief_time">Время</string>
     <string name="coach_morning_brief_best_effort">Лучшее усилие: Android решает, когда разбудить фоновое приложение для генерации.</string>
     <string name="coach_save_to_journal">Сохранить в дневник</string>
     <string name="coach_status_suffix">: %1$s</string>
@@ -768,7 +765,6 @@
     <string name="vo2max_method_nes">На устройстве · Nes 2011</string>
     <string name="vo2max_method_uth">На устройстве · Uth 2004</string>
     <string name="vo2max_method_unknown">На устройстве · метод неизвестен</string>
-    <string name="today_readiness_push">Вперёд</string>
     <string name="today_card_stress_subtitle">Вегетативная нагрузка</string>
     <string name="today_readiness_wear_for_nights">Поносите браслет несколько ночей, и ваш показатель готовности появится здесь.</string>
     <string name="today_readiness_rhr_good">на уровне нормы или ниже</string>
@@ -777,7 +773,6 @@
     <string name="today_readiness_load_building_fast">быстро растёт (острая:хроническая %1$s) — следите за усталостью</string>
     <string name="today_readiness_load_spiking">резкий скачок (острая:хроническая %1$s) — выше риск травмы</string>
     <string name="today_action_show_workout">Показать детали тренировки</string>
-    <string name="today_contributors">Участники</string>
     <string name="today_unit_rpm">об/мин</string>
     <string name="today_vs_your_baseline">относительно вашей нормы</string>
     <string name="today_what_drove_charge">Что повлияло на Recovery</string>
@@ -949,7 +944,6 @@
     <string name="raw_diag_ecg_probe">Проба включения ЭКГ WHOOP MG</string>
     <string name="raw_diag_ecg_probe_running">На этом браслете запись может всё ещё идти. Результат попадёт в strap log.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">«Сегодня» на ваш вкус, пульс для любого приложения и итальянский язык</string>
-    <string name="forge_asleep">Уснул</string>
     <string name="forge_no_nights">Пока нет ночей. Носите strap во сне и синхронизируйте утром.</string>
     <string name="forge_sl_in_bed_full">%1$s в постели · эффективность %2$d%% · %3$s</string>
     <string name="forge_average_value">Среднее %1$s</string>
@@ -973,7 +967,6 @@
     <string name="forge_backup_importing">Импорт. Большая резервная копия может занять много минут; не закрывайте Forge.</string>
     <string name="forge_backup_too_large">Эта копия необычно большая. Всё равно импортировать?</string>
     <string name="forge_backup_import_anyway">Всё равно импортировать</string>
-    <string name="forge_working">Выполняется…</string>
     <string name="forge_strap_log_share">Поделиться журналом strap</string>
     <string name="forge_strap_log_detail">Для сообщения об ошибке: чем недавно обменивались приложение и strap.</string>
     <string name="forge_version">Версия %1$s</string>
@@ -1163,12 +1156,10 @@
     <string name="coach_stop_reply">Остановить ответ</string>
     <string name="coach_identity_subtitle">Имя, изображение и тон</string>
     <string name="coach_identity_photo_note">Ваше фото остаётся на этом телефоне. Тренер никогда не видит его — провайдеру передаются только имя и тон.</string>
-    <string name="coach_voice_grounded">Спокойный</string>
     <string name="coach_memory_subtitle">Что тренер помнит о вас</string>
     <string name="coach_memory_forget_all_title">Забыть всё?</string>
     <string name="coach_memory_forget_all_body">Все факты, которые помнит тренер, будут удалены. Это нельзя отменить.</string>
     <string name="forge_goals_past_reached">Достигнута</string>
-    <string name="forge_goals_past_set_aside">Отложена</string>
     <string name="coach_goals_journey">Цели и путь</string>
 
     <string name="forge_st_subtitle">Подходы, отдых и веса</string>
@@ -1324,7 +1315,6 @@
 
     <!-- Training plans: the plan list, a plan's page, the builder and the ready-made plans. -->
     <string name="forge_plan_rows_sub">Несколько планов, по одному за раз</string>
-    <string name="forge_plan_following">Активен</string>
     <string name="forge_plan_none_title">Планов пока нет</string>
     <string name="forge_plan_none_detail">Соберите его из нескольких ответов, возьмите готовый или начните с пустого.</string>
     <string name="forge_plan_block_deload_detail">Более лёгкая неделя: занятия предписаны на %1$d %% нагрузки.</string>
@@ -1398,13 +1388,11 @@
     <string name="forge_hl_on_phone">На этом телефоне</string>
     <string name="forge_hl_nightly">По вашим ночным измерениям</string>
     <string name="forge_hl_five_years">± 5 лет</string>
-    <string name="forge_in_setup">Настройка</string>
     <string name="forge_mind_overline">Как вы себя чувствуете</string>
     <string name="forge_sl_tonight_target">цель на эту ночь</string>
     <string name="forge_sl_selected_night">Выбранная ночь</string>
     <string name="forge_sl_marker_mean">отметка = ваше среднее</string>
     <string name="forge_st_vs_baseline">по сравнению с базой за 30 дней</string>
-    <string name="forge_hl_contributors">Факторы</string>
     <string name="forge_ih_dose_response">Доза и отклик</string>
     <string name="forge_roadmap_report_detail">Создаёт журнал для вложения, само ничего не отправляется</string>
     <string name="forge_roadmap_suggest">Предложить</string>
@@ -1493,7 +1481,6 @@
     <string name="wt_open_page">Тренд веса, прогноз и отчёты</string>
     <string name="wt_empty_body">Добавьте взвешивание, и Forge будет следить за трендом за ежедневными колебаниями. Взвешивания из Health Connect тоже появляются здесь.</string>
     <string name="wt_basis_low_short">Минимум за 10 дней</string>
-    <string name="wt_time">Время</string>
     <string name="wt_tint_pink">Розовый</string>
     <string name="wt_tint_orange">Оранжевый</string>
     <string name="wt_tint_yellow">Жёлтый</string>
@@ -1685,10 +1672,7 @@
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_vb_counted">%1$d из %2$d в вашем обычном диапазоне</string>
     <string name="score_names_in_my_language_detail">Recovery, Strain и Sleep сохраняют английские названия на всех языках. Включи, чтобы называть их на языке приложения.</string>
-    <string name="jb_stage_clear">Явно</string>
-    <string name="jb_time">Время</string>
     <string name="jb_options">Параметры</string>
-    <string name="jb_set">Набор</string>
     <plurals name="jb_minutes_long">
         <item quantity="one">%1$d минута</item>
         <item quantity="few">%1$d минуты</item>

@@ -19,7 +19,6 @@
     <string name="explore_single_reading">范围内只有一条读数 — 请放大时间窗口以查看连贯趋势。</string>
     <string name="timeline_subtitle">你一天的每一秒。向回拖拽最多可查看3天。</string>
     <string name="timeline_zoomed_in">已放大 · 拖拽平移 · 长按读数</string>
-    <string name="timeline_lane_heart">心率</string>
     <string name="timeline_min">最小</string>
     <string name="timeline_max">最大</string>
     <string name="fast_link_phy">高速蓝牙链路 (实验性)</string>
@@ -148,7 +147,6 @@
     <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">守护已进行 %1$s</string>
     <string name="l10n_live_session_screen_session_ring_statelabel_long_press_to_42ac1b3b">状态光环：%1$s。长按可显示心率数值。</string>
     <string name="l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead">手环信号已丢失 10 分钟，系统自动结束了本次实时监测。</string>
-    <string name="l10n_live_workout_screen_cadence_68af11f0">步频/踏频</string>
     <string name="l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c">实验室仅负责保管您的数据 - 它不会进行测试、解读或做任何评判，更不是医疗设备。 advice. Everything stays on this phone.</string>
     <string name="l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702">记录单位：%1$s。</string>
     <string name="l10n_marker_editor_screen_type_in_a_number_from_your_c2f4ffb8">输入您个人化验单上的数值。数据将仅保存在本机。</string>
@@ -682,7 +680,6 @@
     <string name="vo2max_method_unknown">设备端 · 方法未知</string>
     <string name="today_source_fitbit">Fitbit 设备</string>
     <string name="today_source_garmin">Garmin 手表</string>
-    <string name="today_readiness_push">加大强度</string>
     <string name="today_card_stress_subtitle">自主神经负荷</string>
     <string name="today_readiness_wear_for_nights">佩戴腕带数晚以建立个人基线。</string>
     <string name="today_readiness_rhr_good">处于或低于基线</string>
@@ -691,7 +688,6 @@
     <string name="today_readiness_load_building_fast">快速上升（急性:慢性 %1$s）— 留意疲劳</string>
     <string name="today_readiness_load_spiking">负荷激增（急性:慢性 %1$s）— 受伤风险更高</string>
     <string name="today_action_show_workout">查看锻炼详情</string>
-    <string name="today_contributors">影响因素</string>
     <string name="today_unit_rpm">次呼吸/分</string>
     <string name="today_vs_your_baseline">与你的基线相比</string>
     <string name="today_what_drove_charge">Recovery影响因素</string>
@@ -864,7 +860,6 @@
     <string name="coach_token_warning">" · 可能超出小型上下文窗口"</string>
     <string name="coach_settings_subtitle">教练可以读取哪些数据、如何作答，以及何时向你发送消息。</string>
     <string name="coach_morning_brief_desc">一条本地通知，包含今天的准备状态和训练计划，每天早晨在设备上生成。</string>
-    <string name="coach_morning_brief_time">时间</string>
     <string name="coach_morning_brief_best_effort">尽力而为：Android 自行决定后台应用何时唤醒以生成它。</string>
     <string name="coach_save_to_journal">保存到日志</string>
     <string name="coach_status_suffix">：%1$s</string>
@@ -934,7 +929,6 @@
     <string name="raw_diag_ecg_probe">WHOOP MG 心电图启动探测</string>
     <string name="raw_diag_ecg_probe_running">此腕带上可能仍在采集。结论会写入 strap log。</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">自定义「今天」页面、任何应用都能读取的心率，以及意大利语</string>
-    <string name="forge_asleep">入睡</string>
     <string name="forge_no_nights">还没有夜间数据。睡觉时佩戴 strap，早上同步。</string>
     <string name="forge_sl_in_bed_full">卧床 %1$s · 效率 %2$d%% · %3$s</string>
     <string name="forge_average_value">平均 %1$s</string>
@@ -958,7 +952,6 @@
     <string name="forge_backup_importing">正在导入。较大的备份可能需要很多分钟,请保持 Forge 打开。</string>
     <string name="forge_backup_too_large">此备份异常大。仍要导入吗？</string>
     <string name="forge_backup_import_anyway">仍然导入</string>
-    <string name="forge_working">处理中…</string>
     <string name="forge_strap_log_share">分享 Strap 日志</string>
     <string name="forge_strap_log_detail">用于错误报告：应用与 Strap 最近交换的内容。</string>
     <string name="forge_version">版本 %1$s</string>
@@ -1139,12 +1132,10 @@
     <string name="coach_stop_reply">停止回复</string>
     <string name="coach_identity_subtitle">名字、图片和语气</string>
     <string name="coach_identity_photo_note">你的照片只保存在这部手机上。教练从不会看到你的图片——只有它的名字和语气会发送给你的服务商。</string>
-    <string name="coach_voice_grounded">沉稳</string>
     <string name="coach_memory_subtitle">教练记得的关于你的事</string>
     <string name="coach_memory_forget_all_title">全部忘记？</string>
     <string name="coach_memory_forget_all_body">教练记住的所有内容都会被删除，且无法撤销。</string>
     <string name="forge_goals_past_reached">已达成</string>
-    <string name="forge_goals_past_set_aside">已搁置</string>
     <string name="coach_goals_journey">目标与历程</string>
 
     <string name="forge_st_subtitle">组数、休息与重量</string>
@@ -1285,7 +1276,6 @@
 
     <!-- Training plans: the plan list, a plan's page, the builder and the ready-made plans. -->
     <string name="forge_plan_rows_sub">多个计划，一次采用一个</string>
-    <string name="forge_plan_following">进行中</string>
     <string name="forge_plan_none_title">还没有计划</string>
     <string name="forge_plan_none_detail">用几个回答生成一个、选择现成的，或从空白开始。</string>
     <string name="forge_plan_block_deload_detail">减量周：训练按负荷的 %1$d %% 安排。</string>
@@ -1338,13 +1328,11 @@
     <string name="forge_hl_on_phone">在这台手机上</string>
     <string name="forge_hl_nightly">来自你夜间的测量</string>
     <string name="forge_hl_five_years">± 5 年</string>
-    <string name="forge_in_setup">设置</string>
     <string name="forge_mind_overline">心情记录</string>
     <string name="forge_sl_tonight_target">今晚的目标</string>
     <string name="forge_sl_selected_night">所选的那一夜</string>
     <string name="forge_sl_marker_mean">标记 = 你的平均值</string>
     <string name="forge_st_vs_baseline">与 30 天基线相比</string>
-    <string name="forge_hl_contributors">影响因素</string>
     <string name="forge_ih_dose_response">剂量与反应</string>
     <string name="forge_roadmap_report_detail">会生成一份可附加的日志，不会自行发送</string>
     <string name="forge_roadmap_suggest">提个建议</string>
@@ -1427,7 +1415,6 @@
     <string name="wt_open_page">体重趋势、预测和报告</string>
     <string name="wt_empty_body">记录一次，Forge 就会追踪日常起伏背后的趋势。来自 Health Connect 的称重也会显示在这里。</string>
     <string name="wt_basis_low_short">10 天最低</string>
-    <string name="wt_time">时间</string>
     <string name="wt_tint_pink">粉色</string>
     <string name="wt_tint_orange">橙色</string>
     <string name="wt_tint_yellow">黄色</string>
@@ -1602,10 +1589,7 @@
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_vb_counted">%1$d/%2$d 在你的平常范围内</string>
     <string name="score_names_in_my_language_detail">Recovery、Strain 和 Sleep 在所有语言中都保留英文名称。打开后将以应用语言显示它们。</string>
-    <string name="jb_stage_clear">明显</string>
-    <string name="jb_time">时间</string>
     <string name="jb_options">选项</string>
-    <string name="jb_set">组合</string>
     <plurals name="jb_minutes_long">
         <item quantity="other">%1$d 分钟</item>
     </plurals>

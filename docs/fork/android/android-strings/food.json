@@ -1,4 +1,4 @@
-{"open_at_most": 58, "strings": [
+{"open_at_most": 57, "strings": [
   {"name": "food_allow_camera", "why": "open"},
   {"name": "food_camera_needed", "why": "open"},
   {"name": "food_allow_health", "why": "open"},
@@ -55,6 +55,5 @@
   {"name": "food_block_paste_button", "why": "open"},
   {"name": "forge_b_delete_meal_body", "why": "open"},
   {"name": "forge_b_discard_items", "why": "open"},
-  {"name": "w23_left", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "w23_notif_until", "why": "open"}
 ]}

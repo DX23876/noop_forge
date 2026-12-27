@@ -10118,5 +10118,11 @@
   "Syncing strap history, %lld parts, %@": "Synchronizacja historii paska, %lld części, %@",
   "%lld pages still on the strap": "%lld strony wciąż na pasku",
   "%lld parts loaded": "%lld części wczytanych",
-  "WHOOP strap": "Pasek WHOOP"
+  "WHOOP strap": "Pasek WHOOP",
+  "fasting.left": "Zostało",
+  "time.clock": "Godzina",
+  "time.end": "Koniec",
+  "sleep.time.asleep": "Zaśnięcie",
+  "journal.stack.set": "Zestaw",
+  "Contributors": "Czynniki"
 }

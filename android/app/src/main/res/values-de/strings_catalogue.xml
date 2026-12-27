@@ -259,6 +259,7 @@
     <string name="coach_memory_unexpire">Ablaufdatum entfernen</string>
     <string name="coach_morning_brief">Morgenbrief</string>
     <string name="coach_morning_brief_off">Aus: Es wird nichts generiert oder nach Zeitplan gesendet.</string>
+    <string name="coach_morning_brief_time">Uhrzeit</string>
     <string name="coach_new_chat">Neuer Chat</string>
     <string name="coach_new_models">Neue Modelle: %1$s</string>
     <string name="coach_no_reply">(keine Antwort)</string>
@@ -300,6 +301,7 @@
     <string name="coach_setup_provider">Anbieter</string>
     <string name="coach_setup_server_url">Server-URL</string>
     <string name="coach_share_action">Teilen</string>
+    <string name="coach_voice_grounded">Geerdet</string>
     <string name="coach_voice_neutral">Neutral</string>
     <string name="coach_voice_warm">Warm</string>
     <string name="coach_you_said">Du sagtest: %1$s</string>
@@ -1378,6 +1380,7 @@
     <string name="forge_as_valid_for">Gültig für</string>
     <string name="forge_as_week">Diese Woche</string>
     <string name="forge_ask_coach">Coach fragen</string>
+    <string name="forge_asleep">Eingeschlafen</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
     <string name="forge_b_amount_estimated">%1$s, geschätzt</string>
     <string name="forge_b_delete_meal_title">%1$s löschen?</string>
@@ -2609,6 +2612,7 @@
     <string name="forge_goals_over">%1$s über dem Ziel</string>
     <string name="forge_goals_past">Frühere Ziele</string>
     <string name="forge_goals_past_archived">Archiviert</string>
+    <string name="forge_goals_past_set_aside">Beiseitelegen</string>
     <string name="forge_goals_pause">Pause</string>
     <string name="forge_goals_pause_life">Das Leben kam dazwischen</string>
     <string name="forge_goals_pause_other">Etwas anderes</string>
@@ -2703,6 +2707,7 @@
     <string name="forge_gym_use_it">Übernehmen</string>
     <string name="forge_h_badge_estimated">Geschätzt</string>
     <string name="forge_h_badge_in_range">In deinem Bereich</string>
+    <string name="forge_h_hr_asleep">Schlafend</string>
     <string name="forge_h_hr_before_sleep">Vor dem Schlafen</string>
     <string name="forge_h_hr_footnote">Das beschreibt die Nacht. Eine einzelne Nacht zeigt nicht, was es verursacht hat.</string>
     <string name="forge_h_hr_settling">Dein üblicher Wert spielt sich noch ein.</string>
@@ -2818,6 +2823,7 @@
     <string name="forge_history_weighted_sets">gewichtete Sätze</string>
     <string name="forge_history_why">Warum die Bereiche getrennt bleiben</string>
     <string name="forge_hl_body_age">Körperalter %1$d</string>
+    <string name="forge_hl_contributors">Einflüsse</string>
     <string name="forge_hl_from_rr">aus R-R</string>
     <string name="forge_hl_records">Aufzeichnungen &amp; Quellen</string>
     <string name="forge_hl_strap_history">Strap-Verlauf</string>
@@ -2865,6 +2871,7 @@
     <string name="forge_in_pearson">Pearson r</string>
     <string name="forge_in_personal_experiment">Persönliches Experiment</string>
     <string name="forge_in_protocol">N-of-1-Protokoll</string>
+    <string name="forge_in_setup">Einrichtung</string>
     <string name="forge_in_still_exploring">Noch unsicher</string>
     <string name="forge_join_arrow">%1$s → %2$s</string>
     <string name="forge_join_dot">%1$s · %2$s</string>
@@ -3528,6 +3535,7 @@
     <string name="forge_plan_finding_over_time">%1$s kommt auf etwa %2$d Minuten, mehr als die %3$d, die du wolltest.</string>
     <string name="forge_plan_finding_untrained">Nichts für %1$s in dieser Woche.</string>
     <string name="forge_plan_follow">Diesem Plan folgen</string>
+    <string name="forge_plan_following">Folgt</string>
     <string name="forge_plan_kind">Art</string>
     <string name="forge_plan_kind_conditioning">Kondition</string>
     <string name="forge_plan_kind_mobility">Mobilität</string>
@@ -4870,6 +4878,7 @@
     <string name="forge_wo_n_total">%1$d gesamt</string>
     <string name="forge_wo_this_session">Diese Sitzung</string>
     <string name="forge_woke">Aufgewacht</string>
+    <string name="forge_working">Arbeite…</string>
     <string name="forge_workout_actions">Workout-Aktionen</string>
     <string name="forge_workout_remove_import_apple">Das Training bleibt in Apple Health. Forge importiert es nicht noch einmal.</string>
     <string name="forge_workout_remove_import_file">Deine Datei bleibt unverändert. Forge importiert dieses Training nicht noch einmal.</string>
@@ -5607,6 +5616,7 @@
     <string name="jb_search">Suchen</string>
     <string name="jb_sentence_example">Ich nehme 2 g Glycin vor dem Schlafen</string>
     <string name="jb_separate">Trennen</string>
+    <string name="jb_set">Gruppe</string>
     <string name="jb_set_logs_all">Trägt jetzt jeden Eintrag dieses Sets ein</string>
     <string name="jb_set_name_hint">Name, zum Beispiel Morgen</string>
     <string name="jb_share_with_coach">Mit dem Coach teilen</string>
@@ -5615,6 +5625,7 @@
     <string name="jb_side_body">Körper</string>
     <string name="jb_side_feelings">Gefühle</string>
     <string name="jb_source_journal">Tagebuch</string>
+    <string name="jb_stage_clear">Löschen</string>
     <string name="jb_stage_collecting">Sammelt</string>
     <string name="jb_stage_tendency">Erste Tendenz</string>
     <string name="jb_step_100mg">100 mg</string>
@@ -5629,6 +5640,7 @@
     <string name="jb_tidy_up">Aufräumen</string>
     <string name="jb_tidy_up_count">Aufräumen (%1$d)</string>
     <string name="jb_tidy_up_lead">Diese Fragen kamen mit einem Import und passen noch zu keinem Eintrag. Ordne jede einmal zu. Alle Antworten folgen ihr.</string>
+    <string name="jb_time">Uhrzeit</string>
     <plurals name="jb_times">
         <item quantity="one">%1$d-mal</item>
         <item quantity="other">%1$d-mal</item>
@@ -6164,6 +6176,7 @@
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
     <string name="l10n_live_session_screen_session_summary_f9418e16">Session-Zusammenfassung</string>
     <string name="l10n_live_workout_screen_avg_cdc93143">Ø</string>
+    <string name="l10n_live_workout_screen_cadence_68af11f0">Kadenz</string>
     <string name="l10n_live_workout_screen_cancel_77dfd213">Abbrechen</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_workout_screen_end_this_workout_4869c76a">Workout beenden?</string>
@@ -7210,6 +7223,7 @@
     <string name="timeline_all">Alle</string>
     <string name="timeline_avg">Ø</string>
     <string name="timeline_empty_metric">Kein %1$s hier</string>
+    <string name="timeline_lane_heart">Herz</string>
     <string name="timeline_lane_sleep">Schlaf</string>
     <string name="timeline_lane_workouts">Workouts</string>
     <string name="timeline_loading_day">Tag wird geladen…</string>
@@ -7457,6 +7471,7 @@
     <string name="today_card_weight_subtitle">Aktuelles Gewicht</string>
     <string name="today_charge_carried">Recovery · %1$s</string>
     <string name="today_confidence_calibrating">KALIBRIERUNG</string>
+    <string name="today_contributors">Einflüsse</string>
     <string name="today_customize_action">Anpassen</string>
     <string name="today_day_yesterday">Gestern</string>
     <string name="today_driver_above_limiting">über deinem Normalwert, bremst die Recovery</string>
@@ -7515,6 +7530,7 @@
     <string name="today_readiness_normal_range">in deinem normalen Bereich</string>
     <string name="today_readiness_primed">Bereit</string>
     <string name="today_readiness_primed_summary">Deine Werte passen zusammen und deine Belastung ist gedeckt. Eine härtere Einheit passt heute.</string>
+    <string name="today_readiness_push">Push</string>
     <string name="today_readiness_resp_bad">höher als dein Normalwert, manchmal ein frühes Anzeichen einer beginnenden Krankheit</string>
     <string name="today_readiness_resp_watch">leicht erhöht gegenüber deinem Normalwert</string>
     <string name="today_readiness_rest">Erholen</string>
@@ -7619,6 +7635,7 @@
     <string name="w23_fasting_timer">Fasten-Timer</string>
     <string name="w23_hours">%1$d h</string>
     <string name="w23_keep_fasting">Weiter fasten</string>
+    <string name="w23_left">Übrig</string>
     <string name="w23_length">Dauer: %1$s</string>
     <string name="w23_length_reached">Dauer erreicht</string>
     <string name="w23_meal_question">Hat diese Mahlzeit dein Fasten beendet?</string>
@@ -7814,6 +7831,7 @@
     <string name="wt_stops">Etappen</string>
     <string name="wt_stops_reached">%1$d von %2$d Etappen erreicht</string>
     <string name="wt_this_week">Diese Woche</string>
+    <string name="wt_time">Uhrzeit</string>
     <string name="wt_title">Gewicht</string>
     <string name="wt_to_go">Noch %1$s</string>
     <string name="wt_today">heute</string>
