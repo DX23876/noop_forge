@@ -1221,7 +1221,7 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
              else StudioText.t("Connect your strap or bring in old data from Data Sources. Your first values then appear here."),
              style = Forge.type.body, color = colors.textSecondary,
              textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onConnect)
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onConnect)
                 .padding(14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(if (connected) R.string.forge_first_action_connected else R.string.forge_first_action),
                  style = Forge.type.headline, color = colors.onAccent)

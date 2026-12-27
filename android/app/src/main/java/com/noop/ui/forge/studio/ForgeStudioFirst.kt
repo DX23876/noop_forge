@@ -80,7 +80,7 @@ private suspend fun first(context: Context, op: String, args: JSONObject = JSONO
 /** Training's one strong button (iOS `StudioFirstButton`). */
 @Composable
 private fun StudioFirstButton(title: String, enabled: Boolean = true, busy: Boolean = false, symbol: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).alpha(if (enabled) 1f else 0.5f).clip(CircleShape).background(builderAccent())
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).alpha(if (enabled) 1f else 0.5f).clip(CircleShape).background(Forge.colors.trainingFill)
             .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = studioOnAccent(), strokeWidth = 2.dp)
@@ -313,7 +313,7 @@ private fun AskDays(s: JSONObject, working: Boolean, onNotNow: () -> Unit, onMak
                     val value = day.optInt("value")
                     val on = value in days
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape)
-                            .background(if (on) builderAccent() else studioFill())
+                            .background(if (on) Forge.colors.trainingFill else studioFill())
                             .clickable(role = Role.Checkbox) { days = if (on) days - value else if (days.size < most) days + value else days }
                             .semantics { selected = on; contentDescription = day.optString("name") },
                         contentAlignment = Alignment.Center) {

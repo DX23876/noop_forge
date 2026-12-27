@@ -180,7 +180,7 @@ private struct QuickStartRow<Icon: View>: View {
                     .font(StrandFont.footnote.weight(.bold))
                     .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.forgeOnTrainingAccent : StrandPalette.goldDeepText)
                     .frame(width: 32, height: 32)
-                    .background(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent, in: Circle())
+                    .background(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingFill : StrandPalette.accentFill, in: Circle())
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

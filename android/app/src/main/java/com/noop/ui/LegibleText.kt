@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -47,6 +49,25 @@ object LegibleText {
         return if (step == 0) color else words.copy(alpha = color.alpha)
     }
 
+    /**
+     * The fill of a solid button under words in [ink]: [fill] moved away from the ink in 2 % steps until the ink reads
+     * on it, so white words get a deeper blue or orange. A fill that already carries its ink stays as it is.
+     */
+    fun fill(fill: Color, ink: Color): Color {
+        val away = if (contrast(ink, Color.Black) >= contrast(ink, Color.White)) Color.Black else Color.White
+        var out = fill
+        var step = 0
+        while (contrast(ink, out) < MINIMUM_CONTRAST && step < 50) {
+            step += 1
+            out = blended(away, fill, step / 50f)
+        }
+        return out
+    }
+
+    /** The words on a solid button in [fill]: [ink], or black in dark where the fill is too bright for a light ink. */
+    fun ink(ink: Color, fill: Color, dark: Boolean): Color =
+        if (dark && contrast(ink, fill) < 3 && contrast(Color.Black, fill) > contrast(ink, fill)) Color.Black else ink
+
     fun darkest(surfaces: List<Color>): Color = surfaces.minBy { it.luminance() }
 
     /** The darkest surface a Forge palette puts words on. */
@@ -68,3 +89,27 @@ fun Color.legibleText(): Color = lightGround()?.let { LegibleText.readable(this,
 /** This colour as words on a wash of itself at [opacity]: darkened in light until it reads there, unchanged in dark. */
 @Composable
 fun Color.legibleOnWash(opacity: Float): Color = lightGround()?.let { LegibleText.readable(this, it, opacity) } ?: this
+
+/** The fill and the words of a solid button, the one main action of a page, sheet or card. */
+data class SolidButton(val fill: Color, val ink: Color)
+
+/** A solid button in [color], the accent when null: its words in the theme's ink, its fill as deep as they need. */
+@Composable
+fun solidButton(color: Color? = null): SolidButton {
+    val colors = if (ForgeDesign.preview) Forge.colors else null
+    val fill = color ?: colors?.accent ?: Palette.accent
+    val ink = LegibleText.ink(colors?.onAccent ?: Color.White, fill, colors?.dark ?: !Palette.isLight)
+    return SolidButton(LegibleText.fill(fill, ink), ink)
+}
+
+/** The Material colours of a page's main button. */
+@Composable
+fun solidButtonColors(color: Color? = null): ButtonColors {
+    val solid = solidButton(color)
+    return ButtonDefaults.buttonColors(containerColor = solid.fill, contentColor = solid.ink)
+}
+
+/** The Material colours of a destructive button: red words on a red wash, never a solid bar. */
+@Composable
+fun destructiveButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
+    containerColor = Palette.statusCritical.copy(alpha = 0.16f), contentColor = Palette.statusCritical.legibleOnWash(0.16f))

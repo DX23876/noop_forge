@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.solidButton
 
 /*
  * Fork (DX23876), Training Studio on Android: the controls the session group's pages share (iOS `.borderedProminent`
@@ -59,8 +60,9 @@ internal fun SessionCapsuleButton(text: String, prominent: Boolean, modifier: Mo
                                   icon: ImageVector? = null, minHeight: Dp = 44.dp, tint: Color? = null,
                                   bold: Boolean = prominent, enabled: Boolean = true, onClick: () -> Unit) {
     val accent = tint ?: sessionAccent()
-    val fill = if (prominent) accent else if (tint != null) tint.copy(alpha = 0.18f) else studioFill()
-    val ink = if (prominent) studioOnAccent() else accent
+    val solid = solidButton(accent)
+    val fill = if (prominent) (if (tint == null) Forge.colors.trainingFill else solid.fill) else if (tint != null) tint.copy(alpha = 0.18f) else studioFill()
+    val ink = if (!prominent) accent else if (tint == null) studioOnAccent() else solid.ink
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     Row(modifier.scale(if (pressed) 0.97f else 1f).alpha(if (enabled) 1f else 0.5f)

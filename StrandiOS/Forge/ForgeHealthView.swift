@@ -293,7 +293,7 @@ extension ForgeHealthView {
                         Button { withAnimation(.snappy) { editingTiles = false } } label: {
                             Text("Done").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.onAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 36)
-                                .background(Capsule().fill(ForgeColor.accent))
+                                .background(Capsule().fill(ForgeColor.accentFill))
                                 .tapArea(4)
                         }
                         .buttonStyle(.plain)

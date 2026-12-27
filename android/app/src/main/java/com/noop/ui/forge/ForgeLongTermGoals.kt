@@ -232,7 +232,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit, prefil
             val nextStep = if (step == SetupStep.Value && draft?.shape == "consistency") SetupStep.Preview
                            else SetupStep.entries.getOrElse(step.ordinal + 1) { SetupStep.Preview }
             Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius))
-                    .background(Forge.colors.accent)
+                    .background(Forge.colors.accentFill)
                     .clickable(enabled = !busy && ready, role = Role.Button) {
                         if (last) create(null, false, null) else step = nextStep
                     }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {

@@ -46,6 +46,35 @@ class LegibleTextTest {
         assertEquals(navy, LegibleText.readable(navy, Color.White, 0.18f))
     }
 
+    @Test fun wordsReadOnTheSolidFillsOfEveryTheme() {
+        for (profile in ForgeColorProfile.entries) for (dark in listOf(false, true)) {
+            val colors = forgeColors(dark = dark, newDesign = true, profile = profile)
+            for ((ink, fill) in listOf(colors.onAccent to colors.accentFill, colors.onTrainingAccent to colors.trainingFill)) {
+                val ratio = LegibleText.contrast(ink, fill)
+                assertTrue("$profile dark $dark $ink on $fill: $ratio", ratio >= LegibleText.MINIMUM_CONTRAST - 0.01)
+            }
+            for (tint in tints) {
+                val ink = LegibleText.ink(colors.onAccent, tint, dark)
+                val ratio = LegibleText.contrast(ink, LegibleText.fill(tint, ink))
+                assertTrue("$profile dark $dark $ink on $tint: $ratio", ratio >= LegibleText.MINIMUM_CONTRAST - 0.01)
+            }
+        }
+    }
+
+    /** The same numbers as Swift's `testTheSolidFillsOfBlueAndOrange`. */
+    @Test fun theSolidFillsMatchTheIPhones() {
+        for ((tint, want) in mapOf(0xFF007AFF to 0xFF0070EB, 0xFF0A84FF to 0xFF0974E0, 0xFFF05A00 to 0xFFCA4C00)) {
+            val fill = LegibleText.fill(Color(tint), Color.White)
+            assertEquals(Color(want).red, fill.red, 0.006f)
+            assertEquals(Color(want).green, fill.green, 0.006f)
+            assertEquals(Color(want).blue, fill.blue, 0.006f)
+        }
+        val orange = Color(0xFFFF7A00)
+        assertEquals(orange, LegibleText.fill(orange, Color.Black))
+        assertEquals(Color.Black, LegibleText.ink(Color.White, orange, dark = true))
+        assertEquals(Color.White, LegibleText.ink(Color.White, Color(0xFF0A84FF), dark = true))
+    }
+
     /** The same steps as Swift: both ends land on the same colour for the same ground. */
     @Test fun theInkMatchesTheIPhones() {
         val ground = Color(0xFFE9E9EE)

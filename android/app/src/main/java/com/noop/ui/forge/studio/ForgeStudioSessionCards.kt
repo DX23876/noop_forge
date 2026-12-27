@@ -163,7 +163,7 @@ fun StudioYourWeekCard(week: JSONObject, onAnswer: (Int) -> Unit, onTakeAnswer: 
                                          -1 to StudioText.t("Too little"))
                     val chip = @Composable { value: Int, word: String, m: Modifier ->
                         val chosen = answered?.optInt("answer", 99) == value
-                        Box(m.heightIn(min = 44.dp).background(if (chosen) sessionAccent() else studioFill(), CircleShape)
+                        Box(m.heightIn(min = 44.dp).background(if (chosen) Forge.colors.trainingFill else studioFill(), CircleShape)
                                 .clickable(role = Role.Button) { onAnswer(value) }.semantics { selected = chosen }
                                 .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                             Text(word, style = Forge.type.subhead.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium),

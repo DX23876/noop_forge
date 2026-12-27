@@ -640,7 +640,7 @@ private fun RangeBar(range: TrendRange, twoYears: Boolean, onPick: (TrendRange) 
         TrendRange.entries.filter { it != TrendRange.TwoYears || twoYears }.forEach { r ->
             val selected = r == range
             Box(Modifier.weight(1f).heightIn(min = 34.dp)
-                    .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(percent = 50))
+                    .background(if (selected) colors.accentFill else Color.Transparent, RoundedCornerShape(percent = 50))
                     .clip(RoundedCornerShape(percent = 50))
                     .clickable(role = Role.Tab) { onPick(r) }
                     .semantics { this.selected = selected },
@@ -1101,7 +1101,7 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
         Spacer(Modifier.height(ForgeMetrics.space3))
         ForgeSegmented(ranges.map { it.label }, ranges.indexOf(range), Modifier.fillMaxWidth()) { range = ranges[it] }
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accent, CircleShape)
+        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accentFill, CircleShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                     com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
                 }, contentAlignment = Alignment.Center) {

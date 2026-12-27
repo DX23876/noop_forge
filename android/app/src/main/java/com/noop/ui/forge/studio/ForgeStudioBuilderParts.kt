@@ -198,7 +198,7 @@ internal fun <T> BuilderMenuRow(label: String, options: List<Pair<T, String>>, s
 @Composable
 internal fun BuilderAnswer(title: String, picked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(modifier.heightIn(min = 44.dp).clip(CircleShape)
-            .background(if (picked) builderAccent() else studioFill())
+            .background(if (picked) Forge.colors.trainingFill else studioFill())
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { selected = picked }
             .padding(horizontal = 12.dp),
@@ -297,7 +297,7 @@ fun StudioMotiveCard(card: JSONObject, onToggle: (String) -> Unit, onOwnWhy: (St
                         val picked = m.optBoolean("picked")
                         val disabled = m.optBoolean("disabled")
                         Box(Modifier.heightIn(min = 44.dp).clip(CircleShape)
-                                .background(if (picked) builderAccent() else Forge.colors.inset)
+                                .background(if (picked) Forge.colors.trainingFill else Forge.colors.inset)
                                 .clickable(enabled = !disabled, role = Role.Checkbox) { onToggle(m.optString("key")) }
                                 .alpha(if (disabled) 0.5f else 1f)
                                 .semantics { selected = picked }
@@ -377,7 +377,7 @@ fun StudioWeekCard(card: JSONObject, onDay: (String, JSONObject) -> Unit, onCale
                             val picked = minutes == m
                             val label = if (m == 0) StudioText.t("Rest day") else StudioText.t("%lld min", m)
                             Box(Modifier.weight(1f).heightIn(min = 36.dp).clip(CircleShape)
-                                    .background(if (picked && m > 0) builderAccent() else studioFill())
+                                    .background(if (picked && m > 0) Forge.colors.trainingFill else studioFill())
                                     .then(if (picked && m == 0) Modifier.border(1.5.dp, Forge.colors.textSecondary, CircleShape)
                                           else Modifier)
                                     .clickable(role = Role.RadioButton) {

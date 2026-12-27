@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.noop.core.CoreEnergyPlan
 import com.noop.ui.legibleOnWash
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
@@ -179,7 +180,7 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                              style = Forge.type.body, color = colors.text)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        androidx.compose.material3.Button(onClick = { onAction("accept") }) { Text(stringResource(R.string.energy_scale_accept)) }
+                        androidx.compose.material3.Button(colors = solidButtonColors(), onClick = { onAction("accept") }) { Text(stringResource(R.string.energy_scale_accept)) }
                         androidx.compose.material3.OutlinedButton(onClick = { onAction("decline") }) { Text(stringResource(R.string.energy_scale_decline)) }
                     }
                 }

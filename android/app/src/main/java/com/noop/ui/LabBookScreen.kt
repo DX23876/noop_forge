@@ -836,7 +836,7 @@ internal fun PrimaryActionButton(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(13.dp)
-    val container = if (enabled) Palette.accent else Palette.accent.copy(alpha = Palette.disabledOpacity)
+    val container = if (enabled) solidButton().fill else solidButton().fill.copy(alpha = Palette.disabledOpacity)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -852,9 +852,9 @@ internal fun PrimaryActionButton(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Palette.surfaceBase, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = solidButton().ink, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, style = NoopType.body, color = Palette.surfaceBase)
+        Text(label, style = NoopType.body, color = solidButton().ink)
     }
 }
 

@@ -56,6 +56,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.rememberReduceMotion
+import com.noop.ui.solidButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -255,11 +256,12 @@ private fun factsLine(recap: JSONObject?): String? {
 
 @Composable
 private fun CompletionChip(title: String, selected: Boolean, tint: Color, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 44.dp).clip(CircleShape).background(if (selected) tint else Forge.colors.inset)
+    val solid = solidButton(tint)
+    Box(modifier.heightIn(min = 44.dp).clip(CircleShape).background(if (selected) solid.fill else Forge.colors.inset)
             .clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected },
         contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.subhead.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
-             color = if (selected) Forge.colors.onAccent else Forge.colors.text,
+             color = if (selected) solid.ink else Forge.colors.text,
              modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
     }
 }
@@ -271,6 +273,7 @@ private fun CompletionChip(title: String, selected: Boolean, tint: Color, modifi
 @Composable
 fun StudioEffortPicker(value: Int?, tint: Color, onChange: (Int?) -> Unit) {
     val view = LocalView.current
+    val solid = solidButton(tint)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(StudioText.t("How hard was it?"), style = Forge.type.headline, color = Forge.colors.text,
              modifier = Modifier.semantics { heading() })
@@ -287,11 +290,11 @@ fun StudioEffortPicker(value: Int?, tint: Color, onChange: (Int?) -> Unit) {
                                 }
                                 .semantics { contentDescription = label; this.selected = selected },
                             contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(44.dp).background(if (selected) tint else Forge.colors.inset, CircleShape),
+                            Box(Modifier.size(44.dp).background(if (selected) solid.fill else Forge.colors.inset, CircleShape),
                                 contentAlignment = Alignment.Center) {
                                 Text(StudioText.t("%lld", n),
                                      style = Forge.type.bodyNumber.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
-                                     color = if (selected) Forge.colors.onAccent else Forge.colors.text)
+                                     color = if (selected) solid.ink else Forge.colors.text)
                             }
                         }
                     }

@@ -188,7 +188,7 @@ struct ForgeNextSessionWidget: View {
                                 .font(ForgeFont.text(.subheadline, .semibold))
                                 .foregroundStyle(ForgeColor.onTrainingAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 40)
-                                .background(Capsule().fill(ForgeColor.trainingAccent))
+                                .background(Capsule().fill(ForgeColor.trainingFill))
                         }
                         .buttonStyle(.plain)
                     }
@@ -218,7 +218,7 @@ struct ForgeNextSessionWidget: View {
                         .font(ForgeFont.text(.subheadline, .semibold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 16).frame(minHeight: 40)
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                 }
                 .buttonStyle(.plain)
             } else {

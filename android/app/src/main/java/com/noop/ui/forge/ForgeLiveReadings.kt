@@ -190,7 +190,7 @@ internal fun ForgeLiveConnect(title: String, detail: String?, action: String?, e
 internal fun ForgeLiveButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     val colors = Forge.colors
     Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget),
-        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)) {
+        colors = ButtonDefaults.buttonColors(containerColor = colors.accentFill, contentColor = colors.onAccent)) {
         Text(text, style = Forge.type.headline)
     }
 }

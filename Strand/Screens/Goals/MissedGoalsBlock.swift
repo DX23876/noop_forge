@@ -103,7 +103,7 @@ struct MissedGoalsBlock: View {
             }
             HStack(spacing: 10) {
                 Button { answer(occurrence, yes: true) } label: { Text("Yes").frame(minWidth: 44) }
-                    .buttonStyle(.noopProminent)
+                    .buttonStyle(.noopBordered)
                 Button { answer(occurrence, yes: false) } label: { Text("No").frame(minWidth: 44) }
                     .buttonStyle(.noopBordered)
                 if case .workout = occurrence.action.requirement {

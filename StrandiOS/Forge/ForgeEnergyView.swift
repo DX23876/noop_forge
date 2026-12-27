@@ -867,7 +867,7 @@ struct ForgeScaleCard: View {
                             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     }
                     HStack {
-                        Button("Adjust") { act(.accept) }.buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                        Button("Adjust") { act(.accept) }.buttonStyle(.noopProminent).noopTint(ForgeColor.accent)
                         Button("Not now") { act(.decline) }.buttonStyle(.noopBordered)
                     }
                 case "active":

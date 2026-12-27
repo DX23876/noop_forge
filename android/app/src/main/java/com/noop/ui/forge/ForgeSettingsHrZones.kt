@@ -124,7 +124,7 @@ internal fun HrZonesSettingsPage(onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Button(enabled = draft?.legal == true, colors = ButtonDefaults.buttonColors(containerColor = Forge.colors.accent,
+            Button(enabled = draft?.legal == true, colors = ButtonDefaults.buttonColors(containerColor = Forge.colors.accentFill,
                        contentColor = Forge.colors.onAccent),
                    onClick = {
                        profile.setHrZoneConfig(mode, percents, bpms)

@@ -2095,7 +2095,7 @@ struct NativeWorkoutLoggerView: View {
                 }
                 Spacer(minLength: 8)
                 Button("Use it") { model.acceptLoadOffer() }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
                 Button { model.dismissLoadOffer() } label: {
                     Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -2354,7 +2354,7 @@ private struct ForgeSetCheck: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         ZStack {
-            shape.fill(completed ? StrandPalette.forgeTrainingAccent : isNext ? Color.clear : StrandPalette.surfaceInset)
+            shape.fill(completed ? StrandPalette.forgeTrainingFill : isNext ? Color.clear : StrandPalette.surfaceInset)
             if isNext, !completed { shape.strokeBorder(StrandPalette.forgeTrainingAccent, lineWidth: 2) }
             if completed {
                 Image(systemName: "checkmark")

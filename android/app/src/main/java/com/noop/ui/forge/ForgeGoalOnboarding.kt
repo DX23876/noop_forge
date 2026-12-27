@@ -217,7 +217,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
             if (d.step > 0) TextButton(onClick = { call(d, "back") }) { Text(l["back"].orEmpty(), color = Forge.colors.accent) }
             Spacer(Modifier.weight(1f))
             val last = d.step == s.steps - 1
-            Box(Modifier.alpha(if (s.canAdvance) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(Forge.colors.accent)
+            Box(Modifier.alpha(if (s.canAdvance) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(Forge.colors.accentFill)
                     .clickable(enabled = s.canAdvance, role = Role.Button) { if (last) attemptCommit() else call(d, "advance") }
                     .padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text(when { last -> l["set"]; d.step == 0 -> l["start"]; else -> l["next"] }.orEmpty(),

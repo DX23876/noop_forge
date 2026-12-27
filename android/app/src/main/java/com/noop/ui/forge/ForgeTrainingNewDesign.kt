@@ -99,7 +99,7 @@ internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominen
     // A prominent chip under a theme with filled buttons (`ThemeButtonFill.FILLED_PILL`): the accent fills the capsule.
     val filled = prominent && forgeFilledControls
     val ink = if (filled) colors.onAccent else if (prominent) colors.accent.legibleText() else colors.text
-    Row(Modifier.heightIn(min = 36.dp).background(if (filled) colors.accent else colors.inset, CircleShape)
+    Row(Modifier.heightIn(min = 36.dp).background(if (filled) colors.accentFill else colors.inset, CircleShape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {

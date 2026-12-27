@@ -247,9 +247,7 @@ private fun LiveSessionBody(
             onClick = onEnd,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
-            ),
+            colors = destructiveButtonColors(),
         ) { Text(uiString(R.string.l10n_live_session_screen_end_session_8c0f4c33), style = NoopType.headline) }
     }
 }
@@ -479,9 +477,7 @@ private fun LiveSessionSummary(
             onClick = onDone,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent, contentColor = Palette.surfaceBase,
-            ),
+            colors = solidButtonColors(),
         ) { Text(uiString(R.string.l10n_live_session_screen_done_e9b450d1), style = NoopType.headline) }
     }
 }
