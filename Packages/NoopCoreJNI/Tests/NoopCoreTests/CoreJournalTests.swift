@@ -20,6 +20,34 @@ final class CoreJournalTests: XCTestCase {
         return try XCTUnwrap(value as? [[String: Any]])
     }
 
+    private static func bareDay(_ day: String) -> DailyMetric {
+        DailyMetric(day: day, totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil,
+                    restingHr: nil, avgHrv: nil, recovery: nil, strain: nil, exerciseCount: nil)
+    }
+
+    /// A cause named with one tap reaches the illness reading's context, on Android as on the iPhone.
+    func testACauseChipIsReadByTheIllnessReading() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let days = ["2026-12-06", "2026-12-07"].map(Self.bareDay)
+        let causes = try await dict("journal.causes", [:], reader)
+        XCTAssertEqual((causes["chips"] as? [[String: Any]])?.compactMap { $0["cause"] as? String },
+                       ["sick", "alcohol", "travel", "stress"])
+        let before = await CoreIllness.causes(days: days, reader: reader)
+        XCTAssertTrue(before.isEmpty)
+        for cause in ["alcohol", "stress"] {
+            let ok = try await dict("journal.logCause", ["day": "2026-12-07", "today": "2026-12-07", "cause": cause], reader)
+            XCTAssertEqual(ok["ok"] as? Bool, true)
+        }
+        let after = await CoreIllness.causes(days: days, reader: reader)
+        XCTAssertEqual(after, [.alcohol, .stress])
+        // An older day does not count.
+        let later = await CoreIllness.causes(days: ["2026-12-09", "2026-12-10"].map(Self.bareDay), reader: reader)
+        XCTAssertTrue(later.isEmpty)
+        let wrong = try await dict("journal.logCause", ["cause": "weather"], reader)
+        XCTAssertNotNil(wrong["error"])
+    }
+
     func testPageAnswerStackAndTidyUp() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

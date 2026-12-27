@@ -1,4 +1,4 @@
-{"open_at_most": 130, "texts": [
+{"open_at_most": 128, "texts": [
   {"text": "{}. Tap to pick a day, swipe to change day.", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Profile and settings", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Start a live session. Beta. Silent strap coaching against today's Charge.", "file": "LiquidTodayView.swift", "why": "open"},
@@ -18,7 +18,6 @@
   {"text": "Tap", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Opens the trend and readings", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "See how it is scored", "file": "LiquidTodayView.swift", "why": "open"},
-  {"text": "{} pages behind at connect", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Your updates live behind the F", "file": "UpdatesMarkHint.swift", "why": "open"},
   {"text": "Tap the glowing F next to Forge at the top of Today to open your notifications: new features, strap notes and goal news.", "file": "UpdatesMarkHint.swift", "why": "open"},
   {"text": "Don't show again", "file": "UpdatesMarkHint.swift", "why": "open"},
@@ -143,7 +142,6 @@
   {"text": "Fetched: {} new.", "file": "ForgeConnectedRefresh.swift", "why": "open"},
   {"text": "Fetched: {} new. {} could not be reached.", "file": "ForgeConnectedRefresh.swift", "why": "open"},
   {"text": "{} could not be reached, the rest is up to date.", "file": "ForgeConnectedRefresh.swift", "why": "open"},
-  {"text": "Something that explains it?", "file": "ForgeIllnessBlock.swift", "why": "open"},
   {"text": "Opens your sleep debt over time", "file": "ForgePageCards.swift", "why": "open"},
   {"text": "Every Today tile at every size, drawn by the views Today uses. Debug builds only.", "file": "ForgeTileBoard.swift", "why": "open"},
   {"text": "Tile board", "file": "ForgeTileBoard.swift", "why": "open"},
