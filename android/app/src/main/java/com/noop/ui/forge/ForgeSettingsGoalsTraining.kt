@@ -199,11 +199,25 @@ internal fun TrainingSettingsSection(
     val stepChoices = if (pounds) TrainingStepPrefs.poundChoicesKg else TrainingStepPrefs.kilogramChoices
     val stepLabels = stepChoices.map { TrainingStepPrefs.label(it, system) }
     SettingsCard(null, stringResource(R.string.fsp1_weight_step_note)) {
-        SettingRow(stringResource(R.string.fsp1_weight_step)) {
+        SettingRow(stringResource(R.string.fsp1_weight_step), StudioText.t("How much each tap on − and + changes a weight.")) {
             val current = stepChoices.indexOfFirst { kotlin.math.abs(it - weightStepKg) < 1e-6 }.coerceAtLeast(0)
             MenuPicker(stepLabels[current], stepLabels.indices.toList(), label = { stepLabels[it] }) { i ->
                 weightStepKg = stepChoices[i]
                 TrainingStepPrefs.setWeightIncrementKg(context, stepChoices[i], pounds)
+            }
+        }
+        // One step per kind of equipment (iOS `trainingWeightStepsRows`); "As above" leaves the kind on the step above.
+        var kindSteps by remember(unit) { mutableStateOf(TrainingStepPrefs.kindStepsKg(context, pounds)) }
+        val asAbove = StudioText.t("As above")
+        listOf("dumbbellKg" to StudioText.t("Dumbbells"), "machineKg" to StudioText.t("Machines"),
+               "kettlebellKg" to StudioText.t("Kettlebells"), "cableKg" to StudioText.t("Cables")).forEach { (kind, name) ->
+            RowDivider()
+            SettingRow(name) {
+                val own = kindSteps[kind]?.let { kg -> stepChoices.indexOfFirst { kotlin.math.abs(it - kg) < 1e-6 } } ?: -1
+                MenuPicker(stepLabels.getOrNull(own) ?: asAbove, listOf(-1) + stepLabels.indices,
+                           label = { stepLabels.getOrNull(it) ?: asAbove }) { i ->
+                    kindSteps = TrainingStepPrefs.setKindStepKg(context, kind, stepChoices.getOrNull(i), pounds)
+                }
             }
         }
     }
@@ -365,6 +379,9 @@ internal fun TrainingSettingsSection(
 internal object TrainingStepPrefs {
     const val WEIGHT_STEP_KG = "training.weightIncrementKg"
     const val WEIGHT_STEP_LB = "training.weightIncrementLbKg"
+    /** Steps per kind of equipment, the core's `WeightSteps` as JSON, one value per unit (iOS `weightStepsKey`). */
+    private const val KIND_STEPS_KG = "training.weightSteps"
+    private const val KIND_STEPS_LB = "training.weightSteps.imperial"
     const val REST_PAUSE = "training.restPauseSeconds"
     private const val DEFAULT_REST_PAUSE = 20
 
@@ -405,6 +422,8 @@ internal object TrainingStepPrefs {
             storedStepKg(context, pounds = true)?.let { put("stepLbKg", it) }
             prefs.getString(PLATES_KG, null)?.let { put("platesKg", it) }
             prefs.getString(PLATES_LB, null)?.let { put("platesLbKg", it) }
+            prefs.getString(KIND_STEPS_KG, null)?.let { put("weightSteps", it) }
+            prefs.getString(KIND_STEPS_LB, null)?.let { put("weightStepsImperial", it) }
         }
     }
 
@@ -413,7 +432,7 @@ internal object TrainingStepPrefs {
      * wearer cleared here is cleared there; an older copy in the core cannot outlive it.
      */
     fun roundArgs(context: Context): org.json.JSONObject = coreArgs(context).apply {
-        listOf("unit", "stepKg", "stepLbKg", "platesKg", "platesLbKg").forEach { if (!has(it)) put(it, org.json.JSONObject.NULL) }
+        listOf("unit", "stepKg", "stepLbKg", "platesKg", "platesLbKg", "weightSteps", "weightStepsImperial").forEach { if (!has(it)) put(it, org.json.JSONObject.NULL) }
         put("profiles", NoopPrefs.of(context).getString(EQUIPMENT_PROFILES, null) ?: org.json.JSONObject.NULL)
     }
 
@@ -426,6 +445,22 @@ internal object TrainingStepPrefs {
 
     fun setWeightIncrementKg(context: Context, kilograms: Double, pounds: Boolean) {
         NoopPrefs.of(context).edit().putString(if (pounds) WEIGHT_STEP_LB else WEIGHT_STEP_KG, kilograms.toString()).apply()
+    }
+
+    /** The steps chosen per kind of equipment, in kilograms; a kind that is missing uses the weight step. */
+    fun kindStepsKg(context: Context, pounds: Boolean): Map<String, Double> {
+        val raw = NoopPrefs.of(context).getString(if (pounds) KIND_STEPS_LB else KIND_STEPS_KG, null) ?: return emptyMap()
+        val json = runCatching { org.json.JSONObject(raw) }.getOrNull() ?: return emptyMap()
+        return json.keys().asSequence().associateWith { json.optDouble(it) }.filterValues { it > 0 }
+    }
+
+    /** Stores one kind's step, or takes it away with null, and answers with all of them. */
+    fun setKindStepKg(context: Context, kind: String, kilograms: Double?, pounds: Boolean): Map<String, Double> {
+        val steps = kindStepsKg(context, pounds).toMutableMap()
+        if (kilograms == null) steps.remove(kind) else steps[kind] = kilograms
+        NoopPrefs.of(context).edit()
+            .putString(if (pounds) KIND_STEPS_LB else KIND_STEPS_KG, org.json.JSONObject(steps.toMap()).toString()).apply()
+        return steps
     }
 
     fun restPauseSeconds(context: Context): Int =
