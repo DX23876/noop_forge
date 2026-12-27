@@ -20,7 +20,8 @@ import WhoopStore
 /// - how a dozen recent sessions felt and four detected stretches answered as everyday movement or housework, so
 ///   "What Forge learned" lists what the answers taught it. The newest two days are left unanswered, so Today still
 ///   asks about the last session;
-/// - what sensors measured: rides with watts, swims with pool lengths and running form (`DemoMeasuresSeed`).
+/// - what sensors measured: rides with watts, swims with pool lengths and running form (`DemoMeasuresSeed`);
+/// - two sober counters and three medicines with their ticks (`DemoPrivateSeed`).
 ///
 /// The year letter is not written here: the inbox is each platform's own store, so the hosts post it.
 ///
@@ -64,6 +65,7 @@ public enum DemoExtrasSeed {
             _ = try? await store.recordActivitySuggestionAnswer(answer)
         }
         await DemoMeasuresSeed.write(store: store, now: now, calendar: calendar)
+        await DemoPrivateSeed.write(store: store, now: now, calendar: calendar)
         try? await store.setCursor(seededCursor, nowTs)
         return true
     }

@@ -31,6 +31,8 @@ enum CoreSober {
         var kinds: [KindWire]
         var triggers: [CorePhrase.Wire]
         var helped: [CorePhrase.Wire]
+        /// The five strengths of an urge, 1 first.
+        var strengths: [String]
     }
     struct MilestoneWire: Encodable { var milestone: SoberCounter.Milestone; var text: String }
     struct FactWire: Encodable { var id: String; var text: String; var sourceName: String; var sourceUrl: String }
@@ -40,12 +42,27 @@ enum CoreSober {
         var title: String
         var milestones: [MilestoneWire]
         var next: MilestoneWire?
+        /// The part of the way the page draws.
+        var path: [MilestoneWire]
+        /// "12 days", in hours on the first day.
+        var countedText: String
+        /// "3 of 7 this week" and what is left, for "less instead of none".
+        var weekText: String?
+        var weekLeftText: String?
+        /// The time not spent on it, "12 h 30"; nil when the wearer entered none.
+        var savedTimeText: String?
+        var longestText: String
+        var totalText: String
+        /// What the wearer entered, for the page that changes it.
+        var habit: SoberHabit
     }
     struct EntryWire: Encodable {
         var entry: SoberEntry
         var triggerText: String?
         var helpedText: String?
+        var strengthText: String?
     }
+    struct StretchWire: Encodable { var stretch: SoberStretch; var text: String }
     struct RepeatWire: Encodable { var name: String; var text: String; var count: Int }
     struct PatternsWire: Encodable {
         var patterns: SoberLookBack.Patterns
@@ -58,7 +75,7 @@ enum CoreSober {
     struct Detail: Encodable {
         var counter: Counter
         /// Newest first.
-        var stretches: [SoberStretch]
+        var stretches: [StretchWire]
         var entries: [EntryWire]
         var patterns: PatternsWire
         var nights: [ComparisonWire]
@@ -88,7 +105,12 @@ enum CoreSober {
         }
         return Counter(status: status, name: CorePhrase.text(SoberText.name(status.kind, customName: status.customName)),
                        title: CorePhrase.text(SoberText.title(status.kind, goal: status.goal, customName: status.customName)),
-                       milestones: status.milestones.map(wire), next: status.next.map(wire))
+                       milestones: status.milestones.map(wire), next: status.next.map(wire), path: SoberCounter.path(status.milestones).map(wire),
+                       countedText: CorePhrase.text(SoberText.counted(status)), weekText: status.less.map { CorePhrase.text(SoberText.week($0)) },
+                       weekLeftText: status.less.flatMap(SoberText.weekLeft).map(CorePhrase.text),
+                       savedTimeText: status.saved?.minutes.map { FastingTimer.durationText(seconds: Int($0 * 60)) },
+                       longestText: CorePhrase.text(SoberText.length(days: status.longestDays)), totalText: CorePhrase.text(SoberText.length(days: status.totalDays)),
+                       habit: record.habit)
     }
 
     static func detail(_ record: SoberRecord, _ clock: CoreClock, reader: StoreReader) async -> Detail {
@@ -99,10 +121,13 @@ enum CoreSober {
         }
         let nights = await SoberLookBack.read(record, reader: reader, now: clock.now, timeZone: clock.timeZone)
         return Detail(
-            counter: counter, stretches: record.stretches.reversed(),
+            counter: counter, stretches: record.stretches.reversed().map {
+                StretchWire(stretch: $0, text: CorePhrase.text(SoberText.length(days: SoberCounter.days(from: $0.startTs, to: $0.endTs ?? clock.now, timeZone: clock.timeZone))))
+            },
             entries: record.entries.reversed().map {
                 EntryWire(entry: $0, triggerText: $0.trigger.map { CorePhrase.text(SoberText.trigger($0)) },
-                          helpedText: $0.helped.map { CorePhrase.text(SoberText.helped($0)) })
+                          helpedText: $0.helped.map { CorePhrase.text(SoberText.helped($0)) },
+                          strengthText: $0.strength.map { CorePhrase.text(SoberText.strength($0)) })
             },
             patterns: PatternsWire(patterns: patterns, triggers: repeats(patterns.triggers, SoberText.trigger),
                                    helped: repeats(patterns.helped, SoberText.helped),
@@ -133,7 +158,8 @@ enum CoreSober {
                                  allowsLess: $0.allowsLess, notice: SoberSafety.notice(beforeStarting: $0).map(NoticeWire.init))
                     },
                     triggers: SoberTrigger.allCases.map { .init(id: $0.rawValue, SoberText.trigger($0.rawValue)) },
-                    helped: SoberHelp.allCases.map { .init(id: $0.rawValue, SoberText.helped($0.rawValue)) }))
+                    helped: SoberHelp.allCases.map { .init(id: $0.rawValue, SoberText.helped($0.rawValue)) },
+                    strengths: (1...5).map { CorePhrase.text(SoberText.strength($0)) }))
             case "sober.state":
                 return CoreRead.json(try await SoberCounter.records(store: store).map { counter($0, clock) })
             case "sober.start":
@@ -150,7 +176,7 @@ enum CoreSober {
 
             guard idOps.contains(op) else { return #"{"error":"unknownOp"}"# }
             guard let id = string("id") else { return argsError }
-            guard let record = try await SoberCounter.record(store: store, id: id) else { return #"{"error":"notFound"}"# }
+            guard let record = try await SoberCounter.record(store: store, id: id) else { return refused(.notFound) }
             let at = int("at") ?? clock.now
             switch op {
             case "sober.detail":
@@ -212,11 +238,15 @@ enum CoreSober {
         }
     }
 
+    private static func refused(_ r: SoberCounter.Refusal) -> String {
+        CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(SoberText.refusal(r))])
+    }
+
     /// Writes a change and answers with the counter as it stands after it; a refusal is the error's name.
     private static func answer(_ result: Result<SoberCounter.Change, SoberCounter.Refusal>, _ clock: CoreClock, store: WhoopStore,
                                _ more: (inout Done, SoberCounter.Status) -> Void = { _, _ in }) async throws -> String {
         switch result {
-        case .failure(let refusal): return CoreRead.json(["error": refusal.rawValue])
+        case .failure(let refusal): return refused(refusal)
         case .success(let change):
             try await SoberCounter.write(change, store: store)
             guard let record = try await SoberCounter.record(store: store, id: change.habit.id) else { return #"{"error":"write"}"# }
