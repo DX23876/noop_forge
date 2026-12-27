@@ -848,7 +848,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_find_your_strap_fe460461),
         subtitle = when {
-            live.bonded -> uiString(R.string.onboarding_connect_bonded_subtitle)
+            live.bonded -> com.noop.core.StudioText.t("Connected. Let's go.")
             radio.isProblem && radio != com.noop.ble.StrapRadio.NOT_ALLOWED -> null
             bleGranted -> uiString(R.string.onboarding_connect_searching_subtitle)
             else -> uiString(R.string.onboarding_connect_permission_subtitle)
@@ -865,11 +865,10 @@ private fun ConnectStep(viewModel: AppViewModel) {
                 size = 92,
             )
 
+            val link = com.noop.ui.forge.rememberLinkWords(live)
             val (label, tone, pulsing) = when {
-                live.encryptedBond -> Triple(uiString(R.string.onboarding_state_bonded_streaming), StrandTone.Positive, true)
-                live.bonded -> Triple(uiString(R.string.onboarding_state_live_hr_unpaired), StrandTone.Warning, true)
-                live.connected -> Triple(uiString(R.string.onboarding_state_connected_pairing), StrandTone.Warning, true)
-                radio.isProblem -> Triple(com.noop.core.StudioText.t("Not connected"), StrandTone.Warning, false)
+                live.connected && link != null -> Triple(link.title, link.tone, true)
+                radio.isProblem -> Triple(com.noop.core.StudioText.t("Not connected"), StrandTone.Neutral, false)
                 live.scanning -> Triple(uiString(R.string.onboarding_state_searching), StrandTone.Accent, true)
                 else -> Triple(uiString(R.string.onboarding_state_ready_scan), StrandTone.Neutral, false)
             }
@@ -994,8 +993,8 @@ private fun BondedStep(viewModel: AppViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                live.batteryPct?.let { uiString(R.string.onboarding_strap_bonded_battery, it.toInt()) }
-                    ?: uiString(R.string.onboarding_strap_bonded_ready),
+                live.batteryPct?.let { com.noop.core.StudioText.t("Your strap is connected · %lld%% battery.", it.toInt()) }
+                    ?: com.noop.core.StudioText.t("Your strap is connected and ready."),
                 style = NoopType.body,
                 color = Palette.textSecondary,
                 textAlign = TextAlign.Center,

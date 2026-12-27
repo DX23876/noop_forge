@@ -96,6 +96,7 @@ struct WorkoutSelectionScreen: View {
     @State private var selectedSportName: String?
     @State private var gpsEnabled = false
     @FocusState private var searchFocused: Bool
+    @State private var pageTop = PageTop()
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
     private var filtered: [WorkoutCatalog.Sport] { WorkoutCatalog.matching(query) }
@@ -144,6 +145,7 @@ struct WorkoutSelectionScreen: View {
                 .padding(.horizontal, NoopMetrics.space5)
                 .padding(.top, NoopMetrics.space2)
                 .padding(.bottom, NoopMetrics.space10)
+                .pageTopColumn(pageTop)
             }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
@@ -169,6 +171,7 @@ struct WorkoutSelectionScreen: View {
             }
             .forgeScreenBackground()
             .navigationBarTitleDisplayModeCompat()
+            .pageTopBar(Text(heading), pageTop)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailingCompat) {
                     Button { dismiss() } label: {

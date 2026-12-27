@@ -1154,7 +1154,7 @@ internal fun devicePillState(
     bondRefused -> DevicePillState(StudioText.t("Connected · not paired"), StrandTone.Warning)
     isLiveConnected -> DevicePillState(StudioText.t("Active · Live"), StrandTone.Positive, pulsing = true)
     // A green "Active" on the strap in use read as "connected" while nothing came in (tester, 2026-12-24).
-    expectsLink -> DevicePillState(StudioText.t("Not connected"), StrandTone.Warning)
+    expectsLink -> DevicePillState(StudioText.t("Not connected"), StrandTone.Neutral)   // out of reach, not a fault
     else -> DevicePillState(StudioText.t("Active"), StrandTone.Positive)
 }
 

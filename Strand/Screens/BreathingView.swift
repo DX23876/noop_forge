@@ -660,7 +660,7 @@ private struct BreathingContent: View {
                     model.buzz(loops: 1)
                 }
                 .disabled(!live.bonded)
-                .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
+                .help("Fire a single haptic pulse on the strap (needs a connected strap)")
             }
         }
     }
@@ -1433,7 +1433,7 @@ private struct CalmModeView: View {
                 .disabled(!canRun)
 
                 if !controller.canBuzz {
-                    Text("Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a bonded connection.")
+                    Text("Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

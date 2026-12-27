@@ -739,14 +739,7 @@ private struct SidebarStatus: View {
         .background(NoopPanelSurface(cornerRadius: 10))
     }
 
-    // Shares LiveState.connectionStatus* with the Settings strap card so the two never disagree (#266):
-    // a connected-but-unbonded 5/MG now reads "Connected" here too, not a misleading "Connecting…".
-    private var statusColor: Color {
-        live.connectionStatusIsActive ? StrandPalette.statusPositive
-            : live.connectionStatusIsIdle ? StrandPalette.statusWarning
-            : StrandPalette.statusCritical
-    }
-    private var statusText: String {
-        live.connectionStatusLabel
-    }
+    // The words and tone of the Settings strap card, so the two never disagree (#266).
+    private var statusColor: Color { live.link.tone.color }
+    private var statusText: String { live.linkWords.title }
 }

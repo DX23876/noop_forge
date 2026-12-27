@@ -28,6 +28,7 @@ struct StudioFirstWorkoutSheet: View {
     @State private var plan: StudioPlan?
     @State private var searching = false
     @State private var nothing = false
+    @State private var pageTop = PageTop()
 
     private var session: StudioSession? { plan?.sessions(on: studio.today).first }
 
@@ -38,10 +39,12 @@ struct StudioFirstWorkoutSheet: View {
                     if let session { found(session) } else { questions }
                 }
                 .padding(16)
+                .pageTopColumn(pageTop)
             }
             .safeAreaInset(edge: .bottom) { footer }
             .background(ForgeColor.canvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .pageTopBar(Text(verbatim: session.map(StudioSessionText.title) ?? StudioFirstText.whatQuestion), pageTop)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String(localized: "Cancel")) { dismiss() }

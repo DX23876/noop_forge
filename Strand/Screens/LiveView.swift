@@ -358,7 +358,7 @@ struct LiveView: View {
 
     // MARK: - Console header
 
-    /// The console's top band: the connection pill + a connection-mode badge (+ a live SYNCING badge
+    /// The console's top band: the connection pill (+ a live SYNCING badge
     /// while a history offload runs), with battery / worn / last-sync stats pushed to the trailing edge.
     /// The high-frequency stats (battery / worn / sync) live in the `LiveHeaderStats` leaf so their
     /// notifies don't re-render the whole screen.
@@ -367,9 +367,6 @@ struct LiveView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 12) {
                     connectionPill
-                    if showsModeBadge {
-                        SourceBadge(connectionModeBadge, tint: connectionModeColor)
-                    }
                     if live.backfilling {
                         SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
                     }
@@ -380,9 +377,6 @@ struct LiveView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         connectionPill
-                        if showsModeBadge {
-                            SourceBadge(connectionModeBadge, tint: connectionModeColor)
-                        }
                         if live.backfilling {
                             SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
                         }
@@ -395,44 +389,12 @@ struct LiveView: View {
         }
     }
 
-    private var connectionModeBadge: LocalizedStringKey {
-        if activeConnection && live.encryptedBond { return "FULL BOND" }
-        if activeConnection { return "LIVE HR ONLY" }
-        if ringStreaming { return "STREAMING" }
-        if live.connected { return "CONNECTING" }
-        if live.encryptedBond { return "PAIRED" }
-        return "OFFLINE"
-    }
-
-    /// Whether to render the connection-mode SourceBadge. When fully offline the `connectionPill`
-    /// already reads "● Disconnected" in metricRose, so the duplicate rose "OFFLINE" badge is pure
-    /// redundancy — suppress it. We keep the badge for every informative state (FULL BOND / LIVE HR
-    /// ONLY / CONNECTING / PAIRED), where it adds signal beyond the pill. The gate matches exactly the
-    /// branch where `connectionModeBadge` would return "OFFLINE".
-    private var showsModeBadge: Bool {
-        !(!activeConnection && !live.connected && !live.encryptedBond)
-    }
-
-    private var connectionModeColor: Color {
-        if (activeConnection && live.encryptedBond) || ringStreaming { return StrandPalette.accent }
-        if activeConnection || live.connected { return StrandPalette.statusWarning }
-        return StrandPalette.metricRose
-    }
-
+    /// The link in the words every page uses (`StrapLinkState`). It says once whether the pairing is full (#69), so no badge
+    /// beside it repeats that.
     private var connectionPill: some View {
-        // Distinguish a GENUINE encrypted bond from the 5/MG live-HR shortcut that flips `bonded` true
-        // over the unbonded standard profile (#69): green "Bonded · streaming" only when encryptedBond,
-        // amber "Live HR (not fully paired)" otherwise. The pairingHintBanner below gives the how-to.
-        let (label, color): (String, Color) =
-            (activeConnection && live.encryptedBond) ? (String(localized: "Bonded · streaming"), StrandPalette.accent)
-            : activeConnection ? (String(localized: "Live HR (not fully paired)"), StrandPalette.statusWarning)
-            : ringStreaming ? (String(localized: "Streaming"), StrandPalette.accent)
-            : live.connected ? (String(localized: "Connected"), StrandPalette.statusWarning)
-            : live.encryptedBond ? (String(localized: "Paired · idle"), StrandPalette.statusWarning)
-            : (String(localized: "Disconnected"), StrandPalette.metricRose)
-        return HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 9, height: 9)
-            Text(label).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+        HStack(spacing: 8) {
+            Circle().fill(live.link.tone.color).frame(width: 9, height: 9)
+            Text(verbatim: live.linkWords.title).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(StrandPalette.surfaceInset, in: Capsule())
@@ -1363,13 +1325,14 @@ private struct LiveHeartReadout: View {
     }
 
     private var signalTrustSummary: String {
-        if activeConnection && live.encryptedBond { return String(localized: "Encrypted stream: deep controls and history sync available.") }
-        if activeConnection { return String(localized: "Live heart rate is flowing; full strap controls need an encrypted bond.") }
         // A ring reads its OWN phase (#2305, #2304): `live.connected` here is whichever source last
         // wrote it, and under a ring parked in the nonce handshake it read "Connected, waiting for a
         // streaming state" for an hour (#2303). The ring's phase is what the console should say.
         if activeIsOura { return LiveRingCopy.status(model.ouraLinkPhase, streaming: live.connected && live.streamingLiveHR) }
-        if live.connected { return String(localized: "Connected, waiting for a streaming state.") }
+        if live.connected {
+            let words = StrapReadingText.words(live.signal(hasPulse: displayHR != nil))
+            return words.detail ?? words.title
+        }
         // The actionable "Scan and connect…" CTA now lives in `offlineConnectCallout` above the fold, so
         // this caption stays a calm empty-state descriptor rather than a second, competing CTA.
         return String(localized: "Live heart rate appears here once a strap is connected.")
@@ -1386,8 +1349,6 @@ private struct LivePhysiology: View {
     let activeIsWhoop: Bool
 
     private var activeConnection: Bool { activeIsWhoop && live.connected && live.bonded }
-    /// Oura ring actively streaming live HR — trusted stream without a WHOOP bond (see LiveView.ringStreaming).
-    private var ringStreaming: Bool { live.connected && live.streamingLiveHR }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space4) {
@@ -1397,7 +1358,7 @@ private struct LivePhysiology: View {
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
-                    Text(connectionModeDetail)
+                    Text(live.linkWords.title)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
@@ -1483,13 +1444,6 @@ private struct LivePhysiology: View {
         guard let last = live.rr.last else { return "—" }
         return "\(last) ms"
     }
-
-    private var connectionModeDetail: String {
-        if activeConnection && live.encryptedBond { return String(localized: "Full strap stream is active.") }
-        if activeConnection || ringStreaming { return String(localized: "Heart rate stream is active.") }
-        if live.connected { return String(localized: "Radio connected, stream not yet trusted.") }
-        return String(localized: "No live stream.")
-    }
 }
 
 /// The Signal Trust rail's tiles. Owns LiveState so the value + tint refresh re-renders only the rail.
@@ -1538,12 +1492,6 @@ private struct LiveSignalTrustRail: View {
         }
     }
 
-    private var connectionModeColor: Color {
-        if (activeConnection && live.encryptedBond) || ringStreaming { return StrandPalette.accent }
-        if activeConnection || live.connected { return StrandPalette.statusWarning }
-        return StrandPalette.metricRose
-    }
-
     private var batteryTint: Color {
         guard let pct = activeBatteryPct.map({ Double($0) }) else { return StrandPalette.textTertiary }
         if pct <= 15 { return StrandPalette.metricRose }
@@ -1577,10 +1525,10 @@ private struct LiveSignalTrustRail: View {
                   tint: live.rrRecent.isEmpty ? StrandPalette.textTertiary : StrandPalette.metricCyan,
                   frac: live.rrRecent.isEmpty ? nil : min(1, Double(live.rrRecent.count) / 30)),
             .init(title: String(localized: "Connection"),
-                  value: activeConnection && live.encryptedBond ? String(localized: "Encrypted") : activeConnection ? String(localized: "Partial") : ringStreaming ? String(localized: "Streaming") : live.connected ? String(localized: "Connected") : String(localized: "Offline"),
-                  detail: activeConnection && live.encryptedBond ? String(localized: "Controls unlocked") : ringStreaming ? String(localized: "Authenticated ring stream") : String(localized: "Standard HR is not a full bond"),
+                  value: live.linkWords.title,
+                  detail: StrapReadingText.words(live.signal(hasPulse: displayHR != nil)).detail ?? String(localized: "Streaming now"),
                   icon: "lock.shield",
-                  tint: connectionModeColor,
+                  tint: live.link.tone.color,
                   frac: activeConnection && live.encryptedBond ? 1 : activeConnection ? 0.66 : ringStreaming ? 0.66 : live.connected ? 0.33 : nil),
             .init(title: String(localized: "History sync"),
                   value: live.backfilling ? String(localized: "\(live.syncChunksThisSession) parts loaded") : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt),

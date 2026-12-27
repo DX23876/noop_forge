@@ -33,7 +33,7 @@ final class DevicePillStateTests: XCTestCase {
         let pill = DevicePillState.resolve(isArchived: false, isActive: true, isReconnecting: false,
                                            bondRefused: false, isLiveConnected: false, expectsLink: true)
         XCTAssertEqual(pill.label, "Not connected")
-        XCTAssertEqual(pill.tone, .warning)
+        XCTAssertEqual(pill.tone, .neutral, "a strap out of reach is not a fault")
         XCTAssertEqual(
             DevicePillState.resolve(isArchived: false, isActive: true, isReconnecting: false,
                                      bondRefused: false, isLiveConnected: true, expectsLink: true).label,
