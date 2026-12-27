@@ -68,7 +68,7 @@ class QuickLogActivity : Activity() {
                         runCatching {
                             com.noop.core.CoreRead.open(app)
                             val ml = QuickShortcuts.waterMl(app)
-                            val total = com.noop.analytics.HydrationStore.log((app as NoopApplication).repository, ml)
+                            val total = com.noop.analytics.HydrationStore.log(app, (app as NoopApplication).repository, ml)
                             val units = UnitPrefs.system(app)
                             // Beside the goal, as on every page: it reads as the goal only once that is reached.
                             val repo = (app as NoopApplication).repository

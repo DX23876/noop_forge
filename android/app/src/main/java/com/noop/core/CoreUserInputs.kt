@@ -84,6 +84,11 @@ class CoreUserInputs(private val context: Context) {
         change("input.waterWrite", JSONObject().put("rows", JSONArray(rows.map(::waterJSON))))
     }
 
+    /** The day's single drinks and one change to them (core `HydrationEntries`); the core moves the day's water with it. */
+    suspend fun drinks(args: JSONObject): JSONObject = withContext(CoreThreads.inputs) {
+        JSONObject(call("input.drinks", args)).also { if (args.has("action")) CoreShadow.noteDataChanged() }
+    }
+
     suspend fun deleteWater(key: String, day: String? = null) = withContext(CoreThreads.inputs) {
         change(if (day == null) "input.waterDeleteSeries" else "input.waterDelete",
             JSONObject().put("key", key).apply { if (day != null) put("day", day) })

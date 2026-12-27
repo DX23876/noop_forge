@@ -444,7 +444,7 @@ private fun WaterCounter(viewModel: AppViewModel) {
     var totalMl by remember { mutableStateOf<Double?>(null) }
     suspend fun read() { totalMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull() }
     LaunchedEffect(Unit) { read() }
-    fun add(ml: Int) { scope.launch { runCatching { com.noop.analytics.HydrationStore.log(repo, ml) }; read() } }
+    fun add(ml: Int) { scope.launch { runCatching { com.noop.analytics.HydrationStore.log(context, repo, ml) }; read() } }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space3) {
         Row(Modifier.heightIn(min = 52.dp), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = cyan, modifier = Modifier.size(24.dp))

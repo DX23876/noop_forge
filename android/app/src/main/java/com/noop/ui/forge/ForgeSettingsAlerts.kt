@@ -865,6 +865,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
     var rhythm by remember { mutableStateOf(RhythmConsent.isEnabled(context)) }
     var stress by remember { mutableStateOf(BiofeedbackPrefs.checkInEnabled(context)) }
     var nudge by remember { mutableStateOf(BiofeedbackPrefs.autoNudge(context)) }
+    var stressQuiet by remember { mutableStateOf(BiofeedbackPrefs.quietHours(context)) }
     var resonance by remember { mutableStateOf(BiofeedbackPrefs.useResonancePace(context)) }
     fun setAutomatic(value: Boolean) {
         nudge = value
@@ -901,6 +902,10 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             ToggleRow(StudioText.t("Ask on its own"), StudioText.t("With this off you start the breathing yourself."), nudge,
                       onChange = toggleNudge)
             if (nudge) WristChannelShortcut(StressCheckInNotifier.CHANNEL_ID)
+            RowDivider()
+            ToggleRow(StudioText.t("Respect quiet hours"), StudioText.t("Never asks between 10 PM and 7 AM."), stressQuiet) {
+                stressQuiet = it; BiofeedbackPrefs.setQuietHours(context, it)
+            }
             RowDivider()
             ToggleRow(stringResource(R.string.fsp3_hc_resonance), StudioText.t("Breathes at the calm pace found for you."), resonance,
                       info = StudioText.t("Breathe at the pace your last “find my pace” sweep locked in, if you have one. Otherwise a calm 5.5 breaths/min.")) {

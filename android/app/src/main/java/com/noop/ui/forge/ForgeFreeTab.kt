@@ -101,6 +101,36 @@ internal object FreeTab {
     }
 }
 
+/** The bar's two habits, both off until the wearer turns them on (iOS `noop.bottomBarAutoHide`, `noop.tabSwipe`). */
+internal object TabBarHabits {
+    private const val HIDE_KEY = "noop.bottomBarAutoHide"
+    private const val SWIPE_KEY = "noop.tabSwipe"
+
+    /** The bar shrinks to the open tab's symbol while a page scrolls down. */
+    var hides by mutableStateOf(false)
+        private set
+
+    /** A sideways swipe that nothing on the page takes opens the next tab. */
+    var swipes by mutableStateOf(false)
+        private set
+
+    fun load(context: Context) {
+        val prefs = NoopPrefs.of(context)
+        hides = prefs.getBoolean(HIDE_KEY, false)
+        swipes = prefs.getBoolean(SWIPE_KEY, false)
+    }
+
+    fun setHides(context: Context, on: Boolean) {
+        NoopPrefs.of(context).edit().putBoolean(HIDE_KEY, on).apply()
+        hides = on
+    }
+
+    fun setSwipes(context: Context, on: Boolean) {
+        NoopPrefs.of(context).edit().putBoolean(SWIPE_KEY, on).apply()
+        swipes = on
+    }
+}
+
 /** The area whose colour and glow a page takes as a tab (iOS `AppPages.ID.forgeTab`). */
 internal val ForgeTab.area: ForgeTab get() = when {
     !ForgeDesign.preview -> this
@@ -172,6 +202,12 @@ internal fun FreeTabChoice() {
                          columns = if (LocalDensity.current.fontScale > 1.5f) 2 else 3) { tab ->
                 Icon(tab.glyph, contentDescription = null, modifier = Modifier.size(26.dp),
                      tint = if (tab == chosen) forgeTabTint(tab) else Forge.colors.textSecondary)
+            }
+            ToggleRow(StudioText.t("Hide tab bar"), StudioText.t("It shrinks while you scroll down."), TabBarHabits.hides) {
+                TabBarHabits.setHides(context, it)
+            }
+            ToggleRow(StudioText.t("Swipe between tabs"), StudioText.t("A sideways swipe opens the next tab."), TabBarHabits.swipes) {
+                TabBarHabits.setSwipes(context, it)
             }
         }
     }

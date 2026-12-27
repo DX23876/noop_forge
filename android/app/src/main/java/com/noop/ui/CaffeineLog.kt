@@ -200,6 +200,19 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
 
                 CaffeineActiveHint(estimate, hasAnyLog = allIntakes.isNotEmpty())
 
+                // iOS `lateIntakeNudge`: the warning the switch promises, right under the estimate.
+                val lateCount = if (cutoffEnabled) allIntakes.count { isIntakePastCutoff(it, bedtimeMinutes) } else 0
+                if (lateCount > 0) {
+                    Text(
+                        if (lateCount == 1) StudioText.t("A logged caffeine is past your bedtime cutoff. It may still be on board and keep you up. Just a timing heads-up.")
+                        else StudioText.t("%lld logged caffeines are past your bedtime cutoff. They may still be on board and keep you up. Just a timing heads-up.", lateCount),
+                        style = NoopType.footnote,
+                        color = Palette.statusWarningForeground,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                            .background(Palette.statusWarning.copy(alpha = 0.10f)).padding(10.dp),
+                    )
+                }
+
                 CaffeineDivider()
 
                 // Cutoff nudge (PR#566, mvanhorn): the latest you can have caffeine and still clear most of
@@ -207,9 +220,9 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                 // late intake below. A guide from the same half-life model, not a rule.
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(uiString(R.string.l10n_caffeine_log_late_caffeine_nudge_6b2ff690), style = NoopType.body, color = Palette.textPrimary)
+                        Text(StudioText.t("Cutoff before bed"), style = NoopType.body, color = Palette.textPrimary)
                         Text(
-                            uiString(R.string.l10n_caffeine_log_flag_drinks_late_enough_to_still_af311272),
+                            StudioText.t("Warn me when I log caffeine too close to bedtime. A timing guide from your own bedtime, not a measurement."),
                             style = NoopType.footnote,
                             color = Palette.textTertiary,
                         )
@@ -227,7 +240,7 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                             uncheckedTrackColor = Palette.surfaceInset,
                             uncheckedBorderColor = Palette.hairline,
                         ),
-                        modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_caffeine_log_late_caffeine_nudge_6b2ff690) },
+                        modifier = Modifier.semantics { contentDescription = StudioText.t("Warn me about caffeine close to bedtime") },
                     )
                 }
                 if (cutoffEnabled) {
@@ -244,7 +257,7 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                         )
                     }
                     Text(
-                        uiString(R.string.l10n_caffeine_log_have_your_last_caffeine_by_about_16b09033, clockLabel(cutoffMinutes), clockLabel(bedtimeMinutes)),
+                        StudioText.t("Stop caffeine after about %@ to keep most of it cleared by %@.", clockLabel(cutoffMinutes), clockLabel(bedtimeMinutes)),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
                     )
@@ -312,7 +325,7 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                                 }
                             }
                             if (!fromJournal) {
-                                CaffeineRemoveButton {
+                                CaffeineRemoveButton(StudioText.t("Remove caffeine intake at %@", caffeineTime(intake, context))) {
                                     intakes = removeCaffeineIntake(context, intake.id)
                                 }
                             }
@@ -346,12 +359,16 @@ private fun CaffeineActiveHint(estimate: CaffeineActiveEstimate, hasAnyLog: Bool
     }
 }
 
+/** One whole sentence per case, as iOS `activeDetail`, so no language gets joined pieces. */
 private fun caffeineActiveDetail(estimate: CaffeineActiveEstimate): String {
-    val parts = ArrayList<String>()
-    estimate.hoursSinceMostRecentActive?.let { parts.add(uiString(R.string.caffeine_most_recent_intake_ago, caffeineHoursLabel(it))) }
-    if (estimate.activeIntakeCount > 1) parts.add(uiPlural(R.plurals.caffeine_intakes_in_estimate, estimate.activeIntakeCount, estimate.activeIntakeCount))
-    val lead = if (parts.isEmpty()) "" else parts.joinToString(" · ") + ". "
-    return lead + StudioText.t("Rough guide only, based on what you logged.")
+    val recent = estimate.hoursSinceMostRecentActive?.let(::caffeineHoursLabel)
+    val count = estimate.activeIntakeCount
+    return when {
+        recent != null && count > 1 -> StudioText.t("most recent intake about %@ ago · %lld intakes still in the estimate. Rough guide only, based on what you logged.", recent, count)
+        recent != null -> StudioText.t("most recent intake about %@ ago. Rough guide only, based on what you logged.", recent)
+        count > 1 -> StudioText.t("%lld intakes still in the estimate. Rough guide only, based on what you logged.", count)
+        else -> StudioText.t("Rough guide only, based on what you logged.")
+    }
 }
 
 private fun caffeineHoursLabel(hrs: Double): String {
@@ -360,11 +377,13 @@ private fun caffeineHoursLabel(hrs: Double): String {
     return if (r == 1) StudioText.t("1 hour") else StudioText.t("%lld hours", r)
 }
 
+/** #1821: the reader's chosen clock, not the raw device format. */
+private fun caffeineTime(intake: CaffeineIntake, context: Context): String = java.text.SimpleDateFormat(
+    ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)), java.util.Locale.getDefault(),
+).format(java.util.Date(intake.atEpochSec * 1000L))
+
 private fun caffeineIntakeLabel(intake: CaffeineIntake, context: Context): String {
-    // #1821: the reader's chosen clock, not the raw device format.
-    val time = java.text.SimpleDateFormat(
-        ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)), java.util.Locale.getDefault(),
-    ).format(java.util.Date(intake.atEpochSec * 1000L))
+    val time = caffeineTime(intake, context)
     return if (intake.mg != null) StudioText.t("%@ · %lld mg", time, intake.mg.roundToInt()) else StudioText.t("%@ · amount not logged", time)
 }
 
@@ -408,7 +427,7 @@ private fun CaffeineChip(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CaffeineRemoveButton(onClick: () -> Unit) {
+private fun CaffeineRemoveButton(spoken: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Text(
         uiString(R.string.l10n_caffeine_log_remove_e963907d),
@@ -419,6 +438,7 @@ private fun CaffeineRemoveButton(onClick: () -> Unit) {
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.statusCritical.copy(alpha = 0.5f), shape)
             .clickable(onClick = onClick)
+            .semantics { contentDescription = spoken }
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
 }

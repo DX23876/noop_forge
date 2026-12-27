@@ -117,6 +117,17 @@ extension WhoopStore {
         }
     }
 
+    /// Moves one stored value by `delta` in one statement, never below zero: a drink taken back or corrected. What
+    /// the value holds beyond the changed entry stays, so water whose single drinks are unknown is not lost with it.
+    public func adjustMetricSeries(by delta: Double, day: String, key: String, deviceId: String) async throws {
+        try syncWrite { db in
+            try db.execute(sql: """
+                INSERT INTO metricSeries (deviceId, day, key, value) VALUES (?, ?, ?, MAX(?, 0))
+                ON CONFLICT(deviceId, day, key) DO UPDATE SET value = MAX(value + ?, 0)
+                """, arguments: [deviceId, day, key, delta, delta])
+        }
+    }
+
     /// How long an applied entry id is remembered: the watch link's own registry window (30 days).
     public static let appliedAddRetention: TimeInterval = 30 * 86_400
 

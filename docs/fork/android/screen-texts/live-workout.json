@@ -1,4 +1,4 @@
-{"open_at_most": 161, "texts": [
+{"open_at_most": 159, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -149,8 +149,6 @@
   {"text": "Search workouts", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Double tap to select", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Indoor", "file": "WorkoutSelectionScreen.swift", "why": "open"},
-  {"text": "GPS adds live distance, pace and a route.", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
-  {"text": "The workout keeps its duration and heart rate without a route.", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "Offline, through headphones unless you allow the speaker.", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "Starts the selected workout", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "View active workout", "file": "WorkoutStartControl.swift", "why": "open"},

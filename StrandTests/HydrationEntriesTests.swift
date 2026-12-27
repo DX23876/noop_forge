@@ -2,7 +2,7 @@ import XCTest
 @testable import Strand
 
 /// #798 - the per-entry hydration list (add / delete / edit / total). The day total banked into
-/// `metricSeries` is always re-derived from this list, so the math here is the source of truth for an
+/// `metricSeries` moves by the list's difference, so water without an entry stays in an
 /// edited day. These pin: a non-positive amount never enters the list, deleting/editing keeps the total
 /// non-negative and self-consistent, and an edit to 0 is a delete (no zero rows linger).
 final class HydrationEntriesTests: XCTestCase {
@@ -80,5 +80,11 @@ final class HydrationEntriesTests: XCTestCase {
         let a = entry(30)
         let after = HydrationEntries.updating([a], id: UUID(), amountMl: 999)
         XCTAssertEqual(after.first?.amountMl, 30)
+    }
+
+    func testTheDayMovesByTheDifferenceOnly() {
+        let a = entry(250), b = entry(500)
+        XCTAssertEqual(HydrationEntries.change(from: [a, b], to: HydrationEntries.removing([a, b], id: a.id)), -250)
+        XCTAssertEqual(HydrationEntries.change(from: [a], to: HydrationEntries.updating([a], id: a.id, amountMl: 400)), 150)
     }
 }
