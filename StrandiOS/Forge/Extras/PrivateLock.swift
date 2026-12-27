@@ -75,12 +75,13 @@ final class PrivateLock: ObservableObject {
     /// Without the check, by the button on a phone that has no code.
     func openUnchecked(_ area: PrivateArea) { opened.insert(area) }
 
-    /// Putting a lock on needs nothing; taking it off needs the check, else anybody holding the phone could do it.
+    /// Putting a lock on needs nothing but a phone that can open it again; without a code it stays off and the page says why.
+    /// Taking it off needs the check, else anybody holding the phone could do it.
     func setLocked(_ on: Bool, _ area: PrivateArea) async -> Outcome {
+        if on, !LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) { return .noCode }
         var outcome = Outcome.opened
         if !on, !opened.contains(area) { outcome = await check() }
-        // A phone without a code cannot lock anything, so there the lock can go without a check.
-        if on, !LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) { outcome = .noCode }
+        // Without a code there is nothing to check, so there a lock can go.
         guard outcome != .refused else { return .refused }
         UserDefaults.standard.set(on, forKey: area.key)
         locked = Self.read()
