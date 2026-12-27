@@ -170,11 +170,12 @@ public protocol PushHTTP: Sendable {
 }
 
 /// The whole push for hosts that run the loop in Swift (iOS, macOS): capabilities, then runs until the cycle
-/// settles or `maxRuns` is spent.
+/// settles or `maxRuns` is spent. `sending` names the data type of each batch before it goes out, for the status.
 public enum PushClient {
     public static func push(endpoint: PushEndpointPolicy.ValidEndpoint, token: String, sourceId: String,
                             store: PushKeyValueStore, source: PushSnapshotSource, http: PushHTTP,
                             today: String, timeZone: TimeZone, maxRuns: Int = 32,
+                            sending: @escaping @Sendable (String) -> Void = { _ in },
                             destinationStillCurrent: @escaping @Sendable () -> Bool = { true }) async throws -> PushReport {
         var report = PushReport(outcome: .complete)
         for _ in 0..<max(1, maxRuns) {
@@ -193,7 +194,7 @@ public enum PushClient {
                 report.capabilities = session.capabilities.wireNames
                 report.protocolVersion = session.capabilities.version.rawValue
                 guard let run = session.run else { return report }
-                let transport = HTTPTransport(http: http, url: endpoint.url, token: token)
+                let transport = HTTPTransport(http: http, url: endpoint.url, token: token, sending: sending)
                 let result = try await PushRunner.drive(run, transport: transport,
                                                         destinationStillCurrent: destinationStillCurrent)
                 report.acceptedBatches += result.acceptedBatches
@@ -209,8 +210,10 @@ public enum PushClient {
         let http: PushHTTP
         let url: String
         let token: String
+        let sending: @Sendable (String) -> Void
         func post(_ batch: PushBatch) async -> PushDeliveryOutcome {
-            await http.post(url, headers: PushRequests.batchHeaders(token: token, contentEncoding: nil), body: batch.body)
+            sending(batch.stream.wireName)
+            return await http.post(url, headers: PushRequests.batchHeaders(token: token, contentEncoding: nil), body: batch.body)
         }
     }
 }
