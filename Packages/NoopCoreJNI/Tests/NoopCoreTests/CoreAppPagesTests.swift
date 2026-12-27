@@ -58,7 +58,7 @@ final class CoreAppPagesTests: XCTestCase {
         XCTAssertEqual(Set(lists.keys), Set(AppPages.Tab.allCases.map(\.rawValue)))
         func rows(_ list: String) throws -> [[String: Any]] { try XCTUnwrap(lists[list]).flatMap { $0["rows"] as? [[String: Any]] ?? [] } }
         XCTAssertEqual(try rows("health").compactMap { $0["id"] as? String }, AppPages.list(.health, everything).flatMap(\.rows).map(\.id.rawValue))
-        XCTAssertEqual(try rows("history").first { $0["id"] as? String == "dailyRhythm" }?["subtitle"] as? String, "Experiment · Your rhythm age")
+        XCTAssertEqual(try rows("history").first { $0["id"] as? String == "dailyRhythm" }?["subtitle"] as? String, "Experiment · When you move over the day")
     }
 
     /// The usability round (2026-12-26) moved these pages out of the tabs' lists. Each still has a home and the search.

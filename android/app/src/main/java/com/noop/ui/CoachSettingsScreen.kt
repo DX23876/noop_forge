@@ -164,7 +164,7 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     // its own key instead of leaving one that belongs to the old provider and nothing to fix it with.
                     var changingProvider by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
                     if (changingProvider) CoachSetup(vm)
-                    else CoachNavRow(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), provider.displayName) {
+                    else CoachNavRow(com.noop.core.StudioText.t("Connect an AI service"), provider.displayName) {
                         changingProvider = true
                     }
                     if (provider == com.noop.ai.AiProvider.CHATGPT) {

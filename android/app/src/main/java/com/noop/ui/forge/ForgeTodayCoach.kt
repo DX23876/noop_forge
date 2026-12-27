@@ -140,7 +140,7 @@ private fun CoachLauncher(card: CoreCoach.TodayCard, onCancel: () -> Unit, onHan
     SettingsColumn {
         PageTitle(card.title, onCancel)
         if (!configured) {
-            Text(stringResource(R.string.l10n_coach_screen_connect_a_provider_6967f288), style = Forge.type.headline, color = colors.accent,
+            Text(com.noop.core.StudioText.t("Connect an AI service"), style = Forge.type.headline, color = colors.accent,
                  modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onConnect).padding(vertical = 6.dp))
             return@SettingsColumn
         }

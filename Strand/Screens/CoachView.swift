@@ -558,9 +558,12 @@ struct CoachView: View {
                                  : String(localized: "\(identityStore.identity.name), your coach"))
             .accessibilityHint(Text("Coach settings"))
 
-            headerCircle("square.and.pencil", label: Text("New chat")) { coach.newConversation() }
-                .disabled(coach.sending || coach.messages.isEmpty)
-                .opacity(coach.sending || coach.messages.isEmpty ? 0.45 : 1)
+            // Nothing to start anew before the first message: no dimmed button then, only while an answer is on its way.
+            if !coach.messages.isEmpty {
+                headerCircle("square.and.pencil", label: Text("New chat")) { coach.newConversation() }
+                    .disabled(coach.sending)
+                    .opacity(coach.sending ? 0.45 : 1)
+            }
 
             Menu {
                 chatMenuSection
@@ -868,14 +871,14 @@ struct CoachView: View {
             Spacer()
             // The coach's own face rather than a sparkle: it is a person to talk to once connected.
             CoachAvatarView(size: 72)
-            Text("Connect a provider to start")
+            Text("Connect an AI service to start")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
-            // Three plain promises before the key: whose key it is, what the coach may read, and that the
+            // Three plain promises first: what it needs, what the coach may read, and that the
             // rest of the app does not depend on it.
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                notConnectedLine("key.fill",
-                                 Text("The key is yours. Nothing leaves \(Platform.deviceNounPhrase) until you connect and ask."))
+                notConnectedLine("link",
+                                 Text("The coach answers through an AI service you choose. Nothing leaves \(Platform.deviceNounPhrase) until you connect and ask."))
                 notConnectedLine("eye",
                                  Text("It reads only what you allow, and says so when data is missing."))
                 notConnectedLine("checkmark.circle",
@@ -883,7 +886,7 @@ struct CoachView: View {
             }
             .frame(maxWidth: 420, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space4)
-            NoopButton("Connect a provider", systemImage: "link", kind: .primary) { activeSheet = .settings }
+            NoopButton("Connect an AI service", systemImage: "link", kind: .primary) { activeSheet = .settings }
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

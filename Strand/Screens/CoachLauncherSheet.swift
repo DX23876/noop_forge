@@ -111,7 +111,7 @@ struct CoachLauncherSheet: View {
             dismiss()
             router.openCoach()
         } label: {
-            Text("Connect a provider")
+            Text("Connect an AI service")
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .padding(.horizontal, 14).padding(.vertical, 10)

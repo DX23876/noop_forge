@@ -467,7 +467,7 @@ struct ForgeLogWeightRow: View {
                 Spacer(minLength: 8)
                 if saved == nil {
                     Button { withAnimation(.snappy) { picksDay.toggle() } } label: {
-                        Text(verbatim: dayName).foregroundStyle(ForgeColor.accent).tapArea(10)
+                        pill(Text(verbatim: dayName))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Day: \(dayName)"))
@@ -514,7 +514,15 @@ struct ForgeLogWeightRow: View {
     }
 
     private func link(_ title: LocalizedStringKey, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) { Text(title).foregroundStyle(ForgeColor.accent).tapArea(10) }.buttonStyle(.plain)
+        Button(action: run) { pill(Text(title)) }.buttonStyle(.plain)
+    }
+
+    /// A quiet capsule 32 points tall in a 44 point target: as bare 12 point words these did not read as buttons.
+    private func pill(_ text: Text) -> some View {
+        text.font(ForgeFont.footnoteStrong).foregroundStyle(ForgeColor.accent)
+            .padding(.horizontal, 12).frame(minHeight: 32)
+            .background(Capsule().fill(ForgeColor.fill))
+            .frame(minHeight: 44).contentShape(Rectangle())
     }
 
     /// The last weigh-in stands in the field until the wearer types; a value they are typing is never replaced.

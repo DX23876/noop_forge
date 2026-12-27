@@ -370,8 +370,8 @@ enum AppPages {
             return [Group(title: String(localized: "Over time"), rows: [
                 Row(id: .trends, subtitle: String(localized: "Charge, Effort and Rest over months"), topic: .heart),
                 Row(id: .weeklyReport, subtitle: String(localized: "Your week read back"), topic: .journal),
-                Row(id: .dailyRhythm, subtitle: String(localized: "Your rhythm age"), topic: .sleep, lab: true),
-            ]), Group(title: String(localized: "Compare"), rows: [
+                Row(id: .dailyRhythm, subtitle: String(localized: "When you move over the day"), topic: .sleep, lab: true),
+            ]), Group(title: String(localized: "Look closer"), rows: [
                 Row(id: .whatWorks, subtitle: String(localized: "What went together with your scores"), topic: .coach),
                 Row(id: .allMetrics, subtitle: String(localized: "Every measure and its history"), topic: .device),
                 Row(id: .compare, subtitle: String(localized: "Measures side by side"), topic: .water),

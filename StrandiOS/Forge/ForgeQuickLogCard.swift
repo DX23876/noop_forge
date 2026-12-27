@@ -55,6 +55,14 @@ struct ForgeQuickLogCard: View {
                     .accessibilityAddTraits(mood.scale == step.value ? .isSelected : [])
                 }
             }
+            // The two ends in words, so the row says which way it runs.
+            HStack {
+                Text(verbatim: mood.steps.first?.word ?? "")
+                Spacer(minLength: 8)
+                Text(verbatim: mood.steps.last?.word ?? "")
+            }
+            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            .accessibilityHidden(true)
         }
     }
 
