@@ -18,7 +18,6 @@
     </plurals>
     <string name="forge_h_tomorrow_estimate_from_last_night">Une estimation à partir de l\'Effort du jour et de ta dernière nuit évaluée, pas une mesure.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, estimation. %2$s. %3$s</string>
-    <string name="forge_h_hr_asleep">Endormi</string>
     <plurals name="forge_h_hr_pre_about">
         <item quantity="one">Proche de ta valeur habituelle de %1$d dans la demi-heure avant le sommeil, sur %2$d nuit.</item>
         <item quantity="many">Proche de ta valeur habituelle de %1$d dans la demi-heure avant le sommeil, sur %2$d de nuits.</item>

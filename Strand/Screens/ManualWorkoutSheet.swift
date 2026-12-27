@@ -204,7 +204,7 @@ struct ManualWorkoutSheet: View {
                         .font(StrandFont.subhead)
                         .accessibilityLabel("Start date and time")
                     Divider().overlay(StrandPalette.hairline)
-                    DatePicker("End", selection: $end, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
+                    DatePicker(String(localized: "time.end", defaultValue: "End"), selection: $end, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                         .font(StrandFont.subhead)
                         .accessibilityLabel("End date and time")
                     Divider().overlay(StrandPalette.hairline)
@@ -269,7 +269,7 @@ struct ManualWorkoutSheet: View {
                         .labelsHidden()
                         .accessibilityLabel("Start date and time")
                 }
-                field(String(localized: "End")) {
+                field(String(localized: "time.end", defaultValue: "End")) {
                     DatePicker("", selection: $end, in: ...Date(),
                                displayedComponents: [.date, .hourAndMinute])
                         .labelsHidden()

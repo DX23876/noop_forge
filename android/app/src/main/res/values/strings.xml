@@ -124,7 +124,6 @@
 
     <string name="timeline_subtitle">Every second of your day. Drag back up to 3 days.</string>
     <string name="timeline_zoomed_in">Zoomed in · drag to pan · hold to read</string>
-    <string name="timeline_lane_heart">Heart</string>
     <string name="timeline_min">MIN</string>
     <string name="timeline_max">MAX</string>
 
@@ -273,7 +272,6 @@
     <string name="l10n_live_session_screen_guardianringcolor_f20ad757" translatable="false">guardianRingColor</string>
     <string name="l10n_live_session_screen_session_ring_statelabel_long_press_to_42ac1b3b">Session ring. %1$s. Long-press to show heart rate.</string>
     <string name="l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead">The strap signal was gone for 10 minutes, so the session ended itself.</string>
-    <string name="l10n_live_workout_screen_cadence_68af11f0">Cadence</string>
     <string name="l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c">Lab Book keeps your own numbers - it doesn\'t test, read, or judge them, and it\'s not medical advice. Everything stays on this phone.</string>
     <string name="l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702">Stored as %1$s.</string>
     <string name="l10n_marker_editor_screen_type_in_a_number_from_your_c2f4ffb8">Type in a number from your own report. It stays on this phone.</string>
@@ -850,7 +848,6 @@
     <string name="vo2max_method_unknown">On-device · Unknown method</string>
     <string name="today_source_fitbit">Fitbit</string>
     <string name="today_source_garmin">Garmin</string>
-    <string name="today_readiness_push">Push</string>
     <string name="today_card_stress_subtitle">Autonomic load</string>
     <string name="today_readiness_wear_for_nights">Wear the strap for a few nights and your readiness read will appear here.</string>
     <string name="today_readiness_rhr_good">at or below baseline</string>
@@ -859,7 +856,6 @@
     <string name="today_readiness_load_building_fast">building fast (acute:chronic %1$s) - watch fatigue</string>
     <string name="today_readiness_load_spiking">spiking (acute:chronic %1$s) - higher injury risk</string>
     <string name="today_action_show_workout">Show workout detail</string>
-    <string name="today_contributors">Contributors</string>
     <string name="today_unit_rpm">rpm</string>
     <string name="today_vs_your_baseline">vs your baseline</string>
     <string name="today_what_drove_charge">What drove Recovery</string>
@@ -966,7 +962,6 @@
     <string name="coach_token_warning">" · may exceed small context windows"</string>
     <string name="coach_settings_subtitle">What the coach may read, how it is told to answer, and when it writes to you.</string>
     <string name="coach_morning_brief_desc">A local notification with today\'s readiness + training plan, generated on-device each morning.</string>
-    <string name="coach_morning_brief_time">Time</string>
     <string name="coach_morning_brief_best_effort">Best-effort: Android decides exactly when a backgrounded app wakes to generate it.</string>
     <string name="coach_save_to_journal">Save to Journal</string>
     <string name="coach_status_suffix">: %1$s</string>
@@ -1019,7 +1014,6 @@
     <string name="raw_diag_ecg_probe">WHOOP MG ECG turn-on probe</string>
     <string name="raw_diag_ecg_probe_running">A capture may still be running on this strap. The verdict goes to the strap log.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today your way, heart rate any app can read, and Italian</string>
-    <string name="forge_asleep">Asleep</string>
     <string name="forge_no_nights">No nights yet. Wear the strap to bed and sync in the morning.</string>
     <string name="forge_sl_in_bed_full">%1$s in bed · %2$d%% efficiency · %3$s</string>
     <string name="forge_average_value">Average %1$s</string>
@@ -1043,7 +1037,6 @@
     <string name="forge_backup_importing">Importing. A large backup can take many minutes; keep Forge open.</string>
     <string name="forge_backup_too_large">This backup is unusually large. Import it anyway?</string>
     <string name="forge_backup_import_anyway">Import anyway</string>
-    <string name="forge_working">Working…</string>
     <string name="forge_strap_log_share">Share strap log</string>
     <string name="forge_strap_log_detail">For a bug report: what the app and the strap exchanged recently.</string>
     <string name="forge_version">Version %1$s</string>
@@ -1230,12 +1223,10 @@
     <string name="coach_stop_reply">Stop the reply</string>
     <string name="coach_identity_subtitle">Name, picture and tone</string>
     <string name="coach_identity_photo_note">Your photo stays on this phone. The coach is never shown your picture — only its name and tone reach your provider.</string>
-    <string name="coach_voice_grounded">Grounded</string>
     <string name="coach_memory_subtitle">What the coach remembers about you</string>
     <string name="coach_memory_forget_all_title">Forget everything?</string>
     <string name="coach_memory_forget_all_body">Every fact the coach remembers is deleted. This cannot be undone.</string>
     <string name="forge_goals_past_reached">Reached</string>
-    <string name="forge_goals_past_set_aside">Set aside</string>
     <string name="coach_goals_journey">Goals &amp; journey</string>
 
     <string name="forge_st_subtitle">Sets, rest timers and weights</string>
@@ -1392,7 +1383,6 @@
 
     <!-- Training plans: the plan list, a plan's page, the builder and the ready-made plans. -->
     <string name="forge_plan_rows_sub">Several plans, one at a time</string>
-    <string name="forge_plan_following">Following</string>
     <string name="forge_plan_none_title">No plans yet</string>
     <string name="forge_plan_none_detail">Build one from a few answers, take a ready-made one, or start empty.</string>
     <string name="forge_plan_block_deload_detail">A lighter week: sessions are prescribed at %1$d %% of their load.</string>
@@ -1452,13 +1442,11 @@
     <string name="forge_hl_on_phone">On this phone</string>
     <string name="forge_hl_nightly">From your nightly readings</string>
     <string name="forge_hl_five_years">± 5 yr</string>
-    <string name="forge_in_setup">Setup</string>
     <string name="forge_mind_overline">Mood check-in</string>
     <string name="forge_sl_tonight_target">tonight\'s target</string>
     <string name="forge_sl_selected_night">Selected night</string>
     <string name="forge_sl_marker_mean">marker = your mean</string>
     <string name="forge_st_vs_baseline">vs 30-day baseline</string>
-    <string name="forge_hl_contributors">Contributors</string>
     <string name="forge_ih_dose_response">Dose-response</string>
     <string name="forge_roadmap_report_detail">Builds a log you can attach, nothing is sent on its own</string>
     <string name="forge_roadmap_suggest">Suggest something</string>
@@ -1502,7 +1490,6 @@
         <item quantity="one">%1$d year</item>
         <item quantity="other">%1$d years</item>
     </plurals>
-    <string name="fsp2_detail_searching">Searching for your WHOOP… make sure it\'s charged, on your wrist, and the official WHOOP app isn\'t connected to it.</string>
     <string name="fsp2_keep_title">Staying connected</string>
     <string name="fsp2_hrs_phone_title">Via this phone</string>
     <string name="fsp2_hrs_phone_blurb">Acts as a standard Bluetooth heart-rate sensor. Works with every strap. Keeps sharing until you turn it off.</string>
@@ -1541,7 +1528,6 @@
     <string name="wt_open_page">Weight trend, forecast and reports</string>
     <string name="wt_empty_body">Log one and Forge will track the trend behind the daily ups and downs. Weigh-ins from Health Connect show up here too.</string>
     <string name="wt_basis_low_short">Lowest of 10 days</string>
-    <string name="wt_time">Time</string>
     <string name="wt_tint_pink">Pink</string>
     <string name="wt_tint_orange">Orange</string>
     <string name="wt_tint_yellow">Yellow</string>
@@ -1719,10 +1705,7 @@
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_vb_counted">%1$d of %2$d in your usual range</string>
     <string name="score_names_in_my_language_detail">Recovery, Strain and Sleep keep their English names in every language. Switch this on to name them in the app\'s language.</string>
-    <string name="jb_stage_clear">Clear</string>
-    <string name="jb_time">Time</string>
     <string name="jb_options">Options</string>
-    <string name="jb_set">Set</string>
     <plurals name="jb_minutes_long">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>

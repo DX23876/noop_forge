@@ -1,4 +1,4 @@
-{"open_at_most": 111, "strings": [
+{"open_at_most": 110, "strings": [
   {"name": "l10n_workouts_screen_enter_a_sport_a_positive_duration_3da88ad5", "why": "open"},
   {"name": "l10n_workouts_screen_re_label_as_33fec7b2", "why": "open"},
   {"name": "l10n_workouts_screen_show_more_more_remaining_remaining_d1662e67", "why": "open"},
@@ -84,7 +84,6 @@
   {"name": "forge_lg_rest", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "forge_lg_remove_set_q", "why": "open"},
   {"name": "forge_lw_when", "why": "open"},
-  {"name": "forge_plan_following", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "forge_plan_none_title", "why": "open"},
   {"name": "forge_plan_none_detail", "why": "open"},
   {"name": "forge_plan_block_deload_detail", "why": "open"},

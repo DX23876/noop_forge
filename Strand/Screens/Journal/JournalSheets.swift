@@ -1379,7 +1379,7 @@ struct JournalStackEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        JournalSheetFrame(title: String(localized: "Set")) {
+        JournalSheetFrame(title: String(localized: "journal.stack.set", defaultValue: "Set")) {
             TextField(String(localized: "Name, for example Morning"), text: $stack.name).textFieldStyle(.roundedBorder)
             ForEach(stack.items.indices, id: \.self) { i in
                 let entry = model.entries[stack.items[i].behaviourId]

@@ -20,7 +20,6 @@
     <string name="forge_h_tomorrow_spoken">%1$s, Schätzung. %2$s. %3$s</string>
     <!-- Where a night came from and how much of it was measured (NightRecord). -->
     <!-- The heart rate around the night (NightHeartRate). Descriptive only. -->
-    <string name="forge_h_hr_asleep">Im Schlaf</string>
     <plurals name="forge_h_hr_pre_about">
         <item quantity="one">Etwa dein üblicher Wert von %1$d in der halben Stunde vor dem Schlafen, aus %2$d Nacht.</item>
         <item quantity="other">Etwa dein üblicher Wert von %1$d in der halben Stunde vor dem Schlafen, aus %2$d Nächten.</item>
