@@ -79,7 +79,8 @@ enum CoreWorkoutVoice {
         case "workout.voice.sport":
             // Whether the sport reads speed rather than pace, for the recap after the workout.
             let offers = WorkoutVoiceDecider.supportsAutoPause(sport: args["sport"] as? String ?? "", gps: true)
-            return #"{"usesSpeed":\#(usesSpeed),"autoPause":\#(offers)}"#
+            let family = SessionMeasures.family(sport: args["sport"] as? String ?? "").rawValue
+            return #"{"usesSpeed":\#(usesSpeed),"autoPause":\#(offers),"family":"\#(family)"}"#
         case "workout.voice.phase":
             decider.phaseCue(at: snapshot.now)
             return #"{"ok":true}"#

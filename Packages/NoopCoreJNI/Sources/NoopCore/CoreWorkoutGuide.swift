@@ -35,6 +35,9 @@ enum CoreWorkoutGuide {
         var untilBpm: Int? = nil
         /// That pulse as the screen says it ("Until pulse 120").
         var untilLine: String? = nil
+        /// The phase is one to run in, for the beat of the steps; `phaseSeconds` is how long it has gone on.
+        var isWork = false
+        var phaseSeconds = 0.0
     }
 
     static func decode<T: Decodable>(_ type: T.Type, _ json: String?) -> T? {
@@ -112,6 +115,8 @@ enum CoreWorkoutGuide {
         out.countdown = paused ? nil : plan.countdown(seconds: seconds, meters: meters)
         out.untilBpm = current?.untilBpm
         out.untilLine = current?.untilBpm.map(IntervalText.untilPulse)
+        out.isWork = current?.kind == .work
+        out.phaseSeconds = max(0, seconds - plan.phaseStartedSeconds)
         return out
     }
 }
