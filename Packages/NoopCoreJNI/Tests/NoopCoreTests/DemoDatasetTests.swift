@@ -359,7 +359,7 @@ final class DemoDatasetTests: XCTestCase {
         let before = try await days()
         let person = DemoDataset.person(today: now)
         _ = await CoreAnalysis.run(store: store, deviceId: DemoDataset.deviceId,
-                                   profile: .init(age: Double(person.ageYears), sex: "male", weightKg: 73, heightCm: 180,
+                                   profile: .init(age: person.ageYears, sex: "male", weightKg: 73, heightCm: 180,
                                                   hrMaxOverride: 0))
         let after = try await days()
         XCTAssertEqual(before[0], after[0], "the shown days")
