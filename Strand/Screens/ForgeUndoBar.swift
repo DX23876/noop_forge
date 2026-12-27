@@ -166,6 +166,7 @@ struct ForgeUndoBar: View {
             .shadow(color: Color.black.opacity(0.12), radius: 8, y: 2)
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
+            .footBar()
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .id(notice.id)
             .accessibilityElement(children: .contain)

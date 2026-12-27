@@ -18,6 +18,16 @@ struct IntelligenceView: View {
     // leaf-scoping pattern), so a tick refreshes only that note.
 
     @State private var range: IntelRange = .month
+    @WatchedRepository(.refresh) private var repo: Repository
+
+    /// Newest first: what this phone scored, or the stored days while it has scored none itself. With an imported
+    /// history the page said "No scored nights yet" beside months of them; Android reads the stored days as well.
+    private var results: [IntelligenceEngine.Computed] {
+        guard intelligence.results.isEmpty else { return intelligence.results }
+        return repo.days.reversed()
+            .filter { $0.recovery != nil || $0.strain != nil || ($0.totalSleepMin ?? 0) > 0 }
+            .map { .init(stored: $0, source: repo.importedSleep[$0.day] == nil ? .computed : .whoopImport) }
+    }
 
     // Effort display scale (#268) — routes every Effort value/label on this screen. Display-only.
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
@@ -55,7 +65,7 @@ struct IntelligenceView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
-            } else if let note = intelligence.note {
+            } else if results.isEmpty, let note = intelligence.note {
                 NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
                     HStack(alignment: .top, spacing: NoopMetrics.rowSpacing) {
                         Image(systemName: "moon.zzz.fill").foregroundStyle(StrandPalette.chargeColor)
@@ -64,7 +74,7 @@ struct IntelligenceView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-            } else if intelligence.results.isEmpty {
+            } else if results.isEmpty {
                 // While the strap is mid-offload, say so — "no days" reads as final otherwise (#77). The
                 // note owns the `LiveState` observation in its own leaf so the chunk count ticks without
                 // re-rendering Intelligence (identical output to the prior inline check).
@@ -121,10 +131,10 @@ struct IntelligenceView: View {
 
     /// The day list narrowed to the selected window. `nil` cutoff (ALL) shows everything.
     private var filtered: [IntelligenceEngine.Computed] {
-        guard let n = range.days else { return intelligence.results }
+        guard let n = range.days else { return results }
         let date = Calendar.current.date(byAdding: .day, value: -(n - 1), to: Date()) ?? Date()
         let cutoff = Self.dayFmt.string(from: date)
-        return intelligence.results.filter { $0.day >= cutoff }
+        return results.filter { $0.day >= cutoff }
     }
 
     private static let dayFmt: DateFormatter = {
@@ -141,16 +151,16 @@ struct IntelligenceView: View {
     /// oldest→newest, so each series is reversed. `nil` (and the card hidden) until there are
     /// enough scored nights to anchor honestly — never a fabricated number.
     private var forecast: RecoveryForecast? {
-        let charge = intelligence.results.compactMap { $0.recovery }.reversed()
-        let effort = intelligence.results.compactMap { $0.strain }.reversed()
+        let charge = results.compactMap { $0.recovery }.reversed()
+        let effort = results.compactMap { $0.strain }.reversed()
         // Planned sleep tonight = the recent typical night (the honest "if you sleep ~Xh"
         // assumption surfaced in the card), from the scored nights that have a sleep total.
-        let sleeps = intelligence.results.compactMap { $0.sleepMin }
+        let sleeps = results.compactMap { $0.sleepMin }
         let plannedHours = sleeps.isEmpty ? RecoveryForecaster.defaultNeedHours
             : (sleeps.reduce(0, +) / Double(sleeps.count)) / 60.0
         return RecoveryForecaster.forecast(recentCharge: Array(charge),
                                            recentEffort: Array(effort),
-                                           todayEffort: intelligence.results.first?.strain,
+                                           todayEffort: results.first?.strain,
                                            plannedSleepHours: plannedHours)
     }
 

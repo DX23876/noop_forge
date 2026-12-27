@@ -151,7 +151,8 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
     val wind = remember { com.noop.alarm.WindDownStore.from(context) }
     val wakeSet = remember { com.noop.alarm.SmartAlarmStore.from(context).hasSetWakeTime }
     val need = wind.sleepNeedMinutes
-    val bed = rememberTomorrowWake(viewModel).minusMinutes(need.toLong())
+    val wake = rememberTomorrowWake(viewModel)
+    val bed = wake.minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         YouFact(Icons.Rounded.Bedtime, stringResource(R.string.forge_you_sleep_need),
@@ -159,7 +160,7 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
                 com.noop.core.StudioText.t(if (wind.hasLearnedSleepNeed) "from your nights" else "typical for adults"),
                 colors.rest, Modifier.weight(1f), onClick = null)
         YouFact(Icons.Rounded.Hotel, stringResource(R.string.forge_you_bedtime), bed.format(clock),
-                if (wakeSet) stringResource(R.string.forge_you_from_wake) else com.noop.core.StudioText.t("Set your wake time"),
+                if (wakeSet) stringResource(R.string.forge_you_from_wake) else com.noop.core.StudioText.t("if you get up at %@", wake.format(clock)),
                 colors.rest, Modifier.weight(1f), onClick = onAlarms)
     }
 }

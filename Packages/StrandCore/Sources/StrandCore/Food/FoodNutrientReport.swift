@@ -138,7 +138,8 @@ public enum FoodNutrientReport {
         let end = WeightSeries.date(forDay: day) ?? Date()
         let start = Calendar.current.date(byAdding: .day, value: -(windowDays - 1), to: end) ?? end
         let from = StoreReader.localDayKey(start)
-        let entries = (try? await store.foodLogEntries(from: from, to: day)) ?? []
+        // Named in the app language, so a food logged in two languages is one source and reads as the plate does.
+        let entries = await FoodLog.named((try? await store.foodLogEntries(from: from, to: day)) ?? [])
         return report(entries: entries, from: from, to: day, references: references)
     }
 

@@ -172,8 +172,8 @@ enum CoreBackupChecks {
             "couldNotTitle": String(localized: "Couldn't check this backup"),
             "couldNotText": String(localized: "Forge couldn't read the file. Check that the backup folder is still there, then try again."),
             "savedChecked": String(localized: "Saved a backup to your folder and read it back in full: it is whole."),
-            "bellTitle": String(localized: "Backups are failing"),
-            "bellText": String(localized: "Forge could not save a working backup to your folder. Open Backup to see what is wrong."),
+            "bellTitle": AppMessageText.backupFailing().title,
+            "bellText": AppMessageText.backupFailing().body,
             "settingsDetail": String(localized: "Folder, daily backup, checks, export and import"),
             "settingsFailing": String(localized: "The last backups failed"),
         ]

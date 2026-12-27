@@ -61,6 +61,8 @@ enum TodayMessages {
         var foot: String?
         /// The logical day it is about, for what is read once for a day: it is not said on a later one.
         var day: String?
+        /// The sport of the session it is about (`PlannedDay.Family`), for its picture.
+        var subject: String?
     }
 
     /// The days the parts of Today were read for. In the morning they still hold yesterday, and under today's name that
@@ -135,42 +137,50 @@ enum TodayMessages {
 
     /// The advice of the day (`TrainingGuidanceText`): one message a day, whatever words it comes in. `words` are the
     /// coach's own for this advice.
+    ///
+    /// `nightMeasured`: the page holds last night's own Recovery. An advice that says no night was measured is then from
+    /// before the night came in; it waits for the next reading instead of standing beside "last night measured".
     static func advice(state: String, reason: String, headline: String, reasonText: String, coach: String?, day: String,
-                       saysItAll: Bool, notes: [String] = []) -> Item? {
+                       saysItAll: Bool, nightMeasured: Bool = false, notes: [String] = []) -> Item? {
         // "Rest today and have it checked" is a message of its own and decided first: it speaks before the night is in, after
         // a session of the day and whatever became of the advice before.
         let safety = reason == AdviceReason.safety.rawValue
         // While the night is not in, the night itself is the message (`state.nightPending`).
         guard safety || state != AdviceState.waitingForNight.rawValue else { return nil }
+        if nightMeasured, reason == AdviceReason.noNight.rawValue { return nil }
         let done = !safety && state == AdviceState.done.rawValue
         let kind = done ? "advice.done" : "advice." + reason
-        let why = coach.map(plain) ?? (done ? TrainingGuidanceText.doneLine : saysItAll ? "" : reasonText)
+        let why = coach.map(plain) ?? (saysItAll ? "" : reasonText)
         let title = done ? String(localized: "Done for today") : headline
         return Item(id: MessageStack.daily(done ? "advice-done" : safety ? "advice-safety" : "advice", day: day), kind: kind, title: title,
                     // The coach's note of the morning stands nowhere else on Today, so it stays when the day is done.
-                    body: done ? coach.map(plain) ?? "" : ([why] + notes).filter { !$0.isEmpty }.joined(separator: " "),
+                    body: done ? coach.map(plain) ?? TodayStateLineText.parts(TrainingGuidanceText.doneLine).body : ([why] + notes).filter { !$0.isEmpty }.joined(separator: " "),
                     page: coach == nil ? "advice" : "adviceCoach", day: day)
     }
 
     /// `basis` is what the advice stands on (`TrainingGuidanceText.basisLine`).
-    static func advice(_ a: MorningAdviceReading, coach: String?, basis: String?, day: String) -> Item? {
+    static func advice(_ a: MorningAdviceReading, coach: String?, basis: String?, day: String, nightMeasured: Bool = false) -> Item? {
         advice(state: a.state.rawValue, reason: a.reason.rawValue,
                headline: TrainingGuidanceText.headline(a), reasonText: TrainingGuidanceText.reason(a), coach: coach, day: day,
-               saysItAll: TrainingGuidanceText.saysItAll(a),
+               saysItAll: TrainingGuidanceText.saysItAll(a), nightMeasured: nightMeasured,
                notes: (a.ateTooLittle ? [TrainingGuidanceText.ateTooLittle] : []) + [basis].compactMap { $0 })
     }
 
-    /// A row of the Momentum feed. Nil for one that another message says better.
+    /// A row of the Momentum feed. Nil for one that another message says better. `answerKey`: the row's own, which for a
+    /// workout names the session's start and sport.
     static func momentum(kind: String, tone: String, headline: String, detail: String, actionLine: String?,
-                         asks: Bool, topic: String?, day: String) -> Item? {
+                         asks: Bool, topic: String?, answerKey: String? = nil, day: String) -> Item? {
         // The strap's own warnings and the state of the day say these.
         guard kind != "statusOverride" else { return nil }
         let reached = kind == "stepGoal" && tone == "positive"
+        let sport = kind == MomentumKind.workoutMoment.rawValue
+            ? answerKey?.split(separator: ":", maxSplits: 1).dropFirst().first.map(String.init) : nil
         return Item(id: MessageStack.daily("momentum-" + kind + (reached ? "-reached" : ""), day: day),
                     kind: reached ? "stepGoalReached" : kind, title: headline,
                     body: [detail, actionLine ?? ""].filter { !$0.isEmpty }.joined(separator: " "),
                     severity: tone == "critical" ? 2 : tone == "caution" ? 1 : 0,
-                    action: asks ? .answer : nil, topic: topic, day: day)
+                    action: asks ? .answer : nil, topic: topic, day: day,
+                    subject: sport.map { SessionMeasures.family(sport: $0).rawValue })
     }
 
     /// Whether a Momentum row speaks on the card. With the Momentum tile on the board the tile is their place (owner
@@ -296,7 +306,7 @@ enum TodayMessages {
             }
             byID[item.id] = (item, nil)
             candidates.append(.init(id: item.id, kind: item.kind, severity: item.severity,
-                                    read: there.contains { $0.isRead || $0.dismissedAt != nil }))
+                                    read: there.contains { $0.isRead || $0.dismissedAt != nil }, subject: item.subject))
         }
         for m in inbox.visible(now: ts) where m.kind != .dailyAdvice && m.kind != .todayNote && m.over != true && byID[m.id] == nil {
             byID[m.id] = (Item(id: m.id, kind: m.kind.rawValue, title: m.shownTitle, body: m.shownBody,

@@ -1528,7 +1528,7 @@ struct RootTabView: View {
         }
         // A theme's fade above the tab bar (none for a theme without one), over the whole stack: on the root alone it
         // left every pushed page's text running into the bar's labels.
-        .overlay { ForgeTabBarFade(forge: forgeDesign) }
+        .modifier(ForgeTabBarFadeHost(forge: forgeDesign))
         .environment(\.scrollToTopSignal, scrollSignal)
         .environment(\.forgeOpen) { path.wrappedValue.append($0) }
     }

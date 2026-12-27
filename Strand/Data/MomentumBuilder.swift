@@ -64,9 +64,8 @@ enum MomentumBuilder {
         /// The wearer's own typical daily steps (median of recent days).
         var typicalSteps: Int?
 
-        /// Nightly sleep hours over the recent week and the personal need, for the catch-up read.
-        var weekSleepHours: [Double] = []
-        var sleepNeedHours: Double?
+        /// The sleep debt in minutes as the Sleep tab's ledger shows it (`SleepDebtRead.debtMin`), for the catch-up read.
+        var sleepDebtMin: Double?
 
         /// Sessions still owed this week and how many days remain to do them in.
         var weekSessionsPlanned: Int?
@@ -165,7 +164,7 @@ enum MomentumBuilder {
         out.append(MomentumMessage(
             kind: .bedtimeTarget, tone: .neutral,
             headline: String(localized: "Turn in \(shift) minutes earlier tonight"),
-            detail: String(localized: "You are \(durationText(owed)) short against your own need this week."),
+            detail: String(localized: "About \(durationText(owed)) behind your nightly need."),
             actionLine: String(localized: "One earlier night, not the whole debt at once.")))
     }
 
@@ -456,12 +455,11 @@ enum MomentumBuilder {
         return (days: run, above: above)
     }
 
-    /// Minutes of sleep owed against the personal need across the supplied nights. nil when there is no
-    /// need to measure against or no nights to measure.
+    /// Minutes of sleep owed: the ledger's own debt, never a sum of its own. nil without one or while it reads
+    /// "on target" there.
     static func sleepOwedMinutes(_ i: Inputs) -> Int? {
-        guard let need = i.sleepNeedHours, need > 0, !i.weekSleepHours.isEmpty else { return nil }
-        let owed = i.weekSleepHours.reduce(0.0) { $0 + max(0, need - $1) }
-        return owed > 0 ? Int((owed * 60).rounded()) : nil
+        guard let debt = i.sleepDebtMin, debt >= SleepDebt.onTargetBandMin else { return nil }
+        return Int(debt.rounded())
     }
 }
 
@@ -469,7 +467,7 @@ enum MomentumBuilder {
 
 extension MomentumBuilder {
 
-    /// What ONE Today screen supplies. Everything else — medians, sleep need, goals, the plan, the
+    /// What ONE Today screen supplies. Everything else — medians, goals, the plan, the
     /// strain run — is derived identically for both, in `inputs(_:)` below.
     ///
     /// This exists so the classic and the Liquid Today screen can show the SAME card. They hold their
@@ -486,8 +484,8 @@ extension MomentumBuilder {
         /// The HRV baseline Charge scored against (`Repository.chargeBaselines?.hrv`), so the card's
         /// "over/under baseline" read and the Charge breakdown cannot describe two different baselines.
         var hrvBaseline: BaselineState?
-        /// The stored traits each night's Rest was scored with (AI-34), for the one sleep need every readout names.
-        var restTraits: RestTraitLookup = .empty
+        /// Today's sleep debt from the Sleep tab's ledger (`SleepDebtRead.debtMin`); nil simply says nothing about it.
+        var sleepDebtMin: Double?
         var dayKey: String = ""
         var isToday: Bool = true
         /// The "Last night · 15 Aug" provenance for a carried read, or nil when the read is today's.
@@ -579,13 +577,8 @@ extension MomentumBuilder {
         i.stepGoal = c.stepGoal > 0 ? c.stepGoal : nil
         i.typicalSteps = medianSteps(c.allDays.suffix(28).compactMap(\.steps))
 
-        // Sleep: the wearer's OWN need, the one the night's Rest was scored with and the Sleep screen names
-        // (AI-34, `RestTraitLookup`), never a need re-derived here from the loaded nights.
-        let nightly = c.allDays.suffix(28).compactMap(\.totalSleepMin).map { $0 / 60.0 }.filter { $0 > 0 }
-        if nightly.count >= 7 {
-            i.sleepNeedHours = c.restTraits.needMin(forDay: c.dayKey) / 60.0
-            i.weekSleepHours = Array(nightly.suffix(7))
-        }
+        // Sleep: a week of nights before anything is said about a debt.
+        if c.allDays.suffix(28).filter({ ($0.totalSleepMin ?? 0) > 0 }).count >= 7 { i.sleepDebtMin = c.sleepDebtMin }
 
         // Goals — the same snapshots the Goals section already draws. A slipping weekly workouts goal
         // drives "sessions short of your week" first: it is the week the wearer chose to count.

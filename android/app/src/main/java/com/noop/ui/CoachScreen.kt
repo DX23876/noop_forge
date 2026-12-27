@@ -369,7 +369,7 @@ internal fun CoachSetup(vm: CoachViewModel) {
             }
 
             // Privacy note, one line, always visible.
-            PrivacyNote(provider)
+            PrivacyNote(provider, vm.isConfigured(context))
         }
     }
 }
@@ -1849,7 +1849,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
 // MARK: - Privacy note (one line)
 
 @Composable
-private fun PrivacyNote(provider: AiProvider) {
+private fun PrivacyNote(provider: AiProvider, connected: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1859,9 +1859,12 @@ private fun PrivacyNote(provider: AiProvider) {
         Text(
             if (provider == AiProvider.CUSTOM) com.noop.core.StudioText.t(
                 "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Data sharing is a separate, off-by-default choice you make after connecting, under Privacy & data.")
+            // No provider is named before the wearer connected one: the preset read as a choice already made.
+            else if (connected) com.noop.core.StudioText.t(
+                "Your questions go to %@. Whether your values go along is a separate choice under Privacy & data. It starts switched off.",
+                provider.displayName)
             else com.noop.core.StudioText.t(
-                "This is the only feature that leaves %@, and only once you turn it on. Sending a summary of your metrics to %@ using your own key is a separate, off-by-default choice under Privacy & data, once you're connected.",
-                com.noop.core.StudioText.t("this device"), provider.displayName),
+                "Nothing goes to an AI service until you choose one and connect it. Whether your values go along is a separate choice under Privacy & data. It starts switched off."),
             style = NoopType.footnote,
             color = Palette.textTertiary,
         )

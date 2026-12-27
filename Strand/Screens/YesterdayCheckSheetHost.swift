@@ -94,7 +94,7 @@ struct YesterdayCheckInboxSection: View {
                     HStack(spacing: 12) {
                         Image(systemName: "figure.run").foregroundStyle(StrandPalette.accent).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(TrainingFlagshipText.yesterdayTitle).font(StrandFont.headline)
+                            Text(TrainingFlagshipText.checkTitle(startTs: ask.startTs)).font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
                             Text(TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport(ask.sport)))
                                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

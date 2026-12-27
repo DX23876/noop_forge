@@ -282,11 +282,22 @@ public struct TodayMetricTile<Accessory: View>: View {
                 // Three columns leave no room beside the number, where the chip was cut to "↘ -…". There it
                 // leads the caption line instead and keeps its full width; the caption gives way.
                 if dense, let delta {
-                    HStack(spacing: 5) {
-                        // Alone on the line it may shrink a little; beside a caption the caption gives way.
-                        if caption == nil { deltaView(delta) } else { deltaView(delta).fixedSize() }
-                        if let caption { captionText(caption) }
-                        Spacer(minLength: 0)
+                    if let caption {
+                        // Side by side only where both fit whole; "usually 73.4" beside "from yesterday" squeezed the
+                        // date into a strip one letter wide. Otherwise the caption takes the line below.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 5) {
+                                deltaView(delta)
+                                captionText(caption)
+                                Spacer(minLength: 0)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                deltaView(delta)
+                                captionText(caption)
+                            }
+                        }
+                    } else {
+                        deltaView(delta)
                     }
                 } else if let caption {
                     captionText(caption)

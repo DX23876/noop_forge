@@ -1427,4 +1427,16 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         let again = await SleepMarkBounds.repairMarkLocks(store: store, computedId: "my-whoop-noop", now: now)
         XCTAssertEqual(again, 0, "the cursor keeps it to one run")
     }
+
+    /// Intelligence lists an imported history from its stored days when this phone scored none itself.
+    func testAStoredDayKeepsItsFigures() {
+        let stored = DailyMetric(day: "2026-10-31", totalSleepMin: 432, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
+                                 disturbances: nil, restingHr: 55, avgHrv: 61, recovery: 72, strain: 38, exerciseCount: nil)
+        let day = DailyAnalysis.Computed(stored: stored, source: .whoopImport)
+        XCTAssertEqual(day.id, "2026-10-31")
+        XCTAssertEqual([day.sleepMin, day.hrv, day.recovery, day.strain], [432, 61, 72, 38])
+        XCTAssertEqual(day.rhr, 55)
+        XCTAssertEqual(day.source, .whoopImport)
+        XCTAssertTrue(day.drivers.isEmpty, "why it came out so is only known for a day scored here")
+    }
 }

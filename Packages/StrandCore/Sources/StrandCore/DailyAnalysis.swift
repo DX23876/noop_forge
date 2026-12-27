@@ -377,6 +377,20 @@ public final class DailyAnalysis {
         /// "+0.3 C vs your normal" with a relative tier tag; never a fake clinical absolute.
         public var skinTempRel: SkinTempRelative? = nil
         public var id: String { day }
+
+        /// A stored day that no pass of this launch looked at: what an import or an earlier pass left in the daily row.
+        public init(stored d: DailyMetric, source: DaySource) {
+            self.init(day: d.day, recovery: d.recovery, strain: d.strain, sleepMin: d.totalSleepMin, hrv: d.avgHrv,
+                      rhr: d.restingHr, source: source)
+        }
+
+        init(day: String, recovery: Double?, strain: Double?, sleepMin: Double?, hrv: Double?, rhr: Int?,
+             source: DaySource = .computed, confidence: ScoreConfidence = .solid, drivers: [ChargeDriver] = [],
+             skinTempRel: SkinTempRelative? = nil) {
+            self.day = day; self.recovery = recovery; self.strain = strain; self.sleepMin = sleepMin; self.hrv = hrv
+            self.rhr = rhr; self.source = source; self.confidence = confidence; self.drivers = drivers
+            self.skinTempRel = skinTempRel
+        }
     }
 
     /// The platform the pass runs on: its settings snapshot, the strap log, the values that survive a

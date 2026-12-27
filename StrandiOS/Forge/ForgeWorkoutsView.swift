@@ -237,17 +237,13 @@ struct ForgeWorkoutsView: View {
         let start = calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
         let week = rows.filter { Date(timeIntervalSince1970: TimeInterval($0.startTs)) >= start }
         let minutes = week.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
-        let strains = week.compactMap(\.strain)
-        let effort = strains.reduce(0, +)
-        // A session without heart rate has no Effort: the total says how many it counts.
-        let effortLabel = strains.count == week.count || strains.isEmpty
-            ? String(localized: "Effort total")
-            : String(localized: "Effort, \(strains.count) of \(week.count) workouts")
+        // The hardest session's Strain. The scores run on a curve up to 100, so a sum of them ("269") is no figure.
+        let hardest = week.compactMap(\.strain).max()
         return HStack(alignment: .top, spacing: 12) {
             // Nothing is counted before the first read: "0 this week" would be a claim (`LoadPhase`).
             stat("\(week.count)", String(localized: "this week"))
             stat(ForgeTrainingView.duration(minutes), String(localized: "time"))
-            stat(strains.isEmpty && !week.isEmpty ? "–" : ForgeToday.effortText(effort, scale: effortScale), effortLabel)
+            stat(hardest.map { ForgeToday.effortText($0, scale: effortScale) } ?? "–", String(localized: "Highest Strain"))
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }

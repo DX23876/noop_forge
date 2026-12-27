@@ -162,7 +162,7 @@ private struct ForgeNutrientsOnToday: View {
     private func load() async {
         guard let store = await repo.storeHandle() else { return }
         let today = Repository.logicalDayKey(Date())
-        let entries = (try? await store.foodLogEntries(from: today, to: today)) ?? []
+        let entries = await FoodLog.named((try? await store.foodLogEntries(from: today, to: today)) ?? [])
         let goal = entries.isEmpty ? nil : await ForgeNutritionReading.load(repo: repo, profile: profile)?.goalKcal
         guard !Task.isCancelled else { return }
         logged = !entries.isEmpty

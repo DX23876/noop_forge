@@ -327,11 +327,12 @@ struct ForgeWeeklyReportView: View {
             .chartYScale(domain: 0...100)
             .chartYAxis(.hidden)
             .chartXScale(domain: Self.weekSpan)
-            .chartXAxis { weekdayAxis(w.this) }
-            .frame(height: 150)
+            .chartXAxis(.hidden)
+            .frame(height: 130)
             .readableChart(DomainTheme.charge.productName,
                          [spoken(w.this, name: String(localized: "This week")) { $0.charge },
                           spoken(w.last, name: String(localized: "Last week")) { $0.charge }], as: .number(), style: style(.charge, w.this, ForgeColor.charge))
+            weekdays(w.this)
             legend([(String(localized: "This week"), ForgeColor.charge, false), (String(localized: "Last week"), ForgeColor.tertiary, true)])
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -358,10 +359,11 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXScale(domain: Self.weekSpan)
-            .chartXAxis { weekdayAxis(week) }
-            .frame(height: 140)
+            .chartXAxis(.hidden)
+            .frame(height: 120)
             .readableChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60),
                            style: style(.rest, week, ForgeColor.rest) { $0 / 60 })
+            weekdays(week)
             legend([(String(localized: "Asleep"), ForgeColor.rest, false),
                     (String(localized: "Need \(DurationText.words(need * 60))"), ForgeColor.secondary, true)])
         }
@@ -371,7 +373,8 @@ struct ForgeWeeklyReportView: View {
     private func effortBars(_ week: ForgeWeekly.Week) -> some View {
         let read = week.lastIndex(\.effort)
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Training load").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+            // The bars are the days' scores, under the name every other page gives them; "Training load" is another figure.
+            Text(DomainTheme.effort.productName).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             Chart {
                 ForEach(0..<7, id: \.self) { i in
                     BarMark(x: .value("Day", Double(i)),
@@ -383,11 +386,12 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXScale(domain: Self.weekSpan)
-            .chartXAxis { weekdayAxis(week) }
-            .frame(height: 140)
-            .readableChart(String(localized: "Training load"),
+            .chartXAxis(.hidden)
+            .frame(height: 120)
+            .readableChart(DomainTheme.effort.productName,
                          spoken(week) { $0.effort.map { UnitFormatter.effortValue($0, scale: effortScale) } },
                          as: .number(decimals: effortScale == .whoop ? 1 : 0), style: style(.effort, week, ForgeColor.effort))
+            weekdays(week)
             ForgeScoreDayHint()
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -441,15 +445,21 @@ struct ForgeWeeklyReportView: View {
     private static let weekSpan = -0.5...6.5
     private static let barWidth: MarkDimension = .fixed(18)
 
-    private func weekdayAxis(_ week: ForgeWeekly.Week) -> some AxisContent {
-        AxisMarks(values: (0..<7).map(Double.init)) { value in
-            // Under its bar, all seven: without the anchor the letter starts beside it and the last one is dropped.
-            AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
-                if let place = value.as(Double.self), let day = Self.parse(week.days[Int(place)]) {
-                    Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
+    /// The seven letters, each in the middle of its bar's seventh of the width. The chart's own axis set them beside
+    /// their bars.
+    private func weekdays(_ week: ForgeWeekly.Week) -> some View {
+        HStack(spacing: 0) {
+            ForEach(week.days, id: \.self) { key in
+                Group {
+                    if let day = Self.parse(key) {
+                        Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
+                    }
                 }
+                .frame(maxWidth: .infinity)
             }
         }
+        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        .accessibilityHidden(true)
     }
 
     private static let parser: DateFormatter = {

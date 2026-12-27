@@ -76,6 +76,17 @@ final class TodayMessagesTests: XCTestCase {
         XCTAssertEqual(settle([advice], r.inbox, r.state, now: at(9, 32)).cards.map(\.kind), ["advice.lowCharge"])
     }
 
+    func testAWorkoutRowNamesTheSportOfItsPicture() {
+        func row(_ kind: String, _ key: String?) -> String? {
+            TodayMessages.momentum(kind: kind, tone: "positive", headline: "Your farthest", detail: "", actionLine: nil, asks: true,
+                                   topic: nil, answerKey: key, day: "2026-12-26")?.subject
+        }
+        XCTAssertEqual(row("workoutMoment", "1766700000:Swimming"), "swimming")
+        XCTAssertEqual(row("workoutMoment", "1766700000:Road Cycling"), "cycling")
+        XCTAssertNil(row("workoutMoment", nil))
+        XCTAssertNil(row("morningTalk", "2026-12-26"))
+    }
+
     func testAMessageWhoseTimeIsOverWaitsUnreadWithoutANumber() {
         let walk = TodayMessages.momentum(kind: "stepGoal", tone: "neutral", headline: "2,000 steps to go", detail: "", actionLine: nil,
                                           asks: false, topic: nil, day: "2026-12-26")!
@@ -227,6 +238,23 @@ final class TodayMessagesTests: XCTestCase {
         let done = try XCTUnwrap(TodayMessages.advice(state: "done", reason: "planned", headline: "", reasonText: "", coach: "**Good run.** Eat well.",
                                                       day: "2026-12-26", saysItAll: false))
         XCTAssertEqual(done.body, "Good run. Eat well.")
+    }
+
+    func testDoneForTodayHasALineUnderIt() throws {
+        let done = try XCTUnwrap(TodayMessages.advice(state: "done", reason: "planned", headline: "", reasonText: "", coach: nil,
+                                                      day: "2026-12-26", saysItAll: false))
+        XCTAssertFalse(done.body.isEmpty)
+        XCTAssertFalse(done.body.contains(done.title))
+    }
+
+    /// The advice was read before the night came in: it never stands beside "last night measured".
+    func testNoAdviceWithoutANightBesideAMeasuredNight() throws {
+        let read = MorningAdvice.resolve(MorningAdviceInput(charge: nil, night: .missing))
+        XCTAssertEqual(read.reason, .noNight)
+        XCTAssertNil(TodayMessages.advice(read, coach: nil, basis: nil, day: "2026-12-26", nightMeasured: true))
+        XCTAssertNotNil(TodayMessages.advice(read, coach: nil, basis: nil, day: "2026-12-26"))
+        let fresh = MorningAdvice.held(MorningAdvice.resolve(MorningAdviceInput(charge: 25, night: .scored)), given: read)
+        XCTAssertNotNil(TodayMessages.advice(fresh, coach: nil, basis: nil, day: "2026-12-26", nightMeasured: true))
     }
 
     func testAnOldAndroidIsAskedForItsOwnPermission() {

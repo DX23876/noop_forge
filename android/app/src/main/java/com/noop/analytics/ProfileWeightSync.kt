@@ -41,6 +41,6 @@ object ProfileWeightSync {
      * language, so an Italian UI reads "25 set" rather than an English month.
      */
     fun captionDate(day: String, locale: Locale = Locale.getDefault()): String =
-        runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern("d MMM", locale)) }
+        runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("dMMM", locale), locale)) }
             .getOrDefault(day)
 }

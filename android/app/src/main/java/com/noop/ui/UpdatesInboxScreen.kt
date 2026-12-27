@@ -705,7 +705,7 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
                 // A letter is read on its page, so its row only starts it; with letters off it is read here in full.
                 val opensAsLetter = message.letter && com.noop.core.CoreMessages.letterMode(
                     androidx.compose.ui.platform.LocalContext.current) != "off"
-                Text(message.body, style = NoopType.subhead, color = Palette.textSecondary,
+                if (message.body.isNotEmpty()) Text(message.body, style = NoopType.subhead, color = Palette.textSecondary,
                      maxLines = if (opensAsLetter) 3 else Int.MAX_VALUE,
                      overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,

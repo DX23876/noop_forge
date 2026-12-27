@@ -32,6 +32,26 @@ enum JournalWhatWorksText {
         }
     }
 
+    /// The lines as the journal's card shows them: the results first, then the behaviours that share one plain statement
+    /// ("No clear difference so far.") as one entry naming them all, instead of the same sentence ten times over. The
+    /// learned page keeps one row each, since every row there can be put away.
+    static func card(_ lines: [Line]) -> [Line] {
+        var out: [Line] = []
+        for line in lines {
+            let shared = line.verdict == JournalWhatWorks.Verdict.noDifference.rawValue
+                || line.verdict == JournalWhatWorks.Verdict.unchanged.rawValue
+            guard shared else { out.append(line); continue }
+            if let i = out.firstIndex(where: { $0.verdict == line.verdict }) {
+                out[i] = Line(id: out[i].id, name: out[i].name + ", " + line.name, verdict: line.verdict, text: line.text,
+                              // The days differ per behaviour, so the shared entry names none.
+                              note: line.verdict == JournalWhatWorks.Verdict.unchanged.rawValue ? line.note : nil)
+            } else {
+                out.append(line)
+            }
+        }
+        return out
+    }
+
     static func base(_ key: String) -> String { key.split(separator: ".", maxSplits: 1).first.map(String.init) ?? key }
 
     static func line(_ s: JournalWhatWorks.Summary, name: String, unit: String? = nil, languageTag: String) -> Line {

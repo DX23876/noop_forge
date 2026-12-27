@@ -79,6 +79,8 @@ enum CoreTrainingGuidance {
         var sport: String
         var startTs: Int
         var endTs: Int
+        /// The question's title, by the day of the session (`TrainingFlagshipText.checkTitle`).
+        var title: String
     }
 
     struct Output: Encodable {
@@ -199,7 +201,8 @@ enum CoreTrainingGuidance {
             weeks: s.weeks.map(week), carried: s.carried, strengthBand: s.strengthBand?.rawValue,
             cardioBand: s.cardioBand?.rawValue,
             askRating: s.askRating.map { Rating(sessionId: $0.sessionId, sport: WorkoutSource.localizedDisplaySport($0.sport),
-                                                startTs: $0.startTs, endTs: $0.endTs) },
+                                                startTs: $0.startTs, endTs: $0.endTs,
+                                                title: TrainingFlagshipText.checkTitle(startTs: $0.startTs)) },
             food: Food(ateTooLittle: s.food.ateTooLittle, ateOverPlan: s.food.ateOverPlan,
                        proteinLow: s.food.proteinLow, completeDays: s.food.completeDays),
             movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) },

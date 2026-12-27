@@ -205,9 +205,10 @@ struct LiveView: View {
         }
         .pagePicture("heart.fill", accent: "waveform.path.ecg", tint: ThemeArea.health.accent(or: StrandPalette.metricRose))
         #if DEBUG
-        // Screenshot QA of the connected page: `--demo-live` fakes a bonded strap on this screen.
+        // Screenshot QA of the connected page: `--demo-live` fakes a bonded strap on this screen, unless `--demo-strap`
+        // asks for one that is out of reach.
         .onAppear {
-            guard LiveDemo.isOn else { return }
+            guard LiveDemo.isOn, LiveDemo.link.connected else { return }
             live.connected = true
             live.bonded = true
             live.encryptedBond = true
@@ -939,6 +940,8 @@ struct LiveView: View {
 #if DEBUG
 enum LiveDemo {
     static let isOn = ProcessInfo.processInfo.arguments.contains("--demo-live")
+    /// The strap state of the run (`--demo-strap`), the same one Strap Health shows.
+    static let link = StrapHealthDemo.link(StrapHealthDemo.asked ?? "well")
 }
 #endif
 
@@ -951,7 +954,7 @@ private struct ForgeLiveHero: View {
 
     private var bpm: Int? {
         #if DEBUG
-        if LiveDemo.isOn { return 98 }
+        if LiveDemo.isOn { return LiveDemo.link.pulse ? 98 : nil }
         #endif
         return liveHR.liveBPM
     }
@@ -964,7 +967,7 @@ private struct ForgeLiveHero: View {
     private var tint: Color { bpm == nil ? StrandPalette.textTertiary : StrandPalette.metricRose }
     private var samples: [HRSample] {
         #if DEBUG
-        if LiveDemo.isOn { return Self.demoTrace }
+        if LiveDemo.isOn { return LiveDemo.link.pulse ? Self.demoTrace : [] }
         #endif
         let from = Int(Date().timeIntervalSince1970) - 5 * 60
         return live.recentHrSamples.filter { $0.ts >= from }

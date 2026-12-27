@@ -111,15 +111,16 @@ internal fun Modifier.forgeSheetGlow(tab: ForgeTab = LocalForgeTab.current): Mod
 /**
  * A tab's page fading into its canvas just above the floating tab bar (iOS `ForgeTabBarFade`): only under a theme that
  * asks for it (`ThemeTabBar.contentFade`, Lumen). The canvas then fills the bar's own strip, [barHeight] above the
- * navigation bar. Nothing is drawn, and nothing takes touches, under every other theme.
+ * navigation bar. Nothing is drawn, and nothing takes touches, under every other theme. Without [fades] only the bar's
+ * strip is filled: a page that holds a bar of its own right above it (the coach's writing line) kept that bar half dark.
  */
 @Composable
-internal fun ForgeTabBarFade(barHeight: Dp, modifier: Modifier = Modifier) {
+internal fun ForgeTabBarFade(barHeight: Dp, modifier: Modifier = Modifier, fades: Boolean = true) {
     val fade = ForgeMetrics.tabBarContentFade
     if (fade <= 0.dp) return
     val canvas = Forge.colors.canvas
     Column(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(fade).background(Brush.verticalGradient(
+        if (fades) Box(Modifier.fillMaxWidth().height(fade).background(Brush.verticalGradient(
             0f to canvas.copy(alpha = 0f), 0.45f to canvas.copy(alpha = canvas.alpha * 0.55f),
             0.8f to canvas.copy(alpha = canvas.alpha * 0.9f), 1f to canvas)))
         Box(Modifier.fillMaxWidth().background(canvas).navigationBarsPadding().height(barHeight))

@@ -373,10 +373,10 @@ public struct TrendChart: View {
     private let displayPoints: [TrendPoint]
 
     private static let sharedDateFormatter: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("EEEdMMM"); return f
     }()
 
-    /// Default tooltip date format ("EEE d MMM"), exposed so it can seed the
+    /// Default tooltip date format (weekday, day and month in the reader's order), exposed so it can seed the
     /// `dateFormat` default argument.
     public static func defaultDateString(_ date: Date) -> String {
         sharedDateFormatter.string(from: date)
