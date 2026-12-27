@@ -581,7 +581,15 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
     val present = s.series.filterNotNull()
     val lo = present.minOrNull() ?: 0.0
     val span = ((present.maxOrNull() ?: 1.0) - lo).coerceAtLeast(0.0001)
-    val spoken = listOfNotNull(s.label, s.value ?: "–", s.unit.takeIf { it.isNotEmpty() && s.value != null }).joinToString(" ")
+    val figure = listOfNotNull(s.label, s.value ?: "–", s.unit.takeIf { it.isNotEmpty() && s.value != null }).joinToString(" ")
+    // What the bars under the figure draw: how many nights, and where this one sits among them (iOS `spokenValue`).
+    val last = s.series.lastOrNull()
+    val hi = present.maxOrNull()
+    val place = if (!highlightLast || present.size < 2 || last == null || hi == null || hi <= lo) null
+        else if (last >= hi) StudioText.t("the highest of the last %lld nights", present.size)
+        else if (last <= lo) StudioText.t("the lowest of the last %lld nights", present.size)
+        else StudioText.t("within the last %lld nights", present.size)
+    val spoken = listOfNotNull(figure, place).joinToString(", ")
     ForgeCard(modifier.clearAndSetSemantics { contentDescription = spoken }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(s.icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(14.dp))

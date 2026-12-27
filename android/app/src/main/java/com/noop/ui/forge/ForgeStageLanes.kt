@@ -1,6 +1,5 @@
 package com.noop.ui.forge
 
-import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.analytics.StagePercentages
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.data.DailyMetric
 import com.noop.data.HrBucket
 import com.noop.ui.legibleText
@@ -245,10 +245,14 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
     val redFrom = if (sorted.isEmpty()) hi else sorted[min(sorted.size - 1, (sorted.size * 0.99).toInt())]
     fun level(bpm: Double): Double = if (redFrom > lo) min(1.0, (bpm - lo) / (redFrom - lo)) * 5.0 else 0.0
     val axis = colors.divider
+    // The curve in words: its range over the night and when it was lowest (iOS `pulseSummary`).
+    val spokenPulse = listOfNotNull(StudioText.t("from %lld to %lld bpm", lo.roundToInt(), hi.roundToInt()),
+        low?.let { StudioText.t("lowest at %@", Instant.ofEpochSecond(it.bucket).atZone(zone).format(clock)) }).joinToString(", ")
+    val spokenTitle = StudioText.t("Heart rate through the night")
     Column {
         Canvas(Modifier.fillMaxWidth().height(120.dp)
                    .then(pulse.chart(colors.heart) { bpm -> (size.height - (bpm - (lo - 6)) / (hi + 2 - (lo - 6)).coerceAtLeast(1.0) * size.height).toFloat() })
-                   .spokenChart(stringResource(R.string.forge_heart_rate), buckets.map { it.avgBpm }, ChartFigure.Number(unit = "bpm"))) {
+                   .clearAndSetSemantics { contentDescription = "$spokenTitle. $spokenPulse" }) {
             val w = size.width
             val h = size.height
             val yMin = lo - 6

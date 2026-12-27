@@ -493,6 +493,15 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
              .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
+/** A small line over a large one at the head of a page, as iOS's `ForgeTabHero`. */
+@Composable
+internal fun ForgeTabHero(overline: String, headline: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(overline, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary)
+        Text(headline, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
+    }
+}
+
 /**
  * iOS `ForgeDirection`: what a factor did to a score, said as what it means and not as a direction. A resting heart
  * rate that fell and an HRV that rose both "help", so an arrow up or down would contradict one of them.
