@@ -239,7 +239,9 @@ private val PLACE = 60.dp
  * and says nothing to a screen reader. A video runs only while it moves; then the still picture stands there.
  */
 @Composable
-internal fun TodayFigureView(modifier: Modifier, reduce: Boolean) {
+internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
+    // Also while the battery is saved, or a picture is taken for the theme editor.
+    val reduce = reduceMotion || com.noop.ui.rememberPoseStill()
     val context = LocalContext.current
     val shown = TodayFigure.shown ?: return
     val place = TodayFigure.place

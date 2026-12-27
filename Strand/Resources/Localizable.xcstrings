@@ -1062517,171 +1062517,51 @@
     "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them." : {
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ein AgeLess-Alter von %.1f würde mindestens %lld Woche mit diesen Schritten brauchen, und danach müsstest du dabei bleiben."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ein AgeLess-Alter von %.1f würde mindestens %lld Wochen mit diesen Schritten brauchen, und danach müsstest du dabei bleiben."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein AgeLess-Alter von %.1f würde mindestens %lld Wochen mit diesen Schritten brauchen, und danach müsstest du dabei bleiben."
           }
         },
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An AgeLess age of %.1f would take at least %lld week of these steps, and then keeping them."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them."
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Una edad AgeLess de %.1f requeriría al menos %lld semana con estos pasos, y después mantenerlos."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Una edad AgeLess de %.1f requeriría al menos %lld semanas con estos pasos, y después mantenerlos."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una edad AgeLess de %.1f requeriría al menos %lld semanas con estos pasos, y después mantenerlos."
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un âge AgeLess de %.1f demanderait au moins %lld semaine de ces mesures, puis de les maintenir."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un âge AgeLess de %.1f demanderait au moins %lld semaines de ces mesures, puis de les maintenir."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un âge AgeLess de %.1f demanderait au moins %lld semaines de ces mesures, puis de les maintenir."
           }
         },
         "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un'età AgeLess di %.1f richiederebbe almeno %lld settimana con questi passi, e poi mantenerli."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un'età AgeLess di %.1f richiederebbe almeno %lld settimane con questi passi, e poi mantenerli."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un'età AgeLess di %.1f richiederebbe almeno %lld settimane con questi passi, e poi mantenerli."
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Wiek AgeLess %.1f wymagałby co najmniej %lld tydzień z tymi krokami, a potem ich utrzymania."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Wiek AgeLess %.1f wymagałby co najmniej %lld tygodnie z tymi krokami, a potem ich utrzymania."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Wiek AgeLess %.1f wymagałby co najmniej %lld tygodni z tymi krokami, a potem ich utrzymania."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Wiek AgeLess %.1f wymagałby co najmniej %lld tygodni z tymi krokami, a potem ich utrzymania."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiek AgeLess %.1f wymagałby co najmniej %lld tyg. z tymi krokami, a potem ich utrzymania."
           }
         },
         "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Uma idade AgeLess de %.1f exigiria pelo menos %lld semana com estes passos, e depois mantê-los."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Uma idade AgeLess de %.1f exigiria pelo menos %lld semanas com estes passos, e depois mantê-los."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma idade AgeLess de %.1f exigiria pelo menos %lld semanas com estes passos, e depois mantê-los."
           }
         },
         "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld неделя этих шагов, а потом их нужно сохранять."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld недели этих шагов, а потом их нужно сохранять."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld недель этих шагов, а потом их нужно сохранять."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld недель этих шагов, а потом их нужно сохранять."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld нед. этих шагов, а потом их нужно сохранять."
           }
         },
         "zh-Hans" : {
@@ -1062701,171 +1062581,51 @@
     "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks." : {
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f ist weiter, als ein Jahr mit diesen Schritten führen würde. Am nächsten käme %.1f, nach etwa %lld Woche."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f ist weiter, als ein Jahr mit diesen Schritten führen würde. Am nächsten käme %.1f, nach etwa %lld Wochen."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f ist weiter, als ein Jahr mit diesen Schritten führen würde. Am nächsten käme %.1f, nach etwa %lld Wochen."
           }
         },
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld week."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks."
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras unas %lld semana."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras unas %lld semanas."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras unas %lld semanas."
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f va plus loin que ce qu'un an de ces mesures permettrait. Le plus proche serait %.1f, après environ %lld semaine."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f va plus loin que ce qu'un an de ces mesures permettrait. Le plus proche serait %.1f, après environ %lld semaines."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f va plus loin que ce qu'un an de ces mesures permettrait. Le plus proche serait %.1f, après environ %lld semaines."
           }
         },
         "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f è oltre quello a cui porterebbe un anno di questi passi. Il più vicino sarebbe %.1f, dopo circa %lld settimana."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f è oltre quello a cui porterebbe un anno di questi passi. Il più vicino sarebbe %.1f, dopo circa %lld settimane."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f è oltre quello a cui porterebbe un anno di questi passi. Il più vicino sarebbe %.1f, dopo circa %lld settimane."
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około %lld tygodniu."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około %lld tygodniach."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około %lld tygodniach."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około %lld tygodniach."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około %lld tyg."
           }
         },
         "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f vai além do que um ano com estes passos alcançaria. O mais próximo seria %.1f, após cerca de %lld semana."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f vai além do que um ano com estes passos alcançaria. O mais próximo seria %.1f, após cerca de %lld semanas."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f vai além do que um ano com estes passos alcançaria. O mais próximo seria %.1f, após cerca de %lld semanas."
           }
         },
         "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld неделю."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld недели."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld недель."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld недель."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld нед."
           }
         },
         "zh-Hans" : {

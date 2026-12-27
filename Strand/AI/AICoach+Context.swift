@@ -580,7 +580,7 @@ extension AICoachEngine {
     /// split at 1.0 instead, which is a pre-existing divergence and not this change's to settle.
     func efficiencyPercentOrDash(_ raw: Double?) -> String { Self.efficiencyPercent(raw) }
 
-    static func efficiencyPercent(_ raw: Double?) -> String {
+    nonisolated static func efficiencyPercent(_ raw: Double?) -> String {
         guard var e = raw, e > 0 else { return "—" }
         if e > 1.5 { e /= 100 }
         guard e > 0, e <= 1 else { return "—" }

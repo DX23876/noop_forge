@@ -100,7 +100,8 @@ object LiveExtras {
     private var usualFor: String? = null
     private var beating: Int? = null
     private var ticks = 0
-    private val player = StepBeatPlayer()
+    // Made when a beat is first asked for: it holds a handler and a receiver nobody else needs.
+    private val player by lazy { StepBeatPlayer() }
 
     /** What the loop of the workout lends: its voice, and the ways it may be felt. */
     class Out(val voice: WorkoutVoice, val buzz: (Int) -> Unit, val tap: () -> Unit)
