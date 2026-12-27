@@ -889,7 +889,7 @@ private fun NewPlanSheet(offerWalk: Boolean, offerRun: Boolean, t: CoreTrainingF
                          onPick: (String) -> Unit) {
     val colors = Forge.colors
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
-        Column(Modifier.padding(horizontal = ForgeMetrics.space4).padding(bottom = ForgeMetrics.space6),
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().padding(horizontal = ForgeMetrics.space4).padding(bottom = ForgeMetrics.space6),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             Text(stringResource(R.string.forge_tr_which_plan), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
                  color = colors.text)

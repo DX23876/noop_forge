@@ -54,6 +54,7 @@ import com.noop.core.CoreStudio.strings
 import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeSegmented
+import com.noop.ui.forge.forgeSheetGlow
 import org.json.JSONObject
 
 /*
@@ -241,7 +242,7 @@ fun StudioStepSheet(step: JSONObject, onChange: (JSONObject) -> Unit, family: St
     fun edit(action: String, vararg pairs: Pair<String, Any?>) = editor.edit(editorEdit(action, *pairs))
     ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(bottom = 24.dp)) {
             SheetBar(v?.optString("title") ?: "", confirm = StudioText.t("Done") to onClose)
             if (v == null) return@Column

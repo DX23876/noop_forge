@@ -2859,7 +2859,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setIllnessWatchEnabled(enabled: Boolean) {
         _illnessWatchEnabled.value = enabled
         NoopPrefs.setIllnessWatch(appContext, enabled)
-        // Recompute now — the recentDays collector only fires on data changes.
+        reevaluateIllness()
+    }
+
+    /** Reads the illness signals again now, because the recentDays collector only fires on data changes: after the watch
+     *  was switched, or a cause was named in the journal (iOS `AppModel.reevaluateIllness`). */
+    fun reevaluateIllness() {
         val days = recentDays.value
         viewModelScope.launch {
             _healthAlert.value = illnessAlertMessage(days)

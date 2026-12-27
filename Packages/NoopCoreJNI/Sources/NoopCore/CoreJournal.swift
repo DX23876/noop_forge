@@ -25,6 +25,10 @@ enum CoreJournal {
         var behavior: String, outcome: String, perUnit: Double, userSlope: Double?, priorSlope: Double, weight: Double
         var nUser: Int, priorDominated: Bool, contradictsPrior: Bool, confidence: String, curve: [[Double]]
     }
+    struct CausesWire: Encodable {
+        struct Chip: Encodable { var cause: String, title: String }
+        var question: String, chips: [Chip]
+    }
     struct DayWire: Encodable { var day: String; var answer: Bool?; var amount: Double?; var scale: Int? }
 
     static func run(_ op: String, args: [String: Any], json: String, reader: StoreReader) async -> String {
@@ -64,6 +68,20 @@ enum CoreJournal {
                                              unit: string("unit"), minuteOfDay: int("minute"),
                                              durationMinutes: double("duration"), scale: int("scale"),
                                              origin: string("origin").flatMap(JournalEvent.Origin.init(rawValue:)) ?? .new)
+            }
+        case "journal.causes":
+            // The question and its chips under raised signals or a low morning (iOS `ForgeCauseChips`).
+            return CoreRead.json(CausesWire(question: String(localized: "Something that explains it?"),
+                                            chips: JournalCause.chips.map { .init(cause: $0.rawValue, title: $0.chipTitle) }))
+        case "journal.logCause":
+            // One tap on such a chip: the journal entry with its fixed key and, for "Unwell", the status Sick for today
+            // (`ActivityStatus.settingSick`, which never shortens a status the wearer set).
+            guard let cause = string("cause").flatMap(JournalCause.init(rawValue:)) else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.answer(store: store, day: day, named: cause.behaviourKey, answer: true, note: cause.key)
+                if cause == .sick, let sick = ActivityStatus.settingSick(from: ActivityStatusStore.load()) {
+                    ActivityStatusStore.save(sick)
+                }
             }
         case "journal.add":
             guard let id = string("id") else { return #"{"error":"args"}"# }

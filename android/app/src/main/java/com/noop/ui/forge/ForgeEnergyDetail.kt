@@ -509,7 +509,7 @@ private fun PartRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint:
 @Composable
 private fun EmptyCard(isToday: Boolean) {
     val colors = Forge.colors
-    val tint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+    val tint = ForgeArea.ENERGY.accent(or = ForgeTokens.StrandPalette.forgeEnergyActive.resolve())
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {

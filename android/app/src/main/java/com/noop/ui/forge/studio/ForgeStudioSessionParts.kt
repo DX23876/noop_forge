@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.resolve
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -89,7 +90,7 @@ internal fun SessionSheet(title: String, onDismiss: () -> Unit, leading: Pair<St
     ModalBottomSheet(onDismissRequest = onDismiss,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().forgeSheetGlow()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 44.dp)) {
                 leading?.let { (label, action) ->
                     Text(label, style = Forge.type.body, color = sessionAccent(),

@@ -336,6 +336,16 @@ fun SectionHeader(
     trailing: String? = null,
     modifier: Modifier = Modifier,
 ) {
+    // A theme with its own section label: the title takes it and the trailing text stays beside it (iOS
+    // `ThemedSectionHeader`); every other theme and the classic design draw the header below.
+    if (com.noop.ui.forge.ForgeDesign.preview &&
+        com.noop.ui.forge.ForgeMetrics.sectionLabel != com.noop.ui.forge.ThemeSectionLabel.STANDARD) {
+        Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            com.noop.ui.forge.ForgeSectionLabel(title, NoopType.headline, Palette.textPrimary, Modifier.weight(1f))
+            if (trailing != null) Text(trailing, style = NoopType.footnote, color = Palette.textSecondary, maxLines = 1)
+        }
+        return
+    }
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {

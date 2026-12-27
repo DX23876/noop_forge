@@ -305,7 +305,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         // Where the body stands over months, as iOS: AgeLess when it is on, then the last week as rings (the way into
                         // Trends), then the read-backs.
                         Heading(stringResource(R.string.forge_health_long_term))
-                        if (MoreDest.AgeLess.shown(context)) AgeLessWideCard { open(MoreDest.AgeLess) }
+                        if (MoreDest.AgeLess.shown(context)) AgeLessHealthCard { open(MoreDest.AgeLess) }
                         HealthWeekInRings(days) { trendsOpen = true }
                     }
                     "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
