@@ -167,7 +167,7 @@ private fun RowScope.TodayFigure(value: String?, label: String, day: String?) {
 @Composable
 private fun BodyMeasureButton(onClick: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).background(colors.accent, CircleShape)
+    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).background(colors.accentFill, CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))

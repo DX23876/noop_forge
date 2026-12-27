@@ -77,6 +77,7 @@ import com.noop.ui.DashboardCard
 import com.noop.ui.NoopPrefs
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -858,7 +859,7 @@ internal fun ForgeArrangeHint(dashboard: String) {
             }
             Text(stringResource(R.string.forge_db_hint_body), style = Forge.type.subhead, color = colors.textSecondary)
             Text(stringResource(R.string.forge_db_hint_settings), style = Forge.type.footnote, color = colors.textTertiary)
-            androidx.compose.material3.Button(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.material3.Button(colors = solidButtonColors(), onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_db_hint_ok))
             }
         }

@@ -117,7 +117,7 @@ struct StudioStartSheet: View {
                                     .font(ForgeFont.section)
                                     .foregroundStyle(ForgeColor.onTrainingAccent)
                                     .frame(width: 52, height: 52)
-                                    .background(Circle().fill(ForgeColor.trainingAccent))
+                                    .background(Circle().fill(ForgeColor.trainingFill))
                                     .accessibilityHidden(true)
                             }
                             .padding(20)
@@ -330,9 +330,8 @@ struct StudioSystemDetail: View {
                     .font(ForgeFont.text(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.trainingAccent)
-            .modifier(StudioProminentText())
+            .buttonStyle(.noopProminent)
+            .noopTint(ForgeColor.trainingAccent)
             .padding(16)
             .background(.bar)
         }
@@ -457,9 +456,8 @@ struct StudioImportView: View {
                     .font(ForgeFont.text(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.trainingAccent)
-            .modifier(StudioProminentText())
+            .buttonStyle(.noopProminent)
+            .noopTint(ForgeColor.trainingAccent)
             .disabled(!StudioStartLogic.canImport(text, reading: reading))
             .padding(16)
             .background(.bar)

@@ -128,7 +128,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
                 onClick = onAccept,
                 enabled = allChecked,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.accent),
+                colors = solidButtonColors(),
             ) {
                 Text(stringResource(R.string.terms_accept), style = NoopType.headline)
             }

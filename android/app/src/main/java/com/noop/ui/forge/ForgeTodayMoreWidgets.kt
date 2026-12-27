@@ -303,7 +303,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                          style = Forge.type.caption, color = colors.textSecondary)
                 }
                 if (next.day == today) {
-                    Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(trainingAccent, CircleShape)
+                    Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(Forge.colors.trainingFill, CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                 scope.launch {
                                     withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id), TrainingStepPrefs.roundArgs(context)) }

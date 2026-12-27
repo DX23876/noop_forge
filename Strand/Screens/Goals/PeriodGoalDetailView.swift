@@ -136,7 +136,7 @@ struct PeriodGoalDetailView: View {
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 HStack {
                     Button("Keep separate") { decide(group, merge: false) }.buttonStyle(.noopBordered)
-                    Button("Same session") { decide(group, merge: true) }.buttonStyle(.borderedProminent)
+                    Button("Same session") { decide(group, merge: true) }.buttonStyle(.noopBordered)
                 }
                 .controlSize(.small)
             }

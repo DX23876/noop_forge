@@ -55,7 +55,7 @@ import com.noop.ui.legibleText
 /** Training's one strong button, tall enough to hit between two sets. */
 @Composable
 private fun GuidedButton(title: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(strengthAccent())
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(Forge.colors.trainingFill)
             .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Check, contentDescription = null, tint = studioOnAccent(), modifier = Modifier.size(22.dp))

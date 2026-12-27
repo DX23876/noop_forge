@@ -267,10 +267,7 @@ private fun Footer(onClose: () -> Unit) {
     ) {
         Button(
             onClick = onClose,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
-            ),
+            colors = solidButtonColors(),
         ) {
             Text(uiString(R.string.l10n_how_noop_works_screen_got_it_5b8027fa), style = NoopType.captionNumber)
         }

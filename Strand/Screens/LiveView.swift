@@ -859,7 +859,7 @@ struct LiveView: View {
     private var scanButton: some View {
         NoopButton(live.connected ? "Re-scan" : "Scan & connect",
                    systemImage: "antenna.radiowaves.left.and.right",
-                   kind: .primary, fullWidth: true) {
+                   kind: live.connected ? .secondary : .primary, fullWidth: true) {
             model.scan(model: selectedModel)
         }
     }

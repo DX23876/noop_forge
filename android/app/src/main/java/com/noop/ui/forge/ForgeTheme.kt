@@ -92,7 +92,12 @@ data class ForgeColors(
     val tabToday: Color, val tabSleep: Color, val tabHealth: Color, val tabOther: Color,
     /** The time-of-day sky's keyframes (both appearances), the colour it settles into, Ember's glow and foot. */
     val sceneSky: List<ThemeSkyKeyframe>, val sceneSettle: Color, val atmosphereGlow: Color, val atmosphereFoot: Color,
-)
+) {
+    /** The accent and Training's orange as a solid button's fill, deep enough for [onAccent] and [onTrainingAccent]
+     *  (iOS `accentFill`, `trainingFill`). Symbols, lines and rings keep the colour itself. */
+    val accentFill: Color = com.noop.ui.LegibleText.fill(accent, onAccent)
+    val trainingFill: Color = com.noop.ui.LegibleText.fill(trainingAccent, onTrainingAccent)
+}
 
 @Immutable
 data class ForgeType(

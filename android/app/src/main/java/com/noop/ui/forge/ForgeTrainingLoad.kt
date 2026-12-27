@@ -1331,7 +1331,7 @@ private fun SameSessionCard(candidates: List<com.noop.core.CoreTrainingLoad.Cand
                         .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Text(stringResource(R.string.tl_keep_separate), style = Forge.type.subhead, color = colors.text)
                 }
-                Box(Modifier.clip(CircleShape).background(colors.accent).clickable(role = Role.Button) { onAnswer(true) }
+                Box(Modifier.clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button) { onAnswer(true) }
                         .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Text(stringResource(R.string.tl_merge), style = Forge.type.subhead, color = colors.onAccent)
                 }

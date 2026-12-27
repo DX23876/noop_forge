@@ -634,12 +634,12 @@ private fun FilledIn(state: JournalBookState, page: CoreJournal.Page) {
             Text(line, style = NoopType.footnote, color = Palette.textSecondary)
             Text(StudioText.t("Answers with a dashed frame count once you confirm them."), style = NoopType.footnote, color = Palette.textSecondary)
         }
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(Palette.accent)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(solidButton().fill)
                 .clickable(enabled = !state.busy) { state.confirmAll() },
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Check, contentDescription = null, tint = Palette.surfaceBase, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = solidButton().ink, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.jb_confirm_all), style = NoopType.headline, color = Palette.surfaceBase)
+            Text(stringResource(R.string.jb_confirm_all), style = NoopType.headline, color = solidButton().ink)
         }
     }
 }
@@ -1049,8 +1049,8 @@ private fun Footer(state: JournalBookState, openCatalog: () -> Unit, newStack: (
 @Composable
 internal fun JournalChip(label: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Text(label, style = NoopType.footnote, fontWeight = FontWeight.SemiBold,
-        color = if (selected) Palette.surfaceBase else Palette.textSecondary,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (selected) Palette.accent else Palette.surfaceInset)
+        color = if (selected) solidButton().ink else Palette.textSecondary,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (selected) solidButton().fill else Palette.surfaceInset)
             .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp)
             .semantics { this.selected = selected })
 }
@@ -1272,10 +1272,10 @@ fun JournalEffectsSection(state: JournalBookState) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(false to R.string.jb_side_body, true to R.string.jb_side_feelings).forEach { (side, res) ->
                 val on = feelings == side
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (on) Palette.accent else Palette.surfaceInset)
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (on) solidButton().fill else Palette.surfaceInset)
                         .clickable { feelings = side }.padding(vertical = 9.dp).semantics { selected = on },
                     contentAlignment = Alignment.Center) {
-                    Text(stringResource(res), style = NoopType.caption, color = if (on) Palette.surfaceBase else Palette.textSecondary)
+                    Text(stringResource(res), style = NoopType.caption, color = if (on) solidButton().ink else Palette.textSecondary)
                 }
             }
         }

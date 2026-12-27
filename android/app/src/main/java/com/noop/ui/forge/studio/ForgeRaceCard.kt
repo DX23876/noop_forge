@@ -167,7 +167,7 @@ private fun RaceLineRow(line: JSONObject) {
 
 @Composable
 internal fun RaceButton(title: String, prominent: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).background(if (prominent) builderAccent() else studioFill())
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).background(if (prominent) Forge.colors.trainingFill else studioFill())
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
             color = if (prominent) studioOnAccent() else Forge.colors.text)

@@ -182,7 +182,7 @@ struct StudioFirstButton: View {
             }
             .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onTrainingAccent)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Capsule().fill(ForgeColor.trainingAccent))
+            .background(Capsule().fill(ForgeColor.trainingFill))
         }
         .buttonStyle(StudioPressStyle())
     }
@@ -268,7 +268,7 @@ struct StudioFirstCard: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))
+                        .background(Capsule().fill(on ? ForgeColor.trainingFill : ForgeColor.fill))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

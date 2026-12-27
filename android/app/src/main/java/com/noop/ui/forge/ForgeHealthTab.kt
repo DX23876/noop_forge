@@ -570,7 +570,7 @@ private fun VitalsEditHeader(columns: Int, onColumns: (Int) -> Unit, onDone: () 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_hv_edit_vitals), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.forge_hv_done), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.onAccentFixed,
-                 modifier = Modifier.background(colors.accent, CircleShape).clickable(role = Role.Button, onClick = onDone)
+                 modifier = Modifier.background(colors.accentFill, CircleShape).clickable(role = Role.Button, onClick = onDone)
                      .padding(horizontal = 16.dp, vertical = 8.dp))
         }
         Spacer(Modifier.height(ForgeMetrics.space3))

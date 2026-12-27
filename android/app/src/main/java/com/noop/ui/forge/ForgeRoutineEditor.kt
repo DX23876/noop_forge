@@ -174,7 +174,7 @@ internal fun ForgeRoutineEditorPage(routineId: String?, planId: String?, onClose
                 for (day in 1..7) {
                     val on = day in current.weekdays
                     Box(Modifier.weight(1f).height(36.dp)
-                            .background(if (on) Forge.colors.accent else Forge.colors.surface,
+                            .background(if (on) Forge.colors.accentFill else Forge.colors.surface,
                                         RoundedCornerShape(ForgeMetrics.innerRadius))
                             .clickable {
                                 val days = current.weekdays.toMutableList()

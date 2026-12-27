@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.noop.R
 import com.noop.core.CoreLiftingImport
+import com.noop.ui.solidButtonColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,7 +40,7 @@ fun ForgeLiftingImport(onClose: () -> Unit) {
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.forge_lifting_privacy), style = Forge.type.body, color = Forge.colors.textSecondary)
             Spacer(Modifier.height(ForgeMetrics.space3))
-            Button(enabled = !busy, onClick = { picker.launch(arrayOf("text/*", "application/json", "application/octet-stream")) }) {
+            Button(colors = solidButtonColors(), enabled = !busy, onClick = { picker.launch(arrayOf("text/*", "application/json", "application/octet-stream")) }) {
                 Text(stringResource(R.string.forge_lifting_choose))
             }
             if (busy) CircularProgressIndicator(Modifier.padding(ForgeMetrics.space3))

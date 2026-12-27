@@ -297,10 +297,8 @@ struct StudioGuidedSessionView: View {
             }
             // Pause and resume are the session's own action, so they take Training's orange; skipping a step is
             // the exception and stays a quiet white outline on the dark stage.
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(ForgeColor.trainingAccent)
-            .foregroundStyle(ForgeColor.onTrainingAccent)
+            .buttonStyle(.noopProminent)
+            .noopTint(ForgeColor.trainingAccent)
             Button { model.next() } label: {
                 Label(String(localized: "Skip"), systemImage: "forward.end.fill")
                     .frame(maxWidth: .infinity, minHeight: 56)

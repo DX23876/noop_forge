@@ -105,12 +105,12 @@ struct SmartTrainerView: View {
                         Button("Pause") { hub.pauseTrainer() }.buttonStyle(.noopBordered).disabled(trainer.phase != .holding)
                     }
                     Button { hub.stopTrainer() } label: { Text("Stop").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).tint(StrandPalette.statusCritical)
+                        .buttonStyle(.noopBordered).noopTint(StrandPalette.statusCritical)
                 } else {
                     Button { refused = hub.startTrainer(watts: watts).flatMap(SensorWords.blocker) } label: {
                         Text("Start at \(watts) W").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.noopProminent)
                 }
             }
             .controlSize(.large)

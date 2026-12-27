@@ -142,10 +142,10 @@ private fun JournalSwitchRow(title: String, checked: Boolean, onChange: (Boolean
 @Composable
 private fun JournalPrimaryButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50))
-            .background(if (enabled) Palette.accent else Palette.accent.copy(alpha = 0.35f))
+            .background(if (enabled) solidButton().fill else solidButton().fill.copy(alpha = 0.35f))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center) {
-        Text(label, style = NoopType.headline, color = Palette.surfaceBase)
+        Text(label, style = NoopType.headline, color = solidButton().ink)
     }
 }
 

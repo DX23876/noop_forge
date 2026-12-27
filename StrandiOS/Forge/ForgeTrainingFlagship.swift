@@ -455,7 +455,7 @@ struct ForgePlanTodayCard: View {
                         .font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 20).frame(minHeight: 44)
-                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .background(Capsule().fill(ForgeColor.trainingFill))
                 }
                 .buttonStyle(.plain)
                 Menu {
