@@ -1,27 +1,7 @@
-{"open_at_most": 25, "texts": [
-  {"text": "Cutoff before bed", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "Warn me about caffeine close to bedtime", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "A logged caffeine is past your bedtime cutoff. It may still be on board and keep you up. Just a timing heads-up.", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "{} logged caffeines are past your bedtime cutoff. They may still be on board and keep you up. Just a timing heads-up.", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "most recent intake about {} ago · {} intakes still in the estimate. Rough guide only, based on what you logged.", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "most recent intake about {} ago. Rough guide only, based on what you logged.", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "{} intakes still in the estimate. Rough guide only, based on what you logged.", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "Remove caffeine intake at {}", "file": "CaffeineLogCard.swift", "why": "open"},
-  {"text": "Your fluid intake today, on {} only.", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Edit drink", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Custom size", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Add a drink", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Set your own amount", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Log your own amount, {}", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Set custom container size", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Today's drinks", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Today's total came without its single drinks. New ones are listed here.", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Hydration today", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Tap a drink to edit it, or use the trash to delete.", "file": "HydrationView.swift", "why": "open"},
-  {"text": "{} from Apple Health. Edit it in the app that logged it.", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Logged {} at {}", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Tap to edit the amount", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Delete the drink of {} logged at {}", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Progress toward today's goal", "file": "HydrationView.swift", "why": "open"},
-  {"text": "Adjust amount", "file": "HydrationView.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Your fluid intake today, on {} only.", "file": "HydrationView.swift", "why": "words: Android names its device, \"on this phone only\" (hydration_subtitle)"},
+  {"text": "Hydration today", "file": "HydrationView.swift", "why": "iphone: the spoken name of the filled glass; on Android the bar under it speaks the day's percent of the goal"},
+  {"text": "{} from Apple Health. Edit it in the app that logged it.", "file": "HydrationView.swift", "why": "words: the row reads \"From Health Connect\" and the amount, and has no trash (HydrationScreen.kt)"},
+  {"text": "Progress toward today's goal", "file": "HydrationView.swift", "why": "words: the bar speaks \"{}% of today's goal\" as one sentence (HydrationScreen.kt)"},
+  {"text": "Adjust amount", "file": "HydrationView.swift", "why": "iphone: the title of the stepper sheet; on Android the amount is typed in the drink's dialog"}
 ]}

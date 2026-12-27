@@ -1279,6 +1279,12 @@ class WhoopRepository(
             mirror("metricSeries", other.map { listOf(it.deviceId, it.day, it.key) })
         }
     }
+    /** The day's single drinks and one change to them ([CoreUserInputs.drinks]); null without the core. */
+    suspend fun drinks(args: org.json.JSONObject): org.json.JSONObject? {
+        val core = coreInputs ?: return null
+        ensureSharedJournalHydration()
+        return core.drinks(args)
+    }
     suspend fun deleteMetricSeriesPoint(deviceId: String, day: String, key: String) {
         val core = coreInputs
         if (core != null && CoreUserInputs.isWater(deviceId, key)) {

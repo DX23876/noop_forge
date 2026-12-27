@@ -21,6 +21,21 @@ final class MetricSeriesAddTests: XCTestCase {
         XCTAssertEqual(second, 750)
     }
 
+    /// Taking back one drink keeps the rest of the day, and a day never goes below nothing.
+    func testAdjustMovesTheCellAndStopsAtZero() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.addToMetricSeries(750, day: day, key: "hydration", deviceId: "hydration")
+        try await store.adjustMetricSeries(by: -250, day: day, key: "hydration", deviceId: "hydration")
+        let less = try await value(store)
+        XCTAssertEqual(less, 500)
+        try await store.adjustMetricSeries(by: -900, day: day, key: "hydration", deviceId: "hydration")
+        let none = try await value(store)
+        XCTAssertEqual(none, 0)
+        try await store.adjustMetricSeries(by: -100, day: day, key: "other", deviceId: "hydration")
+        let absent = try await value(store, key: "other")
+        XCTAssertEqual(absent, 0)
+    }
+
     func testAddLeavesOtherCellsAlone() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertMetricSeries([MetricPoint(day: day, key: "hydrationImported", value: 900)],

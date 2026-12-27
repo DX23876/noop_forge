@@ -16,20 +16,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.LocalDrink
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -66,6 +67,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 // MARK: - Hydration detail (MVP, opt-in, local-only) — LIQUID restyle
 //
@@ -122,57 +124,46 @@ fun HydrationScreen(viewModel: AppViewModel) {
     // #949: water imported from Health Connect. Already part of [totalMl]; read separately so the screen
     // can name where it came from rather than leaving an unexplained jump in the day figure.
     var importedMl by remember { mutableStateOf(0.0) }
+    // Today's single drinks (#798), oldest first: tap one to correct it, the trash takes it back.
+    var drinks by remember { mutableStateOf<List<HydrationStore.Drink>>(emptyList()) }
     LaunchedEffect(reloadTick) {
         totalMl = runCatching { HydrationStore.total(viewModel.repo) }.getOrDefault(0.0)
         history = runCatching { HydrationStore.history(viewModel.repo, days = 7) }.getOrDefault(emptyList())
         importedMl = runCatching { HydrationStore.importedTotal(viewModel.repo) }.getOrDefault(0.0)
+        drinks = runCatching { HydrationStore.drinks(context, viewModel.repo) }.getOrDefault(emptyList())
     }
 
-    // #798 - the LAST amount logged this session, so the detail can offer a one-tap "Undo" that removes
-    // exactly that container from the day total. The single-total schema can't address an individual log,
-    // so undo subtracts the last known amount (clamped at 0 by the store). Reset to null after an undo so
-    // the affordance only appears when there's something to take back. Not persisted - a relaunch shows
-    // the day total but no pending undo, which is honest (you can still correct via the custom dialog).
-    var lastLoggedMl by remember { mutableStateOf<Int?>(null) }
-    // The custom-amount dialog (the "custom container size" - log any ml the quick buttons don't cover).
-    var showCustom by remember { mutableStateOf(false) }
+    // The wearer's own amount, a cup until they set one (iOS `customSizeML`), and the two uses of the amount field.
+    var customMl by remember { mutableStateOf(HydrationStore.customSizeMl(context, quick.cupMl)) }
+    var settingCustom by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<HydrationStore.Drink?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
 
-    val log: (Int) -> Unit = { amount ->
+    fun change(block: suspend () -> Unit) {
         scope.launch {
-            runCatching { HydrationStore.log(viewModel.repo, amount) }
-            if (amount > 0) lastLoggedMl = amount
+            runCatching { block() }
             reloadTick += 1
         }
     }
-    // Remove [amount] ml from the day total (the undo / delete-a-log path, #798). Clears the pending undo.
-    val remove: (Int) -> Unit = { amount ->
-        scope.launch {
-            runCatching { HydrationStore.remove(viewModel.repo, amount) }
-            lastLoggedMl = null
-            reloadTick += 1
-        }
-    }
+    val log: (Int) -> Unit = { amount -> change { HydrationStore.log(context, viewModel.repo, amount) } }
 
     val fraction = if (goalMl > 0) (totalMl / goalMl).toFloat() else 0f
     val accent = hydrationAccent
     // The day beside its goal, figure and share from the core, as on Nutrition and the iPhone.
     val shown = remember(totalMl, goalMl) { CoreWater.total(totalMl, units, goalMl.toDouble()) }
 
-    // #798 - the custom-amount entry. Logs any whole-ml amount the Sip/Cup/Bottle quick buttons don't
-    // cover (a bespoke container), clamped to a sane upper bound, then routed through the SAME
-    // additive `log` path so it accumulates into the day total and refreshes the vessel + history.
-    if (showCustom) {
-        CustomAmountDialog(
-            accent = accent,
-            units = units,
-            quick = quick,
-            onDismiss = { showCustom = false },
-            onConfirm = { ml ->
-                showCustom = false
-                log(ml)
-            },
-        )
+    if (settingCustom) {
+        AmountDialog(StudioText.t("Custom size"), accent, units, quick, customMl, onDismiss = { settingCustom = false }) { ml ->
+            settingCustom = false
+            customMl = ml
+            HydrationStore.setCustomSizeMl(context, ml)
+        }
+    }
+    editing?.let { drink ->
+        AmountDialog(StudioText.t("Edit drink"), accent, units, quick, drink.ml, onDismiss = { editing = null }) { ml ->
+            editing = null
+            change { HydrationStore.update(context, viewModel.repo, drink.id, ml) }
+        }
     }
 
     if (confirmClear) {
@@ -181,7 +172,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
             title = { Text(StudioText.t("Clear today's water?")) },
             text = { Text(StudioText.t("Everything you logged by hand today is removed. Water from other apps stays.")) },
             confirmButton = {
-                TextButton(onClick = { confirmClear = false; remove((totalMl - importedMl).toInt()) }) {
+                TextButton(onClick = { confirmClear = false; change { HydrationStore.clear(context, viewModel.repo) } }) {
                     Text(StudioText.t("Clear today"), color = Palette.statusCritical)
                 }
             },
@@ -282,39 +273,84 @@ fun HydrationScreen(viewModel: AppViewModel) {
             }
         }
 
-        // LOG TILES — Sip / Cup / Bottle, as liquid-press tiles (the log controls). Each owns its own
-        // interactionSource wired to BOTH its clickable and liquidPress, so the whole tile settles inward on
-        // press (the iOS LiquidPressStyle feel), routing the SAME `log(...)` amounts as before.
+        // Sip / Cup / Bottle, and under them the wearer's own amount (iOS `forgeAddCard`).
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                quick.amounts.forEach { amount ->
-                    LiquidLogTile(
-                        label = amount.name,
-                        spoken = amount.name + ", " + CoreWater.drink(amount.ml.toDouble(), units).spoken,
-                        icon = vesselIcon(amount.vessel),
-                        accent = accent,
-                        modifier = Modifier.weight(1f),
-                    ) { log(amount.ml) }
+            SectionHeader(StudioText.t("Add a drink"))
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    quick.amounts.forEach { amount ->
+                        LiquidLogTile(
+                            label = amount.name,
+                            spoken = amount.name + ", " + CoreWater.drink(amount.ml.toDouble(), units).spoken,
+                            icon = vesselIcon(amount.vessel),
+                            accent = accent,
+                            modifier = Modifier.weight(1f),
+                        ) { log(amount.ml) }
+                    }
                 }
+                // The own size only when it is one: equal to Sip, Cup or Bottle it would be the same button twice.
+                if (quick.amounts.any { it.ml == customMl }) {
+                    NoopButton(StudioText.t("Set your own amount"), leadingIcon = Icons.Filled.WaterDrop,
+                               kind = NoopButtonKind.Secondary, modifier = Modifier.fillMaxWidth()) { settingCustom = true }
+                } else {
+                    val spoken = StudioText.t("Log your own amount, %@", CoreWater.drink(customMl.toDouble(), units).spoken)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        NoopButton(StudioText.t("Custom %@", drink(customMl.toDouble())), leadingIcon = Icons.Filled.WaterDrop,
+                                   kind = NoopButtonKind.Secondary,
+                                   modifier = Modifier.weight(1f).semantics { contentDescription = spoken }) { log(customMl) }
+                        IconButton(onClick = { settingCustom = true }) {
+                            Icon(Icons.Filled.Edit, contentDescription = StudioText.t("Set custom container size"), tint = Palette.textPrimary)
+                        }
+                    }
+                }
+                Text(quick.line, style = NoopType.footnote, color = Palette.textTertiary)
             }
         }
-        // #798 - "Custom" (a bespoke container size). Full-width secondary button under the quick-add tiles;
-        // opens the custom-amount dialog so any ml the presets don't cover can be logged. (Kept as a
-        // NoopButton — it carries its own press feedback and this is a secondary affordance, not a quick-log.)
+
+        // The drinks of the day, or what to do when there are none yet (iOS `forgeDrinks`).
         item {
-            NoopButton(
-                text = uiString(R.string.l10n_hydration_screen_custom_amount_f7219236),
-                leadingIcon = Icons.Filled.Add,
-                kind = NoopButtonKind.Secondary,
-                modifier = Modifier.fillMaxWidth(),
-            ) { showCustom = true }
+            SectionHeader(StudioText.t("Today's drinks"))
         }
         item {
-            Text(
-                quick.line,
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-            )
+            NoopCard(padding = 18.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (drinks.isEmpty() && importedMl <= 0.0) {
+                        // A day's total can stand without its single drinks (logged before the list, or restored).
+                        Text(
+                            if (totalMl > 0.0) StudioText.t("Today's total came without its single drinks. New ones are listed here.")
+                            else uiString(R.string.l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72),
+                            style = NoopType.subhead,
+                            color = Palette.textSecondary,
+                        )
+                    }
+                    // #949: imported water on its own line, without a trash: it belongs to the app that logged it.
+                    if (importedMl > 0.0) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(uiString(R.string.l10n_hydration_screen_from_health_connect_4ad037a3), style = NoopType.subhead,
+                                 color = Palette.textSecondary, modifier = Modifier.weight(1f))
+                            Text(drink(importedMl), style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
+                        }
+                    }
+                    drinks.forEach { entry ->
+                        DrinkRow(entry, units, accent, onEdit = { editing = entry }) {
+                            change { HydrationStore.delete(context, viewModel.repo, entry.id) }
+                        }
+                    }
+                    if (drinks.isNotEmpty()) {
+                        Text(StudioText.t("Tap a drink to edit it, or use the trash to delete."), style = NoopType.footnote, color = Palette.textTertiary)
+                    }
+                    // Only what was logged by hand can be cleared; a single listed drink has its own trash.
+                    if (totalMl - importedMl >= 1 && drinks.size != 1) {
+                        TextButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Filled.Delete, contentDescription = null, tint = Palette.statusCritical, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(StudioText.t("Clear today"), color = Palette.statusCritical)
+                        }
+                    }
+                }
+            }
         }
 
         // 7-DAY HISTORY — flat mini bars, today on the right. Kept CRISP: this is a multi-bar mini chart
@@ -324,96 +360,6 @@ fun HydrationScreen(viewModel: AppViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Overline(uiString(R.string.hydration_last_7_days))
                     HydrationHistoryBars(history = history, goalMl = goalMl, accent = accent, units = units)
-                }
-            }
-        }
-
-        // TODAY'S TOTAL as a single read-out row (the MVP "logged entries" — the day total is the running
-        // sum the store banks; per-tap rows aren't separately persisted, so we show the honest day figure).
-        item {
-            NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline(uiString(R.string.hydration_today))
-                    if (totalMl <= 0.0) {
-                        Text(
-                            uiString(R.string.l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72),
-                            style = NoopType.subhead,
-                            color = Palette.textSecondary,
-                        )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                Icons.Filled.WaterDrop,
-                                contentDescription = null,
-                                tint = accent,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                uiString(R.string.l10n_hydration_screen_logged_today_0071a46c),
-                                style = NoopType.subhead,
-                                color = Palette.textPrimary,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                drink(totalMl),
-                                style = NoopType.headline.copy(fontWeight = FontWeight.SemiBold),
-                                color = Palette.textPrimary,
-                            )
-                        }
-                        // #949: name the imported share rather than folding it silently into the figure
-                        // above — otherwise the day total moves on its own after a Health Connect import
-                        // and nothing on screen accounts for it.
-                        if (importedMl > 0.0) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Spacer(Modifier.width(28.dp))
-                                Text(
-                                    uiString(R.string.l10n_hydration_screen_from_health_connect_4ad037a3),
-                                    style = NoopType.footnote,
-                                    color = Palette.textSecondary,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    drink(importedMl),
-                                    style = NoopType.footnote,
-                                    color = Palette.textSecondary,
-                                )
-                            }
-                        }
-                        // #798 - undo / correct affordances. "Undo last" appears once something has been logged
-                        // this session and removes exactly that container from the day total. "Clear today" zeroes
-                        // the day's total outright (the delete-everything correction). Both route through the
-                        // store's clamped remove/set, so the total never goes negative.
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            lastLoggedMl?.let { last ->
-                                NoopButton(
-                                    text = StudioText.t("Undo last (%@)", drink(last.toDouble())),
-                                    leadingIcon = Icons.AutoMirrored.Filled.Undo,
-                                    kind = NoopButtonKind.Secondary,
-                                    modifier = Modifier.weight(1f),
-                                ) { remove(last) }
-                            }
-                            // #949: clears only what NOOP owns. Passing the COMBINED total here would ask
-                            // the store to subtract imported water from the hand-logged row — the row it
-                            // isn't in — and the button is offered only when there is something of ours
-                            // to clear, so it never sits there doing visibly nothing on an import-only day.
-                            val manualMl = (totalMl - importedMl).toInt()
-                            if (manualMl > 0) {
-                                NoopButton(
-                                    text = StudioText.t("Clear today"),
-                                    leadingIcon = Icons.Filled.Delete,
-                                    kind = NoopButtonKind.Secondary,
-                                    modifier = Modifier.weight(1f),
-                                ) { confirmClear = true }
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -569,21 +515,52 @@ private fun weekdayInitial(dayKey: String): String =
         LocalDate.parse(dayKey).dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault())
     }.getOrDefault("·")
 
+/** One logged drink: when and how much, tap to correct it, the trash to take it back (iOS `entryRow`). */
+@Composable
+private fun DrinkRow(entry: HydrationStore.Drink, units: UnitSystem, accent: Color, onEdit: () -> Unit, onDelete: () -> Unit) {
+    val clock = com.noop.ui.forge.rememberClockFormatter()
+    val time = remember(entry.at, clock) {
+        java.time.Instant.ofEpochSecond(entry.at).atZone(java.time.ZoneId.systemDefault()).format(clock)
+    }
+    val amount = remember(entry.ml, units) { CoreWater.drink(entry.ml.toDouble(), units) }
+    val spoken = StudioText.t("Logged %@ at %@", amount.spoken, time)
+    val deleting = StudioText.t("Delete the drink of %@ logged at %@", amount.spoken, time)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).heightIn(min = 44.dp)
+                .clickable(onClickLabel = StudioText.t("Tap to edit the amount"), onClick = onEdit)
+                .semantics { contentDescription = spoken },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(Icons.Filled.WaterDrop, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+            Text(time, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f).clearAndSetSemantics { })
+            Text(amount.text, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary,
+                 modifier = Modifier.clearAndSetSemantics { })
+        }
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Filled.Delete, contentDescription = deleting, tint = Palette.textTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
 /**
- * #798 - the custom-amount dialog. A single whole number in the wearer's unit with a clamped confirm: the Log button is
- * disabled until the core reads it as an amount ([CoreWater.typed]), and confirming hands the millilitres back to the
- * caller's additive log. Tokens-only on the hydration-blue field; mirrors the iOS custom-amount sheet.
+ * One amount in the wearer's unit, for a drink that is corrected and for the own size (iOS `HydrationAmountSheet`). Save
+ * is disabled until the core reads the number as an amount ([CoreWater.typed]); [onSave] gets millilitres.
  */
 @Composable
-private fun CustomAmountDialog(
+private fun AmountDialog(
+    title: String,
     accent: Color,
     units: UnitSystem,
     quick: CoreWater.Quick,
+    initialMl: Int,
     onDismiss: () -> Unit,
-    onConfirm: (Int) -> Unit,
+    onSave: (Int) -> Unit,
 ) {
-    var text by remember { mutableStateOf("") }
-    val parsed = remember(text) { CoreWater.typed(text, units) }
+    // The amount as it stands; left alone it is saved as it was, so an ounce rounding never moves it.
+    val initial = remember { CoreWater.drink(initialMl.toDouble(), units).number.roundToInt().toString() }
+    var text by remember { mutableStateOf(initial) }
+    val parsed = remember(text) { if (text == initial) initialMl else CoreWater.typed(text, units) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Palette.surfaceOverlay,
@@ -596,7 +573,7 @@ private fun CustomAmountDialog(
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(10.dp))
-                Text(uiString(R.string.l10n_hydration_screen_custom_amount_f7219236), style = NoopType.title2, color = Palette.textPrimary)
+                Text(title, style = NoopType.title2, color = Palette.textPrimary)
             }
         },
         text = {
@@ -628,8 +605,8 @@ private fun CustomAmountDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { parsed?.let(onConfirm) }, enabled = parsed != null) {
-                Text(uiString(R.string.l10n_hydration_screen_log_8bf95ea3), color = if (parsed != null) accent else Palette.textTertiary)
+            TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) {
+                Text(StudioText.t("Save"), color = if (parsed != null) accent else Palette.textTertiary)
             }
         },
         dismissButton = {

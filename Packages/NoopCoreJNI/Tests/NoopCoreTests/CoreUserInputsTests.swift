@@ -27,4 +27,41 @@ final class CoreUserInputsTests: XCTestCase {
         let rows = try await store.journalEntries(deviceId: "my-whoop", from: "2026-10-27", to: "2026-10-28")
         XCTAssertEqual(rows.map(\.question), ["Kept"])
     }
+
+    /// One drink added, corrected and taken back: the list and the day's water move together, and water that has no
+    /// single drinks (logged before the list existed) stays in the day.
+    func testSingleDrinksMoveTheDayByTheirDifference() async throws {
+        let store = try await WhoopStore.inMemory()
+        let day = "2026-10-27"
+        _ = try await store.upsertMetricSeries([.init(day: day, key: "hydration", value: 400)], deviceId: "hydration")
+        func run(_ change: [String: Any], _ entries: String) async throws -> (entries: String, drinks: [[String: Any]]) {
+            var args = change
+            args["day"] = day; args["entries"] = entries
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self)
+            let out = await CoreUserInputs.run("input.drinks", json: json, store: store)
+            let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any], out)
+            return (try XCTUnwrap(object["entries"] as? String, out), try XCTUnwrap(object["drinks"] as? [[String: Any]], out))
+        }
+        func total() async throws -> Double? {
+            try await store.metricSeries(deviceId: "hydration", key: "hydration", from: day, to: day).first?.value
+        }
+        let added = try await run(["action": "add", "ml": 250, "at": 1_793_000_000], "")
+        var sum = try await total()
+        XCTAssertEqual(sum, 650)
+        XCTAssertEqual(added.drinks.first?["at"] as? Int, 1_793_000_000)
+        let id = try XCTUnwrap(added.drinks.first?["id"] as? String)
+        let changed = try await run(["action": "update", "id": id, "ml": 500], added.entries)
+        sum = try await total()
+        XCTAssertEqual(sum, 900)
+        XCTAssertEqual(changed.drinks.first?["ml"] as? Int, 500)
+        let read = try await run([:], changed.entries)
+        XCTAssertEqual(read.drinks.count, 1)
+        let removed = try await run(["action": "remove", "id": id], changed.entries)
+        sum = try await total()
+        XCTAssertEqual(sum, 400)
+        XCTAssertEqual(removed.entries, "")
+        _ = try await run(["action": "clear"], "")
+        sum = try await total()
+        XCTAssertEqual(sum, 0)
+    }
 }
