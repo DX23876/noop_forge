@@ -992,6 +992,7 @@ private fun DailyReportsCard() {
             stringResource(R.string.l10n_notifications_settings_screen_morning_recap_45ec05c5),
             stringResource(R.string.notif_morning_recap_detail), morning, onChange = toggle,
         )
+        MessagePictureSwitch()
         if (morning) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
     }
 }

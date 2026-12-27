@@ -210,6 +210,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
                     }
                 }
             }
+            DueDoses()
             sheet?.blocks?.forEach { block(it) }
             if (coachOn) CoachRow(coachPhotos, onPick)
             JournalSets()

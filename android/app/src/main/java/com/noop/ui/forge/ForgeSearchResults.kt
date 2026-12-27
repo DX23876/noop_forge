@@ -31,24 +31,24 @@ internal class SearchResults(val query: String, val metrics: List<Triple<String,
 internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchResults {
     val context = LocalContext.current
     val metrics = remember { exploreMetrics() }
-    val screens = remember(query) { MoreDest.entries.filter { it.shown(context) } }
     val table = rememberAppPages()
+    val screens = remember(query, table) { MoreDest.entries.filter { it.shown(context) } }
     val settings = remember(watchActive) { SETTINGS_SEARCH_ENTRIES.filter { !(watchActive && it.strapOnly) } }
     val rows = remember(query, watchActive, table) {
         metrics.map { listOf(it.second, it.third) } + screens.map { d ->
             val page = table?.search?.get(d.page)
-            listOf(context.getString(d.titleRes)) + d.keywords + (page?.let { listOf(it.title) + it.keywords } ?: emptyList())
+            listOf(d.ownTitle(context)) + d.keywords + (page?.let { listOf(it.title) + it.keywords } ?: emptyList())
         } +
             settings.map { listOf(it.title(context)) + it.keywords }
     }
     fun results(hit: (Int) -> Boolean, guide: CoreHelp.Page?, settled: Boolean): SearchResults {
         val firstSetting = metrics.size + screens.size
-        val named = screens.any { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) }
+        val named = screens.any { (table?.search?.get(it.page)?.title ?: it.ownTitle(context)).contains(query, ignoreCase = true) }
         return SearchResults(
             query, metrics.filterIndexed { i, _ -> hit(i) }.take(8),
             // A page called what was typed stands before one that only knows the word, as on the iPhone.
             screens.filterIndexed { i, _ -> hit(metrics.size + i) }
-                .sortedByDescending { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) },
+                .sortedByDescending { (table?.search?.get(it.page)?.title ?: it.ownTitle(context)).contains(query, ignoreCase = true) },
             settings.filterIndexed { i, _ -> hit(firstSetting + i) }.take(6),
             guide?.sections.orEmpty().flatMap { it.topics }.take(3), guide?.labels?.get("showMe").orEmpty(),
             settingsFirst = !named && settings.any { it.title(context).contains(query, ignoreCase = true) }, settled)

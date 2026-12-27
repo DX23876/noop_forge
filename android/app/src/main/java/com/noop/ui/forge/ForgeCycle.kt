@@ -932,7 +932,7 @@ internal fun ForgeCycleOverlay(viewModel: AppViewModel, logFirst: Boolean = fals
     ForgeOverlayPage(onDismiss = onDismiss) {
         ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
             BackHandler { onDismiss() }
-            ForgeCyclePage(viewModel, onBack = onDismiss, startLogging = logFirst)
+            ForgePrivateGate(PrivateArea.cycle, onDismiss) { ForgeCyclePage(viewModel, onBack = onDismiss, startLogging = logFirst) }
         }
     }
 }

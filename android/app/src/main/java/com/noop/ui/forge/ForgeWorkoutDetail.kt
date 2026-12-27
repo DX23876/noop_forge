@@ -175,13 +175,16 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         ForgeGoalLines(goals)
         WorkoutFigures(row, seconds, curve, peak, energy, energyRead, steps, units)
+        WorkoutBestTimesLine(row)
         if (route.size >= 2) RouteCard(row, route.size, seconds, units)
+        WorkoutWaysLink(row)
         splits?.let { s ->
             s.elevation?.let { RouteElevationCard(it) }
             RouteSplitsCard(s)
         }
         laps?.let { LapsCard(it) }
         measures?.let { WorkoutMeasuresCards(it) }
+        ReserveRideCard(row)
         HeartCard(row, curve, zones, zonesImported, heartRead)
         recovery?.let { RecoveryCard(it) }
         echo?.let { ForgeCard(Modifier.fillMaxWidth()) { SessionEchoContent(it) } }

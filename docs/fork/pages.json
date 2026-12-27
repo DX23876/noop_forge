@@ -1479,6 +1479,186 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:sub-fontpicker"},
       "android": {"status": "opens", "launch": "route:sub-fontpicker"}
+    },
+    {
+      "id": "extras",
+      "title": "Extras",
+      "group": "extras",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:extras"},
+      "android": {"status": "opens", "launch": "route:extras"}
+    },
+    {
+      "id": "daysession",
+      "title": "Session for today",
+      "group": "day-session",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:daysession"},
+      "android": {"status": "opens", "launch": "route:daysession"}
+    },
+    {
+      "id": "runwalk",
+      "title": "Run with walking breaks",
+      "group": "run-walk",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:runwalk"},
+      "android": {"status": "opens", "launch": "route:runwalk"}
+    },
+    {
+      "id": "planpause",
+      "title": "Pause the plan",
+      "group": "plan-pause",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:planpause"},
+      "android": {"status": "opens", "launch": "route:planpause"}
+    },
+    {
+      "id": "speed",
+      "title": "Speed and best times",
+      "group": "speed",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:speed"},
+      "android": {"status": "opens", "launch": "route:speed"}
+    },
+    {
+      "id": "heat",
+      "title": "Used to heat",
+      "group": "heat",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:heat"},
+      "android": {"status": "opens", "launch": "route:heat"}
+    },
+    {
+      "id": "strengthtest",
+      "title": "Test week for strength",
+      "group": "strength-test",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:strengthtest"},
+      "android": {"status": "opens", "launch": "route:strengthtest"}
+    },
+    {
+      "id": "ways",
+      "title": "All ways on one map",
+      "group": "ways",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:ways"},
+      "android": {"status": "opens", "launch": "route:ways"}
+    },
+    {
+      "id": "privateplaces",
+      "title": "Private places",
+      "group": "ways",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:privateplaces"},
+      "android": {"status": "opens", "launch": "route:privateplaces"}
+    },
+    {
+      "id": "newroutes",
+      "title": "New routes",
+      "group": "ways",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:newroutes"},
+      "android": {"status": "opens", "launch": "route:newroutes"}
+    },
+    {
+      "id": "yearinsport",
+      "title": "Year in sport",
+      "group": "year-in-sport",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:yearinsport"},
+      "android": {"status": "opens", "launch": "route:yearinsport"}
+    },
+    {
+      "id": "mealplan",
+      "title": "Meal plan",
+      "group": "meal-plan",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:mealplan"},
+      "android": {"status": "opens", "launch": "route:mealplan"}
+    },
+    {
+      "id": "shoppinglist",
+      "title": "Shopping list",
+      "group": "meal-plan",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:shoppinglist"},
+      "android": {"status": "opens", "launch": "route:shoppinglist"}
+    },
+    {
+      "id": "labreport",
+      "title": "Read a lab report",
+      "group": "lab-report",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:labreport"},
+      "android": {"status": "opens", "launch": "route:labreport"}
+    },
+    {
+      "id": "sober",
+      "title": "Sober counter",
+      "group": "sober",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sober"},
+      "android": {"status": "opens", "launch": "route:sober"}
+    },
+    {
+      "id": "medication",
+      "title": "Medication plan",
+      "group": "medication",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:medication"},
+      "android": {"status": "opens", "launch": "route:medication"}
+    },
+    {
+      "id": "agesliders",
+      "title": "AgeLess, what if",
+      "group": "age-sliders",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:agesliders"},
+      "android": {"status": "opens", "launch": "route:agesliders"}
+    },
+    {
+      "id": "forgecore",
+      "title": "Forgecore",
+      "group": "forgecore",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:forgecore"},
+      "android": {"status": "opens", "launch": "route:forgecore"}
+    },
+    {
+      "id": "bodyscan",
+      "title": "Body scan",
+      "group": "body-scan",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:bodyscan"},
+      "android": {"status": "opens", "launch": "route:bodyscan"}
+    },
+    {
+      "id": "straphelp",
+      "title": "Strap connection help",
+      "group": "strap-help",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:straphelp"},
+      "android": {"status": "opens", "launch": "route:straphelp"}
     }
   ]
 }

@@ -37,9 +37,12 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** One detail page is used by the training hub, personal records, Strength and Cardio. */
+/**
+ * One detail page is used by the training hub, personal records, Strength and Cardio. [justSaved] is the closing page of a
+ * recording (iOS `WorkoutCompletionView`), which also says what the workout brought.
+ */
 @Composable
-fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
+fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClose: () -> Unit) {
     val context = LocalContext.current
     val massUnits = strengthUnits()
     val distanceUnits = UnitPrefs.distanceSystem(context)
@@ -92,6 +95,10 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
         }
         ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs))
         s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
+        if (justSaved) {
+            MedalLine(s.startTs)
+            RunWalkCheck(s.startTs)
+        }
         ForgeGoalLines(goalLines)
         ForgeCard(Modifier.fillMaxWidth()) {
             s.durationS?.let { ReportFact(stringResource(R.string.forge_report_duration), sessionDuration(it)) }

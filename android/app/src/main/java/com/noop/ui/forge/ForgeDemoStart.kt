@@ -48,6 +48,11 @@ object ForgeDemoStart {
     @Volatile
     var setupPage: Int? = null
         private set
+    /** Boolean extra, iOS `--demo-locked`: the private pages show their lock, which demo data otherwise leaves open. */
+    const val EXTRA_LOCKED = "demo_locked"
+    @Volatile
+    var locked = false
+        private set
     private const val TAG = "ForgeDemoStart"
 
     /**
@@ -67,6 +72,7 @@ object ForgeDemoStart {
         finishSetup = intent?.getStringExtra(EXTRA_ROUTE) == "finishsetup"
         messagesKind = intent?.getStringExtra(EXTRA_MESSAGES)
         setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
+        locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
         if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()
         if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
@@ -168,6 +174,12 @@ object ForgeDemoStart {
         "intelligence" to MoreDest.Scoring, "journal" to MoreDest.Journal,
         "trainingstudio" to MoreDest.TrainingStudio, "race" to MoreDest.Race,
         "inbox" to MoreDest.Inbox, "history" to MoreDest.History, "data" to MoreDest.Data,
+        // Round B: opened by name before they have their content, so that a package sees its page while it builds it.
+        "extras" to MoreDest.Extras, "daysession" to MoreDest.DaySession, "runwalk" to MoreDest.RunWalk, "planpause" to MoreDest.PlanPause,
+        "speed" to MoreDest.Speed, "heat" to MoreDest.Heat, "strengthtest" to MoreDest.StrengthTest, "ways" to MoreDest.Ways,
+        "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
+        "shoppinglist" to MoreDest.ShoppingList, "labreport" to MoreDest.LabReport, "sober" to MoreDest.Sober, "medication" to MoreDest.Medication,
+        "agesliders" to MoreDest.AgeSliders, "straphelp" to MoreDest.StrapHelp, "forgecore" to MoreDest.Forgecore, "bodyscan" to MoreDest.BodyScan,
     )
 
 

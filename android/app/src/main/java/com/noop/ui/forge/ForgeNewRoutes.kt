@@ -1,0 +1,17 @@
+package com.noop.ui.forge
+
+import androidx.compose.runtime.Composable
+import com.noop.ui.AppViewModel
+
+/**
+ * New loops from here, out of map data on the phone (`CoreLoops`). Package W6.
+ *
+ * Empty until its package fills it: `PageReady` in the core keeps it out of the lists and the search until then.
+ * Analysis migration required: no.
+ */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+internal fun ForgeNewRoutesPage(viewModel: AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
+    ForgePlainPage(MoreDest.NewRoutes.pageTitle(), onBack) {
+    }
+}

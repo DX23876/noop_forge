@@ -41,6 +41,16 @@ class AllInLists(unittest.TestCase):
         # The search reads the same table, so a page only one phone can open has to say so.
         self.assertEqual(ids - {"trainingSettings", "foodData"} - apple_only - set(pages), set(), "a page Android's search would miss")
 
+    def test_android_hears_of_every_part_that_is_ready(self):
+        folder = ROOT / "Strand/Data/PageReady"
+        flags = {f for p in folder.glob("PageReady*.swift") for f in re.findall(r"static let (\w+) = (?:true|false)", p.read_text(encoding="utf-8"))}
+        self.assertGreater(len(flags), 20, "the flags were not read")
+        named = re.findall(r'\("(\w+)", (\w+)\)', (folder / "PageReady.swift").read_text(encoding="utf-8"))
+        self.assertEqual({a for a, b in named if a == b}, flags, "`PageReady.names` leaves one out")
+        # A part drawn on a name nobody turns on would never appear.
+        android = "".join(p.read_text(encoding="utf-8") for p in FORGE.rglob("*.kt"))
+        self.assertEqual(set(re.findall(r'pageReady\("(\w+)"\)', android)) - flags, set())
+
     def test_each_action_is_handed_over_on_both_phones(self):
         _, listed, actions = table()
         self.assertEqual(actions - listed, set())

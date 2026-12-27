@@ -542,6 +542,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             TrainingSectionHead(com.noop.core.StudioText.t("Last 30 days"), stringResource(R.string.forge_tr_all_link)) {
                 page = TrainingPage.Workouts
             }
+            YearInSportRow()
             TrainingRecentList(workouts, viewModel, onEdit = { row, copy -> recentEditing = row to copy }) { recentOpen = it }
         } else if (!ForgeDesign.preview) Section(stringResource(R.string.forge_th_recent), stringResource(R.string.forge_th_logged_in_noop)) {
             ForgeCard(Modifier.fillMaxWidth()) {

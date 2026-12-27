@@ -130,7 +130,7 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
             Box(Modifier.weight(1f)) {
                 if (m != null) {
                     val header: @Composable () -> Unit = {
-                        SheetHeader(m, nutrition, isEndurance, ::reload,
+                        SheetHeader(m, current, nutrition, isEndurance, ::reload,
                                     onFiles = if (profile != null && isEndurance) ({ filesOpen = true }) else null)
                     }
                     when (kind) {
@@ -169,7 +169,7 @@ private fun GroupCard(content: @Composable () -> Unit) {
 
 /** The session's photo with its title and figures, then day and length, at the head of the kind's editor. */
 @Composable
-private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean, reload: (JSONObject?) -> Unit,
+private fun SheetHeader(m: JSONObject, session: JSONObject, nutrition: String?, isEndurance: Boolean, reload: (JSONObject?) -> Unit,
                         onFiles: (() -> Unit)? = null) {
     Column {
         StudioPhotoHeader(photo = m.optString("photo"), title = m.optString("title"), eyebrow = m.str("eyebrow"),
@@ -181,6 +181,7 @@ private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean,
             .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DayAndLength(m, isEndurance, reload)
             Variants(m, reload)
+            com.noop.ui.forge.RoutesThatFitRow(session)
             m.str("tip")?.let {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(studioSymbol("lightbulb.fill"), null, tint = accent(), modifier = Modifier.size(16.dp))

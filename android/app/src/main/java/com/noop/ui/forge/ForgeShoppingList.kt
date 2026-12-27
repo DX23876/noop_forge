@@ -1,0 +1,17 @@
+package com.noop.ui.forge
+
+import androidx.compose.runtime.Composable
+import com.noop.ui.AppViewModel
+
+/**
+ * What to buy for it (`CoreMealPlan.shopping`). Package W8.
+ *
+ * Empty until its package fills it: `PageReady` in the core keeps it out of the lists and the search until then.
+ * Analysis migration required: no.
+ */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+internal fun ForgeShoppingListPage(viewModel: AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
+    ForgePlainPage(MoreDest.ShoppingList.pageTitle(), onBack) {
+    }
+}

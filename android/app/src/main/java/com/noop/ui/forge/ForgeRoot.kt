@@ -255,7 +255,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
         finished?.let { start ->
             ForgeOverlayPage(onDismiss = viewModel::finishedWorkoutShown) {
                 ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
-                    ForgeTrainingSessionDetailPage(com.noop.core.CoreTrainingSession.startingAt(start),
+                    ForgeTrainingSessionDetailPage(com.noop.core.CoreTrainingSession.startingAt(start), justSaved = true,
                                                    onClose = viewModel::finishedWorkoutShown)
                 }
             }

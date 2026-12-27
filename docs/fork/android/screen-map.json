@@ -72,7 +72,7 @@
     },
     "food": {
       "ios": ["StrandiOS/Forge/Food/**"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeFood*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDiet*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFasting.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeFood*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDiet*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFasting.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMealPlan*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShoppingList*.kt"]
     },
     "goals": {
       "ios": ["Strand/Screens/Goals/**", "Strand/Screens/Goal*.swift", "Strand/Screens/MilestoneEditorSheet.swift"],
@@ -197,6 +197,86 @@
     "training-radar": {
       "ios": ["StrandiOS/Forge/Studio/TrainingRadarCard.swift", "StrandiOS/Forge/Studio/LearnedThresholdsView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioRadar.kt", "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioThresholds.kt"]
+    },
+    "shared-blocks": {
+      "ios": ["StrandiOS/Forge/Shared/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeShared*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePrivateLock.kt"]
+    },
+    "extras": {
+      "ios": ["StrandiOS/Forge/Extras/**", "Strand/Data/ExtraFeatures.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeExtras.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePrivateLock.kt"]
+    },
+    "past-weather": {
+      "ios": ["StrandiOS/Forge/Race/PastWeatherConsent.swift", "StrandiOS/Forge/Heat/PastWeatherHours.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePastWeather.kt", "android/app/src/main/java/com/noop/ui/forge/PastWeatherHours.kt"]
+    },
+    "day-session": {
+      "ios": ["StrandiOS/Forge/Plan/ForgeDaySession*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeDaySession*.kt"]
+    },
+    "run-walk": {
+      "ios": ["StrandiOS/Forge/Plan/ForgeRunWalk*.swift", "StrandiOS/Forge/Plan/RunWalk*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRunWalk*.kt"]
+    },
+    "plan-pause": {
+      "ios": ["StrandiOS/Forge/Plan/ForgePlanPause*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePlanPause*.kt"]
+    },
+    "speed": {
+      "ios": ["StrandiOS/Forge/Speed/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSpeed*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeBestTimes*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeReserve*.kt"]
+    },
+    "heat": {
+      "ios": ["StrandiOS/Forge/Heat/ForgeHeat*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHeat*.kt"]
+    },
+    "strength-test": {
+      "ios": ["StrandiOS/Forge/Strength/StrengthTest*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeStrengthTest*.kt"]
+    },
+    "ways": {
+      "ios": ["StrandiOS/Forge/Ways/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWays*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePrivatePlaces*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNewRoutes*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoutesThatFit.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFollowRoute*.kt"]
+    },
+    "year-in-sport": {
+      "ios": ["StrandiOS/Forge/Year/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYearInSport*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMedal*.kt"]
+    },
+    "meal-plan": {
+      "ios": ["StrandiOS/Forge/Food/MealPlan/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeMealPlan*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShoppingList*.kt"]
+    },
+    "lab-report": {
+      "ios": ["StrandiOS/Forge/Log/ForgeLabReport*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLabReport*.kt"]
+    },
+    "sober": {
+      "ios": ["StrandiOS/Forge/Sober/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSober*.kt"]
+    },
+    "medication": {
+      "ios": ["StrandiOS/Forge/Medication/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeMedication*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDueDoses.kt"]
+    },
+    "age-sliders": {
+      "ios": ["StrandiOS/Forge/AgeLessSliders/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAgeLessSliders*.kt"]
+    },
+    "strap-help": {
+      "ios": ["Strand/Screens/StrapHelpList.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeStrapHelp*.kt"]
+    },
+    "forgecore": {
+      "ios": ["StrandiOS/Forge/DayBattery/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeDayBattery*.kt"]
+    },
+    "message-picture": {
+      "ios": ["Strand/Screens/MessagePictureSwitch.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeMessagePicture*.kt"]
+    },
+    "body-scan": {
+      "ios": ["StrandiOS/Forge/BodyScan/**"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeBodyScan*.kt"]
     }
   }
 }

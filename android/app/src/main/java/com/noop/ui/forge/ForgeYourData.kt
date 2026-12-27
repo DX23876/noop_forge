@@ -86,7 +86,9 @@ internal object CoreYourData {
             .put("hevyAutoSync", runCatching { com.noop.core.CoreHevyImport.autoPlan(context).seconds != null }.getOrDefault(false))
             .put("projectSharing", ProjectSharingState.isOn)
             .put("updateCheck", com.noop.update.UpdateWatch.isEnabled(context))
-            .put("weather", com.noop.core.CoreRace.call(context, "weatherConsent")?.optBoolean("on") == true)
+            // Two questions, one way out: the forecast for races and plans, and the hours of past workouts.
+            .put("weather", com.noop.core.CoreRace.call(context, "weatherConsent")?.optBoolean("on") == true ||
+                com.noop.core.CorePastWeather.read(context).json?.optBoolean("consent") == true)
         val o = SwiftCore.call("coach.yourData", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
         fun JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)
         val groups = o.optJSONArray("groups") ?: return null
@@ -127,6 +129,7 @@ private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
     "updateCheck" -> Icons.Rounded.ArrowCircleDown to MenuTopic.device.color()
     "weather" -> Icons.Rounded.WbCloudy to MenuHue.brown.color()           // blue is the device's
     "manualExport" -> Icons.Rounded.Upload to MenuHue.indigo.color()       // water teal is the backup's
+    "privatePlaces" -> Icons.Rounded.VisibilityOff to MenuHue.pink.color()
     // What NOOP does not do: statements, not menu rows.
     "account" -> Icons.Rounded.PersonOff to MenuTopic.neutral.color()
     "others" -> Icons.Rounded.Groups to MenuTopic.neutral.color()
@@ -144,6 +147,8 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
     val context = LocalContext.current
     var weatherOpen by rememberSaveable { mutableStateOf(false) }
     if (weatherOpen) { WeatherSettingsPage(onBack = { weatherOpen = false }); return }
+    val openDest = LocalForgeOpenDest.current
+    val places = pageReady("privatePlaces")
     var read by remember { mutableStateOf(false) }
     val page by produceState<CoreYourData.Page?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
@@ -178,6 +183,12 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                         else -> null
                     }
                     YourDataRow(row, open)
+                }
+                // Not a way out but what holds back on one: a shared way ends before these places.
+                if (places && openDest != null && g.rows.any { it.id == "manualExport" }) {
+                    RowDivider()
+                    YourDataRow(CoreYourData.Row("privatePlaces", MoreDest.PrivatePlaces.pageTitle(),
+                                                 com.noop.core.StudioText.t("Around these places a shared way is left out."), null, null)) { openDest(MoreDest.PrivatePlaces) }
                 }
             }
             // Before "What Forge does not do", as on the iPhone: everything at once, to take along.
@@ -240,13 +251,20 @@ internal fun DeleteEverythingPage(onBack: () -> Unit, onExportFirst: () -> Unit)
     )
 }
 
-/** iOS `WeatherSettingsView`: the weather's one switch. Off until the wearer said yes; off again, nothing more is asked. */
+/**
+ * iOS `WeatherSettingsView`: the weather's two switches, the forecast for races and plans and the hours of workouts that were. Each
+ * is off until the wearer said yes; off again, nothing more is asked.
+ */
 @Composable
 internal fun WeatherSettingsPage(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var consent by remember { mutableStateOf<JSONObject?>(null) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { consent = com.noop.core.CoreRace.call(context, "weatherConsent") }
+    var past by remember { mutableStateOf<JSONObject?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        consent = com.noop.core.CoreRace.call(context, "weatherConsent")
+        past = com.noop.core.CorePastWeather.read(context).json
+    }
     SettingsColumn {
         PageTitle(com.noop.core.StudioText.t("Weather"), onBack)
         val c = consent
@@ -255,6 +273,15 @@ internal fun WeatherSettingsPage(onBack: () -> Unit) {
             com.noop.ui.forge.studio.BuilderToggle(com.noop.core.StudioText.t("Read the weather"), c.optBoolean("on"), { on ->
                 scope.launch { com.noop.core.CoreRace.call(context, "weatherConsent", JSONObject().put("on", on))?.let { consent = it } }
             }, subtitle = c.optString("info"))
+        }
+        past?.let { p ->
+            val on = p.optBoolean("consent")
+            SettingsCard(title = null, blurb = p.optString("text") + if (on) "" else " " + p.optString("off")) {
+                ToggleRow(com.noop.core.StudioText.t("Weather of past workouts"), null, on) { wanted ->
+                    past = JSONObject(p.toString()).put("consent", wanted)
+                    scope.launch { PastWeatherConsent.answer(context, wanted) }
+                }
+            }
         }
         Text(com.noop.core.StudioText.t("Weather: Open-Meteo"), style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }

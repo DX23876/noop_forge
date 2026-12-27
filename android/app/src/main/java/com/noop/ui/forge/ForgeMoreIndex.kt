@@ -120,6 +120,24 @@ import androidx.compose.material.icons.rounded.PanTool
 import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.BuildCircle
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.LocationOff
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.PauseCircleOutline
+import androidx.compose.material.icons.rounded.RestaurantMenu
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WbSunny
 import com.noop.R
 import com.noop.ui.AppViewModel
 import com.noop.ui.BreatheScreen
@@ -160,7 +178,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
                     /** Its search words, where the shared table has no such page. */
                     val keywords: List<String> = emptyList(), val searchOnly: Boolean = false,
                     /** Its id in the table both phones share (`AppPages`): name, search words and place in the lists. */
-                    val page: String? = null) {
+                    val page: String? = null,
+                    /** The name of a page of round B by its English key, resolved from the shared texts: it has no string of its own. */
+                    val english: String? = null) {
     Momentum(MoreCategory.Analysis, R.string.forge_momentum_title, Icons.Rounded.Bolt, page = "momentum"),
     Insights(MoreCategory.Analysis, R.string.forge_more_what_works, Icons.Rounded.AutoAwesome, page = "whatWorks"),
     Scoring(MoreCategory.Analysis, R.string.forge_more_scoring_model, Icons.Rounded.Psychology, page = "scoringModel"),
@@ -247,6 +267,28 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     StartWorkout(null, R.string.forge_qa_start_workout, Icons.Rounded.DirectionsRun, page = "startWorkout", searchOnly = true),
     Status(null, R.string.forge_log_status, Icons.Rounded.Healing, page = "status", searchOnly = true),
     AddDevice(null, R.string.nav_devices, Icons.Rounded.AddLink, page = "addDevice", searchOnly = true),
+    // Round B ([ForgeNewPage]). The core's table names a page only once it has its content (`PageReady`); until then it is
+    // in no list and no search ([shown]).
+    Extras(null, 0, Icons.Rounded.Extension, page = "extras", searchOnly = true, english = "Extras"),
+    DaySession(MoreCategory.HealthBody, 0, Icons.Rounded.Today, page = "daySession", searchOnly = true, english = "Your session for today"),
+    RunWalk(MoreCategory.HealthBody, 0, Icons.Rounded.DirectionsWalk, page = "runWalk", searchOnly = true, english = "Run with walking breaks"),
+    PlanPause(MoreCategory.HealthBody, 0, Icons.Rounded.PauseCircleOutline, page = "planPause", searchOnly = true, english = "Pause the plan"),
+    Speed(MoreCategory.HealthBody, 0, Icons.Rounded.Speed, page = "speed", searchOnly = true, english = "Speed and best times"),
+    Heat(MoreCategory.HealthBody, 0, Icons.Rounded.WbSunny, page = "heat", searchOnly = true, english = "Used to heat"),
+    StrengthTest(MoreCategory.HealthBody, 0, Icons.Rounded.FitnessCenter, page = "strengthTest", searchOnly = true, english = "Find your weights"),
+    Ways(MoreCategory.HealthBody, 0, Icons.Rounded.Map, page = "ways", searchOnly = true, english = "Your ways"),
+    PrivatePlaces(MoreCategory.HealthBody, 0, Icons.Rounded.LocationOff, page = "privatePlaces", searchOnly = true, english = "Private places"),
+    NewRoutes(MoreCategory.HealthBody, 0, Icons.Rounded.AltRoute, page = "newRoutes", searchOnly = true, english = "New routes"),
+    YearInSport(MoreCategory.HealthBody, 0, Icons.Rounded.EmojiEvents, page = "yearInSport", searchOnly = true, english = "Your year in sport"),
+    MealPlan(MoreCategory.HealthBody, 0, Icons.Rounded.RestaurantMenu, page = "mealPlan", searchOnly = true, english = "Meal plan"),
+    ShoppingList(MoreCategory.HealthBody, 0, Icons.Rounded.ShoppingCart, page = "shoppingList", searchOnly = true, english = "Shopping list"),
+    LabReport(MoreCategory.HealthBody, 0, Icons.Rounded.DocumentScanner, page = "labReport", searchOnly = true, english = "Read a report"),
+    Sober(MoreCategory.HealthBody, 0, Icons.Rounded.Spa, page = "sober", searchOnly = true, english = "Sober counter"),
+    Medication(MoreCategory.HealthBody, 0, Icons.Rounded.Medication, page = "medication", searchOnly = true, english = "Medication plan"),
+    AgeSliders(MoreCategory.HealthBody, 0, Icons.Rounded.Tune, page = "ageSliders", searchOnly = true, english = "What if"),
+    StrapHelp(null, 0, Icons.Rounded.BuildCircle, page = "strapHelp", searchOnly = true, english = "Connection help"),
+    Forgecore(null, 0, Icons.Rounded.BatteryChargingFull, page = "forgecore", searchOnly = true, english = "Forgecore"),
+    BodyScan(MoreCategory.HealthBody, 0, Icons.Rounded.AccessibilityNew, page = "bodyScan", searchOnly = true, english = "Body scan"),
 }
 
 /** The Settings screen a destination is, for the pages that live in Settings' own stack. */
@@ -324,18 +366,25 @@ internal fun MoreDest.shown(context: android.content.Context): Boolean =
             (context.applicationContext as? com.noop.NoopApplication)?.activeDeviceId)
         // A watch wearer has no strap: neither its page nor its battery and recording.
         MoreDest.Strap, MoreDest.PowerSaving -> MoreDest.BeatRhythm.shown(context)
-        else -> true
+        // The core decides about the pages of round B: finished, and switched on where they have a switch.
+        else -> english == null || com.noop.core.CorePages.cached(pageSwitches(context))?.search?.containsKey(page) == true
     }
+
+/** The name without the core's table, for a list that is built outside a composition. */
+internal fun MoreDest.ownTitle(context: android.content.Context): String = english?.let { com.noop.core.StudioText.t(it) } ?: context.getString(titleRes)
 
 /** The page's name on both phones (`AppPages.title`); the app's own string until the core has answered. */
 @Composable
-internal fun MoreDest.pageTitle(): String = page?.let { rememberAppPages()?.search?.get(it)?.title } ?: stringResource(titleRes)
+internal fun MoreDest.pageTitle(): String = page?.let { rememberAppPages()?.search?.get(it)?.title } ?: ownTitle(LocalContext.current)
 
 /** The switches the shared table asks for, as this phone has them now. */
 internal fun pageSwitches(context: android.content.Context) = com.noop.core.CorePages.Switches(
     cycle = MoreDest.Cycle.shown(context), ageless = MoreDest.AgeLess.shown(context), dailyRhythm = MoreDest.RhythmAge.shown(context),
     beatToBeat = MoreDest.BeatRhythm.shown(context), coach = MoreDest.Coach.shown(context),
-    nutritionTab = !ForgeDesign.preview || FreeTab.shows(ForgeTab.Nutrition))
+    nutritionTab = !ForgeDesign.preview || FreeTab.shows(ForgeTab.Nutrition),
+    cycleOffered = com.noop.ui.NoopPrefs.cycleTracking(context) || com.noop.ui.cycleOptInApplies(com.noop.ui.ProfileStore.from(context).sex),
+    sober = ForgeExtras.isOn(context, ForgeExtras.SOBER), medication = ForgeExtras.isOn(context, ForgeExtras.MEDICATION),
+    forgecore = ForgeExtras.isOn(context, ForgeExtras.FORGECORE))
 
 /** One step of the More stack: a category page or a destination. */
 internal sealed interface MoreRoute {
@@ -656,6 +705,18 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.AppleHealth, MoreDest.DeleteAll -> MenuTopic.heart.hue
         MoreDest.YourData -> MenuTopic.journal.hue
         MoreDest.AddSleep -> MenuTopic.sleep.hue
+        // Round B
+        MoreDest.Extras -> MenuTopic.mind.hue
+        MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed,
+        MoreDest.Heat, MoreDest.StrengthTest, MoreDest.NewRoutes, MoreDest.YearInSport -> MenuTopic.training.hue
+        MoreDest.Ways, MoreDest.Sober -> MenuHue.teal
+        MoreDest.PrivatePlaces -> MenuHue.pink
+        MoreDest.MealPlan, MoreDest.ShoppingList -> MenuTopic.food.hue
+        MoreDest.LabReport -> MenuHue.blue
+        MoreDest.Medication -> MenuHue.cyan
+        MoreDest.AgeSliders -> MenuTopic.coach.hue
+        MoreDest.StrapHelp, MoreDest.Forgecore -> MenuTopic.device.hue
+        MoreDest.BodyScan -> MenuTopic.body.hue
     }
 
 @Composable
@@ -664,6 +725,10 @@ private fun destTint(d: MoreDest): Color = d.menuHue.color()
 /** Opens one destination: Android's own screen for it, in the Forge frame. */
 @Composable
 internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
+    if (dest.english != null) {
+        ForgeNewPage(dest, viewModel, onBack, onOpen)
+        return
+    }
     val title = dest.pageTitle()
     // Goals is a Forge page of its own (the shared core's goals), not a classic screen in the frame.
     if (dest == MoreDest.Goals) {
@@ -746,7 +811,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             } else null, heartRate = { viewModel.bpm.value })
             return
         }
-        MoreDest.Cycle -> { ForgeCyclePage(viewModel, onBack = onBack, startLogging = false); return }
+        MoreDest.Cycle -> { ForgePrivateGate(PrivateArea.cycle, onBack) { ForgeCyclePage(viewModel, onBack = onBack, startLogging = false) }; return }
         MoreDest.HeartDay -> { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = onBack); return }
         MoreDest.EnergyDay -> { ForgeEnergyDetailPage(onBack); return }
         else -> Unit
@@ -828,6 +893,10 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
         if (breakdown) ChargeBreakdownHost(viewModel, onDismiss = { breakdown = false })
         return
     }
+    if (dest == MoreDest.Biomarkers) {
+        ForgePrivateGate(PrivateArea.healthRecords, onBack) { Hosted(title, onBack) { LabBookScreen(viewModel) } }
+        return
+    }
     if (dest == MoreDest.Workouts && ForgeDesign.preview) {
         ForgeWorkoutsPage(viewModel, onBack)
         return
@@ -845,7 +914,6 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             }
             MoreDest.Compare -> CompareScreen(viewModel)
             MoreDest.Fused -> FusedRecordRoute(viewModel)
-            MoreDest.Biomarkers -> LabBookScreen(viewModel)
             MoreDest.Stress -> {
                 // The new design, with "Ask coach" handing the coach this page's read and opening the chat.
                 val select = LocalForgeTabSelect.current
@@ -867,7 +935,11 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.History, MoreDest.Data, MoreDest.Achievements, MoreDest.Strap, MoreDest.Learned, MoreDest.Help, MoreDest.DataSources,
             MoreDest.AppleHealth, MoreDest.SourceChoice, MoreDest.Backup, MoreDest.ExportAll, MoreDest.Storage, MoreDest.DeleteAll,
             MoreDest.YourData, MoreDest.PowerSaving, MoreDest.IntervalsICU, MoreDest.SelfHostedPush, MoreDest.TestCentre, MoreDest.WhatIsRead,
-            MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice -> Unit
+            MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice, MoreDest.Biomarkers,
+            // Opened above ([ForgeNewPage]).
+            MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
+            MoreDest.Ways, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
+            MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan -> Unit
         }
     }
 }
