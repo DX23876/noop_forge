@@ -418,6 +418,9 @@ private enum OrganicScoreRingRenderer {
 
         // The band itself: fine strands weaving across its width, brightest in the middle.
         let strands = model.filamentCount(quality: quality)
+        // On the light card a low score's two outer strands were hair-thin and pale, and nothing glows there to carry
+        // them, so the lower the score, the more ink and width they get. A high score's many strands stay as they are.
+        let lift = onLight ? 1 - glow : 0
         context.drawLayer { layer in
             layer.blendMode = blend
             for index in 0..<strands {
@@ -427,9 +430,9 @@ private enum OrganicScoreRingRenderer {
                         geometry.filamentRadius(index: index, count: strands, angle: angle, base: filamentGeometry)
                     }
                 let middle = strands == 1 ? 1 : 1 - abs(Double(index) / Double(strands - 1) * 2 - 1)
-                let alpha = isMissing ? 0.5 : min(1, (0.28 + 0.5 * middle) * (0.55 + glow * 0.45) * (onLight ? 1.35 : 1))
+                let alpha = isMissing ? 0.5 : min(1, (0.28 + 0.5 * middle) * (0.55 + glow * 0.45) * (onLight ? 1.35 : 1) + lift * 0.5)
                 layer.stroke(strand, with: .color(tint.opacity(alpha)),
-                             lineWidth: isMissing ? 1.15 : (0.7 + middle * 0.8) * (onLight ? 1.25 : 1))
+                             lineWidth: isMissing ? 1.15 : (0.7 + middle * 0.8) * (onLight ? 1.25 : 1) + lift * 0.9)
             }
         }
 

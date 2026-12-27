@@ -48,8 +48,10 @@ struct GoalsIntroSheet: View {
                     }.tag(4)
                 }
                 #if os(iOS)
-                .tabViewStyle(.page(indexDisplayMode: .always))
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                #endif
+                #if os(iOS)
+                pageDots
                 #endif
                 Button {
                     if page < pages - 1 { withAnimation(StrandMotion.fade) { page += 1 } } else { finish() }
@@ -88,6 +90,24 @@ struct GoalsIntroSheet: View {
         UserDefaults.standard.set(true, forKey: GoalPrefs.introSeenKey)
         dismiss()
     }
+
+    #if os(iOS)
+    /// The sheet's own page dots: the system's are white with a faint ground, which is no contrast on a light sheet.
+    private var pageDots: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<pages, id: \.self) { index in
+                Capsule().fill(index == page ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                    .frame(width: index == page ? 20 : 8, height: 8)
+            }
+        }
+        .animation(StrandMotion.fade, value: page)
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue(Text(verbatim: "\(page + 1) / \(pages)"))
+        .accessibilityAdjustableAction { direction in
+            page = direction == .increment ? min(page + 1, pages - 1) : max(page - 1, 0)
+        }
+    }
+    #endif
 
     private func introPage<Demo: View>(title: LocalizedStringKey, text: LocalizedStringKey,
                                        @ViewBuilder demo: () -> Demo) -> some View {

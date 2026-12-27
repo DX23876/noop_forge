@@ -4,11 +4,20 @@ import UIKit
 import StrandDesign
 
 /// A page's foot fading into its canvas just above the tab bar, so a card does not run under the bar's edge. Only a
-/// theme that asks for it (`ThemeTabBar.contentFade`, Lumen) draws one; every other theme draws nothing here.
+/// theme that asks for it (`ThemeTabBar.contentFade`, Lumen) draws one above the bar. Every other theme lets the page
+/// run under the glass: in dark the glass hides it, in light words and bars showed through the tab labels (photo round
+/// 2026-12-27), so there the canvas lies behind the bar's own strip and nothing changes above it.
 struct ForgeTabBarFade: View {
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
     /// Whether the new design is on; the shipped design keeps its own bar and no fade.
     var forge: Bool
+    @Environment(\.colorScheme) private var colorScheme
+    /// How much of the page the canvas covers behind the light bar, and over how many points below its top edge it
+    /// comes in: a trace of colour still moves under the glass, words do not.
+    private static let lightCover: Double = 0.9
+    private static let lightRise: CGFloat = 16
+    /// A page without the tab bar has only the home indicator's inset below it and gets nothing.
+    private static let barInset: CGFloat = 48
 
     var body: some View {
         let fade = forge ? CGFloat(NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.resolvedTabBar.contentFade) : 0
@@ -29,6 +38,22 @@ struct ForgeTabBarFade: View {
                     ForgeColor.canvas.frame(height: bar)
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height + bar, alignment: .bottom)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        } else if forge, colorScheme == .light {
+            GeometryReader { proxy in
+                let bar = proxy.safeAreaInsets.bottom
+                if bar > Self.barInset {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [ForgeColor.canvas.opacity(0), ForgeColor.canvas.opacity(Self.lightCover)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: Self.lightRise)
+                        ForgeColor.canvas.opacity(Self.lightCover)
+                    }
+                    .frame(width: proxy.size.width, height: bar)
+                    .offset(y: proxy.size.height)
+                }
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)

@@ -2075,7 +2075,7 @@ private struct WelcomeSoundInvite: View {
                 .background(Capsule().fill(StrandPalette.surfaceRaised))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textSecondary)
+        .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber.legibleText : StrandPalette.textSecondary)
         .padding(.top, 8)
     }
 }
@@ -2089,9 +2089,16 @@ private struct OnboardingDayPicture: View {
     /// The welcome and finish pages let more of the photo show.
     let hero: Bool
     @State private var drift = false
+    @Environment(\.colorScheme) private var colorScheme
 
     private var stops: [Gradient.Stop] {
         let base = StrandPalette.surfaceBase
+        // Behind the words the light veil is denser: dark grey text over the runner's jacket and trousers was 3:1.
+        if hero, colorScheme == .light {
+            return [.init(color: base.opacity(0), location: 0), .init(color: base.opacity(0.38), location: 0.32),
+                    .init(color: base.opacity(0.78), location: 0.48), .init(color: base.opacity(0.86), location: 0.82),
+                    .init(color: base.opacity(0.9), location: 1)]
+        }
         return hero
             ? [.init(color: base.opacity(0.0), location: 0), .init(color: base.opacity(0.38), location: 0.32),
                .init(color: base.opacity(0.55), location: 0.55), .init(color: base.opacity(0.8), location: 0.82),
