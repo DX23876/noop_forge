@@ -2951,11 +2951,12 @@ final class Repository: ObservableObject {
                                                            suppressedSleepWakeDays: suppressedSleepWakeDays,
                                                            skinTempPrefer: skinTempPrefer,
                                                            manualVO2: Self.enteredVO2max())
-        guard key == "active_kcal" else { return history }
-        // Active energy a health store has not counted comes from the energy model, the figure the Energy page
-        // shows: without it the tile of a wearer without a watch stayed empty for good.
+        guard key == "active_kcal" || key == "energy_kcal" else { return history }
+        // Energy a health store has not counted comes from the energy model, the figure the Energy page shows: without it
+        // the tile of a wearer without a watch stayed empty for good. "energy_kcal" is the whole burn, a tile that comes
+        // here from an Android backup.
         let summaries = await energySummaries(days: days, profile: energyProfile ?? ProfileStore.persistedAnalyticsProfile)
-        return TileHistory(Self.fillingEnergy(zip(history.days, history.values).map { (day: $0, value: $1) }, key: key,
+        return TileHistory(EnergySeries.filling(zip(history.days, history.values).map { (day: $0, value: $1) }, key: key,
                                               summaries: summaries), filled: history.filled)
     }
 
@@ -3082,7 +3083,7 @@ final class Repository: ObservableObject {
         // An imported value (a WHOOP export's own kcal) still wins its day.
         let profile = energyProfile ?? ProfileStore.persistedAnalyticsProfile
         let summaries = await energySummaries(days: fullHistory ? 4000 : days, profile: profile)
-        return Self.fillingEnergy(series, key: key, summaries: summaries)
+        return EnergySeries.filling(series, key: key, summaries: summaries)
     }
 
     /// Several Explore series in one store read (`StoreReader.exploreSeries(keys:…)`), each exactly what
@@ -3101,18 +3102,6 @@ final class Repository: ObservableObject {
                                                          suppressedSleepWakeDays: suppressedSleepWakeDays)
         for key in energy { out[key] = await exploreSeries(key: key, source: source, days: days) }
         return out
-    }
-
-    /// `series` with every day it lacks filled from the energy summaries: the day's total for `energy_kcal`,
-    /// its active part for `active_kcal`. Pure, so the precedence (an existing point wins) is testable.
-    nonisolated static func fillingEnergy(_ series: [(day: String, value: Double)], key: String,
-                                          summaries: [DailyEnergySummary]) -> [(day: String, value: Double)] {
-        var byDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { first, _ in first })
-        for summary in summaries where byDay[summary.day] == nil {
-            let value = key == "active_kcal" ? summary.activeBurnedSoFar : summary.totalBurnedSoFar
-            if let value, value.isFinite, value >= 0 { byDay[summary.day] = value }
-        }
-        return byDay.keys.sorted().map { (day: $0, value: byDay[$0]!) }
     }
 
     /// Every catalog metric's Explore series at once, memoized — the cross-catalog scan behind the

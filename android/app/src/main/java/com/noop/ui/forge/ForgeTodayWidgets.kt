@@ -250,7 +250,7 @@ internal object TodayWidgets {
      * Training tab, the fitness age in AgeLess — they simply had no tile, so the two galleries offered
      * different things and "the same customisation on both phones" was not true.
      */
-    val catalogMeasures: List<String> = listOf("vo2max", "stress", "calories_in",
+    val catalogMeasures: List<String> = listOf("vo2max", "stress", "calories_in", "active_kcal",
                                                "sleep_debt_min", "hr_zones13_min", "hr_zones45_min",
                                                "body_fat", "lean_mass", "vitality", "mood",
                                                "protein_g",
@@ -264,6 +264,13 @@ internal object TodayWidgets {
     val factMeasures: Set<String> = setOf(KeyMetric.HRV.raw, KeyMetric.RESTING_HR.raw, KeyMetric.BLOOD_OXYGEN.raw,
                                           KeyMetric.RESPIRATORY.raw, KeyMetric.SKIN_TEMP.raw, KeyMetric.STEPS.raw,
                                           KeyMetric.CALORIES.raw, KeyMetric.WEIGHT.raw)
+
+    /**
+     * Tiles the gallery no longer offers and Today still draws for whoever placed them: "calories" is the day's whole
+     * burn, which the Energy card states. The gallery's own tile is the active part, as on the iPhone; turning a placed
+     * tile into that one would change its figure without a word.
+     */
+    val keptMeasures: Set<String> = setOf(KeyMetric.CALORIES.raw)
 
     /** The gallery's sections, the catalogue's own groups, in its order (`TileMeasures.Section`). */
     enum class Section(val raw: String) {
@@ -282,7 +289,7 @@ internal object TodayWidgets {
     val sections: List<Pair<Section, List<String>>> = listOf(
         Section.Charge to listOf("recovery"),
         Section.Rest to listOf("sleep_performance", TodayWidget.SLEEP_KEY, "sleep_debt_min"),
-        Section.Effort to listOf("strain", KeyMetric.STEPS.raw, KeyMetric.CALORIES.raw,
+        Section.Effort to listOf("strain", KeyMetric.STEPS.raw, "active_kcal",
                                  "hr_zones13_min", "hr_zones45_min"),
         Section.Heart to listOf(KeyMetric.HRV.raw, KeyMetric.RESTING_HR.raw, KeyMetric.BLOOD_OXYGEN.raw,
                                 KeyMetric.RESPIRATORY.raw, "vo2max", "stress"),
@@ -417,13 +424,13 @@ internal object TodayWidgets {
      * With no saved Key-Metrics layout ([selection] null or blank) this is the fixed [firstSet], as it has
      * been. With one, it is THAT layout, in its order: the new design arrives without rearranging anybody's
      * Today, which is the whole promise of the 2026-11-18 switch-over. A metric with no tile to carry is
-     * dropped ([KeyMetric.measureKey]), and so is one the gallery does not offer.
+     * dropped ([KeyMetric.measureKey]), and so is one Today has no tile for.
      */
     fun firstTiles(selection: String?): List<TodayWidget> {
         if (selection?.trim().isNullOrEmpty()) return firstSet
         return KeyMetricPrefs.decodeEnabled(selection)
             .mapNotNull { it.measureKey }
-            .filter { it in measures }
+            .filter { it in measures || it in keptMeasures }
             .map { TodayWidget(kind = TodayWidget.Kind.Measure, key = it) }
     }
 
@@ -610,7 +617,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 // at all while the iPhone's said "Weighed today · ±0,0 kg this week", and how steps were
                 // read here by a different layering than the steps page uses.
                 runCatching {
-                    CoreTile.history(raw, manualVO2 = CoreTile.manualVO2(context), today = date.toString())
+                    measureHistory(context, raw, today = date.toString())
                         .let { if (CoreTile.units[raw] == "kg") it.inMass(massUnits) else it }
                 }.getOrDefault(CoreTile.History.none)
             }
@@ -1416,6 +1423,7 @@ private fun measureLabel(key: String): String = when (key) {
     "stress" -> stringResource(R.string.forge_vt_stress)
     "fitness_age" -> stringResource(R.string.today_card_fitness_age)
     "calories_in" -> com.noop.core.StudioText.t("Calories")
+    "active_kcal" -> com.noop.core.StudioText.t("Active Energy")
     "protein_g" -> stringResource(R.string.food_protein)
     "sleep_debt_min" -> com.noop.core.StudioText.t("Sleep Debt")
     "hr_zones13_min" -> stringResource(R.string.forge_m_zones13)
@@ -1454,7 +1462,7 @@ internal fun measureIcon(key: String): ImageVector = when (key) {
     "vo2max", "vo2max_est" -> Icons.Rounded.Air
     "stress" -> Icons.Rounded.Bolt
     "fitness_age" -> Icons.Rounded.Favorite
-    "calories_in" -> Icons.Rounded.LocalFireDepartment
+    "calories_in", "active_kcal" -> Icons.Rounded.LocalFireDepartment
     "protein_g" -> Icons.Rounded.Restaurant
     "sleep_debt_min", "body_age" -> Icons.Rounded.HourglassBottom
     "hr_zones13_min", "hr_zones45_min" -> Icons.Rounded.Favorite
@@ -1605,7 +1613,7 @@ private fun rememberFactsLine(key: String?, history: CoreTile.History?, today: S
     fun withUnit(text: String) = if (unit.isEmpty() || unit.startsWith("/")) text else "$text $unit"
     return when (key) {
         // Day totals: the week and its daily average.
-        KeyMetric.STEPS.raw, KeyMetric.CALORIES.raw, "hr_zones13_min", "hr_zones45_min" -> {
+        KeyMetric.STEPS.raw, KeyMetric.CALORIES.raw, "active_kcal", "hr_zones13_min", "hr_zones45_min" -> {
             val total = f.weekTotalText ?: return null
             val average = f.weekAverageText ?: return null
             stringResource(R.string.forge_tile_week_total, total, average)

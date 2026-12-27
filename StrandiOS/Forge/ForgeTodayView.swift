@@ -56,6 +56,10 @@ struct ForgeTodayView: View {
     @ObservedObject private var momentumStore = MomentumStore.shared
     /// The fasting timer: an ended fast joins the timeline as one line, read again when the wearer changed one.
     @ObservedObject private var fasting = ForgeFastingModel.shared
+    /// The marked moments of the timeline; one opened shows its note, one deleted waits on the page's undo bar.
+    @ObservedObject private var markedMoments = MarkedMomentsModel.shared
+    @StateObject private var undo = ForgeUndoQueue()
+    @State private var openedMoment: MarkedMoments.Line?
 
 
     /// Today's last full read from memory when the page is built again (a tab switch, the shell rebuilt), so it draws
@@ -391,6 +395,8 @@ struct ForgeTodayView: View {
             startEditingWidgets()
         }
         .coachDashboardPresentations(showCoach: $showCoachSheet, showPlan: $showPlan)
+        .sheet(item: $openedMoment) { MarkedMomentSheet(moment: $0, undo: undo).presentationDetents([.medium, .large]) }
+        .forgeUndoBar(undo)
         // Coach settings open once the sheet has gone, from its dismissal rather than a guessed delay.
         .sheet(item: $whyEntry, onDismiss: {
             if openCoachSettingsAfterWhy {
@@ -411,7 +417,7 @@ struct ForgeTodayView: View {
     /// Re-read when the day list, today's stored row or the coach transcript moves, or the app comes back.
     private var reloadKey: String {
         let lastNote = coach.conversations.last?.messages.last?.id.uuidString ?? ""
-        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)|\(foodLog.dataRevisions.food)|\(headerKind.rawValue)"
+        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)|\(markedMoments.revision)|\(foodLog.dataRevisions.food)|\(headerKind.rawValue)"
     }
 
     /// How solid every surface on this page is over the picture. The one reading of the setting here.
@@ -546,6 +552,7 @@ struct ForgeTodayView: View {
             let recentKeys = LogicalDay.keys(endingAt: Date(), count: 2, rolloverHour: Repository.logicalDayRolloverHour)
             let todayKey = recentKeys[1], yesterdayKey = recentKeys[0]
             let hidden = Set(hiddenRaw.split(separator: "\n").map(String.init))
+                .union(markedMoments.hidden.map { "moment-\($0)" })
             // Today with nothing to show is never a blank stretch of page: one line says why, in the words of the
             // other empty states here. Not while the calm-day line already speaks for the day.
             let todayDay = snapshot.timeline.first(where: { $0.id == todayKey })
@@ -665,7 +672,7 @@ struct ForgeTodayView: View {
         case .workout, .walks: ForgeColor.effort
         case .wake, .nap, .dayEnd: ForgeColor.rest
         case .meal, .fast: ForgeColor.food
-        case .weight, .dayLog, .ecg, .notice: ForgeColor.tertiary
+        case .weight, .dayLog, .ecg, .moment, .notice: ForgeColor.tertiary
         }
     }
 
@@ -774,6 +781,13 @@ struct ForgeTodayView: View {
             }
         case .wake, .nap:
             Button(action: onSleep) { Label("Correct the night", systemImage: "pencil") }
+        case .moment:
+            if let moment = Self.moment(entry) {
+                Button { openedMoment = moment } label: { Label("Note", systemImage: "pencil") }
+                Button(role: .destructive) { markedMoments.delete(moment.ts, undo: undo, repo: repo) } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+            }
         default:
             EmptyView()
         }
@@ -825,6 +839,7 @@ struct ForgeTodayView: View {
         case .meal: mealCard(entry)
         case .ecg: ecgCard(entry)
         case .fast: fastCard(entry)
+        case .moment: momentCard(entry)
         // The data's notices speak on the message card, never here as well.
         case .notice: EmptyView()
         case .dayEnd: if let end = entry.dayEnd { dayEndCard(end) }
@@ -1664,6 +1679,23 @@ struct ForgeTodayView: View {
         .buttonStyle(LiquidPressStyle())
     }
 
+    /// A moment the wearer marked: the note where there is one, the pulse then; a tap opens it for its note.
+    private func momentCard(_ entry: ForgeTimeline.Entry) -> some View {
+        Button { openedMoment = Self.moment(entry) } label: {
+            factRow(symbol: "mappin.and.ellipse", tint: ForgeColor.accent, title: String(localized: "Marked moment"),
+                    detail: entry.detail.isEmpty ? nil : entry.detail, time: time(entry),
+                    value: entry.value.map { "\(Int($0))" }, unit: "bpm")
+                .forgeEventTile()
+        }
+        .buttonStyle(LiquidPressStyle())
+    }
+
+    private static func moment(_ entry: ForgeTimeline.Entry) -> MarkedMoments.Line? {
+        entry.sourceId.flatMap(Int.init).map {
+            .init(ts: $0, note: entry.detail.isEmpty ? nil : entry.detail, pulse: entry.value.map { Int($0) })
+        }
+    }
+
     private func ecgCard(_ entry: ForgeTimeline.Entry) -> some View {
         NavigationLink(value: MoreDestination.ecg) {
             factRow(symbol: "waveform.path.ecg.rectangle", tint: ForgeColor.accent, title: String(localized: "ECG"), detail: nil,
@@ -1965,6 +1997,9 @@ struct ForgeTodayView: View {
                       end: Date(timeIntervalSince1970: TimeInterval($0.endTs)), durationText: $0.durationText)
             }
         }
+        input.moments = await markedMoments
+            .lines(from: now.addingTimeInterval(-Double(Self.timelineDays + 1) * 86_400), to: now, repo: repo)
+            .map { .init(ts: $0.ts, note: $0.note, pulse: $0.pulse) }
         // Answers to "explain this" written today, by entry key; they are not follow-ups of a note.
         let explainPrefix = ForgeCoachNotes.explanationKey("", day: todayKey)
         var explanationIds = Set<String>()

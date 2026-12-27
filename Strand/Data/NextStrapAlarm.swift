@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// The next moment the strap alarm will actually buzz, and how its times read, for every screen that
 /// states them (the Alarms screen and Today).

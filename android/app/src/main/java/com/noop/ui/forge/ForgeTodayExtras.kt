@@ -22,6 +22,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.noop.R
 import com.noop.analytics.HydrationGoal
 import com.noop.analytics.HydrationStore
+import com.noop.core.CoreTile
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import com.noop.ui.BottomBarStyleStore
@@ -29,6 +30,7 @@ import com.noop.ui.DashboardCard
 import com.noop.ui.DashboardCardPrefs
 import com.noop.ui.HostedCardPrefs
 import com.noop.ui.HostedPalette
+import com.noop.ui.KeyMetric
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import kotlinx.coroutines.Dispatchers
@@ -151,7 +153,7 @@ internal fun TodayYourCardsForge(viewModel: AppViewModel, onOpenTarget: (TileTar
 }
 
 /** What a "Your cards" card stands on, by the core's route for its measure; null for a card without one. Blocking. */
-internal fun dashboardCardHistory(context: android.content.Context, card: DashboardCard, today: String, skinTempPrefer: String,
+internal suspend fun dashboardCardHistory(context: android.content.Context, card: DashboardCard, today: String, skinTempPrefer: String,
                                   units: com.noop.ui.UnitSystem): CoreTile.History? {
     val key = dashboardCardKey(card) ?: return null
     KeyMetric.entries.firstOrNull { it.catalogKey() == key }

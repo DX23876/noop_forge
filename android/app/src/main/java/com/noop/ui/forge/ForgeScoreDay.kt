@@ -165,7 +165,7 @@ internal fun ForgeScoreToday(kind: CoreScoreDay.Kind, viewModel: AppViewModel, o
         CoreScoreDay.Kind.Rest -> ForgeRestPage(viewModel, scores?.rest, onBack, { history = CoreRead.Metric.Rest },
                                                 carriedCaption = scores?.restCaption)
     }
-    ForgeMetricDetail(history) { history = null }
+    ForgeMetricDetail(history, viewModel) { history = null }
 }
 
 /** The arrows and the date under a score page's title. The date opens a calendar; there is no way past today. */
@@ -357,7 +357,7 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
         }
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
-    ForgeMetricDetail(history) { history = null }
+    ForgeMetricDetail(history, viewModel) { history = null }
 }
 
 @Composable

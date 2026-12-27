@@ -116,6 +116,15 @@ enum ForgeTimeline {
         let durationText: String
     }
 
+    /// A moment the wearer marked with a double tap, Siri or a shortcut (`MarkedMoments.Line`).
+    struct Moment: Equatable {
+        /// Unix seconds, which also name it.
+        let ts: Int
+        let note: String?
+        /// The pulse then; nil without a reading.
+        let pulse: Int?
+    }
+
     /// A notice from the data (a Momentum signal, a strap that still has the night, a body signal),
     /// already admitted by `TimelineFeed.admit` and placed at the moment it first appeared.
     struct Notice: Equatable {
@@ -179,6 +188,7 @@ enum ForgeTimeline {
         var meals: [Meal] = []
         var ecgs: [Ecg] = []
         var fasts: [Fast] = []
+        var moments: [Moment] = []
         var notices: [Notice] = []
         /// The day's own close, shown when no evening recap from the coach covers it.
         var dayEnd: DayEnd? = nil
@@ -197,6 +207,7 @@ enum ForgeTimeline {
             case meal
             case ecg
             case fast
+            case moment
             case notice
             case dayEnd
             case walks
@@ -317,6 +328,12 @@ enum ForgeTimeline {
             entries.append(Entry(id: "fast-\(f.id)", date: f.end, kind: .fast, title: f.durationText, detail: "",
                                  value: f.end.timeIntervalSince(f.start) / 60, sourceId: f.id))
         }
+        for m in input.moments {
+            let date = Date(timeIntervalSince1970: TimeInterval(m.ts))
+            guard date <= now else { continue }
+            entries.append(Entry(id: "moment-\(m.ts)", date: date, kind: .moment, title: "", detail: m.note ?? "",
+                                 value: m.pulse.map(Double.init), sourceId: String(m.ts)))
+        }
         if let end = input.dayEnd, end.date <= now,
            !input.coach.contains(where: { $0.origin == .evening && dayKey($0.date) == dayKey(end.date) && $0.date <= now }) {
             entries.append(Entry(id: "dayEnd-\(dayKey(end.date))", date: end.date, kind: .dayEnd, title: "",
@@ -360,7 +377,7 @@ enum ForgeTimeline {
 
     static func isRow(_ kind: Entry.Kind) -> Bool {
         switch kind {
-        case .workout, .walks, .weight, .dayLog, .meal, .ecg, .nap, .fast: return true
+        case .workout, .walks, .weight, .dayLog, .meal, .ecg, .nap, .fast, .moment: return true
         case .coach, .wake, .notice, .dayEnd: return false
         }
     }

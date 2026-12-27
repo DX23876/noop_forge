@@ -27,7 +27,7 @@ KEY_METRIC_CATALOG = {
     "KeyMetric.BLOOD_OXYGEN.raw": "spo2",
     "KeyMetric.RESPIRATORY.raw": "resp_rate",
     "KeyMetric.SKIN_TEMP.raw": "skin_temp",
-    "KeyMetric.CALORIES.raw": "active_kcal",
+    "KeyMetric.CALORIES.raw": "energy_kcal",
     "KeyMetric.STEPS.raw": "steps",
     "KeyMetric.WEIGHT.raw": "weight",
     "TodayWidget.SLEEP_KEY": "sleep_total_min",
