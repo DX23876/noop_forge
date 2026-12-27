@@ -2270,6 +2270,11 @@ class WhoopBleClient(
     private val _state = MutableStateFlow(LiveState())
     val state: StateFlow<LiveState> = _state.asStateFlow()
 
+    /** The kind of the last frame the strap sent, for the Live page's details (iOS `LiveState.lastFrameType`). A flow of
+     *  its own: during a history sync it changes many times a second, and [LiveState] redraws every page that reads it. */
+    private val _lastFrameType = MutableStateFlow<String?>(null)
+    val lastFrameType: StateFlow<String?> = _lastFrameType.asStateFlow()
+
     private val _groundTruthImuStatus = MutableStateFlow(GroundTruthImuStatus())
     val groundTruthImuStatus: StateFlow<GroundTruthImuStatus> = _groundTruthImuStatus.asStateFlow()
 
@@ -9536,8 +9541,8 @@ class WhoopBleClient(
         // rolling window (#1151), instead of a line per frame-TYPE transition — during offloads/command
         // bursts the type flips constantly, so the old per-transition log was ~a third of a real capture and
         // aged actionable history out of the 8MB rolling buffer. Gated FIRST so a frame on the non-test path
-        // touches no extra state at all. (Android-only diagnostic; macOS uses FrameRouter's own lastFrameType
-        // for the Live console — a different surface, untouched here.)
+        // touches no extra state at all. (Android-only diagnostic.)
+        _lastFrameType.value = parsed.typeName
         if (testCentre.active(com.noop.testcentre.TestDomain.CONNECTION)) {
             val nowMs = System.currentTimeMillis()
             if (connFrameWindowStartMs == 0L) connFrameWindowStartMs = nowMs
