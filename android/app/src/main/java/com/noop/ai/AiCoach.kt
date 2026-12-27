@@ -144,7 +144,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
-            AiProvider.OPENAI, AiProvider.CHATGPT -> throw Exception(OPENAI_CORE_ONLY)
+            AiProvider.OPENAI, AiProvider.CHATGPT, AiProvider.OPENROUTER -> throw Exception(CORE_ONLY)
             AiProvider.ANTHROPIC ->
                 callAnthropic(provider, model, key!!, groundedWithSummary, systemPrompt)
             AiProvider.GEMINI ->
@@ -218,7 +218,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
-            AiProvider.OPENAI, AiProvider.CHATGPT -> throw Exception(OPENAI_CORE_ONLY)
+            AiProvider.OPENAI, AiProvider.CHATGPT, AiProvider.OPENROUTER -> throw Exception(CORE_ONLY)
             AiProvider.ANTHROPIC ->
                 callAnthropicStream(provider, model, key!!, groundedWithSummary, systemPrompt, onDelta)
             AiProvider.GEMINI ->
@@ -268,7 +268,7 @@ class AiCoach(
         includeSignals: Boolean = false,
     ): String? {
         if (!consent) return null
-        // OpenAI is only reachable through the shared core, which `CoreCoach.brief` already tried.
+        // OpenAI and OpenRouter are only reachable through the shared core, which `CoreCoach.brief` already tried.
         if (provider.requiresCore) return null
         val key = AiKeyStore.read(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) return null
@@ -1098,7 +1098,7 @@ class AiCoach(
 
     companion object {
         /** The Kotlin coach is the fallback for a process without the core; OpenAI requires the core. */
-        private const val OPENAI_CORE_ONLY = "OpenAI replies run through the shared coach, which is not started yet."
+        private const val CORE_ONLY = "Replies from this service run through the shared coach, which is not started yet."
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         /**

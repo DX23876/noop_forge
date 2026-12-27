@@ -175,10 +175,8 @@ private fun paceSelectionLabel(pace: PaceSelection): String = when (pace) {
 }
 
 private fun selectedTagline(pace: PaceSelection, lockedBpm: Double?): String = when (pace) {
-    PaceSelection.Resonance -> uiString(
-        R.string.l10n_breathe_screen_locked_pace_o5p6q7r8,
-        lockedBpm ?: ResonanceEngine.FALLBACK_BPM,
-    )
+    PaceSelection.Resonance -> StudioText.t("Your own pace · %@ breaths a minute",
+        String.format(Locale.getDefault(), "%.1f", lockedBpm ?: ResonanceEngine.FALLBACK_BPM))
     is PaceSelection.Catalog -> localizedBreathSubtitle(pace.id)
 }
 
@@ -735,8 +733,8 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
         // Hidden while running and when there is nothing honest to show.
         val outcomeLine = when {
             running -> null
-            endedOutcome == "—" -> "RMSSD - · not enough R-R data"
-            endedOutcome != null -> "RMSSD $endedOutcome"
+            endedOutcome == "—" -> StudioText.t("No HRV · not enough heartbeat data")
+            endedOutcome != null -> StudioText.t("HRV %@", endedOutcome.orEmpty())
             lastStoredOutcome.isNotEmpty() -> StudioText.t("Last session: %@", lastStoredOutcome)
             else -> null
         }
