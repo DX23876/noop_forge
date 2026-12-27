@@ -27,7 +27,7 @@ extension ForgeTodayWidget.Kind {
              .coachNote, .ageless, .lastWorkout, .cycle, .tonight, .breathe, .nextSession, .changes, .whatWorks,
              .strap, .dietGoal, .nutrition, .dayHeart:
             return true
-        case .sleepWeek, .lumen:
+        case .sleepWeek, .lumen, .page:
             return false
         }
     }
