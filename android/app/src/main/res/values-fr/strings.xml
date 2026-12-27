@@ -12,7 +12,7 @@
     <string name="l10n_backup_sync_screen_backup_time_81557aaa">Temps de sauvegarde</string>
     <string name="l10n_backup_sync_screen_replace_a7cf7b25">Remplacer</string>
     <string name="l10n_backup_sync_screen_replace_all_current_data_e9244799">Remplacer toutes les données actuelles?</string>
-    <string name="l10n_backup_sync_screen_roughly_when_the_daily_backup_runs_71de04e1">À peu près quand la sauvegarde quotidienne fonctionne (meilleur effort, le système peut glisser un peu).</string>
+    <string name="l10n_backup_sync_screen_roughly_when_the_daily_backup_runs_71de04e1">À peu près quand la sauvegarde quotidienne fonctionne (meilleur effort — le système peut glisser un peu).</string>
     <string name="l10n_backup_sync_screen_tip_a_desktop_drive_dropbox_app_2eaff1e3">Conseil : une application Drive / Dropbox synchronise automatiquement un dossier choisi. Au téléphone, épargnez jusqu\'à folder a sync app (e.g. FolderSync / Autosync) keeps in your cloud.</string>
     <string name="l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5">Ecrit une nouvelle sauvegarde datée dans votre dossier une fois par jour à l\'heure ci-dessous, en conservant the latest %1$s. Off by default - flip it on if you want it.</string>
     <string name="l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899">%1$s%2$s%% VFC</string>
@@ -68,7 +68,7 @@
     <string name="l10n_health_screen_loading_33ce4174">Chargement...</string>
     <string name="l10n_health_screen_not_enough_history_in_this_range_2da72f80">Pas assez d\'histoire dans cette gamme</string>
     <string name="l10n_health_screen_not_enough_history_yet_0e2f93b6">Pas encore assez d\'histoire</string>
-    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Une lecture à ce jour, votre graphique de tendance remplit ici une fois par seconde reading lands.</string>
+    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Une lecture à ce jour — votre graphique de tendance remplit ici une fois par seconde reading lands.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">sur 100</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO2max %1$s</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Effacer aujourd\'hui</string>
@@ -394,7 +394,7 @@
     <string name="l10n_app_changelog_wrist_alerts_work_on_android_09e544a9">Alertes de poignet fonctionnent sur Android</string>
     <string name="l10n_app_changelog_your_fitness_age_vitality_body_age_8e9867fb">Votre âge de forme physique, votre vitalité et votre âge corporel</string>
     <string name="l10n_app_changelog_your_imported_steps_now_show_on_d79f0b36">Vos étapes importées s\'affichent maintenant sur l\'écran Today (Android)</string>
-    <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">Vos données macOS sont de retour, et en français complet</string>
+    <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">Vos données macOS sont de retour — et en français complet</string>
     <string name="l10n_app_changelog_your_whole_day_s_heart_rate_e57593f8">Votre fréquence cardiaque toute la journée, sur le tableau de bord</string>
     <string name="l10n_app_changelog_your_whoop_journal_in_insights_clearer_88f5e21b">Votre revue WHOOP dans Insights, des touches métriques plus claires</string>
     <string name="l10n_components_decrease_accessibility_df5f1511">Diminution de %1$s</string>
@@ -423,7 +423,7 @@
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">Rythme (expérimental)</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">Enregistre les dernières 24h d\'échantillons de capteurs décodés (fréquence cardiaque, R-R, mouvement, étapes et tous les flux profonds 5/MG que vous avez débloqués) comme un seul CSV que vous pouvez partager, pour bricoler avec vos propres données. Rien ne laisse le téléphone à moins que vous le partagez.</string>
     <string name="l10n_settings_screen_share_on_device_signals_with_the_b3fd747e">Partager les signaux sur l\'appareil avec l\'entraîneur</string>
-    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Certains téléphones ont également besoin d\'auto-démarrage activé, ouvrir cet écran</string>
+    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Certains téléphones ont également besoin d\'auto-démarrage activé — ouvrir cet écran</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_c1fe3e2a">Utiliser le poids de Health Connect</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_detail_40238f8a">Après chaque synchronisation, le poids de votre profil reprend la mesure Health Connect la plus récente. Désactivez pour le régler vous-même.</string>
     <string name="l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc">Ce que chaque bracelet peut lire, et pourquoi certaines caractéristiques diffèrent.</string>
@@ -443,18 +443,18 @@
     <string name="widget_compact_name">Compact Forge</string>
     <string name="widget_compact_description">Widget Compact Sleep, Recovery et Strain, avec fréquence cardiaque et batterie du bracelet.</string>
     <string name="widget_open_to_connect">Ouvre Forge pour te connecter</string>
-    <string name="widget_error">Le widget Forge ne pouvait pas dessiner, il va récupérer sur la prochaine mise à jour.</string>
+    <string name="widget_error">Le widget Forge ne pouvait pas dessiner — il va récupérer sur la prochaine mise à jour.</string>
     <string name="forge_settings_group_notifications_alerts">Notifications et alertes</string>
     <string name="explore_pick_metric">Pick métrique</string>
     <string name="explore_over_visible_window">Sur la fenêtre visible</string>
     <string name="explore_empty_metric">Pas encore de %1$s enregistré. Synchronisez votre bracelet pour peupler cette tendance.</string>
-    <string name="explore_single_reading">Une seule lecture dans la gamme, élargir la fenêtre pour voir une tendance.</string>
+    <string name="explore_single_reading">Une seule lecture dans la gamme — élargir la fenêtre pour voir une tendance.</string>
     <string name="timeline_subtitle">Chaque seconde de votre journée. Faites glisser jusqu\'à 3 jours.</string>
     <string name="fast_link_phy">Liaison Bluetooth plus rapide (expérimental)</string>
     <string name="fast_link_phy_desc">Demande un mode radio Bluetooth plus rapide pendant que votre bracelet transfère son historique stocké. Les mêmes données en moins de temps d\'antenne : la synchronisation peut être plus rapide et consommer un peu moins de batterie. Votre bracelet doit le prendre en charge, et cela réduit un peu la portée. Nouveau et non éprouvé : si la synchronisation devient instable à distance, désactivez-le.</string>
     <string name="fast_history_sync">Synchronisation de l\'historique plus rapide (expérimental)</string>
     <string name="fast_history_sync_desc">Demande une connexion Bluetooth plus rapide pendant que votre bracelet transfère son historique stocké, afin qu\'un gros retard se rattrape plus vite. Uniquement pendant la synchronisation : votre fréquence cardiaque en direct et le flux nocturne ne sont pas affectés. Nouveau et non éprouvé : si cela n\'aide pas ou consomme trop de batterie, désactivez-le.</string>
-    <string name="keep_alive_needed_vendor">Votre téléphone (%1$s) peut arrêter les applications en arrière-plan pour économiser la batterie, ce qui peut faire manquer à Forge des données nocturnes de sommeil et de récupération. Appuyez sur « Autoriser » pour ajouter Forge à la liste blanche.\n\nAndroid demandera « Arrêter l\'optimisation de la batterie ? » et avertira que Forge peut vider votre batterie, c\'est sa formulation standard pour toute application autorisée à fonctionner en arrière-plan. Appuyez sur Autoriser. La batterie est consommée par la synchronisation nocturne que vous avez déjà activée ci-dessus ; ceci empêche seulement Android de l\'interrompre.</string>
+    <string name="keep_alive_needed_vendor">Votre téléphone (%1$s) peut arrêter les applications en arrière-plan pour économiser la batterie, ce qui peut faire manquer à Forge des données nocturnes de sommeil et de récupération. Appuyez sur « Autoriser » pour ajouter Forge à la liste blanche.\n\nAndroid demandera « Arrêter l\'optimisation de la batterie ? » et avertira que Forge peut vider votre batterie — c\'est sa formulation standard pour toute application autorisée à fonctionner en arrière-plan. Appuyez sur Autoriser. La batterie est consommée par la synchronisation nocturne que vous avez déjà activée ci-dessus ; ceci empêche seulement Android de l\'interrompre.</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <plurals name="lab_book_readings_count">
         <item quantity="one">%1$d mesure · votre propre entrée</item>
@@ -462,8 +462,8 @@
         <item quantity="other">%1$d mesures · vos propres entrées</item>
     </plurals>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Dernier partage "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Partage en pause, l’autorisation Health Connect a été révoquée. Touchez pour l’accorder à nouveau.</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Le dernier partage n’a pas abouti, Forge réessaiera automatiquement.</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Partage en pause — l’autorisation Health Connect a été révoquée. Touchez pour l’accorder à nouveau.</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Le dernier partage n’a pas abouti — Forge réessaiera automatiquement.</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d jour d\'affilée</item>
         <item quantity="many">%1$d jours d\'affilée</item>
@@ -518,9 +518,9 @@
     <string name="onboarding_notifications_permission">Lorsque Android vous le demande, autorisez les notifications afin que Forge puisse vous tenir informé.</string>
     <string name="l10n_stress_glance_widget_resumes_in_the_morning_a640b49f">Reprend le matin</string>
     <plurals name="stress_hours_excluded_moving">
-        <item quantity="one">%1$d heure exclue: vous étiez en mouvement.</item>
-        <item quantity="many">%1$d heures exclues: vous étiez en mouvement.</item>
-        <item quantity="other">%1$d heures exclues: vous étiez en mouvement.</item>
+        <item quantity="one">%1$d heure exclue — vous étiez en mouvement.</item>
+        <item quantity="many">%1$d heures exclues — vous étiez en mouvement.</item>
+        <item quantity="other">%1$d heures exclues — vous étiez en mouvement.</item>
     </plurals>
     <plurals name="score_state_detail_calibrating">
         <item quantity="one">Construction de votre référence. Encore environ %1$d nuit avant que vos scores soient personnels.</item>
@@ -529,7 +529,7 @@
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">Les widgets n\'inventent plus de chiffres, les siestes comptent pour la dette de sommeil, et les indicateurs Android parlent votre langue</string>
     <string name="skin_temp_vs_baseline">vs référence</string>
-    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Forge à votre image, couleurs d\'accent et fonds personnalisés, quarante sports de plus avec tracés GPS, et une carte de chaleur des calories</string>
+    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Forge à votre image — couleurs d\'accent et fonds personnalisés, quarante sports de plus avec tracés GPS, et une carte de chaleur des calories</string>
     <string name="l10n_app_changelog_personalized_heart_rate_zones_compare_and_8d89ee2a">Zones de fréquence cardiaque personnalisées, comparer et changer de sangle, et des lectures HRV, sommeil et Oura plus honnêtes</string>
     <!-- breath protocol catalog (generated) -->
     <string name="breath_proto_relax_4_6_session_hint">Essayez 5–10 minutes.</string>
@@ -886,7 +886,7 @@
     <string name="coach_more_actions">Autres actions</string>
     <string name="coach_stop_reply">Arrêter la réponse</string>
     <string name="coach_identity_subtitle">Nom, image et ton</string>
-    <string name="coach_identity_photo_note">Ta photo reste sur ce téléphone. Le coach ne voit jamais ton image, seuls son nom et son ton parviennent à ton fournisseur.</string>
+    <string name="coach_identity_photo_note">Ta photo reste sur ce téléphone. Le coach ne voit jamais ton image — seuls son nom et son ton parviennent à ton fournisseur.</string>
     <string name="coach_memory_forget_all_body">Tous les faits retenus par le coach sont supprimés. C\'est irréversible.</string>
 
     <string name="forge_st_notify_early">Prévenir 5 secondes avant la fin</string>

@@ -4,18 +4,18 @@
     <string name="widget_compact_name">Forge 迷你组件</string>
     <string name="widget_compact_description">精简版的 Recovery、Strain 与 Sleep 小组件，带实时心率与手环电量显示。</string>
     <string name="widget_open_to_connect">打开 Forge 以连接</string>
-    <string name="widget_error">Forge 组件渲染失败，将在下次刷新时恢复。</string>
+    <string name="widget_error">Forge 组件渲染失败 — 将在下次刷新时恢复。</string>
     <string name="forge_settings_group_notifications_alerts">通知与提醒</string>
     <string name="explore_pick_metric">选择指标</string>
     <string name="explore_over_visible_window">当前可视窗口内</string>
     <string name="explore_empty_metric">尚未记录到 %1$s 数据。同步手环以生成此趋势。</string>
-    <string name="explore_single_reading">范围内只有一条读数，请放大时间窗口以查看连贯趋势。</string>
+    <string name="explore_single_reading">范围内只有一条读数 — 请放大时间窗口以查看连贯趋势。</string>
     <string name="timeline_subtitle">你一天的每一秒。向回拖拽最多可查看3天。</string>
     <string name="fast_link_phy">高速蓝牙链路 (实验性)</string>
-    <string name="fast_link_phy_desc">在手环同步历史数据时，请求更快的蓝牙传输模式。这能在更短的传输时间内完成同步，不仅加快速度还能略微节省手环电量，但前提是手环必须支持该协议，且会牺牲一部分传输距离。这是一项未经完全验证的新功能：如果手机离手环较远时同步变得不稳定，请将其关闭。</string>
+    <string name="fast_link_phy_desc">在手环同步历史数据时，请求更快的蓝牙传输模式。这能在更短的传输时间内完成同步，不仅加快速度还能略微节省手环电量——但前提是手环必须支持该协议，且会牺牲一部分传输距离。这是一项未经完全验证的新功能：如果手机离手环较远时同步变得不稳定，请将其关闭。</string>
     <string name="fast_history_sync">历史数据高速同步 (实验性)</string>
-    <string name="fast_history_sync_desc">在同步历史数据时请求 Android 系统提供更快的蓝牙连接权重，以便让大量堆积的数据快速同步完毕。仅在同步期间生效，您的实时心率和整夜数据流不受影响。这是一项未经完全验证的新功能：如果它没有改善同步速度，或者耗电过多，请将其关闭，并在我们的 Github 上反馈。</string>
-    <string name="keep_alive_needed_vendor">您的手机 (%1$s) 可能会为了省电而强制杀掉后台应用，这会导致 Forge 漏掉整夜的睡眠和Recovery 数据。请点按“允许”将 Forge 加入系统白名单。\\n\\n系统会弹窗询问“停止优化电池使用？”并警告 Forge 可能会耗电，这是 Android 针对所有后台应用的统一标准话术，请放心点击允许。真正的耗电来自于您此前已开启的整夜同步；此选项仅用于防止 Android 系统中途切断它。</string>
+    <string name="fast_history_sync_desc">在同步历史数据时请求 Android 系统提供更快的蓝牙连接权重，以便让大量堆积的数据快速同步完毕。仅在同步期间生效——您的实时心率和整夜数据流不受影响。这是一项未经完全验证的新功能：如果它没有改善同步速度，或者耗电过多，请将其关闭，并在我们的 Github 上反馈。</string>
+    <string name="keep_alive_needed_vendor">您的手机 (%1$s) 可能会为了省电而强制杀掉后台应用，这会导致 Forge 漏掉整夜的睡眠和Recovery 数据。请点按“允许”将 Forge 加入系统白名单。\\n\\n系统会弹窗询问“停止优化电池使用？”并警告 Forge 可能会耗电——这是 Android 针对所有后台应用的统一标准话术，请放心点击允许。真正的耗电来自于您此前已开启的整夜同步；此选项仅用于防止 Android 系统中途切断它。</string>
     <string name="l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a">WHOOP 手环会与单部手机绑定。要想在这里配对，您需要先在其他设备上解除它的绑定。 to the official WHOOP app, and the other way round. It\'s reversible: pair it in the other app whenever you want it back.</string>
     <string name="l10n_add_device_wizard_one_phone_at_a_time_cff4ff44">一次只能连接一台手机</string>
     <string name="l10n_add_device_wizard_the_ring_is_not_bricked_to_5efd1b3d">戒指没有变砖。如果您想恢复到之前的状态，只需再次将其恢复出厂设置并连接官方 App 即可。 up in the Oura app.</string>
@@ -76,7 +76,7 @@
     <string name="l10n_health_screen_loading_33ce4174">加载中…</string>
     <string name="l10n_health_screen_not_enough_history_in_this_range_2da72f80">该时间范围内历史数据不足</string>
     <string name="l10n_health_screen_not_enough_history_yet_0e2f93b6">历史数据不足</string>
-    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">目前只有一条读数，当数据积累到一定程度时，您的趋势图将在此处按秒实时渲染。 reading lands.</string>
+    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">目前只有一条读数 — 当数据积累到一定程度时，您的趋势图将在此处按秒实时渲染。 reading lands.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">/ 100</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">最大摄氧量 (VO₂max) %1$s</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">清空今日记录</string>
@@ -428,7 +428,7 @@
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">心律 Rhythm (实验性功能)</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">将过去 24 小时内解码后的传感器样本数据（包括心率、R-R间期、运动、步数，以及您解锁的任何 5.0/MG 深层数据流）保存为一个 CSV 文件，供您自己折腾和分析数据用。除非您主动分享，否则这些数据绝不会离开您的手机。</string>
     <string name="l10n_settings_screen_share_on_device_signals_with_the_b3fd747e">与 AI 教练共享设备端的信号数据</string>
-    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">部分手机还需要手动开启“自启动”权限，请前往系统设置中开启</string>
+    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">部分手机还需要手动开启“自启动”权限 — 请前往系统设置中开启</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_c1fe3e2a">使用 Health Connect 中的体重</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_detail_40238f8a">每次同步后，个人资料中的体重会采用 Health Connect 的最新读数。关闭后可手动设置。</string>
     <string name="l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc">各个型号手环能读取哪些数据，以及为什么有些功能会因设备而异。</string>
@@ -442,8 +442,8 @@
     <string name="live_workout_saved_summary">✓ 已保存 %1$s · %2$s</string>
     <string name="stress_score_accessibility">压力值 %1$s / 3，%2$s</string>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"上次分享 "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">分享已暂停，Health Connect 权限已被撤销。点按以重新授予。</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">上次分享未完成，Forge 将自动重试。</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">分享已暂停——Health Connect 权限已被撤销。点按以重新授予。</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">上次分享未完成——Forge 将自动重试。</string>
 
     <!-- 升级电量提醒（临界电量 + 睡前守护）。 -->
 
@@ -501,7 +501,7 @@
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">小组件不再编造数字、小睡计入睡眠债，Android 状态提示也终于会说你的语言</string>
     <string name="skin_temp_vs_baseline">相对基线</string>
-    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">把 Forge 变成你的，强调色与自定义背景、新增四十多项运动及 GPS 轨迹，还有卡路里热力图</string>
+    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">把 Forge 变成你的——强调色与自定义背景、新增四十多项运动及 GPS 轨迹，还有卡路里热力图</string>
     <string name="l10n_app_changelog_personalized_heart_rate_zones_compare_and_8d89ee2a">自定义心率区间、比较并切换设备，以及更真实的 HRV、睡眠与 Oura 读数</string>
     <string name="l10n_breathe_screen_locked_pace_o5p6q7r8">你的锁定节奏 · %1$.1f br/min</string>
     <!-- breath protocol catalog (generated) -->
@@ -534,10 +534,10 @@
     <string name="today_card_stress_subtitle">自主神经负荷</string>
     <string name="today_readiness_wear_for_nights">佩戴腕带数晚以建立个人基线。</string>
     <string name="today_readiness_rhr_good">处于或低于基线</string>
-    <string name="today_readiness_load_ramping_down">负荷下降（急性:慢性 %1$s）， 尚有提升空间</string>
+    <string name="today_readiness_load_ramping_down">负荷下降（急性:慢性 %1$s）— 尚有提升空间</string>
     <string name="today_readiness_load_sweet_spot">处于理想区间（急性:慢性 %1$s）</string>
-    <string name="today_readiness_load_building_fast">快速上升（急性:慢性 %1$s）， 留意疲劳</string>
-    <string name="today_readiness_load_spiking">负荷激增（急性:慢性 %1$s）， 受伤风险更高</string>
+    <string name="today_readiness_load_building_fast">快速上升（急性:慢性 %1$s）— 留意疲劳</string>
+    <string name="today_readiness_load_spiking">负荷激增（急性:慢性 %1$s）— 受伤风险更高</string>
     <string name="today_action_show_workout">查看锻炼详情</string>
     <string name="today_unit_rpm">次呼吸/分</string>
     <string name="today_vs_your_baseline">与你的基线相比</string>
@@ -673,7 +673,7 @@
     <string name="coach_voice_error_unavailable">此设备或语言不支持设备端语音识别。</string>
     <string name="l10n_devices_screen_battery_pack_probe_151_re_d722af00">电池盒探测 (151 RE)…</string>
     <string name="l10n_devices_screen_battery_pack_probe_result_151_df43dff2">电池盒探测结果 (151)</string>
-    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">发送只读的电池盒命令 (151) 并解码手环的回复，电池盒的电量、序列号和蓝牙地址。不会向手环写入任何内容，也不会影响您的数据。WHOOP 4.0 没有电池盒命令，预期会保持静默；这种静默本身就是有用的结果。</string>
+    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">发送只读的电池盒命令 (151) 并解码手环的回复——电池盒的电量、序列号和蓝牙地址。不会向手环写入任何内容，也不会影响您的数据。WHOOP 4.0 没有电池盒命令，预期会保持静默；这种静默本身就是有用的结果。</string>
     <string name="l10n_devices_screen_pack_charge_0e9589da">电池盒 %1$.1f%%</string>
     <string name="widget_hr_name">Forge 心率</string>
     <string name="widget_hr_description">实时心率，并显示最近三小时的曲线。</string>
@@ -860,7 +860,7 @@
     <string name="coach_more_actions">更多操作</string>
     <string name="coach_stop_reply">停止回复</string>
     <string name="coach_identity_subtitle">名字、图片和语气</string>
-    <string name="coach_identity_photo_note">你的照片只保存在这部手机上。教练从不会看到你的图片，只有它的名字和语气会发送给你的服务商。</string>
+    <string name="coach_identity_photo_note">你的照片只保存在这部手机上。教练从不会看到你的图片——只有它的名字和语气会发送给你的服务商。</string>
     <string name="coach_memory_forget_all_body">教练记住的所有内容都会被删除，且无法撤销。</string>
 
     <string name="forge_st_notify_early">提前 5 秒提醒</string>

@@ -1789,7 +1789,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krafttraining ergänzt Volumen und Satzzahlen. Deine Belastung ändert es nie, die wird weiterhin aus der Herzfrequenz gemessen."
+            "value" : "Krafttraining ergänzt Volumen und Satzzahlen. Deine Belastung ändert es nie. Die wird weiterhin aus der Herzfrequenz gemessen."
           }
         }
       },
@@ -2295,7 +2295,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bereitschaft ist der heutige Ganzkörperwert, derselbe, den Heute zeigt, aus deiner Erholung, HRV und der jüngsten Belastung. Er bezieht sich nicht auf dieses Ziel und passt sich deinem Fortschritt nicht an. Er sagt nur, ob heute ein Tag ist, auf das Ziel zuzugehen oder es ruhen zu lassen."
+            "value" : "Bereitschaft ist der heutige Ganzkörperwert: derselbe, den Heute zeigt, aus deiner Erholung, HRV und der jüngsten Belastung. Er bezieht sich nicht auf dieses Ziel und passt sich deinem Fortschritt nicht an. Er sagt nur, ob heute ein Tag ist, auf das Ziel zuzugehen oder es ruhen zu lassen."
           }
         }
       },
@@ -2328,7 +2328,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von deinem Strap über den Zeitraum dieser Einheit aufgezeichnet. Krafttraining wird nie von selbst zu Belastung, die Herzfrequenz hier steckt bereits in der Belastung des Tages, und die Sätze kommen nicht obendrauf."
+            "value" : "Von deinem Strap über den Zeitraum dieser Einheit aufgezeichnet. Krafttraining wird nie von selbst zu Belastung. Die Herzfrequenz hier steckt bereits in der Belastung des Tages, und die Sätze kommen nicht obendrauf."
           }
         }
       },
@@ -2372,7 +2372,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung ist nichts, wofür du eine Einheit machst, sie wird aus deiner Erholung und HRV gelesen. Einheiten sind hier nur die, die du bewusst als hilfreich protokolliert hast (ein Ruhetag, eine Mobility-Einheit)."
+            "value" : "Erholung ist nichts, wofür du eine Einheit machst. Sie wird aus deiner Erholung und HRV gelesen. Einheiten sind hier nur die, die du bewusst als hilfreich protokolliert hast (ein Ruhetag, eine Mobility-Einheit)."
           }
         }
       },
@@ -2746,7 +2746,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro, der Schlüssel findest du unter hevy.com/settings?developer."
+            "value" : "Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro. Der Schlüssel findest du unter hevy.com/settings?developer."
           }
         }
       },
@@ -2955,7 +2955,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeit in jeder %HFmax-Zone über diese Einheit, aus den eigenen Messwerten deines Straps (näherungsweise). Es fließt in keine Bewertung ein, die Belastung einer Krafteinheit kommt bereits aus derselben Herzfrequenz."
+            "value" : "Zeit in jeder %HFmax-Zone über diese Einheit, aus den eigenen Messwerten deines Straps (näherungsweise). Es fließt in keine Bewertung ein, denn die Belastung einer Krafteinheit kommt bereits aus derselben Herzfrequenz."
           }
         }
       },
@@ -3076,7 +3076,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wo jede Zone beginnt, als Anteil deiner maximalen Herzfrequenz. Ändert die Zonen, die du siehst, und die, in denen dein Coach plant, nicht deinen Belastungswert."
+            "value" : "Wo jede Zone beginnt, als Anteil deiner maximalen Herzfrequenz. Ändert die Zonen, die du siehst, und die, in denen dein Coach plant, aber nicht deinen Belastungswert."
           }
         }
       },
@@ -3241,7 +3241,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine durchschnittliche Erholung in dieser Woche, dieselbe Erholung wie überall sonst in Forge, kein neuer Punktestand.\n\nLies sie neben den Kraft- und Belastungszahlen. Diese beiden können nicht addiert werden, es gibt keine gemeinsame Einheit zwischen gehobenen Tonnen und Herzfrequenzminuten, aber sie werden von einem Körper mit einem Erholungsbudget getragen, und diese Zahl spiegelt beides wider. Eine Woche mit hoher Last und sinkender Erholung ist eine andere als eine mit hoher Last und stabiler Erholung, und dieser Vergleich ist der Grund, warum alle drei zusammenstehen."
+            "value" : "Deine durchschnittliche Erholung in dieser Woche, dieselbe Erholung wie überall sonst in Forge, kein neuer Punktestand.\n\nLies sie neben den Kraft- und Belastungszahlen. Diese beiden können nicht addiert werden (es gibt keine gemeinsame Einheit zwischen gehobenen Tonnen und Herzfrequenzminuten), aber sie werden von einem Körper mit einem Erholungsbudget getragen, und diese Zahl spiegelt beides wider. Eine Woche mit hoher Last und sinkender Erholung ist eine andere als eine mit hoher Last und stabiler Erholung, und dieser Vergleich ist der Grund, warum alle drei zusammenstehen."
           }
         }
       },

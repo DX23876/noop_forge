@@ -9,7 +9,7 @@
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209__native">Forge bietet dir drei tägliche Werte (Erholung, Belastung und Schlaf), jeweils auf einer Skala von 0 bis 100.</string>
     <string name="l10n_today_screen_see_how_charge_effort_and_rest_80243197__native">Sieh, wie Erholung, Belastung und Schlaf berechnet werden und wie sie sich von WHOOP unterscheiden.</string>
     <string name="l10n_workouts_screen_this_session_s_effort_onedecimal_shown_74eed8be__native">Belastung dieser Sitzung: %1$s auf der %2$s-Skala.</string>
-    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4__native">Erholung, Belastung und Schlaf und wie sie sich von WHOOP unterscheiden</string>
+    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4__native">Erholung, Belastung und Schlaf: wie sie sich von WHOOP unterscheiden</string>
     <string name="l10n_today_screen_each_line_is_how_many_points_dec2c062__native">Jede Zeile gibt an, wie viele Punkte bewegte Erholung im Vergleich zu sitzen an deinem</string>
     <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c__native">Noch keine Cardio-Last. Belastung baut sich auf, sobald deine Herzfrequenz in deine Belastungszone steigt (etwa 50 % deiner Herzfrequenzreserve). Ein ruhiger Tag liest sich ehrlich nahe null.</string>
     <string name="l10n_today_screen_recovery_roundtoint_charge_92fbaa5e__native">%1$s %% Erholung</string>

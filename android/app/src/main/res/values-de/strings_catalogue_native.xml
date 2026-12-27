@@ -34,7 +34,7 @@
     <string name="forge_g_what_works_sub__native">Breit · die Gewohnheit, die deine Erholung am meisten bewegt</string>
     <string name="forge_goals_slot_sleep__native">Schlaf</string>
     <string name="forge_health_trends_sub__native">Erholung, Belastung und Schlaf über Monate</string>
-    <string name="forge_hevy_detail__native">Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro, der Schlüssel findest du unter hevy.com/settings?developer.</string>
+    <string name="forge_hevy_detail__native">Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro. Der Schlüssel findest du unter hevy.com/settings?developer.</string>
     <string name="forge_hf_sleep__native">Schlaf</string>
     <string name="forge_il_tomorrow_charge__native">Erholung von morgen</string>
     <string name="forge_lab_strength_effort__native">Kraft in der Belastung</string>

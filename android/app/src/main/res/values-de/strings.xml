@@ -24,7 +24,7 @@
     <string name="explore_pick_metric">Metrik wählen</string>
     <string name="explore_over_visible_window">Über das sichtbare Fenster</string>
     <string name="explore_empty_metric">Noch kein(e) %1$s aufgezeichnet. Synchronisiere deinen Strap, um diesen Trend zu füllen.</string>
-    <string name="explore_single_reading">Nur ein Messwert im Zeitraum, vergrößere das Fenster, um einen Trend zu sehen.</string>
+    <string name="explore_single_reading">Nur ein Messwert im Zeitraum. Vergrößere das Fenster, um einen Trend zu sehen.</string>
 
     <string name="timeline_subtitle">Jede Sekunde deines Tages. Bis zu 3 Tage zurückziehen.</string>
 
@@ -33,7 +33,7 @@
     <string name="fast_link_phy_desc">Fordert einen schnelleren Bluetooth-Funkmodus an, während dein Strap seinen gespeicherten Verlauf abgibt. Dieselben Daten brauchen weniger Sendezeit, der Abgleich kann also früher fertig sein und etwas weniger Akku im Strap kosten. Dein Strap muss das aber können, und es geht etwas Reichweite verloren. Neu und unerprobt: Wenn der Abgleich wackelig wird, sobald dein Telefon weiter weg liegt, schalte es wieder aus.</string>
     <string name="fast_history_sync">Schnellere Verlaufssynchronisierung (experimentell)</string>
     <string name="fast_history_sync_desc">Fordert von Android eine schnellere Bluetooth-Verbindung an, während dein Strap seinen gespeicherten Verlauf abgibt, damit ein großer Rückstand früher aufholt. Nur während des Abgleichs selbst, deine Herzfrequenz live und der nächtliche Strom bleiben unberührt. Neu und unerprobt: Wenn es nicht hilft oder mehr Akku kostet als es bringt, schalte es wieder aus und sag es im Issue-Tracker.</string>
-    <string name="keep_alive_needed_vendor">Dein Telefon (%1$s) kann Hintergrund-Apps stoppen, um Akku zu sparen, dadurch können Forge nächtliche Schlaf- und Erholungsdaten entgehen. Tippe auf „Zulassen“, um Forge auf die Whitelist zu setzen.\n\nAndroid fragt „Akkuoptimierung beenden?“ und warnt, dass Forge deinen Akku entladen könnte, das ist Androids Standardformulierung für jede App, die im Hintergrund laufen darf. Tippe auf Zulassen. Der Akku wird von der nächtlichen Synchronisierung verbraucht, die du oben bereits aktiviert hast; dies verhindert nur, dass Android sie vorzeitig beendet.</string>
+    <string name="keep_alive_needed_vendor">Dein Telefon (%1$s) kann Hintergrund-Apps stoppen, um Akku zu sparen. Dadurch können Forge nächtliche Schlaf- und Erholungsdaten entgehen. Tippe auf „Zulassen“, um Forge auf die Whitelist zu setzen.\n\nAndroid fragt „Akkuoptimierung beenden?“ und warnt, dass Forge deinen Akku entladen könnte. Das ist Androids Standardformulierung für jede App, die im Hintergrund laufen darf. Tippe auf Zulassen. Der Akku wird von der nächtlichen Synchronisierung verbraucht, die du oben bereits aktiviert hast; dies verhindert nur, dass Android sie vorzeitig beendet.</string>
 
     <!-- #453 generated Compose literal migration -->
     <string name="l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a">Ein WHOOP-Strap koppelt sich mit genau einem Gerät. Solange er mit Forge verbunden ist, sendet er nicht an die offizielle WHOOP-App, und andersherum genauso. Das ist umkehrbar: Du kannst ihn jederzeit wieder in der anderen App koppeln.</string>
@@ -92,7 +92,7 @@
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_battery_pack_probe_151_re_d722af00">Akkupack-Test (151 RE)…</string>
     <string name="l10n_devices_screen_battery_pack_probe_result_151_df43dff2">Ergebnis des Akkupack-Tests (151)</string>
-    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">Sendet den nur lesenden Akkupack-Befehl (151) und dekodiert die Antwort des Straps, Ladestand, Seriennummer und Bluetooth-Adresse des Akkupacks. Es wird nichts auf den Strap geschrieben und nichts fließt in deine Daten. Eine WHOOP 4.0 hat keinen Akkupack-Befehl und bleibt erwartungsgemäß stumm; dieses Schweigen ist selbst ein nützliches Ergebnis.</string>
+    <string name="l10n_devices_screen_battery_pack_probe_explainer_40b3470d">Sendet den nur lesenden Akkupack-Befehl (151) und dekodiert die Antwort des Straps — Ladestand, Seriennummer und Bluetooth-Adresse des Akkupacks. Es wird nichts auf den Strap geschrieben und nichts fließt in deine Daten. Eine WHOOP 4.0 hat keinen Akkupack-Befehl und bleibt erwartungsgemäß stumm; dieses Schweigen ist selbst ein nützliches Ergebnis.</string>
     <string name="l10n_devices_screen_pack_charge_0e9589da">Akkupack %1$.1f%%</string>
     <string name="l10n_health_screen_5_yr_a_fitness_comparison_not_418aa11d">± 5 Jahre · ein Fitness-Vergleich, kein biologisches Alter</string>
     <string name="l10n_health_screen_baselines_learned_on_device_over_14_c107f375">Die Normalwerte lernt Forge über 14 Tage auf dem Gerät. Die Balken lesen jedes Signal gegen einen üblichen Bereich für Erwachsene (ungefähr, kein ärztlicher Rat).</string>
@@ -320,7 +320,7 @@
     <string name="l10n_app_changelog_open_a_workout_see_what_it_a40fd8a4">Öffne ein Workout, sieh, was es dich kostet, und teile deine Trends</string>
     <string name="l10n_app_changelog_optional_inactivity_nudge_3f4ca05a">Optionaler Inaktivitäts-Nudge</string>
     <string name="l10n_app_changelog_personal_vital_baselines_mac_analytics_parity_744972d1">Persönliche Vital Baselines + Mac Analytics Parität</string>
-    <string name="l10n_app_changelog_polish_matched_to_the_iphone_mac_cc34126b">Feinschliff, abgestimmt auf das iPhone- und Mac-Design</string>
+    <string name="l10n_app_changelog_polish_matched_to_the_iphone_mac_cc34126b">Feinschliff – abgestimmt auf das iPhone- und Mac-Design</string>
     <string name="l10n_app_changelog_german_french_spanish_pull_to_sync_1109bda2">Deutsch, Französisch und Spanisch, Pull-to-Sync auf Today und viele Verbesserungen</string>
     <string name="l10n_app_changelog_hrv_accuracy_fix_oura_sleep_and_4ed31e39">HRV-Korrektur, Oura-Schlaf und -Bewegung, mehr 5/MG-Daten und ein stoppbarer Sync</string>
     <string name="l10n_app_changelog_optimal_strain_alerts_faster_history_sync_6488a27a">Hinweise zum optimalen Strain, schnellere Verlaufssynchronisierung und viele Genauigkeitskorrekturen</string>
@@ -476,8 +476,8 @@
         <item quantity="other">%1$d Messwerte · deine eigenen Einträge</item>
     </plurals>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Zuletzt geteilt "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Teilen pausiert, die Health-Connect-Berechtigung wurde entzogen. Zum erneuten Erteilen tippen.</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Letztes Teilen unvollständig, Forge versucht es automatisch erneut.</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Teilen pausiert: Die Health-Connect-Berechtigung wurde entzogen. Zum erneuten Erteilen tippen.</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Letztes Teilen unvollständig. Forge versucht es automatisch erneut.</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d Tag in Folge</item>
         <item quantity="other">%1$d Tage in Folge</item>
@@ -531,8 +531,8 @@
     <string name="onboarding_notifications_permission">Erlaube Benachrichtigungen, wenn Android danach fragt, damit Forge dich auf dem Laufenden halten kann.</string>
     <string name="l10n_stress_glance_widget_resumes_in_the_morning_a640b49f">Wird morgens fortgesetzt</string>
     <plurals name="stress_hours_excluded_moving">
-        <item quantity="one">%1$d Stunde ausgeschlossen, du warst in Bewegung.</item>
-        <item quantity="other">%1$d Stunden ausgeschlossen, du warst in Bewegung.</item>
+        <item quantity="one">%1$d Stunde ausgeschlossen: Du warst in Bewegung.</item>
+        <item quantity="other">%1$d Stunden ausgeschlossen: Du warst in Bewegung.</item>
     </plurals>
     <plurals name="score_state_detail_calibrating">
         <item quantity="one">Dein Normalwert wird aufgebaut. Noch etwa %1$d Nacht, bis deine Werte persönlich sind.</item>
@@ -540,7 +540,7 @@
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">Widgets erfinden keine Zahlen mehr, Nickerchen zählen für die Schlafschuld, und die Android-Statusanzeigen sprechen deine Sprache</string>
     <string name="skin_temp_vs_baseline">ggü. Basiswert</string>
-    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Mach Forge zu deinem, Akzentfarben und eigene Hintergründe, vierzig weitere Sportarten mit GPS-Strecken und eine Kalorien-Heatmap</string>
+    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Mach Forge zu deinem — Akzentfarben und eigene Hintergründe, vierzig weitere Sportarten mit GPS-Strecken und eine Kalorien-Heatmap</string>
     <string name="l10n_app_changelog_personalized_heart_rate_zones_compare_and_8d89ee2a">Personalisierte Herzfrequenzzonen, Straps vergleichen und wechseln, und ehrlichere HRV-, Schlaf- und Oura-Werte</string>
     <!-- breath protocol catalog (generated) -->
     <string name="breath_proto_relax_4_6_session_hint">Versuch 5–10 Minuten.</string>
@@ -892,7 +892,7 @@
     <string name="coach_more_actions">Weitere Aktionen</string>
     <string name="coach_stop_reply">Antwort stoppen</string>
     <string name="coach_identity_subtitle">Name, Bild und Ton</string>
-    <string name="coach_identity_photo_note">Dein Foto bleibt auf diesem Handy. Der Coach sieht dein Bild nie, nur sein Name und sein Ton erreichen deinen Anbieter.</string>
+    <string name="coach_identity_photo_note">Dein Foto bleibt auf diesem Handy. Der Coach sieht dein Bild nie. Nur sein Name und sein Ton erreichen deinen Anbieter.</string>
     <string name="coach_memory_forget_all_body">Alle Fakten, die sich der Coach merkt, werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
 
     <string name="forge_st_notify_early">5 Sekunden früher benachrichtigen</string>

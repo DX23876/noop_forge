@@ -139,7 +139,7 @@
     <string name="l10n_health_screen_loading_33ce4174">Caricamento…</string>
     <string name="l10n_health_screen_not_enough_history_in_this_range_2da72f80">Cronologia insufficiente in questo intervallo</string>
     <string name="l10n_health_screen_not_enough_history_yet_0e2f93b6">Cronologia ancora insufficiente</string>
-    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Finora una sola lettura, il grafico dell\'andamento si riempirà qui non appena una seconda reading lands.</string>
+    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Finora una sola lettura — il grafico dell\'andamento si riempirà qui non appena una seconda reading lands.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">su 100</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO₂max %1$s</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Azzera oggi</string>
@@ -463,7 +463,7 @@
     <string name="l10n_app_changelog_wrist_alerts_work_on_android_09e544a9">Gli avvisi al polso funzionano su Android</string>
     <string name="l10n_app_changelog_your_fitness_age_vitality_body_age_8e9867fb">La tua Età fitness, Vitalità ed Età corporea</string>
     <string name="l10n_app_changelog_your_imported_steps_now_show_on_d79f0b36">I passi importati ora compaiono nella schermata Oggi (Android)</string>
-    <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">I tuoi dati macOS sono tornati, e il francese completo</string>
+    <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">I tuoi dati macOS sono tornati — e il francese completo</string>
     <string name="l10n_app_changelog_your_whole_day_s_heart_rate_e57593f8">La frequenza cardiaca di tutta la giornata, nella dashboard</string>
     <string name="l10n_app_changelog_your_whoop_journal_in_insights_clearer_88f5e21b">Il tuo diario WHOOP in Approfondimenti, tocchi sulle metriche più chiari</string>
     <string name="l10n_components_decrease_accessibility_df5f1511">Diminuisci %1$s</string>
@@ -492,7 +492,7 @@
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">Ritmo (sperimentale)</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">Salva le ultime 24h di campioni del sensore decodificati (frequenza cardiaca, R-R, movimento, passi ed eventuali flussi approfonditi 5/MG che hai sbloccato) in un unico CSV da condividere, per sperimentare con i tuoi dati. Nulla lascia il telefono a meno che tu non lo condivida.</string>
     <string name="l10n_settings_screen_share_on_device_signals_with_the_b3fd747e">Condividi i segnali sul dispositivo con il Coach</string>
-    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Alcuni telefoni richiedono anche l\'avvio automatico attivo, apri quella schermata</string>
+    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Alcuni telefoni richiedono anche l\'avvio automatico attivo — apri quella schermata</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_c1fe3e2a">Usa il peso da Health Connect</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_detail_40238f8a">Dopo ogni sincronizzazione, il peso del profilo prende l\'ultima lettura di Health Connect. Disattiva per impostarlo a mano.</string>
     <string name="l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc">Cosa può leggere ogni fascia e perché alcune funzioni sono diverse.</string>
@@ -511,8 +511,8 @@
         <item quantity="other">%1$d letture · inserite da te</item>
     </plurals>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Ultima condivisione "%1$s</string>
-    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Condivisione in pausa, l\'autorizzazione di Health Connect è stata revocata. Tocca per concederla di nuovo.</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">L\'ultima condivisione non è stata completata, Forge riproverà automaticamente.</string>
+    <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Condivisione in pausa — l\'autorizzazione di Health Connect è stata revocata. Tocca per concederla di nuovo.</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">L\'ultima condivisione non è stata completata — Forge riproverà automaticamente.</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d giorno di fila</item>
         <item quantity="many">%1$d giorni di fila</item>
@@ -550,9 +550,9 @@
     <string name="onboarding_notifications_permission">Quando Android lo chiede, consenti le notifiche così Forge può tenerti informato.</string>
     <string name="l10n_stress_glance_widget_resumes_in_the_morning_a640b49f">Riprende al mattino</string>
     <plurals name="stress_hours_excluded_moving">
-        <item quantity="one">%1$d ora esclusa: eri in movimento.</item>
-        <item quantity="many">%1$d ore escluse: eri in movimento.</item>
-        <item quantity="other">%1$d ore escluse: eri in movimento.</item>
+        <item quantity="one">%1$d ora esclusa — eri in movimento.</item>
+        <item quantity="many">%1$d ore escluse — eri in movimento.</item>
+        <item quantity="other">%1$d ore escluse — eri in movimento.</item>
     </plurals>
     <plurals name="score_state_detail_calibrating">
         <item quantity="one">Creazione della tua linea di base. Ancora circa %1$d notte prima che i punteggi siano personalizzati.</item>
@@ -561,7 +561,7 @@
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">I widget smettono di inventare numeri, i sonnellini contano per il debito di sonno e i chip di stato Android parlano la tua lingua</string>
     <string name="skin_temp_vs_baseline">vs linea di base</string>
-    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Rendi Forge tuo, colori del tema e sfondi personalizzati, altri quaranta sport con percorsi GPS e una mappa di calore delle calorie</string>
+    <string name="l10n_app_changelog_make_noop_yours_theme_colours_and_6bdef2a7">Rendi Forge tuo — colori del tema e sfondi personalizzati, altri quaranta sport con percorsi GPS e una mappa di calore delle calorie</string>
     <string name="l10n_app_changelog_personalized_heart_rate_zones_compare_and_8d89ee2a">Zone di frequenza cardiaca personalizzate, confronta e passa da una fascia all\'altra, e letture di HRV, sonno e Oura più oneste</string>
     <string name="breath_proto_relax_4_6_session_hint">Prova 5–10 minuti.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Prova circa 10 minuti.</string>

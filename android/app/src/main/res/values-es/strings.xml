@@ -67,7 +67,7 @@
     <string name="l10n_health_screen_loading_33ce4174">Cargando...</string>
     <string name="l10n_health_screen_not_enough_history_in_this_range_2da72f80">No suficiente historia en esta gama</string>
     <string name="l10n_health_screen_not_enough_history_yet_0e2f93b6">Aún no es suficiente historia</string>
-    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Una lectura hasta ahora, su gráfico de tendencia se llena aquí una vez por segundo reading lands.</string>
+    <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Una lectura hasta ahora — su gráfico de tendencia se llena aquí una vez por segundo reading lands.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">sobre 100</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO2max %1$s</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Despejado hoy</string>
@@ -393,7 +393,7 @@
     <string name="l10n_app_changelog_wrist_alerts_work_on_android_09e544a9">Las alertas Wrist funcionan en Android</string>
     <string name="l10n_app_changelog_your_fitness_age_vitality_body_age_8e9867fb">Su edad de fitness, vitalidad y edad corporal</string>
     <string name="l10n_app_changelog_your_imported_steps_now_show_on_d79f0b36">Sus pasos importados ahora muestran en la pantalla de hoy (Android)</string>
-    <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">Sus datos de macOS están de vuelta, y francés completo</string>
+    <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">Sus datos de macOS están de vuelta — y francés completo</string>
     <string name="l10n_app_changelog_your_whole_day_s_heart_rate_e57593f8">La frecuencia cardíaca de tu día, en el tablero</string>
     <string name="l10n_app_changelog_your_whoop_journal_in_insights_clearer_88f5e21b">Su diario WHOOP en Insights, grifos métricos más claros</string>
     <string name="l10n_components_decrease_accessibility_df5f1511">Disminuir %1$s</string>
@@ -422,7 +422,7 @@
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">Ritmo (experimental)</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">Guarda las últimas 24h de muestras de sensores descodificadas (tasa de corazón, R-R, movimiento, pasos y cualquier flujos profundos de 5/MG que hayas desbloqueado) como un CSV que puedes compartir, para el tinkering con tus propios datos. Nada deja el teléfono a menos que lo compartas.</string>
     <string name="l10n_settings_screen_share_on_device_signals_with_the_b3fd747e">Compartir señales en el dispositivo con el entrenador</string>
-    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Algunos teléfonos también necesitan un arranque automático habilitado, abra esa pantalla</string>
+    <string name="l10n_settings_screen_some_phones_also_need_auto_start_79b7147b">Algunos teléfonos también necesitan un arranque automático habilitado — abra esa pantalla</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_c1fe3e2a">Usar el peso de Health Connect</string>
     <string name="l10n_settings_screen_use_weight_from_health_connect_detail_40238f8a">Tras cada sincronización, el peso de tu perfil toma la lectura más reciente de Health Connect. Desactívalo para ajustarlo a mano.</string>
     <string name="l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc">Lo que cada correa puede leer, y por qué algunas características difieren.</string>
@@ -442,7 +442,7 @@
     <string name="widget_compact_name">Forge Compacto</string>
     <string name="widget_compact_description">Widget compacto de Sleep, Recovery y Strain, con frecuencia cardíaca en vivo y batería de la pulsera.</string>
     <string name="widget_open_to_connect">Abre Forge para conectar</string>
-    <string name="widget_error">El widget Forge no pudo dibujar, se recuperará en la siguiente actualización.</string>
+    <string name="widget_error">El widget Forge no pudo dibujar — se recuperará en la siguiente actualización.</string>
     <string name="forge_settings_group_notifications_alerts">Notificaciones y alertas</string>
     <string name="explore_pick_metric">Escoge métrica</string>
     <string name="explore_over_visible_window">Sobre la ventana visible</string>
