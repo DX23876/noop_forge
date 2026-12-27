@@ -81,6 +81,10 @@ final class ForgeFoodModel {
     @ObservationIgnored private var trackerComplete: Set<String> = [] { didSet { goalInputsRevision &+= 1 } }
     @ObservationIgnored private var trackerIntake: [String: Double] = [:] { didSet { goalInputsRevision &+= 1 } }
     private(set) var nutrients: FoodNutrientReport.Report?
+    /// The wearer's supplements with what was taken of each on the shown day (`ForgeFoodModel+Plan`).
+    var supplements: [FoodSupplements.Row] = []
+    /// What is planned for the shown day and, from today, the days ahead.
+    var planned: FoodPlan.Day?
     /// The shown day alone, for its nutrition facts and the pinned nutrients.
     private(set) var dayNutrients: FoodNutrientReport.Report?
     /// Gram goals for protein, carbohydrate and fat, from the calorie goal and the wearer's split.
@@ -638,11 +642,15 @@ final class ForgeFoodModel {
         async let habitRead: Void = findHabit(store: store)
         async let favourites: Void = loadFavourites(store: store)
         async let weekRead: Void = loadWeek(store: store)
+        async let supplementRead: Void = loadSupplements(store: store)
+        async let plannedRead: Void = loadPlanned(store: store)
         async let other = FoodLog.otherIntake(store: store, shown)
         await groups
         await habitRead
         await favourites
         await weekRead
+        await supplementRead
+        await plannedRead
         let intake = await other
         if shown == day { otherIntake = intake }
     }
@@ -651,10 +659,17 @@ final class ForgeFoodModel {
     private func readGoalParts(store: WhoopStore) async {
         publishWidget()
         await loadQuality(store: store)
-        if !references.isEmpty {
-            nutrients = await FoodNutrientReport.report(store: store, to: day, references: references)
-            dayNutrients = FoodNutrientReport.report(entries: summary?.entries ?? [], from: day, to: day, references: references)
-        }
+        await readNutrients(store: store)
+    }
+
+    /// The nutrient report of the seven days and of the shown one, supplements beside the food.
+    func readNutrients(store: WhoopStore) async {
+        guard !references.isEmpty else { return }
+        let shown = day
+        let taken = await FoodSupplements.entries(store: store, from: shown, to: shown)
+        nutrients = await FoodNutrientReport.report(store: store, to: shown, references: references)
+        guard shown == day else { return }
+        dayNutrients = FoodNutrientReport.report(entries: summary?.entries ?? [], supplements: taken, from: day, to: day, references: references)
     }
 
     /// The bundled catalogue, prepared once per model.
@@ -768,14 +783,20 @@ final class ForgeFoodModel {
         // The whole sequence is the core's (`FoodCartLog`), the same Android runs: an online result kept as the
         // wearer's own food, the origin, the meal photo, and with the coach on its part. Missing vitamins and
         // minerals only when the wearer chose that (`FoodEstimate.enabledKey`).
-        let cartCoach = coach.flatMap { coach in
-            CoachFeaturePrefs.isEnabled
-                ? coach.foodCartLogCoach(store: store, fillGaps: UserDefaults.standard.bool(forKey: FoodEstimate.enabledKey))
-                : nil
-        }
-        let cart = lines.map { FoodCartLog.Line(item: $0.item, grams: $0.grams, portionLabel: $0.portionLabel, photoId: $0.photoId,
-                                                amountEstimated: $0.amountEstimated) }
-        guard let logged = await FoodCartLog.log(cart, at: at, meal: meal, store: store, coach: cartCoach) else { return false }
+        guard let logged = await FoodCartLog.log(Self.cart(lines), at: at, meal: meal, store: store, coach: cartCoach(coach, store: store))
+        else { return false }
+        await finish(logged, store: store)
+        return true
+    }
+
+    /// The coach's part in logging, nil while the coach is off.
+    func cartCoach(_ coach: AICoachEngine?, store: WhoopStore) -> FoodCartLog.Coach? {
+        guard let coach, CoachFeaturePrefs.isEnabled else { return nil }
+        return coach.foodCartLogCoach(store: store, fillGaps: UserDefaults.standard.bool(forKey: FoodEstimate.enabledKey))
+    }
+
+    /// After a cart or planned food was logged: Apple Health, the page, and the score once the coach has classified.
+    func finish(_ logged: FoodCartLog.Logged, store: WhoopStore) async {
         await FoodHealthSync.wrote(logged.entries, store: store)
         await reload(store: store)
         savedRevision += 1
@@ -787,7 +808,6 @@ final class ForgeFoodModel {
                 await self.loadQuality(store: store)
             }
         }
-        return true
     }
 
     @discardableResult

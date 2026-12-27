@@ -2862,6 +2862,17 @@ extension WhoopStore {
         migrator.registerMigration("v135-food-choice") { db in
             try WhoopStore.createFoodChoiceTable(db)
         }
+        // The wearer's supplements with the nutrients their labels state, and what was taken of them (2026-12-27).
+        // Wearer input, two new tables that start empty. The nutrient report is worked out when it is opened and stored
+        // nowhere, so no kept value goes stale. Analysis migration required: no.
+        migrator.registerMigration("v136-supplements") { db in
+            try WhoopStore.createSupplementTables(db)
+        }
+        // Food planned for a day and not eaten yet (2026-12-27), apart from the food log so a plan never counts as a
+        // meal. Wearer input, one new table that starts empty. Analysis migration required: no.
+        migrator.registerMigration("v137-food-plan") { db in
+            try WhoopStore.createFoodPlanTable(db)
+        }
         return migrator
     }
 }

@@ -24,14 +24,19 @@ extension AICoachEngine {
                                        heightCm: profile.heightCm, energyKcal: nil))
         // A pot portion is listed as one dish under its pot's name (plan "Topf aus Zutaten", N4).
         var pots: [FoodRecipe] = []
-        if let store = await repo.storeHandle() { pots = (try? await store.foodRecipes()) ?? [] }
+        // What supplements add, so the coach reads the same nutrient figures as the page.
+        var supplements: [FoodLogEntry] = []
+        if let store = await repo.storeHandle() {
+            pots = (try? await store.foodRecipes()) ?? []
+            supplements = await FoodSupplements.entries(store: store, from: "2000-01-01", to: today)
+        }
         #if os(iOS)
         if let repository = repo as? Repository {
             let model = ForgeFoodModel()
             await model.load(repo: repository, profile: profile.analytics)
             let context = FoodCoachReport.Context(facts: model.factsById, male: model.male, options: model.scoreOptions,
                                                   goals: { model.goals(for: $0) }, references: references, dietLine: dietLine,
-                                                  pots: pots)
+                                                  pots: pots, supplements: supplements)
             return FoodCoachReport.text(all: model.allEntries, from: start, to: end, includeEntries: entries,
                                         today: today, context: context)
         }
@@ -43,7 +48,7 @@ extension AICoachEngine {
             if let item = await FoodLibrary.item(store: store, id: id) { facts[id] = item.scoreFacts }
         }
         let context = FoodCoachReport.Context(facts: facts, male: male, options: .forDiet(plan?.form),
-                                              references: references, dietLine: dietLine, pots: pots)
+                                              references: references, dietLine: dietLine, pots: pots, supplements: supplements)
         return FoodCoachReport.text(all: all, from: start, to: end, includeEntries: entries, today: today, context: context)
     }
 }

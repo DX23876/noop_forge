@@ -88,9 +88,13 @@ public enum FoodReference {
 public enum FoodNutrientReport {
     public struct Row: Equatable, Sendable, Codable {
         public var nutrient: FoodNutrient
-        /// Average per logged day over the window.
+        /// Average per logged day over the window, food and supplements together.
         public var average: Double
         public var today: Double
+        /// The part of `average` that came from supplements (`FoodSupplements`).
+        public var supplementAverage: Double
+        /// The upper level the average goes over with supplements in it, nil otherwise.
+        public var over: FoodSupplements.Upper?
         public var reference: FoodReference.Value?
         /// Share of the window's logged energy that came from entries knowing this nutrient (0 to 1).
         public var coverage: Double
@@ -142,12 +146,16 @@ public enum FoodNutrientReport {
         let start = Calendar.current.date(byAdding: .day, value: -(windowDays - 1), to: end) ?? end
         let from = StoreReader.localDayKey(start)
         let entries = (try? await store.foodLogEntries(from: from, to: day)) ?? []
-        return report(entries: entries, from: from, to: day, references: references)
+        return report(entries: entries, supplements: await FoodSupplements.entries(store: store, from: from, to: day),
+                      from: from, to: day, references: references)
     }
 
-    public static func report(entries: [FoodLogEntry], from: String, to: String,
+    /// `supplements` come from `FoodSupplements.entries`. They add their nutrients on days with food; a day with
+    /// nothing but a capsule stays an unlogged day.
+    public static func report(entries: [FoodLogEntry], supplements: [FoodLogEntry] = [], from: String, to: String,
                               references: [FoodNutrient: FoodReference.Value]) -> Report {
         let days = Set(entries.map(\.day))
+        let taken = supplements.filter { days.contains($0.day) }
         let loggedDays = max(1, days.count)
         let energy = entries.reduce(0) { $0 + ($1.totals["energy_kcal"] ?? 0) }
         let shown = FoodNutrient.allCases.filter { ![.energyKcal, .waterG, .alcoholG, .dhaG, .caffeineMg].contains($0) }
@@ -167,11 +175,23 @@ public enum FoodNutrientReport {
                 if entry.day == to { today += value }
                 byFood[entry.name, default: 0] += value
             }
+            var supplemented = 0.0
+            for entry in taken {
+                guard let value = entry.totals[nutrient.rawValue] else { continue }
+                supplemented += value
+                if entry.day == to { today += value }
+                byFood[entry.name, default: 0] += value
+            }
+            total += supplemented
             let coverage = energy > 0 ? knownEnergy / energy : (total > 0 ? 1 : 0)
             let average = total / Double(loggedDays)
+            let supplementAverage = supplemented / Double(loggedDays)
             let reference = references[nutrient]
             let status: Status
-            if let reference, total > 0, modelled / total >= 0.5 {
+            if let reference, reference.kind == .atLeast, supplementAverage > 0, supplementAverage >= reference.amount {
+                // Reached by the supplement alone, whatever the food leaves unsaid.
+                status = .fine
+            } else if let reference, total > 0, modelled / total >= 0.5 {
                 status = .mostlyModel
             } else if let reference {
                 if coverage < minimumCoverage || days.isEmpty {
@@ -187,7 +207,9 @@ public enum FoodNutrientReport {
             }
             let top = byFood.sorted { $0.value > $1.value }.prefix(5).filter { $0.value > 0 }
                 .map { Row.Source(name: $0.key, amount: $0.value) }
-            return Row(nutrient: nutrient, average: average, today: today, reference: reference, coverage: coverage,
+            return Row(nutrient: nutrient, average: average, today: today, supplementAverage: supplementAverage,
+                       over: FoodSupplements.exceeded(nutrient, average: average, fromSupplements: supplementAverage),
+                       reference: reference, coverage: coverage,
                        estimatedShare: total > 0 ? estimated / total : 0, modelShare: total > 0 ? modelled / total : 0,
                        topFoods: top, status: status)
         }

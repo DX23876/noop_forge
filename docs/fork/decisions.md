@@ -4104,3 +4104,17 @@ Asked for by the owner after the nine additions. Details, limits and checks:
 Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+### 2026-12-27 — Food: supplements in the nutrients, usual foods, planning ahead
+
+Asked for by the owner from a list of what other nutrition apps do. Rules, places and checks:
+[`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md).
+
+- Supplements count in the nutrient report, shown apart from food, and nowhere else. The score and the ratios stay about food.
+- An upper level is named only when a supplement has a part in passing it; it is a fact, not advice.
+- Usual foods come from the wearer's own log at that meal, never from what the day lacks.
+- Planned food lives in its own table and reaches the log only when the wearer says it was eaten.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no

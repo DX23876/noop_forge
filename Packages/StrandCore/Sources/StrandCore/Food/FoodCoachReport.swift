@@ -21,11 +21,14 @@ public enum FoodCoachReport {
         public var dietLine: String?
         /// The pots by recipe id, so a pot portion is listed as one dish under its name and share (N4).
         public var pots: [String: FoodRecipe]
+        /// What was taken as supplements (`FoodSupplements.entries`), over at least the last 28 days of the span.
+        public var supplements: [FoodLogEntry]
 
         public init(facts: [String: FoodScore.FoodFacts] = [:], male: Bool?, options: FoodScore.Options = .init(),
                     goals: @escaping (String) -> FoodGoalState.Goals? = { _ in nil },
                     references: [FoodNutrient: FoodReference.Value] = [:], dietLine: String? = nil,
-                    pots: [FoodRecipe] = []) {
+                    pots: [FoodRecipe] = [], supplements: [FoodLogEntry] = []) {
+            self.supplements = supplements
             self.facts = facts; self.male = male; self.options = options; self.goals = goals
             self.references = references; self.dietLine = dietLine
             self.pots = Dictionary(pots.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -104,10 +107,11 @@ public enum FoodCoachReport {
                          + (note.processedShare.map { ". Highly processed: \(percent($0)) of energy" } ?? ""))
         }
         if !context.references.isEmpty, let start = FoodQuality.shifted(to, by: -27, calendar: calendar) {
-            let report = FoodNutrientReport.report(entries: all.filter { $0.day >= start && $0.day <= to }, from: start, to: to,
+            let report = FoodNutrientReport.report(entries: all.filter { $0.day >= start && $0.day <= to },
+                                                   supplements: context.supplements.filter { $0.day >= start && $0.day <= to }, from: start, to: to,
                                                    references: context.references)
             let gaps = report.rows.compactMap { row -> String? in
-                guard let reference = row.reference, row.coverage >= 0.5 else { return nil }
+                guard let reference = row.reference, row.coverage >= 0.5, row.status != .fine else { return nil }
                 switch reference.kind {
                 case .atLeast where row.average < reference.amount * 0.8:
                     return "\(row.nutrient.rawValue) \(two(row.average)) of at least \(two(reference.amount))"
@@ -116,8 +120,13 @@ public enum FoodCoachReport {
                 default: return nil
                 }
             }
-            lines.append("NUTRIENTS_28_DAYS (average per logged day against EFSA/WHO, only nutrients most foods state): "
+            lines.append("NUTRIENTS_28_DAYS (average per logged day against EFSA/WHO, only nutrients most foods state; supplements the user noted are counted in): "
                          + (gaps.isEmpty ? "no gaps" : gaps.joined(separator: "; ")))
+            let taken = report.rows.filter { $0.supplementAverage > 0 }.map { row in
+                "\(row.nutrient.rawValue) \(two(row.supplementAverage)) of \(two(row.average))"
+                    + (row.over.map { " (over the EFSA upper level of \(two($0.amount)))" } ?? "")
+            }
+            if !taken.isEmpty { lines.append("FROM_SUPPLEMENTS_28_DAYS (a day on average, of all taken in): " + taken.joined(separator: "; ")) }
         }
         let summary = FoodBadges.summary(entries: all, facts: context.facts, male: context.male, options: context.options,
                                          usualFallbackKcal: context.goals(today)?.kcal, today: today)

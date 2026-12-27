@@ -40,6 +40,9 @@ struct FoodAddSheet: View {
     @State private var showRecipeText = false
     /// What usually comes with the foods in the cart (`FoodCompanions`).
     @State private var companions: [FoodCompanions.Suggestion] = []
+    /// What is usually eaten at this meal (`FoodUsual`).
+    @State private var usual: [FoodUsual.Food] = []
+    @State private var planningCart = false
     /// Asked when the sheet is closed with foods still in the cart, so a filled cart is never lost by one tap.
     @State private var confirmingDiscard = false
 
@@ -55,11 +58,13 @@ struct FoodAddSheet: View {
                 }
                 if search.query.isEmpty {
                     FoodCompanionSection(offers: companions, add: addCompanion)
+                    // At breakfast the breakfast foods, above everything that is only recent.
+                    FoodUsualSection(kind: mealKind, foods: usualLeft, pick: pick, add: quickAdd)
                     chatSection
                     recipeTextSection
                     if !model.pots.isEmpty { potsSection }
                     favouritesSection
-                    FoodListSection(title: String(localized: "Recent"), items: search.recents.filter { !model.favouriteIds.contains($0.id) },
+                    FoodListSection(title: String(localized: "Recent"), items: recentLeft,
                                     empty: String(localized: "What you log shows up here."), loading: !search.listsLoaded, lastGrams: search.lastGrams,
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                     if !search.mine.isEmpty {
@@ -113,8 +118,9 @@ struct FoodAddSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", action: close) } }
             .safeAreaInset(edge: .bottom) {
                 if !cart.isEmpty {
-                    FoodCartBar(cart: $cart, meal: $meal, time: $time, saving: saving, add: addCart, saveAsMeal: nameCart,
-                                overGoal: overGoal)
+                    FoodCartBar(cart: $cart, meal: $meal, time: $time, saving: saving, add: model.isAhead ? planShownDay : addCart,
+                                saveAsMeal: nameCart, planLater: model.isAhead ? nil : { planningCart = true }, planning: model.isAhead,
+                                overGoal: model.isAhead ? nil : overGoal)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -154,6 +160,8 @@ struct FoodAddSheet: View {
             .sensoryFeedback(.success, trigger: copiedTemplate)
             .sheet(isPresented: $showRecipeText) { FoodRecipeTextSheet(model: model).environmentObject(repo) }
             .task(id: cart.map(\.item.id)) { await findCompanions() }
+            .task(id: mealKind) { await findUsual() }
+            .sheet(isPresented: $planningCart) { FoodPlanSheet(kind: mealKind, plan: planCart) }
             .alert("Log by weight", isPresented: Binding(get: { weighingPot != nil }, set: { if !$0 { weighingPot = nil } }), presenting: weighingPot) { pot in
                 TextField("Grams", text: $plateGrams).keyboardType(.decimalPad)
                 Button("Cancel", role: .cancel) {}
@@ -291,6 +299,38 @@ struct FoodAddSheet: View {
         let found = await FoodCompanions.suggest(store: store, cart: cart.map(\.item.id), day: LogicalDay.key(loggedAt), meal: meal ?? slot?.kind)
         if !Task.isCancelled { companions = found }
     }
+    /// The meal this sheet adds to: the picked one, the one it was opened from, or the hour's.
+    private var mealKind: FoodLog.MealKind { meal ?? slot?.kind ?? .around(time) }
+    private func findUsual() async {
+        guard let store = await repo.storeHandle() else { return }
+        let found = await FoodUsual.foods(store: store, day: model.day, kind: mealKind)
+        if !Task.isCancelled { usual = found }
+    }
+    /// The usual foods that are not in the cart yet.
+    private var usualLeft: [FoodUsual.Food] {
+        let ids = Set(cart.map(\.item.id))
+        return usual.filter { !ids.contains($0.item.id) }
+    }
+    /// The recent foods the list has not shown above already.
+    private var recentLeft: [FoodItem] {
+        let shown = model.favouriteIds.union(usualLeft.map(\.item.id))
+        return search.recents.filter { !shown.contains($0.id) }
+    }
+    private func planCart(day: String, meal: FoodLog.MealKind) async -> Bool {
+        guard await model.planFood(cart, day: day, meal: meal, repo: repo) else { return false }
+        cart.removeAll()
+        dismiss()
+        return true
+    }
+    /// On a day ahead the cart is planned for the shown day.
+    private func planShownDay() {
+        saving = true
+        Task {
+            let done = await model.planFood(cart, day: model.day, meal: mealKind, repo: repo)
+            saving = false
+            if done { dismiss() }
+        }
+    }
     private func addCompanion(_ offer: FoodCompanions.Suggestion) {
         quickAdd(offer.item, offer.grams)
     }
@@ -326,7 +366,9 @@ struct FoodAddSheet: View {
     /// A kept meal is logged at once; the sheet closes unless the cart still holds something to add.
     private func logMeal(_ meal: FoodSavedMeal) {
         Task {
-            guard await model.logSavedMeal(meal, slot: slot, repo: repo) else { return }
+            let done = model.isAhead ? await model.planFood(meal, day: model.day, meal: mealKind, repo: repo)
+                                     : await model.logSavedMeal(meal, slot: slot, repo: repo)
+            guard done else { return }
             if cart.isEmpty { dismiss() }
         }
     }

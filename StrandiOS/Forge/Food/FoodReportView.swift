@@ -165,6 +165,12 @@ private struct FoodReportNutrientPage: View {
             }
             Text("Columns: average per logged day, target, and how much of the logged energy came from foods that state the nutrient. Below 70 percent the average is too low to judge. An asterisk marks a target set by the user; the others are the reference intakes of EFSA and WHO for adults.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+            let supplemented = content.nutrients.rows.filter { $0.supplementAverage > 0 }
+            if !supplemented.isEmpty {
+                let list = supplemented.map { "\(FoodText.nutrient($0.nutrient)) \(FoodText.amount($0.supplementAverage, $0.nutrient))" }
+                Text("From supplements, included above: \(list.joined(separator: ", ")).")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
             FoodReportFooter()
         }

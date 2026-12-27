@@ -75,6 +75,26 @@ public enum JournalSources {
         return out
     }
 
+    /// The journal's supplement answers from the wearer's own products (`FoodSupplements`): magnesium, zinc, iron and
+    /// vitamin D with their amount, fish oil without one (a label states EPA and DHA, the journal grams of oil), and a
+    /// product of five nutrients or more as the one multivitamin it is.
+    public static func supplementEvents(_ intakes: [SupplementIntake], onsets: [String: Int], now: Int) -> [JournalEvent] {
+        var out: [JournalEvent] = []
+        for intake in intakes {
+            func add(_ id: String, _ amount: Double? = nil, _ unit: JournalUnit? = nil) {
+                out.append(event(id, ts: intake.takenAt, amount: amount, unit: unit, source: JournalEvent.Source.foodLog,
+                                 externalId: "supplement:\(id):\(intake.id)", onsets: onsets, now: now))
+            }
+            if intake.totals.count >= multivitaminNutrients { add("multivitamin"); continue }
+            for (id, nutrient, unit, perStored) in FoodSupplements.behaviours {
+                if let amount = intake.totals[nutrient.rawValue] { add(id, amount * perStored, unit) }
+            }
+            if intake.totals[FoodNutrient.epaG.rawValue] != nil { add("fish_oil") }
+        }
+        return out
+    }
+    static let multivitaminNutrients = 5
+
     // MARK: - Workouts
 
     /// The behaviour a session stands for, by its sport name in any source's spelling.
@@ -250,7 +270,8 @@ public enum JournalSources {
         // Completeness on the journal's own days, so a snack after midnight counts for its evening (finding 7).
         let complete = await FoodDayComplete.days(store: reader.store, from: readFrom, to: readTo, today: today,
                                                   day: { day($0.loggedAt, onsets: onsets) })
-        let events = (foodEvents(food, onsets: onsets, now: stamp)
+        let supplements = (try? await reader.store.supplementIntakes(from: readFrom, to: readTo)) ?? []
+        let events = (foodEvents(food, onsets: onsets, now: stamp) + supplementEvents(supplements, onsets: onsets, now: stamp)
                       + JournalFoodDay.events(food, facts: facts, completeDays: complete, onsets: onsets, now: stamp))
             .filter { $0.day >= from && $0.day <= to }
         try? await reader.store.replaceJournalEvents(events, source: JournalEvent.Source.foodLog, from: from, to: to)

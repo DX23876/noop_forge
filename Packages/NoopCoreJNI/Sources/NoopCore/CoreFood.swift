@@ -349,7 +349,8 @@ enum CoreFood {
             if string("span") == "day" {
                 // One day as a nutrition label: the same rows, over that day's entries only.
                 let entries = (try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? []
-                return CoreRead.json(FoodNutrientReport.report(entries: entries, from: string("day"), to: string("day"), references: references))
+                let supplements = await FoodSupplements.entries(store: store, from: string("day"), to: string("day"))
+                return CoreRead.json(FoodNutrientReport.report(entries: entries, supplements: supplements, from: string("day"), to: string("day"), references: references))
             }
             return CoreRead.json(await FoodNutrientReport.report(store: store, to: string("day"), references: references))
         case "food.removePack":

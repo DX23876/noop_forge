@@ -142,7 +142,8 @@ private fun PinnedRow(key: String, row: CoreFood.NutrientRow?) {
 /** Badge, name, the amount against its recommendation, and a thin bar in the nutrient's colour. */
 @Composable
 private fun NutrientLine(key: String, value: Double, reference: Double?, atMost: Boolean, tint: androidx.compose.ui.graphics.Color,
-                         pinned: Boolean = false, attention: Boolean = false, note: String? = null) {
+                         pinned: Boolean = false, attention: Boolean = false, note: String? = null,
+                         supplements: String? = null, over: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         NutrientBadge(key)
         Spacer(Modifier.width(ForgeMetrics.space3))
@@ -172,6 +173,8 @@ private fun NutrientLine(key: String, value: Double, reference: Double?, atMost:
                     Box(Modifier.fillMaxWidth(min(1.0, share).toFloat()).height(4.dp).background(tint, RoundedCornerShape(2.dp)))
                 }
             }
+            if (supplements != null) Text(supplements, style = Forge.type.caption, color = Forge.colors.textSecondary)
+            if (over != null) Text(over, style = Forge.type.caption, color = Forge.colors.effort)
             if (note != null) Text(note, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
     }
@@ -233,7 +236,7 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
                                          estimated >= 0.25 -> stringResource(R.string.food_nutrients_estimated, (estimated * 100).roundToInt())
                                          row.source == "own" -> stringResource(R.string.food_more_your_target)
                                          else -> null
-                                     })
+                                     }, supplements = supplementNote(row), over = upperNote(row))
                         androidx.compose.material3.DropdownMenu(menuFor == row.nutrient, onDismissRequest = { menuFor = null }) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(if (row.nutrient in pinned) R.string.food_more_unpin else R.string.food_more_pin)) },

@@ -90,6 +90,7 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
         let from = StoreReader.localDayKey(calendar.date(byAdding: .day, value: -(chart.days - 1), to: end) ?? end)
         let to = StoreReader.localDayKey(end)
         let entries = (try? await reader.store.foodLogEntries(from: from, to: to)) ?? []
+        let supplements = await FoodSupplements.entries(store: reader.store, from: from, to: to)
         func nutrientDays(_ nutrient: FoodNutrient) async -> (days: [Point], incomplete: Int) {
             // Energy and the main nutrients have one answer per day for the whole app (`NutritionReads`).
             if let key = resolvedKeys[nutrient] {
@@ -97,7 +98,7 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
                                                         dailyRows: dailyRows, suppressedSleepWakeDays: [])
                 return (series.map { Point(day: $0.day, value: $0.value) }, 0)
             }
-            return perDay(nutrient, entries: entries)
+            return perDay(nutrient, entries: entries, supplements: supplements)
         }
         // A reader may hand back more days than asked for; the chart, its means and its weeks hold only its own.
         func inside(_ points: [Point]) -> [Point] { points.filter { $0.day >= from && $0.day <= to } }
@@ -123,7 +124,9 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
 
     /// A nutrient's day totals. A day counts only when enough of its food states the nutrient: a lunch of unlabelled
     /// products is not a day without vitamin C.
-    static func perDay(_ nutrient: FoodNutrient, entries: [FoodLogEntry]) -> (days: [Point], incomplete: Int) {
+    /// What a supplement brought joins its day, as in the nutrient report.
+    static func perDay(_ nutrient: FoodNutrient, entries: [FoodLogEntry], supplements: [FoodLogEntry] = []) -> (days: [Point], incomplete: Int) {
+        let taken = Dictionary(grouping: supplements, by: \.day)
         var out: [Point] = [], incomplete = 0
         for (day, list) in Dictionary(grouping: entries, by: \.day).sorted(by: { $0.key < $1.key }) {
             var total = 0.0, known = 0.0, energy = 0.0, stated = false
@@ -135,7 +138,7 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
             }
             // Caffeine comes with drinks that hold hardly any energy, so the share of the energy says nothing about it.
             guard stated, nutrient == .caffeineMg || energy <= 0 || known / energy >= FoodNutrientReport.minimumCoverage else { incomplete += 1; continue }
-            out.append(Point(day: day, value: total))
+            out.append(Point(day: day, value: total + (taken[day] ?? []).reduce(0) { $0 + ($1.totals[nutrient.rawValue] ?? 0) }))
         }
         return (out, incomplete)
     }

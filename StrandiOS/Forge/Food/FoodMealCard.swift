@@ -12,6 +12,8 @@ struct FoodMealCard: View {
     let onRecipe: ([FoodLogEntry]) -> Void
     /// Keeps the meal as a favourite, to log it again in one tap.
     var onKeep: (([FoodLogEntry]) -> Void)? = nil
+    /// Plans the meal again for another day.
+    var onPlan: ((FoodLog.Meal) -> Void)? = nil
     let onDelete: ([FoodLogEntry]) -> Void
     /// Adds a food to this meal.
     let onAdd: () -> Void
@@ -46,6 +48,9 @@ struct FoodMealCard: View {
                         Button("Keep as favourite", systemImage: "star", action: keepMeal)
                     }
                     Button("Copy to other days", systemImage: "doc.on.doc", action: copyMeal)
+                    if let onPlan, FoodPlan.canPlan(meal.entries) {
+                        Button("Plan for another day", systemImage: "calendar.badge.plus") { onPlan(meal) }
+                    }
                     if meal.entries.contains(where: { $0.grams != nil }) {
                         Button("Save as recipe", systemImage: "book.closed", action: recipeMeal)
                     }

@@ -36,6 +36,12 @@ struct FoodNutrientRow: View {
                             let scale = max(reference.amount, row.average)
                             FoodShareBar(share: row.average / max(0.0001, scale), tint: tint, height: 4)
                         }
+                        if let supplements {
+                            Text(supplements).font(.caption).foregroundStyle(ForgeColor.secondary)
+                        }
+                        if let over {
+                            Text(over).font(.caption).foregroundStyle(ForgeColor.effortInk)
+                        }
                         if let note {
                             Text(note).font(.caption).foregroundStyle(ForgeColor.secondary)
                         }
@@ -81,6 +87,21 @@ struct FoodNutrientRow: View {
         case .mostlyModel: String(localized: "Estimated")
         case .none: String(localized: "No recommendation")
         }
+    }
+
+    /// What came from food and what from supplements, when both can be told apart.
+    private var supplements: String? {
+        guard row.supplementAverage > 0 else { return nil }
+        let food = FoodText.amount(max(0, row.average - row.supplementAverage), row.nutrient)
+        return String(localized: "\(food) from food, \(FoodText.amount(row.supplementAverage, row.nutrient)) from supplements")
+    }
+
+    /// The upper level the average goes over with supplements in it (core `FoodSupplements.uppers`).
+    private var over: String? {
+        guard let upper = row.over else { return nil }
+        let level = FoodText.amount(upper.amount, row.nutrient)
+        return upper.supplementsOnly ? String(localized: "Above the upper level of \(level) a day from supplements (EFSA).")
+                                     : String(localized: "Above the upper level of \(level) a day (EFSA).")
     }
 
     /// Said only when the figure cannot be read at face value.

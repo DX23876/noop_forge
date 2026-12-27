@@ -321,4 +321,49 @@ final class FoodLogStoreTests: XCTestCase {
         let kept = try await store.foodChoices()
         XCTAssertEqual(kept, [oat, recipe])
     }
+
+    /// v136: a deleted or changed product leaves what was taken of it as it was; one day is taken back whole.
+    func testSupplementsKeepWhatWasTaken() async throws {
+        let store = try await WhoopStore.inMemory()
+        var product = Supplement(id: "s", name: "D3", doseLabel: "1 drop", perDose: ["vitamin_d_ug": 25], createdAt: 1, updatedAt: 1)
+        let saved = try await store.saveSupplement(product)
+        XCTAssertTrue(saved)
+        let first = SupplementIntake(id: "a", supplementId: "s", name: "D3", day: "2026-12-26", takenAt: 10, doses: 1, totals: ["vitamin_d_ug": 25])
+        var second = first
+        second.id = "b"; second.day = "2026-12-27"; second.takenAt = 20
+        for intake in [first, second] { _ = try await store.saveSupplementIntake(intake) }
+        product.perDose = ["vitamin_d_ug": 50]
+        _ = try await store.saveSupplement(product)
+        try await store.deleteSupplement(id: "s")
+        let products = try await store.supplements()
+        XCTAssertTrue(products.isEmpty)
+        let both = try await store.supplementIntakes(from: "2026-12-26", to: "2026-12-27")
+        XCTAssertEqual(both, [first, second])
+        try await store.deleteSupplementIntakes(supplementId: "s", day: "2026-12-27")
+        let left = try await store.supplementIntakes(from: "2026-12-01", to: "2026-12-31")
+        XCTAssertEqual(left, [first])
+        let empty = try await store.saveSupplement(Supplement(id: "x", name: "Nothing", perDose: [:], createdAt: 1, updatedAt: 1))
+        XCTAssertFalse(empty)
+    }
+
+    /// v137: planned food is no logged food, and a plan is handed out once.
+    func testAFoodPlanIsNoLoggedFoodAndIsTakenOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        let oats = FoodPlanItem(id: "p", day: "2026-12-28", meal: "breakfast", foodId: "bls:C133000", name: "Oats", grams: 60,
+                                portionLabel: "1 bowl", per100g: ["energy_kcal": 370], estimatedKeys: ["zinc_mg"], createdAt: 5)
+        let saved = try await store.saveFoodPlan([oats])
+        XCTAssertTrue(saved)
+        let logged = try await store.foodLogEntries(from: "2026-12-28", to: "2026-12-28")
+        XCTAssertTrue(logged.isEmpty)
+        let first = try await store.takeFoodPlan(ids: ["p"]), second = try await store.takeFoodPlan(ids: ["p"])
+        XCTAssertEqual(first, [oats])
+        XCTAssertTrue(second.isEmpty)
+        _ = try await store.saveFoodPlan([oats])
+        try await store.deleteFoodPlan(before: "2026-12-28")
+        let kept = try await store.foodPlan(from: "2026-12-28", to: "2026-12-28")
+        XCTAssertEqual(kept, [oats])
+        try await store.deleteFoodPlan(before: "2026-12-29")
+        let gone = try await store.foodPlan(from: "2026-12-01", to: "2026-12-31")
+        XCTAssertTrue(gone.isEmpty)
+    }
 }

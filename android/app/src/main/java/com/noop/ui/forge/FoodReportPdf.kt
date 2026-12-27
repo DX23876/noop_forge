@@ -122,6 +122,10 @@ internal object FoodReportPdf {
         }
         y += 8
         paragraph(uiString(R.string.food_more_report_columns), 8f)
+        val supplemented = r.nutrients?.rows.orEmpty().filter { it.fromSupplements > 0 }
+        if (supplemented.isNotEmpty()) {
+            paragraph(uiString(R.string.food_ahead_report, supplemented.joinToString(", ") { name(it.nutrient) + " " + nutrientAmount(it.fromSupplements, it.nutrient) }), 8f)
+        }
         footer()
     }
 

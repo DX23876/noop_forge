@@ -11,6 +11,10 @@ struct FoodCartBar: View {
     let add: () -> Void
     /// Keeps what is in the cart as a meal to log again later; nil hides it.
     var saveAsMeal: (() -> Void)? = nil
+    /// Plans the cart for a later day instead of logging it; nil hides it.
+    var planLater: (() -> Void)? = nil
+    /// On a day ahead the main button plans, and the clock time says nothing.
+    var planning = false
     /// The day's energy with this cart, when it takes a losing day clearly over the goal (`FoodGoalState.overWarning`).
     var overGoal: (dayKcal: Double, goalKcal: Double)? = nil
 
@@ -36,21 +40,18 @@ struct FoodCartBar: View {
             // figure never wraps.
             HStack(spacing: 8) {
                 FoodMealPicker(meal: $meal).labelsHidden().fixedSize()
-                DatePicker("Time", selection: $time, displayedComponents: [.hourAndMinute]).labelsHidden()
+                if !planning { DatePicker("Time", selection: $time, displayedComponents: [.hourAndMinute]).labelsHidden() }
                 Spacer(minLength: 8)
+                if let planLater {
+                    // Two capsules with words did not fit beside the meal and the time, so this one is its symbol.
+                    Button(action: planLater) { capsule { Image(systemName: "calendar.badge.plus") } }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Plan ahead"))
+                }
                 if let saveAsMeal {
-                    Button(action: saveAsMeal) {
-                        Label("Keep", systemImage: "star")
-                            .font(ForgeFont.caption.weight(.semibold))
-                            .foregroundStyle(ForgeColor.food)
-                            .lineLimit(1)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 32)
-                            .background(ForgeColor.fill, in: .capsule)
-                            .frame(minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Save as meal"))
+                    Button(action: saveAsMeal) { capsule { Label("Keep", systemImage: "star") } }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Save as meal"))
                 }
             }
             if let overGoal {
@@ -62,7 +63,12 @@ struct FoodCartBar: View {
             }
             Button(action: add) {
                 Group {
-                    if saving { ProgressView() } else { Text("Add \(cart.count) · \(FoodText.kcal(total)) kcal").lineLimit(1).minimumScaleFactor(0.7) }
+                    if saving {
+                        ProgressView()
+                    } else {
+                        (planning ? Text("Plan \(cart.count) · \(FoodText.kcal(total)) kcal") : Text("Add \(cart.count) · \(FoodText.kcal(total)) kcal"))
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                    }
                 }
                 .font(.headline).foregroundStyle(ForgeColor.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 48)
@@ -75,6 +81,17 @@ struct FoodCartBar: View {
         // The whole bar takes touches: a tap between its controls must not reach the list behind it.
         .contentShape(.rect)
         .background(.regularMaterial)
+    }
+
+    private func capsule(@ViewBuilder _ label: () -> some View) -> some View {
+        label()
+            .font(ForgeFont.caption.weight(.semibold))
+            .foregroundStyle(ForgeColor.food)
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 32)
+            .background(ForgeColor.fill, in: .capsule)
+            .frame(minHeight: 44)
     }
 
     private var total: Double? { NutrientAmounts.sum(cart.map(\.totals))[.energyKcal] }

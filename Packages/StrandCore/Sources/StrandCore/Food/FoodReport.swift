@@ -64,10 +64,11 @@ public enum FoodReport {
         let entries = (try? await reader.store.foodLogEntries(from: from, to: to)) ?? []
         let complete = (try? await reader.store.foodCompleteDays(from: from, to: to)) ?? []
         let weights = await WeightSeries.series(reader: reader, from: from, to: to).map { (day: $0.day, kg: $0.value) }
-        return content(entries: entries, completeDays: complete, weights: weights, from: from, to: to, days: span, references: references)
+        return content(entries: entries, supplements: await FoodSupplements.entries(store: reader.store, from: from, to: to),
+                       completeDays: complete, weights: weights, from: from, to: to, days: span, references: references)
     }
 
-    static func content(entries: [FoodLogEntry], completeDays: Set<String>, weights: [(day: String, kg: Double)], from: String,
+    static func content(entries: [FoodLogEntry], supplements: [FoodLogEntry] = [], completeDays: Set<String>, weights: [(day: String, kg: Double)], from: String,
                         to: String, days: Int, references: [FoodNutrient: FoodReference.Value]) -> Content {
         let logged = Set(entries.map(\.day))
         let count = Double(max(1, logged.count))
@@ -107,7 +108,7 @@ public enum FoodReport {
         }
         return Content(from: from, to: to, days: days, loggedDays: logged.count, completeDays: completeDays.intersection(logged).count,
                        energy: energy,
-                       nutrients: FoodNutrientReport.report(entries: entries, from: from, to: to, references: references),
+                       nutrients: FoodNutrientReport.report(entries: entries, supplements: supplements, from: from, to: to, references: references),
                        foods: Array(foods.prefix(15)), weight: weight,
                        estimatedShare: kcal > 0 ? total(estimated, .energyKcal) / kcal : 0)
     }

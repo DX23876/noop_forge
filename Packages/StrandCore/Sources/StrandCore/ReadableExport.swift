@@ -207,6 +207,15 @@ public enum ReadableExport {
                  LEFT JOIN foodMeal m ON m.id = i.mealId ORDER BY i.mealId, i.position
                  """,
                  about: "Each food of a saved meal: grams is the amount, per100g its nutrients per 100 grams."),
+        FileSpec("food_plan.csv", table: "foodPlan",
+                 sql: "SELECT * FROM foodPlan ORDER BY day, createdAt",
+                 about: "Food you planned for a day and have not marked as eaten: grams is the amount, per100g its nutrients per 100 grams."),
+        FileSpec("supplements.csv", table: "supplement",
+                 sql: "SELECT * FROM supplement ORDER BY name",
+                 about: "The supplements you keep. perDose holds the nutrients of one dose as you read them off the label."),
+        FileSpec("supplement_intakes.csv", table: "supplementIntake",
+                 sql: "SELECT * FROM supplementIntake ORDER BY takenAt",
+                 about: "When you took a supplement: doses is how many, totals the nutrients of all of them together."),
         FileSpec("fasting.csv", table: "fastingWindow",
                  sql: "SELECT id, startTs, endTs, targetMinutes, mealAt, createdTs FROM fastingWindow ORDER BY startTs",
                  about: """

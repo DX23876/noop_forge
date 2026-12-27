@@ -75,6 +75,11 @@ struct ForgeFoodView: View {
     /// A starred food tapped in the favourites bar: its amount sheet, logged straight from there.
     @State private var favouritePick: FoodItem?
     @State private var mealEditor: FoodMealEditor.Target?
+    @State private var supplement: FoodSupplementSheet.Target?
+    /// The logged meal being planned for another day.
+    @State private var planningMeal: FoodPlanSheets.PlannedMeal?
+    /// The planned food whose amount is being changed.
+    @State private var changingPlan: FoodPlanItem?
 
     var body: some View {
         ScrollView {
@@ -184,6 +189,7 @@ struct ForgeFoodView: View {
             FoodBadgeCelebration(earned: earned) { celebrating = nil }
         }
         .onChange(of: model.badges) { celebrateNewBadge() }
+        .modifier(FoodPlanSheets(model: model, supplement: $supplement, planningMeal: $planningMeal, changing: $changingPlan))
         .sheet(item: $favouritePick) { item in
             FoodPortionSheet(item: item, model: model, lastGrams: model.lastGrams[item.id], add: logFavourite)
         }
@@ -244,6 +250,13 @@ struct ForgeFoodView: View {
                 .padding(.top, 16)
             FoodFastingCard(fasting: ForgeFastingModel.shared, undo: model.undo)
         }
+        if let planned = model.planned, !planned.meals.isEmpty || (model.isToday && !planned.ahead.isEmpty) {
+            FoodSectionHeader(title: String(localized: "Planned"))
+                .padding(.top, 16)
+            FoodPlannedCard(plan: planned, eatenKcal: model.eatenKcal, canEat: !model.isAhead, showsAhead: model.isToday,
+                            eat: { await model.eat($0, repo: repo, coach: coach) }, change: { changingPlan = $0 },
+                            remove: { items in Task { await model.unplan(items, repo: repo) } }, open: openDay)
+        }
         FoodSectionHeader(title: String(localized: "Meals"))
             .padding(.top, 16)
         if let habit = model.habit {
@@ -253,12 +266,13 @@ struct ForgeFoodView: View {
         }
         if let summary = model.summary {
             if summary.entries.isEmpty {
-                Text("Search for a food, scan a barcode or just enter the calories.")
+                Text(model.isAhead ? "Foods you add here are planned. On the day, one tap marks them as eaten."
+                                   : "Search for a food, scan a barcode or just enter the calories.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
             }
             ForEach(summary.meals) { meal in
                 FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
-                             onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onDelete: delete,
+                             onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onPlan: { planningMeal = .init(meal: $0) }, onDelete: delete,
                              onAdd: { addSlot = .joining(meal) }, potNames: model.potNames,
                              keepableDishes: model.hiddenDishIds, onKeepDish: { recipeFrom = FoodEntryBatch(entries: $0) })
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -267,6 +281,16 @@ struct ForgeFoodView: View {
             if !empty.isEmpty { FoodEmptyMealsCard(slots: empty) { addSlot = $0 } }
         } else {
             ForgePageLoading(cards: 2)
+        }
+        // Not on a day ahead: nothing can be taken there yet.
+        if !model.isAhead {
+            FoodSectionHeader(title: String(localized: "Supplements"))
+                .padding(.top, 16)
+            FoodSupplementsCard(rows: model.supplements, toggle: { row in Task { await model.toggle(row, repo: repo) } },
+                                another: { row in Task { await model.takeAnother(row, repo: repo) } },
+                                edit: { supplement = .init(row: $0) },
+                                delete: { row in Task { await model.deleteSupplement(id: row.id, repo: repo) } },
+                                add: { supplement = .init() })
         }
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")

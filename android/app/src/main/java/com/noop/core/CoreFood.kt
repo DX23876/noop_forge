@@ -219,6 +219,13 @@ object CoreFood {
      * products after the save, so logging never waits for the model. Returns the stored entries for Health Connect.
      */
     fun logCart(lines: List<CartLine>, atEpoch: Long, meal: String?, coach: Boolean = false, fillGaps: Boolean = false): List<Entry> {
+        val args = JSONObject().put("items", cartJson(lines)).put("at", atEpoch).put("fillGaps", fillGaps)
+        if (meal != null) args.put("meal", meal)
+        return entries(call(if (coach) "coach.foodLogCart" else "food.logCart", args))
+    }
+
+    /** A cart as the core reads it (`CoreFood.cartLines`). */
+    internal fun cartJson(lines: List<CartLine>): JSONArray {
         val array = JSONArray()
         lines.forEach { line ->
             val wire = JSONObject().put("item", line.item.json).put("grams", line.grams).put("portionLabel", line.portionLabel)
@@ -226,9 +233,7 @@ object CoreFood {
             if (line.amountEstimated) wire.put("amountEstimated", true)
             array.put(wire)
         }
-        val args = JSONObject().put("items", array).put("at", atEpoch).put("fillGaps", fillGaps)
-        if (meal != null) args.put("meal", meal)
-        return entries(call(if (coach) "coach.foodLogCart" else "food.logCart", args))
+        return array
     }
 
     fun quick(name: String, kcal: Double, protein: Double?, carbs: Double?, fat: Double?, atEpoch: Long, meal: String?): List<Entry> {
@@ -325,7 +330,9 @@ object CoreFood {
     data class NutrientRow(val nutrient: String, val average: Double, val today: Double, val reference: Double?,
                            val atMost: Boolean, val source: String?, val coverage: Double, val estimatedShare: Double,
                            val modelShare: Double, val status: String,
-                           val topFoods: List<Pair<String, Double>>)
+                           val topFoods: List<Pair<String, Double>>,
+                           /** The part of [average] from supplements, and the upper level it goes over (core `FoodSupplements`). */
+                           val fromSupplements: Double = 0.0, val over: Double? = null, val overSupplementsOnly: Boolean = false)
     /** One nutrient against another (core `FoodNutrientRatio`); [enough] is false when too few foods state both. */
     data class Ratio(val kind: String, val value: Double, val enough: Boolean)
     /** Carbohydrate without and with fibre (core `FoodNetCarbs`); [fiberKnown] is false when too few foods state it. */
@@ -360,7 +367,9 @@ object CoreFood {
             NutrientRow(r.optString("nutrient"), r.optDouble("average"), r.optDouble("today"),
                 ref?.optDouble("amount"), ref?.optString("kind") == "atMost", ref?.optString("source"),
                 r.optDouble("coverage"), r.optDouble("estimatedShare", 0.0), r.optDouble("modelShare", 0.0), r.optString("status"),
-                (0 until top.length()).mapNotNull { j -> top.optJSONObject(j)?.let { it.optString("name") to it.optDouble("amount") } })
+                (0 until top.length()).mapNotNull { j -> top.optJSONObject(j)?.let { it.optString("name") to it.optDouble("amount") } },
+                r.optDouble("supplementAverage", 0.0), r.optJSONObject("over")?.optDouble("amount"),
+                r.optJSONObject("over")?.optBoolean("supplementsOnly") == true)
         }, (0 until ratios.length()).mapNotNull { i ->
             ratios.optJSONObject(i)?.let { Ratio(it.optString("kind"), it.optDouble("value"), it.optBoolean("enough")) }
         }, json.optJSONObject("netCarbs")?.let { NetCarbs(it.optDouble("net"), it.optDouble("withFiber"), it.optBoolean("fiberKnown")) })

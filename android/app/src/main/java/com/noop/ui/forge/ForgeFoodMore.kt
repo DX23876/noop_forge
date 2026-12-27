@@ -78,7 +78,7 @@ internal fun foodNutrientTargets(context: Context): String? = NoopPrefs.of(conte
 internal fun foodAmount(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
 
 /** A number as a text field holds it: no grouping, so it reads back as what it is. */
-private fun fieldText(value: Double): String =
+internal fun foodFieldText(value: Double): String =
     NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 2; isGroupingUsed = false }.format(value)
 
 internal sealed interface FoodMorePage {
@@ -152,7 +152,7 @@ internal fun FoodTargetDialog(row: CoreFood.NutrientRow, onDismiss: () -> Unit, 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Omega-3 from fish is kept in grams and typed in milligrams, as it is shown (core `FoodNutrientTargets.inputUnit`).
-    var text by remember { mutableStateOf(row.reference?.let { fieldText(if (row.nutrient == "epa_g") it * 1000 else it) } ?: "") }
+    var text by remember { mutableStateOf(row.reference?.let { foodFieldText(if (row.nutrient == "epa_g") it * 1000 else it) } ?: "") }
     var atMost by remember { mutableStateOf(row.atMost) }
     var wrong by remember { mutableStateOf(false) }
     fun store(typed: String) {
@@ -329,7 +329,7 @@ internal fun ForgeFoodRecipeTextPage(onBack: () -> Unit) {
                             name = found.name ?: name
                             servings = found.servings?.let { (it * 2).roundToInt() / 2.0 }?.coerceIn(0.5, 40.0) ?: servings
                             lines.clear()
-                            lines.addAll(found.lines.map { Line(it.text, it.item, fieldText(it.grams), it.assumed, it.word, it.alternatives) })
+                            lines.addAll(found.lines.map { Line(it.text, it.item, foodFieldText(it.grams), it.assumed, it.word, it.alternatives) })
                             reading = found; readText = asked; editing = false
                         }
                     } else {

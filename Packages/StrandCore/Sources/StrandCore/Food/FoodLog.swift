@@ -157,7 +157,7 @@ public enum FoodLog {
         let stamp = Int(now.timeIntervalSince1970)
         return FoodLogEntry(
             id: id, loggedAt: Int(at.timeIntervalSince1970), day: day(of: at), meal: meal?.rawValue,
-            foodId: item.id, name: item.name, brand: item.brand, grams: grams, portionLabel: portionLabel,
+            foodId: item.id.isEmpty ? nil : item.id, name: item.name, brand: item.brand, grams: grams, portionLabel: portionLabel,
             per100g: item.per100g.stored, totals: item.per100g.scaled(toGrams: grams).stored, origin: origin,
             recipeId: item.source == .recipe ? String(item.id.dropFirst("recipe:".count)) : nil,
             createdAt: stamp, updatedAt: stamp, estimatedKeys: item.estimatedKeys ?? [], photoId: photoId)

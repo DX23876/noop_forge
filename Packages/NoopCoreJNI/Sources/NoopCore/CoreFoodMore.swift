@@ -65,9 +65,110 @@ enum CoreFoodMore {
             return CoreRead.json(Wire(charts: charts.map { .init(id: $0.id, nutrient: $0.nutrient.rawValue, beside: $0.beside, days: $0.days) },
                                       stored: FoodChart.stored(charts), nutrients: FoodChart.nutrients.map(\.rawValue),
                                       measures: FoodChart.Measure.allCases.map(\.rawValue), spans: FoodChart.spans))
+        case "food.usual":
+            // What the wearer usually eats at a meal (`FoodUsual`); the meal of the hour when the caller names none.
+            let kind = FoodLog.MealKind(rawValue: string("meal")) ?? .around(double("at").map(Date.init(timeIntervalSince1970:)) ?? Date())
+            return CoreRead.json(UsualWire(kind: kind.rawValue, items: await FoodUsual.foods(store: store, day: string("day"), kind: kind)))
+        default:
+            if let handled = await supplements(op, args: args, store: store) { return handled }
+            return await ahead(op, args: args, store: store)
+        }
+    }
+
+    struct UsualWire: Encodable { var kind: String, items: [FoodUsual.Food] }
+
+    // MARK: Supplements (2026-12-27)
+
+    struct SupplementForm: Encodable {
+        struct Field: Encodable { var nutrient: String, units: [FoodSupplements.Unit] }
+        var fields = FoodSupplements.nutrients.map { Field(nutrient: $0.rawValue, units: FoodSupplements.units($0)) }
+        var presets = FoodSupplements.presets
+    }
+
+    private static func supplements(_ op: String, args: [String: Any], store: WhoopStore) async -> String? {
+        func string(_ k: String) -> String { args[k] as? String ?? "" }
+        switch op {
+        case "food.supplements":
+            return CoreRead.json(["rows": await FoodSupplements.day(store: store, string("day"))])
+        case "food.supplementForm":
+            return CoreRead.json(SupplementForm())
+        case "food.supplementSave":
+            // `amounts`: nutrient, the typed text and the index of its unit. One that is no number refuses the save.
+            var perDose: FoodNutrientValues = [:]
+            for typed in (args["amounts"] as? [[String: Any]]) ?? [] {
+                guard let nutrient = (typed["nutrient"] as? String).flatMap(FoodNutrient.init(rawValue:)),
+                      let amount = FoodSupplements.amount(typed: typed["text"] as? String ?? "", nutrient,
+                                                          unit: (typed["unit"] as? NSNumber)?.intValue ?? 0)
+                else { return #"{"error":"invalid"}"# }
+                perDose[nutrient.rawValue] = amount
+            }
+            guard let saved = await FoodSupplements.save(store: store, id: args["id"] as? String, name: string("name"),
+                                                         doseLabel: args["doseLabel"] as? String, perDose: perDose)
+            else { return #"{"error":"invalid"}"# }
+            return CoreRead.json(["id": saved.id])
+        case "food.supplementDelete":
+            return CoreRead.json(["ok": (try? await store.deleteSupplement(id: string("id"))) != nil])
+        case "food.supplementTake":
+            return CoreRead.json(["ok": await FoodSupplements.take(store: store, id: string("id"), day: string("day"),
+                                                                   doses: (args["doses"] as? NSNumber)?.doubleValue ?? 1)])
+        case "food.supplementUntake":
+            return CoreRead.json(["ok": (try? await store.deleteSupplementIntakes(supplementId: string("id"), day: string("day"))) != nil])
         default:
             return nil
         }
+    }
+
+    // MARK: Food planned ahead (2026-12-27). `food.plan…` is the diet plan, hence `food.ahead…`.
+
+    struct AheadItemWire: Encodable {
+        var id: String, foodId: String?, name: String, brand: String?, grams: Double, portionLabel: String?, kcal: Double?
+        init(_ item: FoodPlanItem) {
+            id = item.id; foodId = item.foodId; name = item.name; brand = item.brand; grams = item.grams; portionLabel = item.portionLabel
+            kcal = FoodPlan.totals(item)[.energyKcal]
+        }
+    }
+    struct AheadMealWire: Encodable { var kind: String, items: [AheadItemWire], kcal: Double? }
+    struct AheadDayWire: Encodable { var meals: [AheadMealWire], ahead: [FoodPlan.Ahead], kcal: Double, canEat: Bool, daysAhead: Int }
+
+    private static func ahead(_ op: String, args: [String: Any], store: WhoopStore) async -> String? {
+        func string(_ k: String) -> String { args[k] as? String ?? "" }
+        let ids = args["ids"] as? [String] ?? []
+        switch op {
+        case "food.ahead":
+            let day = await FoodPlan.day(store: store, string("day"))
+            return CoreRead.json(AheadDayWire(
+                meals: day.meals.map { AheadMealWire(kind: $0.kind.rawValue, items: $0.items.map(AheadItemWire.init), kcal: $0.totals[.energyKcal]) },
+                ahead: day.ahead, kcal: day.kcal, canEat: FoodPlan.canEat(string("day")), daysAhead: FoodPlan.daysAhead))
+        case "food.aheadAdd":
+            // A cart (`items`), logged foods again (`ids`) or a kept meal (`savedId`).
+            guard WeightSeries.date(forDay: string("day")) != nil, let meal = FoodLog.MealKind(rawValue: string("meal"))
+            else { return #"{"error":"invalid"}"# }
+            var ok = false
+            if let lines = CoreFood.cartLines(args) {
+                ok = await FoodPlan.plan(store: store, lines, day: string("day"), meal: meal)
+            } else if !ids.isEmpty {
+                ok = await FoodPlan.plan(store: store, entries: (try? await store.foodLogEntries(ids: ids)) ?? [], day: string("day"), meal: meal)
+            } else if let saved = ((try? await store.foodMeals()) ?? []).first(where: { $0.id == string("savedId") }) {
+                ok = await FoodPlan.plan(store: store, saved: saved, day: string("day"), meal: meal)
+            }
+            return ok ? #"{"ok":true}"# : #"{"error":"invalid"}"#
+        case "food.aheadChange":
+            guard let grams = (args["grams"] as? NSNumber)?.doubleValue,
+                  await FoodPlan.change(store: store, id: string("id"), day: string("day"), grams: grams) else { return #"{"error":"invalid"}"# }
+            return #"{"ok":true}"#
+        case "food.aheadRemove":
+            return CoreRead.json(["ok": ((try? await store.takeFoodPlan(ids: ids)) ?? []).isEmpty == false])
+        case "food.aheadEat":
+            return await eatAhead(ids, coach: nil, store: store)
+        default:
+            return nil
+        }
+    }
+
+    /// Planned foods logged as eaten; with the coach on through `coach.foodAheadEat`, as a cart is.
+    static func eatAhead(_ ids: [String], coach: FoodCartLog.Coach?, store: WhoopStore) async -> String {
+        guard let logged = await FoodPlan.eat(store: store, ids: ids, coach: coach) else { return #"{"error":"invalid"}"# }
+        return CoreRead.json(["entries": logged.entries.map(CoreFood.EntryWire.init)])
     }
 
     /// The two that read beyond the food log: weight, sleep and heart rate through the shared reader.
