@@ -38,12 +38,15 @@ internal fun pageAfterSwipe(page: Int, count: Int, dx: Float, dy: Float): Int? {
 /**
  * Turns the pages beside a page picker by a sideways swipe (#128). Goes OUTSIDE the vertical scroll, so everything on
  * the page sees a touch first: a scroll, a horizontal row, a chart or a slider that takes the drag keeps it, and this
- * one lets go. [shift] is the few dp with which the swiped page arrives, read only while drawing.
+ * one lets go. [shift] is the few dp with which the swiped page arrives, read only while drawing. With [handsOn] a swipe
+ * past the first or last page is left to whoever lies around this one (the tabs, [TabBarHabits.swipes]).
  */
 @Composable
-internal fun Modifier.pageSwipe(page: Int, count: Int, enabled: Boolean, shift: MutableFloatState, onPage: (Int) -> Unit): Modifier {
+internal fun Modifier.pageSwipe(page: Int, count: Int, enabled: Boolean, shift: MutableFloatState,
+                                handsOn: Boolean = false, onPage: (Int) -> Unit): Modifier {
     val current by rememberUpdatedState(page)
     val turn by rememberUpdatedState(onPage)
+    val passes by rememberUpdatedState(handsOn)
     val still by rememberUpdatedState(rememberPoseStill())
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -64,6 +67,7 @@ internal fun Modifier.pageSwipe(page: Int, count: Int, enabled: Boolean, shift: 
                 if (!ours) {
                     if (abs(moved.y) > slop && abs(moved.x) < abs(moved.y) * PAGE_SWIPE_SIDEWAYS) return@awaitEachGesture
                     ours = abs(moved.x) > slop && abs(moved.x) >= abs(moved.y) * PAGE_SWIPE_SIDEWAYS
+                    if (ours && passes && (if (moved.x < 0) current + 1 else current - 1) !in 0 until count) return@awaitEachGesture
                 }
                 val up = change.changedToUpIgnoreConsumed()
                 // From here the card under the finger is no longer pressed and the page no longer scrolls.

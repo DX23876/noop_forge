@@ -22,6 +22,7 @@ object BiofeedbackPrefs {
     private const val KEY_LOCKED_DATE = "biofeedback.resonanceLockedAt"
     internal const val KEY_CHECK_IN = "biofeedback.stressCheckIn"
     internal const val KEY_AUTO_NUDGE = "biofeedback.stressAutoNudge"
+    private const val KEY_QUIET_HOURS = "biofeedback.stressQuietHours"
     private const val KEY_USE_RESONANCE = "biofeedback.stressUseResonancePace"
     private const val KEY_ST_BASELINE = "biofeedback.stOnsetBaseline"
     private const val KEY_ST_WAS_BELOW = "biofeedback.stOnsetWasBelow"
@@ -80,11 +81,23 @@ object BiofeedbackPrefs {
      */
     fun checkInLockedPace(useResonance: Boolean, locked: Double?): Double? = if (useResonance) locked else null
 
-    /** Quiet hours and wrist preferences apply only when mirroring the phone notification. */
-    fun stressConfig(context: Context) = StressOnsetDetector.Config(
-        enabled = checkInEnabled(context),
-        autoNudge = autoNudge(context),
-    )
+    /** Whether the check-in stays silent at night; on until the wearer turns it off, as on iOS. */
+    fun quietHours(context: Context): Boolean = NoopPrefs.of(context).getBoolean(KEY_QUIET_HOURS, true)
+    fun setQuietHours(context: Context, on: Boolean) =
+        NoopPrefs.of(context).edit().putBoolean(KEY_QUIET_HOURS, on).apply()
+
+    /**
+     * The check-in's own switches; the wrist's master and quiet switch only rule the buzz that mirrors the phone
+     * notification. The night is the one every reader resolves (`WristAlertPolicy.quietWindow`), asked for only when
+     * the check-in can fire at all. Blocking then, so off the main thread.
+     */
+    fun stressConfig(context: Context): StressOnsetDetector.Config {
+        val base = StressOnsetDetector.Config(enabled = checkInEnabled(context), autoNudge = autoNudge(context),
+                                              quietHoursEnabled = quietHours(context))
+        if (!base.enabled || !base.autoNudge || !base.quietHoursEnabled) return base
+        val (start, end) = com.noop.notif.WristAlertPolicy.quietWindow(context)
+        return base.copy(quietStartMinutes = start, quietEndMinutes = end)
+    }
 
     // ── L3 replay-safe state ──────────────────────────────────────────────────
 

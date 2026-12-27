@@ -1,4 +1,4 @@
-{"open_at_most": 269, "texts": [
+{"open_at_most": 265, "texts": [
   {"text": "Understood on this device", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Understood by your provider", "file": "CoachChatParts.swift", "why": "open"},
   {"text": "Ask coach", "file": "CoachEntry.swift", "why": "open"},
@@ -110,7 +110,7 @@
   {"text": "Deletes your {} key from the Keychain. You'll need to paste it again to reconnect.", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Deletes every stored provider key from the Keychain.", "file": "CoachSettingsView+Access.swift", "why": "open"},
   {"text": "Forget all keys", "file": "CoachSettingsView+Access.swift", "why": "open"},
-  {"text": "Every key you have saved is deleted. You'll need to paste one again to reconnect.", "file": "CoachSettingsView+Access.swift", "why": "open"},
+  {"text": "Every key you have saved is deleted. You'll need to paste one again to reconnect.", "file": "CoachSettingsView+Access.swift", "why": "words: Android keeps one key and says \"The key is deleted from this phone. You'll need to paste it again to reconnect.\" (CoachSettingsScreen.kt)"},
   {"text": "Also share my patterns & health records", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Off: only your core metrics are shared, not your patterns or health records.", "file": "CoachSettingsView+Routines.swift", "why": "open"},
   {"text": "Also share my patterns and health records with the coach", "file": "CoachSettingsView+Routines.swift", "why": "open"},
@@ -185,9 +185,6 @@
   {"text": "Goal and journey", "file": "CoachView.swift", "why": "open"},
   {"text": "More, something is waiting for your decision", "file": "CoachView.swift", "why": "open"},
   {"text": "Data access is off, so answers stay generic. Turn it on in Settings → Privacy & data to get answers based on your real numbers.", "file": "CoachView.swift", "why": "open"},
-  {"text": "The coach answers through an AI service you choose. Nothing leaves {} until you connect and ask.", "file": "CoachView.swift", "why": "open"},
-  {"text": "It reads only what you allow, and says so when data is missing.", "file": "CoachView.swift", "why": "open"},
-  {"text": "Everything else in Forge works the same without it.", "file": "CoachView.swift", "why": "open"},
   {"text": "Coach said: {}", "file": "CoachView.swift", "why": "open"},
   {"text": "Which locally stored metrics and sources are available", "file": "CoachView.swift", "why": "open"},
   {"text": "Which of your data the coach can see, and what it remembers", "file": "CoachView.swift", "why": "open"},

@@ -244,8 +244,9 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
                     }
                     results[CoreIntervalsICU.PLAN]?.error?.let { MarkedNote(icuErrorText(it), warning = true) }
                     val items = s.plan?.items.orEmpty()
-                    if (s.plan?.fetchedAt != null && items.isEmpty()) {
-                        Text(stringResource(R.string.icu_plan_empty), style = Forge.type.footnote,
+                    if (items.isEmpty()) {
+                        Text(if (s.plan?.fetchedAt == null) com.noop.core.StudioText.t("No plan fetched yet.")
+                             else stringResource(R.string.icu_plan_empty), style = Forge.type.footnote,
                              color = Forge.colors.textSecondary, modifier = Modifier.padding(vertical = ForgeMetrics.space1))
                     }
                     items.forEach { item ->

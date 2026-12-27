@@ -43,13 +43,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -152,15 +157,31 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
             // tab anew and closed every form and guided session open in it.
             Row(Modifier.fillMaxSize()) {
                 if (!compact) ForgeRail(tab, onSelect = choose)
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                // Off unless the wearer asked for them (Settings, Tab bar): the bar that shrinks on the way down, and a
+                // sideways swipe to the next tab. Today turns its days with that swipe, so it keeps it, as on iOS.
+                var small by remember(tab, TabBarHabits.hides) { mutableStateOf(false) }
+                val scrolled = remember(tab, TabBarHabits.hides) {
+                    object : NestedScrollConnection {
+                        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                            if (TabBarHabits.hides && kotlin.math.abs(consumed.y) > 1f) small = consumed.y < 0f
+                            return Offset.Zero
+                        }
+                    }
+                }
+                val swipeShift = remember { mutableFloatStateOf(0f) }
+                Box(Modifier.weight(1f).fillMaxHeight().nestedScroll(scrolled)
+                        .pageSwipe(shown.indexOf(tab), shown.size, TabBarHabits.swipes && tab != ForgeTab.Today, swipeShift) {
+                            shown.getOrNull(it)?.let(choose)
+                        }) {
                     Content(tab, width, PaddingValues(bottom = if (compact) ForgeMetrics.tabBarClearance + 16.dp
                                                                else ForgeMetrics.space4), screen)
                     // A theme's fade above the bar (`tabBar.contentFade`, Lumen): the page eases into the canvas
                     // over the fade and the canvas fills the bar's strip; nothing under every other theme.
                     if (compact) ForgeTabBarFade(TAB_BAR_STRIP, Modifier.align(Alignment.BottomCenter))
-                    if (compact) ForgeTabBar(tab, onSelect = choose,
-                                             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                                                 .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp))
+                    val place = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                        .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp)
+                    if (compact && small) SmallTabBar(tab, place) { small = false }
+                    else if (compact) ForgeTabBar(tab, onSelect = choose, modifier = place)
                 }
             }
         }
@@ -210,6 +231,27 @@ internal fun ForgeTabBar(current: ForgeTab, onSelect: ((ForgeTab) -> Unit)?, mod
             tabs.forEach { t -> TabItem(t, t == current, Modifier.weight(1f), onSelect?.let { select -> { select(t) } }) }
         }
     }
+    }
+}
+
+/** The bar while a page scrolls down ([TabBarHabits.hides]): the open tab's symbol; a tap brings the whole bar back. */
+@Composable
+private fun SmallTabBar(current: ForgeTab, modifier: Modifier, onOpen: () -> Unit) {
+    val colors = Forge.colors
+    val bar = ForgeMetrics.tabBar
+    val fill = bar.fillOpacity?.let { colors.canvas.copy(alpha = colors.canvas.alpha * it) } ?: colors.surface
+    Row(modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+        Box(Modifier.size(56.dp)
+                .shadow(18.dp, CircleShape,
+                        ambientColor = Color.Black.copy(alpha = 0.16f),  // theme-ok: drop shadow
+                        spotColor = Color.Black.copy(alpha = 0.26f))  // theme-ok: drop shadow
+                .clip(CircleShape).background(fill)
+                .border(BorderStroke(0.5.dp, colors.tabBarBorder.let { it.copy(alpha = it.alpha * (bar.strokeOpacity ?: 0.10f)) }), CircleShape)
+                .clickable(role = Role.Tab, onClick = onOpen),
+            contentAlignment = Alignment.Center) {
+            Icon(current.glyph, contentDescription = stringResource(current.labelRes), tint = forgeTabTint(current),
+                 modifier = Modifier.size(26.dp).then(if (current == ForgeTab.Training) Modifier.rotate(-45f) else Modifier))
+        }
     }
 }
 

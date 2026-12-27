@@ -454,21 +454,21 @@ internal fun BatteryRecordingSettings(viewModel: AppViewModel) {
     val context = LocalContext.current
     var continuous by remember { mutableStateOf(com.noop.ui.NoopPrefs.continuousHrv(context)) }
     var nightsOnly by remember { mutableStateOf(com.noop.ui.NoopPrefs.continuousHrvOvernight(context)) }
-    // iOS `forgeGroup`: the switch and its Nights-only option alone on the card, what they do as the footer under it
-    // (the paragraphs in the order of the rows; Android's own background-link note last).
-    val chrvFooter = listOfNotNull(
-        stringResource(R.string.fsp2_chrv_blurb),
-        if (continuous) stringResource(R.string.fsp2_chrv_nights_note) else null,
-        stringResource(R.string.fsp2_chrv_needs_background), // Android keeps the stream on the background link, so the switch does nothing without it.
-    ).joinToString("\n\n")
-    SettingsCard(title = null, blurb = chrvFooter) {
-        ToggleRow(stringResource(R.string.fsp2_chrv_title), null, continuous) {
+    // iOS `forgeRows`: each switch says under itself what it costs, or what is lost without it. Android keeps the stream
+    // on the background link, so the switch does nothing without it: the card's own note.
+    SettingsCard(title = null, blurb = stringResource(R.string.fsp2_chrv_needs_background)) {
+        ToggleRow(stringResource(R.string.fsp2_chrv_title),
+                  com.noop.core.StudioText.t(if (continuous) "Uses the most strap battery of any switch here. Night HRV, recovery and sleep get beat-to-beat detail."
+                                             else "Saves strap battery. Beat-to-beat HRV is recorded only while Live is open."), continuous) {
             continuous = it
             viewModel.setContinuousHrv(it)
         }
         if (continuous) {
             RowDivider()
-            ToggleRow(stringResource(R.string.fsp2_chrv_nights), null, nightsOnly) {
+            ToggleRow(stringResource(R.string.fsp2_chrv_nights),
+                      com.noop.core.StudioText.t(if (nightsOnly) "About half the battery cost of recording all day. Daytime stress and naps get fewer HRV readings."
+                                                 else "Records HRV all day and night, at about twice the battery cost."), nightsOnly,
+                      info = stringResource(R.string.fsp2_chrv_nights_note)) {
                 nightsOnly = it
                 viewModel.setContinuousHrvOvernight(it)
             }
@@ -480,15 +480,12 @@ internal fun BatteryRecordingSettings(viewModel: AppViewModel) {
     var pauseHrv by remember { mutableStateOf(com.noop.ui.NoopPrefs.pauseHrvOnPowerSave(context)) }
     var lowRefresh by remember { mutableStateOf(com.noop.ui.NoopPrefs.lowRefresh(context)) }
     val colors = Forge.colors
-    // iOS `powerSavingGroup`: the master switch and its sub-options on one card, the page's note and then each
-    // explanation, in the order of the rows, as the footer under it.
-    val powerFooter = listOfNotNull(
-        stringResource(R.string.fsw8_power_footer), // One paragraph; the page's note and the mode's note said "nothing is lost" twice.
-        if (powerSaving) stringResource(R.string.power_saving_hrv_pause_desc) else null,
-        if (powerSaving) stringResource(R.string.power_saving_low_refresh_desc) else null,
-    ).joinToString("\n\n")
-    SettingsCard(title = null, blurb = powerFooter) {
-        ToggleRow(stringResource(R.string.power_saving_mode), null, powerSaving) {
+    // iOS `powerSavingRows`: the master switch and its sub-options on one card, each saying under itself what it saves
+    // and what it gives up.
+    SettingsCard(title = null, blurb = null) {
+        ToggleRow(stringResource(R.string.power_saving_mode),
+                  if (powerSaving) com.noop.core.StudioText.t("At %lld%% strap battery or less, Forge syncs every 45 minutes instead of 15. The strap keeps every reading.", pct)
+                  else com.noop.core.StudioText.t("Helps a strap that runs low last until you can charge it. No reading is lost."), powerSaving) {
             powerSaving = it
             viewModel.setPowerSaving(it)
         }
@@ -505,12 +502,16 @@ internal fun BatteryRecordingSettings(viewModel: AppViewModel) {
                    colors = SliderDefaults.colors(thumbColor = colors.accent, activeTrackColor = colors.accent,
                                                   inactiveTrackColor = colors.inset))
             RowDivider()
-            ToggleRow(stringResource(R.string.power_saving_hrv_pause), null, pauseHrv) {
+            ToggleRow(stringResource(R.string.power_saving_hrv_pause),
+                      com.noop.core.StudioText.t(if (pauseHrv) "At that level the always-on HRV stream stops, the biggest saving. It starts again once the strap is charged."
+                                                 else "The HRV stream keeps running when the battery is low, so the strap runs down sooner."), pauseHrv) {
                 pauseHrv = it
                 viewModel.setPauseHrvOnPowerSave(it)
             }
             RowDivider()
-            ToggleRow(stringResource(R.string.power_saving_low_refresh), null, lowRefresh) {
+            ToggleRow(stringResource(R.string.power_saving_low_refresh),
+                      com.noop.core.StudioText.t(if (lowRefresh) "Forge syncs once an hour at any charge. Fewer reconnections save battery, and nothing is lost."
+                                                 else "While the strap has enough charge, Forge syncs every 15 minutes."), lowRefresh) {
                 lowRefresh = it
                 viewModel.setLowRefresh(it)
             }

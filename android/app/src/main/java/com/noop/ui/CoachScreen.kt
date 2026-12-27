@@ -54,6 +54,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
@@ -170,6 +173,7 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
         scrollable = !configured,
     ) {
         if (!configured) {
+            CoachBeforeConnecting()
             CoachSetup(vm = vm)
             CoachReadPreviewCard(vm)
         } else {
@@ -183,6 +187,26 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
 }
 
 // MARK: - Setup (no key saved)
+
+/** iOS `notConnectedContent`: what the coach needs, what it may read, and that the rest of the app does without it. */
+@Composable
+private fun CoachBeforeConnecting() {
+    val device = com.noop.core.StudioText.t("this device")
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(com.noop.core.StudioText.t("Connect an AI service to start"), style = NoopType.headline, color = Palette.textPrimary)
+        listOf(
+            Icons.Filled.Link to com.noop.core.StudioText.t(
+                "The coach answers through an AI service you choose. Nothing leaves %@ until you connect and ask.", device),
+            Icons.Filled.Visibility to com.noop.core.StudioText.t("It reads only what you allow, and says so when data is missing."),
+            Icons.Filled.CheckCircle to com.noop.core.StudioText.t("Everything else in Forge works the same without it."),
+        ).forEach { (icon, line) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(20.dp))
+                Text(line, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
 
 @Composable
 internal fun CoachSetup(vm: CoachViewModel) {

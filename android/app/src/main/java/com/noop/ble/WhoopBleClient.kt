@@ -5441,11 +5441,11 @@ class WhoopBleClient(
 
     /** Offer a breathing break on the phone after a fresh dip, once per eligible episode. */
     private fun maybeNudgeStress() {
-        val config = BiofeedbackPrefs.stressConfig(context)
         // Cheap master gate before any DB work — inert when the feature/auto-nudge is off.
-        if (!config.enabled || !config.autoNudge) return
+        if (!BiofeedbackPrefs.automaticCheckIns(context)) return
         ioScope.launch {
             try {
+                val config = BiofeedbackPrefs.stressConfig(context)
                 val nowSec = System.currentTimeMillis() / 1000L
                 // Recent wrist-motion (g): the smoothed activity intensity over the freshly-arrived
                 // gravity window, the same primitive SedentaryDetector reuses. Null when there's no

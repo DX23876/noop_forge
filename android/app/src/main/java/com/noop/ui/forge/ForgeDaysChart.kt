@@ -149,9 +149,11 @@ internal fun ForgeDaysChart(curve: DaysCurve, look: DaysLook, tint: Color, title
                 val laid = measurer.measure(look.axis(tick), axisStyle, maxLines = 1)
                 drawText(laid, topLeft = Offset(size.width - laid.size.width, (y(tick) - laid.size.height / 2f).coerceIn(0f, max(0f, plotH - laid.size.height))))
             }
+            // On a light card the usual strength came close to a past day's bar and swallowed it (iOS `bandOpacity`).
+            val bandAlpha = if (colors.dark) ForgeChart.RANGE else ForgeChart.RANGE / 2
             for ((day, band) in bands) {
                 val at = DaysCurve.epoch(day)?.takeIf { it in curve.first..curve.last } ?: continue
-                drawRect(range.copy(alpha = ForgeChart.RANGE), Offset(x((at - curve.first).toDouble()) - w / 2, y(band.endInclusive)),
+                drawRect(range.copy(alpha = bandAlpha), Offset(x((at - curve.first).toDouble()) - w / 2, y(band.endInclusive)),
                          Size(w, y(band.start) - y(band.endInclusive)))
             }
             val at = curve.shown.map { (day, v) -> Offset(x((day - curve.first).toDouble()), y(v)) }
