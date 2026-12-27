@@ -181,6 +181,35 @@ struct ForgeTabActions: View {
     }
 }
 
+/// The bar over a page that stands in the tab of the wearer's choice (`AppTabs`): the same search, plus and person as every
+/// other tab's header. The page below keeps its own title, as it has it when it is opened from somewhere else.
+struct ForgeFreeTabBar: ViewModifier {
+    let onProfile: () -> Void
+    @Environment(\.forgeOpenLog) private var openLog
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    NavigationLink(value: ForgeRoute.search) { Image(systemName: "magnifyingglass") }
+                        .accessibilityLabel(Text("Search"))
+                    if let openLog {
+                        Button {
+                            HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled)
+                            openLog()
+                        } label: { Image(systemName: "plus") }
+                            .accessibilityLabel(Text("Add entry"))
+                    }
+                    Button(action: onProfile) { Image(systemName: "person") }
+                        .accessibilityLabel(Text("You"))
+                        .accessibilityHint(Text("Your strap, your data, goals and settings"))
+                }
+            }
+    }
+}
+
 /// The round control of a page header (owner 2026-11-28: one style for all of them): a symbol on the glass circle the
 /// other controls use, or on the accent for the one control that leads (the coach).
 /// 34 points with a 15-point symbol, inside a 44-point target.

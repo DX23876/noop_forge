@@ -227,6 +227,8 @@ public enum SearchWordTable {
               it: "vibrazione|vibrare|aptico", pl: "wibracja|wibracje|haptyka", pt: "vibração|vibrar|háptico", ru: "вибрация|вибрировать|отклик", zh: "震动|振动|触感|觸感"),
         .init("header|scores", de: "Kopfbereich|Kopfzeile|Werte oben|Ringe oben|Anordnung", es: "encabezado|puntuaciones", fr: "en-tête|scores", it: "intestazione|punteggi",
               pl: "nagłówek|wyniki", pt: "cabeçalho|pontuações", ru: "шапка|показатели", zh: "顶部|頂部|分数|分數"),
+        .init("tabs|tab bar|bottom bar", de: "Tableiste|Leiste unten|untere Leiste|Reiter|Tab|Tabs|Menüleiste", es: "barra inferior|pestañas", fr: "barre du bas|onglets", it: "barra in basso|schede in basso",
+              pl: "dolny pasek|karty na dole|zakładki", pt: "barra inferior|separadores|abas", ru: "нижняя панель|вкладки", zh: "标签栏|底部栏|標籤列|分頁"),
         .init("tiles|widgets", de: "Kachel|Kacheln|Widget", es: "tarjetas|mosaicos", fr: "tuiles|cartes", it: "riquadri|schede", pl: "kafelki|karty", pt: "mosaicos|cartões",
               ru: "плитки|карточки", zh: "卡片|磁贴|小工具"),
         .init("sick|injured|break", de: "Status|verletzt|Verletzung|Pause|Auszeit", es: "enfermo|lesión|lesionado|descanso", fr: "malade|blessé|blessure|pause",

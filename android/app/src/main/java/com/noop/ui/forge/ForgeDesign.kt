@@ -87,6 +87,7 @@ object ForgeDesign {
         ScoreRingStyle.load(context)
         ForgeIconColors.load(context)
         ForgeAccent.load(context)
+        FreeTab.load(context)
         TodayWidgets.seedDemoIfRequested(context, intent)
         com.noop.ingest.DebugHealthConnectSeed.seedIfRequested(context, intent)
     }
@@ -107,13 +108,16 @@ object ForgeDesign {
 
     /**
      * The tabs in the bar, in order. The new design follows iOS's `RootTabView` (Today, Training, Nutrition, Sleep,
-     * Health); the coach sits in each page's header instead of a tab (owner, 2026-11-21: an iPhone shows five). The
-     * shipped one keeps Trends and More. Pure, so the two rosters are tested.
+     * Health); the coach sits in each page's header instead of a tab (owner, 2026-11-21: an iPhone shows five).
+     * Nutrition's place goes to the page the wearer chose ([free], [FreeTab]). The shipped one keeps Trends and More.
+     * Pure, so the rosters are tested.
      */
-    @Suppress("UNUSED_PARAMETER")
-    fun tabs(newDesign: Boolean, coachEnabled: Boolean): List<ForgeTab> =
-        if (newDesign) listOf(ForgeTab.Today, ForgeTab.Training, ForgeTab.Nutrition, ForgeTab.Sleep, ForgeTab.Health)
+    fun tabs(newDesign: Boolean, free: ForgeTab): List<ForgeTab> =
+        if (newDesign) listOf(ForgeTab.Today, ForgeTab.Training, free, ForgeTab.Sleep, ForgeTab.Health)
         else listOf(ForgeTab.Today, ForgeTab.Trends, ForgeTab.Training, ForgeTab.Sleep, ForgeTab.More)
+
+    /** The tabs shown now. */
+    val shownTabs: List<ForgeTab> get() = tabs(preview, FreeTab.current)
 }
 
 /**

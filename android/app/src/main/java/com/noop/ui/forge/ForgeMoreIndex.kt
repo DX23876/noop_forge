@@ -334,7 +334,8 @@ internal fun MoreDest.pageTitle(): String = page?.let { rememberAppPages()?.sear
 /** The switches the shared table asks for, as this phone has them now. */
 internal fun pageSwitches(context: android.content.Context) = com.noop.core.CorePages.Switches(
     cycle = MoreDest.Cycle.shown(context), ageless = MoreDest.AgeLess.shown(context), dailyRhythm = MoreDest.RhythmAge.shown(context),
-    beatToBeat = MoreDest.BeatRhythm.shown(context), coach = MoreDest.Coach.shown(context))
+    beatToBeat = MoreDest.BeatRhythm.shown(context), coach = MoreDest.Coach.shown(context),
+    nutritionTab = !ForgeDesign.preview || FreeTab.shows(ForgeTab.Nutrition))
 
 /** One step of the More stack: a category page or a destination. */
 internal sealed interface MoreRoute {
@@ -662,7 +663,7 @@ private fun destTint(d: MoreDest): Color = d.menuHue.color()
 
 /** Opens one destination: Android's own screen for it, in the Forge frame. */
 @Composable
-private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
+internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     val title = dest.pageTitle()
     // Goals is a Forge page of its own (the shared core's goals), not a classic screen in the frame.
     if (dest == MoreDest.Goals) {

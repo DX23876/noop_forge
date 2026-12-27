@@ -271,6 +271,29 @@ extension AppPages.ID {
     }
 }
 
+/// What a page needs to stand in the tab bar (`AppTabs.offered`).
+extension AppPages.ID {
+    var tabTitle: LocalizedStringKey {
+        switch self {
+        case .trends: return "Trends"
+        case .coach: return "Coach"
+        case .goals: return "Goals"
+        case .journal: return "Journal"
+        case .weight: return "Weight"
+        default: return "Nutrition"
+        }
+    }
+
+    /// The area whose colour the page takes as a tab.
+    var forgeTab: ForgeTab {
+        switch self {
+        case .trends, .weight: return .health
+        case .coach, .goals, .journal: return .today
+        default: return .nutrition
+        }
+    }
+}
+
 /// A tab's "All in" list: the rows both phones share (`AppPages.list`), with this phone's symbols and routes.
 enum ForgeAllIn {
     /// `actions` are the rows the tab itself carries out: its sheets, and a page it presents in its own way.

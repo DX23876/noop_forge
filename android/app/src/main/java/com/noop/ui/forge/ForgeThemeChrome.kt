@@ -44,7 +44,7 @@ val LocalForgeTab = staticCompositionLocalOf { ForgeTab.Today }
 internal const val SHEET_GLOW_STRENGTH = 0.5f
 
 /** The glow's colour on [tab]: the tab's own when the theme sets one, else the glow's. */
-private fun ThemePageGlow.colorFor(tab: ForgeTab): ForgeColor = when (tab) {
+private fun ThemePageGlow.colorFor(tab: ForgeTab): ForgeColor = when (tab.area) {
     ForgeTab.Today -> tabs.today
     ForgeTab.Training -> tabs.training
     ForgeTab.Sleep -> tabs.sleep

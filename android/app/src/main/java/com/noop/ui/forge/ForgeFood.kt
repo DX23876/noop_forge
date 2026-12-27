@@ -799,7 +799,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 }
                 item(key = "day.footer") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        if (asTab) {
+                        if (asTab || !FreeTab.shows(ForgeTab.Nutrition)) {
                             // "All in Nutrition" at the end of the page (navigation round 2026-12-17, as iOS): energy, water and the
                             // food data, each one tap. The food data left the header's sliders for this list.
                             ForgeAllInFooter(AllInTab.nutrition, mapOf("foodData" to { settings = true })) { more.push(MoreRoute.Dest(it)) }

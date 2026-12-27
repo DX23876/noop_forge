@@ -605,6 +605,7 @@ struct SettingsPageContent: View, Equatable {
         case .todayLayout: todayLayoutCard
         #if os(iOS)
         case .todayHeader: TodayHeaderChoice()
+        case .freeTab: FreeTabChoice()
         #endif
         case .todayCards:
             todayCardsCard

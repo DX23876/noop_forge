@@ -20,6 +20,7 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
     case todayLayout
     #if os(iOS)
     case todayHeader
+    case freeTab
     #endif
     case todayCards
     case notifications
@@ -183,7 +184,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         #if os(macOS)
         case .todayTrends: return [.todayLayout, .todayCards]
         #else
-        case .todayTrends: return [.todayHeader, .todayCards]
+        case .todayTrends: return [.todayHeader, .freeTab, .todayCards]
         #endif
         case .notifications: return [.notifications]
         case .coach: return [.coach]
@@ -256,6 +257,12 @@ enum SettingsSearchCatalog {
             title: "Top of Today",
             keywords: ["header", "scores", "rings", "bars", "sentence", "large", "big number", "layout", "arrange", "view",
                        "Charge", "Effort", "Rest", "customise", "customize", "look of Today"]
+        ),
+        SettingsSearchEntry(
+            id: .freeTab,
+            title: "Tab bar",
+            keywords: ["tabs", "tab bar", "bottom bar", "menu", "navigation", "replace a tab", "Nutrition", "Trends", "Coach", "Goals",
+                       "Journal", "Weight", "customise", "customize"]
         ),
         SettingsSearchEntry(
             id: .vibration,

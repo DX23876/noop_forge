@@ -632,7 +632,10 @@ private fun ScoreRingsRow(change: (() -> Unit) -> Unit) {
 @Composable
 internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
     val context = LocalContext.current
-    if (ForgeDesign.preview) TodayHeaderChoice()
+    if (ForgeDesign.preview) {
+        TodayHeaderChoice()
+        FreeTabChoice()
+    }
     SettingsCard(title = null, blurb = stringResource(R.string.fsw8_today_footer)) {
         ToggleRow(stringResource(R.string.forge_settings_water), stringResource(R.string.forge_settings_water_detail),
                   NoopPrefs.hydrationTracking(context)) { on -> change { NoopPrefs.setHydrationTracking(context, on) } }

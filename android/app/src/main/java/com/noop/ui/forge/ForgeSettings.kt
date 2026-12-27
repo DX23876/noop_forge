@@ -524,8 +524,10 @@ private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Uni
  */
 @Composable
 internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    // The root of the tab of the wearer's choice: nothing to go back to, and the buttons every tab has (`ForgeFreeTabPage`).
+    val isTab = onBack === LocalForgeTabRootBack.current
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
+        if (!isTab) IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.forge_settings_back),
                  tint = Forge.sceneInk.text)
         }
@@ -537,6 +539,7 @@ internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composabl
             Spacer(Modifier.weight(1f))
         }
         if (trailing != null) trailing()
+        if (isTab) ForgeFreeTabButtons()
     }
 }
 

@@ -374,31 +374,33 @@ struct ThemePreviewPage: View {
 
 /// The tab bar as the theme dresses the system's (`ForgeTabBarAppearance`): the canvas at the bar's fill, its
 /// hairline, the labels in the caption face, the chosen tab in its tint (`ForgeColor.tabTint`).
-private struct ThemePreviewTabBar: View {
+struct ThemePreviewTabBar: View {
     let selected: ForgeTab
     let bottomInset: CGFloat
+    /// The page in the free place, the wearer's own unless a preview shows another (`AppTabs`).
+    var free: AppPages.ID = AppTabs.chosen(UserDefaults.standard.string(forKey: AppTabs.storageKey), coachOn: CoachFeaturePrefs.isEnabled)
 
-    /// The tabs in the shell's order (`RootTabView`).
+    /// The tabs in the shell's order (`RootTabView`); `.nutrition` is the free place.
     private static let order: [ForgeTab] = [.today, .training, .nutrition, .sleep, .health]
 
-    private static func title(_ tab: ForgeTab) -> LocalizedStringKey {
+    private func title(_ tab: ForgeTab) -> LocalizedStringKey {
         switch tab {
         case .today: return "Today"
         case .training: return "Training"
-        case .nutrition: return "Nutrition"
+        case .nutrition: return free.tabTitle
         case .sleep: return "Sleep"
         case .health: return "Health"
         }
     }
 
-    /// The shell's symbol, filled for the chosen tab as the system bar shows it (the runner has no filled form).
-    private static func symbol(_ tab: ForgeTab, chosen: Bool) -> String {
+    /// The shell's symbol; filled for the chosen tab as the system bar shows it, where a filled form exists.
+    private func symbol(_ tab: ForgeTab) -> String {
         switch tab {
-        case .today: return chosen ? "sun.max.fill" : "sun.max"
+        case .today: return "sun.max"
         case .training: return "figure.run"
-        case .nutrition: return "fork.knife"
-        case .sleep: return chosen ? "moon.fill" : "moon"
-        case .health: return chosen ? "heart.fill" : "heart"
+        case .nutrition: return free.symbol
+        case .sleep: return "moon"
+        case .health: return "heart"
         }
     }
 
@@ -409,14 +411,15 @@ private struct ThemePreviewTabBar: View {
             ForEach(Self.order, id: \.self) { tab in
                 let chosen = tab == selected
                 VStack(spacing: 3) {
-                    Image(systemName: Self.symbol(tab, chosen: chosen))
+                    Image(systemName: symbol(tab))
+                        .symbolVariant(chosen ? .fill : .none)
                         .font(.system(size: 21, weight: .medium))
                         .frame(height: 26)
-                    Text(Self.title(tab))
+                    Text(title(tab))
                         .font(ThemeFonts.font(.caption, style: .caption2, defaultWeight: .medium))
                         .lineLimit(1)
                 }
-                .foregroundStyle(chosen ? ForgeColor.tabTint(tab) : ForgeColor.secondary)
+                .foregroundStyle(chosen ? ForgeColor.tabTint(tab == .nutrition ? free.forgeTab : tab) : ForgeColor.secondary)
                 .frame(maxWidth: .infinity)
             }
         }
