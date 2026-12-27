@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -246,7 +247,8 @@ private fun accessibilityText(week: JSONObject, phase: String?, currentWeek: Int
 @Composable
 fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boolean = { _, _ -> true },
                     onOpen: (JSONObject) -> Unit = {}, onMove: (JSONObject, String) -> Unit = { _, _ -> },
-                    today: String? = null) {
+                    // Holding a day's date moves the whole day; the sessions beside it are dragged on their own.
+                    today: String? = null, onHoldDay: ((String) -> Unit)? = null) {
     val view = LocalView.current
     val density = LocalDensity.current
     var lifted by remember { mutableStateOf<JSONObject?>(null) }
@@ -298,7 +300,8 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
                     .alpha(if (refused) 0.4f else 1f)
                     .padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    DayColumn(entry, isToday = day == today, empty = sessions.isEmpty())
+                    DayColumn(entry, isToday = day == today, empty = sessions.isEmpty(),
+                              onHold = onHoldDay?.takeIf { entry.optBoolean("movesWhole") }?.let { hold -> { hold(day) } })
                     if (sessions.isEmpty()) {
                         // A free day says what it is for and what comes next (round-2 plan B.4.5), not only that it is
                         // empty: a quiet line, not an empty box.
@@ -362,9 +365,12 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
 
 /** The day's short name, and today's filled mark or the date in digits. */
 @Composable
-private fun DayColumn(entry: JSONObject, isToday: Boolean, empty: Boolean) {
+private fun DayColumn(entry: JSONObject, isToday: Boolean, empty: Boolean, onHold: (() -> Unit)? = null) {
     val accent = Forge.colors.trainingAccent
-    Column(Modifier.width(52.dp).padding(top = if (empty) 0.dp else 12.dp).semantics(mergeDescendants = true) {},
+    val hold = if (onHold == null) Modifier else Modifier
+        .pointerInput(entry.optString("day")) { androidx.compose.foundation.gestures.detectTapGestures(onLongPress = { onHold() }) }
+        .semantics { onLongClick(StudioText.t("Move this day")) { onHold(); true } }
+    Column(Modifier.width(52.dp).then(hold).padding(top = if (empty) 0.dp else 12.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(entry.optString("weekday"), maxLines = 1,
             color = when { isToday -> accent; empty -> Forge.colors.textTertiary; else -> Forge.colors.text },

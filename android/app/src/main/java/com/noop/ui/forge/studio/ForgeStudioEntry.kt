@@ -100,6 +100,7 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
             }
         }
     }
+    val openDest = com.noop.ui.forge.LocalForgeOpenDest.current
     val c = card ?: return
     val plan = c.optJSONObject("plan") ?: return
     val current = c.int("current")
@@ -142,7 +143,16 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
                                      eventWeek = c.int("eventWeek"), selected = selected,
                                      onSelectedChange = { selected = it }, compact = true)
                     val today = c.optJSONArray("today").objects()
-                    if (today.isEmpty()) {
+                    // While a pause holds the plan: what follows and the way out; the photo says since when.
+                    val pause = c.optJSONObject("pause")
+                    pause?.let { note ->
+                        Text(note.optString("text"), color = Forge.colors.text, style = Forge.type.body)
+                        note.str("button")?.takeIf { com.noop.ui.forge.pageReady("planPause") }?.let { label ->
+                            com.noop.ui.forge.PlanSolidButton(label) { openDest?.invoke(com.noop.ui.forge.MoreDest.PlanPause) }
+                        }
+                    }
+                    if (today.isEmpty() && c.str("nextLine") == null) Unit
+                    else if (today.isEmpty()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                             Icon(studioSymbol("calendar"), null, tint = studioTint("trainingAccent"), modifier = Modifier.size(20.dp))
                             Text(c.optString("nextLine"), color = Forge.colors.text, style = Forge.type.body)

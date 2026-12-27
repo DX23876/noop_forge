@@ -89,7 +89,7 @@ enum CoreRunWalk {
             let suggested = studio.suggestedWalkBreaks
             return CoreStudio.object([
                 "title": CorePhrase.text(RunWalkText.breaksTitle), "why": CorePhrase.text(RunWalkText.breaksWhy),
-                "hasRuns": StudioController.takesWalkBreaks(plan), "none": plan.setup.walkBreaks == nil, "noneText": String(localized: "Without walking breaks"),
+                "hasRuns": StudioController.takesWalkBreaks(plan), "none": plan.setup.walkBreaks == nil,
                 "choices": WalkBreaks.Choice.allCases.map { c in
                     ["key": c.rawValue, "text": CorePhrase.text(RunWalkText.breaks(c, miles: CoreRunning.miles(args))), "suggested": c == suggested,
                      "chosen": plan.setup.walkBreaks == c.breaks] as [String: Any]
