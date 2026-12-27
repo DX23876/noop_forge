@@ -8,9 +8,8 @@ import WhoopStore
 // Analysis migration required: no. Presentation of stored nights only; the gap to the need is the core's
 // `SleepNeedGap` over the need each night was already scored with.
 
-/// The one place the Sleep page resolves a night against its need. The head's sentence and the
-/// hours-against-need ring in `ForgeNightBreakdown` both read it, so they cannot name different gaps or
-/// different needs for the same night.
+/// The one place the Sleep page resolves a night against its need: the head's sentence, the week's line and Today's line
+/// read it, so they cannot name different gaps or different needs for the same night.
 @MainActor
 enum ForgeNightNeed {
     /// The local day the night ended on: the key its stored row and its need are filed under.
@@ -43,18 +42,6 @@ enum ForgeNightNeed {
         case .more(let m): return String(localized: "\(durationWords(m)) more than you need")
         case .short(let m): return String(localized: "\(durationWords(m)) short of your need")
         }
-    }
-
-    /// "+1 h 12 min", "−20 min", "0 min": the gap as a length with its sign.
-    static func signedWords(_ minutes: Int) -> String {
-        (minutes > 0 ? "+" : minutes < 0 ? "\u{2212}" : "") + DurationText.words(abs(minutes))
-    }
-
-    /// "+1:12", "−1:13", "0:00": the gap inside the ring, where words have no room.
-    static func signedClock(_ minutes: Int) -> String {
-        let clock = ForgeTodayView.hoursMinutes(Double(abs(minutes)))
-        if minutes == 0 { return clock }
-        return (minutes > 0 ? "+" : "\u{2212}") + clock
     }
 }
 
@@ -146,9 +133,13 @@ struct ForgeSleepHead: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if needMinutes.isFinite, needMinutes > 0 {
-                    Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        // The mark on the band above, so the line also says what the mark is.
+                        Capsule().fill(ForgeColor.text).frame(width: 2, height: 12).accessibilityHidden(true)
+                        Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if let typicalAsleepMin {
                     Text(ForgeSleepView.usualText(typicalAsleepMin, nights: typicalNights))

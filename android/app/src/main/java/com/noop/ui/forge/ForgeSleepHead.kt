@@ -2,10 +2,12 @@ package com.noop.ui.forge
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.remember
@@ -117,8 +120,13 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                         Text(words, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
                     }
                     if (needMin.isFinite() && needMin > 0) {
-                        Text(stringResource(R.string.l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15,
-                            durationWords(needMin.roundToInt())), style = Forge.type.caption, color = colors.textSecondary)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            // The mark on the band above, so the line also says what the mark is.
+                            Box(Modifier.size(2.dp, 12.dp).background(colors.text, CircleShape))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15,
+                                durationWords(needMin.roundToInt())), style = Forge.type.caption, color = colors.textSecondary)
+                        }
                     }
                     typical?.let {
                         Text(usualText(durationWords(it), facts?.typicalAsleepNights ?: 0),

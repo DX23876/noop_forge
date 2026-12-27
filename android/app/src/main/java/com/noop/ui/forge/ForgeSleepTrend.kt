@@ -51,6 +51,10 @@ internal enum class SleepTrendMetric(val label: Int, val higherIsBetter: Boolean
     RESTING_HR(R.string.forge_tr_resting_hr, false), HRV(R.string.forge_sl_hrv, true),
     BREATHING(R.string.forge_tr_breathing, false);
 
+    /** The measure's name on its chip; regularity is the word the night's own card uses. */
+    @Composable
+    fun title(): String = if (this == CONSISTENCY) com.noop.core.StudioText.t("Regularity") else stringResource(label)
+
     fun tint(c: ForgeColors): Color = when (this) {
         HOURS -> c.rest; EFFICIENCY -> c.charge; CONSISTENCY -> c.cycleShift; RESTORATIVE -> c.trendIndigo
         RESTING_HR -> c.trendRose; HRV -> c.trendSea; BREATHING -> c.trendSky
@@ -130,7 +134,7 @@ internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need
                     verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(tint, CircleShape))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(m.label), style = Forge.type.subhead.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
+                    Text(m.title(), style = Forge.type.subhead.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
                          color = if (on) tint else colors.text, maxLines = 1)
                 }
             }
@@ -166,7 +170,7 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
     }
     val tint = metric.tint(Forge.colors)
     val total = hours || metric == SleepTrendMetric.RESTORATIVE
-    ForgeDaysTrend(nightly, span, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY, look, tint, stringResource(metric.label),
+    ForgeDaysTrend(nightly, span, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY, look, tint, metric.title(),
                    height = 200.dp, usual = ref, weekly = true) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             repeat(3) { Box(Modifier.padding(end = 2.dp).size(3.dp).background(tint, CircleShape)) }

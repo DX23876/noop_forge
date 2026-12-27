@@ -188,7 +188,9 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
             val lastNight = com.noop.ui.isLastNight(night.endTs, java.time.ZonedDateTime.now(zone))
             Text(stringResource(if (lastNight) R.string.forge_last_night else R.string.forge_sl_this_night),
                  style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.l10n_sleep_screen_deleted_sleep_window_range_7bc5f027, at(night.startTs), at(night.endTs)),
+            // The head's band carries the clock span; a night without sleep has no band, so it is named here.
+            if (SleepSummary.of(night).asleepMin <= 0) Text(
+                 stringResource(R.string.l10n_sleep_screen_deleted_sleep_window_range_7bc5f027, at(night.startTs), at(night.endTs)),
                  style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
             // The same editor the full Sleep screen opened, here in place (iOS `nightCard`'s pencil).
             if (onEdit != null) androidx.compose.material3.IconButton(onClick = onEdit) {
@@ -255,8 +257,7 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
 }
 
 /**
- * Time in bed, efficiency, and the night in hours: how long asleep and how much of it restorative, each against the
- * wearer's usual, as iOS's `nightFigures` states them.
+ * Time in bed and how much of the night was restorative against the wearer's usual, as iOS's `nightFigures` states them.
  *
  * The page had the last two as percentage shares only, and a tester asked for the figures back (2026-11-19): they
  * were reachable only through Health, Sleep, Sleep details. Every number is the core's (`NightFacts`).
@@ -265,29 +266,17 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
 internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura: Boolean, trailingGap: Boolean = true) {
     val colors = Forge.colors
     val facts = rememberNightFacts(night, days) ?: return
-    val efficiency = facts.efficiencyPct?.roundToInt()
-    val inBed = durationWords(facts.inBedMin)
+    val inBed = stringResource(R.string.forge_sl_in_bed_only, durationWords(facts.inBedMin))
     // An Oura night's stages are the ring's own classification, not NOOP's approximation, and it is said in its
     // own words; a night stored as minutes per stage, with no stretches, gets neither line.
     val caption = if (night.stages.isEmpty()) null
         else stringResource(if (isOura) R.string.forge_sl_stages_raw else R.string.forge_sl_stages_approx)
-    Text(
-        // A night without a stored efficiency keeps the words: a bare duration under the card title says
-        // nothing about what it measures.
-        when {
-            efficiency == null -> stringResource(R.string.forge_sl_in_bed_only, inBed)
-            caption == null -> stringResource(R.string.forge_in_bed, inBed, efficiency)
-            else -> stringResource(R.string.forge_sl_in_bed_full, inBed, efficiency, caption)
-        },
-        style = Forge.type.caption, color = colors.textSecondary,
-    )
+    Text(listOfNotNull(inBed, caption).joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary)
     Spacer(Modifier.height(ForgeMetrics.space3))
-    Row(Modifier.fillMaxWidth()) {
-        NightFigure(stringResource(R.string.forge_sl_time_asleep), facts.asleepMin,
-                    facts.typicalAsleepMin, facts.typicalAsleepNights, colors.text, Modifier.weight(1f))
-        NightFigure(stringResource(R.string.forge_sl_restorative), facts.restorativeMin,
-                    facts.typicalRestorativeMin, facts.typicalRestorativeNights, colors.sleepRem, Modifier.weight(1f))
-    }
+    // Time asleep and its usual lead the page in the head; efficiency is a ring below.
+    NightFigure(stringResource(R.string.forge_sl_restorative), facts.restorativeMin,
+                if (facts.asleepMin > 0) facts.restorativeMin / facts.asleepMin else null,
+                facts.typicalRestorativeMin, facts.typicalRestorativeNights, colors.sleepRem, Modifier.fillMaxWidth())
     NightRecordNotes(night, facts.sparseNote)
     if (trailingGap) Spacer(Modifier.height(ForgeMetrics.space3))
 }
@@ -328,13 +317,15 @@ internal fun NightRecordNotes(night: CoreRead.Night, sparseNote: String) {
 }
 
 @Composable
-private fun NightFigure(label: String, minutes: Double, typical: Double?, typicalNights: Int, tint: Color,
+private fun NightFigure(label: String, minutes: Double, share: Double?, typical: Double?, typicalNights: Int, tint: Color,
                         modifier: Modifier) {
     val colors = Forge.colors
     Column(modifier.semantics(mergeDescendants = true) { }) {
         ForgeFigureText(durationWords(minutes), Forge.type.title1, tint)
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
              maxLines = 2)
+        if (share != null) Text(StudioText.t("Deep and REM, %@ of your sleep", stringResource(R.string.forge_percent, (share * 100).roundToInt())),
+                                style = Forge.type.caption, color = colors.textSecondary)
         if (typical != null) {
             Text(usualText(durationWords(typical), typicalNights),
                  style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
@@ -436,32 +427,30 @@ internal fun SleepStagesVsTypical(night: CoreRead.Night, model: com.noop.ui.Slee
     }
 }
 
-private data class Shaped(val label: String, val value: Double, val typical: Double?, val unit: String, val higherIsBetter: Boolean)
+private data class Shaped(val label: String, val value: Double, val typical: Double?, val unit: String)
 
 /**
- * What shaped the night, as iOS's `ForgeNightBreakdown.shaped`: hours against need, efficiency and restorative sleep
- * as rings with the usual as a tick, steadiness and breathing rate as rows with the usual beside them.
+ * What shaped the night, as iOS's `ForgeNightBreakdown.shaped`: efficiency and regularity as rings with the usual as a
+ * tick, breathing rate as a row with the usual under it.
  */
 @Composable
-internal fun SleepShaped(night: CoreRead.Night, model: com.noop.ui.SleepModel?, need: Double, row: DailyMetric?,
+internal fun SleepShaped(night: CoreRead.Night, model: com.noop.ui.SleepModel?, row: DailyMetric?,
                          steadiness: Double?) {
     val s = SleepSummary.of(night)
     val asleep = s.asleepMin.toDouble()
     val inBed = s.inBedMin.toDouble()
     val perMin = stringResource(R.string.forge_sl_per_min)
-    val hoursNeed = stringResource(R.string.forge_sl_hours_need)
     val efficiency = stringResource(R.string.forge_sl_efficiency)
-    val restorative = stringResource(R.string.forge_sl_restorative)
+    val regularity = StudioText.t("Regularity")
     val candidates = listOf(
-        Shaped(hoursNeed, if (need > 0 && asleep > 0) asleep / need * 100 else Double.NaN, model?.hoursVsNeeded?.typical, "%", true),
-        Shaped(efficiency, if (inBed > 0 && hasStageMinutes(night)) asleep / inBed * 100 else Double.NaN, model?.efficiency?.typical, "%", true),
-        Shaped(stringResource(R.string.forge_sl_steadiness), steadiness ?: Double.NaN, model?.consistency?.typical, "%", true),
-        Shaped(restorative, if (asleep > 0) s.restorativeMin / asleep * 100 else Double.NaN, model?.restorative?.typical, "%", true),
-        Shaped(stringResource(R.string.forge_sl_breathing), row?.respRateBpm ?: Double.NaN, model?.respiratory?.typical, perMin, false),
+        Shaped(efficiency, if (inBed > 0 && hasStageMinutes(night)) asleep / inBed * 100 else Double.NaN, model?.efficiency?.typical, "%"),
+        Shaped(regularity, steadiness ?: Double.NaN, model?.consistency?.typical, "%"),
+        Shaped(stringResource(R.string.forge_sl_breathing), row?.respRateBpm ?: Double.NaN, model?.respiratory?.typical, perMin),
     )
     // A figure the night lacks is left out, and so is one that never left zero (a measure still without nights).
     val rows = candidates.filter { !it.value.isNaN() && !(it.value == 0.0 && (it.typical ?: 0.0) == 0.0) }
-    val ringNames = setOf(hoursNeed, efficiency, restorative)
+    // How far the night fell short of the need and its restorative hours are said once, in the head and in the night's card.
+    val ringNames = setOf(efficiency, regularity)
     val rings = rows.filter { it.label in ringNames }
     val rest = rows.filter { it.label !in ringNames }
     if (rows.isEmpty()) return
@@ -490,7 +479,7 @@ private fun ShareRing(r: Shaped, modifier: Modifier) {
     val colors = Forge.colors
     val fraction = (r.value / 100).coerceIn(0.0, 1.0).toFloat()
     val below = r.typical?.let { r.value < it - 2 } ?: false
-    val usual = r.typical?.let { stringResource(R.string.forge_sl_usual, it.roundToInt()) }
+    val usual = r.typical?.let { StudioText.t("Usually %@", stringResource(R.string.forge_percent, it.roundToInt())) }
     Column(modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(74.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(74.dp)) {
@@ -525,37 +514,16 @@ private fun ShareRing(r: Shaped, modifier: Modifier) {
 @Composable
 private fun ShapedRow(r: Shaped) {
     val colors = Forge.colors
-    val value = if (r.unit == "%") "${r.value.roundToInt()} %" else stringResource(R.string.forge_pair_words,
-        "%.1f".format(Locale.getDefault(), r.value), r.unit)
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) { }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(r.label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-                r.typical?.let { Text(stringResource(R.string.forge_sl_usual, it.roundToInt()), style = Forge.type.caption,
-                                      color = colors.textSecondary) }
-            }
-            Text(value, style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold), color = colors.text)
-            // Which way tonight moved the score against the usual, as iOS's `shapedRow` (two points either way count).
-            if (r.higherIsBetter) {
-                val d = r.typical?.let { r.value - it }
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                ForgeDirection(if (d == null || kotlin.math.abs(d) < 2) 0 else if (d > 0) 1 else -1)
-            }
+    @Composable
+    fun words(v: Double) = if (r.unit == "%") "${v.roundToInt()} %" else stringResource(R.string.forge_pair_words,
+        v.roundToInt().toString(), r.unit)
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(r.label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            r.typical?.let { Text(StudioText.t("Usually %@", words(it)), style = Forge.type.caption, color = colors.textSecondary) }
         }
-        if (r.unit == "%") {
-            Spacer(Modifier.height(ForgeMetrics.space2))
-            Canvas(Modifier.fillMaxWidth().height(14.dp)) {
-                val h = 8.dp.toPx(); val y = (size.height - h) / 2
-                drawRoundRect(colors.rest.copy(alpha = 0.16f), Offset(0f, y), Size(size.width, h), CornerRadius(h / 2, h / 2))
-                drawRoundRect(colors.rest, Offset(0f, y), Size((size.width * (r.value / 100).coerceIn(0.0, 1.0)).toFloat().coerceAtLeast(6f), h),
-                              CornerRadius(h / 2, h / 2))
-                r.typical?.let { t ->
-                    val x = (size.width * (t / 100).coerceIn(0.0, 1.0)).toFloat()
-                    drawRoundRect(colors.text.copy(alpha = 0.65f), Offset(x - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height),
-                                  CornerRadius(1.dp.toPx(), 1.dp.toPx()))
-                }
-            }
-        }
+        Text(words(r.value), style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold), color = colors.text)
     }
 }
 
@@ -593,6 +561,8 @@ internal fun SleepThisNight(days: List<DailyMetric>, wakeKey: String, hasStages:
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        if (recent.size > 1) Text(StudioText.t("The bars show the last %lld nights.", recent.size), style = Forge.type.caption,
+                                  color = Forge.colors.textSecondary)
     }
 }
 

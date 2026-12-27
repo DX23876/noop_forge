@@ -22,6 +22,8 @@ import WhoopStore
 /// device (`ForgeNightChart`).
 struct ForgeStageLanes: View {
     let night: Night
+    /// The wearer's typical minutes per stage from the last thirty nights, said beside the night's own in each lane.
+    var typicalMin: [SleepStage: Double] = [:]
     @WatchedRepository() private var repo: Repository
     @State private var nightHR: [HRBucket] = []
     @State private var facts = ChartGapFacts.none
@@ -98,6 +100,12 @@ struct ForgeStageLanes: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(Text("Choose the stages chart"))
+            Spacer(minLength: 0)
+            ExplainerInfoButton(
+                title: String(localized: "How a night runs"),
+                text: String(localized: "Sleep moves through cycles of about 90 minutes. Deep sleep comes mostly early in the night, REM mostly towards morning, and short wakings are normal. Your own night can look different.")) {
+                    ExplainerNightStages()
+                }
         }
     }
 
@@ -122,7 +130,14 @@ struct ForgeStageLanes: View {
         let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
         let s = night.stages
         return VStack(alignment: .leading, spacing: 16) {
-            pulse(smoothed: smoothed, origin: origin, span: span)
+            VStack(alignment: .leading, spacing: 4) {
+                // A night without a heart rate has no curve; the lanes keep their clock.
+                if !pulseRead || nightHR.contains(where: { $0.bpm > 0 }) {
+                    pulse(smoothed: smoothed, origin: origin, span: span)
+                } else {
+                    NightClockRow(start: night.onsetDate, end: night.onsetDate.addingTimeInterval(span))
+                }
+            }
             ForEach([SleepStage.awake, .rem, .light, .deep], id: \.self) { stage in
                 lane(stage, minutes: minutes(stage, s), percent: s.sharePercent(stage),
                      intervals: smoothed, origin: origin, span: span)
@@ -172,13 +187,14 @@ struct ForgeStageLanes: View {
             }
             NightPulseChart(buckets: beats, low: low, start: night.onsetDate, end: end, gaps: gaps, spots: spots, reader: reader,
                             companion: companions.shown)
-                .frame(height: 120)
+                .frame(height: 104)
                 // The card says in words what the curve draws, and steps through its readings.
                 .chartSteps(reader, count: spots.count, summary: pulseSummary(low: low)) { reading(spots, at: $0) }
                 .accessibilityLabel(Text("Heart rate through the night"))
                 .chartAudio(String(localized: "Heart rate through the night"), [.dated(beats.map {
                     (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
                 }, as: .time)], as: .number(unit: "bpm"))
+            NightClockRow(start: night.onsetDate, end: end)
             HStack(spacing: 8) {
                 ChartCompanionButtons(companions: companions)
                 Spacer(minLength: 0)
@@ -216,8 +232,14 @@ struct ForgeStageLanes: View {
                     .foregroundStyle(ForgeColor.text)
                 Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color)
                 Spacer(minLength: 8)
+                if let typical = typicalMin[stage] {
+                    Text("usually \(DurationText.words(typical))")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
                 Text(ForgeNightNeed.durationWords(Int(minutes.rounded())))
                     .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                    .lineLimit(1).fixedSize()
             }
             GeometryReader { geo in
                 ZStack(alignment: .topLeading) {
@@ -242,7 +264,35 @@ struct ForgeStageLanes: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [stage.label,
                                             (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale)),
-                                            ForgeNightNeed.durationWords(Int(minutes.rounded()))].joined(separator: ", ")))
+                                            ForgeNightNeed.durationWords(Int(minutes.rounded())),
+                                            typicalMin[stage].map { String(localized: "usually \(DurationText.words($0))") }]
+                                                .compactMap { $0 }.joined(separator: ", ")))
+    }
+
+    /// The four clock times the curve and the lanes are ruled at, each centred on its mark, the first and the last kept
+    /// inside the card.
+    private struct NightClockRow: View {
+        let start: Date
+        let end: Date
+
+        var body: some View {
+            Text(verbatim: " ").font(ForgeFont.axis).frame(maxWidth: .infinity)
+                .overlay {
+                    GeometryReader { geo in
+                        let width = geo.size.width, middle = geo.size.height / 2
+                        ForEach(Array(ForgeStageLanes.ticks(start: start, end: end).enumerated()), id: \.offset) { index, at in
+                            let label = Text(verbatim: ForgeStageLanes.clock.string(from: at))
+                                .font(ForgeFont.axis).monospacedDigit().foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                            switch index {
+                            case 0: label.frame(width: width, alignment: .leading)
+                            case 3: label.frame(width: width, alignment: .trailing)
+                            default: label.fixedSize().position(x: width * CGFloat(index) / 3, y: middle)
+                            }
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
+        }
     }
 
     /// The sleeping pulse as a curve whose colour climbs from blue to red with the beat, a dot on its lowest
@@ -298,18 +348,11 @@ struct ForgeStageLanes: View {
             }
             .chartXScale(domain: start...end)
             .chartYScale(domain: (lo - 6)...(hi + 2))
-            // The night's timeline under the curve: the same four marks the lanes below are ruled at.
+            // The same four marks the lanes below are ruled at; their times stand under the curve (`NightClockRow`).
             .chartXAxis {
-                AxisMarks(values: ForgeStageLanes.ticks(start: start, end: end)) { value in
+                AxisMarks(values: ForgeStageLanes.ticks(start: start, end: end)) { _ in
                     AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                     AxisTick(length: 4).foregroundStyle(ForgeColor.tertiary)
-                    AxisValueLabel(anchor: Self.anchor(value.index, of: 4)) {
-                        if let date = value.as(Date.self) {
-                            Text(verbatim: ForgeStageLanes.clock.string(from: date))
-                                .font(ForgeFont.axis).monospacedDigit()
-                                .foregroundStyle(ForgeColor.secondary)
-                        }
-                    }
                 }
             }
             // No bpm scale beside the curve: it would narrow the plot and pull its time marks off the lanes'.
@@ -330,11 +373,6 @@ struct ForgeStageLanes: View {
                 }
                 ChartReadingLayer(proxy, reader: reader, spots: spots) { StrandPalette.pulseColor(level: level($0.value ?? lo)) }
             }
-        }
-
-        /// The first label hangs right of its mark and the last left of it, so neither runs off the card.
-        private static func anchor(_ index: Int, of count: Int) -> UnitPoint {
-            index == 0 ? .topLeading : index == count - 1 ? .topTrailing : .top
         }
     }
 
@@ -564,7 +602,7 @@ struct ForgeSleepWeekStrip: View {
         f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
     }()
 
-    /// "7:46", the head's own spelling of a night (`9:14 h`), short enough for seven columns.
+    /// "7:46": the columns have no room for "7 h 46 min", which the line under them and VoiceOver say.
     private static func clockHours(_ hours: Double) -> String {
         let minutes = Int((hours * 60).rounded())
         return String(format: "%d:%02d", minutes / 60, minutes % 60)
@@ -618,7 +656,7 @@ struct ForgeSleepWeekStrip: View {
             }
         }
             // What the line across the bars is, once, in words.
-            Text("The line is what you need: \(Self.clockHours(needH))")
+            Text("The line is what you need: \(DurationText.words(needMin))")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 14)
