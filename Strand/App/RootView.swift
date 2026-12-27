@@ -519,7 +519,7 @@ struct RootView: View {
         case .trainingLoad: selection = .trainingLoad
         case .workouts: selection = .workouts
         case .activeWorkout: session.present()
-        case .cycle: selection = .health
+        case .cycle, .medication: selection = .health
         case .reports: selection = .roadmap
         }
     }

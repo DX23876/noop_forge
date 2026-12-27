@@ -13,10 +13,12 @@ enum CoreMedications {
         var doses: [MedicationPlan.Dose]
         var next: MedicationPlan.Reminder?
         var scopeText: String
+        /// Beside today's doses while one of them is late (`MedicationText.late`).
+        var lateText: String?
         /// Entries of the journal the list asks for today: the journal page leaves them out.
         var inJournal: [String]
     }
-    struct Day: Encodable { var day: String; var doses: [MedicationPlan.Dose] }
+    struct Day: Encodable { var day: String; var doses: [MedicationPlan.Dose]; var lateText: String? }
     struct ReminderWire: Encodable {
         var reminder: MedicationPlan.Reminder
         /// The words for the notification, the widget and the lock screen. They never contain a name.
@@ -40,8 +42,8 @@ enum CoreMedications {
             var out: [Day] = []
             var day = to
             while day >= from {
-                out.append(Day(day: day, doses: MedicationPlan.doses(on: day, medications: medications, answers: answers,
-                                                                    now: clock.now, timeZone: clock.timeZone)))
+                let doses = MedicationPlan.doses(on: day, medications: medications, answers: answers, now: clock.now, timeZone: clock.timeZone)
+                out.append(Day(day: day, doses: doses, lateText: MedicationText.late(doses, now: clock.now).map(CorePhrase.text)))
                 day = WallClock.shift(day, by: -1)
             }
             return out
@@ -52,9 +54,9 @@ enum CoreMedications {
         do {
             switch op {
             case "medications.state":
-                return CoreRead.json(State(today: today, medications: try await store.medications(),
-                                           doses: try await days(from: today, to: today).first?.doses ?? [], next: try await next(),
-                                           scopeText: CorePhrase.text(MedicationText.scope),
+                let now = try await days(from: today, to: today).first
+                return CoreRead.json(State(today: today, medications: try await store.medications(), doses: now?.doses ?? [], next: try await next(),
+                                           scopeText: CorePhrase.text(MedicationText.scope), lateText: now?.lateText,
                                            inJournal: try await MedicationJournal.covered(on: today, store: store).sorted()))
             case "medications.days":
                 // Newest first; `to` defaults to today, `count` to 7 days, a year at most.

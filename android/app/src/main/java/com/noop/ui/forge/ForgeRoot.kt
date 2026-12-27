@@ -174,6 +174,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
                     "journal" -> com.noop.notif.JournalNavigation.open.value = true
                     "breathe" -> com.noop.notif.StressCheckInNotifier.openBreathe.value = true
                     "alarms" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Alarms))
+                    "medication" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Medication))
                     "trainingLoad" -> covers.tapped.push(MoreRoute.Dest(MoreDest.TrainingLoad))
                     "workouts" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Workouts))
                     "cycle", "jetLag", "reports" -> covers.tappedPage = route.page

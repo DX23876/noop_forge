@@ -38,6 +38,9 @@ public enum QuickLog {
     public struct Item: Codable, Equatable, Sendable, Identifiable {
         public let id: String
         public let name: String
+        /// The name outside the app, in widgets and Shortcuts: a medicine is never named there, the wearer's own order
+        /// tells several apart (`outsideNames`).
+        public let outsideName: String
         /// The amount one tap enters, written out ("80 mg"), nil when it enters none.
         public let detail: String?
         public let symbol: String
@@ -93,24 +96,24 @@ public enum QuickLog {
         let day = LogicalDay.key(now)
         // What the medication list asks for today is ticked there.
         let covered = (try? await MedicationJournal.covered(on: day, store: reader.store)) ?? []
-        let entries = await JournalBook.entries(reader: reader, today: day, languageTag: languageTag).filter { !covered.contains($0.id) }
+        let entries = await JournalBook.entries(reader: reader, today: day, languageTag: languageTag)
         let recent = ((try? await reader.store.journalEvents(from: WeeklyDigestEngine.addDays(day, -89), to: day)) ?? [])
             .filter { $0.source == JournalEvent.Source.manual }
         var total: Double?
         if water != nil { total = await HydrationRead.history(store: reader.store, days: 1, now: now).last?.value }
         return Board(day: day, validUntil: turn(after: now),
-                     items: items(entries: entries, recent: recent, day: day, languageTag: languageTag,
+                     items: items(entries: entries.filter { !covered.contains($0.id) }, outside: outsideNames(entries, languageTag: languageTag), recent: recent, day: day, languageTag: languageTag,
                                   water: water, waterTotalML: total))
     }
 
     /// The items from what was read. Pure, so the rules are tested without a store.
-    static func items(entries: [JournalBook.Entry], recent: [JournalEvent], day: String, languageTag: String,
+    static func items(entries: [JournalBook.Entry], outside: [String: String] = [:], recent: [JournalEvent], day: String, languageTag: String,
                       water drink: Water?, waterTotalML: Double?) -> [Item] {
         let byId = Dictionary(grouping: recent, by: \.behaviourId)
         func item(_ e: JournalBook.Entry, name: String? = nil, amount: Double?, unit: String?) -> Item {
             let today = (byId[e.id] ?? []).filter { $0.day == day && $0.answer }
             let scale = today.compactMap(\.scale).last
-            return Item(id: e.id, name: name ?? e.name, detail: amount.map { text($0, unit: unit, languageTag: languageTag) },
+            return Item(id: e.id, name: name ?? e.name, outsideName: outside[e.id] ?? name ?? e.name, detail: amount.map { text($0, unit: unit, languageTag: languageTag) },
                         symbol: e.symbol, amount: amount, unit: amount == nil ? nil : unit,
                         steps: e.id == mood ? e.steps : [], medication: e.category == JournalBehaviourCategory.medication.rawValue,
                         active: e.active,
@@ -124,7 +127,7 @@ public enum QuickLog {
         }
         if let drink {
             let total = waterTotalML ?? 0
-            out.append(Item(id: water, name: drink.name,
+            out.append(Item(id: water, name: drink.name, outsideName: drink.name,
                             detail: drink.detail, symbol: "drop.fill", amount: Double(drink.ml), unit: nil, steps: [],
                             medication: false, active: true, loggedAt: nil, logged: total > 0,
                             tally: total > 0 ? drink.total(total) : nil,
@@ -146,6 +149,16 @@ public enum QuickLog {
             out.append(item(e, amount: amount, unit: last?.unit ?? e.unit))
         }
         return out
+    }
+
+    /// What each medicine is called where others can read along: "Medication", with a number when there are several. The
+    /// number follows the order of the journal, the used ones first, and does not change while the medication list asks for
+    /// one of them.
+    static func outsideNames(_ entries: [JournalBook.Entry], languageTag: String) -> [String: String] {
+        let mine = entries.filter { $0.category == JournalBehaviourCategory.medication.rawValue && !$0.archived && !$0.derived }
+            .sorted { ($0.active ? 0 : 1, $0.sortIndex, $0.id) < ($1.active ? 0 : 1, $1.sortIndex, $1.id) }
+        let word = JournalBehaviourNames.categoryName(.medication, languageTag: languageTag)
+        return Dictionary(mine.enumerated().map { ($1.id, mine.count > 1 ? "\(word) \($0 + 1)" : word) }, uniquingKeysWith: { a, _ in a })
     }
 
     static func text(_ amount: Double, unit: String?, languageTag: String) -> String {

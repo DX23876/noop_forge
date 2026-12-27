@@ -59,7 +59,7 @@ private fun SoberNoticePage(notice: JSONObject, onDismiss: () -> Unit, onYes: ()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val body = notice.getJSONArray("body").let { a -> List(a.length()) { a.getString(it) } }
         ForgeConsentPage(notice.getString("title"), body.first(), body.drop(1).zip(listOf(Icons.Rounded.LocalHospital, Icons.Rounded.Phone)) { text, icon -> ForgePoint(icon, text) },
-                         notice.getString("sourceName") to notice.getString("sourceUrl"), StudioText.t("I have read this"), StudioText.t("Not now"), onNo = onDismiss, onYes = onYes)
+                         noticeSources(notice).firstOrNull(), StudioText.t("I have read this"), StudioText.t("Not now"), moreSources = noticeSources(notice).drop(1), onNo = onDismiss, onYes = onYes)
     }
 
 /** The first day: the notice where there is one, then what and since when. Money and time are asked for and never needed. */

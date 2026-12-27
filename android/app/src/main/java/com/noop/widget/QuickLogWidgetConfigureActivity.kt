@@ -64,6 +64,7 @@ class QuickLogWidgetConfigureActivity : ComponentActivity() {
                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                     Text(stringResource(R.string.ql_choose_title), style = Forge.type.title1, color = Forge.colors.text)
                     Text(stringResource(R.string.ql_choose_text), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                    if (tiles.any { it.medication }) Text(com.noop.core.StudioText.t("Medicines have a number here, in the order of your journal."), style = Forge.type.subhead, color = Forge.colors.textSecondary)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         ForgeCard(Modifier.fillMaxWidth()) {
                             tiles.forEach { tile ->

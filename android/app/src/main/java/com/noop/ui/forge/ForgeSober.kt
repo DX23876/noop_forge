@@ -278,8 +278,10 @@ private fun SoberPath(milestones: List<JSONObject>) {
 internal fun SoberNotice(notice: JSONObject) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
     PrivateHeading(notice.getString("title"))
     notice.getJSONArray("body").let { body -> repeat(body.length()) { Text(body.getString(it), style = Forge.type.subhead, color = Forge.colors.text) } }
-    ForgeSourceLine(notice.getString("sourceName"), notice.getString("sourceUrl"))
+    noticeSources(notice).forEach { (name, url) -> ForgeSourceLine(name, url) }
 }
+
+internal fun noticeSources(notice: JSONObject): List<Pair<String, String>> = notice.optJSONArray("sources").jsonItems().map { it.getString("name") to it.getString("url") }
 
 /** What repeats, what followed in the nights, and what is known about it. */
 @Composable

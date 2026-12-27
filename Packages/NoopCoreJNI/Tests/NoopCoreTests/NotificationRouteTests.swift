@@ -17,6 +17,7 @@ final class NotificationRouteTests: XCTestCase {
         XCTAssertEqual(page("jetLag.profile", voice: .sleepNotices), .jetLag)
         XCTAssertEqual(page("smart-alarm-wake.1"), .alarms)
         XCTAssertEqual(page("training-rest-1"), .activeWorkout)
+        XCTAssertEqual(page("medication-1"), .medication)
         XCTAssertEqual(page("something else"), .today)
     }
 
@@ -57,6 +58,8 @@ final class NotificationRouteTests: XCTestCase {
         XCTAssertEqual(gone["inList"] as? Bool, false)
         XCTAssertEqual(try route(["inbox": "", "voice": "wind-down"])["page"] as? String, "windDown")
         XCTAssertEqual(try route(["inbox": "", "identifier": "smart-alarm-wake"])["page"] as? String, "alarms")
+        // What Android's reminder passes: its tag.
+        XCTAssertEqual(try route(["inbox": "", "identifier": "medication-0"])["page"] as? String, "medication")
         // The keys Android's notifiers send are voices of the core.
         for voice in NotificationVoice.allCases {
             XCTAssertEqual(try route(["inbox": "", "voice": voice.rawValue])["page"] as? String,

@@ -255,6 +255,13 @@ private fun MedicationDay(day: JSONObject, today: String, next: JSONObject?, bus
             }
         }
     }
+    MedicationLateLine(day.str("lateText"))
+}
+
+/** Under doses of which one is late: who knows what to do then, in the core's words. */
+@Composable
+internal fun MedicationLateLine(words: String?) {
+    words?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
 }
 
 /**

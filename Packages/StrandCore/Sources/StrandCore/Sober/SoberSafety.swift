@@ -18,6 +18,9 @@ public enum SoberSafety {
         /// Paragraphs, in this order.
         public let body: [CatalogPhrase]
         public let source: Source
+        /// Further sources, where one page alone does not carry every sentence.
+        public var more: [Source] = []
+        public var sources: [Source] { [source] + more }
     }
 
     static let withdrawal = Notice(
@@ -35,7 +38,7 @@ public enum SoberSafety {
 
     /// For a counter with a name of the wearer's own. It can be a sleeping pill, a painkiller or a kind of alcohol, and no
     /// list of words would catch every name, so it is always said. The NHS names withdrawal after a sudden stop and has
-    /// the doctor reduce the dose; seizures it names for alcohol (`withdrawal`), which the emergency line covers.
+    /// the doctor reduce the dose; that withdrawal can be dangerous, with seizures, it says on the page about alcohol, so both are named.
     static let ownHabit = Notice(
         id: "custom.withdrawal",
         title: CatalogPhrase("sober.notice.custom.title", "Before you stop"),
@@ -46,7 +49,8 @@ public enum SoberSafety {
                           "In that case, talk to a doctor before you stop. This counter does not replace that. For any other habit you can go on."),
             withdrawal.body[2],
         ],
-        source: Source(name: "NHS", url: "https://www.nhs.uk/medicines/diazepam/"))
+        source: Source(name: "NHS, diazepam", url: "https://www.nhs.uk/medicines/diazepam/"),
+        more: [Source(name: "NHS, alcohol use disorder", url: withdrawal.source.url)])
 
     /// The notice due before `kind` starts. For alcohol and for every name of one's own always: the app does not ask how
     /// much someone takes and does not judge from an answer whom the danger concerns; the text says it.

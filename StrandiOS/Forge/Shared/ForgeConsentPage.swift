@@ -20,6 +20,8 @@ struct ForgeConsentPage: View {
     var points: [Point] = []
     /// A study or service with its page.
     var source: (name: String, url: URL)?
+    /// Further ones, where a single page does not carry every sentence.
+    var moreSources: [(name: String, url: URL)] = []
     let yes: String
     var no = String(localized: "No, thanks")
     /// Where the yes can be taken back.
@@ -45,6 +47,7 @@ struct ForgeConsentPage: View {
                     .accessibilityElement(children: .combine)
                 }
                 if let source { ForgeSourceLine(name: source.name, url: source.url) }
+                ForEach(moreSources, id: \.url) { ForgeSourceLine(name: $0.name, url: $0.url) }
                 if let takenBack {
                     Text(verbatim: takenBack).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)

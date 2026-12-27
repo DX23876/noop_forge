@@ -72,7 +72,7 @@ enum QuickLogWidgetBridge {
         let lastDrink = repo.hydrationEntries(day: board.day).map(\.loggedAt).max()
         let tiles = board.items.map { item -> QuickLogWidgetSnapshot.Tile in
             let known = tokens[item.id]
-            return .init(id: item.id, name: item.name, detail: item.detail, symbol: item.symbol, amount: item.amount,
+            return .init(id: item.id, name: item.outsideName, detail: item.detail, symbol: item.symbol, amount: item.amount,
                          unit: item.unit, faces: item.steps.map { .init(value: $0.value, emoji: $0.emoji, word: $0.word) },
                          loggedAt: item.id == QuickLog.water ? lastDrink
                             : item.loggedAt.map { Date(timeIntervalSince1970: TimeInterval($0)) },

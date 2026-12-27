@@ -52,6 +52,7 @@ private struct DueDoseRows: View {
                         }
                     }
                 }
+                MedicationLateLine(doses: doses)
                 if let problem { Text(verbatim: problem).font(ForgeFont.caption).foregroundStyle(ForgeColor.text) }
             }
         }

@@ -22,6 +22,16 @@ public enum MedicationText {
     public static let scope = CatalogPhrase(
         "medications.scope", "This is a reminder and a tick list. For questions about a dose or about taking things together, ask your doctor or pharmacist.")
 
+    /// From here on an open dose is called late. ASSUMPTION: an hour; it only decides when the line below stands there.
+    static let lateAfter = 3_600
+
+    /// Beside doses of which one is late or was missed: who knows what to do then. The app says nothing about it itself.
+    /// Nil while none is.
+    public static func late(_ doses: [MedicationPlan.Dose], now: Int) -> CatalogPhrase? {
+        doses.contains { $0.isDue && now - $0.at >= lateAfter }
+            ? CatalogPhrase("medications.late", "Whether to still take a late dose or leave it out is in the leaflet. Your pharmacy knows too.") : nil
+    }
+
     /// Why something was not saved, beside the field it is about.
     public static func refusal(_ r: MedicationPlan.Refusal) -> CatalogPhrase {
         let id = "medications.refusal.\(r.rawValue)"

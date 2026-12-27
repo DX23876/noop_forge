@@ -18,7 +18,7 @@ enum NotificationRoute {
         /// The place a tip is about, read from the message (`HelpTips.topic(ofMessage:)`).
         case helpTopic
         case devices, backupSync, sleep, windDown, alarms, goals, trends, coach, breathe, journal, food, weight
-        case training, trainingLoad, workouts, activeWorkout, cycle, jetLag
+        case training, trainingLoad, workouts, activeWorkout, cycle, jetLag, medication
         /// The page with the reports the wearer sent.
         case reports
     }
@@ -56,11 +56,12 @@ enum NotificationRoute {
         }
     }
 
-    /// The page of a notification that is neither, by its request id: the wake alarm, the rest between two sets and a
-    /// warning during a workout. Nil for one that names none.
+    /// The page of a notification that is neither, by its request id: the wake alarm, the rest between two sets, a
+    /// warning during a workout and what is due on the medication list. Nil for one that names none.
     static func page(identifier: String) -> Page? {
         if identifier.hasPrefix("smart-alarm") { return .alarms }
         if identifier.hasPrefix("training-rest-") || identifier == "noop-live-workout-warning" { return .activeWorkout }
+        if identifier.hasPrefix("medication-") { return .medication }
         return nil
     }
 

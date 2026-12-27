@@ -48,7 +48,8 @@ struct LogMoodIntent: AppIntent {
     }
 }
 
-/// A medication from the wearer's journal, with the amount taken last.
+/// A medication from the wearer's journal, with the amount taken last. Named by its number: Shortcuts and Siri never say which
+/// medicine it is.
 struct MedicationEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Medication"
     static let defaultQuery = MedicationQuery()
@@ -74,14 +75,14 @@ struct MedicationQuery: EntityQuery {
     private func all() async -> [MedicationEntity] {
         guard let repo = await BackupDataIntent.repository(), let board = await QuickLogWidgetBridge.board(repo: repo) else { return [] }
         return board.items.filter(\.medication).map {
-            MedicationEntity(id: $0.id, name: $0.name, detail: $0.detail, amount: $0.amount, unit: $0.unit)
+            MedicationEntity(id: $0.id, name: $0.outsideName, detail: $0.detail, amount: $0.amount, unit: $0.unit)
         }
     }
 }
 
 struct LogMedicationIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Medication"
-    static let description = IntentDescription("Log a medication from your journal now, with the amount you entered last.")
+    static let description = IntentDescription("Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Medication")

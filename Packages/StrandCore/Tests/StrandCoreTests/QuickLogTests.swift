@@ -64,6 +64,18 @@ final class QuickLogTests: XCTestCase {
         XCTAssertEqual(moods.map(\.scale), [2])
     }
 
+    /// A widget and Shortcuts are read by others: no medicine is named there, and each is still told apart.
+    func testNoMedicineIsNamedOutsideTheApp() async throws {
+        let store = try await WhoopStore.inMemory()
+        let items = await QuickLog.board(reader: reader(store), languageTag: "en", water: nil, now: morning).items
+        let medicines = items.filter(\.medication)
+        XCTAssertGreaterThan(medicines.count, 1)
+        XCTAssertEqual(Set(medicines.map(\.outsideName)), Set((1...medicines.count).map { "\(word) \($0)" }))
+        for item in medicines { XCTAssertFalse(item.outsideName.contains(item.name), item.id) }
+        for item in items where !item.medication { XCTAssertEqual(item.outsideName, item.name) }
+    }
+    private var word: String { JournalBehaviourNames.categoryName(.medication, languageTag: "en") }
+
     func testAMedicationIsOfferedWithTheAmountTakenLastAndUndoRemovesOnlyTheTap() async throws {
         let store = try await WhoopStore.inMemory()
         try await JournalBook.add(store: store, day: "2026-12-05", id: "adhd_medication", amount: 30, unit: "mg", minuteOfDay: 480)
