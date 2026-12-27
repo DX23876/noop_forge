@@ -35,7 +35,7 @@ struct GoalListRow: View {
     var isTick = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    private var largeText: Bool { typeSize.isAccessibilitySize }
+    private var largeText: Bool { typeSize.isLargeText }
 
     private var valueText: some View {
         Text(value)

@@ -469,9 +469,10 @@ internal fun ForgeAgeLessHealthCard(output: CoreAgeLess.Output?, onOpen: () -> U
     val week = output?.weeks?.lastOrNull()
     AgeLessEntry(onOpen, wash = week?.let { ageTint(it.age - it.actualAge) }) {
         when {
-            week != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ForgeAgeEmber(week, Modifier.width(150.dp), compact = true)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            week != null -> LargeTextTiles(gap = 8.dp, alignment = Alignment.CenterVertically) { beside ->
+                // The figure stands inside the ring, which does not grow with the text.
+                FixedTextSize { ForgeAgeEmber(week, Modifier.width(150.dp), compact = true) }
+                Column(beside, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     week.pace?.let {
                         Text(StudioText.t("Aging speed"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
                         Text(paceText(it), color = if (it < 1) Forge.colors.chargeInk else Forge.colors.effortInk,

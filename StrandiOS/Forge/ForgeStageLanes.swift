@@ -227,11 +227,13 @@ struct ForgeStageLanes: View {
                       origin: TimeInterval, span: TimeInterval) -> some View {
         let color = StrandPalette.sleepStageColor(stage)
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(stage.label).font(ForgeFont.rowLabel)
-                    .foregroundStyle(ForgeColor.text)
-                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color.legibleText)
-                Spacer(minLength: 8)
+            LargeTextRow(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(stage.label).font(ForgeFont.rowLabel)
+                        .foregroundStyle(ForgeColor.text)
+                    Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color.legibleText)
+                }
+                LargeTextSpacer(minLength: 8)
                 if let typical = typicalMin[stage] {
                     Text("usually \(DurationText.words(typical))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

@@ -97,7 +97,7 @@ struct StudioYourWeekCard: View {
     /// The title with its kind sentence on the left and the one figure on the right; stacked when the text is large.
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if typeSize.isAccessibilitySize {
+            if typeSize.isLargeText {
                 VStack(alignment: .leading, spacing: 8) {
                     heading
                     figure
@@ -120,7 +120,7 @@ struct StudioYourWeekCard: View {
             Text(String(localized: "This week was …"))
                 .font(ForgeFont.rowLabel)
                 .foregroundStyle(ForgeColor.text)
-            if typeSize.isAccessibilitySize {
+            if typeSize.isLargeText {
                 VStack(alignment: .leading, spacing: 8) { chips }
             } else {
                 HStack(spacing: 8) { chips }
@@ -256,6 +256,8 @@ struct StudioWeekRing: View {
                     .minimumScaleFactor(0.6)
             }
             .padding(16)
+            // Inside a ring of fixed size: the words keep to it.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .onAppear {

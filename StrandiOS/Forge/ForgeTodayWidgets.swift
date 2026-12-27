@@ -457,10 +457,10 @@ struct ForgeTodayWidgetArea: View {
     @EnvironmentObject private var profile: ProfileStore
     @WatchedRepository(.refresh) private var repo: Repository
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// At the accessibility text sizes three tiles to a row cut their figures off ("51 bp…"); two fit.
+    /// Large text takes one tile to a row: two cut the usual off ("↘ usuall…"), three the figure itself ("51 bp…").
     private var columns: Int {
         let chosen = KeyMetricPrefs.columns(columnsRaw)
-        return dynamicTypeSize.isAccessibilitySize ? min(chosen, 2) : chosen
+        return dynamicTypeSize.isLargeText ? 1 : chosen
     }
 
     /// The placed widgets on show: AgeLess only while AgeLess is switched on, the cycle only for those it is
@@ -608,7 +608,7 @@ struct ForgeTodayWidgetArea: View {
     private var layoutChoices: some View {
         VStack(alignment: .leading, spacing: 12) {
             layoutChoice("Tiles per row") {
-                Picker("Tiles per row", selection: Binding(get: { columns }, set: { columnsRaw = $0 })) {
+                Picker("Tiles per row", selection: Binding(get: { KeyMetricPrefs.columns(columnsRaw) }, set: { columnsRaw = $0 })) {
                     ForEach(KeyMetricPrefs.columnChoices, id: \.self) { Text(verbatim: "\($0)").tag($0) }
                 }
             }
@@ -865,8 +865,8 @@ struct ForgeTodayTile: View {
     }
 
     @ViewBuilder private var tile: some View {
-        // Matches the area's columns: two at the accessibility text sizes, so not dense there.
-        let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isAccessibilitySize
+        // Matches the area's columns: one with large text, so not dense there.
+        let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isLargeText
         // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
         let phase = LoadPhase.of(read: !loading, hasValue: value != nil)
         let band = value == nil || numbersOnly ? nil : usualBand

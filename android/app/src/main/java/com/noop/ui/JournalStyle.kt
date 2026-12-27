@@ -124,7 +124,7 @@ internal fun JournalProgressRing(answered: Int, asked: Int, description: String)
         }
         if (done) {
             Icon(Icons.Rounded.Check, contentDescription = null, tint = effort, modifier = Modifier.size(22.dp))
-        } else {
+        } else if (!com.noop.ui.forge.isLargeText()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(answered.toString(), style = NoopType.headline, color = Palette.textPrimary)
                 Text(buildString { append('/'); append(asked) }, style = NoopType.footnote, color = Palette.textTertiary)

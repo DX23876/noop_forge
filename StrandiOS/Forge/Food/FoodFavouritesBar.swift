@@ -12,6 +12,7 @@ struct FoodFavouritesBar: View {
     let pickFood: (FoodItem) -> Void
     var editMeal: (FoodSavedMeal) -> Void = { _ in }
     var removeMeal: (FoodSavedMeal) -> Void = { _ in }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -44,15 +45,15 @@ struct FoodFavouritesBar: View {
             HStack(spacing: 12) {
                 FoodThumbnail(motif: motif, size: 40)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(ForgeFont.body.weight(.semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
-                    Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    Text(title).font(ForgeFont.body.weight(.semibold)).foregroundStyle(ForgeColor.text).lineLimit(typeSize.isLargeText ? 2 : 1)
+                    Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(typeSize.isLargeText ? 2 : 1)
                 }
                 Image(systemName: "plus").font(ForgeFont.caption.weight(.bold)).foregroundStyle(ForgeColor.nutritionInk)
             }
             .padding(.leading, 8)
             .padding(.trailing, 12)
             .padding(.vertical, 8)
-            .frame(maxWidth: 240, alignment: .leading)
+            .frame(maxWidth: typeSize.isLargeText ? 320 : 240, alignment: .leading)
             .background(ForgeCardSurface(radius: ForgeRadius.card))
             .contentShape(.rect)
         }

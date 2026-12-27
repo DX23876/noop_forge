@@ -400,11 +400,9 @@ internal fun CoachReadPreviewCard(vm: CoachViewModel) {
     NoopCard(padding = 14.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(StudioText.t("What the coach may read"), style = NoopType.headline, color = Palette.textPrimary)
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            com.noop.ui.forge.LargeTextPair(Modifier.heightIn(min = 48.dp)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { menu = true },
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(StudioText.t("Privacy level"), style = NoopType.subhead, color = Palette.textSecondary,
-                     modifier = Modifier.weight(1f))
+                leading = { Text(StudioText.t("Privacy level"), style = NoopType.subhead, color = Palette.textSecondary) }, trailing = {
                 Box {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(choices.firstOrNull { it.id == preview.mode }?.label.orEmpty(),
@@ -421,7 +419,7 @@ internal fun CoachReadPreviewCard(vm: CoachViewModel) {
                         }
                     }
                 }
-            }
+            })
             PreviewList(StudioText.t("Goes along when you ask"), preview.granted, granted = true)
             PreviewList(StudioText.t("Not at this level"), preview.withheld, granted = false)
             PreviewList(StudioText.t("Never goes along"),

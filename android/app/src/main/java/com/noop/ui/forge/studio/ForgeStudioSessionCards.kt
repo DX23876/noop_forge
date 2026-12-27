@@ -254,8 +254,10 @@ fun StudioWeekRing(done: Int, planned: Int, good: Boolean = false, size: Dp = 84
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (good) Icon(studioSymbol("checkmark"), contentDescription = null, tint = charge,
                            modifier = Modifier.size(12.dp).clearAndSetSemantics {})
-            Text(StudioText.t("%lld of %lld", done, planned), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold),
-                 color = Forge.colors.text, maxLines = 1)
+            com.noop.ui.forge.FixedTextSize {
+                Text(StudioText.t("%lld of %lld", done, planned), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold),
+                     color = Forge.colors.text, maxLines = 1)
+            }
         }
     }
 }

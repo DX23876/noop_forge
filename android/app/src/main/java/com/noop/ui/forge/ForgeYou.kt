@@ -128,9 +128,9 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
                 TodayHeaderBattery(viewModel, onBattery)
             }
             YouGroundFacts(viewModel, onAlarms = { onOpen(MoreDest.Alarms) })
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                YouTile(YouItem.Journal, Modifier.weight(1f)) { onOpen(MoreDest.Journal) }
-                YouTile(YouItem.Goals, Modifier.weight(1f)) { onOpen(MoreDest.Goals) }
+            LargeTextTiles { tile ->
+                YouTile(YouItem.Journal, tile) { onOpen(MoreDest.Journal) }
+                YouTile(YouItem.Goals, tile) { onOpen(MoreDest.Goals) }
             }
             ForgeFinishSetupLine(onFinishSetup)
             rememberAppPages()?.lists?.get("you")?.let { ForgeAllInGroups(it, onOpen = onOpen) }
@@ -157,14 +157,14 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
     val wake = rememberTomorrowWake(viewModel)
     val bed = wake.minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
-    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+    LargeTextTiles { tile ->
         YouFact(Icons.Rounded.Bedtime, stringResource(R.string.forge_you_sleep_need),
                 durationWords(need),
                 com.noop.core.StudioText.t(if (wind.hasLearnedSleepNeed) "from your nights" else "typical for adults"),
-                colors.rest, Modifier.weight(1f), onClick = null)
+                colors.rest, tile, onClick = null)
         YouFact(Icons.Rounded.Hotel, stringResource(R.string.forge_you_bedtime), bed.format(clock),
                 if (wakeSet) stringResource(R.string.forge_you_from_wake) else com.noop.core.StudioText.t("if you get up at %@", wake.format(clock)),
-                colors.rest, Modifier.weight(1f), onClick = onAlarms)
+                colors.rest, tile, onClick = onAlarms)
     }
 }
 
@@ -180,10 +180,11 @@ private fun YouFact(icon: ImageVector, label: String, value: String, source: Str
         Box(Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = tint.legibleOnWash(0.15f), modifier = Modifier.size(16.dp))
         }
+        val lines = if (isLargeText()) Int.MAX_VALUE else 2
         Column {
-            Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+            Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = lines)
             Text(value, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            Text(source, style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = colors.textTertiary, maxLines = 2)
+            Text(source, style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = colors.textTertiary, maxLines = lines)
         }
     }
 }
@@ -225,11 +226,12 @@ private fun YouTile(item: YouItem, modifier: Modifier, onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick).padding(ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         ForgeMenuIcon(item.icon, item.tint(), 36.dp)
+        val large = isLargeText()
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(item.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.text, maxLines = 1)
+                 color = colors.text, maxLines = if (large) Int.MAX_VALUE else 1)
             Text(item.subRes?.let { stringResource(it) } ?: "", style = Forge.type.caption, color = colors.textSecondary,
-                 minLines = 2, maxLines = 2)
+                 minLines = if (large) 1 else 2, maxLines = if (large) Int.MAX_VALUE else 2)
         }
     }
 }

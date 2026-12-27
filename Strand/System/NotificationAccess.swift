@@ -39,14 +39,14 @@ enum NotificationAccess {
 struct NotificationsOffRow: View {
     var body: some View {
         SettingsList {
-            HStack(alignment: .center, spacing: NoopMetrics.space3) {
+            LargeTextRow(spacing: NoopMetrics.space3, stackedSpacing: NoopMetrics.space3) {
                 Label {
                     Text("Notifications for NOOP Forge are off in your system settings, so these alerts cannot appear.")
                         .settingsCaption()
                 } icon: {
                     Image(systemName: "bell.slash.fill").foregroundStyle(StrandPalette.statusWarningForeground)
                 }
-                Spacer(minLength: NoopMetrics.space2)
+                LargeTextSpacer(minLength: NoopMetrics.space2)
                 Button("Open Settings") { NotificationAccess.openSettings() }
                     .buttonStyle(.noopBordered)
             }

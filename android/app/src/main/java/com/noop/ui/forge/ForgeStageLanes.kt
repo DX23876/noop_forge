@@ -338,13 +338,15 @@ private fun LaneRow(stage: String, minutes: Int, percent: Int, typical: Double?,
     val usual = typical?.let { com.noop.core.StudioText.t("usually %@", durationWords(it)) }
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = listOfNotNull(label, percentText, duration, usual).joinToString(", ") },
            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color.legibleText(), maxLines = 1)
-            Spacer(Modifier.weight(1f))
+        LargeTextPair(gap = 8.dp, stackedGap = 2.dp, leading = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
+                Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color.legibleText(), maxLines = 1)
+            }
+        }, trailing = { LargeTextRow {
             if (usual != null) Text(usual, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
             Text(duration, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-        }
+        } })
         Canvas(Modifier.fillMaxWidth().height(22.dp)) {
             val w = size.width
             val h = size.height
