@@ -77,7 +77,7 @@ final class PlusMenuTests: XCTestCase {
         }
         try await store.saveFastingWindow(.init(startTs: Int(now.timeIntervalSince1970) - 17 * 3_600, targetMinutes: 16 * 60, createdTs: 0))
         let board = await QuickLog.board(reader: StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: []),
-                                         languageTag: "en", water: .init(ml: 250, name: "Water"), now: now)
+                                         languageTag: "en", water: .init(ml: 250, name: "Water", detail: "250 ml", total: { "\(Int($0)) ml" }), now: now)
         let facts = await PlusMenu.facts(store: store, board: board, weighInDaysKeys: ["2026-11-30", "2026-11-23", "2026-11-16", "2026-11-16"], now: now)
         XCTAssertEqual(facts.weighInDaysAgo, [7, 14, 21])
         XCTAssertEqual(facts.journalDays, 5)

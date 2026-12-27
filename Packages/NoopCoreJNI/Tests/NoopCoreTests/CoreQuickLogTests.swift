@@ -11,7 +11,7 @@ final class CoreQuickLogTests: XCTestCase {
         return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any], out)
     }
     private func item(_ id: String, at: Int, _ reader: StoreReader) async throws -> [String: Any]? {
-        let board = try await call("journal.quickBoard", ["lang": "en", "waterMl": 250, "at": at], reader)
+        let board = try await call("journal.quickBoard", ["lang": "en", "waterUnits": "metric", "at": at], reader)
         return (board["items"] as? [[String: Any]])?.first { $0["id"] as? String == id }
     }
 
@@ -43,6 +43,21 @@ final class CoreQuickLogTests: XCTestCase {
         XCTAssertEqual(undone["ok"] as? Bool, true)
         let gone = try await item("caffeine", at: now, reader)
         XCTAssertEqual(gone?["logged"] as? Bool, false)
+    }
+
+    /// The water tile is written in the unit the phone sends: a cup and the day's total.
+    func testTheWaterTileFollowsTheUnit() async throws {
+        let reader = StoreReader(store: try await WhoopStore.inMemory(), activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = Int(Date().timeIntervalSince1970)
+        for (units, cup, detail, total) in [("metric", 250.0, "250 ml", "0.3 L"), ("imperial", 237.0, "8 fl oz", "16 fl oz")] {
+            _ = try await call("journal.quickLog", ["id": "water", "token": units, "amount": units == "metric" ? 250 : 237, "at": now], reader)
+            let board = try await call("journal.quickBoard", ["lang": "en", "waterUnits": units, "at": now], reader)
+            let water = (board["items"] as? [[String: Any]])?.first { $0["id"] as? String == "water" }
+            XCTAssertEqual(water?["amount"] as? Double, cup)
+            XCTAssertEqual(water?["detail"] as? String, detail)
+            // The decimal mark is the reader's, so this Mac's language decides it.
+            XCTAssertEqual((water?["tally"] as? String)?.replacingOccurrences(of: ",", with: "."), total)
+        }
     }
 
     func testAMoodReplacesTheDaysMood() async throws {

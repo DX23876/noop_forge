@@ -2186,7 +2186,8 @@ struct ForgeTodayView: View {
         case .drink:
             NavigationLink(value: TabRoute.hydration) {
                 factRow(symbol: "drop.fill", tint: StrandPalette.metricCyan, title: String(localized: "Drink"), detail: nil,
-                        time: time(entry), value: UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: value))), unit: "L")
+                        time: time(entry), value: WaterText.number(WaterText.units.total(value)),
+                        unit: WaterText.unit(WaterText.units.total(value).measure))
                     .forgeEventTile()
             }
             .buttonStyle(LiquidPressStyle())

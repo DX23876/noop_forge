@@ -301,19 +301,13 @@ struct ForgeLogSheet: View {
             }
             Spacer(minLength: 8)
             addWater("+ Cup", ml: HydrationStore.localCupML)
-            addWater("+ Bottle", ml: HydrationGoal.bottleML)
+            addWater("+ Bottle", ml: WaterText.units.bottleMl)
         }
         .frame(minHeight: 52)
         .forgeCard(radius: ForgeRadius.card, padding: 12)
     }
 
-    private var waterText: String {
-        if UnitPrefs.bodySystem == .imperial { return RaceUnits.drink(waterML ?? 0) }
-        return Measurement(value: HydrationGoal.litres(fromML: waterML ?? 0), unit: UnitVolume.liters)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
-                                    numberFormatStyle: .number.precision(.fractionLength(1)))
-                .locale(AppLanguage.activeLocale))
-    }
+    private var waterText: String { WaterText.total(waterML ?? 0) }
 
     private func addWater(_ title: LocalizedStringKey, ml: Int) -> some View {
         Button {

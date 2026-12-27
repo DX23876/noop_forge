@@ -45,10 +45,6 @@
       "Capturing. $value milliseconds RMSSD so far. $sub."
     ],
     [
-      "android/app/src/main/java/com/noop/ui/HydrationScreen.kt",
-      "of %.1f L"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/InsightsScreen.kt",
       "r = %+.2f"
     ],

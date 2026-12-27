@@ -2684,9 +2684,13 @@ final class AICoachEngine: ObservableObject {
             let logged = history.filter { $0.value > 0 }
             guard !logged.isEmpty else { return "No hydration logged in the last \(days) days." }
             let goal = repo.hydrationGoalML(profileSex: repo.coachProfile().sex)
-            var lines = ["HYDRATION LOG (ml per day, today's goal \(goal) ml, last \(days) days):"]
+            // Metric days in whole millilitres, imperial ones in the fluid ounces the app shows, so the reply names them
+            // the same way.
+            let units = WaterText.units
+            func amount(_ ml: Double) -> String { let f = units.drink(ml); return f.text() + " " + f.measure.rawValue }
+            var lines = ["HYDRATION LOG (per day, today's goal \(amount(Double(goal))), last \(days) days):"]
             for (day, ml) in history.reversed() where ml > 0 {
-                lines.append("  • \(day): \(Int(ml.rounded())) ml")
+                lines.append("  • \(day): \(amount(ml))")
             }
             return lines.joined(separator: "\n")
 

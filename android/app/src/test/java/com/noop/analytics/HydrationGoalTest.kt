@@ -79,25 +79,4 @@ class HydrationGoalTest {
         assertEquals(3200, HydrationGoal.roundToNearest(3224, 50))
         assertEquals(3250, HydrationGoal.roundToNearest(3226, 50))
     }
-
-    // ── Quick-log amounts (the three tap sizes) ──────────────────────────────────
-
-    @Test fun quick_log_amounts() {
-        assertEquals(30, HydrationGoal.SIP_ML)
-        assertEquals(237, HydrationGoal.CUP_ML)
-        assertEquals(500, HydrationGoal.BOTTLE_ML)
-    }
-
-    /** As Swift's `testCupFollowsTheRegion`: 8 fl oz in the US-customary regions, 250 ml elsewhere and unknown. */
-    @Test fun cup_follows_the_region() {
-        assertEquals(237, HydrationGoal.cupMl("US"))
-        assertEquals(237, HydrationGoal.cupMl("us"))
-        assertEquals(237, HydrationGoal.cupMl("LR"))
-        assertEquals(237, HydrationGoal.cupMl("MM"))
-        assertEquals(250, HydrationGoal.cupMl("DE"))
-        assertEquals(250, HydrationGoal.cupMl("GB"))
-        assertEquals(250, HydrationGoal.cupMl("CA"))
-        assertEquals(250, HydrationGoal.cupMl(""))
-        assertEquals(250, HydrationGoal.cupMl(null))
-    }
 }

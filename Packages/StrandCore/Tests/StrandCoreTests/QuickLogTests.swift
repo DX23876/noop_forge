@@ -42,8 +42,8 @@ final class QuickLogTests: XCTestCase {
         }
         let points = try await store.metricSeries(deviceId: "hydration", key: "hydration", from: day, to: day)
         XCTAssertEqual(points.map(\.value), [500])
-        let board = await QuickLog.board(reader: reader(store), languageTag: "en", water: .init(ml: 250, name: "Water"), now: morning)
-        XCTAssertEqual(board.items.first { $0.id == "water" }?.tally, "0.5 l")
+        let board = await QuickLog.board(reader: reader(store), languageTag: "en", water: .init(ml: 250, name: "Water", detail: "250 ml", total: { "\(Int($0)) ml" }), now: morning)
+        XCTAssertEqual(board.items.first { $0.id == "water" }?.tally, "500 ml")
         let hidden = await QuickLog.board(reader: reader(store), languageTag: "en", water: nil, now: morning)
         XCTAssertFalse(hidden.items.contains { $0.id == "water" }, "water is only offered while it is tracked")
     }

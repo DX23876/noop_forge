@@ -21,11 +21,18 @@ public enum QuickLog {
     /// coffee. Assumption: two seconds is longer than a double tap and shorter than anyone needs for a second entry.
     public static let settleSeconds = 2
 
-    /// One drink as a tap enters it, handed in while water is tracked; the phone names it in its language.
+    /// One drink as a tap enters it, handed in while water is tracked; the phone writes it in its language and unit
+    /// (`WaterText.quickLog`).
     public struct Water: Sendable {
         public let ml: Int
         public let name: String
-        public init(ml: Int, name: String) { self.ml = ml; self.name = name }
+        /// The amount written out ("250 ml", "8 fl oz").
+        public let detail: String
+        /// The day's millilitres written out.
+        public let total: @Sendable (Double) -> String
+        public init(ml: Int, name: String, detail: String, total: @escaping @Sendable (Double) -> String) {
+            self.ml = ml; self.name = name; self.detail = detail; self.total = total
+        }
     }
 
     public struct Item: Codable, Equatable, Sendable, Identifiable {
@@ -116,9 +123,9 @@ public enum QuickLog {
         if let drink {
             let total = waterTotalML ?? 0
             out.append(Item(id: water, name: drink.name,
-                            detail: "\(drink.ml) ml", symbol: "drop.fill", amount: Double(drink.ml), unit: nil, steps: [],
+                            detail: drink.detail, symbol: "drop.fill", amount: Double(drink.ml), unit: nil, steps: [],
                             medication: false, active: true, loggedAt: nil, logged: total > 0,
-                            tally: total > 0 ? JournalInsights.stepNumber((total / 100).rounded() / 10, languageTag: languageTag) + " l" : nil,
+                            tally: total > 0 ? drink.total(total) : nil,
                             scale: nil))
         }
         if let feeling = entries.first(where: { $0.id == mood }) { out.append(item(feeling, amount: nil, unit: nil)) }

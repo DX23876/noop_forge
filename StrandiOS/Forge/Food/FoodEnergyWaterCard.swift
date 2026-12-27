@@ -4,6 +4,7 @@ import StrandDesign
 import StrandAnalytics
 import StrandCore
 import WhoopStore
+import StrandTraining
 
 /// The day's burn and drinking on the Nutrition page, as two rows of one card (unslop round, 2026-12-19).
 ///
@@ -13,6 +14,9 @@ import WhoopStore
 struct FoodEnergyWaterCard: View {
     @WatchedRepository(.derived, .hydration, .data(.series)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
+    /// Observed, so the card redraws when the wearer changes the unit.
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
+    private var units: WaterUnits { WaterUnits(stored: unitSystemRaw) }
     @State private var energy: DailyEnergySummary? = FoodEnergyWaterCard.keptEnergy
     @State private var totalML: Double? = ForgeLastValues.value(ForgeLastValues.dayKey("hydration.total"))
     private static var keptEnergy: DailyEnergySummary? {
@@ -32,8 +36,8 @@ struct FoodEnergyWaterCard: View {
             NavigationLink(value: TabRoute.hydration) {
                 ForgeRow(systemImage: "drop.fill", tint: StrandPalette.metricCyan,
                          title: String(localized: "Hydration"), subtitle: waterGoalLine,
-                         value: totalML.map { UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: $0))) },
-                         unit: "L")
+                         value: totalML.map { WaterText.number(units.total($0)) },
+                         unit: WaterText.unit(units.total(0).measure))
             }
             .buttonStyle(.plain)
         }
@@ -42,14 +46,13 @@ struct FoodEnergyWaterCard: View {
         .task(id: [AnyHashable(repo.derivedReload), AnyHashable(repo.reloadKey(.series))]) { await load() }
     }
 
-    /// "of 4.2 L · 38 %", from the same goal the Drinking page uses.
+    /// "of 4.2 L · 38 %" or "of 142 fl oz · 38 %", from the same goal the Drinking page uses.
     private var waterGoalLine: String? {
         guard let totalML else { return nil }
         let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
         guard goal > 0 else { return nil }
-        let litres = UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: goal)))
         let share = (totalML / goal).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
-        return String(localized: "of \(litres) L") + " · " + share
+        return String(localized: "of \(WaterText.total(goal, units: units))") + " · " + share
     }
 
     private static func number(_ value: Double) -> String {

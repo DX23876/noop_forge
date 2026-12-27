@@ -72,7 +72,7 @@ struct LogWidgetProvider: AppIntentTimelineProvider {
 }
 
 private extension QuickLogWidgetSnapshot {
-    /// The widget gallery's picture: names only, nothing logged.
+    /// The widget gallery's picture: names only, nothing logged. The water amount is the app's own, in the wearer's unit.
     static var sample: QuickLogWidgetSnapshot {
         func tile(_ id: String, _ name: String, _ detail: String?, _ symbol: String, faces: [Face] = []) -> Tile {
             Tile(id: id, name: name, detail: detail, symbol: symbol, amount: nil, unit: nil, faces: faces, loggedAt: nil,
@@ -80,7 +80,7 @@ private extension QuickLogWidgetSnapshot {
         }
         return QuickLogWidgetSnapshot(tiles: [
             tile("caffeine", String(localized: "Coffee"), "80 mg", "cup.and.saucer.fill"),
-            tile("water", String(localized: "Water"), "250 ml", "drop.fill"),
+            tile("water", String(localized: "Water"), load()?.tiles.first { $0.id == "water" }?.detail ?? "250 ml", "drop.fill"),
             tile("mood", String(localized: "Mood"), nil, "face.smiling",
                  faces: ["😞", "🙁", "😐", "🙂", "😄"].enumerated().map { Face(value: $0 + 1, emoji: $1, word: "") }),
         ], validUntil: .distantFuture)

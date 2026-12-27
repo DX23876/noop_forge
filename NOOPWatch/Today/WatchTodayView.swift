@@ -431,13 +431,14 @@ struct TodayWaterTile: View {
     let ctx: TodayContext
 
     var body: some View {
+        let total = ctx.waterUnits.drink(ctx.hydrationMl)
         WatchTile(title: String(localized: "Water"), symbol: "drop.fill", color: ForgeWatchPalette.hydration) {
-            TodayValueLine(value: TodayFormat.whole(ctx.hydrationMl), unit: String(localized: "ml"))
+            TodayValueLine(value: total.localized, unit: WatchLogText.waterUnit(total.measure))
             if let goal = ctx.hydrationGoalMl, goal > 0 {
                 ProgressView(value: min(1, ctx.hydrationMl / goal))
                     .tint(ForgeWatchPalette.hydration)
                     .watchDimmable()
-                TodayCaption(String(localized: "of \(TodayFormat.whole(goal)) ml"))
+                TodayCaption(String(localized: "of \(WatchLogText.water(ctx.waterUnits.drink(goal)))"))
             }
         }
     }

@@ -594,9 +594,8 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     /// 04:00 the wrist keeps the evening's water as the phone does instead of an empty new day.
     static func hydration(model: AppModel, day: String, now: Date) async -> WatchStateBundle.Hydration {
         let repo = model.repo
-        let custom = UserDefaults.standard.object(forKey: HydrationStore.customSizeKey) as? Int ?? HydrationStore.localCupML
-        let presets = Array(Set([HydrationGoal.sipML, HydrationStore.localCupML, HydrationGoal.bottleML, custom]))
-            .filter { $0 > 0 }.sorted().map(Double.init)
+        let custom = UserDefaults.standard.object(forKey: HydrationStore.customSizeKey) as? Int
+        let presets = WaterText.units.wristAmounts(custom: custom).map(Double.init)
         let total = await repo.hydrationTotal(day: HydrationRead.day(of: now))
         return WatchStateBundle.Hydration(day: day, totalMl: total,
                                           goalMl: Double(repo.hydrationGoalML(profileSex: model.profile.sex)),
