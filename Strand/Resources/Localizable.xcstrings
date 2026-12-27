@@ -1049921,6 +1049921,238 @@
           }
         }
       }
+    },
+    "You tick it in your medication list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hakst es in deiner Medikamentenliste ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo marcas en tu lista de medicamentos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu le coches dans ta liste de médicaments."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spunti nella tua lista dei farmaci."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhaczasz to na swojej liście leków."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcas na tua lista de medicamentos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты отмечаешь это в своём списке лекарств."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在药物清单中打勾即可。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在藥物清單中打勾即可。"
+          }
+        }
+      }
+    },
+    "Not saved. Check the name and the amounts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gesichert. Prüfe Name und Mengen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha guardado. Revisa el nombre y las cantidades."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré. Vérifie le nom et les quantités."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato. Controlla il nome e le quantità."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano. Sprawdź nazwę i ilości."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi guardado. Verifica o nome e as quantidades."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено. Проверь название и количества."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未保存。请检查名称和用量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存。請檢查名稱和用量。"
+          }
+        }
+      }
+    },
+    "Write supplements to Health Connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Präparate an Health Connect schreiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir suplementos en Health Connect"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire les compléments dans Health Connect"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi gli integratori su Health Connect"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuj suplementy w Health Connect"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever suplementos no Health Connect"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывать добавки в Health Connect"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将补充剂写入 Health Connect"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將補充劑寫入 Health Connect"
+          }
+        }
+      }
+    },
+    "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du als genommen markierst, geht mit den Mengen vom Etikett an Health Connect. Lass das aus, wenn eine andere App es dort schon einträgt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que marcas como tomado va a Health Connect con las cantidades de la etiqueta. Déjalo desactivado si otra app ya lo escribe allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tu marques comme pris est envoyé à Health Connect avec les quantités de l'étiquette. Laisse désactivé si une autre appli l'y écrit déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che segni come assunto va su Health Connect con le quantità dell'etichetta. Lascia disattivato se un'altra app lo scrive già lì."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co oznaczysz jako przyjęte, trafia do Health Connect z ilościami z etykiety. Zostaw wyłączone, jeśli inna aplikacja już tam to zapisuje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que marcas como tomado vai para o Health Connect com as quantidades do rótulo. Deixa desativado se outra app já o escreve lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что ты отмечаешь как принятое, попадает в Health Connect с количествами с этикетки. Оставь выключенным, если другое приложение уже записывает это туда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你标记为已服用的内容会连同标签上的用量写入 Health Connect。如果其他应用已经在那里写入，请保持关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你標記為已服用的內容會連同標籤上的用量寫入 Health Connect。如果其他應用程式已經在那裡寫入，請保持關閉。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

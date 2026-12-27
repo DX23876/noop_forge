@@ -9423,5 +9423,9 @@
   "Whether to still take a late dose or leave it out is in the leaflet. Your pharmacy knows too.": "是否还要补服晚了的一剂，或者直接跳过，说明书里有写。你的药房也知道。",
   "Medicines have a number here, in the order of your journal.": "药物在这里有一个编号，顺序与你的日志一致。",
   "Pick up to four entries this widget logs with one tap. Medicines have a number here, in the order of your journal.": "最多选择四个条目，此小组件可一键记录。药物在这里有一个编号，顺序与你的日志一致。",
-  "Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.": "立即记录日志中的一种药物，数量为你上次输入的数量。药物在这里有一个编号，顺序与你的日志一致。"
+  "Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.": "立即记录日志中的一种药物，数量为你上次输入的数量。药物在这里有一个编号，顺序与你的日志一致。",
+  "You tick it in your medication list.": "你在药物清单中打勾即可。",
+  "Not saved. Check the name and the amounts.": "未保存。请检查名称和用量。",
+  "Write supplements to Health Connect": "将补充剂写入 Health Connect",
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "你标记为已服用的内容会连同标签上的用量写入 Health Connect。如果其他应用已经在那里写入，请保持关闭。"
 }

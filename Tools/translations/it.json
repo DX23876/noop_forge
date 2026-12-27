@@ -9420,5 +9420,9 @@
   "Whether to still take a late dose or leave it out is in the leaflet. Your pharmacy knows too.": "Se prendere ancora una dose in ritardo o saltarla è scritto nel foglietto illustrativo. Anche la tua farmacia lo sa.",
   "Medicines have a number here, in the order of your journal.": "I farmaci hanno qui un numero, nell'ordine del tuo diario.",
   "Pick up to four entries this widget logs with one tap. Medicines have a number here, in the order of your journal.": "Scegli fino a quattro voci che questo widget registra con un tocco. I farmaci hanno qui un numero, nell'ordine del tuo diario.",
-  "Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.": "Registra subito un farmaco dal tuo diario, con la quantità inserita l'ultima volta. I farmaci hanno qui un numero, nell'ordine del tuo diario."
+  "Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.": "Registra subito un farmaco dal tuo diario, con la quantità inserita l'ultima volta. I farmaci hanno qui un numero, nell'ordine del tuo diario.",
+  "You tick it in your medication list.": "Lo spunti nella tua lista dei farmaci.",
+  "Not saved. Check the name and the amounts.": "Non salvato. Controlla il nome e le quantità.",
+  "Write supplements to Health Connect": "Scrivi gli integratori su Health Connect",
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "Ciò che segni come assunto va su Health Connect con le quantità dell'etichetta. Lascia disattivato se un'altra app lo scrive già lì."
 }

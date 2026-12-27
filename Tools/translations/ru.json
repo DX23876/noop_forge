@@ -9309,5 +9309,9 @@
   "Whether to still take a late dose or leave it out is in the leaflet. Your pharmacy knows too.": "Принимать ли пропущенную дозу с опозданием или пропустить её, написано в инструкции. Это знает и твоя аптека.",
   "Medicines have a number here, in the order of your journal.": "У лекарств здесь есть номер, в порядке твоего дневника.",
   "Pick up to four entries this widget logs with one tap. Medicines have a number here, in the order of your journal.": "Выбери до четырёх записей, которые этот виджет вносит одним касанием. У лекарств здесь есть номер, в порядке твоего дневника.",
-  "Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.": "Вносит сейчас лекарство из твоего дневника с количеством, введённым в прошлый раз. У лекарств здесь есть номер, в порядке твоего дневника."
+  "Log a medication from your journal now, with the amount you entered last. Medicines have a number here, in the order of your journal.": "Вносит сейчас лекарство из твоего дневника с количеством, введённым в прошлый раз. У лекарств здесь есть номер, в порядке твоего дневника.",
+  "You tick it in your medication list.": "Ты отмечаешь это в своём списке лекарств.",
+  "Not saved. Check the name and the amounts.": "Не сохранено. Проверь название и количества.",
+  "Write supplements to Health Connect": "Записывать добавки в Health Connect",
+  "What you mark as taken goes to Health Connect with the amounts on its label. Leave this off if another app already writes them there.": "То, что ты отмечаешь как принятое, попадает в Health Connect с количествами с этикетки. Оставь выключенным, если другое приложение уже записывает это туда."
 }
