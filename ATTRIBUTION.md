@@ -254,6 +254,9 @@ subset or renamed, as the OFL requires for a reserved name.
 The app's Acknowledgements screen says the same on iOS and Android: "The Lumen look is based on Aura by @gdorgian."
 
 ## Other
+- **Tesseract** (`tesseract-ocr/tesseract`, through `adaptech-cz/Tesseract4Android`) and its language files
+  (`tesseract-ocr/tessdata_fast` 4.1.0: German, English, Russian, simplified and traditional Chinese), Apache-2.0.
+  They read food labels, pasted plans and lab reports from a photo on Android, on the phone only. Unmodified.
 - **GRDB.swift** (`groue/GRDB.swift`) — SQLite persistence (via Swift Package Manager).
 - **MarkdownUI** (`gonzalezreal/swift-markdown-ui`) — renders the AI Coach's Markdown
   replies (via Swift Package Manager).
