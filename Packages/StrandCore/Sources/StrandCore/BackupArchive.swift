@@ -300,7 +300,7 @@ public enum BackupArchive {
         // #1410: manifest LAST (after the DB + optional settings) and ALWAYS written — even a legacy
         // nil-settings backup states which build produced it.
         let tmpManifest = scratchRoot.appendingPathComponent("manifest-\(UUID().uuidString).json")
-        try manifest(manifestJSON, withFingerprint: try sha256Hex(ofFileAt: dbURL)).write(to: tmpManifest)
+        try manifest(manifestJSON, withFingerprint: try FileHash.sha256Hex(of: dbURL)).write(to: tmpManifest)
         defer { try? fm.removeItem(at: tmpManifest) }
         try archive.addEntry(with: BackupManifest.entryName, fileURL: tmpManifest, compressionMethod: .deflate)
     }
@@ -655,18 +655,6 @@ public enum BackupArchive {
         guard var fields = (try? JSONSerialization.jsonObject(with: manifest)) as? [String: Any] else { return manifest }
         fields[fingerprintKey] = fingerprint
         return (try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])) ?? manifest
-    }
-
-    /// SHA-256 of the file at `url` as 64 lowercase hex digits, read in 1 MiB pieces so a multi-gigabyte
-    /// database never sits in memory.
-    private static func sha256Hex(ofFileAt url: URL) throws -> String {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        var hasher = SHA256()
-        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
-            hasher.update(data: chunk)
-        }
-        return hex(hasher.finalize())
     }
 
     private static func hex(_ digest: SHA256.Digest) -> String {

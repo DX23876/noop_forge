@@ -1,5 +1,5 @@
 import Foundation
-import CryptoKit
+import StrandCore
 
 /// The coach memory's embedding model on the iPhone (owner, 2026-12-12): no longer inside the app but downloaded once,
 /// in the setup or from the coach's settings, from the fork's own release and checked against the pinned SHA-256
@@ -120,12 +120,6 @@ final class CoachMemoryModelDownload: ObservableObject {
 
     /// SHA-256 of a file read in 1 MB pieces, as lowercase hex; nil when it cannot be read.
     nonisolated static func hash(of file: URL) -> String? {
-        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
-        defer { try? handle.close() }
-        var hasher = SHA256()
-        while let chunk = try? handle.read(upToCount: 1 << 20), !chunk.isEmpty {
-            hasher.update(data: chunk)
-        }
-        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+        try? FileHash.sha256Hex(of: file)
     }
 }
