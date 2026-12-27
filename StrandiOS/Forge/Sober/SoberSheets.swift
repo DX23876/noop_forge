@@ -234,7 +234,7 @@ private struct SoberUrgeSheet: View {
     var body: some View {
         SoberForm(title: "An urge", save: save) {
             Section("How strong is it?") {
-                FlowLayout(spacing: 8) {
+                ForgeFlowLayout(spacing: 8) {
                     ForEach(1...5, id: \.self) { level in
                         ForgeChoiceChip(title: SoberText.strength(level).words, isOn: strength == level) { strength = level }
                     }

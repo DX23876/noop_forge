@@ -1156,7 +1156,7 @@ private fun NotificationsOffCard() {
 private fun notificationsAllowed(context: Context): Boolean =
     androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-private fun openNotificationSettings(context: Context) {
+internal fun openNotificationSettings(context: Context) {
     runCatching {
         context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName))

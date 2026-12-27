@@ -20,7 +20,7 @@ import WhoopStore
 ///   (`refresh`).
 /// - `morningOwner` for a morning voice planned ahead: one of the switched-on morning voices says the morning.
 ///
-/// Not voices, and never asked: the smart alarm, the rest timer and live workout warnings (`NotificationExemption`).
+/// Not voices, and never asked: the smart alarm, the rest timer, live workout warnings and the medication reminder (`NotificationExemption`).
 enum VoiceGate {
     /// The voice a notification speaks for, in its `userInfo`.
     static let voiceKey = "noop.voice"

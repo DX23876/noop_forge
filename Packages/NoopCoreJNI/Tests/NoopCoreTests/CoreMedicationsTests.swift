@@ -68,5 +68,6 @@ final class CoreMedicationsTests: XCTestCase {
         XCTAssertEqual(gone["ok"] as? Bool, true)
         let none = try await dict("medications.save", ["id": id, "name": "x", "times": [1]], at: now)
         XCTAssertEqual(none["error"] as? String, "notFound")
+        XCTAssertEqual(none["text"] as? String, "This is not there anymore.")
     }
 }

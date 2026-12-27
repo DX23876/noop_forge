@@ -3,7 +3,7 @@ import StrandCore
 import WhoopStore
 
 /// The medication list on Android: every `medications.*` operation over the shared `MedicationPlan` and
-/// `MedicationText`. A refusal answers `{"error": "<MedicationPlan.Refusal>"}`. Args every operation takes: `now`
+/// `MedicationText`. A refusal answers `{"error": "<MedicationPlan.Refusal>", "text": "<why, in words>"}`. Args every operation takes: `now`
 /// (unix seconds) and `timeZone` (IANA id).
 enum CoreMedications {
     struct State: Encodable {
@@ -67,7 +67,7 @@ enum CoreMedications {
                 let stored: Medication?
                 if let id = string("id") {
                     stored = try await store.medication(id: id)
-                    if stored == nil { return #"{"error":"notFound"}"# }
+                    if stored == nil { throw MedicationPlan.Refusal.notFound }
                 } else { stored = nil }
                 func kept(_ key: String, _ old: String?) -> String? { args[key] == nil ? old : string(key) }
                 guard let name = kept("name", stored?.name), let times = args["times"] == nil ? stored?.times : ints("times") else { return #"{"error":"args"}"# }
@@ -108,7 +108,7 @@ enum CoreMedications {
                     ticks.append(.init(medicationId: id, day: day, minute: minute))
                 }
                 let count = try await MedicationJournal.answer(MedicationPlan.Answer(rawValue: word), ticks, store: store, now: clock.now, timeZone: clock.timeZone)
-                guard count > 0 else { return CoreRead.json(["error": MedicationPlan.Refusal.notPlanned.rawValue]) }
+                guard count > 0 else { throw MedicationPlan.Refusal.notPlanned }
                 return CoreRead.json(Answered(answered: count, next: try await next()))
             case "medications.reminders":
                 let ahead = min(MedicationPlan.horizonDays, max(0, (args["days"] as? NSNumber)?.intValue ?? MedicationPlan.horizonDays))
@@ -121,7 +121,7 @@ enum CoreMedications {
                 return #"{"error":"unknownOp"}"#
             }
         } catch let refusal as MedicationPlan.Refusal {
-            return CoreRead.json(["error": refusal.rawValue])
+            return CoreRead.json(["error": refusal.rawValue, "text": CorePhrase.text(MedicationText.refusal(refusal))])
         } catch {
             return #"{"error":"write"}"#
         }

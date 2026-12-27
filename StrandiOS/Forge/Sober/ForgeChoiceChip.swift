@@ -31,7 +31,7 @@ struct ForgeChoiceChips: View {
     @Binding var chosen: String?
 
     var body: some View {
-        FlowLayout(spacing: 8) {
+        ForgeFlowLayout(spacing: 8) {
             ForEach(choices, id: \.id) { choice in
                 ForgeChoiceChip(title: choice.text, isOn: chosen == choice.id) { chosen = chosen == choice.id ? nil : choice.id }
             }

@@ -49,7 +49,7 @@ struct ForgeSoberPage: View {
 
     @ViewBuilder private func counted(_ counter: SoberPageModel.Counter) -> some View {
         if model.counters.count > 1 {
-            FlowLayout(spacing: 8) {
+            ForgeFlowLayout(spacing: 8) {
                 ForEach(model.counters) { c in
                     ForgeChoiceChip(title: c.title, isOn: c.id == counter.id) { withAnimation(.snappy) { model.chosen = c.id } }
                 }

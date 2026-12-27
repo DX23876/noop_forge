@@ -47,8 +47,8 @@ final class SoberPageModel: ObservableObject {
 
     var shown: Counter? { counters.first { $0.id == chosen } ?? counters.first }
 
-    static var now: Int { Int(Date().timeIntervalSince1970) }
-    private static func offset(_ ts: Int) -> Int { TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(ts))) }
+    nonisolated static var now: Int { Int(Date().timeIntervalSince1970) }
+    private nonisolated static func offset(_ ts: Int) -> Int { TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(ts))) }
 
     func read(_ repo: Repository) async {
         guard let store = await repo.storeHandle(), let records = try? await SoberCounter.records(store: store) else {
@@ -85,7 +85,10 @@ final class SoberPageModel: ObservableObject {
     }
 
     func undoRelapse(_ id: String, _ repo: Repository) async -> Outcome {
-        let outcome = await change(id, repo) { SoberCounter.undoRelapse($0).map { .success($0) } ?? .failure(.state) }
+        let outcome = await change(id, repo) { record in
+            guard let back = SoberCounter.undoRelapse(record) else { return .failure(.state) }
+            return .success(back)
+        }
         if outcome == .done { withAnimation(.snappy) { noted = nil } }
         return outcome
     }
