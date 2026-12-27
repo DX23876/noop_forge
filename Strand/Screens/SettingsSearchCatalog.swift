@@ -31,6 +31,9 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
     case background
     case charts
     case motion
+    #if os(iOS)
+    case vibration
+    #endif
     case calculation
     case scoreRepair
     case backup
@@ -186,7 +189,11 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         case .coach: return [.coach]
         case .siri: return [.siri]
         case .languageUnits: return [.language, .units]
+        #if os(iOS)
+        case .appearance: return [.design, .background, .charts, .motion, .vibration]
+        #else
         case .appearance: return [.design, .background, .charts, .motion]
+        #endif
         case .calculations: return [.calculation, .scoreRepair]
         case .dataBackup: return [.backup, .dataConnections]
         case .help: return [.guides, .testCentre, .diagnostics]
@@ -249,6 +256,11 @@ enum SettingsSearchCatalog {
             title: "Top of Today",
             keywords: ["header", "scores", "rings", "bars", "sentence", "large", "big number", "layout", "arrange", "view",
                        "Charge", "Effort", "Rest", "customise", "customize", "look of Today"]
+        ),
+        SettingsSearchEntry(
+            id: .vibration,
+            title: "Vibration",
+            keywords: ["haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration"]
         ),
     ]
     #else

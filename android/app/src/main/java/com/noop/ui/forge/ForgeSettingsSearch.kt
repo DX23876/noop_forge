@@ -105,6 +105,8 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "card transparency", "custom photo", "background image")),
     SettingsSearchEntry(ForgeSettingsPage.Appearance, R.string.fsp6_ss_motion,
         listOf("reduce motion", "animation", "motion effect", "coach animation", "tilt")),
+    SettingsSearchEntry(ForgeSettingsPage.Appearance, R.string.fsp6_ss_motion,
+        listOf("haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration"), key = "Vibration"),
     SettingsSearchEntry(ForgeSettingsPage.Calculations, R.string.forge_settings_calculations,
         listOf("day start", "day cycle", "midnight", "HRV window", "deep sleep", "sleep stage method", "wake check", "scoring")),
     SettingsSearchEntry(ForgeSettingsPage.Calculations, R.string.fsp5_repair_title,

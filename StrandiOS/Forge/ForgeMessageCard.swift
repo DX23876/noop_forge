@@ -443,7 +443,7 @@ private struct ForgeMessageStackView: View {
     private func wipe(_ card: TodayMessages.Card, to side: CGFloat) {
         guard !leaving else { return }
         leaving = true
-        StrandHaptic.light.play()
+        StrandHaptic.commit.play()
         withAnimation(.easeOut(duration: reduceMotion ? 0.2 : 0.25)) { drag = side * width * 1.15 } completion: {
             let last = centre.cards.count == 1
             var still = Transaction()

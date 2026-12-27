@@ -3,6 +3,7 @@ package com.noop.ui.forge
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import com.noop.core.StudioText
 import com.noop.ingest.WhoopCsvExporter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -485,6 +486,40 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () ->
     SettingsCard(title = null, blurb = stringResource(R.string.fsp4_coach_animation_note)) {
         ToggleRow(stringResource(R.string.fsp4_coach_animation), null,
                   CoachBreathPrefs.enabled(context)) { on -> change { CoachBreathPrefs.set(context, on) } }
+    }
+    VibrationCard()
+}
+
+/**
+ * How strongly the phone answers a touch (iOS `VibrationChoice`). A choice is felt at once and "Try it" plays the same few
+ * words again; the strap's alarms and buzzes are not touched by it, and Android's own touch feedback setting stays above it.
+ */
+@Composable
+private fun VibrationCard() {
+    val context = LocalContext.current
+    val view = androidx.compose.ui.platform.LocalView.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var level by remember { mutableStateOf(ForgeHapticLevel.current(context)) }
+    // A hold that takes, three ticks and a landing: at Subtle the ticks stay out.
+    fun sample() {
+        scope.launch {
+            for ((pause, haptic) in listOf(0L to ForgeHaptic.ENGAGE, 180L to ForgeHaptic.TICK, 90L to ForgeHaptic.TICK,
+                                           90L to ForgeHaptic.TICK, 200L to ForgeHaptic.COMMIT)) {
+                kotlinx.coroutines.delay(pause)
+                haptic.play(view)
+            }
+        }
+    }
+    SettingsCard(title = StudioText.t("Vibration"), blurb = StudioText.t(
+        "How this phone answers a touch. Subtle leaves out the small ticks while you drag. The alarms and buzzes of your strap stay as they are.")) {
+        Text(StudioText.t("When you touch something"), style = Forge.type.body, color = Forge.colors.text,
+             modifier = Modifier.padding(top = ForgeMetrics.space2, bottom = ForgeMetrics.space2))
+        ForgeSegmented(listOf(StudioText.t("Off"), StudioText.t("Subtle"), StudioText.t("Full")), level.ordinal) { i ->
+            level = ForgeHapticLevel.entries[i]
+            ForgeHapticLevel.set(context, level)
+            sample()
+        }
+        if (level != ForgeHapticLevel.OFF) ActionRow(null, StudioText.t("Try it")) { sample() }
     }
 }
 

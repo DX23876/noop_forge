@@ -81,7 +81,6 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -93,7 +92,6 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -411,7 +409,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
     val context = LocalContext.current
     val density = LocalDensity.current
     val reduce = rememberReduceMotion()
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     val drag = remember { Animatable(0f) }
     var leaving by remember { mutableStateOf(false) }
@@ -439,7 +437,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
     fun wipe(card: Card, side: Int) {
         if (leaving) return
         leaving = true
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        ForgeHaptic.COMMIT.play(view)
         scope.launch {
             drag.animateTo(side * width * 1.15f, tween(if (reduce) 200 else 250, easing = FastOutLinearInEasing))
             centre.read(card, undo = true)

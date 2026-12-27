@@ -152,10 +152,10 @@ struct ForgeFoodView: View {
             }
             openAddOnArrival()
         }
-        .sensoryFeedback(.success, trigger: model.savedRevision)
+        .strandHaptic(.success, trigger: model.savedRevision)
         // A meal logged while a fast runs asks once whether it ended the fast; read again after a save or a sheet.
         .forgeFastingQuestion(trigger: "\(model.savedRevision)|\(showAdd)|\(addSlot == nil)|\(favouritePick == nil)|\(inboxBlock == nil)")
-        .sensoryFeedback(.selection, trigger: model.day)
+        .strandHaptic(.selection, trigger: model.day)
         .task {
             followToday()
             await model.load(repo: repo, profile: Repository.analyticsProfile(profile))

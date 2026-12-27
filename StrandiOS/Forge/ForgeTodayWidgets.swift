@@ -565,7 +565,7 @@ struct ForgeTodayWidgetArea: View {
                 // whole proposal, so a tile's width can never feed back into the width it is computed from.
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { ($0.size.width).rounded(.down) } action: { areaWidth = $0 }
-                                .sensoryFeedback(.selection, trigger: store.widgets.map(\.id))
+                                .strandHaptic(.tick, trigger: store.widgets.map(\.id))
                 // Let go between tiles: the tile is already in its new place, only the faint slot clears.
                 .onDrop(of: [.text], isTargeted: nil) { _ in dragged = nil; return true }
                 .onChange(of: editing) { _, _ in dragged = nil }
@@ -581,7 +581,7 @@ struct ForgeTodayWidgetArea: View {
                 }
             }
             .sheet(isPresented: $addingWidget) { ForgeWidgetGallery() }
-            .sensoryFeedback(.impact, trigger: editing)
+            .strandHaptic(.engage, trigger: editing)
         }
     }
 
@@ -1346,7 +1346,7 @@ struct ForgeMomentumWidget: View {
                         .padding(4).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .sensoryFeedback(.success, trigger: doneRaw)
+                .strandHaptic(.success, trigger: doneRaw)
                 .accessibilityLabel(Text("Done"))
                 .padding(.vertical, -4).padding(.trailing, -4)
             }

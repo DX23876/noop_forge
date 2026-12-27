@@ -166,7 +166,7 @@ struct ForgeTrainingView: View {
             // Swiping turns one page (#128); the picker above stays the way without a gesture, for VoiceOver too.
             // Not while arranging, where a card is dragged.
             .simultaneousGesture(pageSwipe, including: page == .workouts && layoutStore.arranging ? .subviews : .all)
-            .sensoryFeedback(.selection, trigger: page)
+            .strandHaptic(.selection, trigger: page)
             .onChange(of: page) { _, new in
                 ForgePagerScroll.trainingPage = Self.index(of: new)
                 let share = pageScroll.share(of: Self.index(of: new))

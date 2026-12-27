@@ -442,7 +442,7 @@ struct StudioBuilderView: View {
                 .accessibilityAddTraits(chosen ? [.isSelected] : [])
             }
         }
-        .sensoryFeedback(.selection, trigger: setup.place)
+        .strandHaptic(.selection, trigger: setup.place)
     }
 
     /// What the plan already respects from the rest of the app: the health limits of the safety layer and, with a
@@ -535,7 +535,7 @@ struct StudioBuilderView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])
-        .sensoryFeedback(.selection, trigger: picked)
+        .strandHaptic(.selection, trigger: picked)
     }
 
     @ViewBuilder private var offerAnswers: some View {
@@ -554,7 +554,7 @@ struct StudioBuilderView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])
-        .sensoryFeedback(.selection, trigger: picked)
+        .strandHaptic(.selection, trigger: picked)
     }
 
     private func healthLine(symbol: String, tint: Color, text: String) -> some View {
@@ -773,7 +773,7 @@ struct StudioBuilderView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(.bar)
-        .sensoryFeedback(.impact(weight: .light), trigger: card)
+        .strandHaptic(.light, trigger: card)
     }
 
     private var canAdvance: Bool { b.canAdvance(candidates: studio.candidates) }

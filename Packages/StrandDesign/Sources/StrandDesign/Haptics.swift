@@ -110,6 +110,20 @@ public extension View {
         self
         #endif
     }
+
+    /// The same where the word depends on what `trigger` became; nil is felt as nothing.
+    @ViewBuilder
+    func strandHaptic<V: Equatable>(trigger: V, _ haptic: @escaping () -> StrandHaptic?) -> some View {
+        #if os(iOS)
+        if #available(iOS 17.0, *) {
+            self.sensoryFeedback(trigger: trigger) { _, _ in
+                haptic().flatMap { StrandHapticLevel.current.plays($0) ? $0.sensory : nil }
+            }
+        } else { self }
+        #else
+        self
+        #endif
+    }
 }
 
 #if os(iOS)

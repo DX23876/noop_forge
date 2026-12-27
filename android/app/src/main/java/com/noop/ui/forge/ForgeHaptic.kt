@@ -27,7 +27,9 @@ internal enum class ForgeHapticLevel(val raw: String) {
         fun of(raw: String?): ForgeHapticLevel = entries.firstOrNull { it.raw == raw } ?: FULL
 
         fun current(context: Context): ForgeHapticLevel =
-            of(context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).getString(KEY, null))
+            of(NoopPrefs.of(context).getString(KEY, null))
+
+        fun set(context: Context, level: ForgeHapticLevel) = NoopPrefs.of(context).edit().putString(KEY, level.raw).apply()
     }
 }
 
@@ -42,6 +44,8 @@ internal enum class ForgeHaptic {
     TICK,
     /** The end of a range: it goes no further. */
     EDGE,
+    /** A choice or page changed: a chip, a tab, a day. */
+    SELECTION,
     /** A primary action went through (a workout saved, an interval finished). */
     COMMIT,
     /** A milestone reached. */
@@ -54,13 +58,17 @@ internal enum class ForgeHaptic {
         ENGAGE -> if (api >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) HapticFeedbackConstants.DRAG_START else HapticFeedbackConstants.LONG_PRESS
         TICK -> if (api >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
         EDGE -> if (api >= Build.VERSION_CODES.R) HapticFeedbackConstants.GESTURE_END else HapticFeedbackConstants.VIRTUAL_KEY
+        SELECTION -> if (api >= Build.VERSION_CODES.O_MR1) HapticFeedbackConstants.TEXT_HANDLE_MOVE else HapticFeedbackConstants.CLOCK_TICK
         COMMIT -> HapticFeedbackConstants.CONTEXT_CLICK
         SUCCESS -> if (api >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
         WARNING -> if (api >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
     }
 
+    /** Whether the wearer's level lets this through, for the few cues that drive the vibrator themselves. */
+    fun isFelt(context: Context): Boolean = ForgeHapticLevel.current(context).plays(this)
+
     /** Fires on [view] now, if the wearer's level lets it through. */
     fun play(view: View) {
-        if (ForgeHapticLevel.current(view.context).plays(this)) view.performHapticFeedback(constant(Build.VERSION.SDK_INT))
+        if (isFelt(view.context)) view.performHapticFeedback(constant(Build.VERSION.SDK_INT))
     }
 }

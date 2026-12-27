@@ -151,7 +151,7 @@ struct ForgeEnergyView: View {
         .task(id: selectedDay) { await loadDay() }
         .task(id: "\(selectedDay)|\(comparison.rawValue)") { await loadComparison() }
         .sheet(isPresented: $showDayPicker) { dayPicker }
-        .sensoryFeedback(.selection, trigger: selectedDay)
+        .strandHaptic(.selection, trigger: selectedDay)
     }
 
     // MARK: - Day

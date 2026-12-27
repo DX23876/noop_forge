@@ -51,7 +51,7 @@ struct StudioEatingCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .forgeCard()
-        .sensoryFeedback(.selection, trigger: eating)
+        .strandHaptic(.selection, trigger: eating)
     }
 
     private func tile(_ goal: PlanIntake.EatingGoal) -> some View {

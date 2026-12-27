@@ -358,7 +358,7 @@ internal class WorkoutsController(
 
     /** A short tap of the phone itself for the countdown, under the same intervals cue. */
     private fun phoneTap() {
-        if (!HapticPrefs.enabled(appContext, HapticPrefs.INTERVALS)) return
+        if (!HapticPrefs.enabled(appContext, HapticPrefs.INTERVALS) || !com.noop.ui.forge.ForgeHaptic.COMMIT.isFelt(appContext)) return
         runCatching {
             val vibrator = appContext.getSystemService(android.os.Vibrator::class.java) ?: return
             vibrator.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))

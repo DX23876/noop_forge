@@ -145,7 +145,7 @@ struct StudioYourWeekCard: View {
             .buttonStyle(StudioPressStyle())
             .accessibilityAddTraits(chosen ? [.isSelected] : [])
         }
-        .sensoryFeedback(.selection, trigger: answered?.answer)
+        .strandHaptic(.selection, trigger: answered?.answer)
     }
 
     private func word(_ answer: PlanFeedback.WeekAnswer) -> String {

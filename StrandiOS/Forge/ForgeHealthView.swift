@@ -400,7 +400,7 @@ extension ForgeHealthView {
                 .accessibilityLabel(Text("Edit Vitals"))
             }
         }
-        .sensoryFeedback(.impact, trigger: editingTiles)
+        .strandHaptic(.engage, trigger: editingTiles)
     }
 
     @ViewBuilder private func tileContent(_ t: ForgeVitalTile, all: [BodyVitalReading]) -> some View {

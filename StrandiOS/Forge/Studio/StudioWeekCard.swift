@@ -60,7 +60,7 @@ struct StudioWeekCard: View {
             }
         }
         .animation(.snappy, value: availability)
-        .sensoryFeedback(.selection, trigger: availability)
+        .strandHaptic(.selection, trigger: availability)
     }
 
     private var total: String { StudioWeekCardLogic.total(availability) }

@@ -89,7 +89,7 @@ struct StudioStrategyGrid: View {
         // The chosen way stands as a raised column behind its cells, so the eye reads one column top to bottom.
         .background(alignment: .topLeading) { columnHighlight }
         .forgeCard(radius: ForgeRadius.card, padding: 12)
-        .sensoryFeedback(.selection, trigger: chosen)
+        .strandHaptic(.selection, trigger: chosen)
         .animation(reduceMotion ? nil : .spring(duration: 0.35), value: chosen)
     }
 

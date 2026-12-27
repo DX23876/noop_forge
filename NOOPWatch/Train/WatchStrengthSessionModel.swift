@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import WatchKit
+import StrandDesign
 import StrandTraining
 import StrandWatchLink
 #if canImport(HealthKit)
@@ -446,7 +447,7 @@ final class WatchStrengthSessionModel {
         doneSets.append(d.exercises[focus.exercise].sets[focus.set].id)
         notice = nil
         pendingEffort = effortScale == nil ? nil : focus
-        WKInterfaceDevice.current().play(.success)
+        StrandHaptic.success.play()
         persistNow()
         scheduleRestAlert()
     }
@@ -478,7 +479,7 @@ final class WatchStrengthSessionModel {
         self.focus = focus
         doneSets.removeLast()
         pendingEffort = nil
-        WKInterfaceDevice.current().play(.click)
+        StrandHaptic.light.play()
         persistNow()
         scheduleRestAlert()
     }
@@ -627,7 +628,7 @@ final class WatchStrengthSessionModel {
             workout = completed
         } catch {
             notice = String(localized: "Complete at least one set before finishing.")
-            WKInterfaceDevice.current().play(.failure)
+            StrandHaptic.warning.play()
             return
         }
         isFinishing = true
@@ -696,7 +697,7 @@ final class WatchStrengthSessionModel {
         for left in 1...3 where delay > left {
             let tick = DispatchWorkItem { [weak self] in
                 guard let self, self.draft?.timer == timer else { return }
-                WKInterfaceDevice.current().play(.click)
+                StrandHaptic.light.play()
             }
             restCountdown.append(tick)
             DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(delay - left), execute: tick)

@@ -53,7 +53,7 @@ struct StudioOfferCard: View {
             }
         }
         .forgeCard()
-        .sensoryFeedback(.success, trigger: offer.id)
+        .strandHaptic(.success, trigger: offer.id)
     }
 
     @ViewBuilder private var buttons: some View {

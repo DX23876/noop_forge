@@ -108,7 +108,7 @@ struct WatchSportMediaButton: View {
         let on = store.resolved(for: sport.id).showsMedia
         Button {
             store.update(sport.id) { $0.showsMedia = !on }
-            WKInterfaceDevice.current().play(.click)
+            StrandHaptic.light.play()
         } label: {
             WatchPickerSideButton(symbol: on ? "music.note" : "music.note.slash")
         }

@@ -49,7 +49,7 @@ struct StudioFirstWorkoutSheet: View {
             }
         }
         .tint(ForgeColor.trainingAccent)
-        .sensoryFeedback(.selection, trigger: wish)
+        .strandHaptic(.selection, trigger: wish)
     }
 
     private func heading(_ text: String) -> some View {
@@ -223,7 +223,7 @@ struct StudioFirstCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .disabled(working)
-        .sensoryFeedback(.selection, trigger: days)
+        .strandHaptic(.selection, trigger: days)
     }
 
     private func words(_ title: String, _ body: String) -> some View {

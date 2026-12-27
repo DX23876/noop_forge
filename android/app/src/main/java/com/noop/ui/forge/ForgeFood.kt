@@ -232,7 +232,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // Read on every pass, so a change in the food settings shows when they close.
     val mealPictures = com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)
     var invited by remember { mutableStateOf(FoodReminders.invited(context) || FoodReminders.on(context, FoodReminders.MORNING)) }
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val view = androidx.compose.ui.platform.LocalView.current
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -368,7 +368,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // A light tick when the day changes, not when the page opens.
     var shownOnce by remember { mutableStateOf(false) }
     LaunchedEffect(day) {
-        if (shownOnce) haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+        if (shownOnce) ForgeHaptic.SELECTION.play(view)
         shownOnce = true
     }
     // Foods kept before the coach classified products count once it has, a few per visit, as iOS's
@@ -731,7 +731,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                 val at = if (day == logicalDayNow()) Instant.now().epochSecond
                                          else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
                                 withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, com.noop.core.CoreFoodNotes.log(kept.id, at)) }
-                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                ForgeHaptic.SUCCESS.play(view)
                             }
                         }, onPickFood = { favouritePick = it }, onEditMeal = { buildingMeal = it }, onRemoveMeal = { kept ->
                             scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) } }
@@ -751,7 +751,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                         com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
                                     else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
                                 }
-                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                ForgeHaptic.SUCCESS.play(view)
                                 loggingIdea = false
                             }
                         }
@@ -773,7 +773,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             FoodHabitCard(h, onAdd = {
                                 scope.launch {
                                     withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.copy(h.entries.map { it.id }, listOf(day.toString()))) }
-                                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                    ForgeHaptic.SUCCESS.play(view)
                                 }
                             }, onDismiss = { dismissFoodHabit(context, day.toString()); habit = null })
                         }

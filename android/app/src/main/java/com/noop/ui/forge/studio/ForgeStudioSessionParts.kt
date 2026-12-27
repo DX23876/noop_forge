@@ -114,12 +114,10 @@ internal fun SessionSheet(title: String, onDismiss: () -> Unit, leading: Pair<St
 internal enum class SessionHaptic { Selection, Success }
 
 internal fun sessionHaptic(view: android.view.View, kind: SessionHaptic) {
-    val constant = when (kind) {
-        SessionHaptic.Selection -> android.view.HapticFeedbackConstants.CLOCK_TICK
-        SessionHaptic.Success -> if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.CONFIRM
-                                 else android.view.HapticFeedbackConstants.LONG_PRESS
-    }
-    view.performHapticFeedback(constant)
+    when (kind) {
+        SessionHaptic.Selection -> com.noop.ui.forge.ForgeHaptic.SELECTION
+        SessionHaptic.Success -> com.noop.ui.forge.ForgeHaptic.SUCCESS
+    }.play(view)
 }
 
 /** iOS `LazyVGrid(columns: [GridItem(.adaptive(minimum:))])`: as many equal columns as fit, rows in order. */

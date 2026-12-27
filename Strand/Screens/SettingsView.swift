@@ -616,6 +616,9 @@ struct SettingsPageContent: View, Equatable {
         case .background: backgroundCard
         case .charts: chartsCard
         case .motion: motionCard
+        #if os(iOS)
+        case .vibration: VibrationChoice()
+        #endif
         case .calculation: calculationCard
         case .scoreRepair:
             AnalysisMaintenanceSettingsCard(engine: model.intelligence,

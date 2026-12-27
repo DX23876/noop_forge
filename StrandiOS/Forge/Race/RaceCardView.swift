@@ -56,7 +56,7 @@ struct RaceCardView: View {
             HStack(spacing: 8) { ForEach(card.choices) { choice($0) } }
             VStack(spacing: 8) { ForEach(card.choices) { choice($0) } }
         }
-        .sensoryFeedback(.selection, trigger: card.choices.first(where: \.selected)?.id)
+        .strandHaptic(.selection, trigger: card.choices.first(where: \.selected)?.id)
     }
 
     private func choice(_ c: RaceChoiceItem) -> some View {
