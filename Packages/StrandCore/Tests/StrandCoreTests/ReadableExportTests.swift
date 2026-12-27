@@ -145,6 +145,74 @@ final class ReadableExportTests: XCTestCase {
         for name in names { XCTAssertTrue(readme.contains(name), name) }
     }
 
+    private func privateStore() async throws -> WhoopStore {
+        let store = try await WhoopStore.inMemory()
+        try await store.registryWriter.write { db in
+            try db.execute(sql: """
+                INSERT INTO soberHabit (id, kind, customName, goal, createdTs, endedTs) VALUES ('h', 'custom', 'Chips', 'quit', 1766000000, 1766057600)
+                """)
+            try db.execute(sql: """
+                INSERT INTO journalEvent (id, behaviourId, day, answer, source, createdTs, updatedTs) VALUES
+                  ('mine', 'tea', '2025-12-17', 1, 'manual', 1766000000, 1766000000),
+                  ('medication:m|2025-12-17|480', 'pain_relief', '2025-12-17', 1, 'medication-plan', 1766000000, 1766000000)
+                """)
+        }
+        try await store.saveMedication(Medication(id: "m", name: "Ibu", times: [480], weekdays: [1], startDay: "2025-12-01", createdTs: 1))
+        try await store.saveMedicationDoses([MedicationDose(medicationId: "m", day: "2025-12-17", minute: 480, state: "taken", answeredTs: 1766000000)])
+        return store
+    }
+
+    func testTheSoberCounterAndTheMedicationListAreOnlyInWhenAskedFor() async throws {
+        let store = try await privateStore()
+        let personal = ["sober_habits.csv", "sober_stretches.csv", "sober_entries.csv", "medications.csv", "medication_doses.csv"]
+        let plain = dir.appendingPathComponent("plain")
+        let summary = try await ReadableExport.writeFolder(store: store, to: plain, options: .init(includeRaw: true, appVersion: "1"), extras: [])
+        for name in personal {
+            XCTAssertFalse(summary.files.contains { $0.name == name }, name)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: plain.appendingPathComponent(name).path), name)
+        }
+        let journal = try read("journal_entries.csv", in: plain)
+        XCTAssertEqual(journal.count, 2, "a tick in the medication list is not an entry of the journal file either")
+        XCTAssertTrue(journal[1].hasPrefix("mine,"))
+        for file in try FileManager.default.contentsOfDirectory(at: plain, includingPropertiesForKeys: nil) where file.pathExtension == "csv" {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            for word in ["Chips", "Ibu", "medication:"] { XCTAssertFalse(text.contains(word), "\(file.lastPathComponent) holds \(word)") }
+        }
+        let readme = try String(contentsOf: plain.appendingPathComponent("README.txt"), encoding: .utf8)
+        XCTAssertTrue(readme.contains("The sober counter is not in this export"))
+        XCTAssertTrue(readme.contains("The medication list and its ticks are not in this export"))
+
+        let sober = dir.appendingPathComponent("sober")
+        _ = try await ReadableExport.writeFolder(store: store, to: sober, options: .init(includeRaw: false, includeSober: true, appVersion: "1"), extras: [])
+        XCTAssertEqual(try read("sober_habits.csv", in: sober).count, 2)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: sober.appendingPathComponent("medications.csv").path), "one yes is not the other")
+
+        let medications = dir.appendingPathComponent("medications")
+        _ = try await ReadableExport.writeFolder(store: store, to: medications, options: .init(includeRaw: false, includeMedications: true, appVersion: "1"), extras: [])
+        XCTAssertEqual(try read("medications.csv", in: medications).count, 2)
+        XCTAssertEqual(try read("journal_entries.csv", in: medications).count, 3)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: medications.appendingPathComponent("sober_habits.csv").path))
+    }
+
+    /// The README promises a readable time beside every stored one, so a time column nobody listed breaks that promise.
+    func testEveryStoredTimeHasALocalOneBesideIt() async throws {
+        let store = try await privateStore()
+        let folder = dir.appendingPathComponent("times")
+        _ = try await ReadableExport.writeFolder(store: store, to: folder, options: .init(includeRaw: true, includeSober: true, includeMedications: true, appVersion: "1"), extras: [])
+        for spec in ReadableExport.readableFiles + ReadableExport.rawFiles {
+            let header = try XCTUnwrap(read(spec.name, in: folder).first).split(separator: ",").map(String.init)
+            for column in header where column == "ts" || column.hasSuffix("Ts") {
+                XCTAssertTrue(header.contains(column + "_local"), "\(spec.name): \(column)")
+            }
+        }
+        XCTAssertTrue(try read("sober_habits.csv", in: folder)[1].contains("1766057600,2025-12-1"))
+    }
+
+    /// What was deleted is bookkeeping in the wearer's own words and belongs in no file.
+    func testDeletedEntriesAreInNoFile() {
+        XCTAssertFalse(ReadableExport.readableFiles.contains { $0.sql.contains("removedEntry") })
+    }
+
     func testAnImportedNightsAwakeMinutesCount() {
         // Review 2026-12-18 #21: Oura and other imports write "awake", the stager "wake"; both are wake.
         let json = """

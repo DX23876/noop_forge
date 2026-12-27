@@ -11,6 +11,9 @@ struct ExportEverythingView: View {
     @EnvironmentObject private var repo: Repository
 
     @State private var includeRaw = false
+    /// Asked for every export and never kept: this file is often made to be passed on.
+    @State private var includeSober = false
+    @State private var includeMedications = false
     @State private var estimate: ReadableExport.RawEstimate?
     @State private var estimating = true
     @State private var running = false
@@ -34,6 +37,14 @@ struct ExportEverythingView: View {
                 }
                 SettingsSubGroup(title: "Raw strap data") {
                     SettingsSubToggle(title: "Include raw strap data", hint: Text(rawHint), isOn: $includeRaw)
+                        .disabled(running)
+                }
+                SettingsSubGroup(title: "Only if you want", note: Text("Both start off each time you open this page.")) {
+                    SettingsSubToggle(title: "Include the sober counter",
+                                      hint: Text("What you count, your stretches, urges and relapses."), isOn: $includeSober)
+                        .disabled(running)
+                    SettingsSubToggle(title: "Include medications",
+                                      hint: Text("Your medication list and what you ticked."), isOn: $includeMedications)
                         .disabled(running)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
@@ -77,9 +88,9 @@ struct ExportEverythingView: View {
         running = true
         done = 0
         total = 0
-        let raw = includeRaw
+        let raw = includeRaw, sober = includeSober, medications = includeMedications
         Task {
-            let result = await FullExport.run(repo: repo, includeRaw: raw) { finished, all in
+            let result = await FullExport.run(repo: repo, includeRaw: raw, includeSober: sober, includeMedications: medications) { finished, all in
                 Task { @MainActor in
                     done = finished
                     total = all

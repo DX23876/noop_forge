@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.noop.R
 import com.noop.core.CoreReadableExport
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,6 +43,9 @@ internal fun ExportEverythingPage(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val colors = Forge.colors
     var includeRaw by remember { mutableStateOf(false) }
+    // Asked for every export and never kept: this file is often made to be passed on.
+    var includeSober by remember { mutableStateOf(false) }
+    var includeMedications by remember { mutableStateOf(false) }
     var estimating by remember { mutableStateOf(true) }
     var estimate by remember { mutableStateOf<CoreReadableExport.Estimate?>(null) }
     var running by remember { mutableStateOf(false) }
@@ -61,7 +65,7 @@ internal fun ExportEverythingPage(onBack: () -> Unit) {
         scope.launch {
             val r = withContext(Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openOutputStream(uri)?.use { CoreReadableExport.write(context, includeRaw, it) }
+                    context.contentResolver.openOutputStream(uri)?.use { CoreReadableExport.write(context, includeRaw, includeSober, includeMedications, it) }
                         ?: CoreReadableExport.Result.Failed("openOutput")
                 }.getOrElse { CoreReadableExport.Result.Failed(it.message ?: "write") }
             }
@@ -91,6 +95,15 @@ internal fun ExportEverythingPage(onBack: () -> Unit) {
         }
         SettingsCard(title = stringResource(R.string.e_export_raw_title), blurb = null) {
             ToggleRow(stringResource(R.string.e_export_raw_toggle), rawHint, includeRaw, enabled = !running) { includeRaw = it }
+        }
+        SettingsCard(title = StudioText.t("Only if you want"), blurb = null, footer = {
+            MarkedNote(StudioText.t("Both start off each time you open this page."), warning = false)
+        }) {
+            ToggleRow(StudioText.t("Include the sober counter"),
+                      StudioText.t("What you count, your stretches, urges and relapses."), includeSober,
+                      enabled = !running) { includeSober = it }
+            ToggleRow(StudioText.t("Include medications"), StudioText.t("Your medication list and what you ticked."),
+                      includeMedications, enabled = !running) { includeMedications = it }
         }
         SettingsCard(title = null, blurb = null, footer = {
             MarkedNote(stringResource(R.string.e_export_backup_note), warning = false)

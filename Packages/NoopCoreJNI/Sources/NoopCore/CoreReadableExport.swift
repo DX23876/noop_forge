@@ -35,13 +35,15 @@ enum CoreReadableExport {
             let includeRaw = args["includeRaw"] as? Bool ?? false
             let appVersion = args["appVersion"] as? String ?? "?"
             return await write(store: store, dest: dest, scratch: scratch, includeRaw: includeRaw,
-                               appVersion: appVersion)
+                               includeSober: args["includeSober"] as? Bool ?? false,
+                               includeMedications: args["includeMedications"] as? Bool ?? false, appVersion: appVersion)
         default:
             return nil
         }
     }
 
-    static func write(store: WhoopStore, dest: String, scratch: String, includeRaw: Bool, appVersion: String,
+    static func write(store: WhoopStore, dest: String, scratch: String, includeRaw: Bool, includeSober: Bool = false,
+                      includeMedications: Bool = false, appVersion: String,
                       now: Date = Date()) async -> String {
         let fm = FileManager.default
         let dayKey = StoreReader.localDayKey(now)
@@ -53,7 +55,8 @@ enum CoreReadableExport {
         do {
             let summary = try await ReadableExport.writeFolder(
                 store: store, to: folder,
-                options: ReadableExport.Options(includeRaw: includeRaw, exportedAt: now, appVersion: appVersion),
+                options: ReadableExport.Options(includeRaw: includeRaw, includeSober: includeSober,
+                                                includeMedications: includeMedications, exportedAt: now, appVersion: appVersion),
                 extras: ReadableExportExtras.make())
             try ReadableExport.zip(folder: folder, to: destURL)
             return CoreRead.json(Written(ok: true, files: summary.files.count,

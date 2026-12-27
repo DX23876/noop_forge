@@ -32,7 +32,14 @@ object CoreReadableExport {
     /** The name the save dialog proposes, as the Apple apps name it. */
     fun suggestedName(): String = "NOOP-export-${java.time.LocalDate.now()}.zip"
 
-    fun write(context: Context, includeRaw: Boolean, out: OutputStream): Result {
+    /** [includeSober] and [includeMedications] are asked for every export and never kept. */
+    fun write(
+        context: Context,
+        includeRaw: Boolean,
+        includeSober: Boolean,
+        includeMedications: Boolean,
+        out: OutputStream,
+    ): Result {
         if (!SwiftCore.available) return Result.Failed("noCore")
         CoreRead.open(context)
         val dir = File(context.cacheDir, "readable-export").apply { deleteRecursively(); mkdirs() }
@@ -42,6 +49,8 @@ object CoreReadableExport {
                 .put("dest", staged.path)
                 .put("scratch", dir.path)
                 .put("includeRaw", includeRaw)
+                .put("includeSober", includeSober)
+                .put("includeMedications", includeMedications)
                 .put("appVersion", BuildConfig.VERSION_NAME)
             val o = SwiftCore.call("export.readable.write", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() }
                 ?: return Result.Failed("noCore")

@@ -27,7 +27,7 @@ enum FullExport {
 
     /// Writes the export and offers it to save. `progress` hears (files done, files in all) off the main actor.
     @MainActor
-    static func run(repo: Repository, includeRaw: Bool,
+    static func run(repo: Repository, includeRaw: Bool, includeSober: Bool, includeMedications: Bool,
                     progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }) async -> Result {
         guard let store = await repo.storeHandle() else {
             return .failure(String(localized: "Couldn't open the local store."))
@@ -39,7 +39,8 @@ enum FullExport {
         let archive = work.appendingPathComponent(name)
         let extraFiles = ReadableExportExtras.make()
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-        let options = ReadableExport.Options(includeRaw: includeRaw, appVersion: version)
+        let options = ReadableExport.Options(includeRaw: includeRaw, includeSober: includeSober,
+                                             includeMedications: includeMedications, appVersion: version)
         defer { try? FileManager.default.removeItem(at: work) }
         do {
             // Reading and zipping take seconds to minutes with the raw streams; off the main actor, only paths and

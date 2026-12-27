@@ -276,23 +276,14 @@ public enum ReadableExport {
                  Journal answers by day, including the ones from a WHOOP export. answeredYes is 1 for yes and 0 for \
                  no. numericValue holds an amount when the question asks for one.
                  """),
-        FileSpec("journal_entries.csv", table: "journalEvent",
-                 sql: """
-                 SELECT e.*, b.nameOverride AS behaviourName FROM journalEvent e \
-                 LEFT JOIN journalBehaviour b ON b.id = e.behaviourId ORDER BY e.day, e.ts
-                 """,
-                 about: """
-                 What you logged in the journal: one row per entry. behaviourId names what it is about \
-                 (behaviourName when you renamed it). amount with unit holds a quantity, scale a rating, answer 1 \
-                 for yes and 0 for no. ts and endTs are when it happened, when you gave a time.
-                 """),
+        journalEntries(),
         FileSpec("journal_questions.csv", table: "journalBehaviour",
                  about: "The journal's questions and your own ones, with how each is asked."),
         FileSpec("lab_values.csv", table: "labMarker",
                  sql: "SELECT * FROM labMarker ORDER BY day, markerKey",
                  about: """
-                 Lab and health values you entered or imported. value with unit is the reading (valueText when it \
-                 is not a number), referenceText the range the lab gave, takenAt when it was taken.
+                 Lab and health values you entered or imported. value with unit is the reading. valueText is a \
+                 result that is not a number, or the reading as the laboratory printed it, referenceText the range the lab gave, takenAt when it was taken.
                  """),
         FileSpec("health_app_days.csv", table: "appleDaily",
                  sql: "SELECT * FROM appleDaily ORDER BY day, deviceId",
@@ -340,6 +331,35 @@ public enum ReadableExport {
                  raw: true, bytesPerRow: 52),
     ]
 
+    /// The files only written when the wearer asked for them in this export.
+    static let soberTables: Set<String> = ["soberHabit", "soberStretch", "soberEntry"]
+    static let medicationTables: Set<String> = ["medication", "medicationDose"]
+
+    /// The files of one export. Without the medication list its ticks leave the journal file too: each is an entry
+    /// that says a planned medicine was taken.
+    static func files(_ options: Options) -> [FileSpec] {
+        var files = readableFiles
+        if !options.includeSober { files.removeAll { soberTables.contains($0.table) } }
+        if !options.includeMedications {
+            files.removeAll { medicationTables.contains($0.table) }
+            files = files.map { $0.table == "journalEvent" ? journalEntries(where: "WHERE e.source <> '\(JournalEvent.Source.medicationPlan)'") : $0 }
+        }
+        return files + (options.includeRaw ? rawFiles : [])
+    }
+
+    private static func journalEntries(where condition: String = "") -> FileSpec {
+        FileSpec("journal_entries.csv", table: "journalEvent",
+                 sql: """
+                 SELECT e.*, b.nameOverride AS behaviourName FROM journalEvent e \
+                 LEFT JOIN journalBehaviour b ON b.id = e.behaviourId \(condition) ORDER BY e.day, e.ts
+                 """,
+                 about: """
+                 What you logged in the journal: one row per entry. behaviourId names what it is about \
+                 (behaviourName when you renamed it). amount with unit holds a quantity, scale a rating, answer 1 \
+                 for yes and 0 for no. ts and endTs are when it happened, when you gave a time.
+                 """)
+    }
+
     /// A JSON file the platform hands in: what only it can read (the goals and the coach's conversations).
     public enum ExtraKind: String, Sendable, CaseIterable {
         case goals
@@ -373,12 +393,20 @@ public enum ReadableExport {
 
     public struct Options: Sendable {
         public var includeRaw: Bool
+        /// The sober counter and the medication list, each only when the wearer said yes for this one export. The page
+        /// asks every time and starts at no; neither answer is ever stored, because a file made to be passed on is
+        /// where these two would surprise.
+        public var includeSober: Bool
+        public var includeMedications: Bool
         public var timeZone: TimeZone
         public var exportedAt: Date
         /// The app's version, for the README.
         public var appVersion: String
-        public init(includeRaw: Bool, timeZone: TimeZone = .current, exportedAt: Date = Date(), appVersion: String) {
+        public init(includeRaw: Bool, includeSober: Bool = false, includeMedications: Bool = false,
+                    timeZone: TimeZone = .current, exportedAt: Date = Date(), appVersion: String) {
             self.includeRaw = includeRaw
+            self.includeSober = includeSober
+            self.includeMedications = includeMedications
             self.timeZone = timeZone
             self.exportedAt = exportedAt
             self.appVersion = appVersion
@@ -460,7 +488,7 @@ public enum ReadableExport {
         let fm = FileManager.default
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         let existing = try tableNames(db)
-        let specs = (readableFiles + (options.includeRaw ? rawFiles : [])).filter { existing.contains($0.table) }
+        let specs = files(options).filter { existing.contains($0.table) }
         let total = specs.count + extras.count + 1
         var written: [(name: String, rows: Int)] = []
         let formatter = localTimeFormatter(options.timeZone)
@@ -510,7 +538,8 @@ public enum ReadableExport {
     static let timeColumns: Set<String> = [
         "ts", "startTs", "endTs", "takenAt", "loggedAt", "createdAt", "updatedAt", "createdTs", "updatedTs",
         "firstSeen", "lastSeen", "hourTs", "strapTerminalTs", "startedAtTs", "endedAtTs", "createdAtTs",
-        "updatedAtTs", "workoutStartTs", "ratedAtTs", "mealAt", "lastUsedTs",
+        "updatedAtTs", "workoutStartTs", "ratedAtTs", "mealAt", "lastUsedTs", "endedTs", "answeredTs", "awardedTs",
+        "seenTs", "decidedTs", "plannedTs", "tickedTs",
     ]
 
     static func localTimeFormatter(_ zone: TimeZone) -> DateFormatter {
@@ -661,6 +690,12 @@ public enum ReadableExport {
         if !options.includeRaw {
             lines += ["", "The raw strap data (every single reading) is not in this export. Choose \"Include raw strap data\"",
                       "to add it in a folder named raw."]
+        }
+        if !options.includeSober {
+            lines += ["", "The sober counter is not in this export. It is only added when you ask for it."]
+        }
+        if !options.includeMedications {
+            lines += ["", "The medication list and its ticks are not in this export. They are only added when you ask for them."]
         }
         lines += [
             "", "Sources", "-------",
