@@ -151,7 +151,8 @@ Every operation takes `goals: [{day, kcal, proteinG}]`, one per day to show, as 
 | Operation | Arguments | Answer |
 |---|---|---|
 | `mealPlan.read` | | `days`, `estimateText`, `allergyText`, `citation` |
-| `mealPlan.make` | `slots` when the wearer picks the meals | as `read` |
+| `mealPlan.make` | `slots` when the wearer picks the meals (`pickable` of the day) | as `read`, with `sameText` when the same dishes came out |
+| `mealPlan.card` | `day`, `goalKcal`, `eatenKcal` | for the food page: `shown`, `roomToPlan`, `planned` (id, slot, name) |
 | `mealPlan.alternatives` | `id` | `dishes` that could stand there instead |
 | `mealPlan.swap` | `id`, and `source`, `sourceId`, `servings` of a dish; without them the best one | as `read` |
 | `mealPlan.servings` | `id`, `servings` 0.25 to 10 | as `read` |

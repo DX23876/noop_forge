@@ -69,6 +69,8 @@ public enum MealPlanBook {
         public var untilTs: Int?
         /// The wearer's own dishes left out because it is not known what is in them.
         public var unknownDishes: Int = 0
+        /// The wearer's own goal is below what a plan is made for (`MealPlanner.Goal.day`), so `goal` is the higher one.
+        public var lifted: Bool = false
     }
 
     // MARK: What is left out
@@ -208,6 +210,7 @@ public enum MealPlanBook {
         guard let kcal = g.kcal, kcal.isFinite, kcal >= 0 else { return out }
         let goal = MealPlanner.Goal.day(kcal: kcal, proteinG: max(0, g.proteinG ?? 0), plan: plan)
         out.goal = goal
+        out.lifted = goal.kcal > kcal + 0.5
         let total = eaten.totals + planned, open = items.contains { !$0.eaten }
         let m = MealPlanner.missing(total, goal)
         out.missingKcal = m.kcal; out.missingProteinG = m.protein
@@ -248,8 +251,11 @@ public enum MealPlanBook {
             let old = items(d.rows.filter { $0.day == g.day }, d).filter { !$0.eaten }.map(\.row)
             d.rows.removeAll { r in old.contains { $0.id == r.id } }
             var day = await view(g, d, plan: plan, store: store, now: now, calendar: calendar)
-            // Meals the wearer picked are planned after the usual hours and beside eaten ones too.
-            let picked = slots?.isEmpty == false && (day.state == .dayOver || day.state == .mealsEaten)
+            // Meals the wearer picked are planned after the usual hours and beside eaten ones too, and stay picked when the
+            // day is planned again.
+            let late = day.state == .dayOver || day.state == .mealsEaten
+            let slots = slots ?? (late && !old.isEmpty ? old.compactMap { FoodLog.MealKind(rawValue: $0.slot) } : nil)
+            let picked = late && slots?.isEmpty == false
             guard day.state == .empty || picked, let goal = day.goal else {
                 try await store.saveMealPlan([], removing: old.map(\.id))
                 out.append(day); continue

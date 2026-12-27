@@ -496,5 +496,67 @@ final class MealPlanTests: XCTestCase {
         // The same late in the evening.
         let night = try await MealPlanBook.make([goal], plan: nil, store: b.store, catalog: b.catalog, now: b.now + 16 * 3_600, calendar: b.calendar, slots: [.snack]) { $0.english }[0]
         XCTAssertEqual(night.items.map(\.row.slot), ["snack"])
+        // Planned again without a pick, the picked meal is planned again and not taken away.
+        let kept = try await make(b, [goal], now: b.now + 16 * 3_600)[0]
+        XCTAssertEqual(kept.items.map(\.row.slot), ["snack"])
+    }
+
+    // MARK: What the pages draw
+
+    func testOnlyALateDayAsksForAPick() {
+        for state in MealPlanBook.State.allCases {
+            XCTAssertEqual(MealPlanShow.pickable(state).isEmpty, state != .dayOver && state != .mealsEaten, state.rawValue)
+        }
+    }
+
+    func testPlanningAgainIsOfferedOnlyWhenItCanChangeSomething() async throws {
+        let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_200, proteinG: 120)
+        let empty = try await read(b, goal), day = try await make(b, [goal])[0]
+        XCTAssertFalse(MealPlanShow.replans(empty)); XCTAssertFalse(MealPlanShow.replans(day))
+        try await MealPlanBook.setServings(id: day.items[3].id, 0.25, store: b.store, now: b.now)
+        let short = try await read(b, goal)
+        XCTAssertTrue(MealPlanShow.replans(short)); XCTAssertFalse(MealPlanShow.same(short, day))
+        let again = try await make(b, [goal])[0]
+        XCTAssertTrue(MealPlanShow.same(again, day))
+        try await MealPlanBook.setExclusions(.init(diets: [.vegan]), store: b.store, now: b.now)
+        try await b.store.saveMealPlan([MealPlanRow(id: "milk", day: b.day, slot: "snack", source: "recipe", sourceId: "gone", name: "Gone", servings: 1, plannedTs: b.now, createdTs: b.now, updatedTs: b.now)])
+        let changed = try await read(b, goal)
+        XCTAssertTrue(MealPlanShow.replans(changed))
+    }
+
+    func testAGoalBelowTheLowestAmountIsLiftedAndSaid() async throws {
+        let b = try await bench()
+        let low = try await read(b, .init(day: b.day, kcal: 900, proteinG: 60)), usual = try await read(b, .init(day: b.day, kcal: 2_200, proteinG: 120))
+        XCTAssertEqual(low.goal?.kcal, DietTargets.weeklyFloorKcal); XCTAssertTrue(low.lifted)
+        XCTAssertTrue(MealPlanText.lifted(low)?.english.contains("1200") == true)
+        XCTAssertFalse(usual.lifted); XCTAssertNil(MealPlanText.lifted(usual))
+    }
+
+    func testTheCardStandsWhileSomethingIsLeftOrPlanned() async throws {
+        let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_200, proteinG: 120)
+        func card(_ kcal: Double?, _ eaten: Double) async -> MealPlanShow.Card { await MealPlanShow.card(day: b.day, goalKcal: kcal, eatenKcal: eaten, store: b.store) }
+        let open = await card(2_200, 500), full = await card(2_200, 2_150), none = await card(nil, 0)
+        XCTAssertTrue(open.shown); XCTAssertFalse(full.shown); XCTAssertFalse(none.shown)
+        let day = try await make(b, [goal])[0]
+        let planned = await card(2_200, 2_150)
+        XCTAssertTrue(planned.shown); XCTAssertFalse(planned.roomToPlan); XCTAssertEqual(planned.planned.map(\.id), day.items.map(\.id))
+        _ = try await MealPlanBook.eat(id: day.items[0].id, at: b.now, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar) { $0.english }
+        let after = await card(2_200, 500)
+        XCTAssertEqual(after.planned.map(\.id), day.items.dropFirst().map(\.id))
+    }
+
+    func testADishIsDrawnTheSameForBothPhones() async throws {
+        let b = try await bench()
+        let day = try await make(b, [.init(day: b.day, kcal: 2_200, proteinG: 120)])[0], item = day.items[0], dish = try XCTUnwrap(item.dish)
+        XCTAssertNotNil(MealPlanShow.motif(dish))
+        for imperial in [false, true] {
+            let one = MealPlanShow.ingredients(dish, servings: 1, imperial: imperial) { $0.english }, two = MealPlanShow.ingredients(dish, servings: 2, imperial: imperial) { $0.english }
+            XCTAssertEqual(one.count, dish.items.count); XCTAssertEqual(two[0].grams, one[0].grams * 2, accuracy: 0.001)
+        }
+        // Words like these would tell somebody to eat less; the plan never does.
+        for state in MealPlanBook.State.allCases {
+            let text = MealPlanText.state(.init(day: b.day, state: state, goal: nil, eaten: .init(), planned: .init(), items: []), until: nil).english.lowercased()
+            for word in ["smaller", "eat less", "too much", "skip"] { XCTAssertFalse(text.contains(word), "\(state): \(text)") }
+        }
     }
 }
