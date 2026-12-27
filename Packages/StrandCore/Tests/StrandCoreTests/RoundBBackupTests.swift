@@ -17,6 +17,9 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
+        ("v144-food-plan", ["foodPlan"]),
+        ("v143-supplements", ["supplementIntake", "supplement"]),
+        ("v142-food-choice", ["foodChoice"]),
         ("v140-removed-entries", ["removedEntry"]),
         ("v138-route-digests", ["routeDigest"]),
         ("v137-medals", ["quest", "medal"]),
@@ -42,6 +45,10 @@ final class RoundBBackupTests: XCTestCase {
         try await store.setMealPlanExclusions([("diet", "vegan"), ("food", "Möhren")], at: 9)
         try await store.saveCustomFood(CustomFood(id: "own", name: "Brühe", per100g: ["energy_kcal": 5], origin: .own, createdAt: 9, updatedAt: 9))
         try await store.deleteCustomFood(id: "own", at: 10)
+        try await store.setFoodChoice(FoodChoice(place: "meal", word: "reis", foodId: "bls:C352000", chosenAt: 11))
+        try await store.saveSupplement(Supplement(id: "v", name: "Vitamin D", doseLabel: "1 Kapsel", perDose: ["vitamin_d_ug": 25], createdAt: 11, updatedAt: 11))
+        try await store.saveSupplementIntake(SupplementIntake(id: "i", supplementId: "v", name: "Vitamin D", day: "2026-01-06", takenAt: 12, doses: 2, totals: ["vitamin_d_ug": 50]))
+        try await store.saveFoodPlan([FoodPlanItem(id: "f", day: "2026-01-07", meal: "lunch", foodId: nil, name: "Müsli", grams: 60, per100g: ["energy_kcal": 370], createdAt: 12)])
         try await store.setMealPlanTick(MealPlanTick(foodId: "bls:G620100", grams: 300, throughDay: "2026-01-08", tickedTs: 9))
     }
 
@@ -106,6 +113,8 @@ final class RoundBBackupTests: XCTestCase {
         let store = try await WhoopStore(path: old.path)
         try await store.saveFastingWindow(FastingWindow(id: "kept", startTs: 5, createdTs: 5))
         try await store.registryWriter.write { db in
+            // The one column of the round, on a table that is older than it.
+            try db.execute(sql: "ALTER TABLE foodRecipe DROP COLUMN cookedGrams; DELETE FROM grdb_migrations WHERE identifier = 'v141-food-recipe-cooked-weight'")
             for step in Self.added {
                 for table in step.tables { try db.execute(sql: "DROP TABLE \(table)") }
                 try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = ?", arguments: [step.migration])

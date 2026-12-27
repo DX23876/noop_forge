@@ -108,11 +108,16 @@ Older operations that answer more now: `cycle.phase`, `journal.quickBoard` (leav
 | v136 | `mealPlanItem`, `mealPlanExclusion`, `mealPlanTick` | planned meals, what somebody does not eat, ticks of the shopping list |
 | v137 | `medal`, `quest` | medals with their day, chosen suggestions |
 | v138 | `routeDigest` | a short form of every recorded way, worked out from the points |
+| v140 | `removedEntry` | what was deleted, so an older backup does not bring it back |
+| v141 | `foodRecipe.cookedGrams` | what a pot weighed once cooked |
+| v142 | `foodChoice` | the food meant by a word in a typed meal |
+| v143 | `supplement`, `supplementIntake` | supplements with the nutrients on their label, what was taken |
+| v144 | `foodPlan` | food planned for a day and not eaten yet |
 
 `raceRecord` is older (v131). It got new kinds without a migration: `stretch`, `privacyPlace`, `formerPrivacyMiddle`, `strengthTest`, `heatAnswer`,
 `workoutSpan`, `stopAnswer`, `planPause`, `medicationLink`, `offerAnswer`, `noPrivatePlace`.
 
-All tables are part of a backup. A backup from before them opens, and the tables are then empty. The schema ends at v138, and no part of the round
+All tables are part of a backup. A backup from before them opens, and the tables are then empty. The schema ends at v144, and no part of the round
 changes a stored score: `Analysis migration required: no` for all of it.
 
 ## What the coach never gets

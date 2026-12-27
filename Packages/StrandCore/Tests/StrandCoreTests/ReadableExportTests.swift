@@ -113,7 +113,8 @@ final class ReadableExportTests: XCTestCase {
         for table in ["trainingWorkoutNative", "trainingWorkoutExercise", "trainingWorkoutSet", "trainingSessionRating",
                       "liftSession", "liftSet", "hevyWorkout", "hevyExercise", "hevySet", "fastingWindow",
                       "foodRecipe", "foodRecipeItem", "foodMeal", "foodMealItem", "soberHabit", "soberStretch", "soberEntry",
-                      "medication", "medicationDose", "medal", "quest", "mealPlanItem", "mealPlanExclusion", "mealPlanTick"] {
+                      "medication", "medicationDose", "medal", "quest", "mealPlanItem", "mealPlanExclusion", "mealPlanTick",
+                       "foodPlan", "supplement", "supplementIntake"] {
             XCTAssertTrue(ReadableExport.readableFiles.contains { $0.table == table }, table)
         }
         XCTAssertFalse(ReadableExport.readableFiles.contains { $0.table.lowercased().contains("intervals") },

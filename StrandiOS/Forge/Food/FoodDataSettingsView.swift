@@ -14,6 +14,7 @@ struct FoodDataSettingsView: View {
     @AppStorage(FoodProductDataPrefs.modeKey) private var modeRaw = FoodProductDataMode.none.rawValue
     @AppStorage(FoodProductDataPrefs.unknownBarcodesOnlineKey) private var unknownBarcodesOnline = false
     @AppStorage(FoodHealthSync.enabledKey) private var writeHealth = true
+    @AppStorage(FoodHealthSync.supplementsKey) private var writeSupplements = false
     @AppStorage(FoodEstimate.enabledKey) private var estimateMissing = false
     @State private var morningOn = FoodReminders.morningOn
     @State private var eveningOn = FoodReminders.eveningOn
@@ -82,6 +83,11 @@ struct FoodDataSettingsView: View {
                     Toggle("Write meals to Apple Health", isOn: $writeHealth)
                 } footer: {
                     Text("Each meal goes to Apple Health with its nutrients. Forge does not read its own meals back, so nothing is counted twice.")
+                }
+                Section {
+                    Toggle("Write supplements to Apple Health", isOn: $writeSupplements)
+                } footer: {
+                    Text("What you mark as taken goes to Apple Health with the amounts on its label. Leave this off if another app already writes them there.")
                 }
                 Section {
                     Toggle("Meal pictures", isOn: $mealPictures)

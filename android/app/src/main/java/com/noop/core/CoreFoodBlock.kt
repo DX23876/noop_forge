@@ -31,7 +31,9 @@ object CoreFoodBlock {
 
     data class PotItem(val foodId: String?, val name: String, val grams: Double, val per100g: Map<String, Double>)
     data class Pot(val json: JSONObject, val id: String, val name: String, val servings: Double, val left: Double,
-                   val items: List<PotItem>, val kcalPerPortion: Double)
+                   val items: List<PotItem>, val kcalPerPortion: Double,
+                   /** What the finished dish weighed when it was weighed, and what the whole pot counts as in grams. */
+                   val cookedGrams: Double? = null, val weight: Double = 0.0)
 
     private fun call(op: String, args: JSONObject = JSONObject()): JSONObject? {
         if (!SwiftCore.available) return null
@@ -82,7 +84,8 @@ object CoreFoodBlock {
                    json.optDouble("left", 0.0),
                    (0 until items.length()).mapNotNull { i ->
                        items.optJSONObject(i)?.let { PotItem(it.text("foodId"), it.optString("name"), it.optDouble("grams"), numbers(it.optJSONObject("per100g"))) }
-                   }, json.optDouble("kcalPerPortion", 0.0))
+                   }, json.optDouble("kcalPerPortion", 0.0),
+                   json.number("cookedGrams"), json.optDouble("weight", 0.0))
     }
 
     /** The text the wearer copies into a chat app, in the app's language. */
@@ -147,6 +150,13 @@ object CoreFoodBlock {
         return call("food.potLog", args)?.let { CoreFood.entriesOf(it) } ?: emptyList()
     }
 
+    /** Logs a weighed plate: [grams] of the finished dish. The core works out how many portions that is. */
+    fun logWeighed(potId: String, grams: Double, atEpoch: Long, meal: String?): List<CoreFood.Entry> {
+        val args = JSONObject().put("id", potId).put("grams", grams).put("at", atEpoch)
+        meal?.let { args.put("meal", it) }
+        return call("food.potLog", args)?.let { CoreFood.entriesOf(it) } ?: emptyList()
+    }
+
     /** Removes one logged portion whole and gives it back to its pot; the removed entries come back. */
     fun deletePortion(portionId: String): List<CoreFood.Entry> =
         call("food.portionDelete", JSONObject().put("portionId", portionId))?.let { CoreFood.entriesOf(it, "removed") } ?: emptyList()
@@ -175,8 +185,9 @@ object CoreFoodBlock {
     }
 
     /** [pot] as the wearer edited it: a new name and portion count, and the amount of every ingredient kept (by its
-     *  index in [Pot.items]); ingredients left out of [grams] are dropped. Only shapes the JSON for [change]. */
-    fun edited(pot: Pot, name: String, servings: Double, grams: Map<Int, Double>): Pot {
+     *  index in [Pot.items]); ingredients left out of [grams] are dropped; [cookedGrams] is null for a dish that was
+     *  not weighed. Only shapes the JSON for [change]. */
+    fun edited(pot: Pot, name: String, servings: Double, grams: Map<Int, Double>, cookedGrams: Double?): Pot {
         val source = pot.json.optJSONArray("items") ?: JSONArray()
         val items = JSONArray()
         for (index in 0 until source.length()) {
@@ -185,6 +196,8 @@ object CoreFoodBlock {
             items.put(JSONObject(item.toString()).put("grams", amount))
         }
         val json = JSONObject(pot.json.toString()).put("name", name).put("servings", servings).put("items", items)
+        // A null value removes the key, which the core reads as "not weighed".
+        json.put("cookedGrams", cookedGrams)
         return pot(json)
     }
 

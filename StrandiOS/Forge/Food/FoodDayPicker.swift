@@ -62,7 +62,7 @@ struct FoodDayPicker: View {
         .animation(.easeOut(duration: 0.2), value: model.isToday)
         .sheet(isPresented: $choosing) {
             NavigationStack {
-                DatePicker("Choose a day", selection: chosenDate, in: ...Repository.logicalDay(.now), displayedComponents: .date)
+                DatePicker("Choose a day", selection: chosenDate, in: ...FoodPlanSheet.range.upperBound, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .environment(\.locale, AppLanguage.activeLocale)
                     .padding(.horizontal, 16)

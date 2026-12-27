@@ -89,6 +89,8 @@ public struct DataRevisions: Hashable, Sendable {
         "activitySuggestionAnswer": .workouts,
         "muscleRecoveryFeedback": .soreness,
         "dailyMetric": .daily, "appleDaily": .daily, "appleStepHour": .daily, "dayOwnership": .daily,
+        // Counted in the nutrients and shown on the Nutrition page beside the meals.
+        "supplement": .food, "supplementIntake": .food,
         "bodyWeightEntry": .body, "labMarker": .body,
         "metricSeries": .series,
         // What the journal's effects and patterns derive (Today's "What works"); a pass can rewrite them alone.

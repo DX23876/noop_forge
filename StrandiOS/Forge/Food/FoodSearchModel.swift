@@ -14,6 +14,8 @@ final class FoodSearchModel {
     private(set) var online: [FoodItem] = []
     private(set) var onlineFailed = false
     private(set) var searched = false
+    /// The query read as a meal ("2 Eier und 150 g Reis"), nil while it is only a food name.
+    private(set) var phrase: FoodPhrase.Reading?
     private(set) var recents: [FoodItem] = []
     private(set) var lastGrams: [String: Double] = [:]
     private(set) var favourites: [FoodItem] = []
@@ -25,13 +27,22 @@ final class FoodSearchModel {
     func run(repo: Repository, online allowOnline: Bool) async {
         let text = query
         guard !text.trimmingCharacters(in: .whitespaces).isEmpty else {
-            local = []; online = []; searched = false
+            local = []; online = []; searched = false; phrase = nil
             return
         }
         try? await Task.sleep(for: .milliseconds(250))
         guard !Task.isCancelled, let store = await repo.storeHandle() else { return }
+        // A typed meal is read on the phone. The same words can also be one food's name ("Reis mit Huhn", "M&M's"),
+        // so the search goes on beside it.
+        var meal: FoodPhrase.Reading?
+        if FoodPhrase.isPhrase(text) {
+            let reading = await FoodPhrase.read(store: store, text)
+            guard !Task.isCancelled else { return }
+            if !reading.lines.isEmpty { meal = reading }
+        }
         let found = await FoodLibrary.search(store: store, query: text)
         guard !Task.isCancelled else { return }
+        phrase = meal
         local = found
         online = []
         onlineFailed = false
@@ -49,6 +60,16 @@ final class FoodSearchModel {
             online = kept.filter { !localIds.contains($0.id) }
         } catch {
             if !Task.isCancelled { onlineFailed = true }
+        }
+    }
+
+    /// Puts another food in a line of the typed meal, and remembers it for the word, so it leads the next time.
+    func swapPhrase(at index: Int, to food: FoodItem, repo: Repository) {
+        guard let line = phrase?.lines.indices.contains(index) == true ? phrase?.lines[index] : nil else { return }
+        phrase?.lines[index] = line.swapped(to: food.id)
+        Task {
+            guard let store = await repo.storeHandle() else { return }
+            await FoodShelf.remember(store: store, word: line.word, foodId: food.id, place: .meal)
         }
     }
 

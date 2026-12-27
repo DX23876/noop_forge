@@ -53,6 +53,11 @@ final class CoreInputTests: XCTestCase {
         let foods = try XCTUnwrap(line["foods"] as? [[String: Any]])
         XCTAssertEqual(foods.first?["entry"] as? Int, 1)
         XCTAssertEqual((foods.first?["items"] as? [[String: Any]])?.first?["name"] as? String, "Skyr Vanille")
+        // The same reader as a meal typed on the Nutrition page: the food is weighed, and the guess says so.
+        let weighed = try XCTUnwrap((line["lines"] as? [[String: Any]])?.first)
+        XCTAssertEqual(weighed["entry"] as? Int, 1)
+        XCTAssertEqual(((weighed["line"] as? [String: Any])?["item"] as? [String: Any])?["name"] as? String, "Skyr Vanille")
+        XCTAssertEqual((weighed["line"] as? [String: Any])?["assumed"] as? Bool, true)
         let left = try object(await CoreInput.run("input.line", ["text": "the vanille sky is blue", "language": "en", "now": now], store: store))
         XCTAssertEqual((left["entries"] as? [Any])?.count, 0); XCTAssertEqual((left["leftover"] as? [Any])?.count, 1)
         let logged = try await store.recentFoods(limit: 5)
