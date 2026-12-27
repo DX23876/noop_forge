@@ -4,6 +4,7 @@ import AppIntents
 import StrandAnalytics
 import StrandCore
 import StrandDesign
+import StrandTraining
 
 /// Queue of actions requested by an App Intent while the app may be suspended. Intents can't reach
 /// into the running `AppModel` directly (BLE only lives in the foreground app), so they enqueue here
@@ -293,23 +294,39 @@ enum QuickLogShortcutError: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
+/// The unit of a shortcut's water amount.
+enum WaterShortcutUnit: String, AppEnum {
+    case millilitres, fluidOunces
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Unit"
+    static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
+        .millilitres: "Millilitres", .fluidOunces: "Fluid ounces"
+    ]
+    var units: WaterUnits { self == .fluidOunces ? .imperial : .metric }
+}
+
 /// One tap of water outside the app (the Action button, a Shortcut, Siri), as the watch's Water button logs it:
 /// the same quick-add the Log sheet's water button writes (`Repository.logHydration`).
 struct LogWaterIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Water"
-    static let description = IntentDescription("Log water you drank, in millilitres.")
+    static let description = IntentDescription("Log water you drank.")
     static let openAppWhenRun = false
 
-    @Parameter(title: "Amount (ml)", default: 250)
+    @Parameter(title: "Amount", default: 250)
     var amount: Int
+
+    /// Millilitres unless chosen, so a shortcut saved before the choice existed keeps its amount. A parameter's default
+    /// is fixed when the app is built and cannot follow the wearer's unit.
+    @Parameter(title: "Unit", default: .millilitres)
+    var unit: WaterShortcutUnit
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         // The watch's plausibility bounds for one drink.
-        guard (1...3000).contains(amount) else { throw QuickLogShortcutError.implausible }
+        let ml = unit.units.millilitres(Double(min(max(amount, 0), 10_000)))
+        guard (1...3000).contains(ml) else { throw QuickLogShortcutError.implausible }
         guard let repo = await BackupDataIntent.repository() else { throw QuickLogShortcutError.notRunning }
-        let total = await repo.logHydration(amountMl: amount)
-        return .result(dialog: "Logged \(amount) ml of water. Today: \(Int(total.rounded())) ml.")
+        let total = await repo.logHydration(amountMl: ml)
+        return .result(dialog: "Logged \(WaterText.drink(Double(ml))) of water. Today: \(WaterText.total(total)).")
     }
 }
 

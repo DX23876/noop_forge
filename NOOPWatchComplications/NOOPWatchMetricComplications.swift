@@ -120,7 +120,7 @@ struct NOOPMetricView: View {
         case .effort: return data.effortText(at: date) ?? "–"
         case .rest: return data.readout(.rest, at: date).numberText
         case .hrv: return data.hrv(at: date).value.map { ComplicationFormat.whole($0) } ?? "–"
-        case .water: return ComplicationFormat.litres(data.waterMl(at: date))
+        case .water: return data.waterTotal(at: date).localized
         case .stress: return data.stressNow(at: date).map { ComplicationFormat.stress($0) } ?? "–"
         case .heartRate: return data.heartRate(at: date).map { ComplicationFormat.whole($0.bpm) } ?? "–"
         case .nextSession: return data.nextSession(at: date)?.at.map { ComplicationFormat.time($0) } ?? "–"
@@ -232,7 +232,7 @@ struct NOOPMetricView: View {
         if data.snapshot == nil && data.bundle == nil { return String(localized: "Forge · open on iPhone") }
         switch metric {
         case .water:
-            return String(localized: "Water \(ComplicationFormat.whole(data.waterMl(at: date))) ml")
+            return String(localized: "Water \(ComplicationFormat.water(data.bundle.waterUnits.drink(data.waterMl(at: date))))")
         case .hrv:
             return String(localized: "HRV \(valueText) ms")
         case .heartRate:
@@ -347,13 +347,13 @@ struct NOOPMetricView: View {
     }
 
     private var waterCard: some View {
-        let ml = data.waterMl(at: date)
+        let ml = data.waterMl(at: date), units = data.bundle.waterUnits, total = units.drink(ml)
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(ComplicationFormat.whole(ml))
+                Text(total.localized)
                     .font(ForgeWatchPalette.Font.value)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
-                Text("ml")
+                Text(ComplicationFormat.waterUnit(total.measure))
                     .font(ForgeWatchPalette.Font.unit)
                     .foregroundStyle(ForgeWatchPalette.secondaryText)
             }
@@ -361,7 +361,7 @@ struct NOOPMetricView: View {
                 Gauge(value: min(1, ml / goal)) { EmptyView() }
                     .gaugeStyle(.accessoryLinearCapacity)
                     .tint(ForgeWatchPalette.hydration)
-                Text("of \(ComplicationFormat.whole(goal)) ml")
+                Text("of \(ComplicationFormat.water(units.drink(goal)))")
                     .font(ForgeWatchPalette.Font.caption)
                     .foregroundStyle(ForgeWatchPalette.tertiaryText)
             }

@@ -86,36 +86,11 @@ final class HydrationGoalTests: XCTestCase {
         }
     }
 
-    // MARK: - Display helpers
-
-    func testCardValueString() {
-        XCTAssertEqual(HydrationGoal.cardValueString(totalML: 1200, goalML: 3200), "1.2 / 3.2 L")
-        XCTAssertEqual(HydrationGoal.cardValueString(totalML: 0, goalML: 3700), "0.0 / 3.7 L")
-    }
+    // MARK: - Progress
 
     func testFractionClamps() {
         XCTAssertEqual(HydrationGoal.fraction(totalML: 1600, goalML: 3200), 0.5, accuracy: 1e-9)
         XCTAssertEqual(HydrationGoal.fraction(totalML: 5000, goalML: 3200), 1.0, accuracy: 1e-9)  // capped
         XCTAssertEqual(HydrationGoal.fraction(totalML: 100, goalML: 0), 0.0, accuracy: 1e-9)       // guard
-    }
-
-    func testQuickAmounts() {
-        XCTAssertEqual(HydrationGoal.sipML, 30)
-        XCTAssertEqual(HydrationGoal.cupML, 237)
-        XCTAssertEqual(HydrationGoal.bottleML, 500)
-    }
-
-    /// The cup a new reader starts with follows the region: 8 fl oz in the US-customary regions, a 250 ml glass
-    /// everywhere else and when the region is unknown.
-    func testCupFollowsTheRegion() {
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "US"), 237)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "us"), 237)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "LR"), 237)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "MM"), 237)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "DE"), 250)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "GB"), 250)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: "CA"), 250)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: ""), 250)
-        XCTAssertEqual(HydrationGoal.cupML(regionCode: nil), 250)
     }
 }

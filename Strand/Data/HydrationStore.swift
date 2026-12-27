@@ -5,7 +5,7 @@ import StrandCore
 
 // MARK: - Hydration tracker (MVP) — opt-in, local-only water logging
 //
-// The user logs water with three quick taps (Sip 30 ml / Cup 237 ml / Bottle 500 ml). The day TOTAL is
+// The user logs water with three quick taps (Sip / Cup / Bottle, sized by `WaterUnits`). The day TOTAL is
 // banked in the generic metric-series tall table under a dedicated source/key — the SAME `metricSeries`
 // table + `upsertMetricSeries` path every other generic daily series uses (no schema change). Because the
 // table holds one row per (deviceId, day, key), a tap adds its amount to the day's row in one statement
@@ -45,10 +45,10 @@ enum HydrationStore {
     /// AppStorage key for the user's custom container size (ml) (#798). Default `localCupML` until set.
     static let customSizeKey = "noop.hydrationCustomSizeML"
 
-    /// The cup for the phone's region (`HydrationGoal.cupML(regionCode:)`): 250 ml where drinks are metric,
-    /// 8 fl oz in the US. The Cup button's amount and the custom size until the wearer sets one; a size the
-    /// wearer set is stored under `customSizeKey` and wins.
-    static var localCupML: Int { HydrationGoal.cupML(regionCode: Locale.current.region?.identifier) }
+    /// The cup in the wearer's unit (`WaterUnits`): 250 ml, or 8 fl oz where body measurements are imperial. The Cup
+    /// button's amount and the custom size until the wearer sets one; a size the wearer set is stored under
+    /// `customSizeKey` and wins.
+    static var localCupML: Int { WaterText.units.cupMl }
 
     /// metricSeries key for water IMPORTED from the platform health store — Apple Health on iOS,
     /// Health Connect on Android (#949). MUST match the Android `KEY_IMPORTED`.

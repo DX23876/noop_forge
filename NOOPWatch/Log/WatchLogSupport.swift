@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandTraining
 import StrandWatchLink
 import StrandUtterance
 
@@ -10,7 +11,22 @@ import StrandUtterance
 // sentence for the same entry), and the reader's context built from the phone's bundle.
 
 enum WatchLogText {
-    static func ml(_ v: Double) -> String { Int(v.rounded()).formatted() }
+    /// Water in the wearer's unit ("250 ml", "8 fl oz").
+    static func water(_ ml: Double, bundle: WatchStateBundle?) -> String { water(bundle.waterUnits.drink(ml)) }
+    static func water(_ figure: WaterUnits.Figure) -> String {
+        switch figure.measure {
+        case .millilitres: return String(localized: "\(figure.localized) ml")
+        case .litres: return String(localized: "\(figure.localized) L")
+        case .fluidOunces: return String(localized: "\(figure.localized) fl oz")
+        }
+    }
+    static func waterUnit(_ measure: WaterUnits.Measure) -> String {
+        switch measure {
+        case .millilitres: return String(localized: "ml")
+        case .litres: return String(localized: "L")
+        case .fluidOunces: return String(localized: "fl oz")
+        }
+    }
     static func mg(_ v: Double) -> String { Int(v.rounded()).formatted() }
     static func oneDecimal(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(0...1))) }
 
@@ -31,7 +47,7 @@ enum WatchLogText {
     static func describe(_ kind: WatchWrite.Kind, bundle: WatchStateBundle?) -> String {
         switch kind {
         case .hydration(let ml):
-            return String(localized: "\(self.ml(ml)) ml water")
+            return String(localized: "\(water(ml, bundle: bundle)) of water")
         case .caffeine(let drinkId, let mg):
             if let name = bundle?.caffeine?.drinks.first(where: { $0.id == drinkId })?.name {
                 return String(localized: "\(name), \(self.mg(mg)) mg caffeine")

@@ -1,5 +1,6 @@
 import Foundation
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// One tap away from the journal page on Android (`QuickLog`): what the Log widget and the plus sheet can log, the
@@ -14,13 +15,13 @@ enum CoreQuickLog {
         let now = int("at").map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         switch op {
         case "journal.quickBoard":
-            // `waterMl` only while water is tracked.
-            let drink = int("waterMl").map { QuickLog.Water(ml: $0, name: String(localized: "Water")) }
+            // `waterUnits`, the wearer's body unit, only while water is tracked.
+            let drink = string("waterUnits").map { WaterText.quickLog(units: WaterUnits(stored: $0)) }
             return CoreRead.json(await QuickLog.board(reader: reader, languageTag: string("lang") ?? "en", water: drink, now: now))
         case "journal.plusSheet":
             // The plus sheet's order and names (`PlusSheet`). Kotlin adds what only the phone knows: a running workout and
             // the weigh-in reminder (its minute of the day, its weekdays with 1 = Sunday, none for every day).
-            let drink = int("waterMl").map { QuickLog.Water(ml: $0, name: String(localized: "Water")) }
+            let drink = string("waterUnits").map { WaterText.quickLog(units: WaterUnits(stored: $0)) }
             let board = await QuickLog.board(reader: reader, languageTag: string("lang") ?? "en", water: drink, now: now)
             let reminder = int("weighMinutes").map {
                 PlusMenu.Reminder(weekdays: Set((args["weighDays"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue }), minutes: $0)

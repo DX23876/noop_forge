@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.LocalDrink
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AlertDialog
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.analytics.HydrationGoal
 import com.noop.analytics.HydrationStore
+import com.noop.core.CoreWater
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -86,18 +88,6 @@ private val hydrationAccent: Color
 // the frosted-glass edge. Same numbers as the liquid Today heroCard (TodayScreen.kt LIQUID_HERO_*).
 private val LIQUID_HERO_RADIUS = 26.dp
 
-/** Upper bound (ml) for a single custom hydration log (#798) - a sane cap so a stray digit can't bank an
- *  absurd 50-litre day. A 3-litre container covers any realistic bottle/jug. Mirrors the iOS clamp. */
-private const val MAX_CUSTOM_ML: Int = 3000
-
-/** Parse a custom-amount field to a clamped whole-ml value in 1..[MAX_CUSTOM_ML], or null when the text
- *  isn't a usable positive number. Pure + side-effect-free so the dialog's confirm gate is unit-testable. */
-internal fun parseCustomHydrationMl(text: String): Int? {
-    val n = text.trim().toIntOrNull() ?: return null
-    if (n <= 0) return null
-    return n.coerceAtMost(MAX_CUSTOM_ML)
-}
-
 /**
  * The Hydration detail screen. The goal's effort bump uses today's Effort/strain (0..100) read from the
  * view-model's `today` row (null leaves the bump at 0). The screen reads/writes via [viewModel].repo;
@@ -114,6 +104,10 @@ fun HydrationScreen(viewModel: AppViewModel) {
 
     val sex = remember { ProfileStore.from(context).sex }
     val goalMl = remember(sex, strain) { HydrationGoal.dailyGoalMl(sex, strain) }
+    // Every amount on this page, shown or entered, is in the wearer's unit; what is stored stays in millilitres.
+    val units = remember { UnitPrefs.system(context) }
+    val quick = remember(units) { CoreWater.quick(units) }
+    fun drink(ml: Double): String = CoreWater.drink(ml, units).text
 
     // The liquid sky backdrop honours the SAME opt-out pref as the liquid Today (a user who turned the
     // day-cycle sky off gets the flat canvas here too). Mirrors iOS `showDayCycleBackground ? ... : nil`.
@@ -163,11 +157,13 @@ fun HydrationScreen(viewModel: AppViewModel) {
     val accent = hydrationAccent
 
     // #798 - the custom-amount entry. Logs any whole-ml amount the Sip/Cup/Bottle quick buttons don't
-    // cover (a bespoke container), clamped to a sane 1..MAX_CUSTOM_ML, then routed through the SAME
+    // cover (a bespoke container), clamped to a sane upper bound, then routed through the SAME
     // additive `log` path so it accumulates into the day total and refreshes the vessel + history.
     if (showCustom) {
         CustomAmountDialog(
             accent = accent,
+            units = units,
+            quick = quick,
             onDismiss = { showCustom = false },
             onConfirm = { ml ->
                 showCustom = false
@@ -226,9 +222,10 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clearAndSetSemantics {},
                         ) {
+                            val shown = remember(totalMl) { CoreWater.total(totalMl, units) }
                             CountUpText(
-                                value = totalMl / 1000.0,
-                                format = { String.format(Locale.US, "%.1f", it) },
+                                value = shown.number,
+                                format = { shown.counting(it) },
                                 style = NoopType.number(40f, weight = FontWeight.Bold).copy(
                                     shadow = Shadow(
                                         color = Color.Black.copy(alpha = 0.5f),
@@ -239,7 +236,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                                 color = Color.White,
                             )
                             Text(
-                                String.format(Locale.US, "of %.1f L", goalMl / 1000.0),
+                                StudioText.t("of %@", CoreWater.total(goalMl.toDouble(), units).text),
                                 style = NoopType.subhead,
                                 color = Color.White.copy(alpha = 0.72f),
                             )
@@ -274,24 +271,15 @@ fun HydrationScreen(viewModel: AppViewModel) {
         // press (the iOS LiquidPressStyle feel), routing the SAME `log(...)` amounts as before.
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                LiquidLogTile(
-                    label = uiString(R.string.l10n_hydration_screen_sip_78cca3e8),
-                    icon = Icons.Filled.WaterDrop,
-                    accent = accent,
-                    modifier = Modifier.weight(1f),
-                ) { log(HydrationGoal.SIP_ML) }
-                LiquidLogTile(
-                    label = uiString(R.string.l10n_hydration_screen_cup_04b95071),
-                    icon = Icons.Filled.LocalDrink,
-                    accent = accent,
-                    modifier = Modifier.weight(1f),
-                ) { log(HydrationGoal.localCupMl()) }
-                LiquidLogTile(
-                    label = uiString(R.string.l10n_hydration_screen_bottle_3b8ac6c7),
-                    icon = ImageVector.vectorResource(R.drawable.ic_water_bottle),
-                    accent = accent,
-                    modifier = Modifier.weight(1f),
-                ) { log(HydrationGoal.BOTTLE_ML) }
+                quick.amounts.forEach { amount ->
+                    LiquidLogTile(
+                        label = amount.name,
+                        spoken = amount.name + ", " + CoreWater.drink(amount.ml.toDouble(), units).spoken,
+                        icon = vesselIcon(amount.vessel),
+                        accent = accent,
+                        modifier = Modifier.weight(1f),
+                    ) { log(amount.ml) }
+                }
             }
         }
         // #798 - "Custom" (a bespoke container size). Full-width secondary button under the quick-add tiles;
@@ -307,7 +295,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         }
         item {
             Text(
-                uiString(R.string.l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5, HydrationGoal.SIP_ML, HydrationGoal.localCupMl(), HydrationGoal.BOTTLE_ML),
+                quick.line,
                 style = NoopType.footnote,
                 color = Palette.textTertiary,
             )
@@ -319,7 +307,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
             NoopCard(padding = 18.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Overline(uiString(R.string.hydration_last_7_days))
-                    HydrationHistoryBars(history = history, goalMl = goalMl, accent = accent)
+                    HydrationHistoryBars(history = history, goalMl = goalMl, accent = accent, units = units)
                 }
             }
         }
@@ -355,7 +343,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                uiString(R.string.l10n_hydration_screen_totalml_toint_ml_522b262a, totalMl.toInt()),
+                                drink(totalMl),
                                 style = NoopType.headline.copy(fontWeight = FontWeight.SemiBold),
                                 color = Palette.textPrimary,
                             )
@@ -376,7 +364,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                                     modifier = Modifier.weight(1f),
                                 )
                                 Text(
-                                    uiString(R.string.l10n_hydration_screen_totalml_toint_ml_522b262a, importedMl.toInt()),
+                                    drink(importedMl),
                                     style = NoopType.footnote,
                                     color = Palette.textSecondary,
                                 )
@@ -389,7 +377,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                             lastLoggedMl?.let { last ->
                                 NoopButton(
-                                    text = uiString(R.string.l10n_hydration_screen_undo_last_last_ml_330befc5, last),
+                                    text = StudioText.t("Undo last (%@)", drink(last.toDouble())),
                                     leadingIcon = Icons.AutoMirrored.Filled.Undo,
                                     kind = NoopButtonKind.Secondary,
                                     modifier = Modifier.weight(1f),
@@ -425,6 +413,14 @@ fun HydrationScreen(viewModel: AppViewModel) {
     }
 }
 
+@Composable
+private fun vesselIcon(vessel: String): ImageVector = when (vessel) {
+    "sip" -> Icons.Filled.WaterDrop
+    "cup" -> Icons.Filled.LocalCafe
+    "glass" -> Icons.Filled.LocalDrink
+    else -> ImageVector.vectorResource(R.drawable.ic_water_bottle)
+}
+
 /**
  * One quick-log tile (Sip / Cup / Bottle) as a liquid-press control. The tile owns a single
  * [MutableInteractionSource] wired to BOTH its `clickable` and `Modifier.liquidPress`, so the whole tile
@@ -435,6 +431,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
 @Composable
 private fun LiquidLogTile(
     label: String,
+    spoken: String,
     icon: ImageVector,
     accent: Color,
     modifier: Modifier = Modifier,
@@ -449,7 +446,7 @@ private fun LiquidLogTile(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClickLabel = StudioText.t("Log %@", label),
+                onClickLabel = StudioText.t("Log %@", spoken),
                 onClick = onLog,
             )
             .padding(vertical = 14.dp),
@@ -483,6 +480,7 @@ private fun HydrationHistoryBars(
     history: List<Pair<String, Double>>,
     goalMl: Int,
     accent: Color,
+    units: UnitSystem,
 ) {
     if (history.isEmpty()) {
         com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.ENTRIES, 0, 1)?.let { com.noop.ui.forge.MetricMissing(it) }
@@ -498,7 +496,7 @@ private fun HydrationHistoryBars(
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         com.noop.ui.forge.ReadableChart(history.size, { i -> history.getOrNull(i)?.let { (day, ml) ->
-            com.noop.ui.forge.ChartReading(String.format(Locale.getDefault(), "%.1f L", ml / 1000), vitalReadingDateLabel(day))
+            com.noop.ui.forge.ChartReading(CoreWater.total(ml, units).text, vitalReadingDateLabel(day))
         } }, accent, history, inset = (-5).dp, end = (-5).dp) { held ->
         Canvas(modifier = held.fillMaxWidth().height(96.dp)) {
             val n = history.size
@@ -556,19 +554,20 @@ private fun weekdayInitial(dayKey: String): String =
     }.getOrDefault("·")
 
 /**
- * #798 - the custom-amount dialog. A single numeric ml field (the "custom container size") with a clamped
- * confirm: the Log button is disabled until the text parses to a positive whole-ml value (1..MAX_CUSTOM_ML
- * via [parseCustomHydrationMl]), and confirming hands the parsed amount back to the caller's additive log.
- * Tokens-only on the hydration-blue field; mirrors the iOS custom-amount sheet.
+ * #798 - the custom-amount dialog. A single whole number in the wearer's unit with a clamped confirm: the Log button is
+ * disabled until the core reads it as an amount ([CoreWater.typed]), and confirming hands the millilitres back to the
+ * caller's additive log. Tokens-only on the hydration-blue field; mirrors the iOS custom-amount sheet.
  */
 @Composable
 private fun CustomAmountDialog(
     accent: Color,
+    units: UnitSystem,
+    quick: CoreWater.Quick,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
-    val parsed = parseCustomHydrationMl(text)
+    val parsed = remember(text) { CoreWater.typed(text, units) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Palette.surfaceOverlay,
@@ -589,7 +588,7 @@ private fun CustomAmountDialog(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { new -> text = new.filter { it.isDigit() }.take(5) },
-                    label = { Text(uiString(R.string.l10n_hydration_screen_millilitres_ml_0fb0d2a4), style = NoopType.footnote) },
+                    label = { Text(StudioText.t("Amount (%@)", quick.unit), style = NoopType.footnote) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -606,7 +605,7 @@ private fun CustomAmountDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    uiString(R.string.l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e, MAX_CUSTOM_ML),
+                    StudioText.t("Enter any amount from 1 to %@.", quick.largest),
                     style = NoopType.footnote,
                     color = if (text.isNotEmpty() && parsed == null) Palette.statusWarning else Palette.textTertiary,
                 )

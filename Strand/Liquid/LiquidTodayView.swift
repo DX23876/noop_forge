@@ -1795,13 +1795,11 @@ struct LiquidTodayView: View {
             cardLink(.sleep, icon: card.icon, title: card.title, sub: card.subtitle,
                      value: sleepText, tint: StrandPalette.restColor, frac: fracOver(displayDay?.totalSleepMin, 480))
         case .hydration:
-            // #989: was hardcoded "–". `HydrationGoal.cardValueString` is unit-tested and byte-identical to
-            // the Android twin, but classic TodayView was its only caller — so on the DEFAULT screen a
-            // logged drink never appeared. Same "<total> / <goal> L" string and the same goal fraction on
-            // the ring as classic; "—" only when the goal is genuinely underivable.
+            // #989: was hardcoded "–", so on the DEFAULT screen a logged drink never appeared. Same
+            // "<total> / <goal>" text (`WaterText`) and the same goal fraction on the ring as classic; "—" only when the goal is genuinely underivable.
             cardLink(.hydration, icon: card.icon, title: card.title, sub: card.subtitle,
                      value: hydrationGoalML.map {
-                         HydrationGoal.cardValueString(totalML: hydrationTotalML ?? 0, goalML: $0)
+                         WaterText.total(hydrationTotalML ?? 0, of: Double($0))
                      } ?? "—",
                      tint: StrandPalette.metricCyan,
                      frac: hydrationGoalML.map {

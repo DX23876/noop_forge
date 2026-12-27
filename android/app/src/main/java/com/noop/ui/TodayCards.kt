@@ -222,6 +222,7 @@ internal fun YourCardsSection(
     // Swift twin) do. The classic dashboard hardcoded Celsius here alone, so a °F user saw °C on this
     // screen only.
     val fahrenheit = UnitPrefs.temperature(LocalContext.current) == TemperatureUnit.FAHRENHEIT
+    val bodyUnits = UnitPrefs.system(LocalContext.current)
     // #1862: the optional Coach card opens a launcher BOTTOM SHEET rather than a destination. Local
     // presentation state — showing it requests nothing from a provider.
     // Fork: the Coach card opens the Forge coach chat; Forge Today carries the launcher sheet itself.
@@ -252,6 +253,7 @@ internal fun YourCardsSection(
                         rhrDay = rhrDay,
                         respDay = respDay,
                         fahrenheit = fahrenheit,
+                        bodyUnits = bodyUnits,
                         // #1846: the user's lead-with choice. Read at the call site, not defaulted inside —
                         // a defaulted parameter no caller passes is a setting that silently does nothing.
                         skinTempPreferred = com.noop.ui.UnitPrefs.skinTempPreferred(LocalContext.current),
@@ -852,6 +854,7 @@ private fun dashboardCardValue(
     hydrationGoalMl: Int,
     spo2CandidateByDay: Map<String, Double> = emptyMap(),
     fahrenheit: Boolean = false,
+    bodyUnits: UnitSystem = UnitSystem.METRIC,
     skinTempPreferred: com.noop.analytics.SkinTempDisplay.Kind =
         com.noop.analytics.SkinTempDisplay.Kind.ABSOLUTE,
 ): String {
@@ -930,12 +933,9 @@ private fun dashboardCardValue(
         DashboardCard.VITALITY ->
             vitality?.let { it.roundToInt().toString() } ?: NO_DATA
         DashboardCard.HYDRATION ->
-            // "<total> / <goal> L" in litres to 1 dp, e.g. "1.2 / 3.2 L". Always shows a value (a fresh
+            // "<total> / <goal>" in the wearer's unit, e.g. "1.2 / 3.2 L". Always shows a value (a fresh
             // day reads "0.0 / 3.2 L"), since the goal is always derivable from the profile.
-            String.format(
-                Locale.getDefault(), "%.1f / %.1f L",
-                hydrationTotalMl / 1000.0, hydrationGoalMl / 1000.0,
-            )
+            com.noop.core.CoreWater.card(hydrationTotalMl, hydrationGoalMl, bodyUnits)
         DashboardCard.WEIGHT -> NO_DATA // drawn by the Forge dashboards (cardValue), not by the classic list
         DashboardCard.COUPLED ->
             // A tap-through row with no metric value of its own, the row shows just the chevron. An empty

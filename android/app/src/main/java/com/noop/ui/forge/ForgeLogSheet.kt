@@ -433,7 +433,8 @@ private fun WaterCounter(viewModel: AppViewModel) {
     val scope = rememberCoroutineScope()
     val repo = viewModel.repo
     val context = LocalContext.current
-    val ounces = remember { UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL }
+    val units = remember { UnitPrefs.system(context) }
+    val quick = remember { com.noop.core.CoreWater.quick(units) }
     var totalMl by remember { mutableStateOf<Double?>(null) }
     suspend fun read() { totalMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull() }
     LaunchedEffect(Unit) { read() }
@@ -443,13 +444,11 @@ private fun WaterCounter(viewModel: AppViewModel) {
             Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = cyan, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.forge_log_water_today), style = Forge.type.caption, color = colors.textSecondary)
-                Text(if (ounces) StudioText.t("%lld fl oz", ((totalMl ?: 0.0) / 29.5735).roundToInt())
-                     else stringResource(R.string.forge_log_water_litres,
-                                         String.format(java.util.Locale.getDefault(), "%.1f", (totalMl ?: 0.0) / 1000.0)),
+                Text(remember(totalMl) { com.noop.core.CoreWater.total(totalMl ?: 0.0, units).text },
                      style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             }
-            WaterButton(R.string.forge_log_plus_cup, cyan) { add(com.noop.analytics.HydrationGoal.localCupMl()) }
-            WaterButton(R.string.forge_log_plus_bottle, cyan) { add(com.noop.analytics.HydrationGoal.BOTTLE_ML) }
+            WaterButton(R.string.forge_log_plus_cup, cyan) { add(quick.cupMl) }
+            WaterButton(R.string.forge_log_plus_bottle, cyan) { add(quick.bottleMl) }
         }
     }
 }

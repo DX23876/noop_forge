@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "msg_trip_window_seat.heic",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

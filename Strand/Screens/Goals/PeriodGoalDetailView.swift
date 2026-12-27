@@ -765,7 +765,7 @@ struct PeriodGoalDetailView: View {
         case .activeEnergy:
             return "\(date) · \(Int(item.value).formatted()) kcal"
         case .hydrationDays:
-            return "\(date) · \((item.value / 1000).formatted(.number.precision(.fractionLength(1)))) l"
+            return "\(date) · \(WaterText.total(item.value))"
         case .restDays, .habitDays:
             return date
         }

@@ -2653,8 +2653,6 @@
     <string name="forge_settings_hrv_deep">Sonno profondo</string>
     <string name="forge_settings_hrv_rescoring">Rivalutazione delle ultime notti. Recovery si aggiorna al termine.</string>
     <string name="forge_settings_charge_detail">Ricalibra la base di Recovery</string>
-    <string name="forge_settings_icon_titanium">Titanio</string>
-    <string name="forge_settings_icon_blue">Titanio blu</string>
     <string name="forge_settings_auto_backup_detail">Un backup datato ogni giorno in una cartella</string>
     <string name="forge_settings_imports">Importazioni</string>
     <string name="forge_settings_data_sources_detail">Cronologia WHOOP, Apple Health e Health Connect</string>

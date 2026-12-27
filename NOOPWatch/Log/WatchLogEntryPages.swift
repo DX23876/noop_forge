@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandTraining
 import StrandWatchLink
 
 // MARK: - The entry pages behind the Log grid
@@ -12,12 +13,15 @@ import StrandWatchLink
 
 struct WatchWaterLogPage: View {
     @Environment(WatchLink.self) private var link
-    @State private var custom: Double = 250
+    /// In the wearer's unit, set when the page opens and when the unit changes.
+    @State private var custom: Double = WaterUnits.metric.crown.start
     @State private var banner: String?
+
+    private var units: WaterUnits { link.bundle.waterUnits }
 
     private var presets: [Double] {
         let p = link.bundle?.hydration?.presetsMl.filter { $0 > 0 } ?? []
-        return p.isEmpty ? [250, 330, 500] : Array(p.prefix(4))
+        return p.isEmpty ? units.wristAmounts(custom: nil).map(Double.init) : Array(p.prefix(4))
     }
 
     private var goal: Double? { link.bundle?.hydration?.goalMl.flatMap { $0 > 0 ? $0 : nil } }
@@ -30,8 +34,9 @@ struct WatchWaterLogPage: View {
                               lineWidth: ForgeWatchPalette.Metrics.ringLineSmall)
                         .frame(width: 40, height: 40)
                         .watchDimmable()
-                    WatchMetricHero(label: String(localized: "Today"), value: WatchLogText.ml(link.hydrationMl),
-                                    unit: goal.map { String(localized: "of \(WatchLogText.ml($0)) ml") } ?? "ml",
+                    WatchMetricHero(label: String(localized: "Today"), value: units.drink(link.hydrationMl).localized,
+                                    unit: goal.map { String(localized: "of \(WatchLogText.water(units.drink($0)))") }
+                                        ?? WatchLogText.waterUnit(units.drink(0).measure),
                                     color: ForgeWatchPalette.hydration, placeholder: "–")
                 }
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
@@ -40,18 +45,19 @@ struct WatchWaterLogPage: View {
                         Button {
                             add(ml, source: "tap")
                         } label: {
-                            Text("+\(WatchLogText.ml(ml)) ml")
+                            Text(verbatim: "+" + WatchLogText.water(units.drink(ml)))
                                 .font(ForgeWatchPalette.Font.value)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.watchAction(ForgeWatchPalette.hydration))
                     }
                 }
-                WatchCrownStepper(value: $custom, range: 50...2000, step: 50, color: ForgeWatchPalette.hydration) {
-                    String(localized: "\(WatchLogText.ml($0)) ml")
+                WatchCrownStepper(value: $custom, range: units.crown.range, step: units.crown.step,
+                                  color: ForgeWatchPalette.hydration) {
+                    WatchLogText.water(units.drink(Double(units.millilitres($0))))
                 }
                 Button {
-                    add(custom, source: "crown")
+                    add(Double(units.millilitres(custom)), source: "crown")
                 } label: {
                     Label("Add", systemImage: "plus")
                         .frame(maxWidth: .infinity)
@@ -64,11 +70,12 @@ struct WatchWaterLogPage: View {
         .navigationTitle("Water")
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
         .watchLogBanner($banner)
+        .onChange(of: units, initial: true) { custom = units.crown.start }
     }
 
     private func add(_ ml: Double, source: String) {
         if link.logWithFeedback(.hydration(ml: ml), source: source) {
-            banner = String(localized: "\(WatchLogText.ml(ml)) ml logged")
+            banner = String(localized: "\(WatchLogText.water(units.drink(ml))) logged")
         }
     }
 }

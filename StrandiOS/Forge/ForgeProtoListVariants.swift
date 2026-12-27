@@ -607,7 +607,7 @@ struct ProtoTodayForgeList: View {
             case .drink:
                 items.append(DayItem(id: "drink", date: l.date, symbol: "drop", tint: StrandPalette.metricCyan,
                                      title: String(localized: "Drink"), times: l.timed ? time(l.date) : nil,
-                                     tag: UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: l.value))) + " L"))
+                                     tag: WaterText.total(l.value)))
             case .food:
                 items.append(DayItem(id: "food", date: l.date, symbol: "fork.knife", tint: ForgeColor.nutritionInk,
                                      title: String(localized: "Food"), times: l.timed ? time(l.date) : nil, tag: "\(Int(l.value.rounded())) kcal"))

@@ -14,13 +14,14 @@ import java.net.URL
 
 /**
  * Fork (DX23876): the race page's bridge to the core (`studio.race.*`, `CoreRace` in NoopCoreJNI). The words, numbers
- * and rules are the shared ones the iPhone draws; Android adds its distance and temperature units and fetches the
+ * and rules are the shared ones the iPhone draws; Android adds its body, distance and temperature units and fetches the
  * weather addresses the core names.
  */
 object CoreRace {
     /** One `studio.race.*` op off the main thread; null when the core answered an error. */
     suspend fun call(context: Context, op: String, args: JSONObject = JSONObject()): JSONObject? = withContext(Dispatchers.IO) {
-        CoreStudio.call(context, "studio.race.$op", args.put("distanceUnit", UnitPrefs.distanceSystem(context).raw)
+        CoreStudio.call(context, "studio.race.$op", args.put("bodyUnit", UnitPrefs.system(context).raw)
+            .put("distanceUnit", UnitPrefs.distanceSystem(context).raw)
             .put("temperatureUnit", UnitPrefs.temperature(context).raw))
     }
 

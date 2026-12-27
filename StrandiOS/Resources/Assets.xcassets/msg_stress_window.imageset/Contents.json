@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "msg_stress_window.heic",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

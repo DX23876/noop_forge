@@ -1908,7 +1908,7 @@ private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: B
                    "", dense, modifier.clickable(onClick = onOpen), trend = curve)
 }
 
-/** iOS's `ForgeWaterWidget`: water today in litres against the day's goal, the week as the trend. */
+/** iOS's `ForgeWaterWidget`: water today against the day's goal, in the wearer's unit, the week as the trend. */
 @Composable
 private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifier, onOpen: () -> Unit, detailed: Boolean = false) {
     val context = LocalContext.current
@@ -1924,21 +1924,22 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
         }
     }
     val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
-    val litres = { ml: Double -> String.format(java.util.Locale.getDefault(), "%.1f", ml / 1000) }
+    val units = com.noop.ui.UnitPrefs.system(context)
+    val amount = { ml: Double -> com.noop.core.CoreWater.total(ml, units) }
     val total = read?.first ?: if (ForgeTabCache.isRead(readKey)) 0.0 else null
     val week = read?.second.orEmpty()
     val drunk = week.filter { it > 0 }
     val goal = goalMl.toDouble().takeIf { it > 0 }
     androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides (total == null)) {
         ForgeTodayTile(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), stringResource(R.string.forge_w_hydration),
-                       total?.let(litres), "L",
+                       total?.let { amount(it).value }, amount(0.0).unit,
                        // Over two columns the week's drinks per day, over the days that have any.
                        if (detailed && drunk.isNotEmpty())
-                           com.noop.core.StudioText.t("%@ a day", litres(drunk.average()) + " L") else null, "", dense,
+                           com.noop.core.StudioText.t("%@ a day", amount(drunk.average()).text) else null, "", dense,
                        modifier.clickable(onClick = onOpen), trend = week.takeIf { it.size > 1 },
                        foot = if (detailed && week.size > 1) ForgeTileFoot.Days(week, goal)
                               else goal?.let { ForgeTileFoot.Share((total ?: 0.0) / it) },
-                       goalText = goal?.let(litres))
+                       goalText = goal?.let { amount(it).value })
     }
 }
 

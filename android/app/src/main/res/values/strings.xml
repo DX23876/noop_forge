@@ -2729,8 +2729,6 @@
     <string name="forge_settings_hrv_deep">Deep sleep</string>
     <string name="forge_settings_hrv_rescoring">Scoring your recent nights again. Recovery updates when that is done.</string>
     <string name="forge_settings_charge_detail">Recalibrate the Recovery baseline</string>
-    <string name="forge_settings_icon_titanium">Titanium</string>
-    <string name="forge_settings_icon_blue">Blue titanium</string>
     <string name="forge_settings_auto_backup_detail">A dated backup to a folder every day</string>
     <string name="forge_settings_imports">Imports</string>
     <string name="forge_settings_data_sources_detail">WHOOP history, Apple Health and Health Connect</string>

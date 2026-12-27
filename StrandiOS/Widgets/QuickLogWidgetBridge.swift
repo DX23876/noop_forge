@@ -61,7 +61,7 @@ enum QuickLogWidgetBridge {
     static func board(repo: Repository) async -> QuickLog.Board? {
         guard let store = await repo.storeHandle() else { return nil }
         let drink = UserDefaults.standard.bool(forKey: HydrationStore.enabledKey)
-            ? QuickLog.Water(ml: HydrationStore.localCupML, name: String(localized: "Water")) : nil
+            ? WaterText.quickLog() : nil
         return await QuickLog.board(reader: repo.storeReader(store), languageTag: JournalLanguage.tag, water: drink)
     }
 

@@ -663,7 +663,7 @@ struct SweatForm: Codable, Equatable {
 
     func page(last: SavedSweatTest?) -> RaceFormPage {
         let step = UnitPrefs.bodySystem == .imperial ? 0.2 * 0.453_592_37 : 0.1
-        let cup = UnitPrefs.bodySystem == .imperial ? 29.5735 * 2 : 50.0
+        let cup = UnitPrefs.bodySystem == .imperial ? WaterUnits.mlPerFluidOunce * 2 : 50.0
         var page = RaceFormPage(
             title: String(localized: "How much do you sweat?"),
             lead: String(localized: "Weigh yourself without clothes before and after an hour at race effort. Dry off first."),
