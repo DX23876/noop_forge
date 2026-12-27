@@ -28,6 +28,26 @@ final class HeatBookTests: XCTestCase {
         needs.map { HeatHour(lat: $0.lat, lon: $0.lon, ts: $0.ts, conditions: RaceConditions(temperatureC: t, dewPointC: 18, windMps: 2, cloud: 0.1)) }
     }
 
+    /// The runner outside in winter, or on a cool summer day, is not asked whether it was hot.
+    func testNoQuestionWhereItCannotHaveBeenHot() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await run(1, store, route: false)
+        try await run(4, store)   // with a way: the place the wearer trains at
+        let all = try await HeatBook.page(store: store, weather: [], now: now, timeZone: utc)
+        XCTAssertEqual(all.questions.count, 1, "August, weather unknown")
+        XCTAssertTrue(Set(all.needs.map { ($0.ts - 1_787_227_200) / 86_400 }).isSuperset(of: [-1]), "the weather of that hour is looked up")
+        let mild = try await HeatBook.page(store: store, weather: weather(all.needs, 9), now: now, timeZone: utc)
+        XCTAssertEqual(mild.questions, []); XCTAssertEqual(mild.needs, [])
+        let hot = try await HeatBook.page(store: store, weather: weather(all.needs), now: now, timeZone: utc)
+        XCTAssertEqual(hot.questions.count, 1, "indoors it may have been cool, so the wearer says")
+
+        let berlin = TimeZone(identifier: "Europe/Berlin")!, sydney = TimeZone(identifier: "Australia/Sydney")!, singapore = TimeZone(identifier: "Asia/Singapore")!
+        XCTAssertTrue(HeatBook.coldSeason("2026-12-27", lat: 48, timeZone: utc)); XCTAssertFalse(HeatBook.coldSeason("2026-07-01", lat: 48, timeZone: utc))
+        XCTAssertTrue(HeatBook.coldSeason("2026-07-01", lat: -34, timeZone: utc)); XCTAssertFalse(HeatBook.coldSeason("2026-12-27", lat: 1, timeZone: utc))
+        XCTAssertTrue(HeatBook.coldSeason("2026-12-27", lat: nil, timeZone: berlin)); XCTAssertFalse(HeatBook.coldSeason("2026-12-27", lat: nil, timeZone: sydney))
+        XCTAssertTrue(HeatBook.coldSeason("2026-07-01", lat: nil, timeZone: sydney)); XCTAssertFalse(HeatBook.coldSeason("2026-12-27", lat: nil, timeZone: singapore))
+    }
+
     func testLiftingIsNeverAskedAboutAndTheRestTwoAtATime() async throws {
         let store = try await WhoopStore.inMemory()
         for back in 1...4 { try await run(back, store, route: false) }

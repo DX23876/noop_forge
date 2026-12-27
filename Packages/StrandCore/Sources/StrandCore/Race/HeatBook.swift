@@ -17,6 +17,8 @@ public enum HeatBook {
     static let askDays = 14
     /// Asked about at once, newest first; the next one comes up when one is answered.
     static let askAtOnce = 2
+    /// Below this load outside, no question: the mark from which a session's pulse is read against the heat, too.
+    static let warmLoad = 18.0
     /// Sports done long enough at a steady effort to get used to heat by. A lifting session is never asked about: rests
     /// between sets, mostly indoors, and one question per gym day would bury the page.
     static let asked: Set<PlannedDay.Family> = [.running, .cycling, .rowing, .hiking, .walking]
@@ -72,6 +74,9 @@ public enum HeatBook {
         var byKey: [WorkoutKey: RouteDigests.Session] = [:]
         for r in routes { for k in r.keys { byKey[k] = r } }
 
+        let places = routes.compactMap { r in r.track?.fixes.first.map { (ts: r.startTs, lat: $0.lat, lon: $0.lon) } }
+        let trainingPlace = places.isEmpty ? await RaceWeatherKeeper.saved(WeatherWish.trainingId, store: store)?.wish : nil
+
         var rows: [Row] = [], needs = Set<HeatNeed>(), questions: [Question] = [], efforts: [HeatForm.Effort] = []
         for group in SessionMeasures.group(await SessionMeasures.rows(store: store, from: from, to: now)) {
             let key = group[0].key, row = group[0].row, day = WallClock.reading(row.startTs, timeZone: timeZone).day
@@ -80,11 +85,23 @@ public enum HeatBook {
             switch HeatForm.session(day: day, startTs: row.startTs, endTs: row.endTs, spots: spots(route, startTs: row.startTs), weather: weather, answer: answer) {
             case .heat(let h):
                 rows.append(Row(id: RouteDigests.id(key), deviceId: key.deviceId, startTs: key.startTs, sport: key.sport, heat: h, heatClass: h.heatClass))
-                if let load = h.load, load > 18, let e = await effort(group, load: load, day: day, store: store) { efforts.append(e) }
+                if let load = h.load, load > warmLoad, let e = await effort(group, load: load, day: day, store: store) { efforts.append(e) }
             case .needs(let n): needs.formUnion(n)
             case .askWearer:
                 let old = StudioDay.days(from: day, to: today) ?? 0
                 if old < askDays, asked.contains(SessionMeasures.family(row)), Double(row.endTs - row.startTs) / 60 >= HeatForm.dayMinutes {
+                    // Without a way of its own the session was most likely where the wearer trained around that time.
+                    let near = places.min { abs($0.ts - row.startTs) < abs($1.ts - row.startTs) }
+                    let place = near.map { HeatForm.Spot(ts: Double(row.startTs), lat: $0.lat, lon: $0.lon) }
+                        ?? trainingPlace.map { HeatForm.Spot(ts: Double(row.startTs), lat: $0.lat, lon: $0.lon) }
+                    switch place.map({ HeatForm.session(day: day, startTs: row.startTs, endTs: row.endTs, spots: [$0], weather: weather) }) {
+                    case .heat(let h)? where (h.peak ?? 0) < warmLoad: continue
+                    case .needs(let n)?:
+                        if coldSeason(day, lat: place?.lat, timeZone: timeZone) { continue }
+                        needs.formUnion(n)
+                    case nil: if coldSeason(day, lat: nil, timeZone: timeZone) { continue }
+                    default: break
+                    }
                     questions.append(Question(deviceId: key.deviceId, startTs: key.startTs, sport: key.sport, day: day))
                 }
             }
@@ -92,6 +109,27 @@ public enum HeatBook {
         return Page(state: HeatForm.state(rows.map(\.heat), today: today, days: days), sessions: rows.sorted { $0.startTs > $1.startTs },
                     needs: needs.sorted { ($1.ts, $0.lat, $0.lon) < ($0.ts, $1.lat, $1.lon) }, questions: Array(questions.sorted { $0.startTs > $1.startTs }.prefix(askAtOnce)),
                     pulse: [PlannedDay.Family.running, .cycling].compactMap { HeatForm.pulse(efforts, family: $0, today: today) })
+    }
+
+    /// Whether it is the cold half of the year there: nobody is asked whether a run in January was hot. November to March north of
+    /// the subtropics, May to September south of them (assumption). Without a place the clock says it: where summer time exists, the
+    /// half of the year without it is the cold one. False where neither tells.
+    static func coldSeason(_ day: String, lat: Double?, timeZone: TimeZone) -> Bool {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return false }
+        let north: Bool
+        if let lat {
+            guard abs(lat) >= 30 else { return false }
+            north = lat > 0
+        } else {
+            let calendar = Calendar(identifier: .gregorian)
+            guard let january = calendar.date(from: DateComponents(timeZone: timeZone, year: parts[0], month: 1, day: 15)),
+                  let july = calendar.date(from: DateComponents(timeZone: timeZone, year: parts[0], month: 7, day: 15)) else { return false }
+            let winter = timeZone.secondsFromGMT(for: january), summer = timeZone.secondsFromGMT(for: july)
+            guard winter != summer else { return false }
+            north = summer > winter
+        }
+        return north ? !(4...10).contains(parts[1]) : (5...9).contains(parts[1])
     }
 
     /// The places of a session, one for each stretch of the way in which the rounded place stays the same.
