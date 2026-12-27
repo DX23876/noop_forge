@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Forge wave 2: the jet-lag plan (iOS ForgeJetLag.swift). English only; the translation pass adds the languages. -->
 <resources>
-    <string name="w2_jetlag_not_this_trip_hint">перестать предлагать план для этой поездки</string>
     <string name="w2_jetlag_channel">Смена часового пояса</string>
 </resources>

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w2_jetlag_not_this_trip_hint">deixar de oferecer o plano para esta viagem</string>
     <string name="w2_jetlag_channel">Mudanças de fuso horário</string>
 </resources>

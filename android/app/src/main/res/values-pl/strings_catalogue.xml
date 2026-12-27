@@ -2768,7 +2768,6 @@
     <string name="forge_gx_t4">Przerwy są wliczone</string>
     <string name="forge_gx_t5">Pięć rodzajów celów</string>
     <string name="forge_gym_use_it">Użyj</string>
-    <string name="forge_h_badge_estimated">Szacowany</string>
     <string name="forge_h_badge_in_range">W Twoim zasięgu</string>
     <string name="forge_h_hr_asleep">We śnie</string>
     <string name="forge_h_hr_before_sleep">Przed snem</string>
@@ -5163,7 +5162,6 @@
     <string name="fsp3_dt_buzz_back">Odezwij się (potwierdź)</string>
     <string name="fsp3_dt_haptic_clock">Zagraj w czas</string>
     <string name="fsp3_dt_mark_moment">Zaznacz chwilę</string>
-    <string name="fsp3_dt_moments">Ostatnie chwile</string>
     <string name="fsp3_dt_none">Nic</string>
     <string name="fsp3_dt_sleep_mark">Zapisz znak snu</string>
     <string name="fsp3_haptics_blurb">Wybierz, które sygnały w trakcie sesji mają wibrować na nadgarstku podczas sesji oddechowej, minutnika lub treningu.</string>
@@ -7363,7 +7361,6 @@
     <string name="smart_alarm_check_strap_alarm_help">Odpowiedź opaski pojawi się w logu i eksporcie diagnostycznym, wraz z otrzymanymi surowymi bajtami.</string>
     <string name="smart_alarm_title">Dzień dobry</string>
     <string name="spo2_strap_estimate_caption">z opaski</string>
-    <string name="spo2_toggle_on_no_data">włączone · brak jeszcze oszacowania</string>
     <string name="spo2_whoop4_unconfirmed_caption">niepotwierdzone</string>
     <string name="steps_average_30">Średnia kroków z 30 dni</string>
     <string name="steps_average_subtitle">Średnia krocząca z ostatnich 30 dni</string>

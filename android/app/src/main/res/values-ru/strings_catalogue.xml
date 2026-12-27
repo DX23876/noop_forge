@@ -2768,7 +2768,6 @@
     <string name="forge_gx_t4">Перерывы предусмотрены</string>
     <string name="forge_gx_t5">Пять видов целей</string>
     <string name="forge_gym_use_it">Использовать</string>
-    <string name="forge_h_badge_estimated">Оцененный</string>
     <string name="forge_h_badge_in_range">В вашем диапазоне</string>
     <string name="forge_h_hr_asleep">Сон</string>
     <string name="forge_h_hr_before_sleep">Перед сном</string>
@@ -5163,7 +5162,6 @@
     <string name="fsp3_dt_buzz_back">Вибрация в ответ (подтверждение)</string>
     <string name="fsp3_dt_haptic_clock">Обозначить время вибрацией</string>
     <string name="fsp3_dt_mark_moment">Отметить момент</string>
-    <string name="fsp3_dt_moments">Недавние моменты</string>
     <string name="fsp3_dt_none">Ничего</string>
     <string name="fsp3_dt_sleep_mark">Отметить сон</string>
     <string name="fsp3_haptics_blurb">Выберите, какие сигналы во время сессии вибрируют на запястье при дыхательной сессии, таймере или тренировке.</string>
@@ -7363,7 +7361,6 @@
     <string name="smart_alarm_check_strap_alarm_help">Ответ браслета появится в журнале браслета и диагностическом экспорте вместе с полученными байтами.</string>
     <string name="smart_alarm_title">Доброе утро</string>
     <string name="spo2_strap_estimate_caption">с браслета</string>
-    <string name="spo2_toggle_on_no_data">включено · оценка пока недоступна</string>
     <string name="spo2_whoop4_unconfirmed_caption">не подтверждено</string>
     <string name="steps_average_30">Среднее число шагов за 30 дней</string>
     <string name="steps_average_subtitle">Скользящее среднее за последние 30 дней</string>

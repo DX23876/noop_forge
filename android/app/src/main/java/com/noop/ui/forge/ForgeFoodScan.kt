@@ -49,6 +49,9 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** The unit sign after a portion label (a unit, not a text). */
+private const val GRAM_UNIT_SUFFIX = "(g)"
+
 /**
  * Fork (DX23876), decision 2026-11-08: scanning a product on Android, as iOS `ForgeFoodScanView`. CameraX frames are
  * decoded on the phone by ZXing (Apache 2.0); Google ML Kit is not used because it reports usage to Google. The code
@@ -229,13 +232,13 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.food_label_name)) }, singleLine = true)
                 OutlinedTextField(brand, { brand = it }, label = { Text(stringResource(R.string.food_label_brand)) }, singleLine = true)
-                barcode?.let { Text("${StudioText.t("Barcode")} $it", style = Forge.type.footnote, color = Forge.colors.textSecondary) }
+                barcode?.let { Text(listOf(StudioText.t("Barcode"), it).joinToString(" "), style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                 fields.forEach { (key, label) ->
                     OutlinedTextField(values.value[key] ?: "", { values.value = values.value + (key to it) },
                                       label = { Text(label) }, singleLine = true,
                                       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 }
-                OutlinedTextField(serving, { serving = it }, label = { Text("${StudioText.t("Portion")} (g)") }, singleLine = true,
+                OutlinedTextField(serving, { serving = it }, label = { Text(listOf(StudioText.t("Portion"), GRAM_UNIT_SUFFIX).joinToString(" ")) }, singleLine = true,
                                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             }
         }

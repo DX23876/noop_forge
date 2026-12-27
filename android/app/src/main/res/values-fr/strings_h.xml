@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="forge_h_usual_from_nights">
-        <item quantity="one">en général %1$s, sur %2$d nuit</item>
-        <item quantity="many">en général %1$s, sur %2$d de nuits</item>
-        <item quantity="other">en général %1$s, sur %2$d nuits</item>
-    </plurals>
     <plurals name="forge_h_tomorrow_assumes_nights">
         <item quantity="one">Si tu dors environ %1$s cette nuit, comme lors de tes %2$d dernières nuits.</item>
         <item quantity="many">Si tu dors environ %1$s cette nuit, comme lors de tes %2$d de dernières nuits.</item>

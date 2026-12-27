@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w2_jetlag_not_this_trip_hint">不再为这次行程提供计划</string>
     <string name="w2_jetlag_channel">时区变化</string>
 </resources>

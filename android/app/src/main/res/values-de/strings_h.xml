@@ -2,10 +2,6 @@
 <!-- Package H (2026-12-17): sleep, health detail and access. English only; translations follow in a later pass. -->
 <resources>
     <!-- A usual and the nights it stands on: "usually 7:40 h, from 12 nights". -->
-    <plurals name="forge_h_usual_from_nights">
-        <item quantity="one">üblich %1$s, aus %2$d Nacht</item>
-        <item quantity="other">üblich %1$s, aus %2$d Nächten</item>
-    </plurals>
     <!-- Tomorrow morning's Charge in the evening (TomorrowChargeEstimate). %1$s is the wearer's name for Charge. -->
     <plurals name="forge_h_tomorrow_assumes_nights">
         <item quantity="one">Wenn du heute Nacht etwa %1$s schläfst, wie in deinen letzten %2$d Nächten.</item>

@@ -9015,5 +9015,14 @@
   "Mark read": "Als gelesen markieren",
   "%lld s missing": "%lld s fehlen",
   "%lld s startup": "%lld s Anlauf",
-  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Nur Einweg-Export. Forge kann Daten von diesem Endpunkt nicht wiederherstellen und stellt keinen Empfänger bereit."
+  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Nur Einweg-Export. Forge kann Daten von diesem Endpunkt nicht wiederherstellen und stellt keinen Empfänger bereit.",
+  "Marked moment": "Markierter Moment",
+  "Marked moments": "Markierte Momente",
+  "Deleted: marked moment": "Gelöscht: markierter Moment",
+  "Delete all marked moments?": "Alle markierten Momente löschen?",
+  "Their notes go with them. They also leave the timeline and the full day.": "Ihre Notizen gehen mit. Sie verschwinden auch aus dem Zeitstrahl und dem ganzen Tag.",
+  "Strap alarm not set": "Strap-Wecker nicht gestellt",
+  "Your strap last reported an alarm for %@, not for %@.": "Dein Strap hat zuletzt einen Wecker für %@ gemeldet, nicht für %@.",
+  "Your strap last reported no alarm, so it will not buzz at %@.": "Dein Strap hat zuletzt keinen Wecker gemeldet und vibriert deshalb nicht um %@.",
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Stell dir solange einen Wecker am Handy. Forge schickt die Zeit bei jeder Verbindung erneut an den Strap. Passiert es weiter, starte den Strap auf der Seite Geräte neu oder lade ihn ganz auf."
 }

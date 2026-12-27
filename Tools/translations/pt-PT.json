@@ -9034,5 +9034,14 @@
   "Mark read": "Marcar como lida",
   "%lld s missing": "faltam %lld s",
   "%lld s startup": "%lld s de arranque",
-  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Apenas exportação num só sentido. O Forge não pode restaurar dados deste endpoint e não fornece um recetor."
+  "One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.": "Apenas exportação num só sentido. O Forge não pode restaurar dados deste endpoint e não fornece um recetor.",
+  "Marked moment": "Momento marcado",
+  "Marked moments": "Momentos marcados",
+  "Deleted: marked moment": "Eliminado: momento marcado",
+  "Delete all marked moments?": "Eliminar todos os momentos marcados?",
+  "Their notes go with them. They also leave the timeline and the full day.": "As notas deles vão com eles. Também desaparecem da linha cronológica e do dia completo.",
+  "Strap alarm not set": "Alarme da pulseira não definido",
+  "Your strap last reported an alarm for %@, not for %@.": "A tua pulseira reportou por último um alarme para %@, não para %@.",
+  "Your strap last reported no alarm, so it will not buzz at %@.": "A tua pulseira não reportou nenhum alarme, por isso não vibrará às %@.",
+  "Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully.": "Define um alarme no telemóvel até isto ficar resolvido. O Forge volta a enviar a hora sempre que a pulseira se liga. Se continuar, reinicia a pulseira na página Dispositivos ou carrega-a por completo."
 }
