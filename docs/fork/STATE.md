@@ -60,6 +60,23 @@ merged; the core's side is finished (4c53fc34, package tests on Linux without fa
   portraits. Then the texts, customising with Today's messages in one card,
   water in fluid ounces, six metal app icons and 131 photographs for the card.
 
+## Faster food logging (2026-12-26, merged into round B on 2026-12-27, not on `main`)
+
+Better food search, household amounts and typed meals, core and both screens. The core is tested on Linux; Android's Kotlin compiles, the
+iPhone app was not built, and no screen was seen. What to check before it ships: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPEED_PLAN.md).
+
+On top of it nine more functions (foods by nutrient, own targets, ratios, net carbs, recipe from text, weighed pots,
+companions, own charts, PDF report), with migration v141: [`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
+Analysis migration required: no.
+
+Then more accuracy, speed and languages (2026-12-27): 378 everyday foods with checked weights, typical caffeine, typed meals in
+all app languages, a wrong food swapped and remembered, migration v142:
+[`food-data/ACCURACY_AND_LANGUAGES.md`](food-data/ACCURACY_AND_LANGUAGES.md). Analysis migration required: no.
+
+Then supplements in the nutrients, the usual foods of a meal and planning ahead (2026-12-27), migrations v143 and v144,
+supplements written to Health (switch, off) and a shorter Day view:
+[`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md). Analysis migration required: no.
+
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
 On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one

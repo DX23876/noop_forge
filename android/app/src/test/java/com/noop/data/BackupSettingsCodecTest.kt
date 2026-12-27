@@ -109,11 +109,15 @@ class BackupSettingsCodecTest {
             "energy.scaleCorrection" to "{\"status\":\"active\"}",
             "food.plan" to "{\"form\":\"mediterranean\"}",
             "food.goal.kcal" to 2300.0,
+            "food.goal.nutrients" to "salt_g:max:3.0",
+            "food.charts" to "salt_g|weight|90",
             "training.weightUnit" to "pounds",
         )))
         val back = BackupSettingsCodec.decode(json)
         assertEquals("{\"form\":\"mediterranean\"}", back["food.plan"])
         assertEquals(2300.0, back["food.goal.kcal"])
+        assertEquals("salt_g:max:3.0", back["food.goal.nutrients"])
+        assertEquals("salt_g|weight|90", back["food.charts"])
         assertEquals("pounds", back["training.weightUnit"])
         assertEquals("{\"status\":\"active\"}", back["energy.scaleCorrection"])
         assertNull(BackupSettingsCodec.decode("""{"food.goal.kcal": "lots"}""")["food.goal.kcal"])

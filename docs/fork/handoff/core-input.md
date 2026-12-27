@@ -167,8 +167,9 @@ What the app can store, and the function the page calls after the wearer confirm
 - `missing`: `amount`, `size` (which preset), `minutes`, `name`. `certainty`: `clear` or `likely`.
 - `leftover`: the wearer's own words that nobody understood. The page may ASK whether the coach should help. It must not
   hand them over by itself.
-- Foods: `resolve` returns up to 6 per entry from `FoodLibrary.search`, the search of the add sheet (own foods and recipes
-  first, then the catalogues on the phone; never online). Calories and the food's classification come only from the food
+- Foods: `resolve` returns up to 6 per entry, read by `FoodPhrase`, the one reader of typed meals (the food chosen for the
+  word before, own foods and recipes, then the catalogues on the phone; never online). `lines` holds the same food weighed
+  for what was said, ready for the cart; `assumed` marks an amount nobody gave. A swap goes through `food.choose`. Calories and the food's classification come only from the food
   chosen. A leftover that consists wholly of words of a food's name becomes a food entry, `likely`, without an amount.
 
 - `likely` also means: a word or number of that stretch was not understood, two numbers were said, a duration above five hours,
@@ -333,7 +334,7 @@ column. To do there, not done here because screens were off limits:
 | Operation | Arguments | Answer |
 |---|---|---|
 | `input.set` | `alternatives` (or `text`), `unit`, `exerciseId`, `lastSet` (`NativeWorkoutSet`), `lastSetExerciseId`, `recent` | `proposals` (best first), `refusal` |
-| `input.line` | `text`, `now`, `timeZone`, `pounds` | `entries`, `leftover`, `foods` (`entry` is the place in `entries`, `items`) |
+| `input.line` | `text`, `now`, `timeZone`, `pounds` | `entries`, `leftover`, `foods` (`entry` is the place in `entries`, `items`), `lines` (`entry`, `line`: `FoodPhrase.Line`) |
 | `input.lab` | `text`, or `readings`: `[[{text, x, y, width, height, confidence, page}]]` | `findings`, `unassigned`, `dates`, `suggestedDay`, `language`, `textTooLarge`, `severalPeople`, `names` |
 
 Without a text, with a `lastSet` that cannot be read, with a word in `readings` that has no text or place, or when the store fails, the answer is `{"error": "..."}`.

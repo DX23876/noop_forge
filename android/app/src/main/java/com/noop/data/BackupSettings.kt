@@ -104,6 +104,10 @@ object BackupSettingsCodec {
         "food.goal.proteinPercent" to Kind.DOUBLE,
         "food.goal.carbsPercent" to Kind.DOUBLE,
         "food.goal.fatPercent" to Kind.DOUBLE,
+        // The wearer's own nutrient targets and their saved food charts (2026-12-26), one string each
+        // (`FoodNutrientTargets`, `FoodChart` in the core); the same keys on both platforms.
+        "food.goal.nutrients" to Kind.STRING,
+        "food.charts" to Kind.STRING,
         // Training plan phase 3 (2026-11-30): the training notification mode, whether quiet hours follow the
         // sleep window, and the cycle context that switches phase readings off. Strings in `noop_prefs` under
         // their canonical names, as on the iPhone.
@@ -227,7 +231,8 @@ object BackupSettingsBridge {
                                             "fitness.selfTests", "training.equipmentProfiles",
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers",
                                             "sleep.freeDays", "training.favoriteExerciseIds",
-                                            "today.header", "tabs.choice", "haptics.level")
+                                            "today.header", "tabs.choice", "haptics.level",
+                                            "food.goal.nutrients", "food.charts")
     /** Whitelisted switches and where `noop_prefs` keeps them. */
     internal val BOOL_KEYS = mapOf("today.showsTimeline" to "forge.today.showsTimeline",
                                    "today.tilesBelowTimeline" to "forge.today.tilesBelowTimeline",

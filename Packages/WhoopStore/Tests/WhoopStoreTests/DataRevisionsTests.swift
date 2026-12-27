@@ -57,6 +57,7 @@ final class DataRevisionsTests: XCTestCase {
 
     func testTableKinds() {
         XCTAssertEqual(DataRevisions.kind(ofTable: "foodMealItem"), .food)
+        for table in ["foodPlan", "foodChoice", "supplement", "supplementIntake"] { XCTAssertEqual(DataRevisions.kind(ofTable: table), .food, table) }
         XCTAssertEqual(DataRevisions.kind(ofTable: "liftSet"), .strength)
         XCTAssertEqual(DataRevisions.kind(ofTable: "trainingWorkoutSet"), .strength)
         XCTAssertEqual(DataRevisions.kind(ofTable: "workoutSourceMetadata"), .workouts)

@@ -72,7 +72,7 @@
     },
     "food": {
       "ios": ["StrandiOS/Forge/Food/**"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeFood*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDiet*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFasting.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMealPlan*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShoppingList*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeFood*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDiet*.kt", "android/app/src/main/java/com/noop/ui/forge/FoodReportPdf.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFasting.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMealPlan*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShoppingList*.kt"]
     },
     "goals": {
       "ios": ["Strand/Screens/Goals/**", "Strand/Screens/Goal*.swift", "Strand/Screens/MilestoneEditorSheet.swift", "Strand/Screens/JourneyView.swift", "StrandiOS/Forge/ForgeGoalRows.swift"],

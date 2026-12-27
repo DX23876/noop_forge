@@ -52,6 +52,10 @@ enum FoodText {
     /// behind the page's info button).
     static func recommendation(_ reference: FoodReference.Value, _ n: FoodNutrient) -> String {
         let value = amount(reference.amount, n)
+        if reference.source == FoodNutrientTargets.ownSource {
+            return reference.kind == .atLeast ? String(localized: "Your target: at least \(value) a day")
+                                              : String(localized: "Your target: under \(value) a day")
+        }
         return reference.kind == .atLeast ? String(localized: "Recommended: at least \(value) a day")
                                           : String(localized: "Recommended: under \(value) a day")
     }
@@ -122,12 +126,19 @@ enum FoodText {
     /// Where an item's estimated values came from, in words; nil when nothing is estimated.
     static func estimateNote(_ item: FoodItem) -> String? {
         // A computed energy value carries its own mark and its own line on the screen; it is not a borrowed nutrient.
-        let count = (item.estimatedKeys ?? []).filter { !$0.hasPrefix(FoodEnergy.markPrefix) }.count
+        // Typical caffeine is no borrowed nutrient either (`caffeineNote`).
+        let count = (item.estimatedKeys ?? []).filter { !$0.hasPrefix(FoodEnergy.markPrefix) && !$0.hasPrefix(FoodCaffeine.markPrefix) }.count
         guard let from = item.estimatedFrom, count > 0 else { return nil }
         if from == FoodEstimate.aiSource {
             return String(localized: "\(count) vitamins and minerals are your coach's estimate. No similar food in the German Nutrient Database was close enough. Treat them as rough.")
         }
         return String(localized: "\(count) vitamins and minerals are taken from a similar food in the German Nutrient Database.")
+    }
+
+    /// That a drink's or chocolate's caffeine is a typical value; nil when it is not.
+    static func caffeineNote(_ item: FoodItem) -> String? {
+        guard FoodCaffeine.isTypical(item.estimatedKeys) else { return nil }
+        return String(localized: "Caffeine is a typical value, based on USDA FoodData Central. How strong yours is can differ a lot.")
     }
 
     /// A food group's everyday name, under its picture.

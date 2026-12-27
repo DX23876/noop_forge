@@ -144,12 +144,14 @@ public struct FoodRecipe: Equatable, Sendable, Identifiable {
     /// A single plate from a food block (v124): it names its dish in the diary and in Health but stays out of the
     /// pot and recipe lists (`foodRecipes()`) until the wearer keeps it.
     public var hidden: Bool
+    /// What the finished dish weighed, in grams (v141); nil counts the ingredients as they went in.
+    public var cookedGrams: Double?
 
     public init(id: String, name: String, servings: Double, items: [Item], createdAt: Int, updatedAt: Int,
-                servingsLeft: Double? = nil, hidden: Bool = false) {
+                servingsLeft: Double? = nil, hidden: Bool = false, cookedGrams: Double? = nil) {
         self.id = id; self.name = name; self.servings = servings; self.items = items
         self.createdAt = createdAt; self.updatedAt = updatedAt; self.servingsLeft = servingsLeft
-        self.hidden = hidden
+        self.hidden = hidden; self.cookedGrams = cookedGrams
     }
 }
 
@@ -165,6 +167,19 @@ public struct FoodSavedMeal: Equatable, Sendable, Identifiable {
 
     public init(id: String, name: String, items: [FoodRecipe.Item], createdAt: Int, updatedAt: Int) {
         self.id = id; self.name = name; self.items = items; self.createdAt = createdAt; self.updatedAt = updatedAt
+    }
+}
+
+/// The food the wearer means by a word they type, chosen by swapping what a typed meal or a pasted recipe was read as
+/// (v142). `place` says where, since a recipe's "Reis" is dry and a plate's is cooked.
+public struct FoodChoice: Equatable, Sendable {
+    public var place: String
+    public var word: String
+    public var foodId: String
+    public var chosenAt: Int
+
+    public init(place: String, word: String, foodId: String, chosenAt: Int) {
+        self.place = place; self.word = word; self.foodId = foodId; self.chosenAt = chosenAt
     }
 }
 
@@ -530,14 +545,16 @@ extension WhoopStore {
         guard !recipe.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !recipe.items.isEmpty,
               recipe.servings.isFinite, recipe.servings > 0,
               recipe.servingsLeft.map({ $0.isFinite && $0 >= 0 }) ?? true,
+              recipe.cookedGrams.map({ $0.isFinite && $0 > 0 }) ?? true,
               recipe.items.allSatisfy({ $0.grams.isFinite && $0.grams > 0 && $0.per100g.values.allSatisfy(\.isFinite) })
         else { return false }
         try syncWrite { db in
             try db.execute(sql: """
-                INSERT OR REPLACE INTO foodRecipe (id, name, servings, createdAt, updatedAt, servingsLeft, hidden)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT OR REPLACE INTO foodRecipe (id, name, servings, createdAt, updatedAt, servingsLeft, hidden, cookedGrams)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [recipe.id, recipe.name, recipe.servings, recipe.createdAt, recipe.updatedAt,
-                                 recipe.servingsLeft.map { min($0, recipe.servings) }, recipe.hidden ? 1 : 0])
+                                 recipe.servingsLeft.map { min($0, recipe.servings) }, recipe.hidden ? 1 : 0,
+                                 recipe.cookedGrams])
             try RemovedEntry.recipe(id: recipe.id, name: recipe.name).clear(in: db)
             try db.execute(sql: "DELETE FROM foodRecipeItem WHERE recipeId = ?", arguments: [recipe.id])
             for (position, item) in recipe.items.enumerated() {
@@ -578,7 +595,8 @@ extension WhoopStore {
                 let id: String = row["id"]
                 return FoodRecipe(id: id, name: row["name"], servings: row["servings"], items: byRecipe[id] ?? [],
                                   createdAt: row["createdAt"], updatedAt: row["updatedAt"],
-                                  servingsLeft: row["servingsLeft"], hidden: (row["hidden"] as Int?) == 1)
+                                  servingsLeft: row["servingsLeft"], hidden: (row["hidden"] as Int?) == 1,
+                                  cookedGrams: row["cookedGrams"])
             }
         }
     }
@@ -611,6 +629,34 @@ extension WhoopStore {
         try syncRead { db in
             try Row.fetchAll(db, sql: "SELECT * FROM foodFavourite ORDER BY addedAt DESC, foodId").map {
                 FoodFavourite(foodId: $0["foodId"], name: $0["name"], addedAt: $0["addedAt"])
+            }
+        }
+    }
+
+    // MARK: - Choices
+
+    static func createFoodChoiceTable(_ db: Database) throws {
+        try db.create(table: "foodChoice") { t in
+            t.column("place", .text).notNull()
+            t.column("word", .text).notNull()
+            t.column("foodId", .text).notNull()
+            t.column("chosenAt", .integer).notNull()
+            t.primaryKey(["place", "word"])
+        }
+    }
+
+    /// Remembers one choice, in place of an earlier one for the same word.
+    public func setFoodChoice(_ choice: FoodChoice) async throws {
+        try syncWrite { db in
+            try db.execute(sql: "INSERT OR REPLACE INTO foodChoice (place, word, foodId, chosenAt) VALUES (?, ?, ?, ?)",
+                           arguments: [choice.place, choice.word, choice.foodId, choice.chosenAt])
+        }
+    }
+
+    public func foodChoices() async throws -> [FoodChoice] {
+        try syncRead { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM foodChoice ORDER BY chosenAt DESC, place, word").map {
+                FoodChoice(place: $0["place"], word: $0["word"], foodId: $0["foodId"], chosenAt: $0["chosenAt"])
             }
         }
     }
