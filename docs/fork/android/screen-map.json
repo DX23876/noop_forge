@@ -124,7 +124,7 @@
     },
     "weekly-report": {
       "ios": ["StrandiOS/Forge/ForgeWeeklyReportView.swift", "Strand/Screens/WeeklyDigestView.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWeeklyReport.kt", "android/app/src/main/java/com/noop/ui/WeeklyDigestCard.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWeeklyReport.kt", "android/app/src/main/java/com/noop/ui/WeeklyDigestCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWeekPicture.kt"]
     },
     "journal": {
       "ios": ["Strand/Screens/Journal*.swift", "Strand/Screens/Journal/**", "Strand/Screens/YesterdayCheckSheetHost.swift", "Strand/Screens/InsightsView.swift", "StrandiOS/Forge/ForgeJournalView.swift", "StrandiOS/Forge/ForgeMorningSheet.swift"],
