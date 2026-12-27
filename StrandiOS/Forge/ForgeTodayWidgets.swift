@@ -858,7 +858,7 @@ struct ForgeTodayTile: View {
         return ForgeMeasureWidget.joined([goal, delta, caption])
     }
 
-    private var tile: some View {
+    @ViewBuilder private var tile: some View {
         // Matches the area's columns: two at the accessibility text sizes, so not dense there.
         let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isAccessibilitySize
         // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
