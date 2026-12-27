@@ -11,12 +11,14 @@ public enum CoreTrainingLibrary {
         /// the host's search also matches.
         public var id: String, title: String, englishTitle: String, mode: String, source: String
         public var primaryMuscle: String?
+        /// The media pack's id, by which the host also finds the turnable figure (`Exercise3D/index.json`).
+        public var mediaId: String?
         public var aliases: [String], region: String, primary: [String], secondary: [String], equipment: [String], matchingMuscles: [String]
         init(_ exercise: TrainingExercise) {
             let info = TrainingLibraryPreparation.Info(exercise)
             id = exercise.id; title = ExerciseTitles.title(exercise); englishTitle = exercise.title
             mode = exercise.mode.rawValue; source = exercise.source.rawValue
-            primaryMuscle = info.primary.first; aliases = exercise.aliases
+            primaryMuscle = info.primary.first; mediaId = exercise.mediaId; aliases = exercise.aliases
             region = info.region.rawValue; primary = info.primary; secondary = info.secondary; equipment = info.equipment; matchingMuscles = info.matchingMuscles
         }
     }

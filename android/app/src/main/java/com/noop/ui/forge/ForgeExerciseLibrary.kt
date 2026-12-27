@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.SportsGymnastics
+import androidx.compose.material.icons.rounded.ThreeDRotation
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.ui.draw.clip
@@ -69,6 +70,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
+/** Written the same in every language. */
+private const val FIGURE_CHIP = "3D"
+
 private const val AVAILABLE_EQUIPMENT = "training.availableEquipment"
 
 private const val FAVORITES = "training.favoriteExerciseIds"
@@ -89,6 +93,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     var equipment by rememberSaveable { mutableStateOf<String?>(null) }
     var mode by rememberSaveable { mutableStateOf<String?>(null) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    var figuresOnly by rememberSaveable { mutableStateOf(false) }
     var favoritesPayload by remember { mutableStateOf(prefs.getString(FAVORITES, "").orEmpty()) }
     val favorites = remember(favoritesPayload) { favoritesPayload.lineSequence().filter { it.isNotBlank() }.toSet() }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -190,11 +195,11 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
         found = if (query.isBlank() || c == null) emptyList()
                 else core(context) { com.noop.core.CoreStrengthRound.search(query.trim(), done.map { it.id }) }.orEmpty()
     }
-    val shown = remember(c, query, region, muscle, equipment, mode, favoritesOnly, favorites, muscleLabels, equipmentLabels, found) {
+    val shown = remember(c, query, region, muscle, equipment, mode, favoritesOnly, figuresOnly, favorites, muscleLabels, equipmentLabels, found) {
         ExerciseLibraryFilters(query, region, muscle, equipment, mode, favoritesOnly)
-            .apply(c?.exercises.orEmpty(), favorites, muscleLabels, equipmentLabels, c?.availableExerciseIds.orEmpty().toSet(), found)
+            .apply(c?.exercises.orEmpty().filter { !figuresOnly || Exercise3DCatalog.animation(context, it) != null }, favorites, muscleLabels, equipmentLabels, c?.availableExerciseIds.orEmpty().toSet(), found)
     }
-    val filtersActive = region != null || muscle != null || mode != null || equipment != null || favoritesOnly
+    val filtersActive = region != null || muscle != null || mode != null || equipment != null || favoritesOnly || figuresOnly
     val favoriteRows = remember(c, favorites) { c?.exercises.orEmpty().filter { it.id in favorites }.sortedBy { it.title.lowercase() } }
     val showFavorites = !favoritesOnly && favoriteRows.isNotEmpty() && query.isBlank() && !filtersActive
     val doneRows = remember(c, done) {
@@ -252,6 +257,9 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             section {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
                     item { EquipmentMenu(equipment, c.equipment, available.isNotEmpty(), equipmentLabels) { equipment = it } }
+                    if (Exercise3DCatalog.isPartial(context)) item {
+                        LibraryChip(figuresOnly, { figuresOnly = !figuresOnly }, FIGURE_CHIP, Icons.Rounded.ThreeDRotation)
+                    }
                     if (favorites.isNotEmpty()) item {
                         LibraryChip(favoritesOnly, { favoritesOnly = !favoritesOnly }, stringResource(R.string.forge_library_favorites), Icons.Rounded.Star)
                     }
@@ -308,7 +316,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     if (filtersOpen && c != null) LibraryFilterSheet(c, region, muscle, mode, filtersActive, muscleLabels,
         onRegion = { region = it }, onMuscle = { muscle = it }, onMode = { mode = it },
         onAvailableEquipment = { filtersOpen = false; equipmentDialog = true },
-        onClear = { region = null; muscle = null; equipment = null; mode = null; favoritesOnly = false },
+        onClear = { region = null; muscle = null; equipment = null; mode = null; favoritesOnly = false; figuresOnly = false },
         onDismiss = { filtersOpen = false })
 }
 
@@ -599,13 +607,15 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
         val main = ForgeTokens.StrandPalette.liquidHeart.resolve()
         val also = ForgeTokens.StrandPalette.metricAmber.resolve()
         // The downloaded picture, else the body with the exercise's muscles lit, and the way to the pictures.
-        ForgeLocalExerciseMedia(e.id, e.title) {
+        val picture: @Composable () -> Unit = { ForgeLocalExerciseMedia(e.id, e.title) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 ExerciseMuscleFigures(e, main, also)
                 if (d.hasMedia) ExerciseMediaCard(dismissible = false) { mediaSettings = true }
             }
-        }
+        } }
+        // The turnable figure stands in for the downloaded picture where the app has one.
+        Exercise3DCatalog.animation(context, e)?.let { Exercise3DCard(it, e.title, picture) } ?: picture()
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(e.title, style = Forge.type.title1, color = colors.text, modifier = Modifier.weight(1f))
             IconButton(onClick = toggleFavorite) { Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
