@@ -10340,5 +10340,17 @@
   "Chosen for your goal, change what you like.": "Passend zu deinem Ziel gewählt, ändere, was du magst.",
   "Today stays the way you arranged it.": "Heute bleibt so, wie du es eingerichtet hast.",
   "Pick up to three, the most important first.": "Wähle bis zu drei, das Wichtigste zuerst.",
-  "Since you woke up": "Seit du wach bist"
+  "Since you woke up": "Seit du wach bist",
+  "How was your workout today?": "Wie war dein Training heute?",
+  "Highest Strain": "Höchster Strain",
+  "With height": "Mit Höhe",
+  "With pattern": "Mit Muster",
+  "if you get up at %@": "wenn du um %@ aufstehst",
+  "Your strap can tap your wrist. It stays quiet until you turn on what you want in Settings, under %@.": "Dein Strap kann dir ans Handgelenk tippen. Er bleibt ruhig, bis du in den Einstellungen unter „%@“ einschaltest, was du möchtest.",
+  "Forge can remind you of what you choose. You turn it on later in Settings, under %@.": "Forge kann dich an das erinnern, was du auswählst. Einschalten kannst du es später in den Einstellungen unter „%@“.",
+  "Your questions go to %@. Whether your values go along is a separate choice under Privacy & data. It starts switched off.": "Deine Fragen gehen an %@. Ob deine Werte mitgehen, entscheidest du getrennt unter „Daten und Datenschutz“. Das ist am Anfang ausgeschaltet.",
+  "Nothing goes to an AI service until you choose one and connect it. Whether your values go along is a separate choice under Privacy & data. It starts switched off.": "Nichts geht an einen KI-Dienst, bis du einen auswählst und verbindest. Ob deine Werte mitgehen, entscheidest du getrennt unter „Daten und Datenschutz“. Das ist am Anfang ausgeschaltet.",
+  "These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust.": "Auch diese Sicherungen sind nicht verschlüsselt. Wenn dieser Ordner mit Drive, Dropbox oder iCloud synchronisiert wird, landet die lesbare Datei auch dort. Wähle nur einen Dienst, dem du vertraust.",
+  "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. The weight you lift is shown on its own and never counts as Strain. You need Hevy Pro. Your key is in Hevy's settings on the web, under Developer.": "Hol dein Krafttraining aus Hevy: jeden Satz, jede Wiederholung, Gewicht und RPE, dazu die Übungsliste. Forge liest nur und schreibt nie in dein Hevy-Protokoll. Das bewegte Gewicht steht für sich und zählt nie als Strain. Du brauchst Hevy Pro. Deinen Schlüssel findest du in den Einstellungen von Hevy im Web unter Developer.",
+  "Get API key": "API-Schlüssel holen"
 }

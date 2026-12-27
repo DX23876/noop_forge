@@ -625368,6 +625368,12 @@
             "value" : "Alterungstempo"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ageing speed"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625424,6 +625430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterungstempo %@, %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ageing speed %@, %@"
           }
         },
         "es" : {
@@ -625772,6 +625784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Alterungstempo nimmt an, dass deine letzten 30 Tage sechs Monate lang so weitergehen: 1.0× altert mit dem Kalender, unter 1.0× langsamer, unter 0 wirst du jünger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ageing speed assumes your last 30 days continue for six months: 1.0× ages with the calendar, below 1.0× slower, below 0 you get younger."
           }
         },
         "es" : {
@@ -626412,6 +626430,12 @@
             "value" : "Das Alterungstempo zeigt, wohin dich dein letzter Monat führt."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ageing speed shows where your last month is taking you."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -626996,6 +627020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AgeLess: ein Alter aus neun Messwerten zu Schlaf, Aktivität und Fitness über sechs Monate, gestützt auf große Gesundheitsstudien, mit Alterungstempo und den Schritten, die am meisten helfen. Ersetzt Body Age unter Gesundheit. Braucht 30 Nächte mit Schlafdaten. Ein Motivationswerkzeug, kein medizinisches Alter. Standardmäßig aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AgeLess: an age from nine measures of sleep, activity and fitness over six months, built on large health studies, with Ageing speed and the steps that would help most. Takes Body Age's place on Health. Needs 30 nights of sleep data. A motivation tool, not a medical age. Off by default."
           }
         },
         "es" : {
@@ -1115880,6 +1115910,702 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "起床以來"
+          }
+        }
+      }
+    },
+    "How was your workout today?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie war dein Training heute?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal tu entrenamiento de hoy?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment s'est passée ta séance aujourd'hui ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com'è andato l'allenamento di oggi?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak poszedł dzisiejszy trening?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como correu o treino de hoje?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как прошла сегодняшняя тренировка?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的锻炼怎么样？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的鍛鍊怎麼樣？"
+          }
+        }
+      }
+    },
+    "Highest Strain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchster Strain"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain más alto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain le plus élevé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain più alto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najwyższy Strain"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain mais alto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимальный Strain"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 Strain"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 Strain"
+          }
+        }
+      }
+    },
+    "With height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Höhe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con altura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec hauteur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con altezza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z wysokością"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com altura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С высотой"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带高度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附高度"
+          }
+        }
+      }
+    },
+    "With pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Muster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con trama"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec motif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con motivo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ze wzorem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С узором"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带图案"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附圖案"
+          }
+        }
+      }
+    },
+    "if you get up at %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wenn du um %@ aufstehst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "si te levantas a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "si tu te lèves à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se ti alzi alle %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jeśli wstaniesz o %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se te levantares às %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "если встанешь в %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你 %@ 起床"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你 %@ 起床"
+          }
+        }
+      }
+    },
+    "Your strap can tap your wrist. It stays quiet until you turn on what you want in Settings, under %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap kann dir ans Handgelenk tippen. Er bleibt ruhig, bis du in den Einstellungen unter „%@“ einschaltest, was du möchtest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera puede darte un toque en la muñeca. No hará nada hasta que actives lo que quieras en Ajustes, en «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet peut te tapoter le poignet. Il reste silencieux tant que tu n'as pas activé ce que tu veux dans les réglages, sous « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia può darti un colpetto al polso. Resta tranquilla finché non attivi ciò che vuoi in Impostazioni, alla voce «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek może stuknąć Cię w nadgarstek. Milczy, dopóki w Ustawieniach, w sekcji „%@”, nie włączysz tego, co chcesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira pode dar-te um toque no pulso. Fica sossegada até ligares o que quiseres nas Definições, em “%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет может касаться твоего запястья вибрацией. Он молчит, пока ты не включишь нужное в настройках, в разделе «%@»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环可以轻触你的手腕。在设置的“%@”中开启你想要的项目之前，它不会打扰你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環可以輕觸你的手腕。在設定的「%@」中開啟你想要的項目之前，它不會打擾你。"
+          }
+        }
+      }
+    },
+    "Forge can remind you of what you choose. You turn it on later in Settings, under %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge kann dich an das erinnern, was du auswählst. Einschalten kannst du es später in den Einstellungen unter „%@“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge puede recordarte lo que elijas. Lo activas más tarde en Ajustes, en «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge peut te rappeler ce que tu choisis. Tu l'actives plus tard dans les réglages, sous « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge può ricordarti ciò che scegli. Lo attivi più avanti in Impostazioni, alla voce «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge może przypominać o tym, co wybierzesz. Włączysz to później w Ustawieniach, w sekcji „%@”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge pode lembrar-te do que escolheres. Ligas isso mais tarde nas Definições, em “%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge может напоминать о том, что ты выберешь. Включить это можно позже в настройках, в разделе «%@»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 可以按你的选择提醒你。之后可在设置的“%@”中开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 可以依你的選擇提醒你。之後可在設定的「%@」中開啟。"
+          }
+        }
+      }
+    },
+    "Your questions go to %@. Whether your values go along is a separate choice under Privacy & data. It starts switched off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Fragen gehen an %@. Ob deine Werte mitgehen, entscheidest du getrennt unter „Daten und Datenschutz“. Das ist am Anfang ausgeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus preguntas van a %@. Si tus valores van con ellas es una elección aparte en «Privacidad y datos». Al principio está desactivada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes questions sont envoyées à %@. L'envoi de tes valeurs est un choix à part, sous « Confidentialité et données ». Il est désactivé au départ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue domande vanno a %@. Se inviare anche i tuoi valori è una scelta a parte in «Privacy e dati». All'inizio è disattivata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje pytania trafiają do: %@. To, czy idą z nimi Twoje wartości, wybierasz osobno w sekcji „Prywatność i dane”. Na początku jest to wyłączone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas perguntas vão para %@. Se os teus valores vão junto é uma escolha à parte em “Privacidade e dados”. No início está desligada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои вопросы отправляются в %@. Отправлять ли вместе с ними твои показатели, выбирается отдельно в разделе «Конфиденциальность и данные». Изначально это выключено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的问题会发送给 %@。是否同时发送你的数值，需在“隐私和数据”中单独选择。默认关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的問題會傳送給 %@。是否同時傳送你的數值，需在「隱私和數據」中另行選擇。預設關閉。"
+          }
+        }
+      }
+    },
+    "Nothing goes to an AI service until you choose one and connect it. Whether your values go along is a separate choice under Privacy & data. It starts switched off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geht an einen KI-Dienst, bis du einen auswählst und verbindest. Ob deine Werte mitgehen, entscheidest du getrennt unter „Daten und Datenschutz“. Das ist am Anfang ausgeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envía nada a un servicio de IA hasta que elijas uno y lo conectes. Si tus valores van incluidos es una elección aparte en «Privacidad y datos». Al principio está desactivada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'est envoyé à un service d'IA tant que tu n'en as pas choisi et connecté un. L'envoi de tes valeurs est un choix à part, sous « Confidentialité et données ». Il est désactivé au départ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulla viene inviato a un servizio di IA finché non ne scegli uno e lo colleghi. Se inviare anche i tuoi valori è una scelta a parte in «Privacy e dati». All'inizio è disattivata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie trafia do usługi AI, dopóki jej nie wybierzesz i nie połączysz. To, czy idą z tym Twoje wartości, wybierasz osobno w sekcji „Prywatność i dane”. Na początku jest to wyłączone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada vai para um serviço de IA até escolheres um e o ligares. Se os teus valores vão junto é uma escolha à parte em “Privacidade e dados”. No início está desligada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отправляется ИИ-сервису, пока ты не выберешь и не подключишь его. Отправлять ли твои показатели, выбирается отдельно в разделе «Конфиденциальность и данные». Изначально это выключено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你选择并连接某个 AI 服务之前，不会向任何 AI 服务发送内容。是否发送你的数值，需在“隐私和数据”中单独选择。默认关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你選擇並連接某個 AI 服務之前，不會向任何 AI 服務傳送內容。是否傳送你的數值，需在「隱私和數據」中另行選擇。預設關閉。"
+          }
+        }
+      }
+    },
+    "These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch diese Sicherungen sind nicht verschlüsselt. Wenn dieser Ordner mit Drive, Dropbox oder iCloud synchronisiert wird, landet die lesbare Datei auch dort. Wähle nur einen Dienst, dem du vertraust."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas copias de seguridad tampoco están cifradas. Si esta carpeta se sincroniza con Drive, Dropbox o iCloud, el archivo legible también llega allí. Elige solo un servicio de confianza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces sauvegardes ne sont pas chiffrées non plus. Si ce dossier se synchronise avec Drive, Dropbox ou iCloud, le fichier lisible y arrive aussi. Ne choisis qu'un service de confiance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche questi backup non sono cifrati. Se questa cartella si sincronizza con Drive, Dropbox o iCloud, anche il file leggibile finisce lì. Scegli solo un servizio di cui ti fidi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te kopie zapasowe również nie są szyfrowane. Jeśli ten folder synchronizuje się z Dyskiem, Dropboxem lub iCloud, czytelny plik też tam trafi. Wybierz tylko usługę, której ufasz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas cópias de segurança também não estão encriptadas. Se esta pasta sincronizar com o Drive, o Dropbox ou o iCloud, o ficheiro legível também vai lá parar. Escolhe apenas um serviço de confiança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти резервные копии тоже не зашифрованы. Если папка синхронизируется с Drive, Dropbox или iCloud, читаемый файл попадёт и туда. Выбирай только сервис, которому доверяешь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些备份同样未加密。如果此文件夹同步到 Drive、Dropbox 或 iCloud，可读取的文件也会传到那里。请只选择你信任的服务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些備份同樣未加密。如果此資料夾同步到 Drive、Dropbox 或 iCloud，可讀取的檔案也會傳到那裡。請只選擇你信任的服務。"
+          }
+        }
+      }
+    },
+    "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. The weight you lift is shown on its own and never counts as Strain. You need Hevy Pro. Your key is in Hevy's settings on the web, under Developer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol dein Krafttraining aus Hevy: jeden Satz, jede Wiederholung, Gewicht und RPE, dazu die Übungsliste. Forge liest nur und schreibt nie in dein Hevy-Protokoll. Das bewegte Gewicht steht für sich und zählt nie als Strain. Du brauchst Hevy Pro. Deinen Schlüssel findest du in den Einstellungen von Hevy im Web unter Developer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza tu entrenamiento de fuerza desde Hevy: cada serie, repetición, peso y RPE, además de la lista de ejercicios. Forge solo lee y nunca escribe en tu registro de Hevy. El peso que levantas se muestra aparte y nunca cuenta como Strain. Necesitas Hevy Pro. Tu clave está en los ajustes de Hevy en la web, en Developer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronise ta musculation depuis Hevy : chaque série, répétition, charge et RPE, plus la liste des exercices. Forge lit seulement et n'écrit jamais dans ton journal Hevy. La charge soulevée est affichée à part et ne compte jamais comme Strain. Il te faut Hevy Pro. Ta clé se trouve dans les réglages de Hevy sur le web, sous Developer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza l'allenamento di forza da Hevy: ogni serie, ripetizione, peso e RPE, oltre all'elenco degli esercizi. Forge legge soltanto e non scrive mai nel tuo registro Hevy. Il peso sollevato è mostrato a parte e non conta mai come Strain. Serve Hevy Pro. La chiave è nelle impostazioni di Hevy sul web, alla voce Developer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobierz trening siłowy z Hevy: każdą serię, powtórzenie, ciężar i RPE oraz listę ćwiczeń. Forge tylko odczytuje i nigdy nie zapisuje w dzienniku Hevy. Podniesiony ciężar jest pokazywany osobno i nigdy nie liczy się jako Strain. Potrzebujesz Hevy Pro. Klucz znajdziesz w ustawieniach Hevy w przeglądarce, w sekcji Developer."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza o teu treino de força do Hevy: cada série, repetição, peso e RPE, além da lista de exercícios. O Forge só lê e nunca escreve no teu registo do Hevy. O peso que levantas é mostrado à parte e nunca conta como Strain. Precisas do Hevy Pro. A tua chave está nas definições do Hevy na web, em Developer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизируй силовые тренировки из Hevy: каждый подход, повторение, вес и RPE, а также список упражнений. Forge только читает и никогда не записывает в твой журнал Hevy. Поднятый вес показывается отдельно и никогда не считается как Strain. Нужен Hevy Pro. Ключ находится в настройках Hevy на сайте, в разделе Developer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Hevy 同步你的力量训练：每一组、每次重复、重量和 RPE，以及动作列表。Forge 只读取，绝不写入你的 Hevy 记录。举起的重量单独显示，从不计入 Strain。需要 Hevy Pro。密钥在 Hevy 网页版设置的 Developer 下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Hevy 同步你的重量訓練：每一組、每次重複、重量和 RPE，以及動作清單。Forge 只讀取，絕不寫入你的 Hevy 記錄。舉起的重量另外顯示，從不計入 Strain。需要 Hevy Pro。金鑰在 Hevy 網頁版設定的 Developer 下。"
+          }
+        }
+      }
+    },
+    "Get API key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel holen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener clave API"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir une clé API"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni chiave API"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobierz klucz API"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obter chave API"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить ключ API"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取 API 密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得 API 金鑰"
           }
         }
       }

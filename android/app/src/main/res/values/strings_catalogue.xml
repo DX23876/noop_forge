@@ -1331,7 +1331,7 @@
     <string name="forge_ageless_p_slowing">SLOWING</string>
     <string name="forge_ageless_p_steady">STEADY</string>
     <string name="forge_ageless_prev">Previous week</string>
-    <string name="forge_ageless_speed">Aging speed</string>
+    <string name="forge_ageless_speed">Ageing speed</string>
     <string name="forge_ageless_title">AgeLess</string>
     <string name="forge_ageless_younger">years younger</string>
     <string name="forge_ageless_yrs">%1$s yrs</string>
