@@ -96,6 +96,16 @@ PLAN_ARGS=(--out "$OUT" --tier "$TIER" --langs "$LANGS" --max-viewports "$MAX_VI
 [ -n "$ATTACH" ] && PLAN_ARGS+=("$ATTACH")
 [ ${#LOOK[@]} -gt 0 ] && PLAN_ARGS+=("${LOOK[@]}")
 
+# The text size belongs to the simulator, like its appearance; whatever it had comes back when the script ends.
+CONTENT_SIZE="$(cd Tools && python3 -m screens.looks --ios-content-size ${LOOK[@]+"${LOOK[@]}"})"
+OLD_CONTENT_SIZE="$(xcrun simctl ui "$UDID" content_size)"
+trap 'xcrun simctl ui "$UDID" content_size "$OLD_CONTENT_SIZE" || true' EXIT
+xcrun simctl ui "$UDID" content_size "$CONTENT_SIZE"
+if [ "$(xcrun simctl ui "$UDID" content_size)" != "$CONTENT_SIZE" ]; then
+  echo "run_ios: the simulator did not take the text size $CONTENT_SIZE" >&2
+  exit 1
+fi
+
 STATUS=0
 for appearance in $APPEARANCES; do
   plan="$OUT/ios/plan-$appearance.json"
