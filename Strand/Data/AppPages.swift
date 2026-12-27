@@ -391,13 +391,13 @@ enum AppPages {
                 Row(id: .dataSources, subtitle: String(localized: "WHOOP, Fitbit, Oura, Garmin, Hevy, workout files and other apps"), topic: .device),
                 Row(id: .appleHealth, subtitle: String(localized: "What Forge reads there"), topic: .body),
                 Row(id: .miBand, subtitle: String(localized: "What came from your Mi Band"), topic: .training),
-                Row(id: .valuesBySource, subtitle: String(localized: "Which value comes from where"), topic: .coach),
-                Row(id: .sourceChoice, subtitle: String(localized: "Your wearable, and where steps come from"), topic: .neutral),
+                Row(id: .valuesBySource, subtitle: String(localized: "The same value from each device, side by side"), topic: .coach),
+                Row(id: .sourceChoice, subtitle: String(localized: "Which device Forge counts when several measure"), topic: .neutral),
             ]), Group(title: String(localized: "Back up"), rows: [
                 Row(id: .backup, subtitle: String(localized: "Folder, daily backup, restore"), topic: .water),
             ]), Group(title: String(localized: "Take along or delete"), rows: [
                 Row(id: .exportAll, subtitle: String(localized: "Everything as files you can open"), topic: .device),
-                Row(id: .shortcutsExport, subtitle: String(localized: "Apple Health without HealthKit, for sideloaded installs"), topic: .sleep),
+                Row(id: .shortcutsExport, subtitle: String(localized: "For an install that has no access to Apple Health"), topic: .sleep),
                 Row(id: .storage, subtitle: String(localized: "What takes up space, and a clean-up"), topic: .neutral),
                 Row(id: .deleteAll, subtitle: String(localized: "Removes everything Forge stored on this phone"), topic: .heart),
             ]), Group(title: String(localized: "Privacy"), rows: [

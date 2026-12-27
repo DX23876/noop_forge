@@ -155,6 +155,7 @@ import com.noop.ui.waistInchesStep
 import com.noop.ui.AppLanguage
 import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.AppearanceMode
+import com.noop.core.StudioText
 import com.noop.ui.AppearancePrefs
 import com.noop.ui.ClockPrefs
 import com.noop.ui.EffortScale
@@ -189,9 +190,9 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         if (before != (profile.hrMaxAuto to profile.hrMaxAutoSource)) change {}
     }
     // The photo and the figures under it, as iOS's `forgeProfileHead`: the avatar large with a camera badge, tap it to change.
-    ProfileHead(profile, imperial)
+    ProfileHead(profile)
     // iOS keeps the fields still until "Edit" (`profileEditing`): plain values, then steppers and pickers.
-    SettingsCard(title = null, blurb = stringResource(R.string.fsp1_profile_blurb), headerAction = {
+    SettingsCard(title = null, blurb = null, headerAction = {
         TextButton(onClick = { onEditing(!editing) }) {
             Text(stringResource(if (editing) R.string.forge_profile_done else R.string.forge_profile_edit),
                  style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent)
@@ -216,9 +217,9 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         // The date of birth is what is stored; the age shown beside it is derived and advances on its own (#146).
         var pickingBirthday by remember { mutableStateOf(false) }
         SettingRow(stringResource(R.string.forge_profile_birthday)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            // The age stands once, under the photo.
+            Row(verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.clickable(enabled = editing) { pickingBirthday = true }) {
-                Text(profile.age.toString(), style = Forge.type.bodyNumber, color = Forge.colors.text)
                 Text(java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(profile.dateOfBirthMillis)),
                      style = Forge.type.bodyNumber, color = if (editing) Forge.colors.accent else Forge.colors.text)
             }
@@ -345,9 +346,15 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         // estimate from resting heart rate then applies. The pass picks an entered value up from the next sync.
         val vo2 = profile.vo2maxManual
         val vo2Set = vo2 > 0
+        // What the calories go by while the field is on Auto, once they have a value.
+        var hint by remember { mutableStateOf<CoreProfile.Vo2Hint?>(null) }
+        LaunchedEffect(vo2, profile.heightCm, profile.weightKg) {
+            hint = if (vo2Set) null else withContext(Dispatchers.IO) { CoreProfile.vo2Hint(profile.weightKg, profile.heightCm) }
+        }
         SettingRow(stringResource(R.string.fsp1_vo2max)) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val label = if (vo2Set) "%.1f %s".format(vo2, stringResource(R.string.fsp1_vo2_unit)) else stringResource(R.string.fsp1_auto)
+                val label = if (vo2Set) "%.1f %s".format(vo2, stringResource(R.string.fsp1_vo2_unit))
+                    else hint?.value?.let { StudioText.t("Auto, %lld", it.roundToInt()) } ?: stringResource(R.string.fsp1_auto)
                 if (editing) {
                     Stepper(label, onMinus = { val next = vo2 - 0.5; change { profile.setManualVO2max(if (next < 10) null else next) } },
                             onPlus = { change { profile.setManualVO2max(minOf(90.0, if (vo2Set) vo2 + 0.5 else 25.0)) } })
@@ -368,11 +375,7 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
             }
         }
         // A formula the energy model used for a body beyond its range reads high: say so, and what would be better.
-        var formulaAdvised by remember { mutableStateOf(false) }
-        LaunchedEffect(vo2, profile.heightCm, profile.weightKg) {
-            formulaAdvised = !vo2Set && withContext(Dispatchers.IO) { CoreProfile.vo2FormulaAdvised(profile.weightKg, profile.heightCm) }
-        }
-        if (formulaAdvised) {
+        if (hint?.advised == true) {
             Text(stringResource(R.string.fsp1_vo2_hint), style = Forge.type.caption, color = ForgeTokens.Color.systemOrange.resolve())
         }
         RowDivider()
@@ -394,7 +397,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         LinkRow(stringResource(R.string.fsp1_zones_row),
                 if (summary != null && summary.custom) stringResource(R.string.fsp1_zones_custom, summary.bounds)
                 else stringResource(R.string.fsp1_zones_standard)) { onOpen(ForgeSettingsSub.HrZones) }
-        Text(stringResource(R.string.fsp1_zones_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
+        Text(StudioText.t("Where each zone starts. Does not change your Effort score."), style = Forge.type.caption,
+             color = Forge.colors.textSecondary)
     }
 }
 
@@ -402,9 +406,9 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
 private fun profileWeightText(kg: Double, imperial: Boolean): String =
     if (imperial) "%.0f lb".format(UnitFormatter.kgToPounds(kg)) else "%.1f kg".format(kg)
 
-/** The new design's profile head: the photo large with a camera badge (tap it to change it), and the figures under it in one line. */
+/** The new design's profile head: the photo large with a camera badge (tap it to change it), and the age under it. */
 @Composable
-private fun ProfileHead(profile: ProfileStore, imperial: Boolean) {
+private fun ProfileHead(profile: ProfileStore) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -425,8 +429,8 @@ private fun ProfileHead(profile: ProfileStore, imperial: Boolean) {
                 Icon(Icons.Rounded.PhotoCamera, null, tint = Forge.colors.text, modifier = Modifier.size(16.dp))
             }
         }
-        Text(listOf(androidx.compose.ui.res.pluralStringResource(R.plurals.fsp1_profile_years, profile.age, profile.age), stringResource(R.string.forge_body_cm, profile.heightCm.roundToInt().toString()),
-                    profileWeightText(profile.weightKg, imperial)).joinToString(" · "),
+        // Height and weight stand in their rows below.
+        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.fsp1_profile_years, profile.age, profile.age),
              style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.secondary)
         // The photo can also be taken off again: Android keeps iOS's classic remove action, which the new head lacks.
         if (hasAvatar) {

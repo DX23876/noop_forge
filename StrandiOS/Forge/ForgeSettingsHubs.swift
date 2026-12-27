@@ -16,8 +16,9 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                SyncStatusSection()
+                // The connection leads: whether the strap is there, once, before anything that needs it.
                 SettingsView(embedded: [.strap])
+                SyncStatusSection(onStrapPage: true)
                 PowerSavingView(embedded: true)
                 SettingsList {
                     NavigationLink(value: TabRoute.battery) {
@@ -138,6 +139,8 @@ struct ForgeDevicesSourcesView: View {
 /// Before, the guide was "How scores work" in Settings and the model "How Scoring Works" in More.
 struct ForgeHowScoresView: View {
     let onClose: () -> Void
+    /// A pushed page is left with the back button; a sheet has none and shows "Done".
+    var isSheet = false
     @State private var part = 0
 
     var body: some View {
@@ -150,7 +153,7 @@ struct ForgeHowScoresView: View {
             .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.vertical, 8)
             if part == 0 {
-                ScoringGuideView(onClose: onClose)
+                ScoringGuideView(embedded: true, onClose: onClose)
             } else {
                 IntelligenceView()
             }
@@ -158,6 +161,11 @@ struct ForgeHowScoresView: View {
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(Text("How Forge scores"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if isSheet {
+                ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) }
+            }
+        }
     }
 }
 #endif

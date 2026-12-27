@@ -161,6 +161,7 @@ import com.noop.ui.waistInchesStep
 import com.noop.ui.AppLanguage
 import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.AppearanceMode
+import com.noop.core.StudioText
 import com.noop.ui.AppearancePrefs
 import com.noop.ui.ClockPrefs
 import com.noop.ui.EffortScale
@@ -194,7 +195,7 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
         // journal brown is the guide above; how the scores read is the coach's subject
         TileLinkRow(Icons.Rounded.HelpOutline, MenuTopic.coach.color(),
                 stringResource(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be),
-                stringResource(R.string.l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4)) {
+                null) {
             onOpen(ForgeSettingsSub.ScoringGuide)
         }
         RowDivider()
@@ -220,9 +221,9 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
     // iOS `rawSensorDiagnosticsCard` (HLP-06): the last 24 hours of decoded sensor streams as one CSV, read-only.
     val scope = rememberCoroutineScope()
     var exporting by remember { mutableStateOf(false) }
-    SettingsCard(title = stringResource(R.string.forge_settings_diagnostics), blurb = stringResource(R.string.fsp6_help_diag_blurb)) {
+    SettingsCard(title = StudioText.t("Sensor data"), blurb = null) {
         LinkRow(stringResource(R.string.l10n_settings_screen_export_raw_sensor_data_csv_a171b81e),
-                stringResource(R.string.l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47), busy = exporting) {
+                StudioText.t("What the sensors measured in the last 24 hours, as one table."), busy = exporting) {
             exporting = true
             scope.launch {
                 runCatching { com.noop.ingest.RawSensorExport.export(context, viewModel.repo, viewModel.activeStrapId) }
@@ -422,7 +423,8 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
         // #1659: the automatic half. Its line is the page's one word on what the check sends (the second paragraph
         // that repeated it for the manual check is gone, as on iOS).
         ToggleRow(stringResource(R.string.l10n_settings_screen_check_automatically_7cd229d2),
-                  stringResource(R.string.l10n_settings_screen_once_a_day_noop_asks_github_5683aad3), automatic) {
+                  
+                  StudioText.t("Once a day Forge asks GitHub for the newest version number and leaves a note in your Inbox. It never installs anything."), automatic) {
             automatic = it; UpdateWatch.setEnabled(context, it)
         }
         // An update is available: what is new, with a download straight to the release.
@@ -452,23 +454,26 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
         GlyphLinkRow(Icons.Rounded.LocalCafe, stringResource(R.string.fsp6_about_support),
                      stringResource(R.string.fsp6_about_support_detail), external = true,
                      tint = MenuHue.orange.color()) { open(SUPPORT_URL) } // no topic; a free hue for the coffee
-        Text(stringResource(R.string.fsp6_about_intro), style = Forge.type.subhead, color = colors.textSecondary)
+        Text(StudioText.t("Forge is an independent project for your WHOOP, not the WHOOP app. Your data stays on this device unless you send something yourself."), style = Forge.type.subhead, color = colors.textSecondary)
         // The medical disclaimer, on the inset with a warning mark as iOS draws it.
         Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(ForgeMetrics.space3),
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(16.dp),
                  tint = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
-            Text(stringResource(R.string.l10n_settings_screen_noop_is_not_a_medical_device_ab32ef7e),
+            Text(StudioText.t("Forge is not a medical device. It is for information only and does not diagnose or treat anything. For medical advice, talk to a doctor."),
                  style = Forge.type.footnote, color = colors.textSecondary)
         }
         RowDivider()
         Text(stringResource(R.string.fsp6_about_built_on), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
              color = colors.textSecondary)
-        Text(stringResource(R.string.fsp6_about_proto4),
-             style = Forge.type.footnote, color = colors.text)
-        Text(stringResource(R.string.fsp6_about_proto5),
-             style = Forge.type.footnote, color = colors.text)
-        Text(stringResource(R.string.l10n_settings_screen_open_source_ble_reverse_engineering_work_40062271),
+        for ((repo, note) in listOf("johnmiddleton12/my-whoop" to StudioText.t("For the WHOOP 4.0"),
+                                    "b-nnett/goose" to StudioText.t("For the WHOOP 5.0"))) {
+            Column {
+                Text(repo, style = Forge.type.footnote, color = colors.text)
+                Text(note, style = Forge.type.footnote, color = colors.textSecondary)
+            }
+        }
+        Text(StudioText.t("These two projects found out how the straps talk to a phone. Thank you."),
              style = Forge.type.footnote, color = colors.textSecondary)
     }
 }

@@ -54,7 +54,6 @@ struct ContinuousHrvSettingsCard: View {
         // Each switch says under itself what it costs and what is lost without it; the info symbol keeps
         // the longer explanation.
         SettingsEffectToggleRow(icon: SettingsIcon("waveform.path.ecg"), title: "Continuous HRV",
-                                info: Text("Keeps the beat-to-beat heart-rate stream running, not only while Live is open. More detail for night HRV, recovery and sleep. Uses more strap battery."),
                                 isOn: $continuousHrvEnabled,
                                 effectOn: Text("Uses the most strap battery of any switch here. Night HRV, recovery and sleep get beat-to-beat detail."),
                                 effectOff: Text("Saves strap battery. Beat-to-beat HRV is recorded only while Live is open."))

@@ -1082,11 +1082,11 @@ private fun FoldRow(title: String, open: Boolean, onOpen: (Boolean) -> Unit) {
 
 /** A group's name with a quiet note at its end (iOS `sectionHead`). */
 @Composable
-internal fun DevicesHead(title: String, trailing: String) {
+internal fun DevicesHead(title: String, trailing: String?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = NoopType.title2, color = Palette.textPrimary,
              modifier = Modifier.weight(1f).semantics { heading() })
-        Text(trailing, style = NoopType.caption, color = Palette.textTertiary)
+        trailing?.let { Text(it, style = NoopType.caption, color = Palette.textTertiary) }
     }
 }
 

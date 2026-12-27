@@ -56,26 +56,23 @@ struct PowerSavingView: View {
     private var powerSavingRows: some View {
         // Each switch says under itself what it saves and what it gives up (the cadences are
         // BLEManager.backfillIntervalSeconds, lowBatteryBackfillIntervalSeconds and
-        // lowRefreshBackfillIntervalSeconds); the info symbol keeps the longer explanation.
+        // lowRefreshBackfillIntervalSeconds); that one sentence is the whole explanation.
         SettingsEffectToggleRow(icon: SettingsIcon("leaf.fill"), title: "Power saving mode",
-                                info: Text("The strap keeps banking data on its own, so nothing is lost — Forge just talks to it less often to help it last until you can charge it. Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low."),
                                 isOn: $powerSavingEnabled,
                                 effectOn: Text(String(format: String(localized: "At %lld%% strap battery or less, Forge syncs every 45 minutes instead of 15. The strap keeps every reading."),
                                                       locale: AppLanguage.activeLocale, Int64(powerSavingPct))),
-                                effectOff: Text("Forge syncs every 15 minutes, whatever the strap's charge."))
+                                effectOff: Text("Helps a strap that runs low last until you can charge it. No reading is lost."))
             .onChangeCompat(of: powerSavingEnabled) { _ in model.applyPowerSaving() }
         if powerSavingEnabled {
             powerSavingThreshold
             // The heart's red is Continuous HRV's on the same page; pink is its neighbour.
             SettingsEffectToggleRow(icon: SettingsIcon("pause.fill", hue: .pink), title: "Pause HRV capture",
-                                    info: Text("While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged."),
                                     isOn: Binding(get: { !pauseHrvDisabled }, set: { pauseHrvDisabled = !$0 }),
                                     effectOn: Text("At that level the always-on HRV stream stops, the biggest saving. It starts again once the strap is charged."),
                                     effectOff: Text("The HRV stream keeps running when the battery is low, so the strap runs down sooner."))
                 .onChangeCompat(of: pauseHrvDisabled) { _ in model.applyPowerSaving() }
             // Power saving is the food topic, which the master switch holds; mint is free on the page.
             SettingsEffectToggleRow(icon: SettingsIcon("tortoise.fill", hue: .mint), title: "Low refresh",
-                                    info: Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched."),
                                     isOn: $lowRefreshEnabled,
                                     effectOn: Text("Forge syncs once an hour at any charge. Fewer reconnections save battery, and nothing is lost."),
                                     effectOff: Text("While the strap has enough charge, Forge syncs every 15 minutes."))

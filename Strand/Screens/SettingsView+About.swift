@@ -126,7 +126,7 @@ extension SettingsPageContent {
                         Text("Check automatically")
                             .font(SettingsRowFont.value)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text("Once a day, Forge asks GitHub for the latest version number and puts a note in your Inbox if there's a newer one. Nothing about you is sent, and it never installs anything.")
+                        Text("Once a day Forge asks GitHub for the newest version number and leaves a note in your Inbox. It never installs anything.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -186,7 +186,7 @@ extension SettingsPageContent {
                 }
                 .accessibilityLabel("Support the project on Ko-fi")
 
-                Text("A standalone companion for your WHOOP. Everything stays on this device: your history, your live stream, your numbers. Nothing is uploaded. Forge is an independent, experimental project, not the WHOOP app.")
+                Text("Forge is an independent project for your WHOOP, not the WHOOP app. Your data stays on this device unless you send something yourself.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -197,7 +197,7 @@ extension SettingsPageContent {
                         .foregroundStyle(StrandPalette.statusWarningForeground)
                         .font(.system(size: 13))
                         .accessibilityHidden(true)
-                    Text("Forge is not a medical device. It is for informational and personal-insight purposes only and is not intended to diagnose, treat, cure or prevent any condition. Talk to a clinician for medical advice.")
+                    Text("Forge is not a medical device. It is for information only and does not diagnose or treat anything. For medical advice, talk to a doctor.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -213,9 +213,9 @@ extension SettingsPageContent {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Built on").strandOverline()
-                    attribution(repo: "johnmiddleton12/my-whoop", note: String(localized: "WHOOP 4.0 protocol"))
-                    attribution(repo: "b-nnett/goose", note: String(localized: "WHOOP 5.0 protocol"))
-                    Text("Open-source BLE reverse-engineering work. Thank you.")
+                    attribution(repo: "johnmiddleton12/my-whoop", note: String(localized: "For the WHOOP 4.0"))
+                    attribution(repo: "b-nnett/goose", note: String(localized: "For the WHOOP 5.0"))
+                    Text("These two projects found out how the straps talk to a phone. Thank you.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .padding(.top, 2)
@@ -234,15 +234,13 @@ extension SettingsPageContent {
         }
     }
     func attribution(repo: String, note: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(StrandPalette.textTertiary)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 1) {
             Text(repo)
                 .font(StrandFont.mono(12))
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text("· \(note)")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(note)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
@@ -342,8 +340,8 @@ extension SettingsPageContent {
     var iphoneForgeRows: some View {
         Button { presentedSheet = .diagnostics } label: {
             // A report of the device, not the heart: grey, as nothing else fits on the Help page.
-            SettingsLinkLabel(icon: SettingsIcon("stethoscope", topic: .neutral), title: Text("Diagnostics"),
-                              info: Text("Device, iOS build, Data Protection and sideload status, for bug reports."))
+            SettingsLinkLabel(icon: SettingsIcon("stethoscope", topic: .neutral), title: Text("Details for a bug report"),
+                              caption: Text("Your iPhone, its iOS version and how Forge was installed."))
         }
         .buttonStyle(.plain)
         // A device row, but "About Apple Watch data" holds blue on the Help page; teal is free.

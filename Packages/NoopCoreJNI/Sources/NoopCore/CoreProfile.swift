@@ -48,13 +48,19 @@ enum CoreProfile {
 
     // MARK: - Hint under an entered VO₂max
 
+    struct Vo2HintAnswer: Encodable {
+        let advised: Bool
+        /// ml/kg/min, once a day was scored.
+        let value: Double?
+    }
+
     /// Whether the aerobic ceiling in use comes from the formula for a body outside what it was fitted on
     /// (`PeakMETResolver.measurementAdvised`), read from the newest energy day the store holds.
     private static func vo2Hint(_ args: [String: Any]) async -> String {
         let weight = (args["weightKg"] as? NSNumber)?.doubleValue ?? 0
         let height = (args["heightCm"] as? NSNumber)?.doubleValue ?? 0
         var source: PeakMETResolution.Source?
-        var rowWeight: Double?
+        var rowWeight: Double?, peakMET: Double?
         if let (store, _) = ShadowSession.storeAndPath {
             let today = StoreReader.localDayKey(Date())
             let rows = (try? await store.whoopDailyEnergy(deviceId: ShadowSession.activeDeviceId,
@@ -62,9 +68,10 @@ enum CoreProfile {
             let row = rows.filter { $0.modelVersion == WhoopDailyEnergyEstimate.modelVersion }.max { $0.day < $1.day }
             source = row?.peakMETSource.flatMap(PeakMETResolution.Source.init(rawValue:))
             rowWeight = row?.weightKg
+            peakMET = row?.peakMET
         }
         let advised = PeakMETResolver.measurementAdvised(source: source, weightKg: rowWeight ?? weight, heightCm: height)
-        return CoreRead.json(["advised": advised])
+        return CoreRead.json(Vo2HintAnswer(advised: advised, value: peakMET.map { $0 * PeakMETResolver.mlPerMET }))
     }
 
     // MARK: - Heart-rate zone editor
