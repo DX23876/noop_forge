@@ -69,7 +69,7 @@ final class SpokenSetWritingTests: XCTestCase {
         XCTAssertEqual(at.set, 0)
         XCTAssertEqual(d.exercises[0].sets[0].reps, 9); XCTAssertEqual(d.exercises[0].sets[0].weightKg, 80)
         XCTAssertTrue(d.exercises[0].sets[0].isCompleted)
-        XCTAssertEqual(d.exercises[0].sets[1].reps, 8, "the open set stays as planned")
+        XCTAssertEqual(d.exercises[0].sets[1].reps, 9, "an open set that still held the old number follows, as when it is typed")
     }
 
     func testBodyweightAloneClearsTheWeightOfTheRow() throws {

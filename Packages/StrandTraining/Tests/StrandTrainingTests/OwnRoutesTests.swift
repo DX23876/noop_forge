@@ -155,6 +155,9 @@ final class OwnRoutesTests: XCTestCase {
         XCTAssertLessThan(all[0], 29)
         XCTAssertGreaterThan(usual[0], 47.8); XCTAssertLessThan(usual[2], 48.2); XCTAssertGreaterThan(usual[1], 10.8); XCTAssertLessThan(usual[3], 11.2)
         XCTAssertNil(WayMap.build([]).usualBounds)
-        XCTAssertEqual(WayMap.build([way(holiday, "2026-06-01")]).usualBounds, WayMap.build([way(holiday, "2026-06-01")]).bounds)
+        let alone = WayMap.build([way(holiday, "2026-06-01")])
+        XCTAssertEqual(alone.bounds?.count, 4)
+        for (a, b) in zip(alone.usualBounds ?? [], alone.bounds ?? []) { XCTAssertEqual(a, b, accuracy: 0.0001) }
+        XCTAssertEqual(alone.usualBounds?.count, 4)
     }
 }

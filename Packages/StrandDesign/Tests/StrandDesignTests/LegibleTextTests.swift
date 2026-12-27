@@ -71,10 +71,10 @@ final class LegibleTextTests: XCTestCase {
     /// Words on a solid button read in light and dark, for the accents of every theme and any colour a page chooses.
     func testWordsReadOnEverySolidFill() throws {
         for theme in try ThemeCatalog.all + [written()] {
-            let c = ResolvedTheme(theme).colors
+            let c = ResolvedTheme(theme).colors, training = theme.palette?.areas?[.training]?.accent
             let white = "#FFFFFF"
-            let light = [c.accent?.light ?? "#007AFF", c.trainingAccent?.light ?? "#F05A00"] + Self.tints
-            let dark = [c.accent?.dark ?? "#0A84FF", c.trainingAccent?.dark ?? "#FF7A00"] + Self.tints
+            let light = [c.accent?.light ?? "#007AFF", training?.light ?? "#F05A00"] + Self.tints
+            let dark = [c.accent?.dark ?? "#0A84FF", training?.dark ?? "#FF7A00"] + Self.tints
             for (fills, isDark, on) in [(light, false, c.onAccent?.light ?? white), (dark, true, c.onAccent?.dark ?? white)] {
                 for hex in fills {
                     let ink = LegibleText.ink(rgb(on), on: rgb(hex), dark: isDark)
