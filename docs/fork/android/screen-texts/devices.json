@@ -1,15 +1,11 @@
-{"open_at_most": 52, "texts": [
+{"open_at_most": 48, "texts": [
   {"text": "Reset it in the Oura app first, then scan.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Scan for your Oura ring", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Ring key, 32 hexadecimal characters", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Back to standard setup", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Blood oxygen (SpO2 %)", "file": "AddDeviceWizard.swift", "why": "open"},
-  {"text": "WHOOP 5.0 / MG supports live data and strap history. Protocol-research tools are available separately in Test Centre.", "file": "AddDeviceWizard.swift", "why": "open"},
-  {"text": "Your WHOOP only talks to one phone at a time.", "file": "AddDeviceWizard.swift", "why": "open"},
-  {"text": "Force-quit the official WHOOP app first, or pairing may fail.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Heads-up. Your WHOOP only talks to one phone at a time. Force-quit the official WHOOP app first, or pairing may fail.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Use file import for Oura", "file": "AddDeviceWizard.swift", "why": "open"},
-  {"text": "Not showing up? The official WHOOP app may still be holding it. Force-quit that app, then tap Rescan.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "~{}h left", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Strap battery, strap not connected", "file": "BatteryDetailView.swift", "why": "open"},
   {"text": "Strap battery charging, no reading yet", "file": "BatteryDetailView.swift", "why": "open"},
