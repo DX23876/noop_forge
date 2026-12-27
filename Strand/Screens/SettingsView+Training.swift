@@ -132,7 +132,9 @@ extension SettingsPageContent {
                 }
             }.labelsHidden().pickerStyle(.menu).settingsMenuTint(classic: StrandPalette.accent)
         }
-        .id(trainingWeightStepsRevision)
+        // A new value redraws the menu. The symbol is part of the id: the settings card reads its rows by id, and four
+        // rows with one id were drawn as the third of them, four times.
+        .id("\(symbol)-\(trainingWeightStepsRevision)")
     }
 
     var trainingNewExerciseSetsStepper: some View {
