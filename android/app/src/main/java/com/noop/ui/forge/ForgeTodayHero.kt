@@ -127,7 +127,7 @@ internal fun ForgeTodayHero(kind: ThemeHeaderScores, scores: List<HeroScore>, wo
             for (s in scores) HeroBar(s, loading, onHold, onOpen)
         }
         ThemeHeaderScores.SENTENCE -> Column(Modifier.fillMaxWidth()) {
-            Text(words?.sentences?.joinToString(" ") ?: "\n",
+            Text(words?.sentences?.joinToString(" ").orEmpty(), minLines = 2,
                  style = Forge.type.title2.copy(fontWeight = FontWeight.Medium), color = Forge.colors.text,
                  modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(CoreRead.Metric.Rest) }
                      .padding(horizontal = 10.dp, vertical = 4.dp))

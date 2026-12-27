@@ -154,9 +154,10 @@ struct ForgeTodayHero: View {
     private func sentence(_ faces: Faces) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             sleepLink {
-                Text(verbatim: facts.words?.sentences.joined(separator: " ") ?? String(repeating: "\u{2007}", count: 44))
+                Text(verbatim: facts.words?.sentences.joined(separator: " ") ?? "")
                     .font(ForgeFont.text(.title3, .medium))
                     .foregroundStyle(ForgeColor.text)
+                    .lineLimit(2...20)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
