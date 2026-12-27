@@ -20,6 +20,9 @@ object CoreForeground : Application.ActivityLifecycleCallbacks {
     /** Called on the main thread when the last NOOP screen leaves the foreground. */
     private val backgroundListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
+    /** Called on the main thread when the first NOOP screen comes to the foreground. */
+    private val foregroundListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
     fun install(app: Application) {
         app.registerActivityLifecycleCallbacks(this)
     }
@@ -29,8 +32,16 @@ object CoreForeground : Application.ActivityLifecycleCallbacks {
         backgroundListeners.add(listener)
     }
 
+    /** Runs [listener] each time the app comes to the foreground. */
+    fun addForegroundListener(listener: () -> Unit) {
+        foregroundListeners.add(listener)
+    }
+
     override fun onActivityStarted(activity: Activity) {
-        if (started++ == 0) report(background = false)
+        if (started++ == 0) {
+            report(background = false)
+            foregroundListeners.forEach { runCatching { it() } }
+        }
     }
 
     override fun onActivityStopped(activity: Activity) {

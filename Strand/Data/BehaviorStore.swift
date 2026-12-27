@@ -113,7 +113,7 @@ final class BehaviorStore: ObservableObject {
 
     private let d: UserDefaults
     private enum K {
-        static let dtAction = "behavior.doubleTapAction"
+        static let dtAction = StrapWorkoutControl.actionKey
         static let dtShortcut = "behavior.doubleTapShortcut"
         static let autoLock = "behavior.autoLockOnWristOff"
         static let wristOffShortcut = "behavior.wristOffShortcut"

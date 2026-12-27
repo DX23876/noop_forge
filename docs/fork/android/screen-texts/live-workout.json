@@ -1,4 +1,4 @@
-{"open_at_most": 161, "texts": [
+{"open_at_most": 160, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -42,7 +42,6 @@
   {"text": "GPS starts with the workout.", "file": "LiveWorkoutRouteCard.swift", "why": "open"},
   {"text": "Allow location access", "file": "LiveWorkoutRouteCard.swift", "why": "open"},
   {"text": "Grant access to record this route.", "file": "LiveWorkoutRouteCard.swift", "why": "open"},
-  {"text": "Finding GPS", "file": "LiveWorkoutRouteCard.swift", "why": "open"},
   {"text": "Workout time is already recording.", "file": "LiveWorkoutRouteCard.swift", "why": "open"},
   {"text": "Route recording", "file": "LiveWorkoutRouteCard.swift", "why": "open"},
   {"text": "Distance and pace update as you move.", "file": "LiveWorkoutRouteCard.swift", "why": "open"},

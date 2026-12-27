@@ -105,6 +105,7 @@ extension View {
 private struct ActiveSessionScreen: View {
     @EnvironmentObject private var session: ActiveSessionController
     @EnvironmentObject private var app: AppModel
+    @ObservedObject private var strap = StrapWorkoutControl.shared
 
     var body: some View {
         if let strength = session.strength {
@@ -117,6 +118,8 @@ private struct ActiveSessionScreen: View {
         } else if app.activeWorkout != nil {
             LiveWorkoutView(onClose: { session.minimize() })
                 .environmentObject(app.live)
+        } else if strap.ready != nil {
+            WorkoutStartReadyView()
         } else {
             Color.clear.onAppear { session.minimize() }
         }

@@ -425,12 +425,14 @@ struct AutomationsView: View {
                 if behavior.doubleTapAction == .runShortcut {
                     shortcutField(String(localized: "Shortcut name"), text: $behavior.doubleTapShortcut)
                 }
+                if behavior.doubleTapAction == .workout { DoubleTapWorkoutRows() }
                 HStack {
                     Button {
                         model.runMacAction(behavior.doubleTapAction, shortcut: behavior.doubleTapShortcut)
                     } label: { Label("Test action", systemImage: "play.fill") }
                     .buttonStyle(.noopBordered).appleInspiredTint("automations")
-                    .disabled(behavior.doubleTapAction == .none)
+                    // A workout is tried out on the strap: from here it would start a real one.
+                    .disabled(behavior.doubleTapAction == .none || behavior.doubleTapAction == .workout)
                     Spacer()
                     // Live-observing leaf: re-renders on its own when the strap's bond state flips, so a
                     // ~1 Hz strap tick doesn't re-render the whole automations column (scroll-stutter

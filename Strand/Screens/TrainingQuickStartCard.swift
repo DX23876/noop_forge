@@ -42,9 +42,9 @@ struct TrainingQuickStartCard: View {
             }
         }
         .sheet(item: $configuring) { sport in
-            QuickStartSettingsSheet(sport: sport) { settings in
+            QuickStartSettingsSheet(sport: sport, onStart: { settings in
                 WorkoutQuickStart.start(sport, with: settings, session: session, closingSheet: true)
-            }
+            }, onReady: { settings in session.requestReady(sport, settings) })
         }
     }
 
@@ -197,14 +197,17 @@ private struct QuickStartRow<Icon: View>: View {
 private struct QuickStartSettingsSheet: View {
     let sport: WorkoutCatalog.Sport
     let onStart: (WorkoutStartSettings) -> Void
+    let onReady: (WorkoutStartSettings) -> Void
 
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dismiss) private var dismiss
     @State private var settings: WorkoutStartSettings
 
-    init(sport: WorkoutCatalog.Sport, onStart: @escaping (WorkoutStartSettings) -> Void) {
+    init(sport: WorkoutCatalog.Sport, onStart: @escaping (WorkoutStartSettings) -> Void,
+         onReady: @escaping (WorkoutStartSettings) -> Void) {
         self.sport = sport
         self.onStart = onStart
+        self.onReady = onReady
         _settings = State(initialValue: WorkoutStartSettings.remembered(for: sport))
     }
 
@@ -219,7 +222,11 @@ private struct QuickStartSettingsSheet: View {
                                                        onStart(settings)
                                                        dismiss()
                                                    },
-                                                   targetZone: settings.targetZone)
+                                                   targetZone: settings.targetZone,
+                                                   onReady: {
+                                                       onReady(settings)
+                                                       dismiss()
+                                                   })
                 }
                 .padding(NoopMetrics.screenPadding)
             }

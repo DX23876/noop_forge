@@ -12,6 +12,8 @@ struct WorkoutStartConfigurationPanel: View {
     let actionVerb: String
     let onStart: () -> Void
     var targetZone: Int? = nil
+    /// Opens the page that waits for the strap's double tap; nil where nothing is started.
+    var onReady: (() -> Void)? = nil
     /// Announcements are opt-in and remembered; detailed choices share the in-workout settings.
     @AppStorage(WorkoutVoiceCoach.enabledKey) private var voiceEnabled = false
     @State private var showsFeedbackSettings = false
@@ -92,6 +94,7 @@ struct WorkoutStartConfigurationPanel: View {
             }
             .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
             .accessibilityHint(Text("Starts the selected workout"))
+            if let onReady { WorkoutStartReadyButton(sport: sport, action: onReady) }
         }
         .padding(NoopMetrics.space4)
         .background(NoopPanelSurface(tint: StrandPalette.effortColor,

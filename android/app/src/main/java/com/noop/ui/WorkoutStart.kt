@@ -212,6 +212,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 Button(colors = solidButtonColors(), onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.shownSport(selected.name)))
                 }
+                StrapReadyButton(vm, selected, gpsOn, onReady = onDismiss)
             }
         }
     }

@@ -158,13 +158,14 @@ internal fun StrapActionsSection(
 }
 
 @Composable
-private fun doubleTapLabel(action: DoubleTapAction): String = stringResource(when (action) {
-    DoubleTapAction.NONE -> R.string.fsp3_dt_none
-    DoubleTapAction.BUZZ_BACK -> R.string.fsp3_dt_buzz_back
-    DoubleTapAction.MARK_MOMENT -> R.string.fsp3_dt_mark_moment
-    DoubleTapAction.SLEEP_MARK -> R.string.fsp3_dt_sleep_mark
-    DoubleTapAction.HAPTIC_CLOCK -> R.string.fsp3_dt_haptic_clock
-})
+private fun doubleTapLabel(action: DoubleTapAction): String = when (action) {
+    DoubleTapAction.NONE -> stringResource(R.string.fsp3_dt_none)
+    DoubleTapAction.BUZZ_BACK -> stringResource(R.string.fsp3_dt_buzz_back)
+    DoubleTapAction.MARK_MOMENT -> stringResource(R.string.fsp3_dt_mark_moment)
+    DoubleTapAction.SLEEP_MARK -> stringResource(R.string.fsp3_dt_sleep_mark)
+    DoubleTapAction.HAPTIC_CLOCK -> stringResource(R.string.fsp3_dt_haptic_clock)
+    DoubleTapAction.WORKOUT -> StudioText.t("Start or finish a workout")
+}
 
 @Composable
 private fun DoubleTapCard(viewModel: AppViewModel) {
@@ -176,10 +177,12 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
             MenuPicker(doubleTapLabel(action), DoubleTapAction.entries.toList(), label = { doubleTapLabel(it) },
                        onSelect = { viewModel.setDoubleTapAction(it) })
         }
+        if (action == DoubleTapAction.WORKOUT) DoubleTapWorkoutRows()
         RowDivider()
         val bonded = live.bonded
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val canTest = bonded && action != DoubleTapAction.NONE
+            // Trying out a workout would start one.
+            val canTest = bonded && action != DoubleTapAction.NONE && action != DoubleTapAction.WORKOUT
             TextButton(onClick = { viewModel.testDoubleTapAction() }, enabled = canTest) {
                 Text(stringResource(R.string.l10n_automations_screen_test_action_266df314),
                      color = if (canTest) Forge.colors.accent else Forge.colors.textSecondary.copy(alpha = 0.5f))

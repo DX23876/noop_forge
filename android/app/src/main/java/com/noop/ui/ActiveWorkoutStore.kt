@@ -12,13 +12,9 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Durable persistence for an in-flight MANUALLY-STARTED workout that is NOT GPS-tracked (#529).
- *
- * The GPS path already survives the screen turning off because the route lives in the process-level
- * [com.noop.location.GpsSession] fed by the foreground service, and the ViewModel rebuilds the active
- * card from it on relaunch ([AppViewModel.rehydrateActiveGpsWorkout]). A non-GPS session, by contrast,
- * lives only in the ViewModel's in-memory `_activeWorkout`, so if Android kills the process mid-session
- * it has to be read back from disk to be ended and saved.
+ * The durable copy of the workout that runs. It lives in memory ([WorkoutsHost], and its route in the process-level
+ * GpsSession), so if Android kills the process mid-session it has to be read back from disk to be ended and saved.
+ * The positions of a route are not part of it: such a workout comes back with its time and its pulse.
  *
  * The snapshot (start time, sport, the accumulated HR samples and running stats) lives in the shared core's
  * journal ([ActiveWorkoutJournal], `ActiveWorkoutJournal` in StrandCore, the files iOS uses): a small header
@@ -27,11 +23,11 @@ import java.util.concurrent.Executors
  * SharedPreferences on every sample; a snapshot still under that key is moved into the journal on the first
  * load and the key removed once the core says the journal holds it.
  *
- * The target zone stays in SharedPreferences: GPS sessions keep it too, and they do not use the journal.
+ * The target zone stays in SharedPreferences, beside the journal.
  */
 class ActiveWorkoutStore(private val prefs: SharedPreferences, private val journal: ActiveWorkoutJournal? = null) {
 
-    /** The minimal durable shape of an in-flight non-GPS workout. Distinct from [AppViewModel.ActiveWorkout]
+    /** The minimal durable shape of an in-flight workout. Distinct from [AppViewModel.ActiveWorkout]
      *  (which also carries GPS-only fields); the ViewModel maps between the two. */
     data class Snapshot(
         val startMs: Long,

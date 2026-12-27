@@ -25,10 +25,8 @@ import com.noop.analytics.CircadianEngine
 import com.noop.analytics.V5HealthSignals
 import com.noop.analytics.RestScorer
 import com.noop.analytics.RouteMath
-import com.noop.analytics.SleepMark
 import com.noop.analytics.SleepMarkType
 import com.noop.analytics.Sport
-import com.noop.analytics.StrainScorer
 import com.noop.analytics.UserProfile
 import com.noop.analytics.WorkoutSport
 import com.noop.ble.HrBroadcaster
@@ -787,24 +785,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Whether to also buzz on recovering to Zone 1 (the macOS default; some users want only the top-zone buzz). */
     val zoneCoachRecovery: StateFlow<Boolean> = _zoneCoachRecovery.asStateFlow()
     /** Carries the heart-rate ceiling engine's memory between samples ([coachZone]). */
-    private val hrCeilingMonitor = HrCeilingMonitor(appContext)
+    private val hrCeilingMonitor = noopApp.workouts.hrCeiling
 
     // Double-tap action (parity since 4.2.8) — persisted in SharedPreferences (NoopPrefs). Default NONE,
-    // manual-first. The Automations screen edits this; the live double-tap dispatch (init collector below)
-    // reads it. Port of macOS BehaviorStore.doubleTapAction + AppModel.runMacAction (the Apple-applicable
+    // manual-first. The Automations screen edits this; [StrapTapRouter], which acts on the tap with and without
+    // a page, reads the stored choice. Port of macOS BehaviorStore.doubleTapAction + AppModel.runMacAction (the Apple-applicable
     // subset only — no lockScreen / runShortcut on Android).
     private val _doubleTapAction =
-        MutableStateFlow(DoubleTapAction.fromRaw(NoopPrefs.of(appContext).getString(DOUBLE_TAP_ACTION_KEY, null)))
+        MutableStateFlow(DoubleTapAction.fromRaw(NoopPrefs.of(appContext).getString(DoubleTapAction.PREF_KEY, null)))
     /** What a strap double-tap triggers. */
     val doubleTapAction: StateFlow<DoubleTapAction> = _doubleTapAction.asStateFlow()
 
-    /** The [LiveState.doubleTaps] this view model has acted on. The collector runs on every change of the live state, so
-     *  only a higher count is a new tap. Starts at the current count: a view model recreated right after a tap (a turned
-     *  screen) must not act on it again. */
-    private var handledDoubleTaps: Long = ble.state.value.doubleTaps
-
     /** Fork: set by the strength session while it is open and Settings › Training lets the strap log a set. */
-    @Volatile var strapDoubleTapOverride: (() -> Unit)? = null
+    var strapDoubleTapOverride: (() -> Unit)?
+        get() = StrapTapRouter.strengthSet
+        set(value) { StrapTapRouter.strengthSet = value }
 
     /** Fork: writes a strength-session line to the strap log, as iOS's `strapLog`. */
     fun strapLog(line: String) = ble.externalLog(line)
@@ -849,9 +844,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // MARK: - Today's cached metrics
 
     private val _today = MutableStateFlow<DailyMetric?>(null)
-    /** The resting heart rate today's Effort is scored against (core `EffortRestingHR`), refreshed with [_today]:
-     *  a session saved today is scored against it so it sits on the same yardstick as its day. */
-    @Volatile private var effortRestingHRToday: Double = StrainScorer.defaultRestingHR
     val today: StateFlow<DailyMetric?> = _today.asStateFlow()
 
     /**
@@ -1038,6 +1030,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // existing WHOOP flow below runs unchanged; it only acts when a non-WHOOP strap is the active
         // device. The Devices screen (next task) calls onActiveDeviceChanged after a setActive.
         noopApp.sourceCoordinator.start()
+        noopApp.workouts.pageOpened()
+        StrapTapRouter.attach(noopApp)
         // The SpO2 candidate's caption depends on the strap: verified on a 5.0/MG, unconfirmed on a 4.0.
         viewModelScope.launch {
             activeStrapIdFlow.collect { id ->
@@ -1099,7 +1093,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // still flowing keeps the median (matches AppModel.ingestHR's disconnect guard).
                 if (state.heartRate == null && state.rr.isEmpty()) resetSmoothing()
                 coachZone(state)
-                dispatchDoubleTap(state)
                 if (state.bonded && !lastBonded) {
                     // #59/#536: re-arm the strap on (re)bond. One reconcile covers BOTH the smart wake-alarm
                     // and the Buzz-WHOOP companion, arming the single slot to the earliest either wants (#5).
@@ -1211,9 +1204,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val logicalKey = logicalDayKeyNow()       // ISO yyyy-MM-dd, local logical day
                 val localKey = java.time.LocalDate.now().toString()
                 _today.value = resolveTodayRow(days, logicalKey, localKey)
-                effortRestingHRToday = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                    com.noop.core.CoreLiveEffort.effortRestingHR(logicalKey)
-                } ?: effortRestingHRToday
                 // The banner reads the one illness reading in the core (`health.illness`), the one the Heads-Up card
                 // and the iPhone read: a raised or already-unwell level, with "probably your cycle" when the
                 // wearer's own second-half rise lowered it (Q70). The Kotlin rule it replaces is gone (Q76).
@@ -1549,13 +1539,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         while (hrWindow.size > hrWindowSize) hrWindow.removeFirst()
         val sorted = hrWindow.sorted()
         _bpm.value = sorted[sorted.size / 2]
-        // The controller can still be null HERE: the HR collector in the first init block can fire ingestHr
-        // INLINE during construction (a StateFlow replays its current value to a new collector), before the
-        // [workoutsController] field's initializer has run — the JVM field-init footgun. The safe-call tolerates
-        // that one-shot race; once constructed it is never null. (Fixes the NPE in @maddognik's ADB:
-        // captureWorkoutSample -> getValue on null.)
-        @Suppress("UNNECESSARY_SAFE_CALL")
-        workoutsController?.captureWorkoutSample(_bpm.value!!)
     }
 
     // MARK: - Manual workout tracking
@@ -1566,8 +1549,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // strain already counts this HR (same live stream the store persists), so it's a per-session
     // annotation, not a double-count. Mirrors macOS AppModel.
     //
-    // The state and the work live in [WorkoutsController] (with the Workouts list and the detail reads); this
-    // ViewModel owns it and forwards the members the screens call.
+    // The state and the work live in [WorkoutsController] (with the Workouts list and the detail reads), which belongs
+    // to the process ([WorkoutsHost]); this ViewModel forwards the members the screens call.
 
     /** A manual workout in progress. [samples] accumulate from the smoothed live bpm; [liveStrain] is
      *  recomputed as the window grows so the active card shows strain building in real time. */
@@ -1610,27 +1593,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val finished: Boolean get() = vo2max != null || failed
     }
 
-    /** The workout state and actions, on this ViewModel's scope. Declared here, after [live], [profileStore],
-     *  [hrCeilingMonitor] and [deviceId], which it takes at construction; what is declared later is read
-     *  through functions when needed. */
-    private val workoutsController = WorkoutsController(
-        appContext = appContext,
-        scope = viewModelScope,
-        ble = ble,
-        repository = repository,
-        profileStore = profileStore,
-        live = live,
-        hrCeilingMonitor = hrCeilingMonitor,
-        deviceId = deviceId,
-        currentBpm = { _bpm.value },
-        todayRestingHr = { _today.value?.restingHr?.toDouble() },
-        effortRestingHRToday = { effortRestingHRToday },
-        hcWriteback = { _hcWriteback.value },
-        buzz = { loops, gate -> buzz(loops, gate) },
-        writebackHealthConnectNow = { everything -> writebackHealthConnectNow(everything) },
-        coreReadsReady = { coreReadsReady() },
-        rescoreAfterEdit = { changed -> rescoreAfterEdit(changed) },
-    )
+    /** The workout state and actions, which go on without this ViewModel. */
+    private val workoutsController = noopApp.workouts.controller
+
+    /** The workout the strap's double tap starts and finishes, and the one that waits for it. */
+    internal val strapWorkout: StrapWorkoutControl get() = noopApp.workouts.strap
 
     val activeWorkout: StateFlow<ActiveWorkout?> get() = workoutsController.activeWorkout
     val lastWorkout: StateFlow<WorkoutRow?> get() = workoutsController.lastWorkout
@@ -1642,7 +1609,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun startFitnessTest(kind: String, onStarted: () -> Unit = {}) = workoutsController.startFitnessTest(kind, onStarted)
     fun startWorkout(sport: Sport = WorkoutSport.default, gpsEnabled: Boolean = false,
                      targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext), onStarted: () -> Unit = {}) =
-        workoutsController.startWorkout(sport, gpsEnabled, targetZone, onStarted)
+        workoutsController.startWorkout(sport, gpsEnabled, targetZone, onStarted = onStarted)
     fun skipWorkoutPhase() = workoutsController.skipWorkoutPhase()
     fun extendWorkoutPhase() = workoutsController.extendWorkoutPhase()
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
@@ -2200,15 +2167,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // is enough for a personal health app.
         syncHealthConnectIfStale()
 
-        // If a GPS workout is still tracking in the background (the screen was off and this VM was
-        // recreated on reopen), rebuild its active-workout card from the process-level session. Placed
-        // in THIS init — not the first one above — because it reads [workoutsController], which is declared
-        // below the first init block and would still be null there (JVM field init order). (#215)
-        workoutsController.rehydrateActiveGpsWorkout()
-        // Then, if no GPS session claimed the card, rehydrate a NON-GPS manual workout from its durable
-        // snapshot so an OS kill mid-session can still be ended + saved (#529). Order matters: a live GPS
-        // session wins; the non-GPS path only fills in when no active workout is set yet.
-        workoutsController.rehydrateActiveNonGpsWorkout()
+        // A workout the process was ended in comes back from its durable snapshot, so it can still be ended and saved
+        // (#529). One that ran on without this page is already there ([WorkoutsHost]).
+        workoutsController.rehydrateInterruptedWorkout()
     }
 
     /** Flip auto-sync. Persists and, on enable, kicks an immediate import; thereafter it catches up on
@@ -2535,11 +2496,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** A live-HR screen went away. Stops the realtime stream only when the last one leaves, and not while the
-     *  Quick Settings tile holds it (`LiveHeartRateTileHold`). */
+     *  Quick Settings tile or a running workout holds it (`LiveHeartRateTileHold`). */
     fun releaseRealtimeHr() {
         realtimeWanters = (realtimeWanters - 1).coerceAtLeast(0)
         com.noop.tiles.LiveHeartRateTileHold.screens = realtimeWanters
-        if (realtimeWanters == 0 && !com.noop.tiles.LiveHeartRateTileHold.held) ble.stopRealtime()
+        if (realtimeWanters == 0 && !com.noop.tiles.LiveHeartRateTileHold.wanted) ble.stopRealtime()
     }
 
     /** Refresh the battery reading. Reads the standard 0x2A19 characteristic (works on 5/MG, where the
@@ -3076,84 +3037,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  or on a 5/MG (cmd 122 isn't confirmed on its 0x13 path). Used by the Breathe session teardown. */
     fun stopHaptics() = ble.stopHaptics()
 
-    // --- Double-tap action (parity since 4.2.8). Persisted via NoopPrefs; dispatched from the init
-    // LiveState collector on a fresh DOUBLE_TAP event. Port of macOS BehaviorStore.doubleTapAction +
-    // AppModel.handleDoubleTap / runMacAction (Apple-applicable subset only). ---
+    // --- Double-tap action (parity since 4.2.8). Persisted via NoopPrefs; [StrapTapRouter] acts on the tap.
+    // Port of macOS BehaviorStore.doubleTapAction + AppModel.handleDoubleTap / runMacAction (Apple-applicable
+    // subset only). ---
 
     /** Set the double-tap action (driven by the Automations screen) and persist it. */
     fun setDoubleTapAction(action: DoubleTapAction) {
         _doubleTapAction.value = action
-        NoopPrefs.of(appContext).edit().putString(DOUBLE_TAP_ACTION_KEY, action.name).apply()
+        NoopPrefs.of(appContext).edit().putString(DoubleTapAction.PREF_KEY, action.name).apply()
     }
 
     /** Run the configured double-tap action NOW (the Automations "Test action" button). Mirrors the iOS
      *  AutomationsView "Test action" calling model.runMacAction directly. */
-    fun testDoubleTapAction() = runDoubleTapAction(_doubleTapAction.value)
-
-    /**
-     * Acts on a new double tap of the strap. The Bluetooth client has already left out an event that came twice and one
-     * that stopped a wrist alert ([LiveState.doubleTaps]), in the iPhone's order (`AppModel.handleDoubleTap`).
-     */
-    private fun dispatchDoubleTap(state: LiveState) {
-        if (state.doubleTaps <= handledDoubleTaps) return
-        handledDoubleTaps = state.doubleTaps
-        // Fork: a running strength session claims the gesture to log its next set (iOS strapDoubleTapOverride).
-        strapDoubleTapOverride?.let { override ->
-            ble.externalLog("Double-tap -> strength session: next set")
-            override()
-            return
-        }
-        val action = _doubleTapAction.value
-        if (action == DoubleTapAction.NONE) return
-        ble.externalLog("Double-tap -> ${action.label}")
-        runDoubleTapAction(action)
-    }
-
-    /** Execute one double-tap action using the primitives that already exist on Android. In-app side
-     *  effects (buzz / log / sleep mark) stay on-device; there is no lockScreen / Shortcuts action on
-     *  Android (those Apple-only cases were dropped from [DoubleTapAction]). */
-    private fun runDoubleTapAction(action: DoubleTapAction) {
-        when (action) {
-            DoubleTapAction.NONE -> {}
-            DoubleTapAction.BUZZ_BACK -> ble.buzz(1)
-            DoubleTapAction.MARK_MOMENT -> markMoment()
-            DoubleTapAction.SLEEP_MARK -> markSleep()
-            DoubleTapAction.HAPTIC_CLOCK -> ble.buzzTimeNow(is24h = localeUses24HourClock())
-        }
-    }
-
-    /** Marks a moment with a confirming buzz: kept in [MomentsStore] at once, then moved into the core, where the
-     *  timeline and the full day read it (iOS `AppModel.markMoment`). */
-    private fun markMoment() {
-        val clock = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date())
-        ble.externalLog("Moment marked @ $clock")
-        MomentsStore.add(appContext, System.currentTimeMillis())
-        viewModelScope.launch(Dispatchers.IO) { com.noop.core.CoreMoments.takeOver(appContext) }
-        ble.buzz(1)
-    }
-
-    /** Record a "sleep mark" via the existing [SleepMark] analytics + the shareable strap log, with a
-     *  confirming buzz — the same logging-only path the Sleep screen's mark card uses (#461). A double-tap
-     *  can't pick bedtime vs wake, so it defaults to bedtime ([SleepMark.nowDefault]). */
-    private fun markSleep() {
-        val mark = SleepMark.nowDefault()
-        ble.externalLog(mark.logLine())
-        ble.buzz(1)
-        viewModelScope.launch {
-            // Use the SAME "my-whoop" series source the Sleep screen's mark card writes (SleepScreen.kt)
-            // and reads back from, so a double-tap mark lands in the same place a tapped one does.
-            runCatching { repository.upsertMetricSeries(listOf(mark.metricPoint("my-whoop"), mark.instantRow("my-whoop"))) }
-        }
-    }
-
-    /** Whether the device's locale formats time on a 24-hour clock — drives the Haptic Clock's hour
-     *  encoding so a double-tap buzzes the time the way the user reads it. Mirrors macOS
-     *  AppModel.localeUses24HourClock. */
-    private fun localeUses24HourClock(): Boolean {
-        val pattern = (java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) as? java.text.SimpleDateFormat)
-            ?.toPattern() ?: "h:mm a"
-        return !pattern.contains('a', ignoreCase = true)
-    }
+    fun testDoubleTapAction() = StrapTapRouter.run(noopApp, _doubleTapAction.value)
 
     // --- HR-zone haptic coaching setters + behaviour. State (_zoneCoaching/_zoneCoachRecovery/hrCeilingMonitor)
     // is declared ABOVE the init block (see the note there) so the synchronous first emission is safe. ---
@@ -3197,10 +3093,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // WhoopConnectionService, so we never shut it down here. Only drop the connection when the
         // user hasn't opted into background streaming — otherwise closing the UI would defeat the
         // foreground service. (We deliberately do NOT call ble.shutdown(): the client outlives the
-        // ViewModel and is reused by the next Activity.)
-        if (!NoopPrefs.backgroundConnection(appContext)) {
-            ble.disconnect()
-        }
+        // ViewModel and is reused by the next Activity.) A workout whose route still runs keeps it until its end.
+        noopApp.workouts.pageClosed()
         // Release the HR-broadcast radio when this ViewModel goes away — the broadcast is a foreground
         // convenience (read your strap HR on nearby gym kit), not a background service. A relaunch
         // re-resumes it from the persisted toggle.
@@ -3225,8 +3119,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         const val ANALYZE_INTERVAL_MS = 30 * 60 * 1_000L
         /** How often the strap alarm's daily re-arm looks whether a new day has begun. */
         const val STRAP_ALARM_DAY_CHECK_MS = 60 * 60 * 1_000L
-        /** SharedPreferences key for the persisted double-tap action (stored as the enum NAME). */
-        const val DOUBLE_TAP_ACTION_KEY = "noop.doubleTapAction"
     }
 }
 
@@ -3235,14 +3127,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
  * subset of iOS `MacActionKind` (Strand/System/MacActions.swift): the macOS-only `lockScreen` and the
  * Shortcuts-only `runShortcut` cases are deliberately DROPPED — Android has neither. Persisted by raw
  * value (the enum NAME) in NoopPrefs; default [NONE] keeps it manual-first. The dispatch lives in
- * [AppViewModel] (the Android analogue of iOS AppModel.runMacAction).
+ * [StrapTapRouter] (the Android analogue of iOS AppModel.runMacAction).
  */
 enum class DoubleTapAction {
     NONE,         // do nothing (default — manual-first)
     BUZZ_BACK,    // a single confirming buzz
     MARK_MOMENT,  // log a timestamped "moment" to the strap log
     SLEEP_MARK,   // log a sleep mark (#461)
-    HAPTIC_CLOCK; // buzz the current time out on the strap (#460)
+    HAPTIC_CLOCK, // buzz the current time out on the strap (#460)
+    WORKOUT;      // start or finish a workout ([StrapWorkoutControl])
 
     /** The picker label, mirroring the iOS `MacActionKind.label` wording for the same cases. */
     val label: String
@@ -3252,9 +3145,13 @@ enum class DoubleTapAction {
             MARK_MOMENT -> "Mark a moment"
             SLEEP_MARK -> "Log a sleep mark"
             HAPTIC_CLOCK -> "Buzz the time"
+            WORKOUT -> "Start or finish a workout"
         }
 
     companion object {
+        /** Where the choice is stored, as the enum NAME. */
+        const val PREF_KEY = "noop.doubleTapAction"
+
         /** Decode a persisted name back to an action; tolerant of an unknown/blank value (→ [NONE]). */
         fun fromRaw(raw: String?): DoubleTapAction =
             entries.firstOrNull { it.name == raw } ?: NONE

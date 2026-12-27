@@ -311,6 +311,9 @@ class NoopApplication : Application() {
         )
     }
 
+    /** The running workout, which outlives every page. Built on the main thread, where the [ble] ids are known. */
+    internal val workouts: com.noop.ui.WorkoutsHost by lazy { com.noop.ui.WorkoutsHost(this) }
+
     /**
      * One WHOOP entry (fork): the merge of extra WHOOP entries into the one WHOOP entry. It sits here and
      * not on the Devices screen because a merge of a large history runs for minutes and leaving the screen

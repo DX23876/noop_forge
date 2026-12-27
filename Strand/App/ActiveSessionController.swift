@@ -189,7 +189,8 @@ final class ActiveSessionController: ObservableObject {
     }
 
     func present() {
-        if strength != nil || app.activeWorkout != nil || app.workoutCompletion != nil { isPresented = true }
+        if strength != nil || app.activeWorkout != nil || app.workoutCompletion != nil
+            || StrapWorkoutControl.shared.ready != nil { isPresented = true }
     }
 
     /// Opens the running cardio session and asks the wearer to confirm ending it (Lock Screen "End").
@@ -289,6 +290,21 @@ final class ActiveSessionController: ObservableObject {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
             isPresented = true
+        }
+    }
+
+    /// Opens the page that waits for the strap's double tap, once the start sheet has gone. A workout that already
+    /// runs is asked about first, as for every other start.
+    func requestReady(_ sport: WorkoutCatalog.Sport, _ settings: WorkoutStartSettings) {
+        guard app.workoutCompletion == nil, !hasLiveSession else {
+            requestCardio(sport: sport.name, targetZone: settings.targetZone, gpsEnabled: settings.gpsEnabled,
+                          closingSheet: true)
+            return
+        }
+        StrapWorkoutControl.shared.getReady(sport, settings)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            present()
         }
     }
 
@@ -761,15 +777,9 @@ final class ActiveSessionController: ObservableObject {
         return tracker
     }
 
-    /// Set-based lifting only. CrossFit stays a heart-rate session on purpose: a WOD runs for time or as an
-    /// AMRAP, and nobody logs it set by set while the clock runs.
-    private static let strengthSportKeys: Set<String> = [
-        "Strength", "Strength Training", "Bodybuilding", "Weightlifting", "Powerlifting",
-        "Calisthenics", "Traditional Strength Training", "Functional Strength Training"
-    ].reduce(into: Set<String>()) { $0.insert(WorkoutSource.sportKey($1)) }
-
+    /// Set-based lifting only (`WorkoutCatalog.isStrength`).
     static func isStrengthSport(_ sport: String) -> Bool {
-        strengthSportKeys.contains(WorkoutSource.sportKey(sport))
+        WorkoutCatalog.isStrength(sport)
     }
 }
 

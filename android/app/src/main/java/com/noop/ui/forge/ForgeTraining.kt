@@ -203,7 +203,7 @@ private sealed interface TrainingPage {
 private val STARTER_SPORTS = listOf("Walking", "Running", "Cycling")
 
 /** Sports that start the strength logger instead (`ActiveSessionController.strengthSportKeys`). */
-private val STRENGTH_SPORTS = setOf("strength", "strength training", "bodybuilding", "weightlifting", "powerlifting",
+internal val STRENGTH_SPORTS = setOf("strength", "strength training", "bodybuilding", "weightlifting", "powerlifting",
                                     "calisthenics", "traditional strength training", "functional strength training")
 
 /**
@@ -762,11 +762,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             onDismissRequest = { configuring = null },
             title = { Text(sport.name) },
             text = {
-                if (sport.isDistanceSport) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.forge_th_route), style = Forge.type.body, modifier = Modifier.weight(1f))
-                        Switch(checked = route, onCheckedChange = { route = it }, colors = forgeSwitchColors())
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    if (sport.isDistanceSport) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.forge_th_route), style = Forge.type.body, modifier = Modifier.weight(1f))
+                            Switch(checked = route, onCheckedChange = { route = it }, colors = forgeSwitchColors())
+                        }
                     }
+                    com.noop.ui.StrapReadyButton(viewModel, sport, route && sport.isDistanceSport, onReady = { configuring = null })
                 }
             },
             confirmButton = {
@@ -793,7 +796,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
 }
 
 /** The route choice each activity starts with, remembered per sport (iOS `WorkoutStartSettings.remembered`). */
-private object QuickStartPrefs {
+internal object QuickStartPrefs {
     private fun key(name: String) = "training.quickStart.route.$name"
     fun route(context: android.content.Context, sport: Sport): Boolean =
         sport.isDistanceSport && context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
