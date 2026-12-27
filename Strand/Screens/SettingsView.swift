@@ -178,8 +178,6 @@ struct SettingsPageContent: View, Equatable {
     /// #1841: shared with Android by name and meaning; each platform keeps its own store. Default FALSE
     /// on Apple (Android defaults true) because the system behaviour may not fire on our
     /// `NavigationStack(path:)` tabs — see RootTabView.
-    @AppStorage("noop.bottomBarAutoHide") var bottomBarAutoHide = false
-    @AppStorage("noop.tabSwipe") var tabSwipeEnabled = false
     @AppStorage(ClockFormatPreference.defaultsKey)
     var clockFormatRaw = ClockFormatPreference.system.rawValue
     @AppStorage(UnitPrefs.systemKey) var unitSystemRaw = UnitSystem.metric.rawValue
@@ -333,6 +331,8 @@ struct SettingsPageContent: View, Equatable {
     /// True when the newest energy day priced workouts from the formula for a body it was not fitted
     /// on (`PeakMETResolver.measurementAdvised`), so the VO₂max field suggests a measurement.
     @State var vo2maxFormulaHint = false
+    /// The VO₂max the calories go by while the field is on Auto, in ml/kg/min.
+    @State var vo2maxAuto: Double?
 
     /// User-initiated GitHub release check behind the About "Check for updates" button.
     @StateObject var updateChecker = UpdateChecker()
@@ -527,7 +527,7 @@ struct SettingsPageContent: View, Equatable {
         case .scoringGuide:
             #if os(iOS)
             if NoopVisualStyle.skin == .forge {
-                NavigationStack { ForgeHowScoresView(onClose: dismissPresentedSheet) }
+                NavigationStack { ForgeHowScoresView(onClose: dismissPresentedSheet, isSheet: true) }
             } else {
                 ScoringGuideView(onClose: dismissPresentedSheet)
             }
@@ -579,8 +579,20 @@ struct SettingsPageContent: View, Equatable {
 
     @ViewBuilder
     private func pageCards(_ page: SettingsPage) -> some View {
+        #if os(iOS)
+        if page == .appearance, NoopVisualStyle.skin == .forge {
+            appearanceParts
+        } else {
+            sectionCards(page)
+        }
+        #else
+        sectionCards(page)
+        #endif
+    }
+
+    private func sectionCards(_ page: SettingsPage) -> some View {
         let ids = page.sectionIDs
-        ForEach(ids, id: \.self) { id in
+        return ForEach(ids, id: \.self) { id in
             // A section named like its page (Training on Training, Lab on Lab) would only repeat the page's title
             // under its head, so it goes without a header, as a page's only section does.
             sectionCard(id)
@@ -616,7 +628,7 @@ struct SettingsPageContent: View, Equatable {
         case .charts: chartsCard
         case .motion: motionCard
         #if os(iOS)
-        case .vibration: VibrationChoice()
+        case .vibration: SettingsList { VibrationChoice() }
         #endif
         case .calculation: calculationCard
         case .scoreRepair:
@@ -1237,7 +1249,7 @@ struct SettingsPageContent: View, Equatable {
                 #if os(iOS)
                 SettingsNavRow(icon: (symbol: "square.and.arrow.up.fill", id: "shortcutsExport"), hue: .indigo,
                                title: "Shortcuts Export",
-                               subtitle: "Apple Health without HealthKit, for sideloaded installs",
+                               subtitle: "For an install that has no access to Apple Health",
                                route: .shortcutsExport)
                 // Self-hosted push lives in the Lab since 2026-12-17 (decision 13): everything unvalidated is there.
                 #endif
@@ -1370,7 +1382,7 @@ private struct AnalysisMaintenanceSettingsCard: View {
         switch engine.analysisMaintenancePhase {
         case .idle:
             let ts = UserDefaults.standard.double(forKey: IntelligenceEngine.analysisLastRunKey)
-            guard ts > 0 else { return String(localized: "Ready when a recent insight looks out of date.") }
+            guard ts > 0 else { return "" }
             return String(
                 format: String(localized: "Last completed %@"),
                 locale: AppLanguage.activeLocale,
@@ -1405,16 +1417,18 @@ private struct AnalysisMaintenanceSettingsCard: View {
     private var forgeCard: some View {
         SettingsListGroup(title: "If scores look wrong",
                           info: Text("Forge updates new data on its own. Use these only when a score looks out of date or off.")) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 7) {
-                    if busy && engine.analysisProgress == nil { ProgressView().controlSize(.small) }
-                    Text(statusText).font(StrandFont.subhead).foregroundStyle(statusTone)
-                }
-                if let progress = engine.analysisProgress {
-                    analysisProgressView(progress)
+            if !statusText.isEmpty || busy {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 7) {
+                        if busy && engine.analysisProgress == nil { ProgressView().controlSize(.small) }
+                        Text(statusText).font(StrandFont.subhead).foregroundStyle(statusTone)
+                    }
+                    if let progress = engine.analysisProgress {
+                        analysisProgressView(progress)
+                    }
                 }
             }
-            action("figure.walk.motion", "Refresh today",
+            action("arrow.clockwise", "Refresh today",
                    info: Text("This updates calculated scores only. Raw data and your sleep or workout corrections stay unchanged.")) {
                 Task { _ = await engine.manuallyRefreshCurrentDayActivity() }
             }
@@ -1424,7 +1438,7 @@ private struct AnalysisMaintenanceSettingsCard: View {
                 confirmingReanalysis = true
             }
             .disabled(busy)
-            action("arrow.triangle.2.circlepath", "Reset Charge baseline",
+            action("arrow.uturn.backward", "Reset Charge baseline",
                    info: Text("Restarts the roughly 4-night build-up for Charge and your HRV baseline from tonight. Use it if a bad first week, like wearing it while sick, set your baseline off. Your history stays."),
                    perform: onResetBaseline)
         }

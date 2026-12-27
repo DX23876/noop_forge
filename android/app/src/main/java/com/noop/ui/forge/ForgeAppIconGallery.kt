@@ -1,11 +1,9 @@
 package com.noop.ui.forge
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,12 +30,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The app icons with their names, the chosen one outlined (iOS `AppIconGallery`), from the shared core's list and in
- * the shape the phone gives its icons. A tap asks before it changes anything, because Android may close the app while
- * the launcher takes the new icon; while a workout runs it only says to finish that first.
+ * The app icon's part of the Appearance page (iOS `AppIconPart`): the icons with their names, the chosen one outlined,
+ * from the shared core's list and in the shape the phone gives its icons. A tap asks before it changes anything, because
+ * Android may close the app while the launcher takes the new icon; while a workout runs it only says to finish that first.
  */
 @Composable
-internal fun AppIconGallery(workoutRunning: Boolean) {
+internal fun AppIconPart(open: Boolean, onToggle: () -> Unit, workoutRunning: Boolean) {
     val context = LocalContext.current
     val colors = Forge.colors
     val scope = rememberCoroutineScope()
@@ -46,10 +44,9 @@ internal fun AppIconGallery(workoutRunning: Boolean) {
     var asked by remember { mutableStateOf<CoreAppIcons.Icon?>(null) }
     val words = table
 
-    Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Text(stringResource(R.string.l10n_settings_screen_app_icon_abde7a74), style = Forge.type.body, color = colors.text)
-        val icons = words?.icons.orEmpty().filter { it.alias in LauncherIcon.aliases }
+    val icons = words?.icons.orEmpty().filter { it.alias in LauncherIcon.aliases }
+    SettingsFold(Icons.Rounded.Apps, MenuHue.pink.color(), stringResource(R.string.l10n_settings_screen_app_icon_abde7a74),
+                 icons.firstOrNull { it.alias == chosen }?.name, open, onToggle) {
         PictureTiles(icons, selected = { it.alias == chosen }, tint = colors.accent, label = { it.name },
                      onSelect = { asked = it }, columns = if (LocalDensity.current.fontScale >= 1.5f) 2 else 4) { icon ->
             val px = with(LocalDensity.current) { 56.dp.roundToPx() }

@@ -156,7 +156,7 @@ internal fun StageChartHeader(chart: String, onChoose: (String) -> Unit, style: 
     }
     val styles = listOf(
         ForgeSteppedStyle.FILLED to stringResource(R.string.forge_sl_hyp_fill),
-        ForgeSteppedStyle.GARMIN_FILLED to stringResource(R.string.forge_sl_hyp_garmin_fill),
+        ForgeSteppedStyle.GARMIN_FILLED to com.noop.core.StudioText.t("Blue and pink"),
         ForgeSteppedStyle.RIBBON to stringResource(R.string.forge_sl_hyp_ribbon),
     )
     val styleTitle = stringResource(R.string.forge_sl_hyp_style)

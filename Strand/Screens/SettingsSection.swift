@@ -24,7 +24,7 @@ struct SettingsSection<Content: View>: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 let info = forgeBlurbHidden ? nil : Text(blurb)
                 if !headerHidden || headerAction != nil {
-                    SettingsGroupHeader(title: headerHidden && headerAction == nil ? nil : title, infoTitle: title,
+                    SettingsGroupHeader(title: headerHidden ? nil : title, infoTitle: title,
                                         info: info, action: headerAction)
                     SettingsList { content }
                 } else {

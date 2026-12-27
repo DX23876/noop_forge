@@ -106,7 +106,7 @@ internal fun ColumnScope.BackgroundPhotoControls() {
             Text(stringResource(R.string.cx_remove_image), color = Forge.colors.textSecondary)
         }
     }
-    Text(stringResource(R.string.fsp4_bg_photo_note), style = Forge.type.caption, color = Forge.colors.textTertiary)
+    Text(com.noop.core.StudioText.t("Your own photo behind every screen, in place of the sky. It stays on this device and is never uploaded. Turn up the card transparency to see more of it."), style = Forge.type.caption, color = Forge.colors.textTertiary)
 }
 
 /** A choice that opens the picker: the inset block the Profile photo row uses. */

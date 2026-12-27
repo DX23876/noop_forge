@@ -646,7 +646,7 @@ internal fun BodyRemindersCard() {
             daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(app)
         }) { ok = com.noop.notif.BodyMeasurementReminder.setEnabled(app, on, isDaily) }
     }
-    SettingsCard(stringResource(R.string.nav_notifications), null, active = weekly || daily) {
+    SettingsCard(stringResource(R.string.nav_notifications), null) {
         ToggleRow(stringResource(R.string.body_weekly), stringResource(R.string.body_weekly_note), weekly) { set(it, false) }
         RowDivider()
         ToggleRow(stringResource(R.string.body_daily), null, daily) { set(it, true) }

@@ -48,6 +48,9 @@ extension SettingsPageContent {
                     }
                 }
                 rowDivider
+                // The training log's own unit: a gym with pound plates and a scale in kilograms go together.
+                trainingWeightUnitRow
+                rowDivider
                 SettingsChoiceRow(icon: SettingsIcon("figure.run"), title: "Distance & pace", options: [
                     (UnitSystem.metric.rawValue, Text("Kilometres")),
                     (UnitSystem.imperial.rawValue, Text("Miles"))],
@@ -168,8 +171,8 @@ extension SettingsPageContent {
                 // App-owned copy language. Apple binds a bundle localization at process launch, so this
                 // takes effect after the user reopens NOOP (the note below says so). Sits above the theme
                 // controls because it re-words everything under it.
-                FormRow(icon: SettingsIcon("globe"), label: "Language",
-                        info: Text("Language changes take effect after you reopen Forge.")) {
+                FormRow(icon: SettingsIcon("globe"), label: "App language",
+                        caption: Text("Changes after you reopen Forge.")) {
                     Picker("Language", selection: $appLanguageRaw) {
                         ForEach(AppLanguage.allCases) { language in
                             Text(language == .system ? String(localized: "System default") : language.autonym)
@@ -250,68 +253,88 @@ extension SettingsPageContent {
 
     // MARK: - Appearance
 
-    @ViewBuilder
-    var designCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            designGroups
-        } else {
-            designClassicCard
+    #if os(iOS)
+    /// The new design's Appearance page: one row per part with the choice in force, opened where it is changed. The theme
+    /// has its own page, the only place it is chosen.
+    var appearanceParts: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            SettingsList {
+                themeLibraryLink
+                SettingsFold(icon: SettingsIcon("circle.lefthalf.filled", hue: .yellow), title: "Light and dark", value: modeValue) { themeTiles }
+                SettingsFold(icon: SettingsIcon("circle.circle", hue: .green), title: "Score rings", value: ringValue) { scoreRingTiles }
+                AppIconPart()
+            }
+            SettingsList {
+                SettingsFold(icon: SettingsIcon("photo.on.rectangle", hue: .teal), title: "Background", value: backgroundValue) { backgroundRows }
+                SettingsFold(icon: SettingsIcon("chart.xyaxis.line", hue: .orange), title: "Charts",
+                             value: Text(verbatim: ChartStyle.resolve(chartStyleRaw).label)) { chartRows }
+                SettingsFold(icon: SettingsIcon("wind", hue: .mint), title: "Motion",
+                             value: quietMotion ? Text("Reduced") : Text("Normal")) { motionRows }
+                VibrationChoice()
+                SettingsFold(icon: SettingsIcon("slider.horizontal.3", hue: .purple), title: "More") { moreRows }
+            }
+        }
+        .tint(StrandPalette.accent)
+    }
+
+    private var modeValue: Text {
+        switch forcedAppearanceMode {
+        case .light?: return Text("Always light")
+        case .dark?: return Text("Always dark")
+        default:
+            switch AppearanceMode(rawValue: appearanceRaw) ?? .system {
+            case .light: return Text("appearance.light")
+            case .dark: return Text("Dark")
+            case .system: return Text("System")
+            }
         }
     }
 
-    /// The menus of the Style card (shared by both looks): preset, theme, colour profile, accent and app icon.
+    private var ringValue: Text {
+        ScoreRingStyle(rawValue: scoreRingStyleRaw)?.label ?? Text("From the theme")
+    }
+
+    private var backgroundValue: Text {
+        if backgroundStore.isActive { return Text("Your photo") }
+        return showDayCycleBackground ? Text("Sky") : Text("No picture")
+    }
+
     @ViewBuilder
-    var designMenuRows: some View {
-            // Theme presets — one-tap bundles coordinating accent + chart world + backdrop + card
-            // opacity. Derived (no stored value): tweaking any control below flips this to Custom.
-            FormRow(icon: SettingsIcon("wand.and.stars"), label: "Preset") {
-                Picker("Preset", selection: themePresetBinding) {
-                    ForEach(ThemePreset.allCases) { p in
-                        Text(p.label).tag(p)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .settingsMenuTint(classic: StrandPalette.accent)
-                .accessibilityLabel("Theme preset")
-            }
-            rowDivider
-            if NoopVisualStyle.skin == .forge {
-                themeTiles
-            } else {
-                FormRow(label: "Theme") {
-                    Picker("Theme", selection: $appearanceRaw) {
-                        ForEach(AppearanceMode.allCases) { mode in
-                            Text(mode.label).tag(mode.rawValue)
-                        }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .appleInspiredTint("settings.controls")
-                    .accessibilityLabel("Theme")
+    private var moreRows: some View {
+        presetRow
+        accentRows
+        SettingsToggleRow(icon: SettingsIcon("heart.square.fill", hue: .red), title: "Coloured icons",
+                          caption: Text("Each menu symbol in the colour of its topic. Off makes them all blue."),
+                          isOn: $appleInspiredColors)
+    }
+    #endif
+
+    /// The page is `appearanceParts` in the new design; these cards are the classic look's.
+    var designCard: some View { designClassicCard }
+
+    /// Theme presets: one-tap bundles coordinating accent, chart world, backdrop and card opacity. Derived (no stored
+    /// value): tweaking any control below flips this to Custom.
+    var presetRow: some View {
+        FormRow(icon: SettingsIcon("wand.and.stars"), label: "Preset",
+                caption: Text("Sets accent, charts, background and cards in one go.")) {
+            Picker("Preset", selection: themePresetBinding) {
+                ForEach(ThemePreset.allCases) { p in
+                    Text(p.label).tag(p)
                 }
             }
-            rowDivider
-            #if os(iOS)
-            if NoopVisualStyle.skin == .forge {
-                colorProfileTiles
-                rowDivider
-                themeLibraryLink
-                rowDivider
-            }
-            #endif
-            // The score rings, a look choice since there are three: under the colour profile (owner, 2026-11-27).
-            if NoopVisualStyle.skin == .forge {
-                scoreRingTiles
-            } else {
-                scoreRingsRow
-            }
-            if NoopVisualStyle.skin != .forge { scoreRingsExplanation }
-            // Accent controls links, buttons, focus, and selection. Chart colours controls health data
-            // only (recovery, strain, sleep); it never changes chrome. Custom reveals a colour well.
-            // A theme with its own accent (every calm profile) leaves nothing to choose then.
-            if NoopVisualStyle.skin != .forge || ThemeStore.current.theme.followsWearerAccent {
-            rowDivider
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .settingsMenuTint(classic: StrandPalette.accent)
+            .accessibilityLabel("Theme preset")
+        }
+    }
+
+    /// Accent controls links, buttons, focus and selection. Chart colours controls health data only (recovery, strain,
+    /// sleep); it never changes chrome. Custom reveals a colour well. A theme with its own accent (every calm profile)
+    /// leaves nothing to choose then.
+    @ViewBuilder
+    var accentRows: some View {
+        if NoopVisualStyle.skin != .forge || ThemeStore.current.theme.followsWearerAccent {
             FormRow(icon: SettingsIcon("paintpalette.fill", hue: .pink), label: "Accent") {
                 Picker("Accent", selection: $accentRaw) {
                     ForEach(AccentColor.allCases) { c in
@@ -331,20 +354,38 @@ extension SettingsPageContent {
                         .accessibilityLabel("Custom accent colour")
                 }
             }
+        }
+    }
+
+    /// The menus of the classic Style card: preset, light or dark, rings and accent.
+    @ViewBuilder
+    var designMenuRows: some View {
+        presetRow
+        rowDivider
+        FormRow(label: "Theme") {
+            Picker("Theme", selection: $appearanceRaw) {
+                ForEach(AppearanceMode.allCases) { mode in
+                    Text(mode.label).tag(mode.rawValue)
+                }
             }
-            #if os(iOS)
-            rowDivider   // #79: separator before App icon (inside #if so macOS keeps a single divider)
-            // iPhone and iPad only. The Mac's Dock icon belongs to the signed app bundle: changing it for good would
-            // write into the bundle, and a change for the running app alone is gone as soon as it quits.
-            AppIconGallery()
-            #endif
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .appleInspiredTint("settings.controls")
+            .accessibilityLabel("Theme")
+        }
+        rowDivider
+        // The score rings, a look choice since there are three.
+        scoreRingsRow
+        scoreRingsExplanation
+        rowDivider
+        accentRows
     }
 
     var themeTiles: some View {
         // A colour profile made for one appearance forces it (Lumen dark, as the app root does): the
         // tiles then show that appearance and wait, the stored choice comes back with another profile.
         let forced = forcedAppearanceMode
-        return SettingsPreviewTiles(title: "Theme", options: [
+        return SettingsPreviewTiles(options: [
             (AppearanceMode.system.rawValue, Text("System")),
             (AppearanceMode.light.rawValue, Text("appearance.light")),
             (AppearanceMode.dark.rawValue, Text("Dark")),
@@ -379,18 +420,12 @@ extension SettingsPageContent {
     }
 
     #if os(iOS)
-    var colorProfileTiles: some View {
-        ColorProfileTiles()
-    }
-
-    /// Under the colour profiles: the page with every theme, the wearer's own ones, import, export and the editor.
+    /// The page with every theme, the wearer's own ones, import, export and the editor: the one place a theme is chosen.
     var themeLibraryLink: some View {
         NavigationLink(value: SettingsSubpage.themeLibrary) {
-            SettingsLinkLabel(icon: SettingsIcon("swatchpalette.fill", hue: .cyan), title: Text("Your themes"),
-                              info: Text("Make your own theme from any theme, or import and export theme files."))
+            SettingsLinkLabel(icon: SettingsIcon("swatchpalette.fill", hue: .cyan), title: Text("Theme"),
+                              value: ForgeDesignPrefs.themeName(NoopVisualStyle.ForgeColorProfile.resolve(forgeProfileRaw).theme))
         }
-        // `.plain`, as the Settings hub rows with an info symbol: under a press style the row's tap went to the info
-        // button nested in its label, so the whole row opened the bubble instead of the page.
         .buttonStyle(.plain)
     }
     #endif
@@ -402,9 +437,7 @@ extension SettingsPageContent {
     }
 
     var scoreRingTiles: some View {
-        SettingsPreviewTiles(title: "Score rings",
-                             info: Text("The rings follow the theme you chose. Choosing a theme with its own rings brings you back here."),
-                             options: [(ScoreRingStyle.followsTheme, Text("From the theme"))]
+        SettingsPreviewTiles(options: [(ScoreRingStyle.followsTheme, Text("From the theme"))]
                                 + ScoreRingStyle.allCases.map { ($0.rawValue, $0.label) },
                              selection: scoreRingChoice, columns: 3, height: 84) { raw in
             #if os(iOS)
@@ -415,51 +448,7 @@ extension SettingsPageContent {
         }
     }
 
-    /// The tab-bar switches of the Style card (shared by both looks); they carry no explanation of their own.
-    @ViewBuilder
-    var designTabRows: some View {
-        #if os(iOS)
-        // #1841: the same preference Android drives its own bar with, by name and meaning. Here
-        // the SYSTEM owns the behaviour — iOS 26 minimises the tab bar to a pill on scroll rather
-        // than sliding it away — so this asks for the platform's reading of the intent rather
-        // than reproducing ours. Below iOS 26 the modifier is inert and the row simply does
-        // nothing, which is why it is not offered there.
-        if #available(iOS 26.0, *) {
-            FormRow(icon: SettingsIcon("dock.rectangle", hue: .indigo), label: "Hide tab bar") {
-                Toggle("", isOn: $bottomBarAutoHide)
-                    .labelsHidden()
-                    .tint(StrandPalette.accent)
-                    .accessibilityLabel("Hide tab bar when scrolling")
-            }
-            rowDivider
-        }
-        // Off by default: a sideways swipe inside routines, charts or a carousel also changed the
-        // tab (tester report, 2026-11-25). For those who want it back, at the risk of that.
-        FormRow(icon: SettingsIcon("hand.draw.fill", hue: .teal), label: "Swipe between tabs") {
-            Toggle("", isOn: $tabSwipeEnabled)
-                .labelsHidden()
-                .tint(StrandPalette.accent)
-                .accessibilityLabel("Swipe between tabs")
-        }
-        #endif
-    }
-
-    /// The new design's Style: the menus together on one card, then the coloured-icons switch as its own group
-    /// with what it does as the footer under it.
-    var designGroups: some View {
-        SettingsListGroup(title: "Style",
-                          info: Text("Light, dark or your system setting, plus accent, rings and icons.")) {
-            designMenuRows
-            #if os(iOS)
-            designTabRows
-            #endif
-            SettingsToggleRow(icon: SettingsIcon("heart.square.fill", hue: .red), title: "Coloured icons",
-                              info: Text("Colours the icons in Settings, More, Coach and Goals like Apple Health. Charts and warnings keep their colours. Off keeps blue controls."),
-                              isOn: $appleInspiredColors)
-        }
-    }
-
-    /// The classic look's Style card (the new design draws `designGroups`).
+    /// The classic look's Style card (the new design draws `appearanceParts`).
     var designClassicCard: some View {
         SettingsSection(
             icon: "circle.lefthalf.filled",
@@ -470,41 +459,29 @@ extension SettingsPageContent {
                 designMenuRows
                 rowDivider
                 appIconColorSection
-                #if os(iOS)
-                rowDivider
-                designTabRows
-                #endif
             }
         }
     }
 
-    @ViewBuilder
-    var chartsCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            chartGroups
-        } else {
-            chartsClassicCard
-        }
-    }
+    var chartsCard: some View { chartsClassicCard }
 
     /// The new design's charts: each choice as pictures of what it draws.
-    var chartGroups: some View {
-        SettingsListGroup(title: "Charts", info: Text("How charts look. The data stays the same.")) {
-            SettingsPreviewTiles(title: "Chart colours",
-                                 options: ChartStyle.allCases.map { ($0.rawValue, Text(verbatim: $0.label)) },
-                                 selection: $chartStyleRaw, columns: 4, height: 64) { raw in
-                ChartColorPreview(style: ChartStyle.resolve(raw))
-            }
-            SettingsPreviewTiles(title: "Sleep chart",
-                                 options: SleepChartStyle.allCases.map { ($0.rawValue, Text(verbatim: $0.label)) },
-                                 selection: $sleepChartStyleRaw, columns: 2) { raw in
-                SleepChartPreview(style: SleepChartStyle(rawValue: raw) ?? .classic)
-            }
-            SettingsPreviewTiles(title: "Trend charts",
-                                 options: TrendChartStyle.allCases.map { ($0.rawValue, Text(LocalizedStringKey($0.label))) },
-                                 selection: $trendChartStyleRaw) { raw in
-                TrendPreview(bars: raw == TrendChartStyle.bar.rawValue)
-            }
+    @ViewBuilder
+    var chartRows: some View {
+        SettingsPreviewTiles(title: "Chart colours",
+                             options: ChartStyle.allCases.map { ($0.rawValue, Text(verbatim: $0.label)) },
+                             selection: $chartStyleRaw, columns: 3, height: 64) { raw in
+            ChartColorPreview(style: ChartStyle.resolve(raw))
+        }
+        SettingsPreviewTiles(title: "Sleep chart",
+                             options: SleepChartStyle.allCases.map { ($0.rawValue, Text(verbatim: $0.label)) },
+                             selection: $sleepChartStyleRaw, columns: 2) { raw in
+            SleepChartPreview(style: SleepChartStyle(rawValue: raw) ?? .classic)
+        }
+        SettingsPreviewTiles(title: "Trend charts",
+                             options: TrendChartStyle.allCases.map { ($0.rawValue, Text(LocalizedStringKey($0.label))) },
+                             selection: $trendChartStyleRaw) { raw in
+            TrendPreview(bars: raw == TrendChartStyle.bar.rawValue)
         }
     }
 
@@ -562,14 +539,7 @@ extension SettingsPageContent {
         }
     }
 
-    @ViewBuilder
-    var motionCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            motionGroups
-        } else {
-            motionClassicCard
-        }
-    }
+    var motionCard: some View { motionClassicCard }
 
     /// The reduce-motion switch (shared by both looks): pose every looping animation still and stop the tilt
     /// sensor, WITHOUT requiring system Low Power Mode. Off by default; system Reduce Motion and Low Power
@@ -650,26 +620,24 @@ extension SettingsPageContent {
         .appleInspiredTint("settings.controls")
     }
 
-    /// The new design's Motion: one group per setting, its control on the card and what it does as the footer
-    /// under it. The first group carries the page's header, as the Style card does.
-    var motionGroups: some View {
-        SettingsListGroup(title: "Motion") {
-            SettingsToggleRow(icon: SettingsIcon("tortoise.fill", hue: .green), title: "Reduce motion",
-                              info: Text("Holds the liquid gauges, the sky and the tilt response still, and turns off the motion sensor that drives them. Saves battery. Low Power Mode and the system Reduce Motion setting already do this."),
-                              isOn: $quietMotion)
-            #if os(iOS)
-            SettingsToggleRow(icon: SettingsIcon("gyroscope", hue: .mint), title: "Motion effect",
-                              info: Text("The Today rings lean and ripple as you move your phone. Off, they keep their own slow movement."),
-                              isOn: $heroReactsToMovement)
-                .disabled(quietMotion || ScoreRingStyle.resolve(scoreRingStyleRaw).isStill)
-            #endif
-            SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Coach animation",
-                              info: Text("The coach tile on Today pulses gently. Off keeps it still."),
-                              isOn: $coachTileBreathing)
-        }
+    /// The new design's Motion. The first switch holds everything still, so the two below wait while it is on.
+    @ViewBuilder
+    var motionRows: some View {
+        SettingsToggleRow(icon: SettingsIcon("tortoise.fill", hue: .green), title: "Reduce motion",
+                          info: Text("Holds the liquid gauges, the sky and the tilt response still, and turns off the motion sensor that drives them. Saves battery. Low Power Mode and the system Reduce Motion setting already do this."),
+                          caption: Text("Everything on screen stands still. Saves battery."),
+                          isOn: $quietMotion)
+        #if os(iOS)
+        SettingsToggleRow(icon: SettingsIcon("gyroscope", hue: .mint), title: "Rings lean with your phone",
+                          caption: Text("Only for rings that move."), isOn: $heroReactsToMovement)
+            .disabled(quietMotion || ScoreRingStyle.resolve(scoreRingStyleRaw).isStill)
+        #endif
+        SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Coach animation",
+                          caption: Text("The coach tile on Today pulses gently."), isOn: $coachTileBreathing)
+            .disabled(quietMotion)
     }
 
-    /// The classic look's Motion card (the new design draws `motionGroups`).
+    /// The classic look's Motion card (the new design draws `motionRows`).
     var motionClassicCard: some View {
         SettingsSection(
             icon: "wind",
@@ -699,14 +667,7 @@ extension SettingsPageContent {
         }
     }
 
-    @ViewBuilder
-    var backgroundCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            backgroundGroups
-        } else {
-            backgroundClassicCard
-        }
-    }
+    var backgroundCard: some View { backgroundClassicCard }
 
     /// The time-of-day sky switch of the background page (shared by both looks). On by default; off swaps the
     /// moving scene for the plain dark canvas for people who find it distracting (#698).
@@ -767,23 +728,8 @@ extension SettingsPageContent {
         .disabled(!showDayCycleBackground)
     }
 
-    /// The transparent-cards switch (shared by both looks): a quick on/off over the SAME `cardOpacityPercent`
-    /// as the slider, so it stays in lock-step with it. `isOn` is derived from the opacity.
-    var transparentCardsToggle: some View {
-        Toggle(isOn: Binding(
-            get: { cardOpacityPercent < 100 },
-            set: { on in cardOpacityPercent = on ? (cardOpacityPercent >= 100 ? 70 : cardOpacityPercent) : 100 }
-        )) {
-            Text("Transparent cards")
-                .font(SettingsRowFont.value)
-                .foregroundStyle(StrandPalette.textPrimary)
-        }
-        .toggleStyle(.switch)
-        .tint(StrandPalette.accent)
-    }
-
     /// The card-transparency slider (shared by both looks). It shows TRANSPARENCY (0 = solid, 100 = clear);
-    /// the stored value is the OPACITY percent. Reactive `@AppStorage`, so every card updates live as you drag.
+    /// the stored value is the OPACITY percent. The one control for it: 0 % is a solid card. Reactive `@AppStorage`, so every card updates live as you drag.
     var cardTransparencySlider: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             HStack {
@@ -804,30 +750,26 @@ extension SettingsPageContent {
             )
             .themeControlTint()
             .appleInspiredTint("settings.controls")
+            .accessibilityLabel("Card transparency")
+            Text("Left is solid, right is clear.").settingsCaption()
         }
     }
 
-    /// The new design's background page: one group per setting, its control on the card and what it does as
-    /// the footer under it. A sub-option (the motif, the transparency slider) stays on its parent's card.
-    var backgroundGroups: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            SettingsListGroup(title: "Background",
-                              info: Text("A sky that follows the time of day, behind Today, Sleep and other screens. Off gives a plain dark background.")
-                              + Text.paragraphBreak
-                              + Text("Extends the sky behind every card, so transparent cards let it show through. Needs the time-of-day sky.")) {
-                daySkyToggle
-                sceneMotifRow
-                skyBehindCardsToggle
-                transparentCardsToggle
-                cardTransparencySlider
-            }
-            SettingsList {
-                backgroundImageControls
-            }
+    /// The new design's Background: what stands behind the cards, and how much of it they let through.
+    @ViewBuilder
+    var backgroundRows: some View {
+        SettingsToggleRow(icon: SettingsIcon("sun.horizon.fill", hue: .orange), title: "Time-of-day sky",
+                          caption: Text("A sky that follows the time of day. Off gives a plain background."), isOn: $showDayCycleBackground)
+        if showDayCycleBackground {
+            sceneMotifRow
+            SettingsToggleRow(icon: SettingsIcon("square.stack.fill", hue: .blue), title: "Sky behind cards",
+                              caption: Text("Carries the sky down behind every card."), isOn: $skyBehindCards)
         }
+        cardTransparencySlider
+        backgroundImageControls
     }
 
-    /// The classic look's background card (the new design draws `backgroundGroups`).
+    /// The classic look's background card (the new design draws `backgroundRows`).
     var backgroundClassicCard: some View {
         SettingsSection(
             icon: "photo.on.rectangle",
@@ -849,15 +791,7 @@ extension SettingsPageContent {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 rowDivider
-                transparentCardsToggle
-                Text("Let the background show through every card. Tune how much just below.")
-                    .settingsCaption()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
                 cardTransparencySlider
-                Text("How see-through the cards (Heart Rate, Key Metrics, Recovery Vitals, …) are. Left = solid, right = clear.")
-                    .settingsCaption()
-                    .frame(maxWidth: .infinity, alignment: .leading)
 
                 rowDivider
                 backgroundImageControls
@@ -922,34 +856,6 @@ struct AppearanceModePreview: View {
                         }
                 }
         }
-    }
-}
-
-/// The colour profile tiles: every bundled theme, then the wearer's own in the order the theme page lists them, each
-/// named and shown as a small Today drawn in it (`TodayPreviewTile`). Three to a row: six tiles in one row pressed the
-/// previews over each other. The list is observed (`UserThemeStore.themes`), so a theme saved, imported or deleted on
-/// the theme page adds or removes its tile at once, and only a theme that exists can be chosen: a tap on an id no
-/// theme is known by does nothing, and a stored id whose theme is gone shows the fallback as chosen.
-struct ColorProfileTiles: View {
-    @ObservedObject private var store = UserThemeStore.shared
-    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var selectedRaw = ThemeCatalog.fallbackId
-
-    var body: some View {
-        let themes = ThemeCatalog.all + store.themes.map(\.theme).filter { ThemeStore.theme(id: $0.id) != nil }
-        let chosen = ThemeStore.theme(id: selectedRaw) == nil ? ThemeCatalog.fallbackId : selectedRaw
-        let facts = TodayPreviewFacts.current()
-        SettingsPreviewTiles(title: "Color profile", options: themes.map { theme in
-            (theme.id, Text(verbatim: ForgeDesignPrefs.themeName(theme)))
-        }, selection: Binding(get: { chosen }, set: { id in
-            // The theme brings its backdrop along (`scene.daySky`); the switch stays the person's after that.
-            guard id != selectedRaw else { return }
-            store.select(id)
-        }), columns: 3, height: TodayPreviewTile.standardHeight) { raw in
-            TodayPreviewTile(theme: ThemeStore.resolve(raw), facts: facts)
-        }
-        // The chosen tile is outlined in the chosen theme's accent (the wearer's own for a theme without one), not the
-        // page's fixed colour, resolved from the selection so the ring follows a tap at once.
-        .environment(\.settingsTint, ThemeStore.resolve(chosen).colors.accent?.color ?? StrandPalette.accentChoice.accent)
     }
 }
 #endif

@@ -17,6 +17,10 @@ struct SettingsNavRow: View {
     var hue: AppleInspiredColorRole?
     let title: LocalizedStringKey
     var subtitle: LocalizedStringKey?
+    /// What is set there now, at the row's end in the new design: a link to a setting that has its home elsewhere.
+    var value: String?
+    /// The subtitle as a visible sentence in the new design too, where the name alone does not say enough.
+    var showsSubtitle = false
     var accessibilityLabel: LocalizedStringKey?
     let link: Link
 
@@ -33,8 +37,9 @@ struct SettingsNavRow: View {
     }
 
     init(icon: (symbol: String, id: String)? = nil, topic: MenuTopic? = nil, hue: AppleInspiredColorRole? = nil,
-         title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil,
+         title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil, value: String? = nil,
          accessibilityLabel: LocalizedStringKey? = nil, page: SettingsPage) {
+        self.value = value
         self.icon = icon
         self.topic = topic
         self.hue = hue
@@ -58,7 +63,7 @@ struct SettingsNavRow: View {
     @ViewBuilder
     private var label: some View {
         if NoopVisualStyle.skin == .forge {
-            SettingsLinkLabel(icon: icon.map { SettingsIcon($0.symbol, topic: topic, hue: hue) }, title: Text(title))
+            SettingsLinkLabel(icon: icon.map { SettingsIcon($0.symbol, topic: topic, hue: hue) }, title: Text(title), caption: showsSubtitle ? subtitle.map { Text($0) } : nil, value: value)
         } else {
             classicLabel
         }

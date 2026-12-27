@@ -321,7 +321,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     }
 
     // Backing up: by itself each day, or now. Both write the same full file.
-    SettingsCard(title = words["backingUp"], blurb = null, active = auto && hasFolder,
+    SettingsCard(title = words["backingUp"], blurb = null,
                  footer = words["backingUpNote"]?.let { note -> { MarkedNote(note, warning = false) } }) {
         ToggleRow(stringResource(R.string.l10n_backup_sync_screen_daily_auto_backup_e5627357),
                   stringResource(R.string.l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5, keep),
