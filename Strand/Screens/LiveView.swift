@@ -522,7 +522,7 @@ struct LiveView: View {
         HStack(spacing: NoopMetrics.rowSpacing) {
             // All three routed through the unified button system: a filled primary for the lead
             // action, secondary surfaces for the supporting two — sentence-case, single line, 48pt.
-            NoopButton("Start workout", systemImage: "figure.run", kind: .primary) {
+            NoopButton("Start training", systemImage: "figure.run", kind: .primary) {
                 showStartSport = true
             }
             .disabled(!activeConnection)

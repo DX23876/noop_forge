@@ -102,7 +102,6 @@ struct ForgeWeekPlanView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
                 }
-                ForgeSectionTitle(title: "This week")
                 ForgeGroup {
                     ForEach(Array(week.enumerated()), id: \.element.id) { index, day in
                         if index > 0 { ForgeRowDivider() }
@@ -174,7 +173,10 @@ struct ForgeWeekPlanView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Effort").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer()
-                Text("filled: done · dashed: planned").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                // Named only while a dashed column stands among the filled ones.
+                if week.contains(where: { ($0.plannedEffort ?? 0) > 0 && !(($0.effort ?? 0) > 0 && $0.date <= Date()) }) {
+                    Text("dashed: planned").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
             }
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(week) { day in
@@ -238,7 +240,7 @@ struct ForgeWeekPlanView: View {
             if !day.done.isEmpty, isNext, let firstOpen = day.firstOpenSession {
                 return [String(localized: "Up next"), firstOpen].joined(separator: " · ")
             }
-            if !day.done.isEmpty, let e = day.effort { return String(localized: "done · Effort \(ForgeToday.effortText(e, scale: effortScale))") }
+            if !day.done.isEmpty, let e = day.effort { return String(localized: "Effort \(ForgeToday.effortText(e, scale: effortScale))") }
             if planned.count > 1 { return planned.dropFirst().joined(separator: " · ") }
             if let p = day.plannedEffort, !past { return String(localized: "target Effort about \(ForgeToday.effortText(p, scale: effortScale))") }
             return nil

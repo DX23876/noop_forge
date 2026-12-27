@@ -50,7 +50,9 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
                        "exactly one picker edits the base wake time")
         XCTAssertFalse(src.contains("alarmTimeBinding"), "the alarm must not get its own time back")
         let card = try Self.body(of: "private var wakeScheduleCard: some View {", in: src)
-        XCTAssertTrue(card.contains("selection: wakeBinding"), "the base time lives in the wake-time card")
+        XCTAssertTrue(card.contains("wakePicker"), "the base time lives in the wake-time card")
+        XCTAssertTrue(try Self.body(of: "private var wakeSheet: some View {", in: src).contains("wakePicker"),
+                      "the new design's hero opens the same picker, not one of its own")
         XCTAssertTrue(card.contains("perDaySection"), "the per-day times sit beside the base time they vary")
         XCTAssertEqual(src.components(separatedBy: "perDaySection").count - 1, 2,
                        "declared once and shown once: in the wake-time card, under neither feature")
@@ -83,7 +85,7 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
     /// card. A day set there re-times the buzz on the wrist, and the screen has to say so.
     func testThePerDayCopySaysItMovesTheStrapAlarmToo() throws {
         let src = try Self.alarmViewSource()
-        XCTAssertTrue(src.contains("These times move your strap alarm AND the evening reminder"),
+        XCTAssertTrue(src.contains("The strap alarm and the evening reminder follow these times."),
                       "per-day overrides drive applySmartAlarm(), so the copy must name the strap alarm")
     }
 

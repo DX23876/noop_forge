@@ -62,7 +62,7 @@ Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop 
         BreathProtocol(
             id: "coherence_5_5",
             title: "Coherence 5.5",
-            subtitle: "Equal breath · ~5.5 br/min coherence",
+            subtitle: "In and out equally long, about 5.5 breaths a minute",
             edu: "Equal inhale and exhale at about 5.5 breaths per minute — a common coherence / resonance starting point. Steady, balanced pacing for settling heart-rate variability during a session.",
             sessionHint: "Try about 10 minutes.",
             mode: .playable,
@@ -270,7 +270,7 @@ Consciously Connected Breathing (CCB): inhale and exhale in one continuous loop 
         BreathProtocol(
             id: "coherent_6_6",
             title: "Coherent 6-6",
-            subtitle: "6s in · 6s out · ~5 br/min",
+            subtitle: "6 s in, 6 s out, about 5 breaths a minute",
             edu: "Coherent breathing at six seconds in and six seconds out (~5 breaths per minute). A slow equal pace aimed at calm and HRV-friendly rhythm — estimate only, not a clinical reading.",
             sessionHint: "Start around 10 minutes.",
             mode: .playable,

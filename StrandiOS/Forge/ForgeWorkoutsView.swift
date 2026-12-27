@@ -77,8 +77,8 @@ struct ForgeWorkoutsView: View {
                 // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
                 ForgeWorkoutHeartRecovery()
                 ForEach(weeks, id: \.start) { week in
-                    Text(Self.weekTitle(week.start, calendar: calendar))
-                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
+                    // `weekTitle` is translated already, so it is looked up again only in vain.
+                    ForgeSectionTitle(title: LocalizedStringKey(Self.weekTitle(week.start, calendar: calendar)))
                         .padding(.top, 4)
                     ForgeGroup {
                         ForEach(Array(week.rows.enumerated()), id: \.offset) { index, row in
@@ -161,11 +161,11 @@ struct ForgeWorkoutsView: View {
     private var actions: some View {
         HStack(spacing: 8) {
             Button { editor = .init() } label: {
-                ForgeWorkoutActionChip(title: "Add workout", symbol: "plus", prominent: true)
+                ForgeWorkoutActionChip(title: "Log past workout", symbol: "plus", prominent: true)
             }
             .buttonStyle(.plain)
             NavigationLink(value: TabRoute.workouts) {
-                ForgeWorkoutActionChip(title: "Manage sessions", symbol: "line.3.horizontal.decrease")
+                ForgeWorkoutActionChip(title: "All sessions", symbol: "line.3.horizontal.decrease")
             }
             .buttonStyle(.plain)
         }
@@ -201,9 +201,32 @@ struct ForgeWorkoutsView: View {
                     }
                 }
             }
+            .padding(.leading, 18)
+            // Which row is which weekday, at the height of its boxes.
+            .overlay(alignment: .leading) {
+                VStack(spacing: 4) {
+                    ForEach(0..<7, id: \.self) { d in
+                        Text(cal.date(byAdding: .day, value: d, to: first) ?? first,
+                             format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
+                            .font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
+                            .frame(maxHeight: .infinity)
+                    }
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Training days in the last 13 weeks"))
             .accessibilityValue(loaded ? Text("\(load.count) days with a workout") : Text("loading"))
+            HStack(spacing: 4) {
+                Spacer(minLength: 0)
+                Text("less")
+                ForEach(0..<5, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: ForgeRadius.xs, style: .continuous)
+                        .fill(Self.heat((Double(i) + 0.5) / 5)).frame(width: 12, height: 12)
+                }
+                Text("more")
+            }
+            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            .accessibilityHidden(true)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
@@ -214,12 +237,17 @@ struct ForgeWorkoutsView: View {
         let start = calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
         let week = rows.filter { Date(timeIntervalSince1970: TimeInterval($0.startTs)) >= start }
         let minutes = week.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
-        let effort = week.compactMap(\.strain).reduce(0, +)
+        let strains = week.compactMap(\.strain)
+        let effort = strains.reduce(0, +)
+        // A session without heart rate has no Effort: the total says how many it counts.
+        let effortLabel = strains.count == week.count || strains.isEmpty
+            ? String(localized: "Effort total")
+            : String(localized: "Effort, \(strains.count) of \(week.count) workouts")
         return HStack(alignment: .top, spacing: 12) {
             // Nothing is counted before the first read: "0 this week" would be a claim (`LoadPhase`).
             stat("\(week.count)", String(localized: "this week"))
             stat(ForgeTrainingView.duration(minutes), String(localized: "time"))
-            stat(ForgeToday.effortText(effort, scale: effortScale), String(localized: "Effort total"))
+            stat(strains.isEmpty && !week.isEmpty ? "–" : ForgeToday.effortText(effort, scale: effortScale), effortLabel)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
@@ -260,7 +288,7 @@ struct ForgeWorkoutsView: View {
         let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
         let secs = row.durationS ?? Double(max(row.endTs - row.startTs, 0))
         var parts = [start.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(AppLanguage.activeLocale)),
-                     String(localized: "\(Int(secs / 60)) min")]
+                     String(localized: "\(Int((secs / 60).rounded())) min")]
         if let dm = row.distanceM, dm > 0 { parts.append(UnitFormatter.distanceFromMeters(dm, system: distanceSystem)) }
         return HStack(spacing: 12) {
             // The list rows' one mark: the sport's symbol alone in its colour (design review 2026-11-28).
@@ -272,12 +300,11 @@ struct ForgeWorkoutsView: View {
                 Text(parts.joined(separator: " · ")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
-            if let strain = row.strain {
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(ForgeToday.effortText(strain, scale: effortScale)).font(ForgeFont.figure(19))
-                        .foregroundStyle(ForgeColor.effortInk)
-                    Text(DomainTheme.effort.productName).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
-                }
+            // A session without heart rate has no Effort: a dash in the same place, not a hole in the column.
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(row.strain.map { ForgeToday.effortText($0, scale: effortScale) } ?? "–").font(ForgeFont.figure(19))
+                    .foregroundStyle(row.strain == nil ? ForgeColor.secondary : ForgeColor.effortInk)
+                Text(DomainTheme.effort.productName).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .padding(.leading, 14).padding(.vertical, 12)

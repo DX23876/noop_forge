@@ -139,6 +139,17 @@ struct HydrationView: View {
                 HStack(spacing: NoopMetrics.space2) {
                     ForEach(units.quickAmounts) { forgeDrinkButton($0) }
                 }
+                // The wearer's own size only when it is one: equal to Sip, Cup or Bottle it was the same button twice.
+                if units.quickAmounts.contains(where: { $0.ml == customSizeML }) {
+                    Button { showCustomSizeSheet = true } label: {
+                        Label("Set your own amount", systemImage: "drop.circle")
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                } else {
                 HStack(spacing: NoopMetrics.space2) {
                     Button { Task { await add(ml: customSizeML) } } label: {
                         Label("Custom \(WaterText.drink(Double(customSizeML), units: units))", systemImage: "drop.circle")
@@ -158,6 +169,7 @@ struct HydrationView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Set custom container size")
+                }
                 }
                 Text(verbatim: WaterText.quickLine(units))
                     .font(StrandFont.footnote)
@@ -179,6 +191,8 @@ struct HydrationView: View {
         Button { Task { await add(ml: amount.ml) } } label: {
             VStack(spacing: 4) {
                 Image(systemName: Self.symbol(amount.vessel)).font(StrandFont.subhead)
+                    // One height for all three, so their names stand on one line.
+                    .frame(height: 20)
                 Text(verbatim: WaterText.name(amount.vessel))
                     .font(StrandFont.subhead.weight(.semibold))
                     .lineLimit(1)

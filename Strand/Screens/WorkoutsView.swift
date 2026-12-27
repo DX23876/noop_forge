@@ -235,7 +235,7 @@ struct WorkoutsView: View {
         let resolved = effectiveRange
         let unscopedRows = sessions(for: resolved)
         let trendRows = recoveryTrendRows(from: unscopedRows)
-        // The new design opens this page as "Manage sessions" under its own Workouts overview, so it names
+        // The new design opens this page as "All sessions" under its own Workouts overview, so it names
         // what it holds rather than repeating that title.
         return ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "All sessions" : "Workouts",
                        subtitle: classicOnlySubtitle("Every session, threaded together."),
@@ -695,11 +695,14 @@ struct WorkoutsView: View {
             if showingFilters {
                 filterBar.transition(.opacity.combined(with: .move(edge: .top)))
             }
-            Text(caption)
-                .font(StrandFont.footnote)
-                .foregroundStyle(fellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(caption)
+            // The new design's summary card below says the count and the range; here only that the range was widened.
+            if NoopVisualStyle.skin != .forge || fellBack {
+                Text(caption)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(fellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(caption)
+            }
         }
     }
 
@@ -814,10 +817,9 @@ struct WorkoutsView: View {
     /// Opens the add sheet (editing == nil). Present on the populated screen and the empty state so a
     /// user with no imports can still log a session.
     private var addWorkoutButton: some View {
-        NoopButton("Add workout", systemImage: "plus", kind: .secondary, fullWidth: true) {
+        NoopButton("Log past workout", systemImage: "plus", kind: .secondary, fullWidth: true) {
             sheet = WorkoutSheetTarget(editing: nil)
         }
-        .accessibilityLabel("Add a workout")
     }
 
     /// Equal-width primary actions share the same content width as every card below them. Side by side
@@ -1280,7 +1282,7 @@ struct WorkoutsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
                 Divider().overlay(StrandPalette.hairline)
-                HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                HStack(alignment: .top, spacing: NoopMetrics.space4) {
                     forgeFigure(DurationText.words(totalTimeH * 60), String(localized: "active"))
                     forgeFigure(grouped(totalKcal), "kcal")
                     forgeFigure(distancesM.isEmpty ? "–" : UnitFormatter.distanceFromKilometers(totalKmRaw, system: distanceUnitSystem),
@@ -1303,7 +1305,7 @@ struct WorkoutsView: View {
     private func forgeFigure(_ value: String, _ caption: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(StrandFont.rounded(22, weight: .semibold))
+                .font(StrandFont.rounded(20, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
@@ -1330,16 +1332,16 @@ struct WorkoutsView: View {
         return VStack(spacing: NoopMetrics.rowSpacing) {
             pair {
                 analysisLink(title: String(localized: "Strength"),
-                             subtitle: String(localized: "sets, muscles, records"),
+                             subtitle: String(localized: "Sets, muscles, records"),
                              icon: "dumbbell.fill", tint: StrandPalette.strengthLane(or: StrandPalette.strengthColor)) { StrengthView() }
                 analysisLink(title: String(localized: "Cardio"),
-                             subtitle: String(localized: "pace, distance, load"),
+                             subtitle: String(localized: "Pace, distance, load"),
                              icon: "figure.run.circle.fill", tint: StrandPalette.cardioLane(or: StrandPalette.cardioColor)) { CardioView() }
             }
             // The taller of the two sets the height of both.
             .fixedSize(horizontal: false, vertical: true)
             analysisLink(title: String(localized: "Training Load"),
-                         subtitle: String(localized: "strength and cardio vs your baseline"),
+                         subtitle: String(localized: "Strength and cardio against your usual"),
                          icon: "gauge.with.dots.needle.67percent", tint: StrandPalette.effortColor) { TrainingLoadView() }
         }
     }

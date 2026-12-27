@@ -188,7 +188,9 @@ fun localizedBreathTitle(id: String): String =
     breathProtocolCopyIds(id)?.let { uiString(it.title) } ?: id
 
 fun localizedBreathSubtitle(id: String): String =
-    breathProtocolCopyIds(id)?.let { uiString(it.subtitle) }.orEmpty()
+    // The two iOS lines without a technical unit come from the shared catalogue.
+    if (id == "coherence_5_5") com.noop.core.StudioText.t("In and out equally long, about 5.5 breaths a minute")
+    else breathProtocolCopyIds(id)?.let { uiString(it.subtitle) }.orEmpty()
 
 @StringRes
 fun breathStageLabelRes(label: String): Int? = when (label) {

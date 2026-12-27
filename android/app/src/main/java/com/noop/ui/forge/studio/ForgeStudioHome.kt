@@ -116,7 +116,7 @@ private fun StudioHomeStart(race: Boolean, title: String, loaded: Boolean, hasPl
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             StudioPhotoHeader(photo = if (race) "studioPhoto_race" else "studioPhoto_hybrid", title = title, height = 340.dp,
                 modifier = Modifier.onGloballyPositioned { photoGone = it.boundsInWindow().bottom < with(density) { 100.dp.toPx() } })
-            Column(Modifier.padding(16.dp).padding(top = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.padding(horizontal = ForgeMetrics.screenPadding, vertical = 16.dp).padding(top = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (!loaded) {
                     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) { ForgeLinesLoading(lines = 3) }
                     return@Column
