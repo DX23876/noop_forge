@@ -465,7 +465,7 @@ enum AppPages {
                 Row(id: .body, subtitle: String(localized: "Measurements and composition"), topic: .body, hue: .teal),
                 Row(id: .healthRecords, subtitle: String(localized: "Blood tests, blood pressure, appointments"), topic: .body, hue: .blue),
                 Row(id: .cycle, subtitle: String(localized: "Phase, period and your nights"), topic: .body, hue: .brown),
-                Row(id: .medication, subtitle: String(localized: "What to take, and when"), topic: .body, hue: .cyan),
+                Row(id: .medication, subtitle: String(localized: "What to take and when"), topic: .body, hue: .cyan),
             ]), Group(title: String(localized: "Mind"), rows: [
                 Row(id: .stress, subtitle: String(localized: "Through the day"), topic: .mind),
                 Row(id: .mood, subtitle: String(localized: "How your days felt"), topic: .mind, hue: .green),
