@@ -435,7 +435,8 @@ class HomeLocalizationTest(unittest.TestCase):
             self.assertEqual(value, strings[key]["localizations"]["pt-PT"]["stringUnit"]["value"])
 
     def test_apple_home_semantic_display_contracts(self) -> None:
-        app_model = (ROOT / "Strand/App/AppModel.swift").read_text(encoding="utf-8")
+        # The words of the illness hint moved out of AppModel into the file both phones share.
+        hint = (ROOT / "Strand/Data/IllnessHintText.swift").read_text(encoding="utf-8")
         illness = (ROOT / "Packages/StrandAnalytics/Sources/StrandAnalytics/IllnessSignalEngine.swift").read_text(encoding="utf-8")
         readiness = (ROOT / "Packages/StrandAnalytics/Sources/StrandAnalytics/ReadinessEngine.swift").read_text(encoding="utf-8")
         today = (ROOT / "Strand/Screens/TodayView.swift").read_text(encoding="utf-8")
@@ -444,12 +445,12 @@ class HomeLocalizationTest(unittest.TestCase):
         self.assertIn('suppressedBy.append("a hard or late workout")', illness)
         self.assertIn("suppressionReasons.append(.hardOrLateWorkout)", illness)
         self.assertNotIn('result.copy.contains("numbers agree")', (ROOT / "Strand/Screens/SkinTempCardsView.swift").read_text(encoding="utf-8"))
-        self.assertIn('String(localized: "RHR +\\(delta)")', app_model)
-        self.assertIn('String(localized: "HRV −\\(percent)%")', app_model)
+        self.assertIn('String(localized: "RHR +\\(delta)")', hint)
+        self.assertIn('String(localized: "HRV −\\(percent)%")', hint)
         # 240c48ae (#1671): the label now carries the reader's unit via UnitFormatter.skinTempSignalPhrase,
         # so the sign and the hardcoded °C moved out of the localized literal.
-        self.assertIn('String(localized: "Skin temperature \\(temperature)")', app_model)
-        self.assertIn('String(localized: "Respiration up")', app_model)
+        self.assertIn('String(localized: "Skin temperature \\(temperature)")', hint)
+        self.assertIn('String(localized: "Respiration up")', hint)
 
         self.assertIn("public enum Evidence", readiness)
         self.assertIn("readinessEvidenceText", today)

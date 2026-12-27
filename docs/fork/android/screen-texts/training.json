@@ -1,4 +1,4 @@
-{"open_at_most": 428, "texts": [
+{"open_at_most": 426, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -45,8 +45,6 @@
   {"text": "How should I split easy and hard sessions?", "file": "CardioView.swift", "why": "open"},
   {"text": "Elevation profile over {}, from {} to {}.", "file": "ElevationProfileGraph.swift", "why": "open"},
   {"text": "Elevation profile over {}, relative to the start.", "file": "ElevationProfileGraph.swift", "why": "open"},
-  {"text": "Zoom in", "file": "Exercise3DView.swift", "why": "open"},
-  {"text": "Exercise demonstration for {}", "file": "Exercise3DView.swift", "why": "open"},
   {"text": "Favorite", "file": "ExerciseLibraryComponents.swift", "why": "open"},
   {"text": "Apple Health tells Forge when this strength session happened. Add only the exercises and work sets; heart rate and duration stay attached to the imported session.", "file": "GenericStrengthDetailsSheet.swift", "why": "open"},
   {"text": "The training database is unavailable. Try again in a moment.", "file": "GenericStrengthDetailsSheet.swift", "why": "open"},
