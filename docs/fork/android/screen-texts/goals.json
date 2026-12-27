@@ -1,4 +1,4 @@
-{"open_at_most": 274, "texts": [
+{"open_at_most": 273, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -91,7 +91,6 @@
   {"text": "{} went best: {} % of the target.", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "Closest: {} at {} %.", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "Next month", "file": "GoalsSupportViews.swift", "why": "open"},
-  {"text": "Take it", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "How your last week and month went.", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "Earlier weeks are in Trends, in the week in review.", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "Goal invitation on Today", "file": "GoalsSupportViews.swift", "why": "open"},
