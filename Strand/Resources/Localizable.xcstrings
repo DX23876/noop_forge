@@ -1050675,6 +1050675,3544 @@
           }
         }
       }
+    },
+    "1 mile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Meile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 milla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 miglio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mila"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 milha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 миля"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 英里"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 英里"
+          }
+        }
+      }
+    },
+    "%lld km" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld km"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld km"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld km"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld km"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld km"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld km"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld км"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 公里"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 公里"
+          }
+        }
+      }
+    },
+    "Found inside your recorded routes. Pauses count, and jumps in the position are left out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesucht in deinen aufgezeichneten Strecken. Pausen zählen mit, Sprünge in der Position werden weggelassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se busca dentro de tus rutas registradas. Las pausas cuentan y los saltos de posición se omiten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherché dans tes parcours enregistrés. Les pauses comptent, les sauts de position sont ignorés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cercato nei tuoi percorsi registrati. Le pause contano e i salti di posizione vengono esclusi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukane w twoich zapisanych trasach. Przerwy się liczą, skoki pozycji są pomijane."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurado dentro dos teus percursos registados. As pausas contam e os saltos de posição são deixados de fora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищется в твоих записанных маршрутах. Паузы учитываются, скачки позиции отбрасываются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你记录的路线中查找。暂停也计入，位置跳变会被忽略。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你記錄的路線中尋找。暫停也計入，位置跳變會被忽略。"
+          }
+        }
+      }
+    },
+    "%lld sessions have a route without times. They are only on the map." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Einheiten haben eine Strecke ohne Zeiten. Sie sind nur auf der Karte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sesiones tienen una ruta sin horas. Solo están en el mapa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld séances ont un parcours sans heures. Elles ne sont que sur la carte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sessioni hanno un percorso senza orari. Sono solo sulla mappa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sesji ma trasę bez czasów. Są tylko na mapie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sessões têm um percurso sem horas. Estão só no mapa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У %lld тренировок маршрут без времени. Они есть только на карте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 次训练的路线没有时间。它们只显示在地图上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 次訓練的路線沒有時間。它們只顯示在地圖上。"
+          }
+        }
+      }
+    },
+    "No best times yet. Record a session with a route." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Bestzeiten. Zeichne eine Einheit mit Strecke auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay mejores tiempos. Registra una sesión con ruta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de meilleurs temps. Enregistre une séance avec un parcours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun miglior tempo. Registra una sessione con un percorso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak jeszcze najlepszych czasów. Nagraj sesję z trasą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há melhores tempos. Regista uma sessão com percurso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучших времён пока нет. Запиши тренировку с маршрутом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有最佳用时。请记录一次带路线的训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有最佳用時。請記錄一次帶路線的訓練。"
+          }
+        }
+      }
+    },
+    "No stretch yet. A way you use four times appears here, or mark one yourself on a session." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Abschnitt. Ein Weg, den du viermal nutzt, erscheint hier. Oder markiere selbst einen in einer Einheit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay tramos. Aquí aparece un camino que usas cuatro veces, o marca uno tú mismo en una sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de tronçon. Un chemin que tu empruntes quatre fois apparaît ici, ou marques-en un toi-même dans une séance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun tratto. Qui compare un percorso che usi quattro volte, oppure segnane uno tu in una sessione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak jeszcze odcinka. Trasa, z której korzystasz cztery razy, pojawi się tutaj, albo zaznacz ją sam w sesji."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há troços. Um caminho que uses quatro vezes aparece aqui, ou marca tu um numa sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отрезков пока нет. Путь, которым ты пользуешься четыре раза, появится здесь, или отметь его сам в тренировке."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有路段。你走过四次的路线会出现在这里，也可以在训练中自己标记一段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有路段。你走過四次的路線會出現在這裡，也可以在訓練中自己標記一段。"
+          }
+        }
+      }
+    },
+    "A way you use often" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Weg, den du oft nutzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un camino que usas a menudo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chemin que tu utilises souvent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un percorso che usi spesso"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasa, z której często korzystasz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um caminho que usas muitas vezes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь, которым ты часто пользуешься"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你常走的路线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你常走的路線"
+          }
+        }
+      }
+    },
+    "Give the stretch a name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib dem Abschnitt einen Namen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponle un nombre al tramo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne un nom au tronçon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai un nome al tratto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadaj odcinkowi nazwę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dá um nome ao troço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дай отрезку название."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给这个路段起个名字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為這個路段取個名字。"
+          }
+        }
+      }
+    },
+    "A stretch is between 300 m and 60 km long." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Abschnitt ist zwischen 300 m und 60 km lang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tramo mide entre 300 m y 60 km."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tronçon mesure entre 300 m et 60 km."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tratto è lungo tra 300 m e 60 km."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odcinek ma od 300 m do 60 km długości."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um troço tem entre 300 m e 60 km."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длина отрезка от 300 м до 60 км."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路段长度在 300 米到 60 公里之间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路段長度在 300 公尺到 60 公里之間。"
+          }
+        }
+      }
+    },
+    "This session has no route." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Einheit hat keine Strecke."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta sesión no tiene ruta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette séance n'a pas de parcours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa sessione non ha un percorso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sesja nie ma trasy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta sessão não tem percurso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой тренировки нет маршрута."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次训练没有路线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次訓練沒有路線。"
+          }
+        }
+      }
+    },
+    "No ways yet. Record a session with a route." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Wege. Zeichne eine Einheit mit Strecke auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay caminos. Registra una sesión con ruta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de chemins. Enregistre une séance avec un parcours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun percorso. Registra una sessione con un percorso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak jeszcze tras. Nagraj sesję z trasą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há caminhos. Regista uma sessão com percurso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путей пока нет. Запиши тренировку с маршрутом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有路线。请记录一次带路线的训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有路線。請記錄一次帶路線的訓練。"
+          }
+        }
+      }
+    },
+    "No ways for this choice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Wege für diese Auswahl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay caminos para esta selección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun chemin pour ce choix."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun percorso per questa scelta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak tras dla tego wyboru."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há caminhos para esta escolha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого выбора путей нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个选择下没有路线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個選擇下沒有路線。"
+          }
+        }
+      }
+    },
+    "Used once" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einmal genutzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado una vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé une fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato una volta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyto raz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado uma vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использован один раз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用过一次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用過一次"
+          }
+        }
+      }
+    },
+    "Used %lld times" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-mal genutzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado %lld veces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé %lld fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato %lld volte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyto %lld razy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado %lld vezes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использован %lld раз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用过 %lld 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用過 %lld 次"
+          }
+        }
+      }
+    },
+    "Around these places no route is shown in pictures you share. The hidden circle is moved a little, so its middle is not the place itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rund um diese Orte zeigt ein geteiltes Bild keine Strecke. Der verborgene Kreis ist etwas verschoben, seine Mitte ist also nicht der Ort selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alrededor de estos lugares, las imágenes que compartes no muestran la ruta. El círculo oculto está algo desplazado, así que su centro no es el lugar en sí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autour de ces lieux, les images que tu partages n'affichent pas le parcours. Le cercle masqué est un peu décalé, son centre n'est donc pas le lieu lui-même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intorno a questi luoghi, le immagini condivise non mostrano il percorso. Il cerchio nascosto è leggermente spostato, quindi il suo centro non è il luogo stesso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wokół tych miejsc udostępniane obrazy nie pokazują trasy. Ukryte koło jest lekko przesunięte, więc jego środek nie jest samym miejscem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À volta destes locais, as imagens que partilhas não mostram o percurso. O círculo oculto está ligeiramente deslocado, por isso o seu centro não é o local em si."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вокруг этих мест маршрут на картинках, которыми ты делишься, не показывается. Скрытый круг немного смещён, поэтому его центр не совпадает с самим местом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些地点周围，你分享的图片不会显示路线。隐藏的圆圈经过了轻微偏移，所以圆心并不是地点本身。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些地點周圍，你分享的圖片不會顯示路線。隱藏的圓圈經過了輕微偏移，所以圓心並不是地點本身。"
+          }
+        }
+      }
+    },
+    "If a picture also shows the distance of the whole session, others can estimate how much of the route is hidden. Files you export hold the whole route." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ein Bild auch die Distanz der ganzen Einheit, können andere abschätzen, wie viel von der Strecke verborgen ist. Dateien, die du exportierst, enthalten die ganze Strecke."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si una imagen muestra también la distancia de toda la sesión, otros pueden estimar cuánta parte de la ruta está oculta. Los archivos que exportas contienen la ruta completa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si une image montre aussi la distance de toute la séance, d'autres peuvent estimer quelle part du parcours est masquée. Les fichiers que tu exportes contiennent le parcours complet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se un'immagine mostra anche la distanza dell'intera sessione, altri possono stimare quanta parte del percorso è nascosta. I file che esporti contengono il percorso completo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli obraz pokazuje też dystans całej sesji, inni mogą oszacować, jak duża część trasy jest ukryta. Eksportowane pliki zawierają całą trasę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se uma imagem mostrar também a distância de toda a sessão, outros podem estimar quanto do percurso está oculto. Os ficheiros que exportas contêm o percurso completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если на картинке указана и дистанция всей тренировки, другие могут прикинуть, какая часть маршрута скрыта. Файлы, которые ты экспортируешь, содержат маршрут целиком."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果图片同时显示了整次训练的距离，其他人就能估算出被隐藏的路线有多长。你导出的文件包含完整路线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果圖片同時顯示了整次訓練的距離，其他人就能估算出被隱藏的路線有多長。你匯出的檔案包含完整路線。"
+          }
+        }
+      }
+    },
+    "All of this route lies near its start, its end, a stop or a place you keep private. There is no line to share." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese ganze Strecke liegt nahe am Start, am Ende, an einem Stopp oder an einem privaten Ort. Es gibt keine Linie zum Teilen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda esta ruta está cerca de su inicio, su final, una parada o un lugar que mantienes privado. No hay línea que compartir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce parcours est proche de son départ, de son arrivée, d'un arrêt ou d'un lieu que tu gardes privé. Il n'y a pas de tracé à partager."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto questo percorso è vicino alla partenza, all'arrivo, a una sosta o a un luogo che tieni privato. Non c'è nessuna linea da condividere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cała ta trasa leży blisko startu, mety, przystanku lub miejsca, które trzymasz w tajemnicy. Nie ma linii do udostępnienia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo este percurso fica perto do início, do fim, de uma paragem ou de um local que manténs privado. Não há linha para partilhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь этот маршрут проходит рядом со стартом, финишем, остановкой или местом, которое ты держишь в тайне. Линии для публикации нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这条路线全部靠近起点、终点、停靠点或你设为私密的地点。没有可分享的线路。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這條路線全部靠近起點、終點、停靠點或你設為私密的地點。沒有可分享的線路。"
+          }
+        }
+      }
+    },
+    "This place has no usable position." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ort hat keine brauchbare Position."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este lugar no tiene una posición utilizable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lieu n'a pas de position utilisable."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo luogo non ha una posizione utilizzabile."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To miejsce nie ma użytecznej pozycji."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este local não tem uma posição utilizável."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этого места нет пригодной позиции."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个地点没有可用的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個地點沒有可用的位置。"
+          }
+        }
+      }
+    },
+    "A private place could not be read. Remove it and mark it again before you share a route." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein privater Ort war nicht lesbar. Entferne ihn und markiere ihn neu, bevor du eine Strecke teilst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer un lugar privado. Quítalo y márcalo de nuevo antes de compartir una ruta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lieu privé n'a pas pu être lu. Supprime-le et marque-le à nouveau avant de partager un parcours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere un luogo privato. Rimuovilo e segnalo di nuovo prima di condividere un percorso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać prywatnego miejsca. Usuń je i zaznacz ponownie, zanim udostępnisz trasę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler um local privado. Remove-o e marca-o de novo antes de partilhares um percurso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать частное место. Удали его и отметь снова, прежде чем делиться маршрутом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取某个私密地点。分享路线之前，请先删除它并重新标记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取某個私密地點。分享路線之前，請先刪除它並重新標記。"
+          }
+        }
+      }
+    },
+    "Not used to heat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht an Hitze gewöhnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No aclimatado al calor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non acclimaté à la chaleur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza abitudine al caldo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezaaklimatyzowany do upału"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não habituado ao calor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не привык к жаре"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未适应高温"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未適應高溫"
+          }
+        }
+      }
+    },
+    "Getting used to heat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewöhnt sich an Hitze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aclimatándote al calor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours d'acclimatation à la chaleur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti stai abituando al caldo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aklimatyzacja do upału w toku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A habituar-te ao calor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привыкание к жаре"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在适应高温"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在適應高溫"
+          }
+        }
+      }
+    },
+    "Used to heat, fading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Hitze gewöhnt, lässt nach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aclimatado al calor, disminuyendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acclimaté à la chaleur, en déclin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abitudine al caldo, in calo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaaklimatyzowany do upału, słabnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habituado ao calor, a diminuir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привык к жаре, привыкание слабеет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已适应高温，正在减弱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已適應高溫，正在減弱"
+          }
+        }
+      }
+    },
+    "About one more day with an hour in the heat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch etwa ein Tag mit einer Stunde in der Hitze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproximadamente un día más con una hora de calor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore environ un jour avec une heure de chaleur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora circa un giorno con un'ora di caldo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze około jednego dnia z godziną w upale."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais cerca de um dia com uma hora de calor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё примерно один день с часом на жаре."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约还需要一天，在高温下待一小时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大約還需要一天，在高溫下待一小時。"
+          }
+        }
+      }
+    },
+    "About %lld more days with an hour in the heat, one after the other." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch etwa %lld Tage hintereinander mit einer Stunde in der Hitze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos %lld días más seguidos con una hora de calor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore environ %lld jours de suite avec une heure de chaleur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora circa %lld giorni di fila con un'ora di caldo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze około %lld dni z rzędu z godziną w upale."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais cerca de %lld dias seguidos com uma hora de calor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё примерно %lld дней подряд с часом на жаре."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约还需要连续 %lld 天，每天在高温下待一小时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大約還需要連續 %lld 天，每天在高溫下待一小時。"
+          }
+        }
+      }
+    },
+    "You have trained in the heat often enough lately." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zuletzt oft genug in der Hitze trainiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has entrenado con calor con la frecuencia suficiente últimamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces derniers temps, tu as assez souvent fait du sport par temps chaud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negli ultimi tempi ti sei allenato al caldo abbastanza spesso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio wystarczająco często trenujesz w upale."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimamente treinaste com calor com a frequência suficiente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В последнее время тренировок на жаре было достаточно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近你在高温下训练的次数足够多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近你在高溫下訓練的次數足夠多。"
+          }
+        }
+      }
+    },
+    "Your last day in the heat was %lld days ago. Without heat it fades within a few weeks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein letzter Tag in der Hitze ist %lld Tage her. Ohne Hitze lässt die Gewöhnung in wenigen Wochen nach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu último día con calor fue hace %lld días. Sin calor, la aclimatación se pierde en pocas semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton dernier jour de chaleur remonte à %lld jours. Sans chaleur, l'acclimatation s'estompe en quelques semaines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo ultimo giorno di caldo risale a %lld giorni fa. Senza caldo l'abitudine svanisce in poche settimane."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój ostatni dzień w upale był %lld dni temu. Bez upału aklimatyzacja słabnie w ciągu kilku tygodni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu último dia de calor foi há %lld dias. Sem calor, a habituação desaparece em poucas semanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой последний день на жаре был %lld дней назад. Без жары привыкание проходит за несколько недель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你上一次在高温下训练是 %lld 天前。没有高温的话，适应会在几周内消退。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你上一次在高溫下訓練是 %lld 天前。沒有高溫的話，適應會在幾週內消退。"
+          }
+        }
+      }
+    },
+    "1 heat day in the last 14 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Hitzetag in den letzten 14 Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 día de calor en los últimos 14 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jour de chaleur au cours des 14 derniers jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 giorno di caldo negli ultimi 14 giorni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dzień upału w ciągu ostatnich 14 dni"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dia de calor nos últimos 14 dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 жаркий день за последние 14 дней"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 14 天内有 1 个高温日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 14 天內有 1 個高溫日"
+          }
+        }
+      }
+    },
+    "%lld heat days in the last 14 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Hitzetage in den letzten 14 Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld días de calor en los últimos 14 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours de chaleur au cours des 14 derniers jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni di caldo negli ultimi 14 giorni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dni upału w ciągu ostatnich 14 dni"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dias de calor nos últimos 14 dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld жарких дней за последние 14 дней"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 14 天内有 %lld 个高温日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 14 天內有 %lld 個高溫日"
+          }
+        }
+      }
+    },
+    "Counted from your sessions and the weather, not measured in your body. A heat day has about an hour in the heat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezählt aus deinen Einheiten und dem Wetter, nicht im Körper gemessen. Ein Hitzetag hat etwa eine Stunde in der Hitze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado a partir de tus sesiones y el tiempo, no medido en tu cuerpo. Un día de calor tiene aproximadamente una hora de calor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compté à partir de tes séances et de la météo, pas mesuré dans ton corps. Un jour de chaleur compte environ une heure de chaleur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolato dalle tue sessioni e dal meteo, non misurato nel tuo corpo. Un giorno di caldo ha circa un'ora di caldo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczone na podstawie twoich sesji i pogody, nie mierzone w ciele. Dzień upału to około godziny w upale."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado a partir das tuas sessões e do tempo, não medido no teu corpo. Um dia de calor tem cerca de uma hora de calor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считается по твоим тренировкам и погоде, в теле это не измеряется. В жаркий день набирается примерно час на жаре."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你的训练和天气统计，并非在身体上测得。一个高温日大约相当于在高温下待一小时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你的訓練和天氣統計，並非在身體上測得。一個高溫日大約相當於在高溫下待一小時。"
+          }
+        }
+      }
+    },
+    "The sun is estimated for a clear sky." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sonne ist für klaren Himmel geschätzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sol se estima para un cielo despejado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le soleil est estimé pour un ciel dégagé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il sole è stimato per un cielo sereno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słońce jest oszacowane dla bezchmurnego nieba."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sol é estimado para um céu limpo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Солнце оценивается для ясного неба."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日照按晴天估算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日照按晴天估算。"
+          }
+        }
+      }
+    },
+    "Was it hot during this session?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "War es bei dieser Einheit heiß?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hizo calor durante esta sesión?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faisait-il chaud pendant cette séance ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faceva caldo durante questa sessione?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy podczas tej sesji było gorąco?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estava calor durante esta sessão?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было ли жарко во время этой тренировки?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次训练时天气热吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次訓練時天氣熱嗎？"
+          }
+        }
+      }
+    },
+    "The weather of %lld hours is missing. These sessions do not count yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wetter von %lld Stunden fehlt. Diese Einheiten zählen noch nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta el tiempo de %lld horas. Estas sesiones aún no cuentan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo de %lld heures manque. Ces séances ne comptent pas encore."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manca il meteo di %lld ore. Queste sessioni non contano ancora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje pogody z %lld godz. Te sesje jeszcze się nie liczą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta o tempo de %lld horas. Estas sessões ainda não contam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает погоды за %lld ч. Эти тренировки пока не учитываются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少 %lld 小时的天气数据。这些训练暂时不计入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少 %lld 小時的天氣資料。這些訓練暫時不計入。"
+          }
+        }
+      }
+    },
+    "Suggested from your sessions. You can change it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag aus deinen Einheiten. Du kannst ihn ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerido a partir de tus sesiones. Puedes cambiarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggéré d'après tes séances. Tu peux le modifier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerito dalle tue sessioni. Puoi cambiarlo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propozycja na podstawie twoich sesji. Możesz ją zmienić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerido a partir das tuas sessões. Podes alterá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложено по твоим тренировкам. Ты можешь это изменить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你的训练给出的建议。你可以修改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你的訓練給出的建議。你可以修改。"
+          }
+        }
+      }
+    },
+    "Warm enough to slow you down. Go easier or shorter, drink, and stay in the shade where you can." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm genug, um dich zu bremsen. Mach es lockerer oder kürzer, trink etwas und bleib im Schatten, wo es geht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo bastante caluroso para frenarte. Ve más suave o más corto, bebe y quédate a la sombra donde puedas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assez chaud pour te ralentir. Vas-y plus doucement ou moins longtemps, bois et reste à l'ombre quand tu peux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbastanza caldo da rallentarti. Vai più piano o più breve, bevi e resta all'ombra dove puoi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystarczająco ciepło, by cię spowolnić. Trenuj spokojniej lub krócej, pij i przebywaj w cieniu, gdzie to możliwe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calor suficiente para te abrandar. Vai mais leve ou mais curto, bebe e fica à sombra sempre que puderes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достаточно жарко, чтобы замедлить тебя. Сбавь темп или сократи нагрузку, пей и оставайся в тени, где можно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天气热到会拖慢你的程度。放轻松一点或缩短时间，多喝水，能待在阴凉处就待在阴凉处。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天氣熱到會拖慢你的程度。放輕鬆一點或縮短時間，多喝水，能待在陰涼處就待在陰涼處。"
+          }
+        }
+      }
+    },
+    "Extreme heat. Do not train outside now, even if you are used to heat. Heat stroke can kill." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extreme Hitze. Trainiere jetzt nicht draußen, auch wenn du an Hitze gewöhnt bist. Ein Hitzschlag kann tödlich sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calor extremo. No entrenes al aire libre ahora, aunque tu cuerpo esté aclimatado al calor. El golpe de calor puede matar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaleur extrême. Ne t'entraîne pas dehors maintenant, même si tu es habitué à la chaleur. Un coup de chaleur peut être mortel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caldo estremo. Non allenarti all'aperto ora, anche se il tuo corpo è abituato al caldo. Il colpo di calore può uccidere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekstremalny upał. Nie trenuj teraz na zewnątrz, nawet jeśli twoje ciało jest przyzwyczajone do upału. Udar cieplny może zabić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calor extremo. Não treines ao ar livre agora, mesmo que o teu corpo esteja habituado ao calor. O golpe de calor pode matar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экстремальная жара. Сейчас не тренируйся на улице, даже если твой организм привык к жаре. Тепловой удар может быть смертельным."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极端高温。现在不要在户外训练，即使你已经适应了高温。中暑可能致命。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "極端高溫。現在不要在戶外訓練，即使你已經適應了高溫。中暑可能致命。"
+          }
+        }
+      }
+    },
+    "At the same power and warmth your heart beats %lld times a minute less than before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei gleicher Leistung und Wärme schlägt dein Herz %lld-mal pro Minute weniger als vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la misma potencia y temperatura, tu corazón late %lld veces por minuto menos que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À puissance et chaleur égales, ton cœur bat %lld fois de moins par minute qu'avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla stessa potenza e temperatura il tuo cuore batte %lld volte al minuto in meno di prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tej samej mocy i temperaturze twoje serce bije o %lld uderzeń na minutę mniej niż wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a mesma potência e calor, o teu coração bate menos %lld vezes por minuto do que antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При той же мощности и жаре твоё сердце бьётся на %lld ударов в минуту реже, чем раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同功率和温度下，你的心脏每分钟比之前少跳 %lld 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同功率和溫度下，你的心臟每分鐘比之前少跳 %lld 次。"
+          }
+        }
+      }
+    },
+    "At the same pace and warmth your heart beats %lld times a minute less than before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei gleichem Tempo und gleicher Wärme schlägt dein Herz %lld-mal pro Minute weniger als vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el mismo ritmo y temperatura, tu corazón late %lld veces por minuto menos que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À allure et chaleur égales, ton cœur bat %lld fois de moins par minute qu'avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allo stesso passo e alla stessa temperatura il tuo cuore batte %lld volte al minuto in meno di prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tym samym tempie i temperaturze twoje serce bije o %lld uderzeń na minutę mniej niż wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o mesmo ritmo e calor, o teu coração bate menos %lld vezes por minuto do que antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При том же темпе и жаре твоё сердце бьётся на %lld ударов в минуту реже, чем раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同配速和温度下，你的心脏每分钟比之前少跳 %lld 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同配速和溫度下，你的心臟每分鐘比之前少跳 %lld 次。"
+          }
+        }
+      }
+    },
+    "At the same power and warmth your heart beats %lld times a minute more than before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei gleicher Leistung und Wärme schlägt dein Herz %lld-mal pro Minute mehr als vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la misma potencia y temperatura, tu corazón late %lld veces por minuto más que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À puissance et chaleur égales, ton cœur bat %lld fois de plus par minute qu'avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla stessa potenza e temperatura il tuo cuore batte %lld volte al minuto in più di prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tej samej mocy i temperaturze twoje serce bije o %lld uderzeń na minutę więcej niż wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a mesma potência e calor, o teu coração bate mais %lld vezes por minuto do que antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При той же мощности и жаре твоё сердце бьётся на %lld ударов в минуту чаще, чем раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同功率和温度下，你的心脏每分钟比之前多跳 %lld 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同功率和溫度下，你的心臟每分鐘比之前多跳 %lld 次。"
+          }
+        }
+      }
+    },
+    "At the same pace and warmth your heart beats %lld times a minute more than before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei gleichem Tempo und gleicher Wärme schlägt dein Herz %lld-mal pro Minute mehr als vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el mismo ritmo y temperatura, tu corazón late %lld veces por minuto más que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À allure et chaleur égales, ton cœur bat %lld fois de plus par minute qu'avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allo stesso passo e alla stessa temperatura il tuo cuore batte %lld volte al minuto in più di prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tym samym tempie i temperaturze twoje serce bije o %lld uderzeń na minutę więcej niż wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o mesmo ritmo e calor, o teu coração bate mais %lld vezes por minuto do que antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При том же темпе и жаре твоё сердце бьётся на %lld ударов в минуту чаще, чем раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同配速和温度下，你的心脏每分钟比之前多跳 %lld 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同配速和溫度下，你的心臟每分鐘比之前多跳 %lld 次。"
+          }
+        }
+      }
+    },
+    "At the same power and warmth your heart rate is as before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei gleicher Leistung und Wärme ist dein Puls wie vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la misma potencia y temperatura, tu pulso es el mismo que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À puissance et chaleur égales, ton pouls est le même qu'avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla stessa potenza e temperatura il tuo battito è come prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tej samej mocy i temperaturze twoje tętno jest takie jak wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a mesma potência e calor, a tua frequência cardíaca é igual à de antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При той же мощности и жаре твой пульс такой же, как раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同功率和温度下，你的心率和之前一样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同功率和溫度下，你的心率和之前一樣。"
+          }
+        }
+      }
+    },
+    "At the same pace and warmth your heart rate is as before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei gleichem Tempo und gleicher Wärme ist dein Puls wie vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el mismo ritmo y temperatura, tu pulso es el mismo que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À allure et chaleur égales, ton pouls est le même qu'avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allo stesso passo e alla stessa temperatura il tuo battito è come prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tym samym tempie i temperaturze twoje tętno jest takie jak wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o mesmo ritmo e calor, a tua frequência cardíaca é igual à de antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При том же темпе и жаре твой пульс такой же, как раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同配速和温度下，你的心率和之前一样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在相同配速和溫度下，你的心率和之前一樣。"
+          }
+        }
+      }
+    },
+    "That can come from getting used to heat, and just as well from better fitness." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kann an der Gewöhnung an Hitze liegen, genauso gut aber an besserer Fitness."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso puede deberse a la aclimatación al calor, y igualmente a una mejor forma física."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela peut venir de l'acclimatation à la chaleur, et tout autant d'une meilleure forme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Può dipendere dall'abitudine al caldo, e altrettanto da una forma fisica migliore."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może to wynikać z aklimatyzacji do upału, a równie dobrze z lepszej formy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto pode dever-se à habituação ao calor, e igualmente a uma melhor forma física."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это может быть из-за привыкания к жаре, а может быть и из-за лучшей формы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这可能来自对高温的适应，也同样可能来自体能的提升。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這可能來自對高溫的適應，也同樣可能來自體能的提升。"
+          }
+        }
+      }
+    },
+    "That can come from tiredness, little sleep or too little to drink." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kann an Müdigkeit, wenig Schlaf oder zu wenig Trinken liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso puede deberse al cansancio, a dormir poco o a beber muy poco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela peut venir de la fatigue, du manque de sommeil ou d'un manque d'hydratation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Può dipendere da stanchezza, poco sonno o troppo poca acqua bevuta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może to wynikać ze zmęczenia, braku snu lub zbyt małej ilości wypitych płynów."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto pode dever-se ao cansaço, a pouco sono ou a beber pouco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это может быть из-за усталости, недосыпа или недостатка питья."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这可能是因为疲劳、睡眠不足或喝水太少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這可能是因為疲勞、睡眠不足或喝水太少。"
+          }
+        }
+      }
+    },
+    "Reserve for hard efforts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve für harte Belastungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserva para esfuerzos duros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réserve pour les efforts intenses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riserva per gli sforzi intensi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezerwa na ciężkie wysiłki"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserva para esforços intensos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резерв для тяжёлых усилий"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高强度努力的储备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高強度努力的儲備"
+          }
+        }
+      }
+    },
+    "What is left for riding harder than you can hold for long. It empties above that power and fills up again below it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dir bleibt, um härter zu fahren, als du es lange durchhältst. Über dieser Leistung leert es sich, darunter füllt es sich wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que queda para pedalear más fuerte de lo que puedes mantener mucho tiempo. Se vacía por encima de esa potencia y se vuelve a llenar por debajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu'il te reste pour rouler plus fort que ce que tu peux tenir longtemps. Elle se vide au-dessus de cette puissance et se remplit en dessous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che resta per pedalare più forte di quanto puoi sostenere a lungo. Si svuota sopra quella potenza e si riempie di nuovo sotto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co ci zostaje, by jechać mocniej, niż wytrzymasz długo. Powyżej tej mocy się opróżnia, poniżej znów napełnia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que te resta para pedalar com mais força do que consegues manter por muito tempo. Esvazia acima dessa potência e volta a encher abaixo dela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что остаётся, чтобы ехать сильнее, чем ты можешь выдерживать долго. Выше этой мощности он расходуется, ниже снова восполняется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是你用来骑得比能长时间维持的强度更猛的余量。高于这个功率时会消耗，低于它时会重新补满。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是你用來騎得比能長時間維持的強度更猛的餘量。高於這個功率時會消耗，低於它時會重新補滿。"
+          }
+        }
+      }
+    },
+    "An estimate from your own hard rides. On some days you have more or less." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Schätzung aus deinen eigenen harten Fahrten. An manchen Tagen hast du mehr oder weniger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación a partir de tus propias salidas duras. Algunos días tienes más o menos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation d'après tes propres sorties intenses. Certains jours, tu en as plus ou moins."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una stima basata sulle tue uscite intense. Alcuni giorni ne hai di più o di meno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacunek na podstawie twoich własnych ciężkich przejazdów. W niektóre dni masz więcej lub mniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma estimativa a partir dos teus próprios treinos duros. Em alguns dias tens mais ou menos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка по твоим собственным тяжёлым заездам. В некоторые дни у тебя бывает больше или меньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你自己的高强度骑行得出的估算。有些天你的余量会多一些或少一些。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你自己的高強度騎乘得出的估算。有些天你的餘量會多一些或少一些。"
+          }
+        }
+      }
+    },
+    "Reserve used up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve aufgebraucht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserva agotada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réserve épuisée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riserva esaurita"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezerwa wyczerpana"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserva esgotada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резерв исчерпан"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "储备已用完"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲備已用完"
+          }
+        }
+      }
+    },
+    "About %lld percent left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch etwa %lld Prozent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda aproximadamente un %lld por ciento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste environ %lld pour cent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta circa il %lld per cento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało około %lld procent"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta cerca de %lld por cento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось около %lld процентов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还剩约百分之%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還剩約百分之%lld"
+          }
+        }
+      }
+    },
+    "At this power about %lld seconds more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei dieser Leistung noch etwa %lld Sekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esta potencia, unos %lld segundos más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À cette puissance, encore environ %lld secondes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A questa potenza ancora circa %lld secondi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tej mocy jeszcze około %lld sekund"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com esta potência, mais cerca de %lld segundos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При этой мощности ещё примерно %lld секунд"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这个功率，大约还能坚持 %lld 秒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按這個功率，大約還能堅持 %lld 秒"
+          }
+        }
+      }
+    },
+    "At this power about one minute more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei dieser Leistung noch etwa eine Minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esta potencia, aproximadamente un minuto más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À cette puissance, encore environ une minute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A questa potenza ancora circa un minuto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tej mocy jeszcze około minuty"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com esta potência, mais cerca de um minuto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При этой мощности ещё примерно одна минута"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这个功率，大约还能坚持一分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按這個功率，大約還能堅持一分鐘"
+          }
+        }
+      }
+    },
+    "At this power about %lld minutes more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei dieser Leistung noch etwa %lld Minuten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esta potencia, unos %lld minutos más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À cette puissance, encore environ %lld minutes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A questa potenza ancora circa %lld minuti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy tej mocy jeszcze około %lld minut"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com esta potência, mais cerca de %lld minutos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При этой мощности ещё примерно %lld минут"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这个功率，大约还能坚持 %lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按這個功率，大約還能堅持 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "Used about %lld percent, %lld percent left at the end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %lld Prozent verbraucht, am Ende noch %lld Prozent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado un %lld por ciento, queda un %lld por ciento al final"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld pour cent utilisés, %lld pour cent restants à la fin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato circa il %lld per cento, resta il %lld per cento alla fine"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zużyto około %lld procent, na koniec zostaje %lld procent"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado cerca de %lld por cento, restam %lld por cento no fim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Израсходовано около %lld процентов, в конце осталось %lld процентов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已用约百分之%lld，结束时还剩百分之%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已用約百分之%lld，結束時還剩百分之%lld"
+          }
+        }
+      }
+    },
+    "You went on after the reserve read empty. You can do more than your stored hard rides show." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist weitergefahren, als die Reserve leer angezeigt wurde. Du kannst mehr, als deine gespeicherten harten Fahrten zeigen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguiste cuando la reserva ya marcaba vacío. Puedes dar más de lo que muestran tus salidas duras guardadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as continué alors que la réserve indiquait vide. Tu peux faire plus que ce que montrent tes sorties intenses enregistrées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai proseguito quando la riserva risultava vuota. Puoi dare più di quanto mostrano le tue uscite intense salvate."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazda trwała dalej, gdy rezerwa wskazywała zero. Stać cię na więcej, niż pokazują zapisane ciężkie przejazdy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuaste quando a reserva já indicava vazio. Consegues mais do que mostram os teus treinos duros guardados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты не остановился, когда резерв показывал ноль. Ты способен на большее, чем показывают сохранённые тяжёлые заезды."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "储备显示为空后你仍然继续骑了。你能做到的比已保存的高强度骑行所显示的更多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲備顯示為空後你仍然繼續騎了。你能做到的比已儲存的高強度騎乘所顯示的更多。"
+          }
+        }
+      }
+    },
+    "No power reading. It counts as a rest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Leistungsmessung. Das zählt als Pause."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin lectura de potencia. Cuenta como descanso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de mesure de puissance. Cela compte comme du repos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna lettura di potenza. Conta come riposo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak odczytu mocy. Liczy się jako odpoczynek."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem leitura de potência. Conta como descanso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных о мощности. Это считается отдыхом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有功率读数。按休息计算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有功率讀數。按休息計算。"
+          }
+        }
+      }
+    },
+    "Not enough hard rides yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht genug harte Fahrten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes salidas duras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore assez de sorties intenses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora poche uscite intense"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze za mało ciężkich przejazdów"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há treinos duros suficientes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока недостаточно тяжёлых заездов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高强度骑行还不够多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高強度騎乘還不夠多"
+          }
+        }
+      }
+    },
+    "This ride has no measured power." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei dieser Fahrt wurde keine Leistung gemessen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta salida no tiene potencia medida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sortie n'a pas de puissance mesurée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa uscita non ha una potenza misurata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten przejazd nie ma zmierzonej mocy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este treino não tem potência medida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой поездки нет измеренной мощности."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次骑行没有测得功率。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次騎乘沒有測得功率。"
+          }
+        }
+      }
+    },
+    "It takes rides with a power meter from the last eight weeks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür braucht es Fahrten mit Leistungsmesser aus den letzten acht Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacen falta salidas con medidor de potencia de las últimas ocho semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut des sorties avec capteur de puissance des huit dernières semaines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servono uscite con misuratore di potenza delle ultime otto settimane."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrzebne są przejazdy z pomiarem mocy z ostatnich ośmiu tygodni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São precisos treinos com medidor de potência das últimas oito semanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны поездки с измерителем мощности за последние восемь недель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要最近八周内带功率计的骑行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要最近八週內帶功率計的騎乘。"
+          }
+        }
+      }
+    },
+    "It takes heart rate during your rides, to see which efforts were really hard." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür braucht es den Puls während deiner Fahrten, um zu sehen, was wirklich hart war."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace falta el pulso durante tus salidas, para ver qué esfuerzos fueron realmente duros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut la fréquence cardiaque pendant tes sorties, pour voir quels efforts étaient vraiment intenses."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve la frequenza cardiaca durante le uscite, per vedere quali sforzi sono stati davvero intensi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrzebne jest tętno podczas przejazdów, aby zobaczyć, które wysiłki były naprawdę ciężkie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso a frequência cardíaca durante os teus treinos, para ver que esforços foram mesmo duros."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен пульс во время поездок, чтобы увидеть, какие усилия были по-настоящему тяжёлыми."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要骑行期间的心率，才能看出哪些努力是真正的高强度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要騎乘期間的心率，才能看出哪些努力是真正的高強度。"
+          }
+        }
+      }
+    },
+    "It takes three all-out efforts of different length, between 3 and 15 minutes, within eight weeks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür braucht es drei verschieden lange Belastungen mit voller Kraft, zwischen 3 und 15 Minuten, innerhalb von acht Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacen falta tres esfuerzos a tope de distinta duración, entre 3 y 15 minutos, en ocho semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut trois efforts à fond de durées différentes, entre 3 et 15 minutes, sur huit semaines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servono tre sforzi al massimo di durata diversa, tra 3 e 15 minuti, entro otto settimane."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrzebne są trzy wysiłki na maksa o różnej długości, od 3 do 15 minut, w ciągu ośmiu tygodni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São precisos três esforços máximos de duração diferente, entre 3 e 15 minutos, em oito semanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны три максимальных усилия разной длины, от 3 до 15 минут, в течение восьми недель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要在八周内完成三次不同时长的全力冲刺，时长在 3 到 15 分钟之间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要在八週內完成三次不同時長的全力衝刺，時長在 3 到 15 分鐘之間。"
+          }
+        }
+      }
+    },
+    "Your hard efforts are too alike in length. One short and one long all-out effort would help." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine harten Belastungen sind fast gleich lang. Eine kurze und eine lange mit voller Kraft würden helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus esfuerzos duros son demasiado parecidos en duración. Un esfuerzo a tope corto y otro largo ayudarían."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes efforts intenses ont des durées trop proches. Un effort à fond court et un long aideraient."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi sforzi intensi hanno una durata troppo simile. Uno sforzo al massimo breve e uno lungo aiuterebbero."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ciężkie wysiłki mają zbyt podobną długość. Pomógłby jeden krótki i jeden długi wysiłek na maksa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus esforços duros têm uma duração demasiado parecida. Um esforço máximo curto e outro longo ajudariam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои тяжёлые усилия слишком похожи по длительности. Помогли бы одно короткое и одно длинное максимальные усилия."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的高强度努力在时长上太接近了。一次短的和一次长的全力冲刺会有帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的高強度努力在時長上太接近了。一次短的和一次長的全力衝刺會有幫助。"
+          }
+        }
+      }
+    },
+    "Your hard efforts do not fit together yet. More all-out efforts would help." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine harten Belastungen passen noch nicht zusammen. Mehr Belastungen mit voller Kraft würden helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus esfuerzos duros aún no encajan entre sí. Más esfuerzos a tope ayudarían."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes efforts intenses ne concordent pas encore entre eux. Plus d'efforts à fond aideraient."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi sforzi intensi non combaciano ancora. Altri sforzi al massimo aiuterebbero."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ciężkie wysiłki jeszcze do siebie nie pasują. Pomogłoby więcej wysiłków na maksa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus esforços duros ainda não se encaixam uns nos outros. Mais esforços máximos ajudariam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои тяжёлые усилия пока не согласуются друг с другом. Помогло бы больше максимальных усилий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的高强度努力数据还对不上。再多做几次全力冲刺会有帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的高強度努力資料還對不上。再多做幾次全力衝刺會有幫助。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
