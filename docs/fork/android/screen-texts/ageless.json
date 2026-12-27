@@ -17,8 +17,6 @@
   {"text": "Slow", "file": "HealthspanVisuals.swift", "why": "unshown: no iPhone page opens HealthspanPaceSlider"},
   {"text": "Fast", "file": "HealthspanVisuals.swift", "why": "unshown: no iPhone page opens HealthspanPaceSlider"},
   {"text": "No data yet", "file": "HealthspanVisuals.swift", "why": "unshown: no iPhone page opens HealthspanMeasureRow"},
-  {"text": "Enter a lab value in your profile, or let your watch write one to Health Connect.", "file": "HealthspanText.swift", "why": "unshown: the sentence of the shared file for Android, read through the core"},
-  {"text": "Enter a lab value in your profile, or let your watch write one to Health Connect. Your long walks put it at {} or more.", "file": "HealthspanText.swift", "why": "unshown: the sentence of the shared file for Android, read through the core"},
   {"text": "▼ 6-month average · ↑↓ last 30 days", "file": "HealthspanDetailView.swift", "why": "unshown: no iPhone page opens HealthspanDetailView"},
   {"text": "Biggest levers", "file": "HealthspanVisuals.swift", "why": "unshown: only HealthspanDetailView shows it, which no iPhone page opens"},
   {"text": "Actual age", "file": "ForgeAgeLessView.swift", "why": "unshown: the name of a chart axis that is hidden; the chart is spoken as one sentence"},
