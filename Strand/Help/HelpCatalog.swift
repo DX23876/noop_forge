@@ -125,7 +125,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .setGoal:
             return String(localized: "Tap the person at the top of a page, then My goals. Choose what you want to reach, such as a weight, more strength days or better sleep. Forge shows each day how close you are.")
         case .coach:
-            return String(localized: "The coach needs a key from an AI provider. Tap the person at the top of a page, then the gear and AI Coach to add it. After that, tap the coach button at the top of a main page and ask what you like.")
+            return String(localized: "The coach needs an AI service. Tap the person at the top of a page, then the gear and AI Coach to connect one. After that, tap the coach button at the top of a main page and ask what you like.")
         case .backup:
             return String(localized: "Everything Forge stores stays on this phone. Tap the person at the top of a page, then Data and Backup. Choose a folder there, so a lost or new phone does not mean lost data.")
         case .importHistory:

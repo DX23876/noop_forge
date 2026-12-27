@@ -105,6 +105,12 @@ struct TrainingExerciseLibraryView: View {
             }
         }
         .forgeListBackground()
+        #if os(iOS)
+        // The app's margins and gap between cards, not the list's own.
+        .contentMargins(.horizontal, margin, for: .scrollContent)
+        .contentMargins(.top, NoopMetrics.space3, for: .scrollContent)
+        .listSectionSpacing(NoopMetrics.space3)
+        #endif
         .navigationTitle(Text("Exercise library"))
         #if os(iOS)
         .task {
@@ -213,6 +219,15 @@ struct TrainingExerciseLibraryView: View {
         } message: { Text(message ?? "") }
     }
 
+    /// The margin every other page has.
+    private var margin: CGFloat {
+        #if os(iOS)
+        ForgeSpacing.gutterDetail
+        #else
+        NoopMetrics.screenPadding
+        #endif
+    }
+
     /// One row: the equipment as a menu, then the parts of the body. Two rows of capsules pushed the list down and
     /// looked like the same choice twice.
     private var filterChips: some View {
@@ -232,13 +247,12 @@ struct TrainingExerciseLibraryView: View {
                     }
                 }
             }
-            .padding(.horizontal, NoopMetrics.screenPadding)
-            .padding(.vertical, 8)
+            .padding(.horizontal, margin)
+            .padding(.vertical, 1)
         }
         .scrollIndicators(.hidden)
-        .background {
-            if NoopVisualStyle.skin != .forge { Rectangle().fill(.bar) }
-        }
+        // A bar of its own like the search field's above it: without one the rows showed between the chips.
+        .background { Rectangle().fill(.bar) }
     }
 
     private var equipmentMenu: some View {
@@ -259,6 +273,8 @@ struct TrainingExerciseLibraryView: View {
             .padding(.vertical, 7)
             .foregroundStyle(equipment == "all" ? StrandPalette.textSecondary : StrandPalette.surfaceBase)
             .background(equipment == "all" ? StrandPalette.surfaceRaised : ExerciseFilterChip.chosen, in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .fixedSize()
