@@ -82,15 +82,14 @@ extension CoachSettingsView {
                     .accessibilityAddTraits(.isHeader)
                 ForEach(items.indices, id: \.self) { i in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: granted ? "checkmark" : "minus")
+                        Image(systemName: granted ? "checkmark" : "xmark")
                             .font(StrandFont.footnote.weight(.semibold))
                             .foregroundStyle(granted ? StrandPalette.statusPositive : StrandPalette.textTertiary)
                             .frame(width: 16)
                             .accessibilityHidden(true)
                         items[i]
                             .font(StrandFont.subhead)
-                            .strikethrough(!granted, color: StrandPalette.textTertiary)
-                            .foregroundStyle(granted ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                            .foregroundStyle(granted ? StrandPalette.textPrimary : StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -149,9 +148,9 @@ extension CoachSettingsView {
             if NoopVisualStyle.skin == .forge {
                 SettingsList {
                     SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Enable AI Coach",
-                                      info: Text(coachFeatureEnabled
-                                                 ? "Coach entry points and optional check-ins are available. Data sharing is still a separate choice."
-                                                 : "Off by default. Turn this on after you choose to use a provider; chats and local data stay saved."),
+                                      caption: coachFeatureEnabled
+                                          ? Text("Sharing your data is a separate choice below.")
+                                          : Text("Turn it on to choose a provider. Your chats stay saved while it is off."),
                                       isOn: $coachFeatureEnabled)
                 }
             } else {

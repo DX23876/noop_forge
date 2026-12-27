@@ -20,7 +20,7 @@ enum AppPermissions {
             case .partly: return String(localized: "Partly allowed")
             case .notAllowed: return String(localized: "Not allowed")
             case .notAsked: return String(localized: "Not asked yet")
-            case .unavailable: return String(localized: "Not available here")
+            case .unavailable: return String(localized: "Not available")
             }
         }
     }

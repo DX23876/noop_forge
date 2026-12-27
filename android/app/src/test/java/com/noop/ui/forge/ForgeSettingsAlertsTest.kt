@@ -46,6 +46,16 @@ class ForgeSettingsAlertsTest {
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
     }
 
+    /** Controls with one home (2026-12-27): the search leads there by the words of the page they left. */
+    @Test
+    fun searchLeadsToTheOneHomeOfAControl() {
+        fun pages(word: String) = SETTINGS_SEARCH_ENTRIES.filter { word in it.keywords }.map { it.page }
+        assertEquals(listOf(ForgeSettingsPage.LanguageUnits), pages("weight unit"))
+        assertEquals(listOf(ForgeSettingsPage.TodayTrends), pages("floating button"))
+        assertEquals(listOf(ForgeSettingsPage.Notifications), pages("journal reminder"))
+        assertEquals(listOf(ForgeSettingsPage.Appearance), pages("card transparency"))
+    }
+
     @Test
     fun trainingShortcutsAndSearchOpenTraining() {
         assertEquals(ForgeSettingsPage.Training, NotificationTarget.TargetZone.page)

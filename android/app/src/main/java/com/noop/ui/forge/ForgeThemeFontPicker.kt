@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -159,7 +160,8 @@ internal fun ThemeFontPickerPage(title: String, selection: String, onSelect: (St
                 if (entry.missesLanguage || entry.tabularFigures) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (entry.missesLanguage) Marker(Icons.Rounded.Warning, stringResource(R.string.tl_missing_letters, languageName))
-                        if (entry.tabularFigures) Marker(Icons.Rounded.Numbers, stringResource(R.string.tl_equal_digits))
+                        if (entry.tabularFigures) Icon(Icons.Rounded.Numbers, stringResource(R.string.tl_equal_digits), tint = colors.textSecondary,
+                                                          modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -176,10 +178,12 @@ internal fun ThemeFontPickerPage(title: String, selection: String, onSelect: (St
     }
 
     @Composable
-    fun section(heading: String, entries: List<FontEntry>, removable: Boolean = false) {
+    fun section(heading: String, entries: List<FontEntry>, removable: Boolean = false, explainsMark: Boolean = false) {
         if (entries.isEmpty()) return
         SettingsCard(title = heading, blurb = null) {
             entries.forEachIndexed { i, e -> if (i > 0) RowDivider(); row(e, removable) }
+            // Said once under the first list; the rows then only carry the mark.
+            if (explainsMark) Marker(Icons.Rounded.Numbers, StudioText.t("Digits of equal width, so figures stand still while they change"))
         }
     }
 
@@ -192,7 +196,7 @@ internal fun ThemeFontPickerPage(title: String, selection: String, onSelect: (St
                               { IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Clear, stringResource(R.string.tl_clear)) } }
                           },
                           colors = forgeFieldColors(container = colors.surface))
-        section(stringResource(R.string.tl_system_fonts), filtered(system))
+        section(stringResource(R.string.tl_system_fonts), filtered(system), explainsMark = true)
         section(stringResource(R.string.tl_your_fonts), filtered(own), removable = true)
         section(stringResource(R.string.tl_included_fonts), filtered(bundled))
         SettingsCard(title = stringResource(R.string.tl_more_fonts), blurb = stringResource(R.string.tl_more_fonts_note)) {

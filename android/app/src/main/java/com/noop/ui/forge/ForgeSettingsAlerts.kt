@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
+
 import com.noop.ui.TimeChip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -173,8 +175,7 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
     val live = rememberLive(viewModel) { it.steady() }
     val action by viewModel.doubleTapAction.collectAsStateWithLifecycle()
     var moments by remember { mutableStateOf(MomentsStore.all(context)) }
-    SettingsCard(stringResource(R.string.l10n_automations_screen_double_tap_8d2f1646), stringResource(R.string.fsp3_dt_blurb),
-                 active = action != DoubleTapAction.NONE) {
+    SettingsCard(stringResource(R.string.l10n_automations_screen_double_tap_8d2f1646), stringResource(R.string.fsp3_dt_blurb)) {
         SettingRow(stringResource(R.string.l10n_automations_screen_when_i_double_tap_a1f1e04d)) {
             MenuPicker(doubleTapLabel(action), DoubleTapAction.entries.toList(), label = { doubleTapLabel(it) },
                        onSelect = { viewModel.setDoubleTapAction(it) })
@@ -220,9 +221,8 @@ private fun HealthWristCard(viewModel: AppViewModel, master: Boolean) {
     // The ceiling settings are plain preferences; one counter re-reads them after a change.
     var revision by remember { mutableIntStateOf(0) }
     fun change(block: () -> Unit) { block(); revision++ }
-    SettingsCard(stringResource(R.string.nav_health), null,
-                 active = master && ceilingOn) {
-        ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), ceilingOn, enabled = master) {
+    SettingsCard(stringResource(R.string.nav_health), null) {
+        ToggleRow(stringResource(R.string.fsp3_hc_ceiling), StudioText.t("Buzzes when your heart rate goes over a limit you choose."), ceilingOn, enabled = master) {
             viewModel.setZoneCoaching(it)
         }
         if (ceilingOn) Column(Modifier.fillMaxWidth().alpha(if (master) 1f else Palette.disabledOpacity)) {
@@ -460,8 +460,7 @@ internal fun TrainingWristCard() {
         trainingCues.map { it to mutableStateOf(HapticPrefs.enabled(context, it.key)) }
     }
     SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
-                 if (master) null else stringResource(R.string.training_wrist_disabled),
-                 active = master && cues.any { it.second.value }) {
+                 if (master) null else stringResource(R.string.training_wrist_disabled)) {
         WristAlertsShortcut(master)
         if (!master) RowDivider()
         cues.forEachIndexed { index, (cue, checked) ->
@@ -524,11 +523,11 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
             onOpen(ForgeSettingsSub.ConversationDial)
         }
     }
-    // With a watch as the active device there is no strap to buzz or charge: the battery alerts stay out, as on iOS.
+    // Then by how much a notice matters: health and the strap, the day, everything else. With a watch as the active device
+    // there is no strap to buzz or charge: the battery alerts stay out, as on iOS.
+    HealthAlertsCard(viewModel, onOpen)
     if (!viewModel.watchActive()) BatteryCard(viewModel)
     DailyReportsCard()
-    HealthAlertsCard(viewModel, onOpen)
-    ReportNotificationsCard()
     SettingsCard(null, null) {
         NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
         RowDivider()
@@ -561,6 +560,7 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
         RowDivider()
         CoachContactShortcut()
     }
+    ReportNotificationsCard()
 }
 
 @Composable
@@ -605,12 +605,12 @@ internal fun SleepAlertsCard(viewModel: AppViewModel, onAlarms: () -> Unit) {
         val reminder = wake.minusMinutes((store.sleepNeedMinutes + store.leadMinutes).toLong())
         stringResource(R.string.forge_sl_reminder_at, reminder.format(clock))
     } else null
-    SettingsCard(stringResource(R.string.nav_notifications), detail, active = windDown) {
+    SettingsCard(stringResource(R.string.nav_notifications), detail) {
         SmartAlarmRow(rememberAlarmStatement(viewModel)?.row.orEmpty(), onAlarms)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),
-            com.noop.core.StudioText.t("A calm evening reminder, timed from your wake time and usual sleep need. It's a suggestion, not an alarm."),
+            StudioText.t("A calm evening reminder, timed from your wake time and usual sleep need. It's a suggestion, not an alarm."),
             windDown,
             onChange = viewModel::setWindDownEnabled,
         )
@@ -840,7 +840,7 @@ private fun InactivityOptions() {
     var activeHours by remember { mutableStateOf(InactivityPrefs.activeHoursEnabled(context)) }
     var start by remember { mutableIntStateOf(InactivityPrefs.activeStartMinutes(context)) }
     var end by remember { mutableIntStateOf(InactivityPrefs.activeEndMinutes(context)) }
-    Help(stringResource(R.string.fsp3_in_blurb))
+    Help(StudioText.t("Read from the strap's movement at every sync, so it can come a sync or two late."))
     RowDivider()
     InactivityIntervalRow(stringResource(R.string.l10n_automations_screen_sitting_for_e464c472), threshold) {
         threshold = it
@@ -848,14 +848,14 @@ private fun InactivityOptions() {
     }
     Help(stringResource(R.string.fsp3_in_sitting_help))
     RowDivider()
-    InactivityIntervalRow(stringResource(R.string.l10n_automations_screen_re_nudge_every_646023cd), reNudge) {
+    InactivityIntervalRow(StudioText.t("Remind again every"), reNudge) {
         reNudge = it
         InactivityPrefs.setInt(context, InactivityPrefs.RENUDGE_MIN, it)
     }
     Help(stringResource(R.string.fsp3_in_renudge_help))
     RowDivider()
     ToggleRow(stringResource(R.string.l10n_automations_screen_only_during_active_hours_29c53fc9),
-              stringResource(R.string.fsp3_in_active_help), activeHours) {
+              StudioText.t("Silent outside the hours you set."), activeHours) {
         activeHours = it; InactivityPrefs.setBool(context, InactivityPrefs.ACTIVE_HOURS_ENABLED, it)
     }
     if (activeHours) {
@@ -895,29 +895,29 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
     SettingsCard(
         stringResource(R.string.nav_health),
         null,
-        active = illnessWatch || stress || tracking || rhythm,
     ) {
         ToggleRow(
-            stringResource(R.string.l10n_automations_screen_illness_early_warning_453ab477),
-            stringResource(R.string.fsp3_il_toggle_help),
+            StudioText.t("Early signs of illness"),
+            StudioText.t("A note when several body values drift from your usual together, at most once a day."),
             illnessWatch,
             onChange = toggleIllness,
         )
-        if (illnessWatch) Help(stringResource(R.string.fsp3_il_blurb))
+        if (illnessWatch) Help(StudioText.t("Compares your resting heart rate, HRV, skin temperature and breathing with your last 28 days and needs at least 14 of them. A rough hint for information only, not a diagnosis."))
         if (illnessWatch) WristChannelShortcut(IllnessAlertNotifier.CHANNEL_ID)
         RowDivider()
-        ToggleRow(stringResource(R.string.notif_stress_check_ins), stringResource(R.string.fsp3_hc_stress_help), stress) {
+        ToggleRow(stringResource(R.string.notif_stress_check_ins),
+                  StudioText.t("Offers a minute of calm breathing when you seem tense while sitting still."), stress) {
             stress = it
             BiofeedbackPrefs.setCheckInEnabled(context, it)
             if (!it) nudge = false
         }
         if (stress) {
             RowDivider()
-            ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge,
+            ToggleRow(StudioText.t("Ask on its own"), StudioText.t("With this off you start the breathing yourself."), nudge,
                       onChange = toggleNudge)
             if (nudge) WristChannelShortcut(StressCheckInNotifier.CHANNEL_ID)
             RowDivider()
-            ToggleRow(stringResource(R.string.fsp3_hc_resonance), stringResource(R.string.fsp3_hc_resonance_help), resonance) {
+            ToggleRow(stringResource(R.string.fsp3_hc_resonance), StudioText.t("Breathes at the calm pace found for you."), resonance) {
                 resonance = it; BiofeedbackPrefs.setUseResonancePace(context, it)
             }
         }
@@ -925,7 +925,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
         // Not offered on a male profile (the cycle awareness reads a menstrual temperature shift); still shown while on,
         // so it can be turned off, as the Health tab gates its own offer.
         if (tracking || cycleOptInApplies(profile.sex)) {
-            ToggleRow(stringResource(R.string.l10n_settings_screen_show_cycle_awareness_59709019), stringResource(R.string.fsp3_hi_show_help), !hidden) { show ->
+            ToggleRow(stringResource(R.string.l10n_settings_screen_show_cycle_awareness_59709019), StudioText.t("The cycle card on Today and in Health."), !hidden) { show ->
                 viewModel.setCycleAwarenessHidden(!show)
             }
             RowDivider()
@@ -942,7 +942,8 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
                 }
             }
         }
-        ToggleRow(stringResource(R.string.fsp3_hi_rhythm), stringResource(R.string.fsp3_hi_rhythm_help), rhythm) {
+        ToggleRow(StudioText.t("Heart rhythm picture"),
+                  stringResource(R.string.fsp3_hi_rhythm_help), rhythm) {
             // Enabling only un-gates the experimental item; the screen still shows its consent note on first open.
             rhythm = it
             NoopPrefs.of(context).edit().putBoolean(RhythmConsent.KEY_ENABLED, it).apply()
@@ -963,13 +964,13 @@ private fun BatteryCard(viewModel: AppViewModel) {
     val alerts by viewModel.batteryAlertsEnabled.collectAsStateWithLifecycle()
     val predictive by viewModel.predictiveBatteryAlertsEnabled.collectAsStateWithLifecycle()
     val toggle = rememberNotificationToggle(viewModel::setBatteryAlertsEnabled)
-    SettingsCard(stringResource(R.string.l10n_devices_screen_battery_4a9be042), null, active = alerts) {
+    SettingsCard(stringResource(R.string.l10n_devices_screen_battery_4a9be042), null) {
         ToggleRow(stringResource(R.string.l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8),
-                  stringResource(R.string.fsp3_ba_toggle_help), alerts, onChange = toggle)
+                  StudioText.t("When it is down to 15 percent and when it is full."), alerts, onChange = toggle)
         if (alerts) {
             RowDivider()
-            ToggleRow(stringResource(R.string.l10n_automations_screen_predictive_runtime_warning_4d85f5a6),
-                      stringResource(R.string.fsp3_ba_predictive_help), predictive) { viewModel.setPredictiveBatteryAlertsEnabled(it) }
+            ToggleRow(StudioText.t("Battery will run out soon"),
+                      StudioText.t("A reminder to charge tonight when about one day is left."), predictive) { viewModel.setPredictiveBatteryAlertsEnabled(it) }
             WristChannelShortcut(BatteryAlertNotifier.CHANNEL_ID)
         }
     }
@@ -986,7 +987,6 @@ private fun DailyReportsCard() {
     SettingsCard(
         stringResource(R.string.l10n_notifications_settings_screen_daily_reports_c1a22a74),
         stringResource(R.string.notif_daily_reports_detail),
-        active = morning,
     ) {
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_morning_recap_45ec05c5),
@@ -1010,7 +1010,7 @@ private fun ReportNotificationsCard() {
         on = value
     }
     val toggle = rememberNotificationToggle(::save)
-    SettingsCard(stringResource(R.string.nav_support), null, active = on) {
+    SettingsCard(stringResource(R.string.nav_support), null) {
         ToggleRow(stringResource(R.string.report_notice_switch), stringResource(R.string.report_notice_switch_detail), on,
                   onChange = toggle)
         if (on) WristChannelShortcut(ReportAnswerNotifier.CHANNEL_ID)
@@ -1046,11 +1046,11 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
     SettingsCard(
         stringResource(R.string.nav_notifications),
         null,
-        active = load || workout || strain || inactivity || rating != "off",
     ) {
-        ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load,
+        ToggleRow(StudioText.t("Training load"),
+                  StudioText.t("When your strength or endurance training of the last seven days is well above your usual."), load,
                   onChange = toggleLoad)
-        if (load) DependentSettings { Help(stringResource(R.string.fsp3_tl_toggle_help)) }
+        if (load) DependentSettings { Help(StudioText.t("It tells you once and again only after your training was back to your usual. It says how much it was, never whether that is good or bad.")) }
         if (load) WristChannelShortcut(TrainingLoadNotifier.CHANNEL)
         RowDivider()
         ToggleRow(
@@ -1060,8 +1060,8 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
         if (workout) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
         RowDivider()
         ToggleRow(
-            stringResource(R.string.l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b),
-            stringResource(R.string.fsp3_st_blurb), strain, onChange = toggleStrain,
+            StudioText.t("Effort target reached"),
+            StudioText.t("When your effort gets to the range that fits your recovery today."), strain, onChange = toggleStrain,
         )
         if (strain && watch) DependentSettings { Help(stringResource(R.string.fsp3_st_toggle_help_watch)) }
         if (strain) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)

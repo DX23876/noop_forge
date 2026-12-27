@@ -8,7 +8,7 @@ enum WorkoutDetailText {
 
     static func title(_ level: WorkoutDetail) -> String {
         switch level {
-        case .guided: return String(localized: "Guided")
+        case .guided: return String(localized: "Step by step")
         case .normal: return String(localized: "Normal")
         case .full: return String(localized: "Full")
         }

@@ -226,10 +226,14 @@ class HomeLocalizationTest(unittest.TestCase):
 
     def test_android_home_score_labels_and_explain_copy_are_resource_backed(self) -> None:
         guide_relative = "android/app/src/main/java/com/noop/ui/ScoringGuideScreen.kt"
+        # The catalogue's own keys: `StudioText.t` looks them up in the texts both phones share.
+        source = (ROOT / guide_relative).read_text(encoding="utf-8")
+        catalogue_keys = set(re.findall(r'StudioText\.t\("((?:[^"\\]|\\.)*)"', source))
         findings = [
             (guide_relative, line, literal)
             for line, literal in _all_kotlin_literals(ROOT / guide_relative)
             if _is_helper_copy(literal)
+            and literal not in catalogue_keys
             and literal not in {
                 "${(sampleFraction * 100).roundToInt()}",
                 "noop_scoring_guide_prefs",

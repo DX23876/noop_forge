@@ -34,6 +34,7 @@ import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.HubDivider
 import com.noop.ui.forge.HubRow
 import com.noop.ui.forge.MenuHue
+import androidx.compose.material.icons.rounded.GridView
 import com.noop.ui.forge.MenuTopic
 import com.noop.ui.forge.resolve
 import androidx.compose.material3.Icon
@@ -95,6 +96,7 @@ enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy, Chat,
 // one. The Forge settings pass the conversation's view model.
 fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null, onOpenMemory: (() -> Unit)? = null,
                         onOpenInfo: (() -> Unit)? = null, onOpenGoals: (() -> Unit)? = null,
+                        onOpenToday: (() -> Unit)? = null,
                         section: CoachSettingsSection = CoachSettingsSection.All,
                         onOpenSection: ((CoachSettingsSection) -> Unit)? = null) {
     val context = LocalContext.current
@@ -131,6 +133,9 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     // chevron). Goal & Journey and the Today entry live elsewhere now, as on iOS.
                     val open = onOpenSection
                     val words = coachPageWords()
+                    // While the coach is off there is nothing to connect or to tune: the switch comes first. What it
+                    // remembers and what it may read stay in reach.
+                    val on = BottomBarStyleStore.coachEnabled
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                         var first = true
                         @Composable fun hubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onOpen: () -> Unit) {
@@ -140,21 +145,24 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                         }
                         fun w(k: String, fallback: String = "") = words[k] ?: fallback
                         // Symbols in their menu topics (ForgeMenuHues); no hue twice on this page.
-                        if (open != null) hubRow(Icons.Rounded.Tune, MenuTopic.coach.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.Tune, MenuTopic.coach.color(),
                             w(CW.personality), w(CW.personalityDetail)) { open(CoachSettingsSection.Coaching) }
                         // coach purple is the personality's
-                        if (open != null) hubRow(Icons.Rounded.Forum, MenuHue.teal.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.Forum, MenuHue.teal.color(),
                             w(CW.chat), w(CW.chatDetail)) { open(CoachSettingsSection.Chat) }
                         // no topic of its own; alerts in red
-                        if (open != null) hubRow(Icons.Rounded.NotificationsActive, MenuHue.red.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.NotificationsActive, MenuHue.red.color(),
                             w(CW.contact), w(CW.contactDetail)) { open(CoachSettingsSection.Contact) }
                         // coach purple is the personality's; what it keeps in mind
                         if (onOpenMemory != null) hubRow(Icons.Rounded.Psychology, MenuTopic.mind.color(),
                             w(CW.memory, stringResource(R.string.coach_memory)), w(CW.memoryDetail)) { onOpenMemory() }
                         if (open != null) hubRow(Icons.Rounded.Lock, MenuTopic.neutral.color(),
                             w(CW.privacy), w(CW.privacyDetail)) { open(CoachSettingsSection.Privacy) }
-                        if (open != null) hubRow(Icons.Rounded.Link, MenuTopic.device.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.Link, MenuTopic.device.color(),
                             w(CW.connection), w(CW.connectionDetail)) { open(CoachSettingsSection.Connection) }
+                        // Where the coach shows on Today is set with the rest of that page.
+                        if (on && onOpenToday != null) hubRow(Icons.Rounded.GridView, MenuHue.orange.color(),
+                            StudioText.t("Coach on Today"), "") { onOpenToday() }
                     }
                 }
                 CoachSettingsSection.Connection -> {

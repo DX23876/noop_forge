@@ -812,6 +812,10 @@ final class AppModel: ObservableObject {
                     self.live.connected = true
                     self.live.charging = true
                 }
+                // `--demo-strap well`: the Strap page says connected too, as Strap Health does.
+                if let i = CommandLine.arguments.firstIndex(of: "--demo-strap"), CommandLine.arguments.dropFirst(i + 1).first == "well" {
+                    self.live.connected = true
+                }
             }
             #endif
             // First paint is bounded by recent display data, never the user's complete archive. Full

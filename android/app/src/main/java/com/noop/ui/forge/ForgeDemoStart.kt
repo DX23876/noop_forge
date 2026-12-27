@@ -37,6 +37,10 @@ object ForgeDemoStart {
     @Volatile
     var strapKind: String? = null
         private set
+    /** The start opens "Finish setting up", which demo data has no rows for on its own. */
+    @Volatile
+    var finishSetup = false
+        private set
     @Volatile
     private var messagesKind: String? = null
     /** The page of the setup walk (1 to 11 for a strap) a demo start opens on: iOS `--onboarding-step`. Never stored. */
@@ -60,6 +64,7 @@ object ForgeDemoStart {
     fun acceptFresh(context: Context, intent: android.content.Intent?) {
         if (!BuildConfig.DEMO_ROUTES) return
         strapKind = intent?.getStringExtra(EXTRA_STRAP)
+        finishSetup = intent?.getStringExtra(EXTRA_ROUTE) == "finishsetup"
         messagesKind = intent?.getStringExtra(EXTRA_MESSAGES)
         setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.

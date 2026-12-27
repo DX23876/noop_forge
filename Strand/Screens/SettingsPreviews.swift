@@ -3,9 +3,10 @@ import StrandCore
 import StrandDesign
 
 /// A choice shown as pictures: one large tile per option with a drawing of what it changes and its name, the
-/// chosen one filled and outlined in the page's colour. For every setting whose effect can be seen.
+/// chosen one filled and outlined in the accent, the one colour of selection on every Settings page. For every setting whose effect can be seen.
 struct SettingsPreviewTiles<Value: Hashable, Preview: View>: View {
-    let title: LocalizedStringKey
+    /// Nil where the part or the card around it already names the choice.
+    var title: LocalizedStringKey? = nil
     var info: Text? = nil
     let options: [(value: Value, label: Text)]
     @Binding var selection: Value
@@ -13,11 +14,9 @@ struct SettingsPreviewTiles<Value: Hashable, Preview: View>: View {
     var height: CGFloat = 68
     @ViewBuilder let preview: (Value) -> Preview
 
-    @Environment(\.settingsTint) private var pageTint
-
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            SettingsRowLabel(title: Text(title), info: info)
+            if let title { SettingsRowLabel(title: Text(title), info: info) }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: NoopMetrics.space2),
                                      count: columns ?? max(2, options.count)),
                       spacing: NoopMetrics.space2) {
@@ -48,8 +47,8 @@ struct SettingsPreviewTiles<Value: Hashable, Preview: View>: View {
             }
             .padding(NoopMetrics.space2)
             .frame(maxWidth: .infinity)
-            .background(shape.fill(selected ? pageTint.opacity(0.18) : Color.primary.opacity(0.06)))
-            .overlay(shape.strokeBorder(selected ? pageTint : Color.clear, lineWidth: 1.5))
+            .background(shape.fill(selected ? StrandPalette.accent.opacity(0.18) : Color.primary.opacity(0.06)))
+            .overlay(shape.strokeBorder(selected ? StrandPalette.accent : Color.clear, lineWidth: 1.5))
             .contentShape(shape)
         }
         .buttonStyle(.borderless)
@@ -222,13 +221,24 @@ struct MotifPreview: View {
 /// The app icons as they sit on the Home Screen, with their names; a tap changes the icon at once and the system says
 /// so. The chosen one is read from the system, so the gallery can never show another icon than the Home Screen, and
 /// an icon chosen before the gallery existed stays chosen.
-struct AppIconGallery: View {
+struct AppIconPart: View {
     @State private var chosen = AppIconCatalog.choice(appleIcon: UIApplication.shared.alternateIconName).id
+
+    var body: some View {
+        SettingsFold(icon: SettingsIcon("app.badge.fill", hue: .indigo), title: "App icon",
+                     value: Text(AppIconText.name(AppIconCatalog.choice(id: chosen)))) {
+            AppIconGallery(chosen: $chosen)
+        }
+    }
+}
+
+private struct AppIconGallery: View {
+    @Binding var chosen: String
     @State private var failure: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        SettingsPreviewTiles(title: "App icon", options: AppIconCatalog.all.map { ($0.id, Text(AppIconText.name($0))) },
+        SettingsPreviewTiles(options: AppIconCatalog.all.map { ($0.id, Text(AppIconText.name($0))) },
                              selection: Binding(get: { chosen }, set: { apply($0) }),
                              columns: typeSize.isAccessibilitySize ? 2 : 4, height: 60) { id in
             Image(AppIconCatalog.choice(id: id).applePreview)

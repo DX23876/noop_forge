@@ -312,29 +312,6 @@ private fun ThemeRow(theme: Theme, place: Int, own: Boolean, onEdit: () -> Unit,
 internal fun themeDisplayName(theme: Theme): String =
     if (ThemeRegistry.isBundled(theme.id)) ForgeColorProfile.resolve(theme.id).settingsLabel() else theme.name
 
-/**
- * The colour profile tiles (iOS `ColorProfileTiles`): every bundled theme, then the wearer's own in the order the theme
- * page lists them, each named and shown as a small Today drawn in it, three to a row. Only a theme that exists can be chosen;
- * a stored id whose theme is gone shows the fallback as chosen. The chosen tile is outlined in the chosen theme's
- * accent (the wearer's own for a theme without one).
- */
-@Composable
-internal fun ColorProfileTiles(onSelect: (Theme) -> Unit) {
-    val colors = Forge.colors
-    val themes = ThemeCatalog.all + UserThemeStore.themes.map { it.first }.filter { ThemeRegistry.byId(it.id) != null }
-    val chosen = ForgeColorProfile.current.raw
-    val chosenAccent = ForgeColorProfile.resolve(chosen).theme.colors.accent
-    val tint = themeColor(chosenAccent ?: ForgeAccent.pair(), colors.dark)
-    Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Text(stringResource(R.string.forge_ap_color_profile), style = Forge.type.body, color = colors.text)
-        PictureTiles(themes, selected = { it.id == chosen }, tint = tint, label = { themeDisplayName(it) }, onSelect = onSelect,
-                     height = TODAY_TILE_HEIGHT) { theme ->
-            TodayPreviewTile(place = themes.indexOf(theme), theme = ThemeRegistry.byId(theme.id) ?: theme)
-        }
-    }
-}
-
 /** A choice of [options] as named pictures, [columns] to a row; the chosen one is outlined and washed in [tint]. */
 @Composable
 internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: Color, label: @Composable (T) -> String,

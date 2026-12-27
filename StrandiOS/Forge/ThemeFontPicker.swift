@@ -104,6 +104,12 @@ struct ThemeFontPicker: View {
             ForEach(entries) { row($0) }
         } header: {
             Text(title)
+        } footer: {
+            // Said once under the first list; the rows then only carry the mark.
+            if entries.first?.id == systemEntries.first?.id {
+                Label(String(localized: "Digits of equal width, so figures stand still while they change"), systemImage: "number")
+                    .labelStyle(.titleAndIcon)
+            }
         }
     }
 
@@ -349,7 +355,7 @@ private struct ThemeFontRow: View {
                     Label(String(localized: "Missing letters for \(languageName)"), systemImage: "exclamationmark.triangle")
                 }
                 if showsEqualDigits {
-                    Label(String(localized: "Digits of equal width"), systemImage: "number")
+                    Image(systemName: "number").accessibilityLabel(Text("Digits of equal width"))
                 }
             }
             .font(ForgeFont.caption)

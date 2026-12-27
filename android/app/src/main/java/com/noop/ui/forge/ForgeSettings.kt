@@ -391,7 +391,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
                                                              onSearch = hubSearch)
                         else Hub(onClose, onOpen = { push(Route.Page(it)) })
                 is Route.Page ->
-                    if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
+                    if (top.page.hosted) HostedPage(top.page, onBack = ::pop, onOpenPage = { push(Route.Page(it)) })
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                               onOpenPage = { push(Route.Page(it)) },
                               notificationTarget = notificationTarget.takeIf { shown.size == 1 },
@@ -554,6 +554,8 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
     fun change(block: () -> Unit) { block(); revision++ }
     // Outside the revision key, so a change made while editing the profile keeps the page in edit mode.
     var profileEditing by remember { mutableStateOf(false) }
+    // The same for the open parts of Appearance, kept as names so the page comes back as it was left.
+    var openParts by rememberSaveable { mutableStateOf("") }
     val scroll = rememberScrollState()
     SettingsColumn(scroll) {
         PageTitle(if (page == ForgeSettingsPage.DataBackup) MoreDest.Data.pageTitle() else stringResource(page.titleRes), onBack)
@@ -579,18 +581,21 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                     TrainingSettingsSection(viewModel, scroll, notificationTarget, fromStrapActions,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
                                             onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) }, onOpenStrength = onOpen,
-                                            onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
+                                            onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) },
+                                            onOpenUnits = { onOpenPage(ForgeSettingsPage.LanguageUnits) })
                 }
                 ForgeSettingsPage.LanguageUnits -> LanguageUnitsSection(context, ::change)
                 ForgeSettingsPage.Appearance -> {
                     val workout by viewModel.activeWorkout.collectAsStateWithLifecycle()
                     val session by LiveSessionRunner.active.collectAsStateWithLifecycle()
-                    AppearanceSection(::change, workoutRunning = workout != null || session != null) { onOpen(ForgeSettingsSub.ThemeLibrary) }
+                    val open = openParts.split(",").filter { it.isNotEmpty() }.toSet()
+                    AppearanceSection(::change, open, onToggle = { openParts = (if (it in open) open - it else open + it).joinToString(",") },
+                                      workoutRunning = workout != null || session != null) { onOpen(ForgeSettingsSub.ThemeLibrary) }
                 }
                 // The dashboard styles were the Today screens under the old design; with no way back to it
                 // they would only offer a Today nobody reaches. The Mac still has them, where there is no
                 // new design (iOS `todayLayoutCard`, macOS only since the same day).
-                ForgeSettingsPage.TodayTrends -> TodayCardsSection(::change)
+                ForgeSettingsPage.TodayTrends -> TodayCardsSection(::change) { onOpenPage(ForgeSettingsPage.Notifications) }
                 ForgeSettingsPage.Calculations -> CalculationsSection(viewModel, ::change, onOpen)
                 // The old name of the Data page, kept for links that still ask for it.
                 ForgeSettingsPage.DataBackup -> ForgeDataRows { dest ->
@@ -739,9 +744,10 @@ internal fun hostedTokens(c: ForgeColors): PaletteTokens {
 }
 
 @Composable
-private fun HostedPage(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () -> Unit) {
+private fun HostedPage(page: ForgeSettingsPage, onBack: () -> Unit, onOpenPage: (ForgeSettingsPage) -> Unit) {
     when (page) {
-        ForgeSettingsPage.Coach -> CoachSettingsPages(stringResource(page.titleRes), onBack, headPage = page)
+        ForgeSettingsPage.Coach -> CoachSettingsPages(stringResource(page.titleRes), onBack, headPage = page,
+                                                      onOpenToday = { onOpenPage(ForgeSettingsPage.TodayTrends) })
         else -> Unit
     }
 }

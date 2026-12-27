@@ -48,7 +48,7 @@ internal fun ArrangementResetCard() {
     val view = LocalView.current
     val colors = Forge.colors
     var asking by remember { mutableStateOf(false) }
-    SettingsCard(title = StudioText.t("Arrangement"), blurb = StudioText.t("Your data, your theme and all other settings stay as they are.")) {
+    SettingsCard(title = StudioText.t("Arrangement"), blurb = StudioText.t("You arrange each page on the page itself: hold a section there for a moment. Your data, your theme and all other settings stay as they are.")) {
         ActionRow(null, StudioText.t("Reset the arrangement"), destructive = true) { asking = true }
     }
     if (asking) AlertDialog(

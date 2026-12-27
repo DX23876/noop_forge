@@ -40,8 +40,9 @@ import com.noop.ui.forge.steady
 // The strap's history on the pages about the strap: "Sync now" with its state (iOS `SyncStatusSection`), the one-line
 // card on Devices (iOS `DeviceSyncStatusCard`) and the screen kept on during a sync (iOS `SyncKeepAwake`).
 
+/** [onStrapPage]: the card above already says whether a strap is there, so no second state and no second sentence. */
 @Composable
-internal fun SyncStatusSection(vm: AppViewModel) {
+internal fun SyncStatusSection(vm: AppViewModel, onStrapPage: Boolean = false) {
     // The slow facts only, so a heartbeat does not draw the card again.
     val live = rememberLive(vm) { it.steady() }
     // The strap link is usable for a manual offload kick (matches WhoopBleClient.syncNow's own gate).
@@ -51,7 +52,7 @@ internal fun SyncStatusSection(vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         DevicesHead(
             stringResource(R.string.forge_hl_sync),
-            trailing = stringResource(
+            trailing = if (onStrapPage) null else stringResource(
                 if (live.connected) {
                     if (live.bonded) R.string.forge_strap_connected else R.string.cx_pairing
                 } else {
@@ -66,6 +67,7 @@ internal fun SyncStatusSection(vm: AppViewModel) {
                 // "not connected" pill, a last-synced read-out, else a "ready to sync"/"pairing" pill.
                 when {
                     live.backfilling -> SyncingHistoryNote(chunks = live.syncChunksThisSession)
+                    !live.connected && onStrapPage -> Unit
                     !live.connected -> StatePill(
                         title = uiString(R.string.l10n_health_screen_no_strap_connected_fb37b99e),
                         tone = StrandTone.Neutral,
@@ -117,7 +119,8 @@ internal fun SyncStatusSection(vm: AppViewModel) {
                 )
 
                 Text(
-                    syncHelperText(live),
+                    if (onStrapPage && !live.connected && !live.backfilling) StudioText.t("Works once your strap is connected.")
+                    else syncHelperText(live),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )

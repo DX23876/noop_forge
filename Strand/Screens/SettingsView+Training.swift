@@ -34,10 +34,12 @@ extension SettingsPageContent {
     }
 
     var trainingSetEffortRow: some View {
-        SettingsChoiceRow(icon: SettingsIcon("gauge.with.needle"), title: "Set effort", options: [
+        SettingsChoiceRow(icon: SettingsIcon("gauge.with.needle"), title: "Set effort",
+                          info: Text("“Reps left” (RIR) counts how many more you could have done, “1 to 10” (RPE) rates how hard the set was. Off hides the question and keeps the ratings you already logged."),
+                          caption: Text("Asks after each set how hard it was."), options: [
             (TrainingEffortPreference.off.rawValue, Text("Off")),
-            (TrainingEffortPreference.rir.rawValue, Text("RIR")),
-            (TrainingEffortPreference.rpe.rawValue, Text("RPE"))],
+            (TrainingEffortPreference.rir.rawValue, Text("Reps left")),
+            (TrainingEffortPreference.rpe.rawValue, Text("1 to 10"))],
                           selection: $trainingEffortRaw) {
             FormRow(icon: SettingsIcon("gauge.with.needle"), label: "Set effort") {
                 Picker("Set effort", selection: $trainingEffortRaw) {
@@ -50,7 +52,9 @@ extension SettingsPageContent {
     }
 
     var trainingSessionRatingRow: some View {
-        SettingsChoiceRow(icon: SettingsIcon("star.fill"), title: "Session rating", options: [
+        SettingsChoiceRow(icon: SettingsIcon("star.fill"), title: "Session rating",
+                          info: Text("A session rating improves load estimates when heart rate misses muscular effort. “When useful” asks after strength, swimming and other demanding sessions. You can always rate a session later."),
+                          caption: Text("Asks after a workout how hard it was."), options: [
             (SessionRatingPrompt.off.rawValue, Text("Off")),
             (SessionRatingPrompt.whenUseful.rawValue, Text("When useful")),
             (SessionRatingPrompt.always.rawValue, Text("Always"))],
@@ -68,11 +72,13 @@ extension SettingsPageContent {
         }
     }
 
+    /// Drawn with the other units on Language & Units, its one place; Training links to it.
     var trainingWeightUnitRow: some View {
-        SettingsChoiceRow(icon: SettingsIcon("scalemass.fill"), title: "Weight unit", options: TrainingWeightUnit.allCases.map { ($0.rawValue, Text($0.label)) },
+        SettingsChoiceRow(icon: SettingsIcon("dumbbell.fill", hue: .green), title: "Weights in training",
+                          caption: Text("Your saved workouts stay the same."), options: TrainingWeightUnit.allCases.map { ($0.rawValue, Text($0.label)) },
                           selection: trainingWeightUnitBinding) {
-            FormRow(icon: SettingsIcon("scalemass.fill"), label: "Weight unit") {
-                Picker("Weight unit", selection: trainingWeightUnitBinding) {
+            FormRow(icon: SettingsIcon("scalemass.fill"), label: "Weights in training") {
+                Picker("Weights in training", selection: trainingWeightUnitBinding) {
                     ForEach(TrainingWeightUnit.allCases) { unit in
                         Text(unit.label).tag(unit.rawValue)
                     }
@@ -82,7 +88,9 @@ extension SettingsPageContent {
     }
 
     var trainingWeightStepRow: some View {
-        FormRow(icon: SettingsIcon("plusminus", hue: .green), label: "Weight step") {
+        FormRow(icon: SettingsIcon("plusminus", hue: .green), label: "Weight step",
+                info: Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly."),
+                caption: Text("How much − and + change a weight.")) {
             Picker("Weight step", selection: trainingWeightIncrementBinding) {
                 ForEach(trainingWeightUnit == .pounds
                         ? TrainingPreferences.imperialWeightIncrementChoicesKg
@@ -93,9 +101,9 @@ extension SettingsPageContent {
         }
     }
 
-    /// One step per kind of equipment (round-2 plan D.4); "Same as weight step" leaves the kind on the step above.
+    /// One step per kind of equipment (round-2 plan D.4); "Same as weight step" leaves the kind on the step above. The choice is one short word, so the four rows look alike.
     var trainingWeightStepsRows: some View {
-        VStack(spacing: 0) {
+        SettingsRowStack {
             trainingWeightStepsRow("Dumbbells", "dumbbell.fill", \.dumbbellKg, hue: .indigo)
             trainingWeightStepsRow("Machines", "gearshape.fill", \.machineKg, hue: .blue)
             trainingWeightStepsRow("Kettlebells", "scalemass", \.kettlebellKg, hue: .brown)
@@ -116,7 +124,7 @@ extension SettingsPageContent {
             })
         return FormRow(icon: SettingsIcon(symbol, hue: hue), label: label) {
             Picker(label, selection: binding) {
-                Text("Same as weight step").tag(0.0)
+                Text("As above").tag(0.0)
                 ForEach(trainingWeightUnit == .pounds
                         ? TrainingPreferences.imperialWeightIncrementChoicesKg
                         : TrainingPreferences.weightIncrementChoices, id: \.self) { value in
@@ -130,7 +138,8 @@ extension SettingsPageContent {
     var trainingNewExerciseSetsStepper: some View {
         Stepper(value: $trainingNewExerciseSets,
                 in: 1...6) {
-            trainingLabel("Sets for a new exercise: \(trainingNewExerciseSets)", "square.stack.fill", hue: .purple)
+            trainingLabel("Sets for a new exercise: \(trainingNewExerciseSets)", "square.stack.fill", hue: .purple,
+                          caption: "Ready when you add an exercise.")
         }.font(SettingsRowFont.value)
     }
 
@@ -149,15 +158,17 @@ extension SettingsPageContent {
 
     var trainingRestPauseStepper: some View {
         Stepper(value: $trainingRestPauseSeconds, in: 5...60, step: 5) {
-            trainingLabel("Rest-pause: \(trainingRestPauseSeconds) sec", "pause.fill", hue: .mint)
+            trainingLabel("Rest-pause: \(trainingRestPauseSeconds) sec", "pause.fill", hue: .mint,
+                          caption: "The short breath inside one hard set.")
         }.font(SettingsRowFont.value)
     }
 
     /// A training setting's name: with its tile in the new design, as plain text in the classic look.
     @ViewBuilder
-    func trainingLabel(_ title: LocalizedStringKey, _ symbol: String, hue: AppleInspiredColorRole? = nil) -> some View {
+    func trainingLabel(_ title: LocalizedStringKey, _ symbol: String, hue: AppleInspiredColorRole? = nil,
+                       caption: LocalizedStringKey? = nil) -> some View {
         if NoopVisualStyle.skin == .forge {
-            SettingsRowLabel(icon: SettingsIcon(symbol, hue: hue), title: Text(title))
+            SettingsRowLabel(icon: SettingsIcon(symbol, hue: hue), title: Text(title), caption: caption.map { Text($0) })
         } else {
             Text(title)
         }
@@ -165,19 +176,26 @@ extension SettingsPageContent {
 
     var trainingTimerToggles: some View {
         SettingsRowStack {
-            Toggle(isOn: $trainingTimerFeedback) { trainingLabel("Show a notification", "bell.fill", hue: .red) }
-                .accessibilityHint(Text("Notifies you when rest or a timed set ends"))
+            Toggle(isOn: $trainingTimerFeedback) {
+                trainingLabel("Show a notification", "bell.fill", hue: .red, caption: "Notifies you when rest or a timed set ends")
+            }
             Toggle(isOn: $trainingSound) { trainingLabel("Play a sound", "speaker.wave.2.fill", hue: .pink) }.disabled(!trainingTimerFeedback)
-            Toggle(isOn: $trainingHaptics) { trainingLabel("Vibration", "iphone.radiowaves.left.and.right") }
-                .accessibilityHint(Text("Vibrates when you complete a set and, with the notification on, when a timer ends"))
-            Toggle(isOn: $trainingStrapRestBuzz) { trainingLabel("Buzz the strap 5 seconds early", "waveform", hue: .cyan) }
-                .accessibilityHint(Text("The strap vibrates three times five seconds before a rest ends"))
+            Toggle(isOn: $trainingHaptics) {
+                trainingLabel("Vibration", "iphone.radiowaves.left.and.right",
+                              caption: "Vibrates when you complete a set and, with the notification on, when a timer ends")
+            }
+            Toggle(isOn: $trainingStrapRestBuzz) {
+                trainingLabel("Buzz the strap 5 seconds early", "waveform", hue: .cyan,
+                              caption: "The strap vibrates three times five seconds before a rest ends")
+            }
         }
     }
 
     var trainingDoubleTapToggle: some View {
-        Toggle(isOn: $trainingStrapDoubleTap) { trainingLabel("Strap double-tap completes a set", "hand.tap.fill") }
-            .accessibilityHint(Text("During a strength workout, a double-tap on the strap logs the next set"))
+        Toggle(isOn: $trainingStrapDoubleTap) {
+            trainingLabel("Strap double-tap completes a set", "hand.tap.fill",
+                          caption: "One buzz confirms it. A quick second tap is ignored.")
+        }
     }
 
     /// The level in force: nothing stored reads as everything.
@@ -212,30 +230,22 @@ extension SettingsPageContent {
     }
 
     var trainingKeepScreenOnToggle: some View {
-        Toggle(isOn: $workoutKeepScreenOn) { trainingLabel("Keep screen on during a workout", "sun.max.fill", hue: .yellow) }
-            .accessibilityHint("Stops the screen dimming while a workout is recording")
+        Toggle(isOn: $workoutKeepScreenOn) { trainingLabel("Keep screen on during a workout", "sun.max.fill", hue: .yellow,
+                                                                caption: "Uses more battery and leaves the unlocked screen visible.") }
     }
 
-    /// The new design's training page: each sub-group keeps its header, and every explained setting is its own
-    /// card with its explanation as the footer under it. Settings without an explanation share one card.
+    /// The new design's training page: four titled cards, and every setting that is not plain by its name says in one
+    /// sentence what it does.
     var trainingGroups: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            SettingsListGroup(title: "Logging sets",
-                              info: Text("RIR counts the repetitions left in reserve; RPE rates the set from 1 to 10. Off hides per-set effort entry and keeps ratings you already logged.")
-                              + Text.paragraphBreak
-                              + Text("A session rating improves load estimates when heart rate misses muscular effort. “When useful” asks after strength, swimming and other demanding sessions. You can always rate a session later.")
-                              + Text.paragraphBreak
-                              + Text("Changes training entry and display only. Saved weights remain in kilograms, so switching units never rewrites a workout.")
-                              + Text.paragraphBreak
-                              + Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")
-                              + Text.paragraphBreak
-                              + Text("The smallest jump each kind of equipment allows. The barbell uses two of your smallest plates.")) {
+            SettingsListGroup(title: "Logging sets") {
                 trainingSetEffortRow
                 trainingSessionRatingRow
-                trainingWeightUnitRow
                 trainingWeightStepRow
                 trainingWeightStepsRows
                 trainingNewExerciseSetsStepper
+                SettingsNavRow(icon: (symbol: "scalemass.fill", id: "training"), title: "Weight unit",
+                               value: trainingWeightUnit.label, page: .languageUnits)
             }
             SettingsListGroup(title: "Rest times") {
                 trainingDefaultRestStepper
@@ -255,10 +265,7 @@ extension SettingsPageContent {
                                page: .notifications)
                 #endif
             }
-            SettingsListGroup(title: "During a workout",
-                              info: Text("During strength training, a double-tap completes the next prepared set and one buzz confirms it. A quick second tap is ignored.")
-                              + Text.paragraphBreak
-                              + Text("Keeps the display awake only while a workout is recording. This uses more battery and leaves the unlocked screen visible.")) {
+            SettingsListGroup(title: "During a workout") {
                 trainingDoubleTapToggle
                 trainingKeepScreenOnToggle
                 SettingsPreviewTiles(title: "How much to show",
@@ -292,9 +299,6 @@ extension SettingsPageContent {
                                title: "Weights I have",
                                route: .ownedWeights)
             }
-            Text("Body weight, distance and temperature units are under Language & Units.")
-                .settingsCaption()
-                .padding(.horizontal, 6)
         }
         .font(StrandFont.body)
         .toggleStyle(SwitchToggleStyle(tint: StrandPalette.chargeColor))
@@ -314,10 +318,6 @@ extension SettingsPageContent {
                 rowDivider
                 trainingSessionRatingRow
                 Text("A session rating improves load estimates when heart rate misses muscular effort. “When useful” asks after strength, swimming and other demanding sessions. You can always rate a session later.")
-                    .settingsCaption()
-                rowDivider
-                trainingWeightUnitRow
-                Text("Changes training entry and display only. Saved weights remain in kilograms, so switching units never rewrites a workout.")
                     .settingsCaption()
                 rowDivider
                 trainingWeightStepRow
@@ -360,7 +360,7 @@ extension SettingsPageContent {
                 rowDivider
                 trainingGroupLabel("Strap")
                 trainingDoubleTapToggle
-                Text("During strength training, a double-tap completes the next prepared set and one buzz confirms it. A quick second tap is ignored.")
+                Text("One buzz confirms it. A quick second tap is ignored.")
                     .settingsCaption()
                 rowDivider
                 trainingGroupLabel("During a workout")
@@ -380,10 +380,10 @@ extension SettingsPageContent {
                                route: .equipment)
                 rowDivider
                 trainingKeepScreenOnToggle
-                Text("Keeps the display awake only while a workout is recording. This uses more battery and leaves the unlocked screen visible.")
+                Text("Uses more battery and leaves the unlocked screen visible.")
                     .settingsCaption()
                 rowDivider
-                Text("Body weight, distance and temperature units are under Language & Units.")
+                Text("Every unit, also the one for weights in training, is under Language & Units.")
                     .settingsCaption()
             }
             .toggleStyle(.switch)

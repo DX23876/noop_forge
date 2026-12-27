@@ -117,10 +117,10 @@ private fun StrandTone.badge(): ForgeBadgeTone = when (this) {
 @Composable
 internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettingsPage) -> Unit,
                                onOpenSub: (ForgeSettingsSub) -> Unit) {
-    // As iOS's `ForgeStrapSettingsView`: "Sync now" first, the connection card with its switches, then Continuous HRV and Power
-    // saving (no own Battery & Recording row), then Strap Actions and Devices, then heart-rate sharing last.
-    com.noop.ui.forge.ForgeHostedClassic { com.noop.ui.SyncStatusSection(viewModel) }
+    // As iOS's `ForgeStrapSettingsView`: the connection leads (whether the strap is there, once), then "Sync now", then
+    // Continuous HRV and Power saving (no own Battery & Recording row), Strap Actions and Devices, heart-rate sharing last.
     StrapConnectionSettings(viewModel, onOpenSub, withHeartRateSharing = false)
+    com.noop.ui.forge.ForgeHostedClassic { com.noop.ui.SyncStatusSection(viewModel, onStrapPage = true) }
     BatteryRecordingSettings(viewModel)
     val openBattery = LocalForgeOpenBattery.current
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
@@ -141,7 +141,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
 @Composable
 private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = Forge.colors
-    Box(Modifier.weight(1f).heightIn(min = 44.dp).alpha(if (enabled) 1f else 0.45f)
+    Box(Modifier.weight(1f).heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.45f)
             .background(if (primary) colors.accent else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
@@ -183,13 +183,20 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
                     }
                 }
             }
-            Text(stringResource(strapLinkDetailRes(live.encryptedBond, live.bonded, live.connected, live.scanning)),
+            // Without a link the pill above already says so; the sentence only says what to do.
+            Text(when (val detail = strapLinkDetailRes(live.encryptedBond, live.bonded, live.connected, live.scanning)) {
+                    R.string.fsp2_detail_previous -> StudioText.t("Put your strap nearby and tap Re-scan to reconnect.")
+                    R.string.fsp2_detail_none -> StudioText.t("Put your WHOOP nearby and tap Re-scan to pair.")
+                    else -> stringResource(detail)
+                 },
                  style = Forge.type.subhead, color = colors.textSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 StrapAction(stringResource(if (live.scanning) R.string.cx_searching else R.string.cx_re_scan), primary = true,
                             enabled = !live.scanning) { requestScan() }
-                StrapAction(stringResource(R.string.l10n_settings_screen_disconnect_ed28e068), primary = false,
-                            enabled = live.connected || live.bonded) { viewModel.disconnect() }
+                // Without a link there is nothing to disconnect.
+                if (live.connected || live.bonded) {
+                    StrapAction(stringResource(R.string.l10n_settings_screen_disconnect_ed28e068), primary = false) { viewModel.disconnect() }
+                }
             }
         }
         RowDivider()
@@ -286,8 +293,8 @@ private fun RestartStrapRow(viewModel: AppViewModel, live: com.noop.ble.LiveStat
 /** The way to heart-rate sharing, the last group of the Strap page as on iOS. */
 @Composable
 private fun HeartRateSharingLink(onOpen: (ForgeSettingsSub) -> Unit) {
-    SettingsCard(title = stringResource(R.string.fsp2_hrs_title), blurb = stringResource(R.string.fsp2_hrs_blurb)) {
-        LinkRow(stringResource(R.string.fsp2_hrs_title), null) { onOpen(ForgeSettingsSub.HeartRateSharing) }
+    SettingsCard(title = null, blurb = null) {
+        LinkRow(stringResource(R.string.fsp2_hrs_title), stringResource(R.string.fsp2_hrs_blurb)) { onOpen(ForgeSettingsSub.HeartRateSharing) }
     }
 }
 

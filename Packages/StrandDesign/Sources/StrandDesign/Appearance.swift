@@ -59,7 +59,7 @@ public enum SleepChartStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .classic:      return String(localized: "Classic", bundle: .module)
         case .filled:       return String(localized: "Fill", bundle: .module)
-        case .garminFilled: return String(localized: "Garmin Fill", bundle: .module)
+        case .garminFilled: return String(localized: "Blue and pink", bundle: .module)
         case .ribbon:       return String(localized: "Ribbon", bundle: .module)
         }
     }

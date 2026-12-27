@@ -37,7 +37,7 @@ final class CoreStrapTests: XCTestCase {
     /// The names the Android page reads by: every action, tone and night state it draws, and a headline for each finding.
     func testEveryStateOfStrapHealthHasWordsAndAtMostOneStep() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        for kind in [nil, "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack"] {
+        for kind in [nil, "well", "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack"] {
             let page = StrapHealthText.page(StrapHealthDemo.reading(kind: kind, now: now), now: now)
             XCTAssertFalse(page.headline.isEmpty)
             XCTAssertFalse(page.detail.isEmpty)
@@ -47,6 +47,15 @@ final class CoreStrapTests: XCTestCase {
         }
         let thin = StrapHealthText.page(StrapHealthDemo.reading(kind: "noPulse", now: now), now: now)
         let night = try XCTUnwrap(thin.night)
+        // One fact, one answer: without a strap Strap Health says what the Strap page says.
+        XCTAssertFalse(StrapHealthDemo.reading(kind: StrapHealthDemo.kind(nil, connected: false), now: now).facts.connected)
+        XCTAssertTrue(StrapHealthDemo.reading(kind: StrapHealthDemo.kind(nil, connected: true), now: now).facts.connected)
+        // A night that arrived whole is over before the last contact, whatever the clock says.
+        for hour in 0..<24 {
+            let moment = now.addingTimeInterval(TimeInterval(hour * 3_600))
+            let reading = StrapHealthDemo.reading(kind: "well", now: moment)
+            XCTAssertLessThanOrEqual(try XCTUnwrap(reading.night).end, try XCTUnwrap(reading.strap.lastContactTs))
+        }
         XCTAssertEqual(night.parts.map(\.share).reduce(0, +), 1, accuracy: 0.001)
         XCTAssertEqual(Set(night.parts.map(\.state)), Set(night.keys.map(\.state)))
         XCTAssertEqual(thin.tone, .attention)

@@ -7,6 +7,8 @@ struct FormRow<Control: View>: View {
     var icon: SettingsIcon? = nil
     let label: LocalizedStringKey
     var info: Text? = nil
+    /// One sentence under the name, in the new design (the classic look prints its own line under the row).
+    var caption: Text? = nil
     @ViewBuilder let control: Control
 
     var body: some View {
@@ -30,7 +32,7 @@ struct FormRow<Control: View>: View {
     @ViewBuilder
     private var labelView: some View {
         if NoopVisualStyle.skin == .forge {
-            SettingsRowLabel(icon: icon, title: Text(label), info: info)
+            SettingsRowLabel(icon: icon, title: Text(label), info: info, caption: caption)
         } else {
             Text(label)
                 .font(StrandFont.body)

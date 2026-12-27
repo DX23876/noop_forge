@@ -116,16 +116,19 @@ enum CoreStrap {
             guard let reader = ShadowSession.reader else { return "null" }
             let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)) ?? .current
             // The demo build has a history but no strap (`StrapHealthDemo`), as the iPhone's demo data.
-            let demo = args["demo"] as? Bool ?? false
+            let demo = args["demo"] as? Bool ?? false, facts = linkFacts(args)
             let battery = demo ? StrapHealthDemo.battery(now)
                 : CoreStrapBattery.status(args.merging(["now": now.timeIntervalSince1970]) { $1 })
             let window = await SleepWindowRead.current(
                 reader: reader, now: Int(now.timeIntervalSince1970),
                 alarmWakeMinute: (args["alarmWakeMinute"] as? NSNumber)?.intValue,
                 sleepNeedMinutes: (args["sleepNeedMinutes"] as? NSNumber)?.intValue)
-            var reading = await StrapHealth.read(reader: reader, facts: demo ? StrapHealthDemo.facts(now) : linkFacts(args),
+            var reading = await StrapHealth.read(reader: reader, facts: demo ? StrapHealthDemo.facts(now) : facts,
                                                  battery: battery, window: window, now: now)
-            if demo { reading = StrapHealthDemo.reading(kind: args["demoKind"] as? String, now: now) }
+            if demo {
+                let kind = StrapHealthDemo.kind(args["demoKind"] as? String, connected: facts.connected)
+                reading = StrapHealthDemo.reading(kind: kind, now: now)
+            }
             return CoreRead.json(StrapHealthText.page(reading, now: now, host: host))
         case "strap.radioText":
             // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
