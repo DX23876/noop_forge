@@ -10,7 +10,9 @@ import org.json.JSONObject
  */
 object CoreLearned {
     data class Line(val id: String, val source: String, val text: String, val note: String?, val actions: List<String>)
-    data class Section(val source: String, val title: String, val lines: List<Line>)
+    /** [folded] says nearly the same in every line and stands behind [foldText]; a tap opens it. */
+    data class Section(val source: String, val title: String, val lines: List<Line>,
+                       val folded: List<Line> = emptyList(), val foldText: String? = null)
 
     const val NOT_TRUE = "notTrue"
     const val FORGOTTEN = "forgotten"
@@ -75,16 +77,18 @@ object CoreLearned {
         val o = runCatching { JSONObject(raw ?: return null) }.getOrNull() ?: return null
         val list = o.optJSONArray("sections") ?: return null
         fun JSONObject.optStr(name: String): String? = if (isNull(name) || !has(name)) null else optString(name)
-        return (0 until list.length()).mapNotNull { i ->
-            val s = list.optJSONObject(i) ?: return@mapNotNull null
-            val rows = s.optJSONArray("lines") ?: return@mapNotNull null
-            val lines = (0 until rows.length()).mapNotNull { j ->
+        fun lines(rows: org.json.JSONArray): List<Line> =
+            (0 until rows.length()).mapNotNull { j ->
                 val l = rows.optJSONObject(j) ?: return@mapNotNull null
                 val actions = l.optJSONArray("actions")
                 Line(l.optString("id"), l.optString("source"), l.optString("text"), l.optStr("note"),
                      if (actions == null) emptyList() else (0 until actions.length()).map { actions.optString(it) })
             }
-            Section(s.optString("source"), s.optString("title"), lines)
+        return (0 until list.length()).mapNotNull { i ->
+            val s = list.optJSONObject(i) ?: return@mapNotNull null
+            val rows = s.optJSONArray("lines") ?: return@mapNotNull null
+            Section(s.optString("source"), s.optString("title"), lines(rows),
+                    s.optJSONArray("folded")?.let(::lines).orEmpty(), s.optStr("foldText"))
         }
     }
 }

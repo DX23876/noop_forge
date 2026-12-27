@@ -61,7 +61,9 @@ enum JournalWhatWorksText {
         case .clear, .tendency:
             guard let row = s.row else { return Line(id: s.behaviourId, name: name, verdict: s.verdict.rawValue, text: "", note: nil) }
             let step = JournalInsights.stepText(row.behaviourId, unit: unit, languageTag: languageTag)
-            text = effect(row, step: step, languageTag: languageTag)
+            // "for each drink more": English drops the one, the other languages keep it ("je 1 Getränk mehr").
+            let one = languageTag.hasPrefix("en") && step.hasPrefix("1 ")
+            text = effect(row, step: one ? String(step.dropFirst(2)) : step, languageTag: languageTag)
             note = [days(row), s.verdict == .clear
                         ? String(localized: "Clear: very unlikely to be chance.")
                         : String(localized: "A first tendency: it could still be chance.")].joined(separator: " ")
@@ -85,8 +87,9 @@ enum JournalWhatWorksText {
 
     /// What a behaviour still collecting needs, by the engine's own count.
     static func needs(_ days: Int, side: String?) -> String {
-        side == "without" ? String(localized: "Needs \(days) more days without it.")
-                          : String(localized: "Needs \(days) more days with it.")
+        if days == 1 { return side == "without" ? String(localized: "Needs one more day without it.") : String(localized: "Needs one more day with it.") }
+        return side == "without" ? String(localized: "Needs \(days) more days without it.")
+                                 : String(localized: "Needs \(days) more days with it.")
     }
 
     // MARK: - The effect sentence (the journal's own wording, `JournalEffectText`)
@@ -217,9 +220,17 @@ enum ForgeUnlocksText {
                         : String(localized: "Learned on \(day).")
     }
 
+    /// From how many on the entries of the journal that need more days stand behind one line.
+    static let foldsFrom = 3
+    /// That one line. A tap opens it.
+    static func waiting(_ count: Int) -> String { String(localized: "\(count) things in your journal need more days before Forge can say what works.") }
+
     /// What is still missing, for the learned page's "Not yet".
     static func missing(_ m: ForgeUnlocks.Missing, name: String) -> String {
         switch m.need {
+        case .daysWith where m.count == 1: return String(localized: "What works for \(name): needs one more day with it.")
+        case .daysWithout where m.count == 1: return String(localized: "What works for \(name): needs one more day without it.")
+        case .historyDays where m.count == 1: return String(localized: "Patterns: the first search needs one more day of history.")
         case .daysWith:
             return String(localized: "What works for \(name): needs \(m.count ?? 0) more days with it.")
         case .daysWithout:
@@ -238,7 +249,7 @@ enum ForgeUnlocksText {
     static func learnedLines(reader: StoreReader, now: Date, patternsShown: Bool, languageTag: String,
                              name: (String) -> String)
         async -> (unlocks: [LearnedAboutYouText.Line], whatWorks: [LearnedAboutYouText.Line],
-                  notYet: [LearnedAboutYouText.Line]) {
+                  notYet: [LearnedAboutYouText.Line], waiting: [LearnedAboutYouText.Line]) {
         let page = await ForgeUnlocks.page(reader: reader, now: now, patternsShown: patternsShown)
         let settings = Dictionary(((try? await reader.store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
                                   uniquingKeysWith: { _, b in b })
@@ -255,10 +266,13 @@ enum ForgeUnlocksText {
                                             source: LearnedAboutYou.Source.whatWorks.rawValue,
                                             text: line.name + ": " + line.text, note: line.note, actions: [])
         }
-        let notYet = page.missing.map { m in
+        // Nearly the same sentence for everything in the journal: from three on they stand behind one line.
+        func waits(_ m: ForgeUnlocks.Missing) -> Bool { m.need == .daysWith || m.need == .daysWithout }
+        let folds = page.missing.filter(waits).count >= foldsFrom
+        func line(_ m: ForgeUnlocks.Missing) -> LearnedAboutYouText.Line {
             LearnedAboutYouText.Line(id: "notYet.\(m.id)", source: LearnedAboutYou.Source.notYet.rawValue,
                                      text: missing(m, name: m.subject.map(name) ?? ""), note: nil, actions: [])
         }
-        return (unlocks, works, notYet)
+        return (unlocks, works, page.missing.filter { !folds || !waits($0) }.map(line), folds ? page.missing.filter(waits).map(line) : [])
     }
 }

@@ -31,6 +31,9 @@ enum LearnedAboutYouText {
         let source: String
         let title: String
         let lines: [Line]
+        /// Lines that say nearly the same, behind `foldText`: a tap opens them. Empty for every other section.
+        var folded: [Line] = []
+        var foldText: String?
     }
 
     struct Words: Equatable, Encodable {
@@ -66,8 +69,10 @@ enum LearnedAboutYouText {
         let order: [LearnedAboutYou.Source] = [.unlocks, .effects, .whatWorks, .plan, .feedback, .activity, .sleep,
                                                .workouts, .patterns, .suggestions, .memory, .notYet]
         return Words(sections: order.compactMap { source in
-            guard let rows = lines[source], !rows.isEmpty else { return nil }
-            return Section(source: source.rawValue, title: title(source), lines: rows)
+            let rows = lines[source] ?? [], folded = source == .notYet ? learned.waiting : []
+            guard !rows.isEmpty || !folded.isEmpty else { return nil }
+            return Section(source: source.rawValue, title: title(source), lines: rows, folded: folded,
+                           foldText: folded.isEmpty ? nil : ForgeUnlocksText.waiting(folded.count))
         })
     }
 

@@ -14,6 +14,7 @@ struct LearnedAboutYouView: View {
     @State private var words: LearnedAboutYouText.Words?
     /// Lines the wearer just marked, hidden at once while the mark is written.
     @State private var hidden: Set<String> = []
+    @State private var unfolded = false
     @State private var pending: Pending?
     @State private var undoTimer: Task<Void, Never>?
     /// The last store write; each write waits for the one before, so a quick "Undo" never lands before its mark.
@@ -33,7 +34,9 @@ struct LearnedAboutYouView: View {
     private var sections: [LearnedAboutYouText.Section] {
         (words?.sections ?? []).compactMap { section in
             let lines = section.lines.filter { !hidden.contains($0.id) }
-            return lines.isEmpty ? nil : LearnedAboutYouText.Section(source: section.source, title: section.title, lines: lines)
+            guard !lines.isEmpty || !section.folded.isEmpty else { return nil }
+            return LearnedAboutYouText.Section(source: section.source, title: section.title, lines: lines,
+                                               folded: section.folded, foldText: section.foldText)
         }
     }
 
@@ -129,8 +132,32 @@ struct LearnedAboutYouView: View {
                 ForEach(section.lines, id: \.id) { line in
                     lineRow(line)
                 }
+                if let text = section.foldText {
+                    foldRow(text)
+                    if unfolded { ForEach(section.folded, id: \.id) { lineRow($0) } }
+                }
             }
         }
+    }
+
+    /// One line for many that say nearly the same.
+    private func foldRow(_ text: String) -> some View {
+        Button { withAnimation(.easeInOut(duration: 0.2)) { unfolded.toggle() } } label: {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                Text(verbatim: text)
+                    .font(SettingsRowFont.value).foregroundStyle(StrandPalette.textPrimary)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.down")
+                    .font(.system(.footnote, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
+                    .rotationEffect(.degrees(unfolded ? 180 : 0)).accessibilityHidden(true)
+            }
+            .padding(.vertical, NoopMetrics.space3)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(unfolded ? Text("Expanded") : Text("Collapsed"))
     }
 
     private func lineRow(_ line: LearnedAboutYouText.Line) -> some View {

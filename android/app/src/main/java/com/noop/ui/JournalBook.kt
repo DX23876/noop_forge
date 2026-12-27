@@ -1246,6 +1246,9 @@ internal object JournalEffectText {
     /** How far an entry is from its first insight, without streaks or points. */
     fun progress(context: Context, p: CoreJournal.Progress, name: String): String {
         val withIt = p.side == "with"
+        if (p.daysNeeded == 1) return com.noop.core.StudioText.t(
+            if (p.nextStage == "clear") { if (withIt) "%@: one more day with it until it is clear." else "%@: one more day without it until it is clear." }
+            else { if (withIt) "%@: one more day with it, then a first tendency." else "%@: one more day without it, then a first tendency." }, name)
         val res = if (p.nextStage == "clear") {
             if (withIt) R.string.jb_progress_clear_with else R.string.jb_progress_clear_without
         } else {

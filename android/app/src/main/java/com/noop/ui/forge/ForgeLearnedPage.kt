@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,11 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,12 +34,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreLearned
+import com.noop.core.StudioText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -119,7 +127,7 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
 
     val shown = sections?.mapNotNull { s ->
         val lines = s.lines.filter { it.id !in hidden }
-        if (lines.isEmpty()) null else s.copy(lines = lines)
+        if (lines.isEmpty() && s.folded.isEmpty()) null else s.copy(lines = lines)
     }
 
     if (accuracyOpen) {
@@ -148,8 +156,9 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
                             section.lines.forEachIndexed { i, line ->
                                 LearnedRow(line, onMark = { act(line.id, it) },
                                            onTakeBack = { act(line.id, CoreLearned.FORGOTTEN, takenBack = true) })
-                                if (i < section.lines.lastIndex) HubDivider(inset = ForgeMetrics.space4)
+                                if (i < section.lines.lastIndex || section.foldText != null) HubDivider(inset = ForgeMetrics.space4)
                             }
+                            section.foldText?.let { FoldedLines(it, section.folded) }
                         }
                     }
                     Text(stringResource(R.string.learned_footnote), style = Forge.type.footnote, color = colors.textSecondary)
@@ -170,6 +179,24 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                         .padding(horizontal = ForgeMetrics.screenPadding, vertical = ForgeMetrics.space3))
         }
+    }
+}
+
+/** One line for many that say nearly the same (iOS `foldRow`); a tap opens them. */
+@Composable
+private fun FoldedLines(text: String, lines: List<CoreLearned.Line>) {
+    val colors = Forge.colors
+    var open by rememberSaveable { mutableStateOf(false) }
+    val state = StudioText.t(if (open) "Expanded" else "Collapsed")
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }
+            .semantics { stateDescription = state }.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.Top) {
+        Text(text, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+        Icon(Icons.Rounded.ExpandMore, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp).rotate(if (open) 180f else 0f))
+    }
+    if (open) lines.forEach {
+        HubDivider(inset = ForgeMetrics.space4)
+        LearnedRow(it, onMark = {}, onTakeBack = {})
     }
 }
 
