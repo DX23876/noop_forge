@@ -43,6 +43,21 @@ public enum Loadable: Codable, Equatable, Sendable {
 
     public var lightest: Double { down(to: 0) }
 
+    /// `kg` with the weights there are below and above it, lightest first: what a minus and a plus step through.
+    public func around(_ kg: Double, below: Int = 6, above: Int = 10) -> [Double] {
+        var out = [kg]
+        for _ in 0..<below {
+            let lighter = down(to: out[0] - 0.01)
+            guard lighter > 0, lighter < out[0] - 0.001 else { break }
+            out.insert(lighter, at: 0)
+        }
+        for _ in 0..<above {
+            guard let last = out.last, let heavier = next(above: last), heavier > last + 0.001 else { break }
+            out.append(heavier)
+        }
+        return out
+    }
+
     /// The plates on each side, for a bar.
     public func platesPerSide(_ kg: Double) -> [Double]? {
         guard case .bar(let bar, let pairs) = self else { return nil }

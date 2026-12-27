@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -108,6 +109,7 @@ private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolea
         val s = snapshot ?: run { if (!read) ForgePageLoading(cards = 3); return@SettingsColumn }
         NextUp(s, onStart, onOpenPlan)
         StrengthOffersCard(round)
+        StrengthTestWeekCard()
         round.cards?.week?.let { StrengthWeekCard(it) }
         Volume(s.weeklyTonnes, s.fourWeekChange, s.weeklyTonnesEnds)
         val recent = s.sessions.sortedByDescending { it.startTs }.take(3)
@@ -129,6 +131,12 @@ private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolea
             HubRow(Icons.Rounded.Accessibility, colors.effort, stringResource(R.string.forge_so_muscles),
                    stringResource(R.string.forge_so_muscles_detail), onOpenMuscles)
             HubDivider()
+            val openDest = LocalForgeOpenDest.current
+            if (openDest != null && pageReady("strengthTest")) {
+                HubRow(Icons.Rounded.MonitorWeight, colors.effort, MoreDest.StrengthTest.pageTitle(),
+                       StudioText.t("A week of light sets that finds your start weights")) { openDest(MoreDest.StrengthTest) }
+                HubDivider()
+            }
             HubRow(Icons.AutoMirrored.Rounded.DirectionsRun, colors.effort, StudioText.t("Strength for endurance"),
                    StudioText.t("For runners and cyclists, up to the race"), onOpenEndurance)
             HubDivider()

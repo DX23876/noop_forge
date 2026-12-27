@@ -61,6 +61,18 @@ extension StudioController {
             }
     }
 
+    /// Whether the followed plan has a lift nobody knows a weight for: none in the plan and none worked out from earlier training.
+    /// Only then the test week is offered by itself.
+    var planLacksWeights: Bool {
+        guard let active else { return false }
+        return active.week(active.weekIndexOrNext(of: today)).contains { s in
+            guard case .strength(let c) = s.content else { return false }
+            return c.exercises.contains { e in
+                takesWeight(e.exerciseId) && !e.sets.contains { $0.weightKg != nil } && profile.oneRepMax(ofExercise: e.exerciseId, catalog: exercises) == nil
+            }
+        }
+    }
+
     /// The repetitions the plan asks for, the top of the range; ten without a plan.
     func plannedReps(_ exerciseId: String) -> Int {
         guard let active else { return 10 }

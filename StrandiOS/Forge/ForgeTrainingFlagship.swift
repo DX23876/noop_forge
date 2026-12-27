@@ -24,6 +24,7 @@ struct ForgeTrainingFlagship: View {
     /// A line under "Start training" names today's session already, and its page asks the coach as well.
     var daySuggested = false
     @State private var opensRunWalk = false
+    @State private var opensTestWeek = false
     @WatchedRepository(.refresh, .data(.strength), .data(.workouts)) private var repo: Repository
     @EnvironmentObject private var profileStore: ProfileStore
     /// The walking and running plans as the last read in this run found them (`ForgeLastValues`), so the section
@@ -128,6 +129,7 @@ struct ForgeTrainingFlagship: View {
                 }
             }
             StrengthOffersCard(model: round)
+            StrengthTestWeekCard { opensTestWeek = true }
             if let walk { ForgePlanTodayCard(state: walk, onSettings: { editingLadder = .walk }) { reload() } }
             if let run { ForgePlanTodayCard(state: run, onSettings: { editingLadder = .run }) { reload() } }
             if !(plansRead && hub.loaded), studio.active == nil, walk == nil, run == nil, !hasStrength {
@@ -146,6 +148,7 @@ struct ForgeTrainingFlagship: View {
         // A strength session moves the plan's rows without a refresh of the repository, so the key counts them too.
         .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
         .navigationDestination(isPresented: $opensRunWalk) { ForgeRunWalkPage() }
+        .navigationDestination(isPresented: $opensTestWeek) { StrengthTestWeekPage() }
         .sheet(item: $setup) { kind in
             TrainingLadderSetupSheet(kind: kind) { reload() }
         }
