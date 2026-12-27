@@ -1,4 +1,4 @@
-{"open_at_most": 509, "texts": [
+{"open_at_most": 507, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -419,8 +419,6 @@
   {"text": "Charge, Effort and Rest (and how they differ from WHOOP).", "file": "SettingsView.swift", "why": "open"},
   {"text": "About Apple Watch data", "file": "SettingsView.swift", "why": "open"},
   {"text": "Use Forge with just an Apple Watch. What it's great at, and where it's lighter than a strap.", "file": "SettingsView.swift", "why": "open"},
-  {"text": "What each strap can do", "file": "SettingsView.swift", "why": "open"},
-  {"text": "WHOOP 4.0 compared with 5.0 and MG.", "file": "SettingsView.swift", "why": "open"},
   {"text": "Device details for bug reports, and what to expect from a sideloaded app.", "file": "SettingsView.swift", "why": "open"},
   {"text": "Other sources Forge reads, and the space it uses.", "file": "SettingsView.swift", "why": "open"},
   {"text": "WHOOP export, files and other wearables", "file": "SettingsView.swift", "why": "open"},
