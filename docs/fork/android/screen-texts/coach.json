@@ -317,5 +317,6 @@
   {"text": "Morning note", "file": "ForgeCoachWhySheet.swift", "why": "open"},
   {"text": "Notes after workouts", "file": "ForgeCoachWhySheet.swift", "why": "open"},
   {"text": "Coach settings, memory and usage", "file": "ForgeCoachWhySheet.swift", "why": "open"},
-  {"text": "Why am I seeing this?", "file": "ForgeCoachWhySheet.swift", "why": "open"}
+  {"text": "Why am I seeing this?", "file": "ForgeCoachWhySheet.swift", "why": "open"},
+  {"text": "You'll need to paste it again to reconnect. This is different from Disconnect, which keeps the key.", "file": "CoachSettingsView+Access.swift", "why": "words: The key is deleted from this phone. You'll need to paste it again to reconnect. (Disconnect deletes the key there too, so the iPhone's second sentence would be wrong.)"}
 ]}

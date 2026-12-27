@@ -25,6 +25,7 @@ struct ForgeWeeklyReportView: View {
         ?? ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.restByDay ?? [:]
     /// Rest has been read once; until then its ring would show a week without nights.
     @State private var restKnown = false
+    @State private var scrolledPast = false
     /// The day a tap on one of the week's charts opens.
     @State private var openedDay: OpenedDay?
     @State private var workouts: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.workouts")) ?? []
@@ -65,9 +66,10 @@ struct ForgeWeeklyReportView: View {
 
     var body: some View {
         let w = weeks
+        let title = weekTitle(w.this)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header(w.this)
+                ForgeDetailHeader(overline: weekDates(w.this), title: title, scrolledPast: $scrolledPast)
                 GoalHeroImage(name: "weeklyReportPhoto")
                     .frame(height: NoopMetrics.tileHeight)
                     .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
@@ -87,7 +89,7 @@ struct ForgeWeeklyReportView: View {
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))
-        .navigationBarTitleDisplayMode(.inline)
+        .forgeDetailBar(title: title, showsTitle: scrolledPast)
         .navigationDestination(item: $openedDay) { opened in
             ForgeScoreDayHost(kind: opened.kind, day: opened.day) { ForgeScoreToday(kind: opened.kind, onAsk: onAsk) }
         }
@@ -121,17 +123,15 @@ struct ForgeWeeklyReportView: View {
             prefs: GoalPreferences.standard, plan: DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)))
     }
 
-    private func header(_ week: ForgeWeekly.Week) -> some View {
-        let first = Self.parse(week.days.first)
-        let last = Self.parse(week.days.last)
-        return VStack(alignment: .leading, spacing: 2) {
-            if let first, let last {
-                Text(String(localized: "\(first.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))) to \(last.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))"))
-                    .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
-                Text("Week \(calendar.component(.weekOfYear, from: first))")
-                    .font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text)
-            }
-        }
+    private func weekTitle(_ week: ForgeWeekly.Week) -> String {
+        guard let first = Self.parse(week.days.first) else { return AppPages.title(.weeklyReport) }
+        return String(localized: "Week \(calendar.component(.weekOfYear, from: first))")
+    }
+
+    private func weekDates(_ week: ForgeWeekly.Week) -> String? {
+        guard let first = Self.parse(week.days.first), let last = Self.parse(week.days.last) else { return nil }
+        func day(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)) }
+        return String(localized: "\(day(first)) to \(day(last))")
     }
 
     /// The prototype's top card: the coach's weekly review when there is one, the week's three averages as

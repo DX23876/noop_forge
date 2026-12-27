@@ -232,7 +232,7 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
         Text(stringResource(R.string.forge_momentum_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         when {
             !state.loaded -> ForgeCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.forge_momentum_loading), style = Forge.type.headline, color = Forge.colors.text)
+                Text(com.noop.core.StudioText.t("Finding what matters today"), style = Forge.type.headline, color = Forge.colors.text)
             }
             messages == null -> ForgeCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_momentum_unavailable), style = Forge.type.body, color = Forge.colors.textSecondary)

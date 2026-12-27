@@ -25,6 +25,8 @@ struct AgeLessAboutSheet: View {
     /// How mortality risk becomes an age: the "effective age" method.
     private static let method = URL(string: "https://doi.org/10.1186/s12911-016-0342-z")!
 
+    @State private var pageTop = PageTop()
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -56,8 +58,10 @@ struct AgeLessAboutSheet: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(NoopMetrics.space4)
+                .pageTopColumn(pageTop)
             }
             .background(StrandPalette.surfaceBase)
+            .pageTopBar(Text("AgeLess"), pageTop)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
