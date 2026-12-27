@@ -284,7 +284,7 @@
     },
     "breathe": {
       "ios": ["Strand/Screens/BreathingView.swift", "Strand/Screens/BiofeedbackController.swift", "Strand/Screens/BiofeedbackPrefs.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/BreatheScreen.kt", "android/app/src/main/java/com/noop/ui/BiofeedbackPrefs.kt", "android/app/src/main/java/com/noop/ui/BreathProtocolL10n.kt", "android/app/src/main/java/com/noop/ui/CalmMetronome.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/BreatheScreen.kt", "android/app/src/main/java/com/noop/ui/BreatheSetup.kt", "android/app/src/main/java/com/noop/ui/BiofeedbackPrefs.kt", "android/app/src/main/java/com/noop/ui/BreathProtocolL10n.kt", "android/app/src/main/java/com/noop/ui/CalmMetronome.kt"]
     },
     "water-caffeine": {
       "ios": ["Strand/Screens/HydrationView.swift", "Strand/Screens/WaterText.swift", "Strand/Screens/CaffeineLogCard.swift"],
