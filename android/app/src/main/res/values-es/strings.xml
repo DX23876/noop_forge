@@ -364,25 +364,16 @@
     <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">VFC</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Una meta simple que se ajusta a tu esfuerzo. Orientación general de bienestar, no consejo médico.</string>
-    <string name="l10n_hydration_screen_bottle_3b8ac6c7">Botella</string>
     <string name="l10n_hydration_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Despejado hoy</string>
-    <string name="l10n_hydration_screen_cup_04b95071">Taza</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">Cantidad personalizada</string>
-    <string name="l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e">Introduzca cualquier cantidad de 1 a %1$s ml.</string>
     <string name="l10n_hydration_screen_hydration_bdfb040f">Hidratación</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">%1$s%% del objetivo de hoy</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde">%1$s%% del objetivo de hoy</string>
     <string name="l10n_hydration_screen_log_8bf95ea3">Diario</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">Registrado hoy</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">Desde Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Mililitros (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Aún no hay bebidas registradas. Toca Sorbo, Taza o Botella para empezar.</string>
-    <string name="l10n_hydration_screen_no_history_yet_933f417e">Aún no hay historial.</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">Sorbo</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Sorbo %1$s ml · Taza %2$s ml · Botella %3$s ml</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
-    <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Deshacer último (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">Aquí la “dosis” es el horario (más tarde en el día = más fuerte), no los miligramos.</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">Todo aquí es un patrón en sus propios días registrados: una asociación con una effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">Análisis</string>
@@ -5897,7 +5888,6 @@
     <string name="forge_w_under_rings">Bajo los anillos</string>
     <string name="forge_w_after_timeline">Tras el día</string>
     <string name="forge_w_hydration">Hidratación</string>
-    <string name="forge_w_of_litres">de %1$s L</string>
     <string name="forge_w_coach_note">Nota del coach</string>
     <string name="forge_w_no_note">Aún no hay notas.</string>
     <string name="forge_w_years">años</string>
@@ -7635,7 +7625,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp6_sub_strap">Conexión, registro, batería, doble toque, pasos</string>
     <string name="fsp6_sub_battery">Ahorro de energía y VFC continua</string>
     <string name="fsp6_sub_actions">Doble toque y detección de siestas</string>
-    <string name="fsp6_sub_today">Tarjetas opcionales en Hoy</string>
+    <string name="fsp6_sub_today">Valores, tarjetas y pestañas</string>
     <string name="fsp6_sub_coach">Proveedor, modelo y memoria</string>
     <string name="fsp6_sub_language">Idioma, reloj, inicio de semana y unidades</string>
     <string name="fsp6_sub_appearance">Tema, fondo, gráficos y movimiento</string>
@@ -8419,7 +8409,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_log_water_today">Agua hoy</string>
     <string name="forge_log_plus_cup">+ Taza</string>
     <string name="forge_log_plus_bottle">+ Botella</string>
-    <string name="forge_log_water_litres">%1$s L</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">Dormido anoche</string>
     <string name="forge_sh_asleep_days">Dormido, %1$s</string>

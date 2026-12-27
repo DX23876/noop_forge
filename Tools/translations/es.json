@@ -6479,7 +6479,6 @@
   "All strap data": "Todos los datos de la pulsera",
   "All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.": "Se borran todos los datos de la pulsera, los registros, el coach y tus ajustes. No se puede deshacer. Forge se cierra y, cuando lo abras de nuevo, empezará con la configuración inicial.",
   "All you had, %lld": "Todo lo que tenías, %lld",
-  "Amount (ml)": "Cantidad (ml)",
   "An estimate from today's effort and your last %lld scored nights, not a measurement.": "Una estimación a partir del Effort de hoy y de tus últimas %lld noches puntuadas, no una medición.",
   "Answered: %@": "Respondido: %@",
   "Answers to your reports": "Respuestas a tus informes",
@@ -6593,8 +6592,6 @@
   "Loading strap history: %lld %%. Keep the strap close to this phone until it is done.": "Cargando el historial de la pulsera: %lld %%. Mantén la pulsera cerca de este teléfono hasta que termine.",
   "Log Water": "Registrar agua",
   "Log it with +": "Regístralo con +",
-  "Log water you drank, in millilitres.": "Registra el agua que bebiste, en mililitros.",
-  "Logged %lld ml of water. Today: %lld ml.": "Registrados %lld ml de agua. Hoy: %lld ml.",
   "Logged in your Lab Book: %@ %@%@, %@": "Registrado en tu Libro del Laboratorio: %@ %@%@, %@",
   "Logged in your journal: %@ %@, %@": "Registrado en tu diario: %@ %@, %@",
   "Logged in your journal: %@, no, %@": "Registrado en tu diario: %@, no, %@",
@@ -8735,5 +8732,6 @@
   "Log %@ of water": "Registrar %@ de agua",
   "Undo last (%@)": "Deshacer el último (%@)",
   "Amount (%@)": "Cantidad (%@)",
-  "Enter any amount from 1 to %@.": "Introduce una cantidad de 1 a %@."
+  "Enter any amount from 1 to %@.": "Introduce una cantidad de 1 a %@.",
+  "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.": "La tarjeta bajo los anillos dice qué te conviene hoy y por qué, medido frente a tu semana y tu objetivo. Desliza para apartarla cuando la hayas leído. Si tu coach te propone un entrenamiento, puedes aceptarlo ahí. Toca la tarjeta para cambiarlo o elegir otro."
 }

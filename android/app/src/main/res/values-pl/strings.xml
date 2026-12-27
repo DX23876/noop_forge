@@ -499,25 +499,16 @@
     <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Prosty cel, który dostosowuje się do Twojego wysiłku. Ogólne wskazówki dotyczące dobrego samopoczucia, a nie porada lekarska.</string>
-    <string name="l10n_hydration_screen_bottle_3b8ac6c7">Butelka</string>
     <string name="l10n_hydration_screen_cancel_77dfd213">Anuluj</string>
     <string name="l10n_hydration_screen_clear_today_1be870ea">Dzisiaj jasno</string>
-    <string name="l10n_hydration_screen_cup_04b95071">Filiżanka</string>
     <string name="l10n_hydration_screen_custom_amount_f7219236">Niestandardowa kwota</string>
-    <string name="l10n_hydration_screen_enter_any_amount_from_1_to_a85a639e">Wprowadź dowolną ilość od 1 do %1$s ml.</string>
     <string name="l10n_hydration_screen_hydration_bdfb040f">Uwodnienie</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_416d2889">%1$s procent dzisiejszego celu</string>
     <string name="l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde">%1$s%% dzisiejszego celu</string>
     <string name="l10n_hydration_screen_log_8bf95ea3">Dziennik</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">Zalogowano dzisiaj</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">Z Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Mililitry (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Nie zarejestrowano jeszcze żadnych napojów. Kliknij Łyk, Kubek lub Butelka, aby rozpocząć.</string>
-    <string name="l10n_hydration_screen_no_history_yet_933f417e">Nie ma jeszcze historii.</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">Łyk</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Łyk %1$s ml · Kubek %2$s ml · Butelka %3$s ml</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
-    <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Cofnij ostatnie (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">„Dawka” oznacza tutaj czas (później dnia = mocniejsza), a nie miligramy.</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">Wszystko tutaj jest wzorcem w twoich własnych zarejestrowanych dniach: powiązanie z effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">Spostrzeżenia</string>
@@ -5907,7 +5898,6 @@
     <string name="forge_w_under_rings">Pod pierścieniami</string>
     <string name="forge_w_after_timeline">Po przebiegu dnia</string>
     <string name="forge_w_hydration">Uwodnienie</string>
-    <string name="forge_w_of_litres">z %1$s L</string>
     <string name="forge_w_coach_note">Notatka trenera</string>
     <string name="forge_w_no_note">Jeszcze nie ma notatki.</string>
     <string name="forge_w_years">lat</string>
@@ -7665,7 +7655,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp6_sub_strap">Połączenie, zapis, bateria, podwójne stuknięcie, kroki</string>
     <string name="fsp6_sub_battery">Oszczędzanie energii i ciągła HRV</string>
     <string name="fsp6_sub_actions">Dwukrotne stuknięcie i wykrywanie drzemek</string>
-    <string name="fsp6_sub_today">Opcjonalne karty na Dzisiaj</string>
+    <string name="fsp6_sub_today">Wartości, karty i zakładki</string>
     <string name="fsp6_sub_coach">Dostawca, model i pamięć</string>
     <string name="fsp6_sub_language">Język, zegar, początek tygodnia i jednostki</string>
     <string name="fsp6_sub_appearance">Motyw, tło, wykresy i ruch</string>
@@ -8461,7 +8451,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_log_water_today">Woda dziś</string>
     <string name="forge_log_plus_cup">+ Kubek</string>
     <string name="forge_log_plus_bottle">+ Butelka</string>
-    <string name="forge_log_water_litres">%1$s L</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">Sen ostatniej nocy</string>
     <string name="forge_sh_asleep_days">Sen, %1$s</string>

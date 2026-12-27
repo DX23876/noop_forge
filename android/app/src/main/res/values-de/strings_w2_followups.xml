@@ -17,10 +17,8 @@
     <string name="w2_age_days">vor %d T</string>
     <string name="w2_scores_from">Werte von %s</string>
     <string name="w2_shortcut_water">Wasser eintragen</string>
-    <string name="w2_shortcut_water_long">250 ml Wasser eintragen</string>
     <string name="w2_shortcut_rate">Workout bewerten</string>
     <string name="w2_shortcut_rate_long">Dein letztes Workout bewerten</string>
-    <string name="w2_shortcut_water_done">%1$d ml Wasser eingetragen. Heute: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">In den letzten anderthalb Tagen hat kein Workout geendet.</string>
     <string name="w2_shortcut_not_saved">Nicht gespeichert. Öffne Forge und versuch es noch einmal.</string>
     <string name="w2_missed_title">Noch offen von den letzten Tagen</string>
