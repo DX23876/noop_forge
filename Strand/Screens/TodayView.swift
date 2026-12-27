@@ -2827,7 +2827,7 @@ struct TodayView: View {
             if let m = hostedSleepModel {
                 ConsistencyCard(model: m)
             } else {
-                hostedSleepPlaceholder(title: "Consistency", overline: "Sleep")
+                hostedSleepPlaceholder(title: "Regularity", overline: "Sleep")
             }
         }
     }

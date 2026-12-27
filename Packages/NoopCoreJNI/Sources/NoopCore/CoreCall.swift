@@ -710,7 +710,7 @@ public enum CoreCall {
         }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
-        if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {
+        if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" || op == "sleep.nightRegularity" {
             return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
         }
         if op.hasPrefix("activity."), let handled = await CoreActivityCost.run(op, args: args, reader: reader) { return handled }

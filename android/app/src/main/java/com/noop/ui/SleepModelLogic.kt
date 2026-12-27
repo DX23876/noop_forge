@@ -8,7 +8,6 @@ import com.noop.analytics.SleepStageTotals
 import com.noop.data.DailyMetric
 import com.noop.data.SleepSession
 import com.noop.data.WhoopRepository
-import java.util.Calendar
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.max
@@ -98,9 +97,8 @@ internal fun buildSleepModel(
     // Actual asleep minutes from blocks outside each day's canonical main-night group. They repay
     // debt without changing DailyMetric.totalSleepMin, which remains the Rest/headline main-night figure.
     napSleepMinByDay: Map<String, Double> = emptyMap(),
-    // #sleep-consistency-parity: the full session list (onset times), used by the consistency FALLBACK
-    // (bedtime-onset spread). Defaults empty for callers/tests that only exercise the imported path.
-    sessions: List<SleepSession> = emptyList(),
+    // The night's regularity from the core (`nightRegularity`), the one figure every sleep page names.
+    regularity: Metric = Metric(null, null, null, emptyList()),
     // Today's logical-day key, the anchor for each tile's staleness bound (see [metric]). Injectable so
     // tests can pin the clock instead of depending on the day they happen to run.
     todayKey: String = logicalDayKeyNow(),
@@ -184,17 +182,6 @@ internal fun buildSleepModel(
     val efficiency = metric(days, todayKey) { d ->
         d.efficiency?.let { if (it <= 1.0) it * 100.0 else it }
     }
-    val consistency = run {
-        // Prefer the imported sleep_consistency series, but only when it covers the latest
-        // night — otherwise "latest" would silently be a months-old import-era value.
-        val lastDay = days.lastOrNull()?.day
-        if (lastDay != null && imported.consistency[lastDay] != null) {
-            val series = days.mapNotNull { imported.consistency[it.day] }
-            Metric(series.lastOrNull(), null, mean(series), series)
-        } else {
-            consistencySeries(sessions)
-        }
-    }
     val hoursVsNeeded = metric(days, todayKey) { d ->
         val need = imported.needMin[d.day] ?: needMin   // imported need wins per day
         d.totalSleepMin?.takeIf { it > 0.0 && need > 0.0 }?.let { it / need * 100.0 }
@@ -260,7 +247,7 @@ internal fun buildSleepModel(
         efficiencyText = efficiency.latest?.let { "${it.roundToInt()}%" } ?: "—",
         performance = performance,
         efficiency = efficiency,
-        consistency = consistency,
+        consistency = regularity,
         hoursVsNeeded = hoursVsNeeded,
         restorative = restorative,
         respiratory = respiratory,
@@ -291,7 +278,7 @@ internal fun fallbackSleepModel(
     days: List<DailyMetric>,
     imported: ImportedSleepSeries = ImportedSleepSeries(),
     napSleepMinByDay: Map<String, Double> = emptyMap(),
-    sessions: List<SleepSession> = emptyList(),
+    regularity: Metric = Metric(null, null, null, emptyList()),
     todayKey: String = logicalDayKeyNow(),
     is24h: Boolean = true,   // #1821, threaded to the hero's clock label
 ): SleepModel? {
@@ -299,7 +286,7 @@ internal fun fallbackSleepModel(
         (it.deepMin ?: 0.0) + (it.remMin ?: 0.0) + (it.lightMin ?: 0.0) > 0.0
     }?.day ?: return null
     return buildSleepModel(days, null, imported, selectedDay = anchorDay,
-        napSleepMinByDay = napSleepMinByDay, sessions = sessions, todayKey = todayKey, is24h = is24h)
+        napSleepMinByDay = napSleepMinByDay, regularity = regularity, todayKey = todayKey, is24h = is24h)
 }
 
 /**
@@ -349,7 +336,7 @@ internal suspend fun buildHostedSleepModel(
     )
 
     val napSleepMinByDay = napSleepMinutesByDay(sleeps, habitualMidsleep)
-    return fallbackSleepModel(days, imported, napSleepMinByDay, sessions = sleeps)
+    return fallbackSleepModel(days, imported, napSleepMinByDay, regularity = nightRegularity(sleeps))
 }
 
 /**
@@ -379,39 +366,12 @@ private fun metric(
     return Metric(fresh?.second, latestDay, mean(series), series)
 }
 
-/**
- * Consistency per night from the rolling BEDTIME-ONSET spread — the real "sleep consistency" (steadier
- * bed times → higher score), now reconstructed from the session onset timestamps (`sessions`) rather than
- * the old duration proxy that read only `days`. Byte-identical to iOS `SleepView.consistencySeries` so the
- * tile shows the SAME number on both platforms (#sleep-consistency-parity). The imported `sleep_consistency`
- * series still wins when present; this is the strap-only fallback.
- */
-internal fun consistencySeries(sessions: List<SleepSession>): Metric {
-    // Byte-identical to iOS SleepView.consistencySeries (#sleep-consistency-parity): BEDTIME-ONSET
-    // regularity, not the old duration proxy. Each session's local bed-minute (hour*60+min, evening
-    // onsets wrapped +24h) over a trailing-14 SD → 100*(1 - sd/120). Sessions are ordered by startTs to
-    // match iOS's repo.sleeps ordering (the onset VALUE uses effectiveStartTs = startTsAdjusted ?: startTs).
-    val cal = Calendar.getInstance()
-    fun bedMinutes(effectiveStartTs: Long): Double {
-        cal.timeInMillis = effectiveStartTs * 1000L
-        var m = (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)).toDouble()
-        if (m < 12 * 60) m += 24 * 60   // wrap evening onsets into one continuous scale
-        return m
-    }
-    val mins = sessions.sortedBy { it.startTs }.map { bedMinutes(it.effectiveStartTs) }
-    if (mins.size < 3) return Metric(null, null, null, emptyList())
-    val scores = ArrayList<Double>()
-    for (i in mins.indices) {
-        val lo = max(0, i - 13)
-        val window = mins.subList(lo, i + 1)
-        if (window.size < 3) continue
-        val m = window.average()
-        val variance = window.sumOf { (it - m) * (it - m) } / window.size
-        val sd = Math.sqrt(variance)
-        // 120 min of onset SD maps to a 0 score; tighter routines climb to 100.
-        scores.add((100.0 * (1.0 - sd / 120.0)).coerceIn(0.0, 100.0))
-    }
-    return Metric(scores.lastOrNull(), null, mean(scores), scores)
+/** The regularity up to the newest night of [sleeps] (iOS `SleepModel.regularity`), from the core's one resolver. */
+internal fun nightRegularity(sleeps: List<SleepSession>): Metric {
+    val end = sleeps.maxOfOrNull { it.endTs } ?: return Metric(null, null, null, emptyList())
+    val day = AnalyticsEngine.dayString(end, (java.util.TimeZone.getDefault().getOffset(end * 1000) / 1000).toLong())
+    val read = com.noop.core.CoreNightRegularity.read(day) ?: return Metric(null, null, null, emptyList())
+    return Metric(read.value, null, read.usual, read.series)
 }
 
 private fun mean(vals: List<Double>): Double? = if (vals.isEmpty()) null else vals.sum() / vals.size

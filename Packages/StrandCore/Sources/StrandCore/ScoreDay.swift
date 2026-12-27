@@ -222,7 +222,7 @@ public enum ScoreDayRead {
             if let read = await self.night(reader: reader, day: day, timeZone: timeZone), !suppressedWakeDays.contains(day) {
                 night = read.night
                 factors = await restFactors(reader: reader, day: day, days: days, traits: traits, main: read.main,
-                                            sessions: read.sessions, from: from, timeZone: timeZone)
+                                            from: from, timeZone: timeZone)
             }
         }
         return ScoreDay(kind: kind, day: day, score: score,
@@ -256,7 +256,7 @@ public enum ScoreDayRead {
     // MARK: The night behind Rest
 
     private static func night(reader: StoreReader, day: String, timeZone: TimeZone) async
-        -> (night: ScoreDay.Night, main: SleepNight.Main, sessions: [CachedSleepSession])? {
+        -> (night: ScoreDay.Night, main: SleepNight.Main)? {
         guard let midnight = StoreReader.localDay(fromKey: day) else { return nil }
         let start = Int(midnight.timeIntervalSince1970), end = start + 26 * 3_600
         func ended(_ s: CachedSleepSession) -> String {
@@ -267,20 +267,20 @@ public enum ScoreDayRead {
         let habitual = await reader.habitualMidsleepSec(from: start - 4_000 * 86_400, to: end, offsetSec: offset)
         guard let main = SleepNight.main(sessions.filter { ended($0) == day }, offsetSec: offset,
                                          habitualMidsleepSec: habitual) else { return nil }
-        return (.init(asleepMin: main.minutes.asleep, onsetTs: main.onset, wakeTs: main.wake), main, sessions)
+        return (.init(asleepMin: main.minutes.asleep, onsetTs: main.onset, wakeTs: main.wake), main)
     }
 
-    /// The four shares last night's Rest page names, for this night: hours against the need, efficiency, steadiness of
-    /// the bedtime and deep plus REM, each beside its mean over the window. One that has never left zero has no
+    /// The four shares last night's Rest page names, for this night: hours against the need, efficiency, how
+    /// regular the bedtimes were and deep plus REM, each beside its mean over the window. One that has never left zero has no
     /// nights behind it and is left out.
     private static func restFactors(reader: StoreReader, day: String, days: [DailyMetric], traits: RestTraitLookup,
-                                    main: SleepNight.Main, sessions: [CachedSleepSession], from: String,
+                                    main: SleepNight.Main, from: String,
                                     timeZone: TimeZone) async -> [ScoreDay.Factor] {
         func byDay(_ key: String) async -> [String: Double] {
             Dictionary(await reader.unionMetricSeries(key: key, from: from, to: day).map { ($0.day, $0.value) },
                        uniquingKeysWith: { first, _ in first })
         }
-        let needs = await byDay("sleep_need_min"), regularity = await byDay("sleep_consistency")
+        let needs = await byDay("sleep_need_min")
         func factor(_ kind: ScoreDay.Factor.Kind, _ value: Double?, _ usual: [Double]) -> ScoreDay.Factor? {
             guard let value, value.isFinite else { return nil }
             let mean = usual.isEmpty ? nil : usual.reduce(0, +) / Double(usual.count)
@@ -296,15 +296,7 @@ public enum ScoreDayRead {
             return (deep + rem) / asleep * 100
         }
         let row = days.last { $0.day == day }
-        let steady: [Double]
-        if regularity[day] != nil {
-            steady = days.compactMap { regularity[$0.day] }
-        } else {
-            steady = bedtimeSteadiness(sessions.sorted { $0.effectiveStartTs < $1.effectiveStartTs }.map { s in
-                let offset = timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(s.effectiveStartTs)))
-                return ((s.effectiveStartTs + offset) % 86_400 + 86_400) % 86_400 / 60
-            })
-        }
+        let steady = await reader.nightRegularity(day: day, timeZone: timeZone)?.series ?? []
         let efficiency = NightSummaryFacts.efficiencyPct(asleepMin: main.minutes.asleep, inBedMin: main.minutes.total,
                                                          stored: main.efficiency)
         return [
@@ -313,20 +305,6 @@ public enum ScoreDayRead {
             factor(.steadiness, steady.last, steady),
             factor(.restorative, row.flatMap(restorative), days.compactMap(restorative)),
         ].compactMap { $0 }
-    }
-
-    /// The rolling steadiness of bedtimes the Sleep page draws where no stored figure covers the night
-    /// (`SleepModel.consistencySeries`): 100 less the spread over two hours, over the fourteen bedtimes up to each.
-    /// - Parameter minutes: bedtimes as local minutes after midnight, oldest first.
-    static func bedtimeSteadiness(_ minutes: [Int]) -> [Double] {
-        let clock = minutes.map { Double($0 < 720 ? $0 + 1_440 : $0) }
-        return clock.indices.compactMap { i in
-            let window = clock[max(0, i - 13)...i]
-            guard window.count >= 3 else { return nil }
-            let mean = window.reduce(0, +) / Double(window.count)
-            let variance = window.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(window.count)
-            return max(0, min(100, 100 * (1 - variance.squareRoot() / 120)))
-        }
     }
 }
 

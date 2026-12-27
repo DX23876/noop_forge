@@ -65,7 +65,7 @@ struct NightDetailCard: View {
                     sparkColor: StrandPalette.statusPositive)
 
                 StatTile(
-                    label: "Consistency",
+                    label: "Regularity",
                     value: pctValue(cons.latest),
                     caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
                                          typical: cons.typical, suffix: UnitFormatter.percentSuffix),
@@ -109,7 +109,7 @@ struct NightDetailCard: View {
                     sparkColor: StrandPalette.metricRose)
             }
 
-            Text("Consistency compares your recent bedtimes — a wide spread scores low, even after a good night.")
+            Text("Regularity compares your recent bedtimes. A wide spread scores low, even after a good night.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

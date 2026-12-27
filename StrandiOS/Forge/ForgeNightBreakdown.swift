@@ -105,12 +105,11 @@ struct ForgeNightBreakdown: View {
     // MARK: What shaped the night
 
     private var shaped: some View {
-        let upToNight = repo.days.filter { $0.day <= wakeKey }
-        let bedtimes = repo.sleeps.filter { $0.endTs <= night.session.endTs }
         let candidates: [(String, Double?, Double?, String)] = [
             (String(localized: "Efficiency"), Self.efficiency(night), model.efficiency.typical, "%"),
             (String(localized: "Regularity"),
-             SleepModel.latestConsistency(days: upToNight, sleeps: bedtimes, importedSleep: repo.importedSleep),
+             SleepModel.regularityValue(night: night.session, sleeps: repo.sleeps, importedSleep: repo.importedSleep,
+                                        restTraits: repo.restTraits),
              model.consistency.typical, "%"),
             (String(localized: "Breathing rate"), row?.respRateBpm, model.respiratory.typical, String(localized: "/min")),
         ]

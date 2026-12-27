@@ -514,43 +514,30 @@ extension SleepModel {
         }
     }
 
-    /// Consistency: prefer the imported sleep_consistency series when it covers the latest night;
-    /// else the APPROXIMATE rolling bedtime-spread score.
-    static func consistencySeries(days: [DailyMetric], sleeps: [CachedSleepSession],
-                                  importedSleep: [String: ImportedSleepFigures]) -> Metric {
-        let imported = importedSleep
-        if let lastDay = days.last?.day, imported[lastDay]?.consistencyPct != nil {
-            let series = days.compactMap { imported[$0.day]?.consistencyPct }
-            return (series.last, nil, mean(series), series)
-        }
-        let cal = Calendar.current
-        func bedMinutes(_ s: CachedSleepSession) -> Double {
-            let d = Date(timeIntervalSince1970: TimeInterval(s.effectiveStartTs))
-            let comps = cal.dateComponents([.hour, .minute], from: d)
-            var m = Double((comps.hour ?? 0) * 60 + (comps.minute ?? 0))
-            if m < 12 * 60 { m += 24 * 60 }   // wrap evening onsets into one continuous scale
-            return m
-        }
-        let mins = sleeps.map(bedMinutes)
-        guard mins.count >= 3 else { return (nil, nil, nil, []) }
-        var scores: [Double] = []
-        for i in mins.indices {
-            let lo = Swift.max(0, i - 13)
-            let window = Array(mins[lo...i])
-            guard window.count >= 3 else { continue }
-            let m = window.reduce(0, +) / Double(window.count)
-            let variance = window.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(window.count)
-            let sd = variance.squareRoot()
-            scores.append(Swift.max(0, Swift.min(100, 100 * (1 - sd / 120))))
-        }
-        return (scores.last, nil, mean(scores), scores)
+    /// The regularity up to `night`, from the core's one resolver (`NightRegularity`): the night's own stored figure, else
+    /// its last fourteen bedtimes. Later nights and a day without a night have no say in it.
+    static func regularity(night: CachedSleepSession, sleeps: [CachedSleepSession],
+                           importedSleep: [String: ImportedSleepFigures], restTraits: RestTraitLookup) -> Metric {
+        let read = NightRegularity.read(
+            wakeDay: wakeDay(night), imported: importedSleep.compactMapValues(\.consistencyPct),
+            computed: restTraits.consistencyPctByDay, onsets: onsets(sleeps, upTo: night))
+        return (read.value, nil, read.usual, read.series)
     }
 
-    /// The newest score of `consistencySeries`, without scoring every night before it: a score reads the night and
-    /// the 13 bedtimes before it. For a card that shows one night.
-    static func latestConsistency(days: [DailyMetric], sleeps: [CachedSleepSession],
-                                  importedSleep: [String: ImportedSleepFigures]) -> Double? {
-        consistencySeries(days: days.suffix(1), sleeps: sleeps.suffix(14), importedSleep: importedSleep).series.last
+    /// `regularity`'s figure without its usual, for a card that shows one night.
+    static func regularityValue(night: CachedSleepSession, sleeps: [CachedSleepSession],
+                                importedSleep: [String: ImportedSleepFigures], restTraits: RestTraitLookup) -> Double? {
+        let day = wakeDay(night)
+        return NightRegularity.value(wakeDay: day, imported: importedSleep[day]?.consistencyPct,
+                                     computed: restTraits.consistencyPctByDay[day], onsets: onsets(sleeps, upTo: night))
+    }
+
+    private static func wakeDay(_ night: CachedSleepSession) -> String {
+        Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.endTs)))
+    }
+
+    private static func onsets(_ sleeps: [CachedSleepSession], upTo night: CachedSleepSession) -> [Int] {
+        sleeps.filter { $0.endTs <= night.endTs }.map(\.effectiveStartTs)
     }
 
     /// Hours vs needed % = asleep / need. The imported sleep_need_min wins per day; else the night's own
@@ -662,7 +649,8 @@ extension SleepModel {
             performance: performanceSeries(days: inputs.days, importedSleep: inputs.importedSleep,
                                            restTraits: inputs.restTraits),
             efficiency: efficiencySeries(days: inputs.days),
-            consistency: consistencySeries(days: inputs.days, sleeps: inputs.sleeps, importedSleep: inputs.importedSleep),
+            consistency: regularity(night: night.session, sleeps: inputs.sleeps, importedSleep: inputs.importedSleep,
+                                    restTraits: inputs.restTraits),
             hoursVsNeeded: hoursVsNeededSeries(days: inputs.days, importedSleep: inputs.importedSleep,
                                                restTraits: inputs.restTraits),
             restorative: restorativeSeries(days: inputs.days),
