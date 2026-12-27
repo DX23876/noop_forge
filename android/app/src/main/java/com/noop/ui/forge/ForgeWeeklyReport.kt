@@ -165,10 +165,10 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         PageTitle(null, onBack)
         val first = LocalDate.parse(thisWeek.days.first()); val last = LocalDate.parse(thisWeek.days.last())
         Column {
-            Text(stringResource(R.string.forge_wr_range, first.format(dayMonth), last.format(dayMonth)),
-                 style = Forge.type.overline, color = Forge.sceneInk.secondary)
             Text(stringResource(R.string.forge_wr_week, first.get(WeekFields.of(firstDay, WeekFields.of(locale).minimalDaysInFirstWeek).weekOfWeekBasedYear())),
                  style = Forge.type.title1, color = Forge.sceneInk.text)
+            Text(stringResource(R.string.forge_wr_range, first.format(dayMonth), last.format(dayMonth)),
+                 style = Forge.type.body, color = Forge.sceneInk.secondary)
         }
         ForgePagePhoto(R.drawable.weekly_report_photo, height = 96.dp)
         // The coach's weekly review on top when there is one this week (iOS `weeklyNote`), else "Your week".

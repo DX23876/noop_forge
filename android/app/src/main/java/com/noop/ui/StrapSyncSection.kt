@@ -145,8 +145,10 @@ internal fun DeviceSyncStatusCard(state: SyncChipState) {
     when (state) {
         is SyncChipState.Syncing -> StatusCard(
             Icons.Filled.Sync, Palette.accent,
-            if (state.chunks > 0) StudioText.t("Syncing… %lld chunks", state.chunks) else StudioText.t("Syncing…"),
-            StudioText.t("Syncing strap history, %lld chunks", state.chunks))
+            if (state.chunks > 0) StudioText.t("Syncing… %lld parts", state.chunks) else StudioText.t("Syncing…"),
+            state.pagesBehind?.let {
+                StudioText.t("Syncing strap history, %lld parts, %@", state.chunks, StudioText.t("%lld pages still on the strap", it))
+            } ?: StudioText.t("Syncing strap history, %lld parts", state.chunks))
         is SyncChipState.Synced -> StatusCard(
             Icons.Filled.CheckCircle, Palette.statusPositive, StudioText.t("Synced %@ ago", state.agoText),
             StudioText.t("Strap history synced %@ ago", state.agoText))

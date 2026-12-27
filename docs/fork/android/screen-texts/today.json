@@ -1,4 +1,4 @@
-{"open_at_most": 130, "texts": [
+{"open_at_most": 129, "texts": [
   {"text": "{}. Tap to pick a day, swipe to change day.", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Profile and settings", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Start a live session. Beta. Silent strap coaching against today's Charge.", "file": "LiquidTodayView.swift", "why": "open"},
@@ -18,7 +18,6 @@
   {"text": "Tap", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Opens the trend and readings", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "See how it is scored", "file": "LiquidTodayView.swift", "why": "open"},
-  {"text": "{} pages behind at connect", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Your updates live behind the F", "file": "UpdatesMarkHint.swift", "why": "open"},
   {"text": "Tap the glowing F next to Forge at the top of Today to open your notifications: new features, strap notes and goal news.", "file": "UpdatesMarkHint.swift", "why": "open"},
   {"text": "Don't show again", "file": "UpdatesMarkHint.swift", "why": "open"},
@@ -181,5 +180,6 @@
   {"text": "No readings in the last week", "file": "ForgeVitalsReadout.swift", "why": "open"},
   {"text": "They appear after your first night with the strap.", "file": "ForgeVitalsReadout.swift", "why": "open"},
   {"text": "Recalculating, so figures may still change.", "file": "ForgeVitalsReadout.swift", "why": "open"},
-  {"text": "{} of {} in range", "file": "ForgeVitalsReadout.swift", "why": "open"}
+  {"text": "{} of {} in range", "file": "ForgeVitalsReadout.swift", "why": "open"},
+  {"text": "{} pages still on the strap", "file": "LiquidTodayView.swift", "why": "words: the same sentence, spoken on the strap page's sync line (StrapSyncSection.kt)"}
 ]}
