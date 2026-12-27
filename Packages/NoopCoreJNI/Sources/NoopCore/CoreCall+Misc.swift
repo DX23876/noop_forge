@@ -38,13 +38,17 @@ extension CoreCall {
                 return #"{"error":"goalState"}"#
             }
         case "charge.usualRange":
-            // A Charge driver's usual range (`DriverUsualRange`): the middle half of the nights before, the night placed
-            // on a 0 to 100 track. `null` under seven nights, where the row keeps its single usual value.
-            let before = ((args["before"] as? [Any]) ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
-            guard let value = (args["value"] as? NSNumber)?.doubleValue,
-                  let q = DriverUsualRange.middleHalf(before) else { return "null" }
-            let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
-            return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
+            // A Charge driver's usual range (`ScoreDay.usualRange`): `label` as the drivers name it, the shown night's
+            // `day` and `nights` as [[day, value], ...], oldest first and with that night. The night is placed on a 0 to
+            // 100 track. `null` until the usual is known, where the row keeps its single usual value.
+            let nights = ((args["nights"] as? [[Any]]) ?? []).compactMap { row -> (day: String, value: Double)? in
+                guard row.count == 2, let day = row[0] as? String, let value = row[1] as? NSNumber else { return nil }
+                return (day, value.doubleValue)
+            }
+            guard let day = args["day"] as? String, let value = nights.last(where: { $0.day == day })?.value,
+                  let q = ScoreDay.usualRange(args["label"] as? String ?? "", on: day, readings: nights) else { return "null" }
+            let placed = DriverUsualRange.place(value, low: q.lowerBound, high: q.upperBound)
+            return CoreRead.json(["low": q.lowerBound, "high": q.upperBound, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
         case "compare.read":
             // The Compare screen's breaks, shared days, shifted pairs and their words (`CompareReading`).

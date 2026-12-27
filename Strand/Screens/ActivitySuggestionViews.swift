@@ -19,12 +19,20 @@ struct ActivitySuggestionPrompt: View {
     /// The new design's Today puts the prompt under the rings as a short card: what and how long in one line,
     /// then the answers. The rings stay the first thing on the page.
     var compact = false
+    /// The card's own surface and the room above it, for a page that must not keep that room while nothing is asked.
+    var surface: Color?
+    var radius: CGFloat = 0
+    var topGap: CGFloat = 0
 
     var body: some View {
         let toAsk = center.toAsk
         VStack(spacing: 0) {
             if let s = toAsk.first {
                 ActivitySuggestionCard(suggestion: s, more: toAsk.count - 1, onMore: { showList = true }, compact: compact)
+                    .background {
+                        if let surface { RoundedRectangle(cornerRadius: radius, style: .continuous).fill(surface) }
+                    }
+                    .padding(.top, topGap)
                     .id(s.id)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }

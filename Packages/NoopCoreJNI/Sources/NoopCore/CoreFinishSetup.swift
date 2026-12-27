@@ -19,6 +19,8 @@ enum CoreFinishSetup {
         let item = (args["id"] as? String).flatMap(FinishSetup.Item.init)
         switch op {
         case "setup.finish":
+            // A photo of the page: demo data never went through the setup. Registered, not stored.
+            if args["demo"] as? Bool == true { defaults.register(defaults: [FinishSetup.startedKey: true]) }
             return CoreRead.json(page(offered: FinishSetup.offered(coachOn: args["coachOn"] as? Bool ?? false), done: items(args["done"]), defaults))
         case "setup.finishStart":
             FinishSetup.start(defaults)

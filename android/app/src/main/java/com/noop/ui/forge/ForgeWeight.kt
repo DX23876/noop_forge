@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreWeight
+import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
@@ -214,6 +216,7 @@ internal data class EventDraft(val id: String?, val name: String, val day: Local
 /** Number and date formatting made once per page: a pattern per row is what filled a tester's heap (2026-11-22). */
 internal class WeightFormat(val units: UnitSystem, val unit: String, private val locale: Locale) {
     private val one = NumberFormat.getNumberInstance(locale).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }
+    private val two = NumberFormat.getNumberInstance(locale).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
     private val zone = ZoneId.systemDefault()
     val dayMonth: DateTimeFormatter = DateTimeFormatter.ofPattern(
         android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
@@ -228,6 +231,8 @@ internal class WeightFormat(val units: UnitSystem, val unit: String, private val
     fun number(kg: Double): String = one.format(value(kg))
     fun mass(kg: Double): String = "${number(kg)} $unit"
     fun signed(kg: Double): String = (if (kg > 0.05) "+" else if (kg < -0.05) "−" else "") + "${one.format(kotlin.math.abs(value(kg)))} $unit"
+    /** A weekly rate with two decimals: at one, −0.05 kg read as −0.1 kg and the date beside it did not follow. */
+    fun rate(kg: Double): String = (if (kg < 0) "−" else "+") + "${two.format(kotlin.math.abs(value(kg)))} $unit"
     fun signedNumber(kg: Double): String = (if (kg > 0.05) "+" else if (kg < -0.05) "−" else "") + one.format(kotlin.math.abs(value(kg)))
     fun day(epoch: Long, f: DateTimeFormatter = dayMonth): String = Instant.ofEpochSecond(epoch).atZone(zone).format(f)
     fun dayKey(key: String, f: DateTimeFormatter = dayMonthYear): String = runCatching { LocalDate.parse(key).format(f) }.getOrDefault(key)
@@ -403,7 +408,7 @@ private fun ForecastCard(s: CoreWeight.Snapshot, fmt: WeightFormat, onRate: (Str
 @Composable
 private fun forecastSentence(s: CoreWeight.Snapshot, fmt: WeightFormat): String {
     val f = s.forecast
-    val rate = f.rateKgPerWeek?.let { stringResource(R.string.wt_per_week, fmt.signed(it)) } ?: "—"
+    val rate = f.rateKgPerWeek?.let { stringResource(R.string.wt_per_week, fmt.rate(it)) } ?: "—"
     val target = fmt.mass(s.goal?.target ?: 0.0)
     return when (f.state) {
         "arriving" -> {
@@ -493,7 +498,7 @@ private fun ChangesCard(s: CoreWeight.Snapshot, fmt: WeightFormat) {
                 val value = s.changes.firstOrNull { it.days == days }?.kg
                 Column(Modifier.weight(1f)) {
                     Text(value?.let { fmt.signed(it) } ?: "—", style = forgeFigureStyle(18f), color = deltaColor(value, s.goal), maxLines = 1)
-                    Text(if (days == null) stringResource(R.string.wt_since_start) else pluralStringResource(R.plurals.wt_days, days, days),
+                    Text(if (days == null) (s.readings.minOfOrNull { it.at }?.let { StudioText.t("since %@", fmt.day(it)) } ?: stringResource(R.string.wt_since_start)) else pluralStringResource(R.plurals.wt_days, days, days),
                          style = Forge.type.footnote, color = colors.textSecondary)
                 }
             }
@@ -510,15 +515,23 @@ private fun WeekCard(w: CoreWeight.Week, fmt: WeightFormat) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // A line needs two points; a week with one weigh-in shows its figures alone.
             if (w.readings.size > 1 || w.trend.size > 1) {
-                WeightLines(w.readings, w.trend, null, null, Modifier.weight(1f).height(110.dp), dots = false)
+                Column(Modifier.weight(1f)) {
+                    WeightLines(w.readings, w.trend, null, null, Modifier.fillMaxWidth().height(110.dp), dots = false)
+                    val days = (w.readings + w.trend).map { it.at }
+                    val weekday = remember { DateTimeFormatter.ofPattern("EEE", Locale.getDefault()) }
+                    Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(fmt.day(days.min(), weekday), style = Forge.type.caption, color = colors.textSecondary)
+                        Text(fmt.day(days.max(), weekday), style = Forge.type.caption, color = colors.textSecondary)
+                    }
+                }
                 Spacer(Modifier.width(ForgeMetrics.space3))
             }
             Column(if (w.readings.size > 1 || w.trend.size > 1) Modifier.width(132.dp) else Modifier.fillMaxWidth(),
                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                WeekFigure(stringResource(R.string.wt_high), fmt.mass(w.high.kg), ForgeTokens.Color.systemOrange.resolve())
+                WeekFigure(stringResource(R.string.wt_high), fmt.mass(w.high.kg), colors.textSecondary)
                 WeekFigure(stringResource(R.string.wt_latest), fmt.mass(w.latest.kg), colors.text)
                 WeekFigure(stringResource(R.string.wt_trend_label), fmt.mass(w.trendKg), tint)
-                WeekFigure(stringResource(R.string.wt_low), fmt.mass(w.low.kg), ForgeTokens.Color.systemGreen.resolve())
+                WeekFigure(stringResource(R.string.wt_low), fmt.mass(w.low.kg), colors.textSecondary)
             }
         }
     }

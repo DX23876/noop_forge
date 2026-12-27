@@ -1240,27 +1240,30 @@ struct ForgeEnoughWeekCard: View {
                         Text(TrainingGuidanceText.enoughTitle).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                         Spacer(minLength: 8)
                         // Where the target comes from, in a word, so it never reads as fixed (owner 2026-12-02).
-                        Text(week.target.fromOwnGoal ? TrainingGuidanceText.ownGoalShort : TrainingGuidanceText.recommendedShort)
+                        Text(week.target.fromOwnGoal ? TrainingGuidanceText.ownGoalShort : TrainingGuidanceText.recommendedGoal)
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
                             .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
                     }
                     HStack(alignment: .top, spacing: 16) {
                         measure(symbol: "figure.run", tint: ForgeColor.trainingAccent,
-                                value: week.equivalentMinutes, target: week.target.minutesLow, unit: String(localized: "min"),
+                                value: week.equivalentMinutes,
+                                goal: TrainingGuidanceText.goalMinutes(week.equivalentMinutes, week.target.minutesLow),
                                 label: TrainingGuidanceText.activeMinutesLabel,
                                 spoken: TrainingGuidanceText.minutesLine(week)) {
                             bar(Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)), tint: ForgeColor.trainingAccent)
                         }
                         measure(symbol: "dumbbell.fill", tint: TrainingLane.strength.color,
-                                value: week.strengthDays, target: week.target.strengthDaysLow, unit: nil,
+                                value: week.strengthDays,
+                                goal: TrainingGuidanceText.goalDays(week.strengthDays, week.target.strengthDaysLow),
                                 label: TrainingGuidanceText.strengthDaysLabel,
                                 spoken: TrainingGuidanceText.strengthLine(week)) {
                             dots(week.strengthDays, of: max(1, week.target.strengthDaysLow), tint: TrainingLane.strength.color)
                         }
                     }
                     // Carried weeks and the balance hint are said in Momentum (`MomentumBuilder.trainingRows`).
-                    let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week)].compactMap { $0 }
+                    let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
+                                 TrainingGuidanceText.strengthMinutesLine(week)].compactMap { $0 }
                     if !notes.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(notes, id: \.self) { Text($0).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
@@ -1280,18 +1283,19 @@ struct ForgeEnoughWeekCard: View {
         }
     }
 
-    private func measure<Meter: View>(symbol: String, tint: Color, value: Int, target: Int, unit: String?,
+    private func measure<Meter: View>(symbol: String, tint: Color, value: Int, goal: String,
                                       label: String, spoken: String, @ViewBuilder meter: () -> Meter) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 ForgeSymbolTile(symbol: symbol, tint: tint, size: 28)
                 Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            // The count, then what it is measured against in words: "4 / 2" read as a mistake.
+            VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(value)").font(ForgeFont.roundedText(.title2, .semibold))
                     .foregroundStyle(ForgeColor.text).contentTransition(.numericText())
-                Text(verbatim: "/ \(target)" + (unit.map { " " + $0 } ?? ""))
-                    .font(ForgeFont.roundedText(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                Text(goal).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             meter()
         }

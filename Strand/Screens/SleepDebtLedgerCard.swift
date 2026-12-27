@@ -73,13 +73,20 @@ struct SleepDebtLedgerCard: View {
                         // from the recurrence's current debt estimate.
                         debtDeltaBars(ledger)
                         Divider().overlay(StrandPalette.hairline)
-                        ChartFooter([
-                            ("Balance", debtSigned(ledger.balanceMin)),
-                            ("Per-night need", durationText(ledger.needMin)),
-                            ("Nights", "\(ledger.nightCount)"),
-                        ])
+                        // The debt is the headline above; only a balance on target, which the headline says in words,
+                        // has its minutes here.
+                        ChartFooter(footerItems(ledger))
                     }
                 }
+    }
+
+    private func footerItems(_ ledger: SleepDebtLedger) -> [(LocalizedStringKey, String)] {
+        var items: [(LocalizedStringKey, String)] = [("Per-night need", durationText(ledger.needMin)),
+                                                     ("Nights", "\(ledger.nightCount)")]
+        if !(ledger.isDebt && ledger.magnitudeMin >= SleepDebt.onTargetBandMin) {
+            items.insert(("Balance", debtSigned(ledger.balanceMin)), at: 0)
+        }
+        return items
     }
 
     /// The diverging per-night delta strip: each night a bar from the centre line — up

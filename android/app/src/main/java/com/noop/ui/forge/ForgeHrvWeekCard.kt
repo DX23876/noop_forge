@@ -67,7 +67,7 @@ private fun WeekReading(r: CoreHrvWeek.Reading, tint: Color) {
             if (r.trail.size > 1) WeekBandChart(r.trail, low, high, tint, r.line)
             Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Key(StudioText.t("Your usual range")) {
+                Key(StudioText.t("Your usual week")) {
                     Box(Modifier.width(16.dp).height(10.dp).background(usualRange(), RoundedCornerShape(3.dp)))
                 }
                 Key(StudioText.t("7-day average")) { Box(Modifier.width(16.dp).height(2.dp).background(tint)) }

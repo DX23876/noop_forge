@@ -236,6 +236,8 @@ struct FirstRunConnectionCard: View {
 struct SyncStatusSection: View {
     @EnvironmentObject var live: LiveState
     @EnvironmentObject var model: AppModel
+    /// On the Strap page, whose card above already says whether a strap is there: no second state and no second sentence.
+    var onStrapPage = false
 
     /// The strap link is usable for a manual offload kick (matches BLEManager.syncNow's own gate).
     ///
@@ -244,6 +246,22 @@ struct SyncStatusSection: View {
     private var canSync: Bool { live.connected && live.bonded && live.historyReady && !live.backfilling }
 
     var body: some View {
+        if onStrapPage { strapPageRows } else { section }
+    }
+
+    private var strapPageRows: some View {
+        SettingsListGroup(title: "Sync") {
+            if live.connected || live.backfilling { statusRow }
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                syncButton
+                Text(live.connected || live.backfilling ? helperText : String(localized: "Works once your strap is connected."))
+                    .settingsCaption()
+            }
+            .padding(.vertical, NoopMetrics.space1)
+        }
+    }
+
+    private var section: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Sync", overline: "Strap history",
                           trailing: live.connected ? (live.bonded ? String(localized: "Connected") : String(localized: "Pairing…")) : String(localized: "Offline"))
@@ -252,21 +270,7 @@ struct SyncStatusSection: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                     statusRow
 
-                    // Route the manual offload kick through the unified NOOP button system so the
-                    // label sits centred at controlHeight like every other primary control. Reaches
-                    // the BLE engine's gated entry point directly (same idiom as SettingsView's
-                    // `model.ble.enableWhoop5DeepData()`); BLEManager.syncNow() is the honest gate —
-                    // a no-op when no strap is connected or a sync is already running.
-                    NoopButton(live.backfilling ? "Syncing…" : "Sync now",
-                               systemImage: "arrow.triangle.2.circlepath",
-                               kind: .secondary, fullWidth: true) {
-                        model.ble.syncNow()
-                    }
-                    .disabled(!canSync)
-                    .accessibilityLabel("Sync now")
-                    .accessibilityHint(canSync
-                        ? "Pulls your strap's stored history immediately, without waiting for the next automatic sync."
-                        : (live.backfilling ? "A sync is already in progress." : "Connect your strap first."))
+                    syncButton
 
                     Text(helperText)
                         .font(StrandFont.footnote)
@@ -275,6 +279,23 @@ struct SyncStatusSection: View {
                 }
             }
         }
+    }
+
+    /// Route the manual offload kick through the unified NOOP button system so the label sits centred at controlHeight
+    /// like every other primary control. Reaches the BLE engine's gated entry point directly (same idiom as
+    /// SettingsView's `model.ble.enableWhoop5DeepData()`); BLEManager.syncNow() is the honest gate: a no-op when no
+    /// strap is connected or a sync is already running.
+    private var syncButton: some View {
+        NoopButton(live.backfilling ? "Syncing…" : "Sync now",
+                   systemImage: "arrow.triangle.2.circlepath",
+                   kind: .secondary, fullWidth: true) {
+            model.ble.syncNow()
+        }
+        .disabled(!canSync)
+        .accessibilityLabel("Sync now")
+        .accessibilityHint(canSync
+            ? "Pulls your strap's stored history immediately, without waiting for the next automatic sync."
+            : (live.backfilling ? "A sync is already in progress." : "Connect your strap first."))
     }
 
     /// The status line above the button: an in-progress pill while syncing (with the live chunk count),

@@ -60,6 +60,8 @@ struct ForgeRow: View {
     var subtitle: String? = nil
     var value: String? = nil
     var unit: String? = nil
+    /// The value is a word ("Allowed"), not a figure: small and grey on one line, so it never outweighs the name.
+    var valueIsWord = false
     var showsChevron = true
     /// The denser iOS Settings look: smaller icon tile, regular-weight title.
     var compact = false
@@ -103,8 +105,12 @@ struct ForgeRow: View {
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
-            if let value {
-                VStack(alignment: .trailing, spacing: 0) {
+            if let value, valueIsWord {
+                Text(value).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .lineLimit(1).fixedSize()
+            } else if let value {
+                // One line, "1.7 L", as every other figure with a unit.
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
                     if let unit {
                         Text(unit).font(ForgeFont.unit(figure: 19))

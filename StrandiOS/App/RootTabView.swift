@@ -180,6 +180,9 @@ struct RootTabView: View {
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
             }
+            // "Finish setting up" only holds rows after a finished setup, which demo data never went through. Registered,
+            // not stored: the next start without this route knows nothing of it.
+            if args[i + 1].lowercased() == "finishsetup" { UserDefaults.standard.register(defaults: [FinishSetup.startedKey: true]) }
             switch args[i + 1].lowercased() {
             // "settings" is the You page here and the Settings hub on Android; "you" and "settings-hub" name
             // each page the same way on both (docs/fork/pages.json).
@@ -245,7 +248,15 @@ struct RootTabView: View {
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let (page, sub) = subs[key] {
                     paths[4].append(MoreDestination.settingsPage(page))
-                    paths[4].append(sub)
+                    // The Data page is the You page's own and links its pages by the shell's routes, not as Settings
+                    // subpages: a subpage over it had no destination, so the capture showed an empty sheet.
+                    switch (page, sub) {
+                    case (.dataBackup, .backupSync): paths[4].append(MoreDestination.backupSync)
+                    case (.dataBackup, .dataSources): paths[4].append(MoreDestination.dataSources)
+                    case (.dataBackup, .appleHealth): paths[4].append(MoreDestination.appleHealth)
+                    case (.dataBackup, .storage): paths[4].append(ForgeRoute.storage)
+                    default: paths[4].append(sub)
+                    }
                 }
                 _tabPaths = State(initialValue: paths)
                 _demoOpensProfileSheet = State(initialValue: true)
@@ -1128,7 +1139,7 @@ struct RootTabView: View {
             StartWorkoutSheet(session: session)
                 .onAppear { HelpTour.mark(.startWorkout, coachAvailable: CoachFeaturePrefs.isEnabled) }
         case .journal:
-            if NoopVisualStyle.skin == .forge { quickScreen(ForgeJournalView()) } else { quickScreen(InsightsView()) }
+            if NoopVisualStyle.skin == .forge { quickScreen(ForgeJournalView(), title: "Journal", solidBar: true) } else { quickScreen(InsightsView()) }
         case .breathe:
             quickScreen(BreathingView())
         case .forgeLog:
@@ -1156,17 +1167,20 @@ struct RootTabView: View {
 
     /// Wraps a routed quick-action screen in its own nav stack so it has a title bar + the
     /// shared surface background, matching how the More-tab links present these same views.
-    private func quickScreen<V: View>(_ view: V) -> some View {
+    /// `solidBar` gives the bar its own ground for a page whose controls reach the right edge: the journal's answers lay
+    /// under the floating Done and could not be tapped (photo round, 2026-12-27).
+    private func quickScreen<V: View>(_ view: V, title: LocalizedStringKey? = nil, solidBar: Bool = false) -> some View {
         NavigationStack {
             view
                 .background(StrandPalette.surfaceBase.ignoresSafeArea())
+                .navigationTitle(title.map { Text($0) } ?? Text(verbatim: ""))
                 .navigationBarTitleDisplayMode(.inline)
                 // #1027: these screens draw a full-bleed liquid sky (ScreenScaffold topBackground) that runs
                 // edge-to-edge under a transparent bar — exactly how the tab roots present it. An OPAQUE
                 // surfaceBase toolbar background sat on top of that sky and, as the content scrolled up, its
                 // extended status-bar band CLIPPED the sky + the in-content header ("Live Body Console").
                 // Hiding the bar background lets the sky stay continuous under the floating Done button.
-                .toolbarBackground(.hidden, for: .navigationBar)
+                .toolbarBackground(solidBar ? .visible : .hidden, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { quickAction = nil }
@@ -2167,20 +2181,29 @@ enum DemoCaptureRoute: Hashable {
     case fontPicker
 }
 
-/// The theme editor on a copy of Lumen, for a capture start (`--demo-route sub-themeeditor`). The copy is only built, not saved.
+/// The theme editor on a copy of Lumen, for a capture start (`--demo-route sub-themeeditor`). The copy is only built, not
+/// saved. The editor holds a stack of its own, so it opens as a sheet over the themes as it does for a person: pushed onto
+/// another stack it was taken away again at once.
 private struct DemoThemeEditorPage: View {
+    @State private var session: ThemeEditorSession?
+
     var body: some View {
-        let theme = ThemeStore.theme(id: "lumen") ?? ThemeStore.fallback
-        let object = UserThemeStore.shared.duplicate(theme)
-        if let copy = UserThemeFiles.decode(object) {
-            SettingsThemeEditor(session: ThemeEditorSession(source: object, theme: copy, isNew: true)) {}
-        }
+        SettingsPageDestination(page: .appearance)
+            // empty-card: the Appearance page always stands
+            .task {
+                let object = UserThemeStore.shared.duplicate(ThemeStore.theme(id: "lumen") ?? ThemeStore.fallback)
+                if session == nil, let copy = UserThemeFiles.decode(object) {
+                    session = ThemeEditorSession(source: object, theme: copy, isNew: true)
+                }
+            }
+            // empty-card: the Appearance page always stands
+            .sheet(item: $session) { SettingsThemeEditor(session: $0) { session = nil } }
     }
 }
 
-/// The font picker with nothing chosen, for a capture start (`--demo-route sub-fontpicker`).
+/// The font picker with the system font chosen, for a capture start (`--demo-route sub-fontpicker`).
 private struct DemoFontPickerPage: View {
-    @State private var family = ""
+    @State private var family = ThemeFonts.systemFamily
     var body: some View { ThemeFontPicker(selection: $family) }
 }
 
@@ -2222,8 +2245,8 @@ extension RootTabView {
             let c: [String: MoreCategory] = ["analysis": .analysis, "healthbody": .healthBody, "tools": .tools]
             if let cat = c[String(key.dropFirst(9))] { return (1, { $0.append(MoreDestination.category(cat)) }) }
         }
-        if key == "forge-rest" { return (0, { $0.append(ForgeRoute.rest(72)) }) }
-        if key == "forge-effort" { return (0, { $0.append(ForgeRoute.effort(stored: 13.5, charge: 38)) }) }
+        if key == "forge-rest" { return (0, { $0.append(ForgeRoute.rest(nil)) }) }
+        if key == "forge-effort" { return (0, { $0.append(ForgeRoute.effort(stored: nil, charge: nil)) }) }
         return nil
         #endif
     }

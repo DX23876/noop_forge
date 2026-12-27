@@ -51,7 +51,7 @@ struct HydrationView: View {
     /// The day's water as it stands beside its goal.
     private var shownTotal: WaterUnits.Figure { units.total(totalML, of: Double(goalML)) }
     private var fraction: Double { HydrationGoal.fraction(totalML: totalML, goalML: goalML) }
-    private var percent: Int { min(100, Int((fraction * 100).rounded(.towardZero))) }
+    private var percent: Int { HydrationGoal.percent(totalML: totalML, goalML: goalML) }
 
     var body: some View {
         ScreenScaffold(title: "Hydration",
@@ -141,6 +141,17 @@ struct HydrationView: View {
                 HStack(spacing: NoopMetrics.space2) {
                     ForEach(units.quickAmounts) { forgeDrinkButton($0) }
                 }
+                // The wearer's own size only when it is one: equal to Sip, Cup or Bottle it was the same button twice.
+                if units.quickAmounts.contains(where: { $0.ml == customSizeML }) {
+                    Button { showCustomSizeSheet = true } label: {
+                        Label("Set your own amount", systemImage: "drop.circle")
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                } else {
                 HStack(spacing: NoopMetrics.space2) {
                     Button { Task { await add(ml: customSizeML) } } label: {
                         Label("Custom \(WaterText.drink(Double(customSizeML), units: units))", systemImage: "drop.circle")
@@ -160,6 +171,7 @@ struct HydrationView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Set custom container size")
+                }
                 }
                 Text(verbatim: WaterText.quickLine(units))
                     .font(StrandFont.footnote)
@@ -181,6 +193,8 @@ struct HydrationView: View {
         Button { Task { await add(ml: amount.ml) } } label: {
             VStack(spacing: 4) {
                 Image(systemName: Self.symbol(amount.vessel)).font(StrandFont.subhead)
+                    // One height for all three, so their names stand on one line.
+                    .frame(height: 20)
                 Text(verbatim: WaterText.name(amount.vessel))
                     .font(StrandFont.subhead.weight(.semibold))
                     .lineLimit(1)
@@ -204,7 +218,9 @@ struct HydrationView: View {
         ForgeSectionHeading("Today's drinks")
         if entries.isEmpty && importedML <= 0 {
             card(padding: 18) {
-                Text("No drinks logged yet. Tap Sip, Cup or Bottle to start.")
+                // A day's total can stand without its single drinks (logged on another device, or restored).
+                Text(totalML > 0 ? "Today's total came without its single drinks. New ones are listed here."
+                     : "No drinks logged yet. Tap Sip, Cup or Bottle to start.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -167,7 +167,8 @@ extension AppPages.ID {
         case .journal: return "book.closed"
         case .coach: return "bubble.left.and.text.bubble.right"
         case .scoringModel: return "brain.head.profile"
-        case .valuesBySource, .dataSources: return "square.stack.3d.up"
+        case .valuesBySource: return "square.stack.3d.up"
+        case .dataSources: return "tray.and.arrow.down"
         case .devices, .strap: return "sensor.tag.radiowaves.forward"
         case .powerSaving: return "battery.25percent"
         case .backup: return "externaldrive"
@@ -184,7 +185,7 @@ extension AppPages.ID {
         case .sourceChoice: return "arrow.triangle.branch"
         case .exportAll: return "square.and.arrow.up"
         case .shortcutsExport: return "square.stack.3d.forward.dottedline"
-        case .storage: return "internaldrive"
+        case .storage: return "chart.pie"
         case .deleteAll: return "trash"
         case .yourData: return "hand.raised"
         case .startWorkout: return "play"
@@ -297,10 +298,13 @@ extension AppPages.ID {
 /// A tab's "All in" list: the rows both phones share (`AppPages.list`), with this phone's symbols and routes.
 enum ForgeAllIn {
     /// `actions` are the rows the tab itself carries out: its sheets, and a page it presents in its own way.
+    /// `without` are the pages the tab opens higher up; a single group left needs no heading of its own.
     static func groups(_ tab: AppPages.Tab, _ switches: AppPages.Switches = AppPages.Switches(),
-                       actions: [AppPages.ID: () -> Void] = [:]) -> [ForgeAllInGroup] {
-        AppPages.list(tab, switches).map { group in
-            ForgeAllInGroup(title: group.title, entries: group.rows.compactMap { row in
+                       actions: [AppPages.ID: () -> Void] = [:], without: Set<AppPages.ID> = []) -> [ForgeAllInGroup] {
+        let lists = AppPages.list(tab, switches).filter { $0.rows.contains { !without.contains($0.id) } }
+        return lists.map { group in
+            ForgeAllInGroup(title: lists.count > 1 ? group.title : nil, entries: group.rows.compactMap { row in
+                guard !without.contains(row.id) else { return nil }
                 let target: ForgeAllInEntry.Target
                 if let action = actions[row.id] {
                     target = .action(action)
@@ -319,6 +323,7 @@ enum ForgeAllIn {
 
 /// Health's list with the switches it reads. Its own view so a Lab switch flipped elsewhere redraws only this list.
 struct ForgeHealthAllIn: View {
+    var without: Set<AppPages.ID> = []
     @WatchedRepository(.refresh) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
@@ -331,7 +336,7 @@ struct ForgeHealthAllIn: View {
         ForgeAllInFooter(tab: .health, groups: ForgeAllIn.groups(.health, AppPages.Switches(
             cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies),
             ageless: HealthspanFeature.isEnabled,
-            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch)))
+            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch), without: without))
             // empty-card: Health's groups always hold entries
             .task(id: "\(repo.refreshSeq)|\(rhythmAgeEnabled)") {
                 dailyRhythm = RhythmAgeFeature.isShown(repo: repo, enabled: rhythmAgeEnabled)

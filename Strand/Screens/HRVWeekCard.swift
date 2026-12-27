@@ -71,7 +71,7 @@ struct HRVWeekCard: View {
         HStack(spacing: 16) {
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 3).fill(ThemePalette.chartRange(or: StrandPalette.statusPositive).opacity(ChartLook.isOn ? ChartLook.range : 0.25)).frame(width: 16, height: 10)
-                Text("Your usual range")
+                Text("Your usual week")
             }
             HStack(spacing: 6) {
                 Capsule().fill(tint).frame(width: 16, height: 2.5)

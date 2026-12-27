@@ -263,8 +263,12 @@ public struct TodaySnapshot: Equatable, Sendable {
     public static func restValue(day: String, days: [DailyMetric], importedPct: Double?,
                                  restTraits: RestTraitLookup) -> Double? {
         if let importedPct { return importedPct }
-        guard let daily = days.last(where: { $0.day == day }) else { return nil }
-        return AnalyticsEngine.Rest.composite(daily: daily, inputs: restTraits.inputs(forDay: day))
+        return days.last(where: { $0.day == day }).flatMap { restValue(of: $0, importedPct: nil, restTraits: restTraits) }
+    }
+
+    /// The same for a day whose row is at hand: what a chart, a week's mean and a day's page all read.
+    public static func restValue(of daily: DailyMetric, importedPct: Double?, restTraits: RestTraitLookup) -> Double? {
+        importedPct ?? AnalyticsEngine.Rest.composite(daily: daily, inputs: restTraits.inputs(forDay: daily.day))
     }
 
     /// The selected day's own Rest wins; otherwise, only on today, the last scored night while it is within the

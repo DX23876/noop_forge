@@ -134,7 +134,7 @@ struct StrengthMuscleQuestions: View {
                     Text(dose.title).font(StrandFont.subhead.weight(.semibold))
                     Text(dose.line).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     HStack {
-                        NoopButton("Take it", kind: .secondary, fullWidth: true) {
+                        NoopButton(LocalizedStringKey(dose.take), kind: .secondary, fullWidth: true) {
                             Task { await model.accept(dose, workoutId: workoutId, repo: repo) }
                         }
                         NoopButton("Not now", kind: .tertiary, fullWidth: true) {

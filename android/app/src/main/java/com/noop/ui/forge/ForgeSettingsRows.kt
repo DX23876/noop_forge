@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail: String?, external: Boolean = false,
-                         busy: Boolean = false, onClick: () -> Unit) {
+                         busy: Boolean = false, value: String? = null, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
             .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
@@ -54,6 +54,11 @@ internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail:
             if (detail != null) Text(detail, style = Forge.type.footnote, color = colors.textSecondary)
         }
         Spacer(Modifier.width(ForgeMetrics.space2))
+        // The choice in force, as iOS's `SettingsLinkLabel` value.
+        if (value != null) {
+            Text(value, style = Forge.type.body, color = colors.textSecondary, maxLines = 1)
+            Spacer(Modifier.width(ForgeMetrics.space2))
+        }
         if (busy) {
             CircularProgressIndicator(Modifier.size(18.dp), color = colors.textTertiary, strokeWidth = 2.dp)
         } else {

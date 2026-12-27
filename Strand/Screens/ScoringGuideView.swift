@@ -72,6 +72,8 @@ struct ScoringGuideView: View {
     /// When set, the guide scrolls to (and briefly highlights) this section on appear —
     /// used by the ⓘ affordances on the Today screen so each opens at its own score.
     var initialSection: ScoreSection? = nil
+    /// Inside a page that has the title and the way out already (`ForgeHowScoresView`): the cards alone.
+    var embedded = false
     let onClose: () -> Void
 
     /// Drives the brief highlight pulse on the deep-linked section.
@@ -80,27 +82,26 @@ struct ScoringGuideView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-                // Design Reset: a FLAT opaque WHOOP-grey title surface — no scenic hero, no bloom, no
-                // domain tint. The header reads as a clean raised card edge, matching the Today look.
-                .background(NoopChromeSurface())
-            Divider().overlay(StrandPalette.hairline)
+            if !embedded {
+                header
+                    // Design Reset: a FLAT opaque WHOOP-grey title surface — no scenic hero, no bloom, no
+                    // domain tint. The header reads as a clean raised card edge, matching the Today look.
+                    .background(NoopChromeSurface())
+                Divider().overlay(StrandPalette.hairline)
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                         introCard
                         scoreCard(.charge,
                                   headline: String(localized: "Charge: how recovered are you?"),
-                                  body: String(localized: "Led by your heart-rate variability (HRV) measured against your own personal baseline, plus resting heart rate, last night's Rest, breathing rate, and a skin-temperature signal (an early illness or overreach flag). Higher HRV versus your baseline means more Charge. Forge needs a few nights to learn your baseline first. Until then you'll see “Calibrating”."),
-                                  vsWhoop: String(localized: "Same core idea as WHOOP's Recovery % (HRV-led recovery), but our weighting and baseline maths are our own, and openly documented."))
+                                  body: String(localized: "How much the time between your heartbeats varies at night (HRV) counts most, compared with your own usual. Your resting heart rate, your sleep, your breathing and your skin temperature count too. Forge needs a few nights to learn your usual. Until then you see “Calibrating”."))
                         scoreCard(.effort,
                                   headline: String(localized: "Effort: how hard did your heart work?"),
-                                  body: String(localized: "Your cardiovascular load. Every minute of heart rate counts for more the closer it sits to your maximum, measured on your heart-rate reserve (Karvonen) between your resting heart rate at night and the maximum Forge learns from your workouts (or the one you enter). The day's load lands on a 0-100 curve fitted on 3,760 workouts, with a soft cap near the top, so easy days sit low and 100 stays out of reach. Heart rate below half your reserve does not count toward the day, so hours of standing and walking around do not add up to a hard day. A workout still counts its lighter minutes; the day never reads less than its strongest workout."),
-                                  vsWhoop: String(localized: "Same cardiovascular-load idea as WHOOP's Day Strain (0-21). The curve is fitted on WHOOP's own Strain for 3,760 workouts that people shared, and its top is rescaled from 21 to 100 so all three scores share one scale."))
+                                  body: String(localized: "The closer a minute comes to your highest heart rate, the more it counts. Standing and walking around hardly add up, while in a workout the easy minutes count as well. Easy days stay low and 100 is almost out of reach."))
                         scoreCard(.rest,
                                   headline: String(localized: "Rest: how restorative was your sleep?"),
-                                  body: String(localized: "A blend of how long you slept versus your personal need (the biggest factor), how efficiently (asleep versus in bed), how much was restorative (deep + REM sleep), and how consistent your sleep and wake timing is."),
-                                  vsWhoop: String(localized: "Similar in spirit to WHOOP's Sleep Performance %; our composite is our own."))
+                                  body: String(localized: "How long you slept compared with what you need counts most. After that comes how much of your time in bed you were asleep, how much deep and REM sleep you had and how regular your bedtimes are."))
                         confidenceCard
                         footerNote
                     }
@@ -114,8 +115,10 @@ struct ScoringGuideView: View {
                     await jump(to: initialSection, using: proxy)
                 }
             }
-            Divider().overlay(StrandPalette.hairline)
-            footerBar
+            if !embedded {
+                Divider().overlay(StrandPalette.hairline)
+                footerBar
+            }
         }
         // Same sizing split as WhatsNewView: a fixed window on macOS, fill the presented
         // sheet on iOS so nothing runs off a narrow phone screen (#185).
@@ -179,7 +182,7 @@ struct ScoringGuideView: View {
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
-                Text("Forge gives you three daily scores (Charge, Effort and Rest), each on a 0-100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point.")
+                Text("Forge gives you three scores a day, each from 0 to 100. They are worked out on this device from what your strap measures. They ask the same questions as WHOOP's scores but are Forge's own, so the numbers can differ.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -205,12 +208,11 @@ struct ScoringGuideView: View {
     }
 
     /// One colour-accented score section: a FLAT WHOOP-grey card (faintly washed with the section's Reset
-    /// accent) carrying a clean sample ring of that score beside an accent-tinted headline, the body, and
-    /// an italic "vs WHOOP" line set off by a hairline rule. The ring is illustrative — a "what a strong
+    /// accent) carrying a clean sample ring of that score beside an accent-tinted headline and the body. The ring is illustrative — a "what a strong
     /// day reads like" preview in the section's own colour — so a glance maps a card to its Today ring.
     /// Design Reset: a flat GlowRing (no bloom) replaces the old BevelGauge; the accent is a Reset score
     /// token, never gold / strain / sleep-purple.
-    private func scoreCard(_ section: ScoreSection, headline: String, body: String, vsWhoop: String) -> some View {
+    private func scoreCard(_ section: ScoreSection, headline: String, body: String) -> some View {
         NoopCard(tint: section.accent) {
             VStack(alignment: .leading, spacing: 14) {
                 if NoopVisualStyle.skin == .forge {
@@ -248,19 +250,6 @@ struct ScoringGuideView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Divider().overlay(StrandPalette.hairline)
-                HStack(alignment: .top, spacing: 8) {
-                    Text("vs WHOOP").font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
-                        .labelCase()
-                        .foregroundStyle(section.accent)
-                        .padding(.top, 1)
-                    Text(vsWhoop)
-                        .font(StrandFont.footnote)
-                        .italic()
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -299,7 +288,7 @@ struct ScoringGuideView: View {
     private var confidenceCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("How sure is Forge?  ·  Solid · Building · Calibrating")
+                Text("How sure is Forge?")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -309,7 +298,7 @@ struct ScoringGuideView: View {
                     StatePill("Building", tone: .warning, showsDot: true)
                     StatePill("Calibrating", tone: .neutral, showsDot: true)
                 }
-                Text("Every score carries a small honesty label. Calibrating means Forge is still learning your baseline, or doesn't have enough data yet. Building means there's enough to show, but it's thin. Solid means full inputs are present. When Forge can't compute a score honestly, it shows nothing rather than a fake number.")
+                Text("Each score carries one of these. Solid: everything it needs is there. Building: enough to show, but thin. Calibrating: Forge is still learning your usual. Without enough data Forge shows no number instead of a made-up one.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -319,7 +308,7 @@ struct ScoringGuideView: View {
     }
 
     private var footerNote: some View {
-        Text("These are independent approximations from a consumer strap, built on open science: not medical advice, and not WHOOP's official scores.")
+        Text("These are estimates from a strap, not medical advice.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)

@@ -16,15 +16,20 @@ struct FoodNoteLine: View {
                     .lineLimit(2)
                 Spacer(minLength: 8)
                 if let note {
-                    Text("\(FoodText.note(note.score)) · \(FoodText.noteWord(note.score))")
-                        .font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(FoodQualityRing.tint(note.score))
-                        .monospacedDigit().contentTransition(.numericText())
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(FoodText.noteWord(note.score))
+                            .font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(FoodQualityRing.tint(note.score))
+                        // With its scale: a bare "8.7" did not say out of how much.
+                        Text("\(FoodText.note(note.score)) out of 10")
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .monospacedDigit().contentTransition(.numericText())
+                    }
                 } else {
                     Text(verbatim: "–").font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 }
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(ForgeColor.tertiary)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 16).padding(.vertical, 8)
             .frame(minHeight: 48)
             .background(ForgeCardSurface(radius: ForgeRadius.card))
             .contentShape(.rect)

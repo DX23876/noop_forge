@@ -32,6 +32,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         let exerciseId: String
         let title: String
         let line: String
+        /// What the button does, in its own words: "Take it" said nothing about what is taken.
+        let take: String
         var id: String { offerId }
     }
     struct Eased: Encodable, Equatable, Identifiable {
@@ -44,6 +46,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         let offer: MuscleDoseOffer
         let title: String
         let line: String
+        /// What the button does (see `Stall.take`).
+        let take: String
         var id: String { offer.id }
     }
     struct ChangedDose: Encodable, Equatable, Identifiable {
@@ -59,6 +63,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         /// Weekly sets in the plan and in this week.
         let baseSets: Int
         let sets: Int
+        /// Why, unless every muscle has the same reason (then the card's line says it once), and the plan's own
+        /// number where the week differs from it. Empty when neither has anything to say.
         let reason: String
         let isLighter: Bool
         var id: String { muscleId }
@@ -93,7 +99,8 @@ struct StrengthRoundCards: Encodable, Equatable {
         stalls = offers.stalls.map {
             Stall(offerId: $0.id, exerciseId: $0.exerciseId,
                   title: String(localized: "\(exercise($0.exerciseId)) stands still"),
-                  line: String(localized: "No new best in \($0.sessions) sessions. Take it easier for a week, only here?"))
+                  line: String(localized: "No new best in \($0.sessions) sessions. A lighter week for this exercise often helps."),
+                  take: String(localized: "Go lighter for a week"))
         }
         eased = offers.eased.map {
             Eased(exerciseId: $0.exerciseId, title: exercise($0.exerciseId),
@@ -105,14 +112,21 @@ struct StrengthRoundCards: Encodable, Equatable {
                         line: String(localized: "Sets a week against your plan: \(T.signed($0.sets))"))
         }
         week = offers.week.map { week in
-            Week(title: week.isLighter ? String(localized: "A lighter week") : String(localized: "Your sets this week"),
+            let reasons = Set(week.doses.map { T.reason($0.reason) })
+            let shared = week.doses.count > 1 && reasons.count == 1 && !week.isLighter ? reasons.first : nil
+            let rule = String(localized: "A muscle that coped last week gets one set more than last week.")
+            return Week(title: week.isLighter ? String(localized: "A lighter week") : String(localized: "Your sets this week"),
                  line: week.isLighter
                     ? String(localized: "About half the sets at the same weights. Then it starts again from your plan.")
-                    : String(localized: "A muscle that coped last week gets one set more."),
+                    : [shared.map { $0 + "." }, rule].compactMap { $0 }.joined(separator: " "),
                  isLighter: week.isLighter,
                  rows: week.doses.map {
                      WeekRow(muscleId: $0.muscleId, title: TrainingDisplayNames.muscle($0.muscleId), baseSets: $0.baseSets,
-                             sets: $0.sets, reason: T.reason($0.reason), isLighter: $0.isLighter)
+                             sets: $0.sets,
+                             reason: [shared == nil ? T.reason($0.reason) : nil,
+                                      $0.sets == $0.baseSets ? nil : String(localized: "\($0.baseSets) in your plan")]
+                                 .compactMap { $0 }.joined(separator: " · "),
+                             isLighter: $0.isLighter)
                  })
         }
     }
@@ -329,9 +343,11 @@ enum StrengthRoundText {
         let muscle = TrainingDisplayNames.muscle(offer.muscleId)
         return offer.sets > 0
             ? .init(offer: offer, title: String(localized: "\(muscle): one set more a week?"),
-                    line: String(localized: "You had more in you two sessions in a row."))
+                    line: String(localized: "You had more in you two sessions in a row."),
+                    take: String(localized: "Add one set"))
             : .init(offer: offer, title: String(localized: "\(muscle): one set less a week?"),
-                    line: String(localized: "The last session was too much."))
+                    line: String(localized: "The last session was too much."),
+                    take: String(localized: "Drop one set"))
     }
 
     static func follow(_ next: VolumeRamp.Dose, now: VolumeRamp.Dose?) -> String {

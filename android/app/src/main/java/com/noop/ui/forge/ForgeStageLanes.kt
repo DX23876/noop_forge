@@ -136,7 +136,7 @@ internal fun stageLaneTicks(start: Long, end: Long): List<Long> =
  */
 @Composable
 internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com.noop.ui.AppViewModel,
-                             days: List<DailyMetric> = emptyList()) {
+                             days: List<DailyMetric> = emptyList(), model: com.noop.ui.SleepModel? = null) {
     val colors = Forge.colors
     val clock = rememberClockFormatter()
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -182,11 +182,20 @@ internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com
         else if (chart == ForgeNightChart.HYPNOGRAM) ForgeStageHypnogram(summary, shares, stretches, origin, span, zone, steppedStyle)
         else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                PulseBlock(viewModel, remember(buckets) { buckets.filter { it.avgBpm > 0 }.sortedBy { it.bucket } }, origin, origin + span, zone, clock)
+                val beats = remember(buckets) { buckets.filter { it.avgBpm > 0 }.sortedBy { it.bucket } }
+                // A night without a heart rate has no curve; the lanes keep their clock.
+                if (beats.isNotEmpty()) PulseBlock(viewModel, beats, origin, origin + span, zone, clock)
+                else NightClockRow(origin, origin + span, zone, clock)
                 SleepSummary.laneOrder.forEach { stage ->
                     val minutes = summary.minutesByStage[stage] ?: 0
                     val pct = shares?.getOrNull(SleepSummary.stages.indexOf(stage)) ?: 0
-                    LaneRow(stage, minutes, pct, stretches.filter { it.stage == stage }, origin, span)
+                    val typical = when (stage) {
+                        "deep" -> model?.typicalDeepMin
+                        "rem" -> model?.typicalRemMin
+                        "light" -> model?.typicalLightMin
+                        else -> null
+                    }
+                    LaneRow(stage, minutes, pct, typical, stretches.filter { it.stage == stage }, origin, span)
                 }
             }
         }
@@ -226,10 +235,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
                             clock: java.time.format.DateTimeFormatter, pulse: NightPulse) {
     val colors = Forge.colors
     val steps = ForgePulseColors.steps()
-    val measurer = rememberTextMeasurer()
     val ticks = remember(start, end) { stageLaneTicks(start, end) }
-    val labels = ticks.map { Instant.ofEpochSecond(it).atZone(zone).format(clock) }
-    val labelStyle = Forge.type.caption.copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
     val sorted = remember(buckets) { buckets.map { it.avgBpm }.sorted() }
     val lo = sorted.firstOrNull() ?: 0.0
     val hi = sorted.lastOrNull() ?: 1.0
@@ -238,7 +244,6 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
     val redFrom = if (sorted.isEmpty()) hi else sorted[min(sorted.size - 1, (sorted.size * 0.99).toInt())]
     fun level(bpm: Double): Double = if (redFrom > lo) min(1.0, (bpm - lo) / (redFrom - lo)) * 5.0 else 0.0
     val axis = colors.divider
-    val tickColor = colors.textTertiary
     Column {
         Canvas(Modifier.fillMaxWidth().height(120.dp)
                    .then(pulse.chart(colors.heart) { bpm -> (size.height - (bpm - (lo - 6)) / (hi + 2 - (lo - 6)).coerceAtLeast(1.0) * size.height).toFloat() })
@@ -280,8 +285,23 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
             }
             with(pulse) { drawCompanion() }
         }
-        // The night's timeline under the curve: the same four marks the lanes below are ruled at. The first label
-        // hangs right of its mark and the last left of it, so neither runs off the card.
+        NightClockRow(start, end, zone, clock)
+    }
+}
+
+/**
+ * The night's timeline under the curve: the same four marks the lanes below are ruled at. The first label hangs right of
+ * its mark and the last left of it, so neither runs off the card.
+ */
+@Composable
+private fun NightClockRow(start: Long, end: Long, zone: ZoneId, clock: java.time.format.DateTimeFormatter) {
+    val colors = Forge.colors
+    val measurer = rememberTextMeasurer()
+    val ticks = remember(start, end) { stageLaneTicks(start, end) }
+    val labels = ticks.map { Instant.ofEpochSecond(it).atZone(zone).format(clock) }
+    val labelStyle = Forge.type.caption.copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
+    val tickColor = colors.textTertiary
+    Column {
         Canvas(Modifier.fillMaxWidth().height(22.dp)) {
             val w = size.width
             ticks.forEachIndexed { i, t ->
@@ -300,7 +320,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
 }
 
 @Composable
-private fun LaneRow(stage: String, minutes: Int, percent: Int, stretches: List<CoreRead.Night.Stage>, origin: Long, span: Long) {
+private fun LaneRow(stage: String, minutes: Int, percent: Int, typical: Double?, stretches: List<CoreRead.Night.Stage>, origin: Long, span: Long) {
     val colors = Forge.colors
     val (label, color) = when (stage) {
         "wake" -> stringResource(R.string.forge_stage_awake) to colors.sleepAwake
@@ -310,12 +330,14 @@ private fun LaneRow(stage: String, minutes: Int, percent: Int, stretches: List<C
     }
     val percentText = stringResource(R.string.forge_percent, percent)
     val duration = durationWords(minutes)
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = listOf(label, percentText, duration).joinToString(", ") },
+    val usual = typical?.let { com.noop.core.StudioText.t("usually %@", durationWords(it)) }
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = listOfNotNull(label, percentText, duration, usual).joinToString(", ") },
            verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
             Text(percentText, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
             Spacer(Modifier.weight(1f))
+            if (usual != null) Text(usual, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
             Text(duration, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
         }
         Canvas(Modifier.fillMaxWidth().height(22.dp)) {

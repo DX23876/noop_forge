@@ -1430,17 +1430,10 @@ struct MetricDetailView: View {
         return state.trusted ? state.baseline : nil
     }
 
-    /// The wearer's normal range for the area behind the line: the same metrics, fold and trust gate as
-    /// `personalBaseline`, widened to the band the vitals grid judges against (`MetricDetailTrend`).
+    /// The wearer's usual range for the area behind the line and the sentence above it: the one the Health tab's tile
+    /// and the Charge reasons give the newest night (`VitalReadout.personalRange`).
     private var normalBand: ClosedRange<Double>? {
-        let cfg: MetricCfg?
-        switch metric.key {
-        case "hrv": cfg = Baselines.hrvCfg
-        case "rhr": cfg = Baselines.restingHRCfg
-        default: cfg = nil
-        }
-        guard let cfg else { return nil }
-        return MetricDetailTrend.normalRange(history: series.map { $0.value }, cfg: cfg)
+        VitalReadout.readingKey(measure: metric.key).flatMap { VitalReadout.personalRange(key: $0, readings: series) }
     }
 
     /// The full history as dates, for the mean line and the direction sentence.
@@ -1457,12 +1450,12 @@ struct MetricDetailView: View {
             .map { TrendPoint(date: $0.date, value: $0.value, segment: "mean") }
     }
 
-    /// One sentence on which way the last 30 days went. Describes readings that exist; never a forecast.
+    /// One sentence on which way the last 4 weeks went. Describes readings that exist; never a forecast.
     private var directionSentence: String? {
         switch MetricDetailTrend.direction(datedSeries, now: Date()) {
-        case .rose?: return String(localized: "\(metric.title) went up over the last 30 days.")
-        case .fell?: return String(localized: "\(metric.title) went down over the last 30 days.")
-        case .steady?: return String(localized: "\(metric.title) held steady over the last 30 days.")
+        case .rose?: return String(localized: "\(metric.title) went up over the last 4 weeks.")
+        case .fell?: return String(localized: "\(metric.title) went down over the last 4 weeks.")
+        case .steady?: return String(localized: "\(metric.title) held steady over the last 4 weeks.")
         case nil: return nil
         }
     }
@@ -2322,21 +2315,10 @@ struct MetricDetailView: View {
                                                                     windowed: windowed).map(\.value))
         let accent = metricAccent(metric)
 
-        // Δ vs previous equal-length window. Tinted by higherIsBetter.
+        // Δ vs the previous equal-length window, in the measure's own unit only: the same step as a percentage beside it
+        // was a second number for one fact.
         let hasDelta = cmp.current.n > 0 && cmp.previous.n > 0
         let deltaText: String? = hasDelta ? signed(cmp.delta) : nil
-        let deltaColor: Color = {
-            // Under one percent is noise: it stays grey instead of reading as a verdict.
-            guard hasDelta, cmp.direction != 0, abs(cmp.pctChange ?? 100) >= 1, let better = metric.higherIsBetter else {
-                return StrandPalette.textTertiary
-            }
-            return ((cmp.direction > 0) == better)
-                ? StrandPalette.statusPositive : StrandPalette.statusCritical
-        }()
-        // The sign is a real minus and the decimal follows the app language ("−0,2%", not "-0.2%").
-        let deltaPercent: String? = cmp.pctChange.map { pct in
-            UnitFormatter.percentText((pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)))
-        }
         let deltaCaption = hasDelta ? String(localized: "vs prev \(effectiveRange.name)")
             : (effectiveRange == .all ? String(localized: "all history") : String(localized: "no prior \(effectiveRange.name)"))
 
@@ -2364,9 +2346,7 @@ struct MetricDetailView: View {
                 // English word is the "Change" BUTTON on six other screens. One catalogue key
                 // cannot carry both, and the shared one put a German verb ("Ändern") under a figure.
                 StatTile(label: LocalizedStringKey("metric.stat.change"), value: deltaText ?? "—",
-                         caption: deltaCaption, accent: StrandPalette.textPrimary,
-                         delta: deltaPercent,
-                         deltaColor: deltaColor)
+                         caption: deltaCaption, accent: StrandPalette.textPrimary)
                 StatTile(label: "Latest", value: latestPoint.map { fmt($0.value) } ?? "—",
                          caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
             }
@@ -2392,9 +2372,7 @@ struct MetricDetailView: View {
             StatTile(label: "Latest", value: latestPoint.map { fmt($0.value) } ?? "—",
                      caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
             StatTile(label: LocalizedStringKey("metric.stat.change"), value: deltaText ?? "—",
-                     caption: deltaCaption, accent: StrandPalette.textPrimary,
-                     delta: deltaPercent,
-                     deltaColor: deltaColor)
+                     caption: deltaCaption, accent: StrandPalette.textPrimary)
         }
         #endif
     }
@@ -2545,18 +2523,26 @@ struct MetricDetailView: View {
         // parameter is for callers whose formatter does not, which is why the projection keeps it.
         let rows = vitalReadingRows(readings: readings, unit: "",
                                     strapDeviceId: repo.deviceId, format: fmt)
+        // One source for every row is said once in the head; the column is there only when the rows differ.
+        let single = Set(rows.map(\.source)).count == 1 ? rows.first?.source : nil
         if !rows.isEmpty {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                    Text("Readings").strandOverline()
+                    HStack(spacing: 12) {
+                        Text("Readings").strandOverline()
+                        Spacer(minLength: 0)
+                        if let single { readingSourceChip(single) }
+                    }
                     // Slim column header naming the three columns — SAME frames as the data rows below so
                     // each label sits over its column. Android twin (VitalReadingsTable) mirrors this.
                     HStack(spacing: 12) {
                         Text("Date")
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text("Value")
-                        Text("Source")
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        if single == nil {
+                            Text("Source")
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
                     }
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -2571,8 +2557,10 @@ struct MetricDetailView: View {
                                     Text(row.value)
                                         .font(StrandFont.number(15).monospacedDigit())
                                         .foregroundStyle(StrandPalette.textPrimary)
-                                    readingSourceChip(row.source)
-                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                    if single == nil {
+                                        readingSourceChip(row.source)
+                                            .frame(maxWidth: .infinity, alignment: .trailing)
+                                    }
                                 }
                                 readingShareBar(share: row.share)
                             }
@@ -2856,7 +2844,7 @@ private struct MetricDetailLegend: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(ThemePalette.chartRange(or: StrandPalette.statusPositive).opacity(0.25))
                         .frame(width: 16, height: 10)
-                    Text("Your normal range")
+                    Text("Your usual range")
                 }
             }
             if showsMean {

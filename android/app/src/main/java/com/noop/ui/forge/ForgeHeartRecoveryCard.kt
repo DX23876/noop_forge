@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,8 +70,12 @@ internal fun ForgeHeartRecoveryCard() {
                     }
                 }
             }
+            Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space1).clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(com.noop.core.StudioText.t("Earlier"), style = Forge.type.caption, color = colors.textSecondary)
+                Text(com.noop.core.StudioText.t("Latest"), style = Forge.type.caption, color = colors.textSecondary)
+            }
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(stringResource(R.string.forge_lv_hrr_note), style = Forge.type.caption, color = colors.textTertiary)
+        Text(com.noop.core.StudioText.t("Only sessions that ended hard count, with the heart rate recorded right after. This alone does not say how fit you are."), style = Forge.type.caption, color = colors.textTertiary)
     }
 }

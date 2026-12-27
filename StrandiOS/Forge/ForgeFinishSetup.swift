@@ -171,7 +171,6 @@ extension View {
 struct ForgeReadyLooksView: View {
     /// The colour profile, observed so a look's new colours redraw this page at once.
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = ""
-    @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
     @State private var look = ForgeLook.current()
 
     var body: some View {
@@ -180,16 +179,15 @@ struct ForgeReadyLooksView: View {
                 Text("One tap sets the colours, the background and the cards. The whole app follows at once.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 ForEach(ForgeLook.allCases, id: \.self, content: row)
-                SegmentedPillControl(AppearanceMode.allCases, selection: Binding(
-                    get: { AppearanceMode(rawValue: appearanceRaw) ?? .system },
-                    set: { appearanceRaw = $0.rawValue })) { $0.label }
-                    .padding(.top, 12)
-                Text("System follows your \(Platform.deviceNoun)'s light or dark setting.")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if look == nil {
+                    Text("You have set your own look. A tap on one of these replaces it.")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+                // Light or dark has its one place there too.
                 NavigationLink(value: MoreDestination.settingsPage(.appearance)) {
                     ForgeGroup {
                         ForgeRow(systemImage: "paintpalette", tint: ForgeColor.accent, title: String(localized: "Appearance"),
-                                 subtitle: String(localized: "Every colour, background and card setting"), compact: true,
+                                 subtitle: String(localized: "Light or dark, colours, background and cards"), compact: true,
                                  menuRole: MenuTopic.neutral.role)
                     }
                 }
@@ -200,7 +198,7 @@ struct ForgeReadyLooksView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(ForgeColor.canvas.ignoresSafeArea())
+        .background(ForgeBackground(tab: .today))
         .settingsHeader("Ready looks")
         // Looking at them is what the setup's list asks for: whoever stays with the look they have is done too.
         .onAppear { FinishSetup.markDone(.appearance); FinishSetupProgress.shared.refresh() }

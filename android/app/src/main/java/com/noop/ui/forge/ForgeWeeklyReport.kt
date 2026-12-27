@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -81,9 +83,21 @@ internal object ForgeWeekly {
 
     data class Week(val days: List<String>, val values: List<DayValues>) {
         fun mean(pick: (DayValues) -> Double?): Double? = values.mapNotNull(pick).takeIf { it.isNotEmpty() }?.average()
+        /** The newest day with a value: the one a chart reads while nobody touches it, so it is also the one it lights. */
+        fun lastIndex(pick: (DayValues) -> Double?): Int = values.indexOfLast { pick(it) != null }
         /** The day with the highest value, as its index in [days]. */
         fun bestIndex(pick: (DayValues) -> Double?): Int? =
             values.indices.mapNotNull { i -> pick(values[i])?.let { i to it } }.maxByOrNull { it.second }?.first
+    }
+
+    /** How a figure moved, rounded as it is printed: the way is the one of the rounded amount, so an arrow never stands
+     * beside a 0 (the core's `WeekInReview.change`). */
+    data class Change(val amount: Double, val direction: Int)
+
+    fun change(value: Double, previous: Double, decimals: Int = 0): Change {
+        val unit = if (decimals == 0) 1.0 else 10.0
+        val steps = kotlin.math.round((value - previous) * unit)
+        return Change(abs(steps) / unit, if (steps > 0) 1 else if (steps < 0) -1 else 0)
     }
 
     /**
@@ -172,7 +186,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                 WeekRing(thisWeek.mean { it.charge }, lastWeek.mean { it.charge }, stringResource(R.string.forge_charge), colors.charge,
                          OrganicMetric.Charge, Modifier.weight(1f)) { it.roundToInt().toString() }
                 WeekRing(thisWeek.mean { it.effort }?.let(::eff), lastWeek.mean { it.effort }?.let(::eff), stringResource(R.string.forge_effort),
-                         colors.effort, OrganicMetric.Effort, Modifier.weight(1f)) {
+                         colors.effort, OrganicMetric.Effort, Modifier.weight(1f), if (scale == EffortScale.WHOOP) 1 else 0) {
                     if (scale == EffortScale.WHOOP) "%.1f".format(locale, it) else it.roundToInt().toString()
                 }
                 WeekRing(thisWeek.mean { it.rest }, lastWeek.mean { it.rest }, stringResource(R.string.forge_rest), colors.rest,
@@ -239,8 +253,9 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                 stringResource(R.string.forge_wr_avg), pct?.let { p -> stringResource(R.string.forge_wr_pct_vs, if (p >= 0) "+" else "−", abs(p)) }) }
         }
         tiles.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                pair.forEach { it(Modifier.weight(1f)) }
+            // Two tiles of one row are the same height, whether their note takes one line or two.
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                pair.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -254,8 +269,8 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             Spacer(Modifier.height(ForgeMetrics.space2))
             // Daily bars like the sleep and load cards below (#129), with last week's day as a short mark at its
             // height, so the comparison the card is named for stays. As iOS's `chargeChart`.
-            val best = thisWeek.bestIndex { it.charge }
-            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Charge, it) }, thisWeek.values.indexOfLast { it.charge != null }, colors.charge, { i ->
+            val read = thisWeek.lastIndex { it.charge }
+            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Charge, it) }, thisWeek.lastIndex { it.charge }, colors.charge, { i ->
                 ChartReading(thisWeek.values[i].charge?.let { "${it.roundToInt()} %" }.orEmpty(), dayTitles[i],
                              lastWeek.values.getOrNull(i)?.charge?.let { com.noop.core.StudioText.t("Last week") + " ${it.roundToInt()} %" })
             }) {
@@ -267,7 +282,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                     fun y(v: Double) = (size.height - v.coerceIn(0.0, 100.0) / 100 * size.height).toFloat()
                     thisWeek.values.forEachIndexed { i, d ->
                         val v = d.charge ?: return@forEachIndexed
-                        drawRoundRect(colors.charge.copy(alpha = if (i == best) 1f else 0.55f),
+                        drawRoundRect(colors.charge.copy(alpha = if (i == read) 1f else ForgeChart.PAST),
                                       Offset(i * slot + (slot - w) / 2, y(v)), Size(w, size.height - y(v)),
                                       CornerRadius(ForgeChart.barRadius(6.dp).toPx()))
                     }
@@ -292,11 +307,11 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             val hours = thisWeek.values.map { (it.asleepMin ?: 0.0) / 60 }
             val need = loaded.needMin / 60
             val nights = thisWeek.values.map { d -> d.asleepMin?.let { durationWords(it) }.orEmpty() }
-            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Rest, it) }, thisWeek.values.indexOfLast { it.asleepMin != null }, colors.rest, { i ->
+            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Rest, it) }, thisWeek.lastIndex { it.asleepMin }, colors.rest, { i ->
                 ChartReading(nights[i], dayTitles[i])
             }) {
                 WeekBars(hours, (maxOf(hours.maxOrNull() ?: 0.0, need) * 1.15).coerceAtLeast(1.0), colors.rest,
-                         thisWeek.bestIndex { it.asleepMin }, need,
+                         thisWeek.lastIndex { it.asleepMin }, need,
                          Modifier.spokenChart(stringResource(R.string.forge_wr_sleep), thisWeek.values.mapNotNull { it.asleepMin },
                                               ChartFigure.Duration, ChartReference.NEED to loaded.needMin))
             }
@@ -307,10 +322,10 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.forge_wr_load), style = Forge.type.headline, color = colors.text)
             Spacer(Modifier.height(ForgeMetrics.space2))
-            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Effort, it) }, thisWeek.values.indexOfLast { it.effort != null }, colors.effort, { i ->
+            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Effort, it) }, thisWeek.lastIndex { it.effort }, colors.effort, { i ->
                 ChartReading(thisWeek.values[i].effort?.let { String.format(locale, if (scale == EffortScale.WHOOP) "%.1f" else "%.0f", eff(it)) }.orEmpty(), dayTitles[i])
             }) {
-                WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.bestIndex { it.effort }, null,
+                WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.lastIndex { it.effort }, null,
                          Modifier.spokenChart(stringResource(R.string.forge_wr_load), thisWeek.values.mapNotNull { v -> v.effort?.let { eff(it) } },
                                               ChartFigure.Number(if (scale == EffortScale.WHOOP) 1 else 0)))
             }
@@ -325,13 +340,14 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
 
 @Composable
 private fun WeekRing(value: Double?, previous: Double?, name: String, tint: Color, metric: OrganicMetric, modifier: Modifier,
-                     format: (Double) -> String) {
+                     decimals: Int = 0, format: (Double) -> String) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         OrganicRing(value, tint, 84.dp, metric, format = format)
         Text(name, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
         if (value != null && previous != null) {
-            val d = value - previous
-            Text(stringResource(R.string.forge_wr_vs_last, (if (d >= 0) "↑ " else "↓ ") + format(abs(d))),
+            val change = ForgeWeekly.change(value, previous, decimals)
+            Text(if (change.direction == 0) com.noop.core.StudioText.t("Same as last week")
+                 else stringResource(R.string.forge_wr_vs_last, (if (change.direction > 0) "↑ " else "↓ ") + format(change.amount)),
                  style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
@@ -369,14 +385,14 @@ private fun Highlight(modifier: Modifier, icon: ImageVector, label: String, tint
 }
 
 @Composable
-private fun WeekBars(values: List<Double>, max: Double, tint: Color, best: Int?, rule: Double?, spoken: Modifier) {
+private fun WeekBars(values: List<Double>, max: Double, tint: Color, read: Int, rule: Double?, spoken: Modifier) {
     val colors = Forge.colors
     Canvas(Modifier.fillMaxWidth().height(140.dp).then(spoken)) {
         val slot = size.width / values.size
         val w = slot * 0.62f
         values.forEachIndexed { i, v ->
             val h = (v / max * size.height).toFloat()
-            drawRoundRect(tint.copy(alpha = if (i == best) 1f else 0.55f), Offset(i * slot + (slot - w) / 2, size.height - h), Size(w, h),
+            drawRoundRect(tint.copy(alpha = if (i == read) 1f else ForgeChart.PAST), Offset(i * slot + (slot - w) / 2, size.height - h), Size(w, h),
                           CornerRadius(ForgeChart.barRadius(6.dp).toPx()))
         }
         rule?.let {

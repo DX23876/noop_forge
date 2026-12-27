@@ -28,7 +28,9 @@ extension SettingsPageContent {
             icon: "person.fill",
             title: "Profile",
             blurb: "These power your heart-rate zones, calorie estimates and recovery baselines. Keep them accurate.",
-            headerAction: (profileEditing ? "Done" : "Edit", { profileEditing.toggle() })
+            headerAction: (profileEditing ? "Done" : "Edit", { profileEditing.toggle() }),
+            // Every row says what its value is for.
+            forgeBlurbHidden: true
         ) {
             SettingsRowStack {
                 // The new design changes the photo on the head above; the row stays in the shipped one.
@@ -49,10 +51,13 @@ extension SettingsPageContent {
                 profileField("For calories at rest, the max heart rate estimate and AgeLess.") {
                     FormRow(icon: SettingsIcon("calendar", hue: .yellow), label: "Date of birth") {
                         HStack(spacing: 12) {
-                            Text("\(profile.age)")
-                                .font(StrandFont.bodyNumber)
-                                .foregroundStyle(StrandPalette.textPrimary)
-                                .frame(minWidth: 28, alignment: .trailing)
+                            // The new design says the age once, under the photo.
+                            if NoopVisualStyle.skin != .forge {
+                                Text("\(profile.age)")
+                                    .font(StrandFont.bodyNumber)
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                                    .frame(minWidth: 28, alignment: .trailing)
+                            }
                             // #146: age is derived from the date of birth, so it advances on its own.
                             DatePicker("Date of birth",
                                        selection: $profile.dateOfBirth,
@@ -215,7 +220,8 @@ extension SettingsPageContent {
                 // The aerobic capacity the energy model scales workouts to (`PeakMETResolver`). Empty is
                 // the normal state: a fresh Apple Watch reading or the Jurca estimate then applies.
                 profileField("Scales the calories of your workouts.") {
-                    FormRow(icon: SettingsIcon("lungs.fill", hue: .cyan), label: "VO₂max") {
+                    FormRow(icon: SettingsIcon("lungs.fill", hue: .cyan), label: "VO₂max",
+                            info: vo2maxExplanation) {
                         VStack(alignment: .trailing, spacing: 6) {
                             vo2maxField
                             if profile.vo2maxManual > 0 {
@@ -236,6 +242,7 @@ extension SettingsPageContent {
                 }
                 .task(id: "\(profile.vo2maxManual)|\(profile.heightCm)|\(model.repo.energyPresentationRevision)") {
                     let row = await model.repo.latestWhoopEnergyRow()
+                    vo2maxAuto = row?.peakMET.map { $0 * PeakMETResolver.mlPerMET }
                     vo2maxFormulaHint = profile.vo2maxManual <= 0 && PeakMETResolver.measurementAdvised(
                         source: row?.peakMETSource.flatMap(PeakMETResolution.Source.init(rawValue:)),
                         weightKg: row?.weightKg ?? profile.weightKg, heightCm: profile.heightCm)
@@ -260,10 +267,12 @@ extension SettingsPageContent {
                         .accessibilityLabel("Activity level")
                     }
                 }
-                Text("Workout calories are scaled to your aerobic capacity. An entered VO₂max or an Apple Watch reading counts for six months, converted to your current weight. Otherwise it is estimated from resting heart rate, body size and activity level. Changes apply from the next strap sync.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if NoopVisualStyle.skin != .forge {
+                    vo2maxExplanation
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 rowDivider
                 // Tap-through to the zone BANDS — where each zone starts, as a share of the max HR
                 // above. Separate from HRmax because they answer different questions ("how high can I
@@ -271,7 +280,8 @@ extension SettingsPageContent {
                 Button {
                     presentedSheet = .heartRateZones
                 } label: {
-                    FormRow(icon: SettingsIcon("waveform.path.ecg", hue: .green), label: "Heart-rate zones") {
+                    FormRow(icon: SettingsIcon("waveform.path.ecg", hue: .green), label: "Heart-rate zones",
+                            caption: Text("Where each zone starts. Does not change your Effort score.")) {
                         HStack(spacing: 8) {
                             Text(hrZoneSummary)
                                 .font(StrandFont.footnote)
@@ -286,16 +296,23 @@ extension SettingsPageContent {
                 }
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("Heart-rate zones. \(hrZoneSummary). Opens the zone editor.")
-                Text("Where each zone starts, as a share of your max heart rate. Changes the zones you see and the ones your coach prescribes — not your Effort score.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if NoopVisualStyle.skin != .forge {
+                    Text("Where each zone starts, as a share of your max heart rate. Changes the zones you see and the ones your coach prescribes — not your Effort score.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         // The one loader for both photo pickers (the new design's head and the shipped row): it sits on the
         // card that every profile page draws, never on a skin-gated child. On the photo row alone it was
         // never attached in the new design, so a picked photo was never read and the NOOP mark stayed.
         .onChangeCompat(of: avatarPickerItem, perform: loadProfilePhoto)
+    }
+
+    /// How the workout calories find their VO₂max: behind the row's info symbol in the new design.
+    private var vo2maxExplanation: Text {
+        Text("Workout calories are scaled to your aerobic capacity. An entered VO₂max or an Apple Watch reading counts for six months, converted to your current weight. Otherwise it is estimated from resting heart rate, body size and activity level. Changes apply from the next strap sync.")
     }
 
     /// A profile field with one grey line under it saying what NOOP uses the value for, so a wearer knows
@@ -310,8 +327,7 @@ extension SettingsPageContent {
         }
     }
 
-    /// The new design's profile head: the photo large, tap it to change it, and the figures the profile
-    /// holds in one line under it.
+    /// The new design's profile head: the photo large, tap it to change it, and the age under it.
     var forgeProfileHead: some View {
         VStack(spacing: 10) {
             PhotosPicker(selection: $avatarPickerItem, matching: .images) {
@@ -327,10 +343,8 @@ extension SettingsPageContent {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(profile.hasAvatar ? "Change photo" : "Choose photo")
-            Text(verbatim: [String(localized: "\(profile.age) years"),
-                            "\(Int(profile.heightCm.rounded())) cm",
-                            UnitFormatter.massFromKilograms(profile.weightKg, system: .metric)]
-                .joined(separator: " · "))
+            // Height and weight stand in their rows below.
+            Text("\(profile.age) years")
                 .font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .monospacedDigit()
@@ -501,7 +515,7 @@ extension SettingsPageContent {
                 .accessibilityHint("Removes the custom background and restores the day-cycle sky")
             }
 
-            Text("Your own photo behind every screen, in place of the sky. It stays on \(Platform.deviceNounPhrase) and is never uploaded. Turn on Transparent cards to let it show through.")
+            Text("Your own photo behind every screen, in place of the sky. It stays on this device and is never uploaded. Turn up the card transparency to see more of it.")
                 .settingsCaption()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -722,7 +736,7 @@ extension SettingsPageContent {
         let set = profile.vo2maxManual > 0
         return HStack(spacing: NoopMetrics.space2) {
             HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
-                Text(set ? String(format: "%.1f", locale: .current, profile.vo2maxManual) : String(localized: "Auto"))
+                Text(set ? String(format: "%.1f", locale: .current, profile.vo2maxManual) : vo2maxAutoText)
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(set ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                     .frame(minWidth: NoopMetrics.formValueColumnWidth, alignment: .center)
@@ -746,6 +760,12 @@ extension SettingsPageContent {
             }
         }
         .fixedSize()
+    }
+
+    /// "Auto, 47" once the calories have a value to go by.
+    private var vo2maxAutoText: String {
+        guard let vo2maxAuto else { return String(localized: "Auto") }
+        return String(localized: "Auto, \(Int(vo2maxAuto.rounded()))")
     }
 
     /// "Entered 29 Sep 2026" under an entered VO₂max.

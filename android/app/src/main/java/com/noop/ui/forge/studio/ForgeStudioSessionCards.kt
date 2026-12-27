@@ -66,7 +66,7 @@ import org.json.JSONObject
 
 /*
  * Fork (DX23876), Training Studio on Android: iOS `StudioOfferCard.swift` (the living plan's offer) and
- * `StudioYourWeekCard.swift` ("Your week" and its ring). Offers, never commands: nothing changes until "Take it"; no
+ * `StudioYourWeekCard.swift` ("Your week" and its ring). Offers, never commands: nothing changes until "Change my plan"; no
  * streaks, no red, no "you missed". Words from the core (`studio.session.offerCard`, `studio.session.yourWeek`) and the
  * catalogue. Analysis migration required: no.
  */
@@ -105,7 +105,7 @@ fun StudioOfferCard(offer: JSONObject, before: JSONObject?, onTake: () -> Unit, 
                     StudioSessionCard(a, compact = true)
                 }
             }
-            WeekButtons(StudioText.t("Take it"), onTake, StudioText.t("Keep my plan"), onKeep)
+            WeekButtons(StudioText.t("Change my plan"), onTake, StudioText.t("Keep my plan"), onKeep)
         }
     }
 }
@@ -200,7 +200,7 @@ fun StudioYourWeekCard(week: JSONObject, onAnswer: (Int) -> Unit, onTakeAnswer: 
             }
             val answerOffer = answered?.optJSONObject("offer")
             when {
-                answerOffer != null -> WeekButtons(StudioText.t("Take it"), { onTakeAnswer(answerOffer) },
+                answerOffer != null -> WeekButtons(StudioText.t("Change my plan"), { onTakeAnswer(answerOffer) },
                                                    StudioText.t("Keep my plan"), { onKeepAnswer(answerOffer) })
                 behind.optJSONObject("offer") != null -> WeekButtons(StudioText.t("Take the smaller week"), onTakeSmaller,
                                                                      StudioText.t("Keep my plan"), onClose)

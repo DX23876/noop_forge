@@ -96,6 +96,8 @@ struct MuscleAnalyticsSurface: View {
                 // it (design review 2026-11-28: three controls were stacked over the map).
                 .overlay(alignment: .topTrailing) { figureControls }
 
+            if !model.loading, !currentMuscleIds.isEmpty { legend }
+
             if model.loading {
                 ProgressView().frame(maxWidth: .infinity)
             } else if currentMuscleIds.isEmpty {
@@ -188,22 +190,44 @@ struct MuscleAnalyticsSurface: View {
         .foregroundStyle(StrandPalette.textSecondary)
     }
 
-    /// Turn the figure (front or back) and choose it, as two small round buttons in the map's corner.
+    /// What the figure's colours mean, one line under it: from little to much, or weaker and stronger.
+    private var legend: some View {
+        let words: (low: String, high: String, colors: [Color]) = switch mode {
+        case .balance: (String(localized: "Less work"), String(localized: "More work"), [StrandPalette.hairline, TrainingMuscleMapAppearance.accent])
+        case .fatigue: (String(localized: "Rested"), String(localized: "Still tired"),
+                        [StrandPalette.hairline, StrandPalette.statusWarning, StrandPalette.effortColor])
+        case .strength: (String(localized: "Weaker"), String(localized: "Stronger"),
+                         [StrandPalette.statusCritical, StrandPalette.metricCyan, StrandPalette.recovery100])
+        }
+        return HStack(spacing: NoopMetrics.space2) {
+            Text(words.low)
+            Capsule().fill(LinearGradient(colors: words.colors, startPoint: .leading, endPoint: .trailing))
+                .frame(width: 96, height: 6)
+            Text(words.high)
+        }
+        .font(StrandFont.caption)
+        .foregroundStyle(StrandPalette.textSecondary)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Turn the figure (front or back), said in a word, and choose it, in the map's corner.
     private var figureControls: some View {
         let tint = NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent
-        return VStack(spacing: NoopMetrics.space2) {
+        return VStack(alignment: .trailing, spacing: NoopMetrics.space2) {
             Button {
                 side = side == .front ? .back : .front
             } label: {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+                Label(side == .front ? String(localized: "body.side.back", defaultValue: "Back") : String(localized: "Front"),
+                      systemImage: "arrow.triangle.2.circlepath")
+                    .font(StrandFont.caption)
+                    .padding(.horizontal, NoopMetrics.space3)
+                    .frame(minHeight: 44)
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .foregroundStyle(tint)
-            .background(Circle().fill(StrandPalette.surfaceRaised))
-            .accessibilityLabel(side == .front ? Text(String(localized: "body.side.back", defaultValue: "Back"))
-                                               : Text("Front"))
+            .background(Capsule().fill(StrandPalette.surfaceRaised))
             if figureIsChosen {
                 Menu {
                     Button("Male figure") { figureRaw = BodyGender.male.rawValue }

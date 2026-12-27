@@ -424,6 +424,7 @@ final class AppModel: ObservableObject {
             DemoPerson.applyIfUnset(to: profile)
             // The same three goals the Android core writes, from the same shared list.
             DemoDataset.seedGoalsIfEmpty()
+            if CommandLine.arguments.contains("--demo-data") { Repository.seedDemoDrinksIfEmpty() }
             // The daily rhythm is a Lab card, off by default; the demo has its readout seeded, so it starts on
             // there to be seen. A default only: switching it off in the Lab still holds.
             UserDefaults.standard.register(defaults: [RhythmAgeFeature.defaultsKey: true])
@@ -811,6 +812,10 @@ final class AppModel: ObservableObject {
                 if CommandLine.arguments.contains("--demo-charging") {
                     self.live.connected = true
                     self.live.charging = true
+                }
+                // `--demo-strap well`: the Strap page says connected too, as Strap Health does.
+                if let i = CommandLine.arguments.firstIndex(of: "--demo-strap"), CommandLine.arguments.dropFirst(i + 1).first == "well" {
+                    self.live.connected = true
                 }
             }
             #endif

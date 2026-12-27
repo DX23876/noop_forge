@@ -51,8 +51,8 @@ object CoreCharts {
         return gaps(SwiftCore.call("read.chartGaps", gapArgs(kind, times, from, to, spacing).toString()))
     }
 
-    /** One span of the switch; [days] is null for all there is, [lit] the button lit while it shows. */
-    data class Span(val id: String, val name: String, val days: Int?, val lit: String)
+    /** One span of the switch; [days] is null for all there is, [lit] the button lit while it shows, null for a span of the menu. */
+    data class Span(val id: String, val name: String, val days: Int?, val lit: String?)
 
     /** [main]: the buttons. [more]: what lies behind the year. [day] stands before them where a value has a day curve. */
     data class Spans(val main: List<Span>, val more: List<Span>, val day: Span) {
@@ -61,7 +61,7 @@ object CoreCharts {
     }
 
     private fun span(o: JSONObject) = Span(o.getString("id"), o.getString("name"), if (o.has("days") && !o.isNull("days")) o.getInt("days") else null,
-                                           o.getString("lit"))
+                                           if (o.has("lit") && !o.isNull("lit")) o.getString("lit") else null)
 
     /** In the words of the iPhone. Without the core the switch still stands, in English. */
     fun spans(): Spans = runCatching {
@@ -71,7 +71,7 @@ object CoreCharts {
     }.getOrElse {
         val year = Span("year", "Year", 365, "year")
         Spans(listOf(Span("week", "Week", 7, "week"), Span("fourWeeks", "4 weeks", 28, "fourWeeks"), year),
-              listOf(Span("quarter", "3 months", 90, "year"), Span("half", "6 months", 180, "year"), year, Span("all", "All", null, "year")),
+              listOf(Span("quarter", "3 months", 90, null), Span("half", "6 months", 180, null), year, Span("all", "All", null, null)),
               Span("day", "Day", 1, "day"))
     }
 

@@ -298,16 +298,26 @@ internal fun TrainingGroupRow(icon: ImageVector, tint: Color, title: String, sub
     HealthLinkRow(icon, tint, title, subtitle, onClick)
 }
 
-/** The analysis tiles, two by two with iOS's captions (`ForgeTrainingView.analysis`). Goals, which Android offers from
- *  here as well, keeps its row below them. */
+/**
+ * The pages the Training tab already opens above its list, by their names in the shared table: the card under the start
+ * button, "All" on History and the tiles on Analysis always; the week's plan, the goals and the routines while their
+ * section shows. A section the wearer hid takes its door with it, so that page comes back as a row (iOS `pagesAbove`).
+ */
+internal fun trainingPagesAbove(visible: List<String>, hasRoutines: Boolean): Set<String> = buildSet {
+    addAll(listOf("exercises", "workouts", "strength", "endurance", "trainingLoad", "fitness"))
+    if (com.noop.core.CorePageLayout.PLANS in visible) add("weekPlan")
+    if (com.noop.core.CorePageLayout.WEEK in visible) add("goals")
+    if (com.noop.core.CorePageLayout.LIBRARY in visible && hasRoutines) add("routines")
+}
+
+/** The analysis tiles, two by two with iOS's captions (`ForgeTrainingView.analysis`). */
 @Composable
-internal fun TrainingAnalysisGroup(onLoad: () -> Unit, onFitness: () -> Unit, onStrength: () -> Unit, onCardio: () -> Unit,
-                                   onGoals: () -> Unit) {
+internal fun TrainingAnalysisGroup(onLoad: () -> Unit, onFitness: () -> Unit, onStrength: () -> Unit, onCardio: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             AnalysisTile(Icons.Rounded.BarChart, ForgeTokens.Color.systemRed.resolve(), stringResource(R.string.forge_w_training_load),
                          com.noop.core.StudioText.t("How much you train"), Modifier.weight(1f), onLoad)
-            AnalysisTile(Icons.Rounded.ShowChart, Forge.colors.charge, com.noop.core.StudioText.t("Fitness & progress"),
+            AnalysisTile(Icons.Rounded.ShowChart, Forge.colors.charge, com.noop.core.StudioText.t("Fitness and progress"),
                          com.noop.core.StudioText.t("What your training builds"), Modifier.weight(1f), onFitness)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -315,10 +325,6 @@ internal fun TrainingAnalysisGroup(onLoad: () -> Unit, onFitness: () -> Unit, on
                          com.noop.core.StudioText.t("Sets, volume and records"), Modifier.weight(1f), onStrength)
             AnalysisTile(Icons.Rounded.DirectionsRun, ForgeTokens.Color.systemGreen.resolve(), stringResource(R.string.forge_tl_cardio),
                          com.noop.core.StudioText.t("Pace, distance and endurance"), Modifier.weight(1f), onCardio)
-        }
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            TrainingGroupRow(Icons.Rounded.Flag, ForgeTokens.Color.systemBlue.resolve(), stringResource(R.string.forge_tr_goals),
-                             stringResource(R.string.forge_tr_goals_sub), false, onGoals)
         }
     }
 }

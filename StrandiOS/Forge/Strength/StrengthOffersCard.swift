@@ -21,11 +21,11 @@ struct StrengthOffersCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let day = cards.day { dayOffer(day) }
                 ForEach(cards.stalls) { stall in
-                    offer(stall.title, stall.line, take: { model.ease(stall, repo: repo) },
+                    offer(stall.title, stall.line, stall.take, take: { model.ease(stall, repo: repo) },
                           keep: { model.decline(stall.offerId, repo: repo) }, isFirst: cards.day == nil && stall == cards.stalls.first)
                 }
                 ForEach(cards.doses) { dose in
-                    offer(dose.title, dose.line, take: { model.accept(dose, repo: repo) },
+                    offer(dose.title, dose.line, dose.take, take: { model.accept(dose, repo: repo) },
                           keep: { model.decline(dose.offer.id, repo: repo) },
                           isFirst: cards.day == nil && cards.stalls.isEmpty && dose == cards.doses.first)
                 }
@@ -78,20 +78,20 @@ struct StrengthOffersCard: View {
         Text(way.detail.keepingPercentWithNumber).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
     }
 
-    private func offer(_ title: String, _ line: String, take: @escaping () -> Void, keep: @escaping () -> Void,
+    private func offer(_ title: String, _ line: String, _ takeLabel: String, take: @escaping () -> Void, keep: @escaping () -> Void,
                        isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if !isFirst { ForgeRowDivider(inset: 0).padding(.vertical, 6) }
             words(title, line)
-            // "Keep my plan" keeps its words on one line and "Take it" fills the rest; with large text one stands
+            // "Keep my plan" keeps its words on one line and the offer fills the rest; with large text one stands
             // under the other.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {
-                    takeButton(title, take)
+                    takeButton(takeLabel, title, take)
                     keepButton(keep)
                 }
                 VStack(spacing: 10) {
-                    takeButton(title, take)
+                    takeButton(takeLabel, title, take)
                     keepButton(keep, fills: true)
                 }
             }
@@ -99,19 +99,18 @@ struct StrengthOffersCard: View {
         }
     }
 
-    private func takeButton(_ title: String, _ take: @escaping () -> Void) -> some View {
+    private func takeButton(_ label: String, _ title: String, _ take: @escaping () -> Void) -> some View {
         Button(action: take) {
-            Text("Take it").font(ForgeFont.calloutStrong).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+            Text(label).font(ForgeFont.calloutStrong).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
         }
         .tint(ForgeColor.trainingAccent)
-        .accessibilityLabel(Text(title))
-        .accessibilityHint(Text("Take it"))
+        .accessibilityLabel(Text(verbatim: "\(label), \(title)"))
     }
 
     /// Neutral grey: the one colour to press is the offer's.
     private func keepButton(_ keep: @escaping () -> Void, fills: Bool = false) -> some View {
         Button(action: keep) {
-            // Beside "Take it" the words keep their own width (`fixedSize`): a flexible label was squeezed to an
+            // Beside the offer the words keep their own width (`fixedSize`): a flexible label was squeezed to an
             // ellipsis ("Meinen Plan beh…") while the row still counted as fitting, so it never stacked.
             Text("Keep my plan").font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text).lineLimit(1)
                 .fixedSize(horizontal: !fills, vertical: false)
@@ -185,16 +184,13 @@ struct StrengthWeekCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
-                        Text(row.reason).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        if !row.reason.isEmpty {
+                            Text(row.reason).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        }
                     }
                     Spacer(minLength: 8)
                     Text("\(row.sets) sets").font(ForgeFont.roundedText(.title3, .bold)).monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
-                    if row.sets != row.baseSets {
-                        Text(StrengthRoundText.signed(row.sets - row.baseSets)).font(ForgeFont.caption.weight(.semibold))
-                            .monospacedDigit().foregroundStyle(ForgeColor.trainingAccent)
-                            .accessibilityLabel(Text("\(row.baseSets) in your plan"))
-                    }
                 }
                 .accessibilityElement(children: .combine)
             }

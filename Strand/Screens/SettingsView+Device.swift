@@ -49,10 +49,12 @@ extension SettingsPageContent {
                     model.scan()
                 }
 
-                NoopButton("Disconnect", systemImage: "xmark.circle", kind: .secondary) {
-                    model.disconnect()
+                // Without a link there is nothing to disconnect.
+                if live.connected || live.bonded {
+                    NoopButton("Disconnect", systemImage: "xmark.circle", kind: .secondary) {
+                        model.disconnect()
+                    }
                 }
-                .disabled(!live.connected && !live.bonded)
             }
         }
         .padding(.vertical, NoopVisualStyle.skin == .forge ? NoopMetrics.space2 : 0)
@@ -112,7 +114,7 @@ extension SettingsPageContent {
             SettingsList {
                 // A device setting, but Devices holds blue on the Strap page; the sun keeps yellow.
                 SettingsToggleRow(icon: SettingsIcon("sun.max.fill", hue: .yellow), title: "Keep screen on while syncing",
-                                  info: Text("Only while a sync runs and Forge is open. Uses a little more battery."),
+                                  caption: Text("Only while a sync runs and Forge is open. Uses a little more battery."),
                                   isOn: $syncKeepScreenOn)
             }
             #endif
@@ -207,8 +209,8 @@ extension SettingsPageContent {
             return String(localized: "Live heart rate is streaming, but your strap is not fully paired. The encrypted pairing is what carries motion, skin temperature, SpO₂ and respiratory rate — without it, sleep is staged from heart rate alone. Buzz, alarms and history sync need it too.")
         }
         if live.connected { return String(localized: "Connected. Finishing the secure pairing handshake…") }
-        if live.bonded { return String(localized: "Previously paired but not currently connected. Re-scan to reconnect.") }
-        return String(localized: "No strap connected. Put your WHOOP nearby and tap Re-scan to pair.")
+        if live.bonded { return String(localized: "Put your strap nearby and tap Re-scan to reconnect.") }
+        return String(localized: "Put your WHOOP nearby and tap Re-scan to pair.")
     }
 
     // MARK: - Recovery (Charge baseline)
@@ -319,12 +321,21 @@ extension SettingsPageContent {
     var rawSensorDiagnosticsCard: some View {
         SettingsSection(
             icon: "doc.text.magnifyingglass",
-            title: "Diagnostics",
+            title: "Sensor data",
             blurb: "A read-only export of the decoded sensor streams Forge already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded."
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
                 // MARK: Export raw sensor data (CSV) — a read-only diagnostic over the decoded streams
                 // NOOP already stores (HR, R-R, motion, steps, PPG-HR, SpO₂, skin temp, resp, events).
+                if NoopVisualStyle.skin == .forge {
+                    Button(action: exportRawSensorCSV) {
+                        SettingsLinkLabel(icon: SettingsIcon("square.and.arrow.up", hue: .orange),
+                                          title: rawCsvBusy ? Text("Exporting…") : Text("Export raw sensor data (CSV)"),
+                                          caption: Text("What the sensors measured in the last 24 hours, as one table."))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(rawCsvBusy)
+                } else {
                 Button {
                     exportRawSensorCSV()
                 } label: {
@@ -339,6 +350,7 @@ extension SettingsPageContent {
                 }
                 .buttonStyle(NoopButtonStyle(.secondary))
                 .disabled(rawCsvBusy)
+                }
 
                 #if os(macOS)
                 if let url = lastRawCsvURL {
@@ -669,6 +681,8 @@ struct StrapRestartRow: View {
     let restart: () -> Void
     @State private var asking = false
 
+    private var blocked: Bool { !linked || isWhoop4 }
+
     private var hint: Text {
         if !linked { return Text("Connect your strap first.") }
         if isWhoop4 { return Text("A WHOOP 4.0 can't be restarted from the app.") }
@@ -676,8 +690,12 @@ struct StrapRestartRow: View {
     }
 
     var body: some View {
-        SettingsSubAction(title: "Restart strap", hint: hint) { asking = true }
-            .disabled(!linked || isWhoop4)
+        // A row that cannot work says why in plain sight; while it works, the info symbol tells what happens.
+        Button { asking = true } label: {
+            SettingsLinkLabel(title: Text("Restart strap"), info: blocked ? nil : hint, caption: blocked ? hint : nil)
+        }
+        .buttonStyle(.plain)
+        .disabled(blocked)
             .alert("Restart this strap?", isPresented: $asking) {
                 Button("Cancel", role: .cancel) { }
                 Button("Restart", action: restart)

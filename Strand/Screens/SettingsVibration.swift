@@ -2,24 +2,36 @@
 import SwiftUI
 import StrandDesign
 
-/// Settings › Appearance › Vibration: how strongly the phone answers a touch. A choice is felt at once, and "Try it"
+/// Settings › Appearance › Touch: how strongly the phone answers a touch. A choice is felt at once, and "Try it"
 /// plays the same few words again. The strap's alarms and buzzes are not touched by it.
 struct VibrationChoice: View {
     @AppStorage(StrandHapticLevel.storageKey) private var raw = ""
 
     var body: some View {
-        SettingsListGroup(title: "Vibration") {
-            SettingsChoiceRow(icon: SettingsIcon("iphone.radiowaves.left.and.right", hue: .orange), title: "When you touch something",
-                              info: Text("How this phone answers a touch. Subtle leaves out the small ticks while you drag. The alarms and buzzes of your strap stay as they are."),
-                              options: [(.off, Text("Off")), (.subtle, Text("Subtle")), (.full, Text("Full"))],
-                              selection: Binding(get: { StrandHapticLevel(stored: raw) }, set: { raw = $0.rawValue; Self.sample() })) {
-                EmptyView()
+        SettingsFold(icon: SettingsIcon("iphone.radiowaves.left.and.right", hue: .blue), title: "Vibration when you tap", value: Self.name(level)) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                Text("How this phone answers a touch. Subtle leaves out the small ticks while you drag. The alarms and buzzes of your strap stay as they are.")
+                    .settingsCaption()
+                SettingsSegments(options: [StrandHapticLevel.off, .subtle, .full].map { ($0, Self.name($0)) },
+                                 selection: Binding(get: { level }, set: { raw = $0.rawValue; Self.sample() }))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(Text("Vibration when you tap"))
             }
             Button { Self.sample() } label: {
-                Text("Try it").frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                Text("Try it").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
             .tint(StrandPalette.accent)
-            .disabled(StrandHapticLevel(stored: raw) == .off)
+            .disabled(level == .off)
+        }
+    }
+
+    private var level: StrandHapticLevel { StrandHapticLevel(stored: raw) }
+
+    private static func name(_ level: StrandHapticLevel) -> Text {
+        switch level {
+        case .off: return Text("Off")
+        case .subtle: return Text("Subtle")
+        case .full: return Text("Full")
         }
     }
 

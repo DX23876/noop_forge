@@ -41,11 +41,16 @@ object CoreProfile {
         return true
     }
 
-    /** Whether the ceiling in use is the formula's for a body beyond what it was fitted on, so a measurement is advised. */
-    fun vo2FormulaAdvised(weightKg: Double, heightCm: Double): Boolean {
-        if (!SwiftCore.available) return false
-        return call("profile.vo2Hint", JSONObject().put("weightKg", weightKg).put("heightCm", heightCm))
-            ?.optBoolean("advised") == true
+    /**
+     * The VO2max the calories go by on Auto. [advised]: it is the formula's for a body beyond what it was fitted on, so a
+     * measurement would be better. [value]: ml/kg/min, null until a day was scored.
+     */
+    data class Vo2Hint(val advised: Boolean, val value: Double?)
+
+    fun vo2Hint(weightKg: Double, heightCm: Double): Vo2Hint? {
+        if (!SwiftCore.available) return null
+        val o = call("profile.vo2Hint", JSONObject().put("weightKg", weightKg).put("heightCm", heightCm)) ?: return null
+        return Vo2Hint(o.optBoolean("advised"), o.optDouble("value").takeIf { it.isFinite() })
     }
 
     /**

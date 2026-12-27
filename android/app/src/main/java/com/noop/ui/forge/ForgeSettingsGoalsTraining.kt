@@ -29,7 +29,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FitnessCenter
 import com.noop.core.CorePrefs
+import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -139,6 +142,7 @@ internal fun TrainingSettingsSection(
     onOpenEquipment: () -> Unit,
     onOpenStrength: (ForgeSettingsSub) -> Unit,
     onOpenDonation: () -> Unit,
+    onOpenUnits: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -172,9 +176,10 @@ internal fun TrainingSettingsSection(
     Text(stringResource(R.string.forge_st_blurb), style = Forge.type.footnote, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
     val effortIds = listOf("off", "rir", "rpe")
-    val effortLabels = listOf(stringResource(R.string.forge_st_off), "RIR", stringResource(R.string.forge_ef_rpe))
-    SettingsCard(stringResource(R.string.forge_st_logging), stringResource(R.string.forge_st_set_effort_note)) {
-        SettingRow(stringResource(R.string.forge_st_set_effort)) {
+    val effortLabels = listOf(stringResource(R.string.forge_st_off), StudioText.t("Reps left"), StudioText.t("1 to 10"))
+    SettingsCard(stringResource(R.string.forge_st_logging),
+                 StudioText.t("“Reps left” (RIR) counts how many more you could have done, “1 to 10” (RPE) rates how hard the set was. Off hides the question and keeps the ratings you already logged.")) {
+        SettingRow(stringResource(R.string.forge_st_set_effort), StudioText.t("Asks after each set how hard it was.")) {
             MenuPicker(effortLabels[effortIds.indexOf(effort).coerceAtLeast(0)], effortLabels.indices.toList(), label = { effortLabels[it] }) { i ->
                 stored.write(context, CorePrefs.EFFORT_SCALE, effortIds[i])
             }
@@ -182,12 +187,10 @@ internal fun TrainingSettingsSection(
     }
     val unitIds = listOf("kilograms", "pounds")
     val unitLabels = listOf(stringResource(R.string.forge_st_kg), stringResource(R.string.forge_st_lb))
-    SettingsCard(null, stringResource(R.string.forge_st_weight_unit_note)) {
-        SettingRow(stringResource(R.string.forge_st_weight_unit)) {
-            MenuPicker(unitLabels[unitIds.indexOf(unit).coerceAtLeast(0)], unitLabels.indices.toList(), label = { unitLabels[it] }) { i ->
-                stored.write(context, CorePrefs.WEIGHT_UNIT, unitIds[i])
-            }
-        }
+    // The unit has its one place with the other units; people look for it here too.
+    SettingsCard(null, null) {
+        TileLinkRow(Icons.Rounded.FitnessCenter, MenuHue.brown.color(), stringResource(R.string.forge_st_weight_unit), null,
+                    value = unitLabels[unitIds.indexOf(unit).coerceAtLeast(0)], onClick = onOpenUnits)
     }
     // The step of the minus and plus buttons for dumbbells, machines and cables (iOS "Weight step"); a pound
     // wearer picks from pounds, and the choice is stored in kilograms under the key for that unit.
@@ -205,7 +208,7 @@ internal fun TrainingSettingsSection(
         }
     }
     SettingsCard(null, null) {
-        SettingRow(stringResource(R.string.forge_st_new_sets, sets)) {
+        SettingRow(stringResource(R.string.forge_st_new_sets, sets), StudioText.t("Ready when you add an exercise.")) {
             Stepper("", onMinus = { if (sets > 1) stored.write(context, CorePrefs.NEW_EXERCISE_SETS, sets - 1) },
                     onPlus = { if (sets < 6) stored.write(context, CorePrefs.NEW_EXERCISE_SETS, sets + 1) })
         }
@@ -221,7 +224,7 @@ internal fun TrainingSettingsSection(
                     onPlus = { stored.write(context, CorePrefs.WARMUP_REST, (warmupRest + 15).coerceAtMost(300)) })
         }
         RowDivider()
-        SettingRow(stringResource(R.string.fsp1_rest_pause, restPause)) {
+        SettingRow(stringResource(R.string.fsp1_rest_pause, restPause), StudioText.t("The short breath inside one hard set.")) {
             Stepper("", onMinus = { val v = (restPause - 5).coerceAtLeast(5); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) },
                     onPlus = { val v = (restPause + 5).coerceAtMost(60); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) })
         }
@@ -302,9 +305,7 @@ internal fun TrainingSettingsSection(
             keepOn = it; prefs.edit().putBoolean(RestTimerPrefs.KEEP_SCREEN_ON, it).apply()
         }
     }
-    Text(stringResource(R.string.forge_st_units_note), style = Forge.type.footnote, color = Forge.colors.textSecondary,
-         modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
-    SettingsCard(stringResource(R.string.forge_st_guided), stringResource(R.string.forge_st_guided_blurb)) {
+    SettingsCard(StudioText.t("Around a workout"), stringResource(R.string.forge_st_guided_blurb)) {
         // Live Sessions (beta): the start button on Today, in the coach and in More (iOS "Guided training").
         ToggleRow(stringResource(R.string.fsp1_guided_switch), stringResource(R.string.fsp1_guided_note), guidedTraining) { on ->
             guidedTraining = on

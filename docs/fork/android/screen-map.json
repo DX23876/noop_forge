@@ -59,8 +59,8 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTraining*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePageSwipe.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeStrength*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWorkouts.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWorkoutDetail.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRouteCards.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLoadCalendar.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWeekPlan.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLiftLogger.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoutineEditor.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRestTimer.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeGymCoach.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExercise*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeActivityUsual.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSessionEcho.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeGuidedLogger.kt", "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePlans.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePlanBoard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePlanChecks.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSetEffort.kt", "android/app/src/main/java/com/noop/ui/forge/TrainingSetInputs.kt", "android/app/src/main/java/com/noop/ui/Workout*.kt"]
     },
     "live-heart-rate": {
-      "ios": ["Strand/Screens/LiveHeartRateReadout.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/LiveScreen.kt"]
+      "ios": ["Strand/Screens/LiveHeartRateReadout.swift", "Strand/Screens/LiveView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/LiveScreen.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLiveReadings.kt"]
     },
     "live-workout": {
       "ios": ["Strand/Screens/LiveWorkout*.swift", "Strand/Screens/WorkoutStart*.swift", "Strand/Screens/WorkoutCompletionView.swift", "Strand/Screens/IntervalTemplateViews.swift", "Strand/Screens/WorkoutPacerView.swift"],

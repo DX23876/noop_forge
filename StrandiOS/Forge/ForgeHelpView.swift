@@ -3,8 +3,8 @@ import SwiftUI
 import StrandDesign
 
 /// How it works (owner 2026-11-28, onboarding round 7): short guides to every part of the app, read from the one help
-/// source (`HelpCatalog`), with a search field and a "Show me" button that leads to the place itself. The first row
-/// of Settings, so someone looking for help finds it at the top of the page they open first.
+/// source (`HelpCatalog`), with a search field. The page is a list of questions: a tap opens an answer under its
+/// question with "Show me", which leads to the place itself. All answers at once were ten screens of text.
 ///
 /// Analysis migration required: no. Presentation only.
 struct ForgeHelpView: View {
@@ -12,6 +12,8 @@ struct ForgeHelpView: View {
     @State private var query = ""
     @State private var tipsOn = HelpTips.isEnabled()
     @State private var scrolledPast = false
+    /// The one answer that stands open.
+    @State private var open: HelpTopic?
 
     private var found: [HelpTopic] { HelpCatalog.search(query) }
 
@@ -19,7 +21,7 @@ struct ForgeHelpView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Quick guide"), scrolledPast: $scrolledPast)
-                Text("Short answers to where things are and how they work. Show me takes you there.")
+                Text("Short answers to where things are and how they work.")
                     .font(ForgeFont.body)
                     .foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -30,9 +32,12 @@ struct ForgeHelpView: View {
                             .font(ForgeFont.rowLabel)
                     }
                     .buttonStyle(.bordered)
+                    .controlSize(.large)
                     Spacer()
                     Toggle(isOn: $tipsOn) { Text("Tips").font(ForgeFont.body) }
                         .fixedSize()
+                        // The switch draws past its own frame; this keeps it inside the page's margin.
+                        .padding(.trailing, 3)
                         .onChange(of: tipsOn) { _, on in HelpTips.setEnabled(on) }
                 }
                 if found.isEmpty {
@@ -50,7 +55,10 @@ struct ForgeHelpView: View {
                             ForgeGroup {
                                 ForEach(Array(rows.enumerated()), id: \.element) { index, topic in
                                     if index > 0 { ForgeRowDivider(inset: ForgeRowDivider.menuInset) }
-                                    ForgeHelpRow(topic: topic, tint: Self.tint(section)) {
+                                    // A search that found few answers shows them; there is nothing left to choose.
+                                    ForgeHelpRow(topic: topic, tint: Self.tint(section),
+                                                 isOpen: open == topic || (!query.isEmpty && found.count <= 3),
+                                                 onToggle: { withAnimation(.snappy) { open = open == topic ? nil : topic } }) {
                                         if let target = topic.target { router.open(help: target) }
                                     }
                                 }
@@ -60,16 +68,17 @@ struct ForgeHelpView: View {
                 }
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
-            .padding(.bottom, 32)
+            .padding(.bottom, 56)
         }
-        .background(ForgeColor.canvas.ignoresSafeArea())
+        .background(ForgeBackground(tab: .today))
         .forgeDetailBar(title: String(localized: "Quick guide"), showsTitle: scrolledPast)
     }
 
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").accessibilityHidden(true)
-            TextField(String(localized: "Search the guide"), text: $query)
+            TextField("", text: $query, prompt: Text("Search the guide").foregroundColor(ForgeColor.secondary))
+                .accessibilityLabel(Text("Search the guide"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .foregroundStyle(ForgeColor.text)
@@ -98,39 +107,69 @@ struct ForgeHelpView: View {
     }
 }
 
-/// One topic: its symbol, title and text, and "Show me" when it has a place to lead to.
+/// One topic: its symbol and title; open, its text and "Show me" when it has a place to lead to.
 struct ForgeHelpRow: View {
     let topic: HelpTopic
     let tint: Color
+    var isOpen = true
+    /// Opens and closes the answer; nil where it always stands open (the search).
+    var onToggle: (() -> Void)?
     let showMe: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            MenuSymbolTile(symbol: topic.symbol, tint: tint)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(topic.title)
-                    .font(ForgeFont.calloutStrong)
-                    .foregroundStyle(ForgeColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(topic.body)
-                    .font(ForgeFont.caption)
-                    .foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if topic.target != nil {
-                    Button(action: showMe) {
-                        Label("Show me", systemImage: "arrow.right.circle.fill")
-                            .font(ForgeFont.footnoteStrong)
-                            .foregroundStyle(ForgeColor.accent)
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            if let onToggle {
+                Button(action: onToggle) { question }
                     .buttonStyle(.plain)
-                    .padding(.top, 4)
-                    .accessibilityHint(Text(topic.title))
-                }
+                    .accessibilityValue(Text(isOpen ? String(localized: "Open") : String(localized: "Closed")))
+            } else {
+                question
             }
-            Spacer(minLength: 0)
+            if isOpen {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(topic.body)
+                        .font(ForgeFont.body)
+                        .foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if topic.target != nil {
+                        Button(action: showMe) {
+                            Label("Show me", systemImage: "arrow.right.circle.fill")
+                                .font(ForgeFont.calloutStrong)
+                                .foregroundStyle(ForgeColor.accent)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text(topic.title))
+                    }
+                }
+                .padding(.leading, ForgeRowDivider.menuInset)
+                .padding(.trailing, 16)
+                .padding(.bottom, topic.target == nil ? 12 : 4)
+            }
+        }
+    }
+
+    private var question: some View {
+        HStack(spacing: 12) {
+            MenuSymbolTile(symbol: topic.symbol, tint: tint)
+            Text(topic.title)
+                .font(ForgeFont.calloutStrong)
+                .foregroundStyle(ForgeColor.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if onToggle != nil {
+                Image(systemName: "chevron.down").font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.tertiary)
+                    .rotationEffect(.degrees(isOpen ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
     }
 }
 #endif

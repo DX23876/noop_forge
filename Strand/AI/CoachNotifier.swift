@@ -168,8 +168,8 @@ enum CoachNotifier {
             store.post(UpdateItem(
                 kind: .strapAlert,
                 title: snapshot.health == .decisionNeeded
-                    ? String(localized: "Goal needs a decision")
-                    : String(localized: "Goal needs a review"),
+                    ? String(localized: "Goal “\(snapshot.goal.title)” needs a decision")
+                    : String(localized: "Goal “\(snapshot.goal.title)” needs a review"),
                 message: snapshot.reason,
                 date: now,
                 category: .statusReminder,

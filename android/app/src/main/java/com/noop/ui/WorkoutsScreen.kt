@@ -529,7 +529,7 @@ internal fun AddWorkoutButton(
     kind: NoopButtonKind = NoopButtonKind.Secondary,
 ) {
     NoopButton(
-        text = uiString(R.string.l10n_workouts_screen_add_workout_a196a2cc),
+        text = stringResource(R.string.forge_tr_log_past_workout),
         leadingIcon = Icons.Filled.Add,
         kind = kind,
         modifier = modifier
@@ -556,6 +556,8 @@ private fun RangeBar(
             label = { it.label },
             onSelect = onSelect,
         )
+        // The new design's figures below say the count and the range; here only that the range was widened (iOS).
+        if (com.noop.ui.forge.ForgeDesign.preview && !fellBack) return@Column
         val unit = if (rowCount == 1) "session" else "sessions"
         // #64: append "· filtered" when a sport/source/search filter narrows the list.
         val suffix = if (filterActive) " · filtered" else ""
@@ -1258,7 +1260,8 @@ private fun SessionsSection(
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.weight(1f)) {
-                SectionHeader(title = uiString(R.string.l10n_workouts_screen_all_sessions_03bc4eb4), overline = stringResource(R.string.forge_wo_log), trailing = stringResource(R.string.forge_wo_n_total, rows.size))
+                SectionHeader(title = if (com.noop.ui.forge.ForgeDesign.preview) com.noop.core.StudioText.t("Sessions") else uiString(R.string.l10n_workouts_screen_all_sessions_03bc4eb4),
+                    overline = if (com.noop.ui.forge.ForgeDesign.preview) null else stringResource(R.string.forge_wo_log), trailing = stringResource(R.string.forge_wo_n_total, rows.size))
             }
             if (anySelectable) SelectPill(selectionMode, onToggleSelectMode)
         }

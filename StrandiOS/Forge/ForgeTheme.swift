@@ -290,6 +290,8 @@ extension EnvironmentValues {
     @Entry var forgeOpenCoach: ForgeCoachOpener? = nil
     /// Today sets how solid its surfaces are over the picture; nil leaves a card to Card transparency.
     @Entry var forgeSurfaceOpacity: Double? = nil
+    /// Set by Today's board on a small tile that has a row to itself: it draws as one low row (`ForgeTodayTile`).
+    @Entry var forgeTileAlone: Bool = false
     /// Set by the tab shell on its sheets (`forgeSheetChrome()`): a page's backdrop draws the theme's glow fainter
     /// there, so every sheet has one look.
     @Entry var forgeSheet: Bool = false

@@ -29,6 +29,8 @@ struct SmartAlarmView: View {
     @ObservedObject private var phoneAlarm = PhoneWakeAlarm.shared
     #endif
 
+    /// The sheet that changes the usual wake time, opened from the hero in the new design.
+    @State private var editingWake = false
     @State private var windDownOn = WindDownNudge.isEnabled
     /// Shown when the user flips the nudge on but notifications are denied at the OS level — the reminder
     /// can never fire, so we revert the switch and point them to Settings instead of failing silently.
@@ -61,7 +63,8 @@ struct SmartAlarmView: View {
                 windowHero
                 strapNotSwitchedOnCard
                 if Self.forge {
-                    // New design: when it goes off first, then the alarm, the schedule and the evening.
+                    // New design: when it goes off first with the days that differ, then the alarm and the evening.
+                    wakeScheduleCard
                     if !watchActive { strapRejectedCard }
                     ForgeSectionHeading(watchActive ? "Watch wake-alarm" : "Strap wake-alarm")
                     strapAlarmCard
@@ -69,18 +72,20 @@ struct SmartAlarmView: View {
                         ForgeSectionHeading("When the strap will not wake you")
                         strapAlarmLimitsCard
                     }
-                    ForgeSectionHeading("Schedule")
-                    wakeScheduleCard
                     ForgeSectionHeading("Evening")
                     windDownCard
-                    DisclosureGroup {
-                        honestyCard
-                    } label: {
-                        Text(watchActive ? "The watch alarm is a plain alarm" : "The strap alarm is a silent buzz, not a sound")
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .foregroundStyle(StrandPalette.textPrimary)
+                    StrandCard(padding: 16) {
+                        DisclosureGroup {
+                            honestyCard
+                        } label: {
+                            Text(watchActive ? "The watch alarm is a plain alarm" : "The strap alarm is a silent buzz, not a sound")
+                                .font(StrandFont.body)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .multilineTextAlignment(.leading)
+                                .frame(minHeight: 28)
+                        }
+                        .tint(StrandPalette.textSecondary)
                     }
-                    .tint(StrandPalette.textSecondary)
                 } else {
                     wakeScheduleCard
                     strapAlarmCard
@@ -93,6 +98,7 @@ struct SmartAlarmView: View {
         }
         .pagePicture("alarm.fill", accent: "moon.fill", tint: StrandPalette.restColor)
         .onAppear(perform: unifyWakeTimesOnce)
+        .sheet(isPresented: $editingWake) { wakeSheet }
         .alert(String(localized: "Notifications are off"), isPresented: $showNotifDeniedAlert) {
             Button(String(localized: "Open Settings")) { NotificationAccess.openSettings() }
             Button(String(localized: "Not now"), role: .cancel) {}
@@ -116,10 +122,28 @@ struct SmartAlarmView: View {
             }
             VStack(alignment: .leading, spacing: 12) {
                 if Self.forge {
-                    // The next wake is the page's answer, as large as it can be.
-                    Text(timeLabel(nextWakeMinutes))
-                        .font(StrandFont.rounded(56, weight: .bold).monospacedDigit())
-                        .foregroundStyle(StrandPalette.textPrimary)
+                    // The next wake is the page's answer, as large as it can be, and the one place to change it.
+                    // The usual time is named beside it only when the next day has a time of its own.
+                    Button { editingWake = true } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(timeLabel(nextWakeMinutes))
+                                .font(StrandFont.rounded(56, weight: .bold).monospacedDigit())
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                            HStack(spacing: 6) {
+                                Text("Your usual wake time")
+                                if nextWakeMinutes != behavior.smartAlarmMinutes {
+                                    Text(timeLabel(behavior.smartAlarmMinutes)).monospacedDigit()
+                                }
+                                Image(systemName: "pencil").accessibilityHidden(true)
+                            }
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 } else {
                 Text("Tonight").strandOverline()
                 // Both figures resolve the NEXT wake, per-day override included, so a Saturday lie-in
@@ -176,21 +200,8 @@ struct SmartAlarmView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                if Self.forge {
-                    if windDownOn {
-                        HStack {
-                            Label("Wind down", systemImage: "moon.zzz.fill")
-                                .font(StrandFont.subhead)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                            Spacer()
-                            Text(timeLabel(WindDownNudge.nudgeMinuteOfDay(forWake: nextWakeMinutes)))
-                                .font(StrandFont.number(17).monospacedDigit())
-                                .foregroundStyle(StrandPalette.textPrimary)
-                        }
-                    } else {
-                        Text("Usual wake").font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    }
-                } else {
+                // The new design says the reminder's time in the evening card alone.
+                if !Self.forge {
                 Text(windDownOn
                      ? "A calm nudge \(WindDownNudge.offsetHoursMinutes.hours)h \(WindDownNudge.offsetHoursMinutes.minutes)m before your usual wake time."
                      : "Turn on the wind-down reminder below to land at your usual wake time rested.")
@@ -419,7 +430,7 @@ struct SmartAlarmView: View {
                         Text(watchActive ? "Wake me with my Apple Watch" : "Wake me with a strap buzz")
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text(watchActive ? "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the Forge app on your watch." : Self.forge ? "Arms the strap to buzz at your wake time, even if Forge is closed." : "Arms the strap to buzz at your wake time, even if Forge is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
+                        Text(watchActive ? "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the Forge app on your watch." : Self.forge ? "The strap buzzes at your wake time, even if Forge is closed." : "Arms the strap to buzz at your wake time, even if Forge is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -645,31 +656,22 @@ struct SmartAlarmView: View {
                 }
                 }
 
-                HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Your usual wake time")
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        // Says when this time wakes anybody, beside the picker people actually read.
-                        Text(followsPhoneAlarm
-                             ? (watchActive
-                                ? "The wind-down reminder uses this time. Your watch alarm follows your phone's alarm instead."
-                                : "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead.")
-                             : (watchActive
-                                ? "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on."
-                                : "Your strap alarm and the wind-down reminder both use this time. It only wakes you when the strap alarm is on."))
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                // The new design changes the usual time in the hero right above, so it is not repeated here.
+                if !Self.forge {
+                    HStack(alignment: .center, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Your usual wake time")
+                                .font(StrandFont.body)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            wakeTimeUse
+                        }
+                        Spacer()
+                        wakePicker.datePickerStyle(.compact)
                     }
-                    Spacer()
-                    DatePicker("", selection: wakeBinding, displayedComponents: .hourAndMinute)
-                        .labelsHidden().datePickerStyle(.compact)
-                        .accessibilityLabel("Your usual wake time")
-                }
-                .frame(minHeight: 42)
+                    .frame(minHeight: 42)
 
-                Divider().overlay(StrandPalette.hairline)
+                    Divider().overlay(StrandPalette.hairline)
+                }
                 perDaySection
             }
             // The reminder keeps its own copy of the base time; mirror every change so the two never
@@ -679,6 +681,51 @@ struct SmartAlarmView: View {
                 rearmStrapAlarmIfOn()
             }
         }
+    }
+
+    /// Says when this time wakes anybody, beside the picker people actually read.
+    private var wakeTimeUse: some View {
+        Text(followsPhoneAlarm
+             ? (watchActive
+                ? "The wind-down reminder uses this time. Your watch alarm follows your phone's alarm instead."
+                : "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead.")
+             : (watchActive
+                ? "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on."
+                : "Your strap alarm and the wind-down reminder both use this time. It only wakes you when the strap alarm is on."))
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The one picker of the usual wake time: in the hero's sheet in the new design, in the schedule card otherwise.
+    private var wakePicker: some View {
+        DatePicker("", selection: wakeBinding, displayedComponents: .hourAndMinute)
+            .labelsHidden()
+            .accessibilityLabel("Your usual wake time")
+    }
+
+    private var wakeSheet: some View {
+        NavigationStack {
+            VStack(spacing: NoopMetrics.space4) {
+                wakePicker
+                    #if os(iOS)
+                    .datePickerStyle(.wheel)
+                    #endif
+                wakeTimeUse
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .navigationTitle(Text("Your usual wake time"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Done")) { editingWake = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 
     private var windDownCard: some View {
@@ -757,7 +804,7 @@ struct SmartAlarmView: View {
                 Text("Different wake time per day")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("Set a wake time for specific days (a lie-in at the weekend, say). These times move your strap alarm AND the evening reminder on those days.")
+                Text("For example later at the weekend. The strap alarm and the evening reminder follow these times.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

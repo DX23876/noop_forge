@@ -189,7 +189,8 @@ enum AppleDemoSeeder {
                 startTs: onset, endTs: onset + inBedSec, efficiency: round1(efficiency),
                 restingHr: rhr, avgHrv: round1(hrv),
                 stagesJSON: segmentsJSON(onset: onset, deep: deep, rem: rem, light: light, awakeMin: 8)))
-            let need = (totalSleep + gauss(&rng, 20.0, 15.0)).clamped(420.0, 540.0)
+            _ = gauss(&rng, 20.0, 15.0)   // kept, so that every figure after it stays as it was
+            let need = 480.0
             series.append(MetricPoint(day: day, key: "sleep_performance",
                                       value: round1(min(totalSleep / need * 100.0, 100.0))))
             series.append(MetricPoint(day: day, key: "sleep_need_min", value: round1(need)))
@@ -526,7 +527,8 @@ enum AppleDemoSeeder {
                 value: round1((18.0 - fitness * 0.2 + gauss(&rng, 0.0, 0.4)).clamped(10.0, 24.0))))
             // Export-verbatim sleep figures (same metricSeries keys the importers write), so the demo
             // Sleep tiles exercise the prefer-imported path.
-            let demoNeedMin = (totalSleep + gauss(&rng, 25.0, 20.0)).clamped(420.0, 560.0)
+            _ = gauss(&rng, 25.0, 20.0)   // kept, so that every figure after it stays as it was
+            let demoNeedMin = 480.0       // the one need of the account, as its settings and its learned need read it
             series.append(MetricPoint(day: day, key: "sleep_performance",
                 value: round1(min(totalSleep / demoNeedMin * 100.0, 100.0))))
             series.append(MetricPoint(day: day, key: "sleep_consistency",

@@ -25,8 +25,9 @@ extension WorkoutsView {
     func sessionsSection(rows: [WorkoutRow]) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                SectionHeader("All Sessions",
-                              overline: "Log",
+                // In the new design the page itself is called "All sessions".
+                SectionHeader(NoopVisualStyle.skin == .forge ? "Sessions" : "All Sessions",
+                              overline: NoopVisualStyle.skin == .forge ? nil : "Log",
                               trailing: String(localized: "\(rows.count) total"))
                 selectPill(rows: rows)
             }

@@ -1,0 +1,54 @@
+// i18n: data (demo rows only; no text a screen shows comes from here)
+import Foundation
+import WhoopProtocol
+import WhoopStore
+
+/// The heart rate of the last three days for a demo account, one reading a minute from the first of those nights to
+/// now. Without it the night's heart rate was an empty chart, the day's stress said "too few readings" beside a score
+/// and the full-day page opened on the one old day with a recorded run in it. Synthetic.
+///
+/// Heart rate only, no beat intervals and no movement: the daily pass scores a night from those, so the demo's own days
+/// stay as they are written (`DemoDatasetTests.testTheDailyPassLeavesTheDemosDaysAlone`).
+/// Analysis migration required: no.
+public enum DemoPulseSeed {
+    static let nights = 3
+
+    /// A stretch of raised heart rate: a session of the account, with its own mean where it has one.
+    public struct Session: Equatable, Sendable {
+        let start: Int, end: Int, bpm: Int
+        public init(start: Int, end: Int, bpm: Int?) { self.start = start; self.end = end; self.bpm = bpm ?? 112 }
+    }
+
+    public static func samples(sleeps: [CachedSleepSession], sessions: [Session], now: Int) -> [HRSample] {
+        let recent = sleeps.filter { $0.endTs <= now }.sorted { $0.endTs < $1.endTs }.suffix(nights)
+        guard let first = recent.first else { return [] }
+        let sessions = sessions.filter { $0.end > first.startTs && $0.end <= now }
+        return stride(from: first.startTs / 60 * 60, through: now, by: 60).map { ts in
+            // Two slow waves and a little noise from the minute itself, so the same account comes out every time.
+            let minute = Double(ts / 60)
+            let wave = 3 * sin(minute / 23) + 2 * sin(minute / 7.3)
+            let noise = Double((ts / 60 &* 2_654_435_761) >> 7 & 3) - 1.5
+            if let night = recent.last(where: { $0.startTs <= ts && ts <= $0.endTs }) {
+                let low = Double(night.restingHr ?? 54)
+                let part = Double(ts - night.startTs) / Double(max(1, night.endTs - night.startTs))
+                // Falls through the first half of the night and rises again towards waking.
+                return HRSample(ts: ts, bpm: Int((low + 9 * pow(2 * part - 1.1, 2) + (wave + noise) * 0.5).rounded()))
+            }
+            if let session = sessions.first(where: { $0.start <= ts && ts <= $0.end }) {
+                let ease = min(1, Double(min(ts - session.start, session.end - ts)) / 420)
+                return HRSample(ts: ts, bpm: Int((84 + Double(session.bpm - 84) * ease + wave + noise).rounded()))
+            }
+            // A session's pulse comes down over the half hour after it.
+            let after = sessions.map { ts - $0.end }.filter { $0 > 0 && $0 < 1_800 }.min()
+            let settling = after.map { 22 * (1 - Double($0) / 1_800) } ?? 0
+            return HRSample(ts: ts, bpm: Int((71 + 1.6 * wave + noise + settling).rounded()))
+        }
+    }
+
+    public static func seed(store: WhoopStore, deviceId: String, sleeps: [CachedSleepSession], sessions: [Session],
+                            now: Date) async throws {
+        let hr = samples(sleeps: sleeps, sessions: sessions, now: Int(now.timeIntervalSince1970))
+        guard !hr.isEmpty else { return }
+        _ = try await store.insert(Streams(hr: hr), deviceId: deviceId)
+    }
+}

@@ -19,12 +19,15 @@ struct ExerciseFilterChip: View {
                 if let systemImage { Image(systemName: systemImage) }
                 Text(title)
             }
+            .font(StrandFont.caption.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .foregroundStyle(selected ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
+            .background(selected ? Self.chosen : StrandPalette.surfaceRaised, in: Capsule())
+            // The capsule keeps its height; the finger gets the full 44 points, which the label did not reach before.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .font(StrandFont.caption.weight(.semibold))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .foregroundStyle(selected ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
-        .background(selected ? Self.chosen : StrandPalette.surfaceRaised, in: Capsule())
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

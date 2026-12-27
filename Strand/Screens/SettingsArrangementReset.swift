@@ -26,7 +26,7 @@ struct ArrangementResetCard: View {
 
     var body: some View {
         SettingsListGroup(title: "Arrangement",
-                          note: Text("Your data, your theme and all other settings stay as they are.")) {
+                          note: Text("You arrange each page on the page itself: hold a section there for a moment. Your data, your theme and all other settings stay as they are.")) {
             Button { asking = true } label: {
                 Text("Reset the arrangement").foregroundStyle(StrandPalette.statusCritical)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

@@ -14,13 +14,9 @@ public enum MetricSpan: String, CaseIterable, Sendable {
     /// What the menu behind the year holds.
     public static let more: [MetricSpan] = [.twoWeeks, .threeWeeks, .quarter, .half, .year, .all]
 
-    /// The button of the switch that is lit while this span shows.
-    public var lit: MetricSpan {
-        switch self {
-        case .day, .week, .fourWeeks, .year: return self
-        case .twoWeeks, .threeWeeks, .quarter, .half, .all: return .year
-        }
-    }
+    /// The button of the switch that is lit while this span shows. Nil for the spans of the menu, whose own label is lit
+    /// then: "Year" lit beside "3 months" named two spans for one chart.
+    public var lit: MetricSpan? { MetricSpan.main(hasDay: true).contains(self) ? self : nil }
 
     /// The span's length in days; nil for everything there is.
     public var days: Int? {

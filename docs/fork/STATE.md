@@ -7,10 +7,10 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-The branch joins `origin/main` (13.2.0), the theme work, the notes of round four and the 3D exercise figure (738b42ef9).
-Checked on that commit: the `Tools/` tests, the translation audit, the theme generator, the builds of StrandCore,
-StrandDesign, WhoopStore and NoopCoreJNI, and the Kotlin compile. **Not compiled since the merge: the iPhone, Mac and watch
-apps.** Nothing of it is on `origin/main`.
+All packages of the first round are merged (c0554b22a, 2026-12-27) with their texts in every language. **The first big iPhone build
+succeeded** (demo scheme, simulator, local Xcode, not the pinned one) and every page was photographed; about 200 findings are being repaired.
+Not done yet: the Mac and watch builds, StrandTests, the Android photo round, `Tools/local-tests.sh`, anything on a real phone or
+strap. Nothing of it is on `origin/main`.
 
 Order agreed with the owner: two large rounds, each with two big builds, one full test and one tester build; then one
 common release. Packages in work, each on its own local branch:
@@ -19,16 +19,17 @@ common release. Packages in work, each on its own local branch:
 |---|---|
 | `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
 | `feature/big-theme-lab-two` | stopped, the look was rejected; kept for its content files (sections described as kinds, not cards) |
-| `feature/big-words` | second round of the texts: what still says NOOP, and the texts of the packages below |
-| `feature/big-screen-fixes` | fifteen findings of the read-only review of the screens (two severe) |
+| `feature/big-charts` | photo findings: numbers that contradict each other, charts, sleep, demo data |
+| `feature/big-usability` | photo findings: settings and data pages |
+| `feature/big-design` | photo findings: tabs, live pulse, journal, library, inbox |
+| `feature/big-round-b` | second round, core only: merge of the new functions, database review, remembered deletions (v140); joins after the first round |
 | `feature/big-design-kit` | paused until the designs are settled: a folder with which people and AI agents write a theme file |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
 (33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
 of a Fitbit export and adding a fork's backup (6186ba972). Also
 in: fewer redraws during a strap sync and animations that rest out of sight (`feature/big-smooth`), type-checked only; the gain
-in smoothness is not measured. The new words of these packages are not in the catalogues yet, so
-`test_help_wording` and `test_i18n_audit_gate` fail until all packages are in. Nothing of it was tried on a strap or a phone.
+in smoothness is not measured. Nothing of it was tried on a strap or a phone.
 
 Also in: the design round (`feature/big-design`): one margin, one title rule, one chart look, calmer tiles, the week first in
 Training, widgets and the shared workout picture, on both phones. Type-checked, never looked at on a screen; the photo round
@@ -43,24 +44,21 @@ list of what can be finished later, one Data page with permissions, a calm heade
 texts. Type-checked and compiled for Android, never looked at on a screen; StrandTests were not run. With both in (adcc38fac)
 all Android unit tests pass (6054, 6 skipped).
 
-Also in: the texts of all merged packages in nine languages on Apple and eight on Android (84b2915e2). The translation gate still
-fails on six literals in Compose code; they are being moved.
+Also in: the texts of all merged packages in nine languages on Apple and eight on Android (84b2915e2). The translation gate passes.
 
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
 reports) is written on cloud branches. Three read-only reviews on 2026-12-26 found 21 defects that must be fixed before it is
-merged; 15 are fixed there, one waits for the merge, five are in work. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
-customising.
+merged; the core's side is finished (4c53fc34, package tests on Linux without failures) and is being merged on `feature/big-round-b`. Migration numbers up to v139 are reserved; ask before taking one.
 
 - 2026-12-26, evening: merged after the notes above: the page fixes of the read-only review (c90c8238a: what a tap asks for comes to the front, food shows
   at once, warnings never fold away), the permission texts in every language (da5cc3df4), readable accent and amber for Anvil's light look (1befb45b0,
   theme and contrast tests of StrandDesign and StrandCore pass).
 - Merged on 2026-12-27: alarm and import fixes (`feature/big-review-fixes`), charts and metric pages (`feature/big-charts`, a4f550b8b), new coach
-  portraits. In work: the texts of the charts (until then the translation gate fails), customising with Today's messages in one card
-  (`feature/big-customising`), water in fluid ounces (`feature/big-screen-fixes`). App icons in metal are merged, their seven texts not yet. Still true: no Apple app build since the merges, nobody has seen the pages on a screen.
-- Still not done: an Apple app build since the merges, StrandTests, the photo round.
+  portraits. Then the texts, customising with Today's messages in one card,
+  water in fluid ounces, six metal app icons and 131 photographs for the card.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 

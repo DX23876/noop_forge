@@ -145,14 +145,16 @@ struct CoachSettingsView: View {
 
     private var settingsContent: some View {
         Group {
-            if coach.isConfigured {
+            // Disconnected keeps the key, so with the coach off the hub is also where such a key is removed.
+            if coach.isConfigured || !storedAccess.isEmpty {
                 hub
             } else {
                 ScrollView {
                     VStack(spacing: 16) {
                         if showsPageBanner { SettingsPageBanner(page: .coach) }
                         coachFeatureBar
-                        setupCard
+                        // Nothing to connect while the coach is off: the switch comes first.
+                        if coachFeatureEnabled { setupCard }
                         readPreviewCard
                         privacyFootnote
                     }
@@ -288,7 +290,7 @@ struct CoachSettingsView: View {
             VStack(spacing: 16) {
                 if showsPageBanner { SettingsPageBanner(page: .coach) }
                 coachFeatureBar
-                connectedHeader
+                if coachFeatureEnabled { connectedHeader }
 
                 if NoopVisualStyle.skin == .forge {
                     hubRows
@@ -304,30 +306,40 @@ struct CoachSettingsView: View {
 
     /// The new design's index of the Coach pages: one card of rows, what each holds behind its info symbol.
     /// Every row is about the coach, whose purple the "Enable AI Coach" switch above holds; each row takes the
-    /// hue of what it holds instead, so no colour repeats on the page.
+    /// hue of what it holds instead, so no colour repeats on the page. While the coach is off only what it remembers, what
+    /// it may read and a stored key stay: there is nothing to tune then.
     private var hubRows: some View {
         SettingsList {
-            // Who the coach is and how it talks: the mind topic.
-            hubRow(SettingsIcon("person.crop.circle.fill", topic: .mind), Text("Personality"),
-                   Text("Who the coach is, how it talks, and your own instructions."),
-                   attention: false) { personalitySubpage }
-            // Coach topic, which the switch above holds; blue is free.
-            hubRow(SettingsIcon("bubble.left.and.bubble.right.fill", hue: .blue), Text("Chat"),
-                   Text("Reading aloud, suggestions and how long chats are kept."),
-                   attention: false) { chatSubpage }
-            // Alerts keep red, as in the Settings index.
-            hubRow(SettingsIcon("bell.badge.fill", hue: .red), Text("When the coach gets in touch"),
-                   Text("Morning brief, check-ins and reminders."),
-                   attention: coachingNeedsAttention) { contactSubpage }
+            if coachFeatureEnabled {
+                // Who the coach is and how it talks: the mind topic.
+                hubRow(SettingsIcon("person.crop.circle.fill", topic: .mind), Text("Personality"),
+                       Text("Who the coach is, how it talks, and your own instructions."),
+                       attention: false) { personalitySubpage }
+                // Coach topic, which the switch above holds; blue is free.
+                hubRow(SettingsIcon("bubble.left.and.bubble.right.fill", hue: .blue), Text("Chat"),
+                       Text("Reading aloud, suggestions and how long chats are kept."),
+                       attention: false) { chatSubpage }
+                // Alerts keep red, as in the Settings index.
+                hubRow(SettingsIcon("bell.badge.fill", hue: .red), Text("When the coach gets in touch"),
+                       Text("Morning brief, check-ins and reminders."),
+                       attention: coachingNeedsAttention) { contactSubpage }
+            }
             hubRow(SettingsIcon("brain", topic: .journal), Text("Memory"), Text("What the coach remembers."),
                    attention: memoryNeedsAttention) { memorySubpage }
             hubRow(SettingsIcon("lock.shield.fill", topic: .water), Text("Data and privacy"),
                    Text("What the coach may read, voice messages and photos."),
                    attention: false) { privacySubpage }
-            // A device setting, but Chat holds blue; orange is free.
-            hubRow(SettingsIcon("key.fill", hue: .orange), Text("Provider and model"),
-                   Text("API key, models, usage and a daily limit."),
-                   attention: connectionNeedsAttention) { connectionSubpage }
+            if coachFeatureEnabled {
+                #if os(iOS)
+                // Where the coach shows on Today is set with the rest of that page.
+                SettingsNavRow(icon: (symbol: "square.grid.2x2.fill", id: "settings.features"), hue: .teal, title: "Coach on Today", page: .todayTrends)
+                #endif
+                // A device setting, but Chat holds blue; orange is free.
+                hubRow(SettingsIcon("key.fill", hue: .orange), Text("Provider and model"),
+                       Text("API key, models, usage and a daily limit."),
+                       attention: connectionNeedsAttention) { connectionSubpage }
+            }
+            storedAccessRows
         }
     }
 
@@ -351,23 +363,28 @@ struct CoachSettingsView: View {
 
     @ViewBuilder
     private var hubCards: some View {
-        hubCard("person.crop.circle", Text("Personality"),
-                Text("Who the coach is, how it talks, and your own instructions."),
-                attention: false) { personalitySubpage }
-        hubCard("bubble.left.and.bubble.right", Text("Chat"),
-                Text("Reading aloud, suggestions and how long chats are kept."),
-                attention: false) { chatSubpage }
-        hubCard("bell.badge", Text("When the coach gets in touch"),
-                Text("Morning brief, check-ins and reminders."),
-                attention: coachingNeedsAttention) { contactSubpage }
+        if coachFeatureEnabled {
+            hubCard("person.crop.circle", Text("Personality"),
+                    Text("Who the coach is, how it talks, and your own instructions."),
+                    attention: false) { personalitySubpage }
+            hubCard("bubble.left.and.bubble.right", Text("Chat"),
+                    Text("Reading aloud, suggestions and how long chats are kept."),
+                    attention: false) { chatSubpage }
+            hubCard("bell.badge", Text("When the coach gets in touch"),
+                    Text("Morning brief, check-ins and reminders."),
+                    attention: coachingNeedsAttention) { contactSubpage }
+        }
         hubCard("brain", Text("Memory"), Text("What the coach remembers."),
                 attention: memoryNeedsAttention) { memorySubpage }
         hubCard("lock.shield", Text("Data and privacy"),
                 Text("What the coach may read, voice messages and photos."),
                 attention: false) { privacySubpage }
-        hubCard("key.fill", Text("Provider and model"),
-                Text("API key, models, usage and a daily limit."),
-                attention: connectionNeedsAttention) { connectionSubpage }
+        if coachFeatureEnabled {
+            hubCard("key.fill", Text("Provider and model"),
+                    Text("API key, models, usage and a daily limit."),
+                    attention: connectionNeedsAttention) { connectionSubpage }
+        }
+        if !storedAccess.isEmpty { SettingsList { storedAccessRows } }
         privacyFootnote
     }
 

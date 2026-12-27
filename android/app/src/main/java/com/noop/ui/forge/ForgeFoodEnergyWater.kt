@@ -93,9 +93,10 @@ private fun FoodFigureRow(icon: ImageVector, tint: Color, title: String, detail:
             Text(title, style = Forge.type.headline, color = Forge.colors.text, maxLines = 1)
             detail?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 2) }
         }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(value ?: "–", style = Forge.type.bodyNumber, color = Forge.colors.text)
-            Text(unit, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        // One line, "1.7 L", as every other figure with a unit.
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(value ?: "–", style = Forge.type.bodyNumber, color = Forge.colors.text, modifier = Modifier.alignByBaseline())
+            Text(unit, style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.alignByBaseline())
         }
         Spacer(Modifier.width(2.dp))
         Icon(Icons.Rounded.ChevronRight, null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))

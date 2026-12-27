@@ -1362,6 +1362,21 @@ public final class LiveState: ObservableObject {
     }
 }
 
+extension LiveState {
+    /// How the link and the reading are, resolved once for the Live page and Today's header (`StrapReadingState`). The pulse is
+    /// passed in, because the shown figure is `LiveHeartRateHub`'s and not this object's.
+    func signal(hasPulse: Bool) -> StrapReadingState {
+        let ring = connected && streamingLiveHR
+        return .resolve(.init(
+            connected: connected,
+            trusted: activeIsWhoop ? bonded || ring : ring,
+            fullyPaired: activeIsWhoop ? encryptedBond : true,
+            hasPulse: hasPulse,
+            worn: LiveConsoleReadout.isWorn(ouraWearState: ouraWearState, worn: worn, connected: connected,
+                                            streamingLiveHR: streamingLiveHR)))
+    }
+}
+
 /// What the Live Console should read out, given WHICH device is active.
 ///
 /// `LiveState` is one object that every live source writes into, so "is this field populated" is not the

@@ -2247,8 +2247,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                     ?: "${if (d >= 0) "+" else "−"}$magnitude ${detail.unit}".trim()
             }
             insights?.let { ins ->
-                VitalStatTiles(ins, values, effectiveRange, withUnit(latest.second), latestLabel, detail.color,
-                               vitalHigherIsBetter(key), withUnit, signed)
+                VitalStatTiles(ins, values, effectiveRange, withUnit(latest.second), latestLabel, detail.color, withUnit, signed)
                 if (onAskCoach != null && ins.n > 0) {
                     val summary = buildString {
                         append("${detail.title}: ${withUnit(latest.second)} as of ${latest.first}.")
@@ -2280,6 +2279,20 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     }
 }
 
+/** A reading's source as a dot and a grey word rather than a coloured word: the colour marks the source without tinting
+ *  the prose, which kept three different hues of running text in one column. Swift twin: `readingSourceChip`. */
+@Composable
+private fun ReadingSource(source: DisplayText, modifier: Modifier) {
+    val label = when (source) {
+        is DisplayText.Resource -> uiString(source.id, *source.args.toTypedArray())
+        is DisplayText.Dynamic -> source.value
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).background(provenanceLabelTint(source), CircleShape))
+        Text(label, style = NoopType.footnote, color = Palette.textSecondary)
+    }
+}
+
 /** The readings table below a vital's chart: one row per windowed reading (newest first), each showing
  *  its day, formatted value, and source (tinted by [provenanceLabelTint], so the same source reads the
  *  same colour as the Today rings). Empty [rows] render nothing. */
@@ -2288,7 +2301,12 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>, tint: androidx.compo
     if (rows.isEmpty()) return
     NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Overline(uiString(R.string.steps_readings))
+            // One source for every row is said once in the head; the column is there only when the rows differ.
+            val single = rows.first().source.takeIf { s -> rows.all { it.source == s } }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Overline(uiString(R.string.steps_readings))
+                if (single != null) ReadingSource(single, Modifier.weight(1f))
+            }
             // Slim column header naming the three columns — SAME weights as the data rows below so each
             // label sits over its column. Swift twin (MetricExplorerView.readingsTable) mirrors this.
             Row(
@@ -2306,7 +2324,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>, tint: androidx.compo
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                 )
-                Text(
+                if (single == null) Text(
                     uiString(R.string.l10n_health_screen_source_6da13add),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
@@ -2331,29 +2349,7 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>, tint: androidx.compo
                         style = NoopType.bodyNumber,
                         color = Palette.textPrimary,
                     )
-                    val sourceLabel = when (val source = row.source) {
-                        is DisplayText.Resource -> uiString(source.id, *source.args.toTypedArray())
-                        is DisplayText.Dynamic -> source.value
-                    }
-                    // The source as a dot and a grey word rather than a coloured word: the colour marks
-                    // the source without tinting the prose, which kept three different hues of running
-                    // text in one column. Swift twin: `readingSourceChip`.
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(provenanceLabelTint(row.source), CircleShape),
-                        )
-                        Text(
-                            sourceLabel,
-                            style = NoopType.footnote,
-                            color = Palette.textSecondary,
-                        )
-                    }
+                    if (single == null) ReadingSource(row.source, Modifier.weight(1f))
                 }
                 // Where this reading sits between the window's smallest and largest. A column of numbers
                 // hides the pattern the chart above draws; one thin bar per row gives it back without a

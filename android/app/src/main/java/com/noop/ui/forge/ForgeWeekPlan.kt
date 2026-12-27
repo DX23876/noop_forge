@@ -136,7 +136,6 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                 hints.forEach { Text(it, style = Forge.type.body, color = colors.text) }
             }
         }
-        SleepSectionTitle(stringResource(R.string.forge_wr_this_week))
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             days.forEachIndexed { i, d ->
                 if (i > 0) Box(Modifier.padding(start = 72.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
@@ -151,7 +150,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                     doneRows.isNotEmpty() && d == next -> plan.firstOrNull { it.open }?.let {
                         listOf(stringResource(R.string.forge_ltp_up_next), it.label).joinToString(" · ")
                     }
-                    doneRows.isNotEmpty() && effort != null -> stringResource(R.string.forge_wp_done_effort, effortFormat(effort))
+                    doneRows.isNotEmpty() && effort != null -> com.noop.core.StudioText.t("Effort %@", effortFormat(effort))
                     plan.size > 1 -> plan.drop(1).joinToString(" · ") { it.label }
                     !past -> plan.mapNotNull { it.effort }.maxOrNull()?.let { stringResource(R.string.forge_wp_target, effortFormat(it)) }
                     else -> null
@@ -188,7 +187,10 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(stringResource(R.string.forge_wp_effort), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                          color = colors.text, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.forge_wp_legend), style = Forge.type.caption, color = colors.textSecondary)
+                    // Named only while a dashed column stands among the filled ones (iOS).
+                    if (days.any { plans[it].orEmpty().any { row -> (row.effort ?: 0.0) > 0.0 } &&
+                            (it.isAfter(today) || (l?.effort?.get(it.toString()) ?: 0.0) <= 0.0) })
+                        Text(com.noop.core.StudioText.t("dashed: planned"), style = Forge.type.caption, color = colors.textSecondary)
                 }
                 Spacer(Modifier.height(ForgeMetrics.space2))
                 val effortOf = { d: LocalDate -> l?.effort?.get(d.toString())?.takeIf { it > 0 && !d.isAfter(today) } }

@@ -29,7 +29,7 @@ struct WorkoutStartControl: View {
                     model.session.present()
                 }
             } else {
-                NoopButton(model.activeWorkout == nil ? "Start workout" : "View active workout",
+                NoopButton(model.activeWorkout == nil ? "Start training" : "View active workout",
                            systemImage: model.activeWorkout == nil ? "figure.run" : "timer",
                            kind: .primary,
                            fullWidth: true) {

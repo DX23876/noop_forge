@@ -71,6 +71,7 @@ struct ForgeTrendsView: View {
         var oldestWeek: (key: String, offset: Int)?
         var digest: (key: String, traits: RestTraitLookup, value: WeeklyDigest)?
         var digestOf: [DailyMetric] = []
+        var digestImports: [String: ImportedSleepFigures] = [:]
         var calendarOf: [DailyMetric] = []
         var calendarDays: [RecoveryDay] = []
     }
@@ -390,10 +391,13 @@ struct ForgeTrendsView: View {
     private var weekDigest: WeeklyDigest {
         let days = history, anchor = weekAnchorDay
         let key = "\(anchor)|\(repo.refreshSeq)|\(effortScaleRaw)|\(TrainingPreferences.firstWeekday)"
-        if let known = memo.digest, known.key == key, known.traits == repo.restTraits, memo.digestOf == days { return known.value }
-        let digest = WeeklyDigestSource.digest(from: days, anchorDay: anchor, restTraits: repo.restTraits)
+        if let known = memo.digest, known.key == key, known.traits == repo.restTraits, memo.digestOf == days,
+           memo.digestImports == repo.importedSleep { return known.value }
+        let digest = WeeklyDigestSource.digest(from: days, anchorDay: anchor, importedSleep: repo.importedSleep,
+                                               restTraits: repo.restTraits)
         memo.digest = (key, repo.restTraits, digest)
         memo.digestOf = days
+        memo.digestImports = repo.importedSleep
         return digest
     }
 

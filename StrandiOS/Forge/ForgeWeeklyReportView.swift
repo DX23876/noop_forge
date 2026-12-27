@@ -126,7 +126,7 @@ struct ForgeWeeklyReportView: View {
         let last = Self.parse(week.days.last)
         return VStack(alignment: .leading, spacing: 2) {
             if let first, let last {
-                Text(String(localized: "\(first.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))) to \(last.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))").uppercased(with: AppLanguage.activeLocale))
+                Text(String(localized: "\(first.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))) to \(last.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))"))
                     .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                 Text("Week \(calendar.component(.weekOfYear, from: first))")
                     .font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text)
@@ -205,10 +205,14 @@ struct ForgeWeeklyReportView: View {
                 .frame(width: 108, height: 96)
             Text(name).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             if let value, let previous {
-                let delta = value - previous
+                let change = WeekInReview.change(value, from: previous, decimals: decimals)
                 HStack(spacing: 2) {
-                    Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down").font(.system(size: 10, weight: .bold))
-                    Text("\(format(abs(delta))) vs last week").lineLimit(1).minimumScaleFactor(0.8)
+                    if change.direction == 0 {
+                        Text("Same as last week").lineLimit(1).minimumScaleFactor(0.8)
+                    } else {
+                        Image(systemName: change.direction > 0 ? "arrow.up" : "arrow.down").font(.system(size: 10, weight: .bold))
+                        Text("\(format(change.amount)) vs last week").lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
                 .font(ForgeFont.text(.caption, .medium)).foregroundStyle(ForgeColor.secondary)
             }
@@ -291,13 +295,15 @@ struct ForgeWeeklyReportView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Two tiles of one row are the same height, whether their note takes one line or two.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .forgeCard(radius: ForgeRadius.card, padding: 12)
         .accessibilityElement(children: .combine)
     }
 
     private func chargeChart(_ w: (this: ForgeWeekly.Week, last: ForgeWeekly.Week)) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let read = w.this.lastIndex(\.charge)
+        return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(DomainTheme.charge.productName).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Spacer()
@@ -308,18 +314,19 @@ struct ForgeWeeklyReportView: View {
             Chart {
                 ForEach(0..<7, id: \.self) { i in
                     if let v = w.this.values[i].charge {
-                        BarMark(x: .value("Day", i), y: .value("Charge", v))
-                            .foregroundStyle(ForgeColor.charge.opacity(i == w.this.bestIndex(\.charge) ? 1 : 0.55))
+                        BarMark(x: .value("Day", Double(i)), y: .value("Charge", v), width: Self.barWidth)
+                            .foregroundStyle(ForgeColor.charge.opacity(i == read ? 1 : ChartLook.past))
                             .cornerRadius(ChartLook.barRadius(or: ForgeRadius.s))
                     }
                     if let v = w.last.values[i].charge {
-                        PointMark(x: .value("Day", i), y: .value("Charge", v))
+                        PointMark(x: .value("Day", Double(i)), y: .value("Charge", v))
                             .symbol { Capsule().fill(ForgeColor.tertiary).frame(width: 18, height: 2.5) }
                     }
                 }
             }
             .chartYScale(domain: 0...100)
             .chartYAxis(.hidden)
+            .chartXScale(domain: Self.weekSpan)
             .chartXAxis { weekdayAxis(w.this) }
             .frame(height: 150)
             .readableChart(DomainTheme.charge.productName,
@@ -332,6 +339,7 @@ struct ForgeWeeklyReportView: View {
 
     private func sleepBars(_ week: ForgeWeekly.Week) -> some View {
         let need = SleepModel.currentNeedMin(days: repo.days, restTraits: repo.restTraits) / 60
+        let read = week.lastIndex(\.asleepMin)
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Sleep").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
@@ -340,8 +348,8 @@ struct ForgeWeeklyReportView: View {
             }
             Chart {
                 ForEach(0..<7, id: \.self) { i in
-                    BarMark(x: .value("Day", i), y: .value("Hours", (week.values[i].asleepMin ?? 0) / 60))
-                        .foregroundStyle(ForgeColor.rest.opacity(i == week.bestIndex(\.asleepMin) ? 1 : 0.55))
+                    BarMark(x: .value("Day", Double(i)), y: .value("Hours", (week.values[i].asleepMin ?? 0) / 60), width: Self.barWidth)
+                        .foregroundStyle(ForgeColor.rest.opacity(i == read ? 1 : ChartLook.past))
                         .cornerRadius(ChartLook.barRadius(or: ForgeRadius.s))
                 }
                 RuleMark(y: .value("Need", need))
@@ -349,6 +357,7 @@ struct ForgeWeeklyReportView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
             .chartYAxis(.hidden)
+            .chartXScale(domain: Self.weekSpan)
             .chartXAxis { weekdayAxis(week) }
             .frame(height: 140)
             .readableChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60),
@@ -360,17 +369,20 @@ struct ForgeWeeklyReportView: View {
     }
 
     private func effortBars(_ week: ForgeWeekly.Week) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let read = week.lastIndex(\.effort)
+        return VStack(alignment: .leading, spacing: 8) {
             Text("Training load").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             Chart {
                 ForEach(0..<7, id: \.self) { i in
-                    BarMark(x: .value("Day", i),
-                            y: .value("Effort", UnitFormatter.effortValue(week.values[i].effort ?? 0, scale: effortScale)))
-                        .foregroundStyle(ForgeColor.effort.opacity(i == week.bestIndex(\.effort) ? 1 : 0.55))
+                    BarMark(x: .value("Day", Double(i)),
+                            y: .value("Effort", UnitFormatter.effortValue(week.values[i].effort ?? 0, scale: effortScale)),
+                            width: Self.barWidth)
+                        .foregroundStyle(ForgeColor.effort.opacity(i == read ? 1 : ChartLook.past))
                         .cornerRadius(ChartLook.barRadius(or: ForgeRadius.s))
                 }
             }
             .chartYAxis(.hidden)
+            .chartXScale(domain: Self.weekSpan)
             .chartXAxis { weekdayAxis(week) }
             .frame(height: 140)
             .readableChart(String(localized: "Training load"),
@@ -425,10 +437,15 @@ struct ForgeWeeklyReportView: View {
         .accessibilityHidden(true)
     }
 
+    /// Seven places with half a place at both ends, so the first and the last bar stand inside.
+    private static let weekSpan = -0.5...6.5
+    private static let barWidth: MarkDimension = .fixed(18)
+
     private func weekdayAxis(_ week: ForgeWeekly.Week) -> some AxisContent {
-        AxisMarks(values: Array(0..<7)) { value in
-            AxisValueLabel {
-                if let i = value.as(Int.self), let day = Self.parse(week.days[i]) {
+        AxisMarks(values: (0..<7).map(Double.init)) { value in
+            // Under its bar, all seven: without the anchor the letter starts beside it and the last one is dropped.
+            AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
+                if let place = value.as(Double.self), let day = Self.parse(week.days[Int(place)]) {
                     Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
                 }
             }

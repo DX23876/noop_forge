@@ -91,15 +91,19 @@ internal fun FoodNoteLine(quality: CoreFoodNotes.Quality, onOpen: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp)
-                .padding(horizontal = ForgeMetrics.cardPadding),
+                .padding(horizontal = ForgeMetrics.cardPadding, vertical = ForgeMetrics.space2),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Eco, null, tint = qualityLeaf(), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.food_quality_title), style = Forge.type.subhead, color = colors.text, maxLines = 2,
                  modifier = Modifier.weight(1f))
             val note = quality.day
-            Text(note?.let { noteText(it.score) + " · " + qualityWord(it.score) } ?: "–", style = Forge.type.subhead,
-                 color = if (note == null) colors.textSecondary else qualityTint(note.score))
+            if (note == null) Text("–", style = Forge.type.subhead, color = colors.textSecondary)
+            else Column(horizontalAlignment = Alignment.End) {
+                Text(qualityWord(note.score), style = Forge.type.subhead, color = qualityTint(note.score))
+                // With its scale: a bare "8.7" did not say out of how much.
+                Text(com.noop.core.StudioText.t("%@ out of 10", noteText(note.score)), style = Forge.type.footnote, color = colors.textSecondary)
+            }
             Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary)
         }
     }

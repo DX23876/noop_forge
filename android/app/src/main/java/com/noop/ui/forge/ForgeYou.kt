@@ -113,8 +113,13 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
                 ProfileAvatar(64.dp)
                 // The wearer's name once given, as iOS's header.
-                Text(ProfileStore.from(LocalContext.current).name.ifBlank { stringResource(R.string.forge_you_profile) }, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.text, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(ProfileStore.from(LocalContext.current).name.ifBlank { stringResource(R.string.forge_you_profile) }, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
+                         color = colors.text)
+                    // Says why the battery beside the name is empty: alone it read as 0 % (iOS `ForgeYouStrapOffline`).
+                    if (rememberHeaderBattery(viewModel)?.row == StrapRow.Disconnected)
+                        Text(com.noop.core.StudioText.t("Strap not connected"), style = Forge.type.footnote, color = colors.textSecondary)
+                }
                 // The strap's runtime left beside its ring, as iOS's `ForgeYouStrapRuntime`: the battery page's own
                 // estimate and wording, hidden while charging or before an estimate can be trusted.
                 YouStrapRuntime(viewModel)
@@ -122,8 +127,8 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
             }
             YouGroundFacts(viewModel, onAlarms = { onOpen(MoreDest.Alarms) })
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                YouTile(YouItem.Journal, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Journal) }
-                YouTile(YouItem.Goals, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Goals) }
+                YouTile(YouItem.Journal, Modifier.weight(1f)) { onOpen(MoreDest.Journal) }
+                YouTile(YouItem.Goals, Modifier.weight(1f)) { onOpen(MoreDest.Goals) }
             }
             ForgeFinishSetupLine(onFinishSetup)
             rememberAppPages()?.lists?.get("you")?.let { ForgeAllInGroups(it, onOpen = onOpen) }
@@ -150,10 +155,10 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         YouFact(Icons.Rounded.Bedtime, stringResource(R.string.forge_you_sleep_need),
                 durationWords(need),
-                stringResource(if (wind.hasLearnedSleepNeed) R.string.forge_you_learned else R.string.forge_you_starting_value),
+                com.noop.core.StudioText.t(if (wind.hasLearnedSleepNeed) "from your nights" else "typical for adults"),
                 colors.rest, Modifier.weight(1f), onClick = null)
         YouFact(Icons.Rounded.Hotel, stringResource(R.string.forge_you_bedtime), bed.format(clock),
-                stringResource(if (wakeSet) R.string.forge_you_from_wake else R.string.forge_you_starting_value),
+                if (wakeSet) stringResource(R.string.forge_you_from_wake) else com.noop.core.StudioText.t("Set your wake time"),
                 colors.rest, Modifier.weight(1f), onClick = onAlarms)
     }
 }
@@ -196,7 +201,7 @@ private fun YouTitleRow(onClose: () -> Unit, onSettings: () -> Unit) {
     }
 }
 
-/** One of the two large tiles (iOS's `ForgeYouItem`): the journal and the goals, each in its menu topic. */
+/** One of the two tiles (iOS's `ForgeYouItem`): the journal and the goals, each in its menu topic. */
 private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageVector, val topic: MenuTopic) {
     Journal(R.string.forge_more_journal, R.string.forge_you_journal_sub, Icons.Rounded.MenuBook, MenuTopic.journal),
     Goals(R.string.forge_you_my_goals, R.string.forge_you_goals_sub, Icons.Rounded.Flag, MenuTopic.goals);
@@ -206,41 +211,20 @@ private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageV
     fun tint(): Color = topic.symbol()
 }
 
-/** A tile: the item's symbol, its name and, on the two large tiles, one line of what it holds, with a wash of its colour. */
+/** A tile: the item's symbol beside its name and one line of what it holds, as low as the rows below it. */
 @Composable
-private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun YouTile(item: YouItem, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
-    val tint = item.tint()
-    val shape = RoundedCornerShape(if (tall) ForgeMetrics.featureRadius else ForgeMetrics.sheetRadius)
     // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14, as iOS).
-    Box(modifier.clip(shape).background(forgeCardSurface())
-            .clickable(role = Role.Button, onClick = onClick)) {
-        if (tall) {
-            Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(ForgeMetrics.space4), verticalArrangement = Arrangement.SpaceBetween) {
-                // A larger tile of the menu rows' shape (ForgeMenuIcon), the card's own symbol.
-                ForgeMenuIcon(item.icon, tint, 52.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(stringResource(item.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.text, maxLines = 2)
-                    Text(item.subRes?.let { stringResource(it) } ?: "", style = Forge.type.caption, color = colors.textSecondary,
-                         minLines = 2, maxLines = 2)
-                }
-            }
-        } else {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = ForgeMetrics.space4),
-                   horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ForgeMenuIcon(item.icon, tint, 36.dp)
-                // Hyphenated, so a long German word breaks at a syllable ("Gesundheits-akte") and not before its last letter.
-                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.caption2,
-                     hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
-                     lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
-                     color = colors.text, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
-                // What is behind the tile, in a few grey words (iOS's small-tile subtitle).
-                item.subRes?.let {
-                    Text(stringResource(it), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.tiny, lineHeight = 12.sp),
-                         color = colors.textSecondary, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
-                }
-            }
+    Row(modifier.clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(forgeCardSurface())
+            .clickable(role = Role.Button, onClick = onClick).padding(ForgeMetrics.space3),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        ForgeMenuIcon(item.icon, item.tint(), 36.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(item.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
+                 color = colors.text, maxLines = 1)
+            Text(item.subRes?.let { stringResource(it) } ?: "", style = Forge.type.caption, color = colors.textSecondary,
+                 minLines = 2, maxLines = 2)
         }
     }
 }

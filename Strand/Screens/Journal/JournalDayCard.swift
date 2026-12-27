@@ -39,6 +39,7 @@ struct JournalDayCard: View {
                 JournalCard {
                     header(page)
                     if !fixedDay { dayChoice }
+                    if page.canEdit { filledIn(page) }
                 }
                 JournalCard { dayCheck(page) }
                 if !model.stacks.isEmpty { JournalCard { stackRow } }
@@ -133,6 +134,48 @@ struct JournalDayCard: View {
         .accessibilityLabel(Text("Journal day"))
     }
 
+    // MARK: - Filled in for you
+
+    /// What the app filled in and the one tap that takes it all, right under the day (photo round, 2026-12-27): the rows
+    /// said "like yesterday" nine times and "from your data" twelve times, and the dashed frame was explained nowhere.
+    @ViewBuilder private func filledIn(_ page: JournalBook.DayPage) -> some View {
+        let bases = (page.groups.flatMap(\.rows) + page.mostlySame).filter { $0.state == "suggested" }.map(\.basis)
+        if !bases.isEmpty {
+            let yesterday = bases.filter { $0 == "yesterday" }.count
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Filled in for you")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text(verbatim: Self.filledInLine(yesterday: yesterday, data: bases.count - yesterday))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    Text("Answers with a dashed frame count once you confirm them.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                Button { Task { await model.confirmAll() } } label: {
+                    Label("Confirm all", systemImage: "checkmark")
+                        .font(StrandFont.headline)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Capsule().fill(StrandPalette.accent))
+                        .foregroundStyle(StrandPalette.forgeOnAccent)
+                }
+                .buttonStyle(.plain)
+                .disabled(model.busy)
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    /// "Like yesterday: 9 · From your data: 12", only the parts there are.
+    static func filledInLine(yesterday: Int, data: Int) -> String {
+        [yesterday > 0 ? String(localized: "Like yesterday: \(yesterday)") : nil,
+         data > 0 ? String(localized: "From your data: \(data)") : nil].compactMap { $0 }.joined(separator: " · ")
+    }
+
     // MARK: - Hints
 
     /// One hint and the buttons that act on it, so a hint is never only a remark.
@@ -198,21 +241,21 @@ struct JournalDayCard: View {
             return HintItem(text: String(localized: "\(n) imported questions fit no entry yet. Sort them once and every answer follows."),
                             actions: [.init(title: String(localized: "Tidy up")) { showTidyUp = true }])
         case .newInCatalogue(let n):
-            return HintItem(text: String(localized: "The catalogue has \(n) new entries, each with a source behind it."),
+            return HintItem(text: String(localized: "There are \(n) new questions you can add, each with a source behind it."),
                             actions: [.init(title: String(localized: "Show them")) {
                                 openCatalog(.newInCatalogue)
                                 Task { await model.catalogueSeen() }
                             }, .init(title: String(localized: "Not now")) { Task { await model.catalogueSeen() } }])
         case .manyQuestions(let n):
             return HintItem(text: String(localized: "\(n) questions a day is a lot. Turn off what you do not need to know about."),
-                            actions: [.init(title: String(localized: "Show what tells least")) { openCatalog(.leastDifference) }])
+                            actions: [.init(title: String(localized: "Show the least useful ones")) { openCatalog(.leastDifference) }])
         case .weekdayPattern(let id):
             return HintItem(text: String(localized: "\(name(id)) falls mostly on the same weekdays, so the weekday may be what shows."))
         case .mostlyCarried(let id):
             return HintItem(text: String(localized: "\(name(id)) is mostly confirmed from the day before. Check it still holds."))
         case .unchanged(let id):
             return HintItem(text: String(localized: "\(name(id)) has not changed for 30 days, so no difference can show yet."),
-                            actions: [.init(title: String(localized: "Move to Mostly the same")) {
+                            actions: [.init(title: String(localized: "Ask it at the end")) {
                                 Task { await model.setSection(id, mostlySame: true) }
                             }])
         case .unchangedSeveral(let n):
@@ -272,6 +315,17 @@ struct JournalDayCard: View {
                     .accessibilityLabel(Text(verbatim: "\(entry?.name ?? row.id): \(step.word)"))
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
+            }
+            // What the two ends mean, until one is chosen: the faces alone do not say which end of "Tension" is calm.
+            if chosen == nil, let first = steps.first, let last = steps.last, first.value != last.value {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(verbatim: first.word)
+                    Spacer(minLength: 0)
+                    Text(verbatim: last.word)
+                }
+                .font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textTertiary)
+                .accessibilityHidden(true)
             }
         }
     }
@@ -343,7 +397,7 @@ struct JournalDayCard: View {
                 if model.entries[row.id]?.isFeeling == true {
                     // A felt scale (sleep quality, soreness, tiredness) answers with its five steps in its category.
                     scaleRow(row, canEdit: page.canEdit)
-                        .padding(12)
+                        .padding(16)
                         .background {
                             // The same ground as the entry rows beside it: the card with its category's faint wash.
                             let shape = RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous)
@@ -424,16 +478,7 @@ struct JournalDayCard: View {
         let suggested = rows.contains { $0.state == "suggested" }
         let open = rows.contains { $0.state == "open" }
         return VStack(spacing: 12) {
-            if page.canEdit && suggested {
-                Button { Task { await model.confirmAll() } } label: {
-                    Label("Confirm all", systemImage: "checkmark")
-                        .font(StrandFont.headline)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(StrandPalette.accent))
-                        .foregroundStyle(StrandPalette.forgeOnAccent)
-                }
-                .buttonStyle(.plain)
-            }
+            // "Confirm all" stands under the day, beside what it confirms (`filledIn`).
             if page.canEdit && open {
                 if suggested {
                     Button { Task { await model.restNo() } } label: {
@@ -670,7 +715,7 @@ struct JournalEntryRow: View, Equatable {
             Button { open(.entry) } label: { Label("Details", systemImage: "ellipsis.circle") }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: [entry?.name ?? row.id, stateWord, detail].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: [entry?.name ?? row.id, stateWord, detail, source].compactMap { $0 }.joined(separator: ", ")))
     }
 
     /// One chip per intake (time, amount, minutes), tapping one changes it; a plain yes asks for its details;
@@ -753,6 +798,7 @@ struct JournalEntryRow: View, Equatable {
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(row.askStillTrue ? StrandPalette.accent : (isYes ? tint : StrandPalette.textSecondary))
                                 .lineLimit(2)
+                                .multilineTextAlignment(.leading)
                         }
                     }
                     Spacer(minLength: 0)
@@ -797,7 +843,20 @@ struct JournalEntryRow: View, Equatable {
         return nil
     }
 
-    /// Amount, time and where a prefill came from, in one short line.
+    /// Where a prefill came from, for VoiceOver: on screen the dashed frame marks it and the line under the day says
+    /// how many came from yesterday and how many from the data.
+    private var source: String? {
+        guard isSuggested else { return nil }
+        switch row.basis {
+        case "yesterday": return String(localized: "like yesterday")
+        case "usual": return String(localized: "Default")
+        case "measured": return String(localized: "from your data")
+        case "derived": return String(localized: "from the times")
+        default: return nil
+        }
+    }
+
+    /// Amount and time in one short line.
     private var detail: String? {
         if row.askStillTrue { return String(localized: "Still true?") }
         if isNo { return nil }
@@ -810,16 +869,8 @@ struct JournalEntryRow: View, Equatable {
         if row.count > 1 { parts.append(String(localized: "\(row.count) times")) }
         if let minute = row.minuteOfDay, row.answer != false { parts.append(JournalFormat.time(minute)) }
         if let minutes = row.durationMinutes, row.answer != false { parts.append(JournalFormat.minutes(minutes)) }
-        if isSuggested {
-            switch row.basis {
-            case "yesterday": parts.append(String(localized: "like yesterday"))
-            case "usual": parts.append(String(localized: "Default"))
-            case "measured": parts.append(String(localized: "from your data"))
-            case "derived": parts.append(String(localized: "from the times"))
-            default: break
-            }
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        // The separator starts the next line rather than ending this one alone.
+        return parts.isEmpty ? nil : parts.joined(separator: " ·\u{00A0}")
     }
 }
 

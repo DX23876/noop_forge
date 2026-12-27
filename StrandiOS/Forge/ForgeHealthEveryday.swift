@@ -20,7 +20,7 @@ struct ForgeHealthEverydayTiles: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForgeSectionTitle(title: "Body and mind")
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 NavigationLink(value: TabRoute.weight) {
                     ForgeMetricTile(label: String(localized: "Weight"), value: weightText, unit: massUnit,
                                     trend: weight.suffix(30).map(\.value), tint: ForgeColor.line("weight", on: .health),
@@ -34,7 +34,8 @@ struct ForgeHealthEverydayTiles: View {
                 }
                 .buttonStyle(LiquidPressStyle())
             }
-            HStack(spacing: 12) {
+            .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 12) {
                 NavigationLink(value: TabRoute.metricSourced(key: "mood", source: "noop-mood")) {
                     ForgeMetricTile(label: String(localized: "Mood"), value: mood.last.map { Self.oneDecimal($0.value) },
                                     unit: "/5", trend: mood.suffix(30).map(\.value), tint: ForgeColor.line("mood", on: .health),
@@ -45,6 +46,8 @@ struct ForgeHealthEverydayTiles: View {
                 NavigationLink(value: MoreDestination.breathe) { breatheTile }
                     .buttonStyle(LiquidPressStyle())
             }
+            // The invitation takes its neighbour's height, whatever the type size.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .task(id: repo.refreshSeq) { await load() }
     }
@@ -52,13 +55,13 @@ struct ForgeHealthEverydayTiles: View {
     /// Breathing has no figure to show, so its tile is an invitation with the length of a session.
     private var breatheTile: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Breathe").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
+            Text("Breathe").font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
             Spacer(minLength: 0)
             Image(systemName: "wind").font(.system(size: 30, weight: .medium)).foregroundStyle(.teal)
                 .accessibilityHidden(true)
             Text("One calm minute").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 100, maxHeight: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 

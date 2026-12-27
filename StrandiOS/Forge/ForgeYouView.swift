@@ -30,8 +30,8 @@ struct ForgeYouView: View {
                     ForgeYouGroundFacts()
                 }
                 HStack(spacing: NoopMetrics.space3) {
-                    ForgeYouFeatureTile(item: .journal, tall: true)
-                    ForgeYouFeatureTile(item: .goals, tall: true)
+                    ForgeYouFeatureTile(item: .journal)
+                    ForgeYouFeatureTile(item: .goals)
                 }
                 ForgeFinishSetupLine()
                 ForgeAllInGroups(groups: ForgeAllIn.groups(.you, AppPages.Switches(
@@ -74,9 +74,12 @@ struct ForgeYouView: View {
             NavigationLink(value: MoreDestination.settingsPage(.profile)) {
                 HStack(spacing: NoopMetrics.space4) {
                     ProfileAvatarView(imageData: profile.avatarImageData, size: 64, fallbackTint: ForgeColor.accent)
-                    Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                         ? String(localized: "Your profile") : profile.name)
-                        .font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                             ? String(localized: "Your profile") : profile.name)
+                            .font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
+                        ForgeYouStrapOffline()
+                    }
                     Spacer(minLength: NoopMetrics.space2)
                 }
                 .contentShape(Rectangle())
@@ -107,6 +110,17 @@ private struct ForgeYouStrapRuntime: View {
     }
 }
 
+/// Says why the battery beside the name is empty: an empty battery alone read as 0 %. Nothing while connected.
+private struct ForgeYouStrapOffline: View {
+    @WatchedStrap(.battery, .link) private var live: LiveState
+
+    var body: some View {
+        if case .offline = DashboardBatteryButton.state(live) {
+            Text("Strap not connected").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+    }
+}
+
 /// Two quiet facts the app's sleep advice rests on, under the head: the sleep need and tonight's bedtime,
 /// each with where it comes from. Both read the existing sources and compute nothing: the need is the one
 /// the Sleep tab states (`WindDownNudge.sleepNeedMinutes`, kept in step with `SleepModel.currentNeedMin`),
@@ -121,7 +135,7 @@ private struct ForgeYouGroundFacts: View {
             fact(symbol: "moon.zzz.fill", tint: ForgeColor.rest,
                  label: Text("Sleep need"),
                  value: Text(verbatim: ForgeSleepView.durationText(Double(WindDownNudge.sleepNeedMinutes))),
-                 source: needLearned ? Text("learned") : Text("starting value"))
+                 source: needLearned ? Text("from your nights") : Text("typical for adults"))
             NavigationLink(value: MoreDestination.alarms) {
                 // The sleep need keeps Rest's colour; the bedtime takes the evening's orange, so the two differ. A
                 // theme with plain symbols (Lumen) draws it in its accent, which differs from its Rest as well.
@@ -130,7 +144,7 @@ private struct ForgeYouGroundFacts: View {
                      label: Text("Bedtime"),
                      value: bed.map { Text($0, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)) }
                         ?? Text("Not set yet"),
-                     source: wakeSet ? Text("from your wake time") : Text("starting value"))
+                     source: wakeSet ? Text("from your wake time") : Text("Set your wake time"))
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("Opens alarms, where the wake time is set."))
@@ -172,7 +186,7 @@ private struct ForgeYouGroundFacts: View {
     }
 }
 
-/// One of the two large tiles on the "You" page: its words, its picture and where it leads.
+/// One of the two tiles on the "You" page: its words, its picture and where it leads.
 enum ForgeYouItem: String, Identifiable, CaseIterable {
     case journal, goals
 
@@ -211,13 +225,11 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
     }
 }
 
-/// A tile: the item's picture, its name and, on the two large tiles, one line of what it holds. A soft wash
-/// of the item's colour from the top gives each tile its own light without a coloured block.
+/// A tile: the item's picture beside its name and one line of what it holds, as low as the rows below it.
 struct ForgeYouFeatureTile: View {
     let item: ForgeYouItem
-    var tall = false
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: tall ? 24 : 20, style: .continuous) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous) }
 
     var body: some View {
         // Each tile links with its route's own type: a value wrapped in `AnyHashable` reaches the path as
@@ -236,54 +248,34 @@ struct ForgeYouFeatureTile: View {
 
     private func link<Route: Hashable>(_ route: Route) -> some View {
         NavigationLink(value: route) {
-            Group { if tall { large } else { small } }
+            row
                 .background {
                     // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14).
-                    ForgeCardSurface(radius: tall ? 24 : 20, tone: StrandPalette.surfaceRaised)
+                    ForgeCardSurface(radius: ForgeRadius.card, tone: StrandPalette.surfaceRaised)
                 }
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
     }
 
-    private var large: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            art(size: 76)
-            Spacer(minLength: 0)
-            Text(item.title)
-                .font(ForgeFont.cardTitle)
-                .foregroundStyle(ForgeColor.text)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            Text(item.subtitle)
-                .font(StrandFont.caption)
-                .foregroundStyle(ForgeColor.secondary)
-                .lineLimit(2, reservesSpace: true)
-        }
-        .padding(NoopMetrics.space4)
-        .frame(maxWidth: .infinity, minHeight: 190, alignment: .leading)
-    }
-
-    private var small: some View {
-        VStack(spacing: 4) {
+    private var row: some View {
+        HStack(spacing: NoopMetrics.space3) {
             art(size: 48)
-            Text(item.title)
-                .font(ForgeFont.captionStrong)
-                .foregroundStyle(ForgeColor.text)
-                .multilineTextAlignment(.center)
-                // A one-word title shrinks rather than breaking mid-word ("Achieve-ments").
-                .lineLimit(item.title.contains(" ") ? 2 : 1)
-                .minimumScaleFactor(0.7)
-            // What is behind the tile, in a few grey words.
-            Text(item.subtitle)
-                .font(ForgeFont.micro)
-                .foregroundStyle(ForgeColor.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
-                .minimumScaleFactor(0.85)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title)
+                    .font(ForgeFont.cardTitle)
+                    .foregroundStyle(ForgeColor.text)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(item.subtitle)
+                    .font(StrandFont.caption)
+                    .foregroundStyle(ForgeColor.secondary)
+                    .lineLimit(2, reservesSpace: true)
+                    .minimumScaleFactor(0.85)
+            }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
-        .padding(.vertical, NoopMetrics.space4)
-        .frame(maxWidth: .infinity)
+        .padding(NoopMetrics.space3)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder

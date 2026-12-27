@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -126,6 +127,11 @@ internal fun ForgeQuickLogCard() {
                             Text(step.emoji, style = Forge.type.title2)
                         }
                     }
+                }
+                // The two ends in words, so the row says which way it runs (iOS).
+                Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(mood.steps.firstOrNull()?.word.orEmpty(), style = Forge.type.caption, color = colors.textSecondary)
+                    Text(mood.steps.lastOrNull()?.word.orEmpty(), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
             if (medications.isNotEmpty()) {

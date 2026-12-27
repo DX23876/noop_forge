@@ -74,7 +74,7 @@ struct MetricSpanSwitch: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            SegmentedPillControl(MetricSpan.main(hasDay: hasDay), selection: Binding(get: { span.lit }, set: { span = $0 }),
+            SegmentedPillControl(MetricSpan.main(hasDay: hasDay), selection: $span,
                                  adaptsToAvailableWidth: true, isEnabled: isEnabled) { ChartWords.span($0) }
             Menu {
                 Picker("More spans", selection: $span) {
@@ -83,12 +83,19 @@ struct MetricSpanSwitch: View {
                     }
                 }
             } label: {
+                let lit = span.lit == nil
                 HStack(spacing: 4) {
-                    if span != span.lit { Text(verbatim: ChartWords.span(span)).font(StrandFont.subhead) }
+                    if lit { Text(verbatim: ChartWords.span(span)).font(StrandFont.captionNumber) }
                     Image(systemName: "chevron.down").font(StrandFont.caption.weight(.semibold))
                 }
-                .foregroundStyle(StrandPalette.textSecondary)
-                .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                .foregroundStyle(!lit ? StrandPalette.textSecondary
+                                      : ThemeSelection.isTinted ? ThemeSelection.ink : StrandPalette.textPrimary)
+                .padding(.horizontal, lit ? 12 : 8).frame(minHeight: 34)
+                // A span from the menu is the chosen one, so the menu wears the mark the switch gives its own choice.
+                .background {
+                    if lit { Capsule(style: .continuous).fill(ThemeSelection.isTinted ? ThemeSelection.fill : StrandPalette.surfaceInset) }
+                }
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
             .menuStyle(.borderlessButton).fixedSize()
             .accessibilityLabel(Text("More spans"))

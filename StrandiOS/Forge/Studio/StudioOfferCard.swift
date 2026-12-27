@@ -4,7 +4,7 @@ import StrandDesign
 import StrandTraining
 
 // The living plan's offer on Today (ui-brief.md §6): one sentence with the reason, the change as a before and after
-// of the session, and two buttons. Nothing changes until "Take it" (S5: offers with one tap, never silent). No
+// of the session, and two buttons. Nothing changes until "Change my plan" (S5: offers with one tap, never silent). No
 // streaks, no red, no "you missed": the sentence says what the offer does and why, from the morning advice or the
 // week.
 //
@@ -58,7 +58,7 @@ struct StudioOfferCard: View {
 
     @ViewBuilder private var buttons: some View {
         Button(action: onTake) {
-            Text(String(localized: "Take it"))
+            Text(String(localized: "Change my plan"))
                 .font(ForgeFont.text(.callout, .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
         }

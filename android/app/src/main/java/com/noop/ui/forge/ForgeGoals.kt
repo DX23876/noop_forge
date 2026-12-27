@@ -353,8 +353,7 @@ internal fun GoalNotificationsCard() {
     val periodKinds = com.noop.notif.GoalNoticeNotifier.PeriodKind.values()
     var periodOn by remember { mutableStateOf(periodKinds.associateWith { com.noop.notif.GoalNoticeNotifier.isOn(context, it) }) }
     val prompt = rememberNotificationToggle()
-    SettingsCard(stringResource(R.string.nav_notifications), stringResource(R.string.forge_gn_footer),
-                 active = on.containsValue(true) || periodOn.containsValue(true)) {
+    SettingsCard(stringResource(R.string.nav_notifications), stringResource(R.string.forge_gn_footer)) {
         kinds.forEachIndexed { i, kind ->
             ToggleRow(stringResource(when (kind) {
                 com.noop.notif.GoalNoticeNotifier.Kind.Reached -> R.string.forge_gn_reached

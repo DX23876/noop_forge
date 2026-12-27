@@ -66,10 +66,9 @@ enum CoreScoreDay {
         func driver(_ c: ChargeDriver) -> Driver? {
             guard let row = d.row, let value = ScoreDay.figure(c.label, row) ?? d.rest else { return nil }
             var range: Range?
-            if ScoreDay.figure(c.label, row) != nil,
-               let q = DriverUsualRange.middleHalf(d.before.compactMap { ScoreDay.figure(c.label, $0) }) {
-                let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
-                range = Range(low: q.low, high: q.high, position: placed.position,
+            if let q = ScoreDay.usualRange(c.label, row: row, days: d.before) {
+                let placed = DriverUsualRange.place(value, low: q.lowerBound, high: q.upperBound)
+                range = Range(low: q.lowerBound, high: q.upperBound, position: placed.position,
                               bandLow: placed.band.lowerBound, bandHigh: placed.band.upperBound)
             }
             return Driver(label: c.label, deltaPoints: c.deltaPoints, value: value, range: range)

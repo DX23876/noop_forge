@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.CompositionLocalProvider
 import com.noop.ui.LightTokens
 import com.noop.ui.DarkTokens
@@ -256,7 +258,7 @@ internal fun SettingsGroupSurface(
  */
 @Composable
 internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = null, tint: Color? = null,
-                          active: Boolean = false, headerAction: (@Composable () -> Unit)? = null,
+                          headerAction: (@Composable () -> Unit)? = null,
                           footer: (@Composable ColumnScope.() -> Unit)? = null,
                           content: @Composable ColumnScope.() -> Unit) {
     // iOS `SettingsSection` in the new design: a sentence-case header
@@ -273,13 +275,6 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
                     // capitals, tracking and tone follow the theme; the others keep the sentence-case header.
                     ForgeSectionLabel(title, Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                                       Forge.colors.textSecondary, Modifier.semantics { heading() })
-                }
-                // `Section2` on iOS: an active automation shows a small dot beside its name.
-                if (active) {
-                    val on = stringResource(R.string.forge_sp_on)
-                    Spacer(Modifier.width(ForgeMetrics.space2))
-                    Box(Modifier.size(6.dp).background(Forge.colors.charge, CircleShape)
-                        .semantics { contentDescription = on })
                 }
                 // iOS `SettingsSection.headerAction` ("Edit" on Profile): at the header's end, above the card.
                 if (headerAction != null) {
@@ -333,12 +328,14 @@ internal fun SettingsPageHead(page: ForgeSettingsPage) {
     }
 }
 
-/** A labelled row: the label on the left, its control on the right. */
+/** A labelled row: the label, with at most one sentence under it, on the left, its control on the right. */
 @Composable
-internal fun SettingRow(label: String, control: @Composable () -> Unit) {
+internal fun SettingRow(label: String, caption: String? = null, control: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = Forge.type.body, color = Forge.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-             modifier = Modifier.weight(1f).padding(end = ForgeMetrics.space2))
+        Column(Modifier.weight(1f).padding(end = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = Forge.type.body, color = Forge.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (caption != null) Text(caption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
         control()
     }
 }
@@ -350,10 +347,10 @@ internal fun SettingRow(label: String, control: @Composable () -> Unit) {
 @Composable
 internal fun <T> SettingsChoiceRow(
     title: String, icon: ImageVector, options: List<T>, selected: T,
-    label: @Composable (T) -> String, tint: Color? = null, onSelect: (T) -> Unit,
+    label: @Composable (T) -> String, tint: Color? = null, caption: String? = null, onSelect: (T) -> Unit,
 ) {
     if (!ForgeDesign.preview) {
-        SettingRow(title) { MenuPicker(label(selected), options, label, onSelect) }
+        SettingRow(title, caption) { MenuPicker(label(selected), options, label, onSelect) }
         return
     }
     val colors = Forge.colors
@@ -361,13 +358,16 @@ internal fun <T> SettingsChoiceRow(
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             ForgeMenuIcon(icon, tint ?: colors.accent, SettingsGlyphSize)
-            Text(title, style = Forge.type.body, color = colors.text)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = Forge.type.body, color = colors.text)
+                if (caption != null) Text(caption, style = Forge.type.footnote, color = colors.textSecondary)
+            }
         }
         Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(2.dp).selectableGroup()) {
             for (option in options) {
                 val chosen = option == selected
                 Box(
-                    Modifier.weight(1f).heightIn(min = ForgeTokens.NoopMetrics.compactControlSize.dp)
+                    Modifier.weight(1f).heightIn(min = 48.dp)
                         .clip(CircleShape)
                         .then(if (chosen) Modifier.background(colors.surfaceTop)
                             .border(ForgeMetrics.hairline, colors.accent, CircleShape) else Modifier)
@@ -380,6 +380,40 @@ internal fun <T> SettingsChoiceRow(
                         textAlign = TextAlign.Center, color = if (chosen) colors.text else colors.textSecondary)
                 }
             }
+        }
+    }
+}
+
+/**
+ * A part of a long Settings page that stays folded (iOS `SettingsFold`): its name with the choice in force, and its
+ * controls once it is opened. [open] is kept by the page, outside anything that is drawn anew after a change.
+ */
+@Composable
+internal fun SettingsFold(icon: ImageVector, tint: Color, title: String, value: String?, open: Boolean, onToggle: () -> Unit,
+                          content: @Composable ColumnScope.() -> Unit) {
+    val colors = Forge.colors
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, label = "fold")
+    val hint = com.noop.core.StudioText.t(if (open) "Closes this part" else "Opens this part")
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClickLabel = hint, onClick = onToggle)
+                .padding(vertical = ForgeMetrics.space2),
+            verticalAlignment = Alignment.CenterVertically) {
+            ForgeMenuIcon(icon, tint, SettingsGlyphSize)
+            Spacer(Modifier.width(ForgeMetrics.space3))
+            Text(title, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+            if (value != null) {
+                Spacer(Modifier.width(ForgeMetrics.space2))
+                Text(value, style = Forge.type.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                     modifier = Modifier.widthIn(max = 160.dp))
+            }
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Icon(Icons.Rounded.ExpandMore, contentDescription = null, tint = colors.textTertiary,
+                 modifier = Modifier.size(20.dp).rotate(turn))
+        }
+        androidx.compose.animation.AnimatedVisibility(open) {
+            Column(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3),
+                   verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), content = content)
         }
     }
 }
@@ -501,7 +535,6 @@ internal fun Stepper(value: String, enabled: Boolean = true, onMinus: () -> Unit
         StepButton(Icons.Rounded.Remove, stringResource(R.string.forge_settings_less), enabled, onMinus)
         // An empty value draws the bare pair, as iOS's Stepper does when its label already states the value.
         if (value.isEmpty()) {
-            Spacer(Modifier.width(8.dp))
             StepButton(Icons.Rounded.Add, stringResource(R.string.forge_settings_more_step), enabled, onPlus)
             return@Row
         }
@@ -515,12 +548,14 @@ internal fun Stepper(value: String, enabled: Boolean = true, onMinus: () -> Unit
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, enabled: Boolean,
                        onClick: () -> Unit) {
     val colors = Forge.colors
-    Box(Modifier.size(36.dp).background(colors.inset, CircleShape)
+    Box(Modifier.size(48.dp).clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = if (enabled) colors.text else colors.textTertiary,
-             modifier = Modifier.size(18.dp))
+        Box(Modifier.size(36.dp).background(colors.inset, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = if (enabled) colors.text else colors.textTertiary,
+                 modifier = Modifier.size(18.dp))
+        }
     }
 }
 

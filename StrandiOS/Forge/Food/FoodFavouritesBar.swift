@@ -34,8 +34,9 @@ struct FoodFavouritesBar: View {
         }
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.viewAligned)
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .padding(.horizontal, -16)
+        // From screen edge to screen edge, the page's margin inside: a tile is cut by the screen, not by a line before it.
+        .contentMargins(.horizontal, ForgeSpacing.gutter, for: .scrollContent)
+        .padding(.horizontal, -ForgeSpacing.gutter)
     }
 
     private func tile(motif: FoodGroupMotif?, title: String, detail: String, action: @escaping () -> Void) -> some View {

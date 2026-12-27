@@ -78,4 +78,10 @@ public enum HydrationGoal {
         guard goalML > 0 else { return 0 }
         return min(1.0, max(0.0, totalML / Double(goalML)))
     }
+
+    /// The same share in whole percent for every page that prints it. The Drinking page cut the decimals off and
+    /// Nutrition rounded, so 1.7 of 4.0 litres read 41 % on one and 42 % on the other.
+    public static func percent(totalML: Double, goalML: Int) -> Int {
+        Int((fraction(totalML: totalML, goalML: goalML) * 100).rounded())
+    }
 }

@@ -170,6 +170,15 @@ enum TrainingGuidanceText {
     static var activeMinutesLabel: String { String(localized: "Active minutes") }
     static var strengthDaysLabel: String { String(localized: "Strength days") }
 
+    /// What the week's figure is measured against, under the figure: the goal, or that it is reached.
+    static func goalMinutes(_ minutes: Int, _ target: Int) -> String {
+        minutes >= target ? String(localized: "Goal of \(target) min reached") : String(localized: "Goal: \(target) min")
+    }
+
+    static func goalDays(_ days: Int, _ target: Int) -> String {
+        days >= target ? String(localized: "Goal of \(target) reached") : String(localized: "Goal: \(target)")
+    }
+
     static func minutesLine(_ week: EnoughWeek) -> String {
         String(localized: "\(week.equivalentMinutes) of \(week.target.minutesLow) active minutes")
     }
@@ -184,6 +193,13 @@ enum TrainingGuidanceText {
 
     static func ratedLine(_ week: EnoughWeek) -> String? {
         week.ratedMinutes > 0 ? String(localized: "\(week.ratedMinutes) of them counted by your rating") : nil
+    }
+
+    /// Few minutes beside a week full of strength training, said in words: without it "0 active minutes" stands under
+    /// seven hours of training. Nil while the minutes are on their way or nothing was lifted.
+    static func strengthMinutesLine(_ week: EnoughWeek) -> String? {
+        week.strengthDays > 0 && week.equivalentMinutes * 2 < week.target.minutesLow
+            ? String(localized: "Strength training counts as strength days. It adds minutes only while your pulse is up.") : nil
     }
 
     static let enoughCaption = String(localized: "Minutes count from 40 % of your heart-rate range, measured against your own heart, so the same rule holds for every body. Vigorous minutes count double. The targets are for adults and are not adjusted for pregnancy.")
@@ -214,7 +230,7 @@ enum TrainingGuidanceText {
         return String(localized: "Last seven days: about as much training as usual")
     }
     static var ownGoalShort: String { String(localized: "Your goal") }
-    static var recommendedShort: String { String(localized: "Recommended") }
+    static var recommendedGoal: String { String(localized: "Recommended goal") }
     static var ownGoalToggle: String { String(localized: "Set my own goal") }
     static var ownGoalCaption: String {
         String(localized: "Your own goal replaces the recommendation in this card. Your focus still guides the advice.")

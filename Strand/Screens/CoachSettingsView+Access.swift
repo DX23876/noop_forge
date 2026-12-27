@@ -82,15 +82,14 @@ extension CoachSettingsView {
                     .accessibilityAddTraits(.isHeader)
                 ForEach(items.indices, id: \.self) { i in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: granted ? "checkmark" : "minus")
+                        Image(systemName: granted ? "checkmark" : "xmark")
                             .font(StrandFont.footnote.weight(.semibold))
                             .foregroundStyle(granted ? StrandPalette.statusPositive : StrandPalette.textTertiary)
                             .frame(width: 16)
                             .accessibilityHidden(true)
                         items[i]
                             .font(StrandFont.subhead)
-                            .strikethrough(!granted, color: StrandPalette.textTertiary)
-                            .foregroundStyle(granted ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                            .foregroundStyle(granted ? StrandPalette.textPrimary : StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -149,9 +148,9 @@ extension CoachSettingsView {
             if NoopVisualStyle.skin == .forge {
                 SettingsList {
                     SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Enable AI Coach",
-                                      info: Text(coachFeatureEnabled
-                                                 ? "Coach entry points and optional check-ins are available. Data sharing is still a separate choice."
-                                                 : "Off by default. Turn this on after you choose to use a provider; chats and local data stay saved."),
+                                      caption: coachFeatureEnabled
+                                          ? Text("Sharing your data is a separate choice below.")
+                                          : Text("Turn it on to choose a provider. Your chats stay saved while it is off."),
                                       isOn: $coachFeatureEnabled)
                 }
             } else {
@@ -737,56 +736,107 @@ extension CoachSettingsView {
             // using the provider but keeps the key so reconnecting is one tap; forgetting the key is the
             // only thing that actually deletes it from the Keychain, and needs its own confirmation.
             if coach.provider != .custom && coach.provider != .chatGPT && coach.hasKey {
-                Button(role: .destructive) {
-                    showForgetKeyConfirm = true
-                } label: {
+                forgetKeyButton {
                     Text("Forget saved key")
                         .font(StrandFont.footnote)
                 }
-                .buttonStyle(.plain)
                 .foregroundStyle(StrandPalette.textTertiary)
-                .accessibilityHint("Deletes your \(coach.provider.displayName) key from the Keychain. You'll need to paste it again to reconnect.")
-                .confirmationDialog(
-                    "Forget your saved \(coach.provider.displayName) key?",
-                    isPresented: $showForgetKeyConfirm,
-                    titleVisibility: .visible
-                ) {
-                    Button("Forget key", role: .destructive) {
-                        coach.clearKey()
-                        keyDraft = ""
-                    }
-                    Button("Cancel", role: .cancel) {}
-                } message: {
-                    Text("You'll need to paste it again to reconnect. This is different from Disconnect, which keeps the key.")
-                }
             }
             // Only where another provider actually has a key. Each provider owns its Keychain slot, so
             // forgetting the one above leaves the others in place; this is the way to get rid of all
             // of them, and it says so rather than hiding behind the button above.
             if coach.hasKeyForAnotherProvider {
-                Button(role: .destructive) {
-                    showForgetAllKeysConfirm = true
-                } label: {
+                forgetEveryKeyButton {
                     Text("Forget every provider's key")
                         .font(StrandFont.footnote)
                 }
-                .buttonStyle(.plain)
                 .foregroundStyle(StrandPalette.textTertiary)
-                .accessibilityHint("Deletes every stored provider key from the Keychain.")
-                .confirmationDialog(
-                    "Forget every provider's key?",
-                    isPresented: $showForgetAllKeysConfirm,
-                    titleVisibility: .visible
-                ) {
-                    Button("Forget all keys", role: .destructive) {
-                        coach.clearAllKeys()
-                        keyDraft = ""
-                    }
-                    Button("Cancel", role: .cancel) {}
-                } message: {
-                    Text("Every key you have saved is deleted. You'll need to paste one again to reconnect.")
-                }
             }
         }
+    }
+
+    // MARK: - Removing a stored key
+
+    /// What is stored and can be taken back while the coach is off, when the provider page is out of reach.
+    var storedAccess: [CoachStoredAccess] {
+        CoachStoredAccess.removable(coachOn: coachFeatureEnabled, selectedHasKey: coach.hasKey,
+                                    selectedIsChatGPT: coach.provider == .chatGPT,
+                                    anotherHasKey: coach.hasKeyForAnotherProvider)
+    }
+
+    /// The rows for `storedAccess`, beside Memory and Data and privacy: the same actions, words and questions as on the
+    /// provider page.
+    var storedAccessRows: some View {
+        ForEach(storedAccess, id: \.self) { access in
+            switch access {
+            case .signOut:
+                Button(role: .destructive) {
+                    Task { await coach.signOutOfChatGPT() }
+                } label: {
+                    HStack(spacing: 8) {
+                        SettingsRowLabel(icon: storedAccessIcon, title: Text("ChatGPT account"))
+                        Spacer(minLength: 8)
+                        Text("Sign out")
+                            .font(SettingsRowFont.value)
+                            .foregroundStyle(StrandPalette.statusCritical)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Signs Forge out of your ChatGPT account. Your conversations stay.")
+            case .forgetKey:
+                forgetKeyButton { storedAccessLabel(Text("Forget saved key")) }
+            case .forgetEveryKey:
+                forgetEveryKeyButton { storedAccessLabel(Text("Forget every provider's key")) }
+            }
+        }
+    }
+
+    private var storedAccessIcon: SettingsIcon { SettingsIcon("key.fill", hue: .orange) }
+
+    private func storedAccessLabel(_ title: Text) -> some View {
+        HStack(spacing: 0) {
+            SettingsRowLabel(icon: storedAccessIcon, title: title.foregroundColor(StrandPalette.statusCritical))
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private func forgetKeyButton<Label: View>(@ViewBuilder label: () -> Label) -> some View {
+        Button(role: .destructive) { showForgetKeyConfirm = true } label: { label() }
+            .buttonStyle(.plain)
+            .accessibilityHint("Deletes your \(coach.provider.displayName) key from the Keychain. You'll need to paste it again to reconnect.")
+            .confirmationDialog(
+                "Forget your saved \(coach.provider.displayName) key?",
+                isPresented: $showForgetKeyConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Forget key", role: .destructive) {
+                    coach.clearKey()
+                    keyDraft = ""
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("You'll need to paste it again to reconnect. This is different from Disconnect, which keeps the key.")
+            }
+    }
+
+    private func forgetEveryKeyButton<Label: View>(@ViewBuilder label: () -> Label) -> some View {
+        Button(role: .destructive) { showForgetAllKeysConfirm = true } label: { label() }
+            .buttonStyle(.plain)
+            .accessibilityHint("Deletes every stored provider key from the Keychain.")
+            .confirmationDialog(
+                "Forget every provider's key?",
+                isPresented: $showForgetAllKeysConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Forget all keys", role: .destructive) {
+                    coach.clearAllKeys()
+                    keyDraft = ""
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Every key you have saved is deleted. You'll need to paste one again to reconnect.")
+            }
     }
 }

@@ -209,7 +209,8 @@ final class GoalCatalogModelTests: XCTestCase {
         let d = defaults()
         let store = CoachGoalStore(defaults: d)
         let periods = PeriodGoalStore(defaults: d)
-        let goal = CoachGoal(kind: .consistency, title: "Train", baseline: 2, target: 3)
+        let set = Date(timeIntervalSince1970: 1_790_000_000)
+        let goal = CoachGoal(kind: .consistency, title: "Train", baseline: 2, target: 3, createdAt: set)
         store.goals = [goal]
 
         store.assignTemplatesToLegacyGoals(periodStore: periods, today: "2026-10-05")
@@ -223,6 +224,7 @@ final class GoalCatalogModelTests: XCTestCase {
         XCTAssertEqual(weekly.period, .week)
         XCTAssertEqual(weekly.target, 3)
         XCTAssertEqual(weekly.parentGoalId, goal.id)
+        XCTAssertEqual(weekly.createdAt, set, "it runs as long as the goal it serves, so this week's sessions all count")
         XCTAssertEqual(migrated.measure?.weeklyGoalId, weekly.id)
         XCTAssertEqual(migrated.measure?.adherenceWeeks, 12)
         XCTAssertEqual(migrated.history.filter { $0.what == "Linked to a goal template" }.count, 1)

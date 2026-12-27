@@ -10,12 +10,12 @@ enum HRVWeekText {
         switch outcome {
         case .reading(let r):
             switch r.place {
-            case .below: return String(localized: "Your week: below your usual range")
-            case .inside: return String(localized: "Your week: in your usual range")
-            case .above: return String(localized: "Your week: above your usual range")
+            case .below: return String(localized: "Your week of HRV: below your usual")
+            case .inside: return String(localized: "Your week of HRV: as usual")
+            case .above: return String(localized: "Your week of HRV: above your usual")
             }
         case .moreNights(let nights):
-            return String(localized: "Your week: \(moreNights(nights))")
+            return String(localized: "Your week of HRV: \(moreNights(nights))")
         }
     }
 
@@ -26,7 +26,7 @@ enum HRVWeekText {
 
     /// What the band is and why it is narrower than the one over the single nights.
     static func detail(_ reading: HRVWeek.Reading) -> String {
-        String(localized: "This week your nights average \(ms(reading.weekMs)) ms. Your usual range is \(ms(reading.lowMs)) to \(ms(reading.highMs)) ms, from the last three months. An average moves less than single nights do, so this range is narrower. Weeks slightly outside it are common.")
+        String(localized: "This week your nights average \(ms(reading.weekMs)) ms. A usual week of yours averages \(ms(reading.lowMs)) to \(ms(reading.highMs)) ms, read from the last three months. An average moves less than single nights do, so this range is narrower than the one for a night. Weeks slightly outside it are common.")
     }
 
     private static func ms(_ value: Double) -> String { String(Int(value.rounded())) }

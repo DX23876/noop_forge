@@ -48,6 +48,7 @@ final class CoreProfileTests: XCTestCase {
         // No store and no energy day: no source, so no hint however heavy.
         let none = object(await CoreCall.run("profile.vo2Hint", #"{"weightKg":212,"heightCm":175}"#))
         XCTAssertEqual(none["advised"] as? Bool, false)
+        XCTAssertNil(none["value"], "no value to show on Auto before a day was scored")
     }
 
     func testZonesSeedFromTheStandardBandsAndStepOneBoundAtATime() {

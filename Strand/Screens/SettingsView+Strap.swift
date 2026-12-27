@@ -149,7 +149,7 @@ extension SettingsPageContent {
                 SettingsNavRow(icon: (symbol: "dot.radiowaves.up.forward", id: "heartRateSharing"), hue: .cyan,
                                title: "Heart rate sharing",
                                subtitle: "Let a treadmill, bike computer, Zwift or a sports watch read your heart rate.",
-                               route: .heartRateSharing)
+                               showsSubtitle: true, route: .heartRateSharing)
             }
         } else {
             heartRateSharingClassicCard

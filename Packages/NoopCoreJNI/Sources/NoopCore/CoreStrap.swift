@@ -142,21 +142,30 @@ enum CoreStrap {
             guard let reader = ShadowSession.reader else { return "null" }
             let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)) ?? .current
             // The demo build has a history but no strap (`StrapHealthDemo`), as the iPhone's demo data.
-            let demo = args["demo"] as? Bool ?? false
+            let demo = args["demo"] as? Bool ?? false, facts = linkFacts(args)
             let battery = demo ? StrapHealthDemo.battery(now)
                 : CoreStrapBattery.status(args.merging(["now": now.timeIntervalSince1970]) { $1 })
             let window = await SleepWindowRead.current(
                 reader: reader, now: Int(now.timeIntervalSince1970),
                 alarmWakeMinute: (args["alarmWakeMinute"] as? NSNumber)?.intValue,
                 sleepNeedMinutes: (args["sleepNeedMinutes"] as? NSNumber)?.intValue)
-            var reading = await StrapHealth.read(reader: reader, facts: demo ? StrapHealthDemo.facts(now) : linkFacts(args),
+            var reading = await StrapHealth.read(reader: reader, facts: demo ? StrapHealthDemo.facts(now) : facts,
                                                  battery: battery, window: window, now: now)
-            if demo { reading = StrapHealthDemo.reading(kind: args["demoKind"] as? String, now: now) }
+            if demo {
+                let kind = StrapHealthDemo.kind(args["demoKind"] as? String, connected: facts.connected)
+                reading = StrapHealthDemo.reading(kind: kind, now: now)
+            }
             return CoreRead.json(StrapHealthText.page(reading, now: now, host: host))
         case "strap.help", "strap.helpTick":
             // What to try when the strap does not connect (`StrapHelp`). The arguments of `strap.health`, and `pairing`, `pairs`, `backgroundLimited`.
             guard let reader = ShadowSession.reader else { return "null" }
             return await help(op, args, reader: reader, now: now)
+        case "strap.signal":
+            // How the link and the reading are, resolved and worded once for both phones.
+            func flag(_ key: String) -> Bool { args[key] as? Bool ?? false }
+            return CoreRead.json(StrapReadingText.words(.resolve(.init(
+                connected: flag("connected"), trusted: flag("trusted"), fullyPaired: flag("fullyPaired"),
+                hasPulse: flag("hasPulse"), worn: args["worn"] as? Bool, searching: flag("searching")))))
         case "strap.radioText":
             // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
             guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),

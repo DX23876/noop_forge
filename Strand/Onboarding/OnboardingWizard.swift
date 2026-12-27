@@ -232,15 +232,18 @@ public struct OnboardingWizard: View {
 
             // The calm sound, always one tap away (onboarding round 7); on from the start, switching it off is
             // remembered. A full 44-point target.
-            Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
-                Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textTertiary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            // The first page says it in words (`WelcomeSoundInvite`), so the symbol starts on the second.
+            if !step.isFirst {
+                Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
+                    Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textTertiary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(ambience.enabled ? "Sound off" : "Calm sound"))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(ambience.enabled ? "Sound off" : "Calm sound"))
 
             Text("\(stepIndex + 1) / \(flow.count)")
                 .font(StrandFont.captionNumber)
@@ -463,6 +466,8 @@ private struct WelcomeStep: View {
                     .font(StrandFont.title1)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .multilineTextAlignment(.center)
+                    // Two even lines: across the full width only "by day." went onto the second.
+                    .frame(maxWidth: 250)
                     .opacity(appear ? 1 : 0)
                 Text("Your strap or watch measures, Forge shows what to do with it. Everything stays on \(Platform.deviceNounPhrase).")
                     .font(StrandFont.body)
@@ -2071,7 +2076,7 @@ private struct WelcomeSoundInvite: View {
                   systemImage: ambience.enabled ? "speaker.wave.2.fill" : "speaker.wave.2")
                 .font(StrandFont.subhead)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .frame(minHeight: 44)
                 .background(Capsule().fill(StrandPalette.surfaceRaised))
         }
         .buttonStyle(.plain)
@@ -2109,6 +2114,8 @@ private struct OnboardingDayPicture: View {
                     .resizable()
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                    // The first photo stands closer, so the runner's face is above the app icon, not behind it.
+                    .scaleEffect(index == 1 && hero ? 1.14 : 1, anchor: .bottom)
                     .scaleEffect(drift ? 1.05 : 1.0, anchor: .top)
                     .clipped()
                     .id(index)

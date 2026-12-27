@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.core.StudioText
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -46,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -154,24 +154,21 @@ fun ScoringGuideScreen(
         ScoreCard(
             section = ScoreSection.CHARGE,
             headlineRes = R.string.scoring_guide_charge_headline,
-            bodyRes = R.string.scoring_guide_charge_body,
-            vsWhoopRes = R.string.scoring_guide_charge_vs_whoop,
+            body = StudioText.t("How much the time between your heartbeats varies at night (HRV) counts most, compared with your own usual. Your resting heart rate, your sleep, your breathing and your skin temperature count too. Forge needs a few nights to learn your usual. Until then you see “Calibrating”."),
             highlighted = highlighted == ScoreSection.CHARGE,
             onPositioned = { if (ScoreSection.CHARGE !in anchors) anchors[ScoreSection.CHARGE] = it },
         )
         ScoreCard(
             section = ScoreSection.EFFORT,
             headlineRes = R.string.scoring_guide_effort_headline,
-            bodyRes = R.string.scoring_guide_effort_body,
-            vsWhoopRes = R.string.scoring_guide_effort_vs_whoop,
+            body = StudioText.t("The closer a minute comes to your highest heart rate, the more it counts. Standing and walking around hardly add up, while in a workout the easy minutes count as well. Easy days stay low and 100 is almost out of reach."),
             highlighted = highlighted == ScoreSection.EFFORT,
             onPositioned = { if (ScoreSection.EFFORT !in anchors) anchors[ScoreSection.EFFORT] = it },
         )
         ScoreCard(
             section = ScoreSection.REST,
             headlineRes = R.string.scoring_guide_rest_headline,
-            bodyRes = R.string.scoring_guide_rest_body,
-            vsWhoopRes = R.string.scoring_guide_rest_vs_whoop,
+            body = StudioText.t("How long you slept compared with what you need counts most. After that comes how much of your time in bed you were asleep, how much deep and REM sleep you had and how regular your bedtimes are."),
             highlighted = highlighted == ScoreSection.REST,
             onPositioned = { if (ScoreSection.REST !in anchors) anchors[ScoreSection.REST] = it },
         )
@@ -251,7 +248,7 @@ private fun IntroCard() {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Overline(uiString(R.string.scoring_guide_three_scores))
             Text(
-                uiString(R.string.scoring_guide_intro_body),
+                StudioText.t("Forge gives you three scores a day, each from 0 to 100. They are worked out on this device from what your strap measures. They ask the same questions as WHOOP's scores but are Forge's own, so the numbers can differ."),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
@@ -280,14 +277,13 @@ private fun LegendDot(section: ScoreSection) {
     }
 }
 
-// MARK: - Score card (accent strip + tinted icon/headline + body + "vs WHOOP" line)
+// MARK: - Score card (accent strip + tinted icon/headline + body)
 
 @Composable
 private fun ScoreCard(
     section: ScoreSection,
     @StringRes headlineRes: Int,
-    @StringRes bodyRes: Int,
-    @StringRes vsWhoopRes: Int,
+    body: String,
     highlighted: Boolean,
     onPositioned: (Int) -> Unit,
 ) {
@@ -338,24 +334,7 @@ private fun ScoreCard(
                     Text(stringResource(headlineRes), style = NoopType.headline, color = Palette.textPrimary)
                 }
             }
-            Text(stringResource(bodyRes), style = NoopType.subhead, color = Palette.textSecondary)
-            Hairline()
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(
-                    uiString(R.string.l10n_scoring_guide_screen_vs_whoop_9a8126a7),
-                    style = NoopType.overline,
-                    color = section.accent,
-                    modifier = Modifier.padding(top = 1.dp),
-                )
-                Text(
-                    stringResource(vsWhoopRes),
-                    style = NoopType.footnote.copy(fontStyle = FontStyle.Italic),
-                    color = Palette.textTertiary,
-                )
-            }
+            Text(body, style = NoopType.subhead, color = Palette.textSecondary)
         }
     }
 }
@@ -394,7 +373,7 @@ private fun ConfidenceCard() {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                uiString(R.string.l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7),
+                StudioText.t("How sure is Forge?"),
                 style = NoopType.headline,
                 color = Palette.textPrimary,
             )
@@ -404,7 +383,7 @@ private fun ConfidenceCard() {
                 StatePill(uiString(R.string.today_calibrating), tone = StrandTone.Neutral, showsDot = true)
             }
             Text(
-                uiString(R.string.scoring_guide_confidence_body),
+                StudioText.t("Each score carries one of these. Solid: everything it needs is there. Building: enough to show, but thin. Calibrating: Forge is still learning your usual. Without enough data Forge shows no number instead of a made-up one."),
                 style = NoopType.subhead,
                 color = Palette.textSecondary,
             )
@@ -417,7 +396,7 @@ private fun ConfidenceCard() {
 @Composable
 private fun FooterNote() {
     Text(
-        uiString(R.string.l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed),
+        StudioText.t("These are estimates from a strap, not medical advice."),
         style = NoopType.footnote,
         color = Palette.textTertiary,
         modifier = Modifier

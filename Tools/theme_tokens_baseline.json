@@ -12,16 +12,13 @@
     },
     "StrandiOS/Forge/ForgeComponents.swift": {
       "font": 2,
-      "radius": 2
+      "radius": 1
     },
     "StrandiOS/Forge/ForgeCycleView.swift": {
       "colour": 1
     },
     "StrandiOS/Forge/ForgeDriverScale.swift": {
       "radius": 2
-    },
-    "StrandiOS/Forge/ForgeEnergyView.swift": {
-      "radius": 1
     },
     "StrandiOS/Forge/ForgeGoalRows.swift": {
       "radius": 2
@@ -42,7 +39,7 @@
       "font": 1
     },
     "StrandiOS/Forge/ForgeStageLanes.swift": {
-      "radius": 3
+      "radius": 2
     },
     "StrandiOS/Forge/ForgeStrengthView.swift": {
       "radius": 1
@@ -59,18 +56,12 @@
     "StrandiOS/Forge/ForgeWorkoutHeartRecovery.swift": {
       "radius": 1
     },
-    "StrandiOS/Forge/ForgeWorkoutsView.swift": {
-      "colour": 8
-    },
     "StrandiOS/Forge/Race/RaceFormView.swift": {
       "font": 1
     },
     "StrandiOS/Forge/Race/RaceSheetPDF.swift": {
       "colour": 3,
       "font": 5
-    },
-    "StrandiOS/Forge/Studio/StudioAuditView.swift": {
-      "radius": 1
     },
     "StrandiOS/Forge/Studio/StudioKit.swift": {
       "font": 2
@@ -210,9 +201,6 @@
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthParts.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTodayLastNight.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTodayStatus.kt": {

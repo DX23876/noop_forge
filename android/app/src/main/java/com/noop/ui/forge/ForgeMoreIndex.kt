@@ -589,7 +589,7 @@ private fun SearchField(query: String, modifier: Modifier = Modifier, onChange: 
     val colors = Forge.colors
     OutlinedTextField(
         value = query, onValueChange = onChange, singleLine = true,
-        placeholder = { Text(stringResource(R.string.forge_more_search)) },
+        placeholder = { Text(com.noop.core.StudioText.t("Values, pages, settings")) },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         shape = RoundedCornerShape(ForgeMetrics.groupedRadius),
         colors = OutlinedTextFieldDefaults.colors(

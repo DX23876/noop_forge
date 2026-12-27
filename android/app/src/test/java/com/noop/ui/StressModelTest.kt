@@ -39,6 +39,16 @@ class StressModelTest {
     }
 
     @Test
+    fun aDayWithoutAReadingIsAGapInTheLastTwoWeeks() {
+        val last = java.time.LocalDate.parse("2026-12-27")
+        val days = StressModel.recentDays(listOf(StressModel.TrendPoint("2026-12-25", 1.0),
+                                                 StressModel.TrendPoint("2026-12-27", 2.0)), 14)
+        assertEquals(14, days.size)
+        assertEquals(listOf(1.0, null, 2.0), days.takeLast(3).map { it.second })
+        assertEquals(last.toString(), days.last().first)
+    }
+
+    @Test
     fun noReadingFromTheCoreIsCalibrating() {
         assertNull(CoreStress.parseDaily("null"))
         assertNull(CoreStress.parseDaily("""{"error":"invalid"}"""))

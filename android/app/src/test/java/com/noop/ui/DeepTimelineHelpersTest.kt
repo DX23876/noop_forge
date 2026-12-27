@@ -93,6 +93,11 @@ class DeepTimelineHelpersTest {
         assertEquals(night, mainSleepSpan(listOf(nap, night), day))
     }
 
+    /** The night that ended in the day's morning, not the longer one that begins in its last hour. */
+    @Test fun mainSleepIsTheOneInsideTheDay() {
+        assertEquals(97_000L..121_000L, mainSleepSpan(listOf(97_000L..121_000L, 183_000L..215_000L), day))
+    }
+
     /** A night that merely STRADDLES the window edge still counts , overlap, not containment. */
     @Test fun mainSleepKeepsStraddlingNight() {
         assertEquals(80_000L..110_000L, mainSleepSpan(listOf(80_000L..110_000L), day))

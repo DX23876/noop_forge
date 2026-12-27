@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -10,9 +11,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -42,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -103,11 +107,20 @@ internal fun MetricSpanSwitch(span: String, modifier: Modifier = Modifier, hasDa
         ForgeSegmented(main.map { it.name }, main.indexOfFirst { it.id == chosen.lit }, Modifier.weight(1f),
                        isEnabled = { isEnabled(main[it].id) }) { onSelect(main[it].id) }
         Box {
+            // A span from the menu is the chosen one, so the menu wears the mark the switch gives its own choice.
+            val lit = chosen.lit == null
+            val tinted = forgeSelection
+            val ink = if (!lit) Forge.colors.textSecondary else tinted?.ink ?: Forge.colors.text
             Row(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = StudioText.t("More spans")) { open = true }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (chosen.id != chosen.lit) Text(chosen.name, style = Forge.type.subhead, color = Forge.colors.textSecondary)
-                Icon(Icons.Rounded.ExpandMore, StudioText.t("More spans"), Modifier.size(20.dp), tint = Forge.colors.textSecondary)
+                    .padding(start = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.height(32.dp)
+                        .then(if (lit) Modifier.background(tinted?.fill ?: Forge.colors.inset, RoundedCornerShape(ForgeMetrics.segmentRadius)) else Modifier)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (lit) Text(chosen.name, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1)
+                    Icon(Icons.Rounded.ExpandMore, StudioText.t("More spans"), Modifier.size(20.dp), tint = ink)
+                }
             }
             DropdownMenu(open, { open = false }) {
                 for (one in spans.more) {

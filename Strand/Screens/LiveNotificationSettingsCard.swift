@@ -42,21 +42,23 @@ struct LiveNotificationSettingsCard: View {
     /// What each notification looks like on the Lock Screen; a switched-off one is faded.
     private var previews: some View {
         HStack(spacing: 10) {
-            preview("heart.fill", .red, "74", on: liveActivityEnabled)
-            preview("figure.run", .green, "12:34", on: workoutLiveActivityStored ?? liveActivityEnabled)
-            preview("arrow.triangle.2.circlepath", .blue, "60 %", on: syncLiveActivityEnabled)
+            preview("heart.fill", .red, "74", "bpm", on: liveActivityEnabled)
+            preview("figure.run", .green, "12:34", "Workout time", on: workoutLiveActivityStored ?? liveActivityEnabled)
+            preview("arrow.triangle.2.circlepath", .blue, "60 %", "Synced", on: syncLiveActivityEnabled)
         }
         .padding(.vertical, 6)
         .accessibilityHidden(true)
     }
 
-    private func preview(_ symbol: String, _ tint: Color, _ value: String, on: Bool) -> some View {
-        VStack(spacing: 6) {
+    private func preview(_ symbol: String, _ tint: Color, _ value: String, _ unit: LocalizedStringKey, on: Bool) -> some View {
+        VStack(spacing: 4) {
             Image(systemName: symbol).font(.system(.title3, weight: .semibold)).foregroundStyle(tint)
             Text(verbatim: value).font(StrandFont.title2).monospacedDigit().foregroundStyle(StrandPalette.textPrimary)
+            Text(unit).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 80)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 96)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceBase))
         .opacity(on ? 1 : 0.3)
     }
@@ -75,7 +77,7 @@ struct LiveNotificationSettingsCard: View {
     private func liveNotificationSwitch(_ title: LocalizedStringKey, symbol: String, isOn: Binding<Bool>,
                                         detail: LocalizedStringKey) -> some View {
         if NoopVisualStyle.skin == .forge {
-            SettingsToggleRow(icon: SettingsIcon(symbol), title: title, info: Text(detail), isOn: isOn)
+            SettingsToggleRow(icon: SettingsIcon(symbol), title: title, caption: Text(detail), isOn: isOn)
         } else {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Toggle(isOn: isOn) {

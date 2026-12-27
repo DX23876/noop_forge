@@ -111,6 +111,10 @@ struct ForgeStrengthView: View {
                                     now: Date(), firstWeekday: weekStart == .monday ? 2 : 1)
     }
 
+    private var volumeEnds: [Date] {
+        StrengthWeeklyVolume.ends(now: Date(), firstWeekday: weekStart == .monday ? 2 : 1)
+    }
+
     @ViewBuilder private var volume: some View {
         let tonnes = weeklyTonnes
         if tonnes.contains(where: { $0 > 0 }) {
@@ -133,12 +137,18 @@ struct ForgeStrengthView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Volume per week"))
                 .accessibilityValue(Text(tonnes.map { String(format: "%.1f", $0) }.joined(separator: ", ")))
-                if let last = tonnes.last {
-                    Text("\(last.formatted(.number.precision(.fractionLength(1)))) t").font(ForgeFont.caption.weight(.semibold))
-                        .foregroundStyle(ForgeColor.text)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline) {
+                    ForEach(volumeEnds, id: \.self) { week in
+                        if week != volumeEnds.first { Spacer(minLength: 8) }
+                        Text("Week of \(week.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))")
+                    }
+                    if let last = tonnes.last {
+                        Text("\(last.formatted(.number.precision(.fractionLength(1)))) t").fontWeight(.semibold)
+                            .foregroundStyle(ForgeColor.text)
+                    }
                 }
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .accessibilityHidden(true)
                 if let change = Self.fourWeekChange(tonnes) {
                     Text(change).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
@@ -150,9 +160,9 @@ struct ForgeStrengthView: View {
     /// The last four weeks against the four before them, in words. Nil without both halves.
     static func fourWeekChange(_ tonnes: [Double]) -> String? {
         guard let pct = StrengthWeeklyVolume.fourWeekChange(tonnes) else { return nil }
-        if abs(pct) < 3 { return String(localized: "About the same as the four weeks before.") }
-        return pct > 0 ? String(localized: "Up \(pct) % on the four weeks before.")
-                       : String(localized: "Down \(-pct) % on the four weeks before.")
+        if abs(pct) < 3 { return String(localized: "The last four weeks were about the same as the four before.") }
+        return pct > 0 ? String(localized: "The last four weeks were \(pct) % higher than the four before.")
+                       : String(localized: "The last four weeks were \(-pct) % lower than the four before.")
     }
 
     // MARK: Recent

@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Psychology
@@ -34,6 +35,7 @@ import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.HubDivider
 import com.noop.ui.forge.HubRow
 import com.noop.ui.forge.MenuHue
+import androidx.compose.material.icons.rounded.GridView
 import com.noop.ui.forge.MenuTopic
 import com.noop.ui.forge.resolve
 import androidx.compose.material3.Icon
@@ -95,6 +97,7 @@ enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy, Chat,
 // one. The Forge settings pass the conversation's view model.
 fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null, onOpenMemory: (() -> Unit)? = null,
                         onOpenInfo: (() -> Unit)? = null, onOpenGoals: (() -> Unit)? = null,
+                        onOpenToday: (() -> Unit)? = null,
                         section: CoachSettingsSection = CoachSettingsSection.All,
                         onOpenSection: ((CoachSettingsSection) -> Unit)? = null) {
     val context = LocalContext.current
@@ -131,6 +134,9 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     // chevron). Goal & Journey and the Today entry live elsewhere now, as on iOS.
                     val open = onOpenSection
                     val words = coachPageWords()
+                    // While the coach is off there is nothing to connect or to tune: the switch comes first. What it
+                    // remembers and what it may read stay in reach.
+                    val on = BottomBarStyleStore.coachEnabled
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                         var first = true
                         @Composable fun hubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onOpen: () -> Unit) {
@@ -140,21 +146,26 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                         }
                         fun w(k: String, fallback: String = "") = words[k] ?: fallback
                         // Symbols in their menu topics (ForgeMenuHues); no hue twice on this page.
-                        if (open != null) hubRow(Icons.Rounded.Tune, MenuTopic.coach.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.Tune, MenuTopic.coach.color(),
                             w(CW.personality), w(CW.personalityDetail)) { open(CoachSettingsSection.Coaching) }
                         // coach purple is the personality's
-                        if (open != null) hubRow(Icons.Rounded.Forum, MenuHue.teal.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.Forum, MenuHue.teal.color(),
                             w(CW.chat), w(CW.chatDetail)) { open(CoachSettingsSection.Chat) }
                         // no topic of its own; alerts in red
-                        if (open != null) hubRow(Icons.Rounded.NotificationsActive, MenuHue.red.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.NotificationsActive, MenuHue.red.color(),
                             w(CW.contact), w(CW.contactDetail)) { open(CoachSettingsSection.Contact) }
                         // coach purple is the personality's; what it keeps in mind
                         if (onOpenMemory != null) hubRow(Icons.Rounded.Psychology, MenuTopic.mind.color(),
                             w(CW.memory, stringResource(R.string.coach_memory)), w(CW.memoryDetail)) { onOpenMemory() }
                         if (open != null) hubRow(Icons.Rounded.Lock, MenuTopic.neutral.color(),
                             w(CW.privacy), w(CW.privacyDetail)) { open(CoachSettingsSection.Privacy) }
-                        if (open != null) hubRow(Icons.Rounded.Link, MenuTopic.device.color(),
+                        if (on && open != null) hubRow(Icons.Rounded.Link, MenuTopic.device.color(),
                             w(CW.connection), w(CW.connectionDetail)) { open(CoachSettingsSection.Connection) }
+                        // Where the coach shows on Today is set with the rest of that page.
+                        if (on && onOpenToday != null) hubRow(Icons.Rounded.GridView, MenuHue.orange.color(),
+                            StudioText.t("Coach on Today"), "") { onOpenToday() }
+                        // The Connection page hides with the rest; a stored key must not need the coach to be removed.
+                        CoachStoredAccessRows(vm, on) { if (!first) HubDivider(com.noop.ui.forge.MenuRowLabelInset); first = false }
                     }
                 }
                 CoachSettingsSection.Connection -> {
@@ -164,7 +175,7 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     // its own key instead of leaving one that belongs to the old provider and nothing to fix it with.
                     var changingProvider by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
                     if (changingProvider) CoachSetup(vm)
-                    else CoachNavRow(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), provider.displayName) {
+                    else CoachNavRow(com.noop.core.StudioText.t("Connect an AI service"), provider.displayName) {
                         changingProvider = true
                     }
                     if (provider == com.noop.ai.AiProvider.CHATGPT) {
@@ -243,17 +254,69 @@ private fun CoachForgetKeyCard(vm: CoachViewModel) {
         Text(stringResource(R.string.fsp6_coach_forget_key), style = NoopType.subhead, color = Palette.statusCritical,
              modifier = Modifier.fillMaxWidth().clickable { ask = true })
     }
-    if (ask) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { ask = false },
-        title = { Text(stringResource(R.string.fsp6_coach_forget_title, provider.displayName)) },
+    if (ask) ForgetKeyDialog(vm, provider) { ask = false }
+}
+
+/** What is stored on the phone and can be taken back while the coach is off: a pasted key, a ChatGPT sign-in, or both. */
+internal enum class CoachStoredAccess { ForgetKey, SignOut }
+
+/** The rows for it. While the coach is on there are none: the Connection page holds the same actions. */
+internal fun removableAccess(coachOn: Boolean, hasPastedKey: Boolean, hasChatGpt: Boolean): List<CoachStoredAccess> =
+    if (coachOn) emptyList() else listOfNotNull(
+        CoachStoredAccess.ForgetKey.takeIf { hasPastedKey }, CoachStoredAccess.SignOut.takeIf { hasChatGpt })
+
+/** [removableAccess] as rows of the Coach page, beside Memory and Privacy (iOS `storedAccessRows`). */
+@Composable
+private fun CoachStoredAccessRows(vm: CoachViewModel, coachOn: Boolean, divider: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val keyVersion by vm.keyVersion.collectAsStateWithLifecycle()
+    val provider by vm.provider.collectAsStateWithLifecycle()
+    var ask by remember { mutableStateOf(false) }
+    val access = remember(keyVersion, coachOn) {
+        removableAccess(coachOn, com.noop.ai.AiKeyStore.hasKey(context), com.noop.ai.AiKeyStore.readChatGpt(context) != null)
+    }
+    // The key may belong to another provider than the one selected now, so the question names its own.
+    val owner = remember(keyVersion, provider) { com.noop.ai.AiKeyStore.keyOwner(context) ?: provider }
+    for (item in access) {
+        divider()
+        when (item) {
+            CoachStoredAccess.ForgetKey ->
+                StoredAccessRow(stringResource(R.string.fsp6_coach_forget_key), Palette.statusCritical, null) { ask = true }
+            CoachStoredAccess.SignOut ->
+                StoredAccessRow(stringResource(R.string.chatgpt_account_header), com.noop.ui.forge.Forge.colors.text,
+                                stringResource(R.string.chatgpt_sign_out)) { vm.signOutOfChatGpt(context) }
+        }
+    }
+    if (ask) ForgetKeyDialog(vm, owner) { ask = false }
+}
+
+/** A row that acts instead of opening a page: no chevron, the action in the warning colour. */
+@Composable
+private fun StoredAccessRow(title: String, titleColor: Color, action: String?, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+        com.noop.ui.forge.ForgeMenuIcon(Icons.Rounded.Key, MenuTopic.device.color(), com.noop.ui.forge.SettingsGlyphSize)
+        Text(title, style = com.noop.ui.forge.Forge.type.body, color = titleColor, modifier = Modifier.weight(1f))
+        if (action != null) Text(action, style = com.noop.ui.forge.Forge.type.body, color = Palette.statusCritical)
+    }
+}
+
+@Composable
+private fun ForgetKeyDialog(vm: CoachViewModel, owner: AiProvider, onClose: () -> Unit) {
+    val context = LocalContext.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.fsp6_coach_forget_title, owner.displayName)) },
         text = { Text(stringResource(R.string.fsp6_coach_forget_message)) },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { ask = false; vm.clearKey(context) }) {
+            androidx.compose.material3.TextButton(onClick = { onClose(); vm.clearKey(context) }) {
                 Text(stringResource(R.string.fsp6_coach_forget_confirm), color = Palette.statusCritical)
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = { ask = false }) { Text(stringResource(R.string.forge_cancel)) }
+            androidx.compose.material3.TextButton(onClick = onClose) { Text(stringResource(R.string.forge_cancel)) }
         },
     )
 }

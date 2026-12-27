@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,14 +44,12 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Weekend
 import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -125,10 +124,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
         return
     }
     SettingsColumn {
-        // The explaining picture in the title row, as iOS's Energy page carries it in its toolbar.
-        PageTitle(stringResource(R.string.forge_en_title), onBack) {
-            ExplainerInfoButton(R.string.forge_ex_energy_title, R.string.forge_ex_energy_text) { ExplainerEnergyBars() }
-        }
+        PageTitle(stringResource(R.string.forge_en_title), onBack)
         val d = detail
         if (d == null) {
             if (!loaded) ForgePageLoading(3)
@@ -147,8 +143,12 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
             EmptyCard(isToday)
         }
         if (d.summaries.isNotEmpty()) History(d, series, onSeries = { series = it }, onDay = { day = it })
-        if (s != null) QualityRow(s) { quality = true }
-        MetricMeaning("energy")
+        // One place explains the page, as on iOS: the words, the picture and where the day's figure comes from.
+        MetricMeaning("energy") {
+            ExplainerEnergyBars()
+            Text(stringResource(R.string.forge_ex_energy_text), style = Forge.type.body, color = Forge.colors.textSecondary)
+            if (s != null) ForgeLinkRow(stringResource(R.string.forge_en_quality), s.compactLine ?: s.sourceLabel) { quality = true }
+        }
         if (!fromPlan) ForgeTitledCard(title = null, blurb = null) {
             ForgeLinkRow(stringResource(R.string.f_energy_plan), null) { planOpen = true }
         }
@@ -196,6 +196,13 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                     val line = when {
                         s.holding -> stringResource(R.string.energy_scale_holding)
                         s.tooUncertain -> stringResource(R.string.energy_scale_uncertain)
+                        s.scaleKcal != null && s.strapKcal != null -> com.noop.core.StudioText.t(
+                            if (watch) "Your weigh-ins say %@ kcal a day, your Apple Watch %@." else "Your weigh-ins say %@ kcal a day, the strap %@.",
+                            kcalText(s.scaleKcal), kcalText(s.strapKcal))
+                        s.scaleKcal != null -> com.noop.core.StudioText.t(
+                            "Your weigh-ins say %@ kcal a day. The strap has no figure for these days yet.", kcalText(s.scaleKcal))
+                        s.completeDays >= 21 && s.weighIns >= 10 -> com.noop.core.StudioText.t(
+                            "Enough logged days and weigh-ins are there. Your scale can speak once they cover six weeks.")
                         // Counters stop at their target, as on iOS: "28 of 21" read as a mistake.
                         else -> stringResource(if (watch) R.string.energy_scale_missing_watch else R.string.energy_scale_missing,
                                                minOf(s.completeDays, 21), minOf(s.weighIns, 10))
@@ -636,28 +643,24 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
             Spacer(Modifier.weight(1f))
             Text(shortDay(LocalDate.parse(d.today).minusDays(1).toString()), style = Forge.type.caption, color = colors.textTertiary)
         }
+        // What the bars' colours stand for, only the ones that are drawn.
+        val drawn = bars.flatMap { it.parts }.map { it.second }.toSet()
+        val keys = when (series) {
+            "burned" -> listOf(rest to R.string.forge_en_resting, daily to R.string.forge_en_everyday, act to R.string.forge_en_active)
+            "balance" -> listOf(colors.charge to R.string.forge_en_deficit, colors.effort to R.string.forge_en_surplus)
+            else -> emptyList()
+        }.filter { it.first in drawn }
+        if (keys.isNotEmpty()) Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            keys.forEach { (color, name) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(color))
+                    Text(stringResource(name), style = Forge.type.caption, color = colors.textSecondary)
+                }
+            }
+        }
         if (usual != null) Text(stringResource(R.string.forge_en_usual_day, kcalText(usual)), style = Forge.type.caption,
                                 color = colors.textSecondary)
         Text(stringResource(R.string.forge_en_tap_day), style = Forge.type.caption, color = colors.textTertiary)
-    }
-}
-
-/** "Data quality & calculation", opening where the day's figure comes from. */
-@Composable
-private fun QualityRow(s: CoreEnergyDetail.Summary, onOpen: () -> Unit) {
-    val colors = Forge.colors
-    val tint = confidenceColor(s.confidence)
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), contentPadding = ForgeMetrics.space4) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.VerifiedUser, null, tint = tint, modifier = Modifier.size(18.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.forge_en_quality), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-                Text(s.compactLine ?: s.sourceLabel, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
-            }
-            Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-        }
     }
 }
 

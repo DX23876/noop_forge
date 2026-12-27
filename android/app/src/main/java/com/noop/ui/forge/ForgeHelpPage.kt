@@ -23,6 +23,8 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Flag
@@ -55,6 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreHelp
@@ -77,7 +81,7 @@ object ForgeHelpRequest {
 
 /**
  * How it works (owner 2026-11-28, onboarding round 7), as iOS `ForgeHelpView`: the shared help source with a search
- * field and "Show me" on each topic that has a place. Texts and labels come from the core, so both apps say the same.
+ * field. A list of questions: a tap opens an answer under its question with "Show me", which leads to the place. Texts and labels come from the core, so both apps say the same.
  */
 @Composable
 internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
@@ -90,7 +94,7 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(title, onBack)
-        Text(StudioText.t("Short answers to where things are and how they work. Show me takes you there."),
+        Text(StudioText.t("Short answers to where things are and how they work."),
              style = Forge.type.subhead, color = colors.textSecondary)
         OutlinedTextField(
             value = query, onValueChange = { query = it }, singleLine = true,
@@ -125,11 +129,15 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
         else if (page.sections.isEmpty() && query.isNotBlank()) {
             Text(page.labels["empty"].orEmpty(), style = Forge.type.body, color = colors.textSecondary)
         }
+        // The one answer that stands open; a search that found few shows them all.
+        var open by rememberSaveable { mutableStateOf<String?>(null) }
+        val few = query.isNotBlank() && page.sections.sumOf { it.topics.size } <= 3
         page.sections.forEach { section ->
             SectionHeader(section.title)
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 section.topics.forEachIndexed { i, topic ->
-                    HelpRow(topic, helpHue(topic.symbol).symbol(), page.labels["showMe"].orEmpty()) {
+                    HelpRow(topic, helpHue(topic.symbol).symbol(), page.labels["showMe"].orEmpty(), isOpen = few || open == topic.id,
+                            onToggle = { open = if (open == topic.id) null else topic.id }) {
                         ForgeHelpRequest.target = topic.target
                     }
                     if (i < section.topics.lastIndex) HubDivider(MenuRowLabelInset)
@@ -139,18 +147,31 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
     }
 }
 
+/** One topic: its symbol and title; open, its text and "Show me". Without [onToggle] (the search) it always stands open. */
 @Composable
-internal fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: () -> Unit) {
+internal fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, isOpen: Boolean = true, onToggle: (() -> Unit)? = null,
+                     onShow: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
-        verticalAlignment = Alignment.Top) {
-        ForgeMenuIcon(helpIcon(topic.symbol), tint, SettingsGlyphSize)
-        Spacer(Modifier.width(ForgeMetrics.space3))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-            Text(topic.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+    Column(Modifier.fillMaxWidth()) {
+        val said = StudioText.t(if (isOpen) "Open" else "Closed")
+        Row(Modifier.fillMaxWidth()
+                .then(if (onToggle == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onToggle)
+                    .semantics { stateDescription = said })
+                .heightIn(min = 52.dp).padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+            verticalAlignment = Alignment.CenterVertically) {
+            ForgeMenuIcon(helpIcon(topic.symbol), tint, SettingsGlyphSize)
+            Spacer(Modifier.width(ForgeMetrics.space3))
+            Text(topic.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                 modifier = Modifier.weight(1f))
+            if (onToggle != null) Icon(if (isOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null,
+                                       tint = colors.textTertiary, modifier = Modifier.size(20.dp))
+        }
+        if (isOpen) Column(Modifier.fillMaxWidth().padding(start = MenuRowLabelInset, end = ForgeMetrics.space4,
+                                                          bottom = if (topic.target.isEmpty()) ForgeMetrics.space3 else ForgeMetrics.space1),
+                           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(topic.body, style = Forge.type.subhead, color = colors.textSecondary)
             if (topic.target.isNotEmpty()) {
-                Row(Modifier.clickable(role = Role.Button, onClick = onShow).heightIn(min = 44.dp),
+                Row(Modifier.clickable(role = Role.Button, onClick = onShow).heightIn(min = 48.dp),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(showMe, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)

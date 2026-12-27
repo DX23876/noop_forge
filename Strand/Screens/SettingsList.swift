@@ -8,7 +8,7 @@ enum SettingsListMetrics {
     static let gap: CGFloat = 13
     static let radius: CGFloat = 26
     static let rowHeight: CGFloat = 52
-    static let segmentHeight: CGFloat = 40
+    static let segmentHeight: CGFloat = 44
     static var separatorInset: CGFloat { tile + gap }
 }
 
@@ -129,23 +129,34 @@ struct SettingsTile: View {
     }
 }
 
-/// Tile, name and the info symbol right behind the name.
+/// Tile, name, the info symbol right behind the name and at most one sentence under it. What a row does belongs in the
+/// sentence; the info symbol is for the longer explanation only.
 struct SettingsRowLabel: View {
     var icon: SettingsIcon? = nil
     let title: Text
     var info: Text? = nil
+    var caption: Text? = nil
 
     var body: some View {
         HStack(spacing: SettingsListMetrics.gap) {
             if let icon { SettingsTile(icon: icon) }
-            HStack(spacing: 2) {
-                title
-                    .font(.system(.body))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let info {
-                    SettingsInfoButton(title: title, text: info)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 2) {
+                    title
+                        .font(.system(.body))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let info {
+                        SettingsInfoButton(title: title, text: info)
+                    }
+                }
+                if let caption {
+                    caption
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -157,14 +168,40 @@ struct SettingsToggleRow: View {
     var icon: SettingsIcon? = nil
     let title: LocalizedStringKey
     var info: Text? = nil
+    var caption: Text? = nil
     @Binding var isOn: Bool
 
     var body: some View {
         Toggle(isOn: $isOn) {
-            SettingsRowLabel(icon: icon, title: Text(title), info: info)
+            SettingsRowLabel(icon: icon, title: Text(title), info: info, caption: caption)
         }
         .toggleStyle(.switch)
         .tint(ThemeControlChrome.controlTint(StrandPalette.chargeColor))
+    }
+}
+
+/// A switch with the sentence that says what it does: one row in the new design, the classic switch over its line otherwise.
+struct SettingsSwitch: View {
+    let icon: SettingsIcon
+    let title: LocalizedStringKey
+    var info: Text? = nil
+    let caption: Text
+    @Binding var isOn: Bool
+
+    var body: some View {
+        if NoopVisualStyle.skin == .forge {
+            SettingsToggleRow(icon: icon, title: title, info: info, caption: caption, isOn: $isOn)
+        } else {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                Toggle(isOn: $isOn) {
+                    Text(title).font(SettingsRowFont.value).foregroundStyle(StrandPalette.textPrimary)
+                }
+                .toggleStyle(.switch)
+                .appleInspiredTint("settings.controls")
+                caption.settingsCaption()
+                if let info { info.settingsCaption() }
+            }
+        }
     }
 }
 
@@ -173,11 +210,12 @@ struct SettingsLinkLabel: View {
     var icon: SettingsIcon? = nil
     let title: Text
     var info: Text? = nil
+    var caption: Text? = nil
     var value: String? = nil
 
     var body: some View {
         HStack(spacing: 8) {
-            SettingsRowLabel(icon: icon, title: title, info: info)
+            SettingsRowLabel(icon: icon, title: title, info: info, caption: caption)
             Spacer(minLength: 8)
             if let value {
                 Text(value).font(.system(.body)).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
@@ -247,6 +285,47 @@ struct SettingsList<Content: View>: View {
         _VariadicView.Tree(SettingsRows()) { content }
             .padding(.horizontal, NoopMetrics.space4)
             .padding(.vertical, NoopMetrics.spaceHalf)
+    }
+}
+
+/// A part of a long Settings page that stays folded: its name with the choice in force, and its controls once it is
+/// opened. The page then reads as a list of what can be changed and what it is set to.
+struct SettingsFold<Content: View>: View {
+    let icon: SettingsIcon
+    let title: LocalizedStringKey
+    /// The choice in force, readable while the part is folded.
+    var value: Text? = nil
+    @ViewBuilder let content: Content
+    @State private var open = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { open.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    SettingsRowLabel(icon: icon, title: Text(title))
+                    Spacer(minLength: 8)
+                    if let value {
+                        value.font(.system(.body)).foregroundStyle(StrandPalette.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    Image(systemName: "chevron.down")
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(open ? Text("Closes this part") : Text("Opens this part"))
+            if open {
+                _VariadicView.Tree(SettingsRows()) { content }
+            }
+        }
     }
 }
 
@@ -336,6 +415,7 @@ struct SettingsChoiceRow<Value: Hashable, Classic: View>: View {
     let icon: SettingsIcon
     let title: LocalizedStringKey
     var info: Text? = nil
+    var caption: Text? = nil
     let options: [(value: Value, label: Text)]
     @Binding var selection: Value
     @ViewBuilder let classic: Classic
@@ -343,7 +423,7 @@ struct SettingsChoiceRow<Value: Hashable, Classic: View>: View {
     var body: some View {
         if NoopVisualStyle.skin == .forge {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                SettingsRowLabel(icon: icon, title: Text(title), info: info)
+                SettingsRowLabel(icon: icon, title: Text(title), info: info, caption: caption)
                 SettingsSegments(options: options, selection: $selection)
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(Text(title))

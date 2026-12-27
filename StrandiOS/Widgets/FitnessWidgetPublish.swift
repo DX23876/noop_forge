@@ -4,6 +4,7 @@ import WidgetKit
 import StrandDesign
 import WhoopStore
 import StrandCore
+import StrandAnalytics
 
 /// Publishes the fitness widgets' payload from what the app already holds: the daily metrics, the
 /// scale's weigh-ins, the workout log and the step goal. Called with the main glance publish (app
@@ -35,10 +36,10 @@ enum FitnessWidgetPublisher {
             }
         }
 
-        // The usual range is read from the last 30 days, not only the 14 the charts draw.
+        // The usual range of a vital is the one the app's own pages give the newest night.
         let month = FitnessWidgetMath.dayKeys(endingAt: anchor, count: 30, calendar: calendar).map { byDay[$0] }
-        let hrvUsual = FitnessWidgetMath.usual(month.map { $0?.avgHrv })
-        let rhrUsual = FitnessWidgetMath.usual(month.map { $0?.restingHr.map(Double.init) })
+        let hrvUsual = vitalUsual("hrv", repo.days) { $0.avgHrv }
+        let rhrUsual = vitalUsual("rhr", repo.days) { $0.restingHr.map(Double.init) }
 
         // Steps the way the goals read them: the strap's count, else Apple Health's for that day.
         let stepsByDay = GoalMotivationBuilder.stepsByDay(days: repo.days, apple: await repo.appleDailyRows(days: 20))
@@ -75,7 +76,7 @@ enum FitnessWidgetPublisher {
             weight: weight,
             workouts: workouts,
             activeDays: activeDays,
-            vitals: vitals(rows: rows, month: month),
+            vitals: vitals(rows: rows, month: month, days: repo.days),
             updated: now)
         if snapshot.save() {
             for kind in FitnessWidgetSnapshot.widgetKinds {
@@ -153,8 +154,14 @@ enum FitnessWidgetPublisher {
             .max()
     }
 
+    private static func vitalUsual(_ key: String, _ days: [DailyMetric], _ figure: (DailyMetric) -> Double?)
+        -> FitnessWidgetSnapshot.Usual? {
+        VitalReadout.personalRange(key: key, readings: days.compactMap { d in figure(d).map { (day: d.day, value: $0) } })
+            .map { .init(low: $0.lowerBound, high: $0.upperBound) }
+    }
+
     /// Last night's SpO₂, respiratory rate and skin temperature against the last 30 nights.
-    private static func vitals(rows: [DailyMetric?], month: [DailyMetric?]) -> [FitnessWidgetSnapshot.Vital] {
+    private static func vitals(rows: [DailyMetric?], month: [DailyMetric?], days: [DailyMetric]) -> [FitnessWidgetSnapshot.Vital] {
         guard let night = rows.last(where: { $0?.spo2Pct != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil })
             ?? nil else { return [] }
         let system = UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
@@ -167,7 +174,7 @@ enum FitnessWidgetPublisher {
         if let resp = night.respRateBpm {
             out.append(.init(id: "resp", name: String(localized: "Respiratory Rate"), symbol: "lungs",
                              value: resp, text: String(localized: "\(resp.formatted(.number.precision(.fractionLength(1)))) rpm"),
-                             usual: FitnessWidgetMath.usual(month.map { $0?.respRateBpm })))
+                             usual: vitalUsual("resp", days) { $0.respRateBpm }))
         }
         if let skin = night.skinTempDevC {
             // A deviation, so Fahrenheit is the difference scaled, without the 32 offset.

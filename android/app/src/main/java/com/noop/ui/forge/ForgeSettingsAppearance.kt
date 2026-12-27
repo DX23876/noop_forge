@@ -3,11 +3,16 @@ package com.noop.ui.forge
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import com.noop.core.CorePrefs
 import com.noop.core.StudioText
 import com.noop.ingest.WhoopCsvExporter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.runtime.CompositionLocalProvider
@@ -144,6 +149,7 @@ import com.noop.ble.PuffinExperiment
 import com.noop.core.CoreShadow
 import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
+import com.noop.ui.BackgroundImageStore
 import com.noop.ui.CardAppearance
 import com.noop.ui.BackupSyncScreen
 import com.noop.ui.ClassicSettingsCard
@@ -207,7 +213,7 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
     val scope = rememberCoroutineScope()
     val systemDefault = stringResource(R.string.settings_language_system)
     SettingsCard(title = stringResource(R.string.settings_language), blurb = null) {
-        SettingRow(stringResource(R.string.settings_language)) {
+        SettingRow(StudioText.t("App language")) {
             MenuPicker(if (language == AppLanguage.SYSTEM) systemDefault else language.autonym, AppLanguage.entries.toList(),
                        label = { if (it == AppLanguage.SYSTEM) systemDefault else it.autonym },
                        onSelect = { option ->
@@ -260,8 +266,8 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
             listOf(false, true),
             // no topic of its own; a free hue for the calendar
             WeekStartPrefs.sundayFirst(context), weekLabel, tint = MenuHue.yellow.color(),
+            caption = stringResource(R.string.fsp4_week_start_note),
         ) { change { WeekStartPrefs.set(context, it) } }
-        Text(stringResource(R.string.fsp4_week_start_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
     SettingsCard(title = stringResource(R.string.l10n_settings_screen_units_12748281),
                  blurb = stringResource(R.string.forge_settings_units_blurb)) {
@@ -273,6 +279,8 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
             listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
             UnitPrefs.system(context), bodyLabel, tint = MenuTopic.body.color(),
         ) { change { NoopPrefs.setUnitSystem(context, it) } }
+        RowDivider()
+        TrainingWeightUnitRow()
         RowDivider()
         val distanceLabel: @Composable (UnitSystem) -> String = {
             stringResource(if (it == UnitSystem.METRIC) R.string.units_kilometres else R.string.units_miles)
@@ -322,6 +330,22 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
 }
 
 /**
+ * The training log's own unit (iOS `trainingWeightUnitRow`): a gym with pound plates and a scale in kilograms go
+ * together. Unset, it follows the unit system above.
+ */
+@Composable
+private fun TrainingWeightUnitRow() {
+    val context = LocalContext.current
+    val stored = rememberCorePrefs()
+    val unit = stored.string(CorePrefs.WEIGHT_UNIT) ?: if (TrainingStepPrefs.pounds(context)) "pounds" else "kilograms"
+    SettingsChoiceRow(
+        StudioText.t("Weights in training"), Icons.Rounded.FitnessCenter, listOf("kilograms", "pounds"), unit,
+        { stringResource(if (it == "pounds") R.string.forge_st_lb else R.string.forge_st_kg) }, tint = MenuHue.brown.color(),
+        caption = StudioText.t("Your saved workouts stay the same."),
+    ) { stored.write(context, CorePrefs.WEIGHT_UNIT, it) }
+}
+
+/**
  * iOS's `ThemePreset`: a one-tap bundle of accent, chart colours, sky and card transparency. Nothing is stored; the
  * name shown is the first recipe the live settings match, or Custom. A null [chart] leaves the chart colours alone
  * (Apple Health's own palette has no Android counterpart) and matches whatever they are.
@@ -358,140 +382,180 @@ internal fun <T> MenuPicker(enabled: Boolean, current: String, options: List<T>,
     }
 }
 
+/** The parts of the Appearance page, each a folded row with the choice in force (iOS `appearanceParts`). */
+internal enum class AppearancePart { LightDark, Rings, Icon, Background, Charts, Motion, Vibration, More }
+
+/**
+ * Settings › Appearance (iOS `appearanceParts`): one row per part with the choice in force, opened where it is changed.
+ * The theme has its own page, the only place it is chosen. [open] holds the names of the open parts.
+ */
 @Composable
-internal fun AppearanceSection(change: (() -> Unit) -> Unit, workoutRunning: Boolean = false, onOpenThemes: () -> Unit = {}) {
+internal fun AppearanceSection(change: (() -> Unit) -> Unit, open: Set<String>, onToggle: (String) -> Unit,
+                               workoutRunning: Boolean = false, onOpenThemes: () -> Unit = {}) {
     val context = LocalContext.current
-    SettingsCard(title = stringResource(R.string.fsw4_style), blurb = stringResource(R.string.fsw4_style_blurb)) {
-        // The preset first, as iOS: recipes of accent, chart colours, sky and card transparency, derived from the live
-        // settings, so changing any of them below turns the name into Custom.
-        val matching = ThemePresetChoice.matching(ForgeAccent.raw, ChartStylePrefs.style, ForgeBackground.dayCycle,
-                                                  (CardAppearance.opacity * 100).roundToInt())
-        SettingRow(stringResource(R.string.fsp4_preset)) {
-            MenuPicker(stringResource(matching?.labelRes ?: R.string.forge_ap_custom), ThemePresetChoice.entries.toList(),
-                       label = { stringResource(it.labelRes) },
-                       onSelect = { p ->
-                           change {
-                               ForgeAccent.set(context, p.accent)
-                               p.chart?.let { ChartStylePrefs.set(context, it) }
-                               ForgeBackground.setDayCycle(context, p.sky)
-                               ForgeBackground.setCardOpacity(context, p.opacity)
-                           }
-                       })
-        }
+    @Composable
+    fun part(part: AppearancePart, icon: ImageVector, hue: MenuHue, title: String, value: String?,
+             content: @Composable ColumnScope.() -> Unit) =
+        SettingsFold(icon, hue.color(), title, value, part.name in open, { onToggle(part.name) }, content)
+
+    SettingsCard(title = null, blurb = null) {
+        TileLinkRow(Icons.Rounded.Palette, MenuHue.cyan.color(), stringResource(R.string.l10n_settings_screen_theme_a797e309), null,
+                    value = ForgeColorProfile.current.settingsLabel(), onClick = onOpenThemes)
         RowDivider()
-        AppearanceModeChoices { change { AppearancePrefs.set(context, it) } }
-        // The new design's colour profiles, as iOS's Design card.
-        if (ForgeDesign.preview) {
-            RowDivider()
-            // As tiles with each theme's rings, as iOS's `ColorProfileTiles`. The profile brings its backdrop along
-            // (`UserThemeStore.select`): the sky under a theme that turns it on (`scene.daySky`, Colorful), none under
-            // the calm ones; the switch stays the wearer's after that.
-            ColorProfileTiles { theme -> change { UserThemeStore.select(context, theme.id) } }
-            // The wearer's own themes (iOS `themeLibraryLink`): make one from any theme, import and export theme files.
-            RowDivider()
-            TileLinkRow(Icons.Rounded.Palette, MenuHue.purple.color(), stringResource(R.string.tl_your_themes),
-                        stringResource(R.string.tl_entry_detail), onClick = onOpenThemes)
-        }
-        // The score rings under the colour profile, whose theme can bring its own, as iOS (2026-11-27).
-        RowDivider()
-        ScoreRingsRow(change)
-        if (ForgeDesign.preview) {
-            // iOS shows the accent choice only for a theme without its own accent (Colorful); the calm ones bring theirs.
-            if (ForgeColorProfile.current.theme.followsWearerAccent) {
-                RowDivider()
-                val accents = listOf("systemBlue", "mint", "whoopBlue", "custom")
-                val accentLabel: @Composable (String) -> String = { stringResource(when (it) {
-                    "mint" -> R.string.forge_ap_mint
-                    "whoopBlue" -> R.string.forge_ap_whoop_blue
-                    "custom" -> R.string.forge_ap_custom
-                    else -> R.string.forge_ap_system_blue
-                }) }
-                SettingRow(stringResource(R.string.forge_ap_accent)) {
-                    val chosen = ForgeAccent.raw.takeIf { it in accents } ?: "systemBlue"
-                    MenuPicker(accentLabel(chosen), accents, label = accentLabel, onSelect = { change { ForgeAccent.set(context, it) } })
-                }
-                // The colour itself, only while the accent is Custom (iOS shows its colour well then).
-                if (ForgeAccent.raw == "custom") {
-                    RowDivider()
-                    SettingRow(stringResource(R.string.fsp4_custom_colour)) {
-                        Box(Modifier.size(28.dp).background(Forge.colors.accent, CircleShape)
-                                .border(ForgeMetrics.hairline, Forge.colors.border, CircleShape))
-                    }
-                    ForgeColorWell(AccentPrefs.customHex) { hex -> change { AccentPrefs.setCustomHex(context, hex) } }
-                }
+        // A theme made for one appearance forces it, and says so here.
+        val mode = stringResource(when (ForgeColorProfile.current.theme.scheme) {
+            ThemeScheme.LIGHT -> R.string.tl_always_light
+            ThemeScheme.DARK -> R.string.tl_always_dark
+            ThemeScheme.SYSTEM -> when (AppearancePrefs.mode) {
+                AppearanceMode.LIGHT -> R.string.settings_theme_light
+                AppearanceMode.DARK -> R.string.settings_theme_dark
+                AppearanceMode.SYSTEM -> R.string.fsw4_system
             }
+        })
+        part(AppearancePart.LightDark, Icons.Rounded.Contrast, MenuHue.yellow, StudioText.t("Light and dark"), mode) {
+            AppearanceModeChoices { change { AppearancePrefs.set(context, it) } }
         }
         RowDivider()
-        AppIconGallery(workoutRunning)
-    }
-    // iOS's `chartsCard`: the seven chart colour styles (generated from the Swift palette, `ChartStyleTable`) and the
-    // trend chart style. Display only; the data stays the same.
-    SettingsCard(title = stringResource(R.string.forge_ch_cards_title), blurb = stringResource(R.string.forge_ch_blurb)) {
-        val styleLabel: @Composable (ChartStyle) -> String = { stringResource(when (it) {
-            ChartStyle.SIGNATURE -> R.string.forge_ch_signature
-            ChartStyle.TITANIUM -> R.string.forge_ch_titanium
-            ChartStyle.CLASSIC -> R.string.forge_ch_classic
-            ChartStyle.HEALTH -> R.string.forge_ch_health
-            ChartStyle.AURORA -> R.string.forge_ch_aurora
-            ChartStyle.SUNSET -> R.string.forge_ch_sunset
-            ChartStyle.FOREST -> R.string.forge_ch_forest
-        }) }
-        SettingRow(stringResource(R.string.forge_ch_colours)) {
-            MenuPicker(styleLabel(ChartStylePrefs.style), ChartStyle.entries.toList(), label = styleLabel,
-                       onSelect = { change { ChartStylePrefs.set(context, it) } })
-        }
+        part(AppearancePart.Rings, Icons.Rounded.TrackChanges, MenuHue.green, stringResource(R.string.forge_ap_score_rings),
+             stringResource(ringStyleLabel(ScoreRingStyle.choice))) { ScoreRingTiles(change) }
         RowDivider()
-        var trend by remember { mutableStateOf(com.noop.ui.UnitPrefs.trendChartStyle(context)) }
-        val trendLabel: @Composable (com.noop.ui.TrendChartStyle) -> String = {
-            stringResource(if (it == com.noop.ui.TrendChartStyle.BAR) R.string.settings_trend_bars else R.string.settings_trend_line)
-        }
-        SettingRow(stringResource(R.string.forge_ch_trend)) {
-            MenuPicker(trendLabel(trend), com.noop.ui.TrendChartStyle.entries.toList(), label = trendLabel,
-                       onSelect = { s -> trend = s; change { com.noop.ui.UnitPrefs.setTrendChartStyle(context, s) } })
-        }
+        AppIconPart(AppearancePart.Icon.name in open, { onToggle(AppearancePart.Icon.name) }, workoutRunning)
     }
-    // iOS's `appIconColorToggle` under the Style group, its meaning as the footer.
-    SettingsCard(title = null, blurb = stringResource(R.string.forge_ap_coloured_icons_note)) {
-        ToggleRow(stringResource(R.string.forge_ap_coloured_icons), null, ForgeIconColors.enabled) { on ->
-            change { ForgeIconColors.set(context, on) }
-        }
+    SettingsCard(title = null, blurb = null) {
+        val background = StudioText.t(when {
+            BackgroundImageStore.hasImage && BackgroundImageStore.enabled -> "Your photo"
+            ForgeBackground.dayCycle -> "Sky"
+            else -> "No picture"
+        })
+        part(AppearancePart.Background, Icons.Rounded.Wallpaper, MenuHue.teal, StudioText.t("Background"), background) { BackgroundRows() }
+        RowDivider()
+        part(AppearancePart.Charts, Icons.AutoMirrored.Rounded.ShowChart, MenuHue.orange, stringResource(R.string.forge_ch_cards_title),
+             chartStyleLabel(ChartStylePrefs.style)) { ChartRows(change) }
+        RowDivider()
+        val quiet = NoopPrefs.quietMotion(context)
+        part(AppearancePart.Motion, Icons.Rounded.Animation, MenuHue.mint, stringResource(R.string.forge_ap_motion),
+             StudioText.t(if (quiet) "Reduced" else "Normal")) { MotionRows(quiet, change) }
+        RowDivider()
+        var level by remember { mutableStateOf(ForgeHapticLevel.current(context)) }
+        part(AppearancePart.Vibration, Icons.Rounded.Vibration, MenuHue.blue, StudioText.t("Vibration when you tap"),
+             StudioText.t(vibrationWord(level))) { VibrationRows(level) { level = it } }
+        RowDivider()
+        part(AppearancePart.More, Icons.Rounded.Tune, MenuHue.purple, StudioText.t("More"), null) { MoreRows(change) }
     }
-    BackgroundCard()
-    // iOS's Motion, one group per setting as `motionGroups`: its control on the card, what it does as the footer under it.
-    // The first group carries the header. Reduce motion holds every looping surface still; the rings are chosen in Style.
-    var quiet by remember { mutableStateOf(NoopPrefs.quietMotion(context)) }
-    SettingsCard(title = stringResource(R.string.forge_ap_motion), blurb = stringResource(R.string.forge_ap_reduce_motion_note)) {
-        ToggleRow(stringResource(R.string.forge_ap_reduce_motion), null, quiet) { on ->
-            quiet = on; change { NoopPrefs.setQuietMotion(context, on) }
-        }
-    }
-    // iOS's `heroMovementToggle`: the living rings lean and ripple as the phone moves; off, they keep their own slow
-    // movement. Reduce motion above and the still ring styles hold them still regardless.
-    var reacts by remember { mutableStateOf(com.noop.ui.OrganicMotion.reactsToMovement(context)) }
-    SettingsCard(title = null, blurb = stringResource(R.string.forge_ap_motion_effect_note)) {
-        ToggleRow(stringResource(R.string.forge_ap_motion_effect), null, reacts,
-                  enabled = !quiet && ScoreRingStyle.current == ScoreRingStyle.Organic) { on ->
-            reacts = on; change { com.noop.ui.OrganicMotion.setReactsToMovement(context, on) }
-        }
-    }
-    // The coach button's slow pulse (iOS `CoachTilePrefs.breathingKey`); Reduce motion above still holds it still.
-    SettingsCard(title = null, blurb = stringResource(R.string.fsp4_coach_animation_note)) {
-        ToggleRow(stringResource(R.string.fsp4_coach_animation), null,
-                  CoachBreathPrefs.enabled(context)) { on -> change { CoachBreathPrefs.set(context, on) } }
-    }
-    VibrationCard()
 }
+
+/** The preset, the accent and the coloured icons: what few people change. */
+@Composable
+private fun ColumnScope.MoreRows(change: (() -> Unit) -> Unit) {
+    val context = LocalContext.current
+    // Recipes of accent, chart colours, sky and card transparency, derived from the live settings, so changing any of
+    // them turns the name into Custom.
+    val matching = ThemePresetChoice.matching(ForgeAccent.raw, ChartStylePrefs.style, ForgeBackground.dayCycle,
+                                              (CardAppearance.opacity * 100).roundToInt())
+    SettingRow(stringResource(R.string.fsp4_preset), StudioText.t("Sets accent, charts, background and cards in one go.")) {
+        MenuPicker(stringResource(matching?.labelRes ?: R.string.forge_ap_custom), ThemePresetChoice.entries.toList(),
+                   label = { stringResource(it.labelRes) },
+                   onSelect = { p ->
+                       change {
+                           ForgeAccent.set(context, p.accent)
+                           p.chart?.let { ChartStylePrefs.set(context, it) }
+                           ForgeBackground.setDayCycle(context, p.sky)
+                           ForgeBackground.setCardOpacity(context, p.opacity)
+                       }
+                   })
+    }
+    // iOS shows the accent choice only for a theme without its own accent (Colorful); the calm ones bring theirs.
+    if (ForgeColorProfile.current.theme.followsWearerAccent) {
+        RowDivider()
+        val accents = listOf("systemBlue", "mint", "whoopBlue", "custom")
+        val accentLabel: @Composable (String) -> String = { stringResource(when (it) {
+            "mint" -> R.string.forge_ap_mint
+            "whoopBlue" -> R.string.forge_ap_whoop_blue
+            "custom" -> R.string.forge_ap_custom
+            else -> R.string.forge_ap_system_blue
+        }) }
+        SettingRow(stringResource(R.string.forge_ap_accent)) {
+            val chosen = ForgeAccent.raw.takeIf { it in accents } ?: "systemBlue"
+            MenuPicker(accentLabel(chosen), accents, label = accentLabel, onSelect = { change { ForgeAccent.set(context, it) } })
+        }
+        // The colour itself, only while the accent is Custom (iOS shows its colour well then).
+        if (ForgeAccent.raw == "custom") {
+            RowDivider()
+            SettingRow(stringResource(R.string.fsp4_custom_colour)) {
+                Box(Modifier.size(28.dp).background(Forge.colors.accent, CircleShape)
+                        .border(ForgeMetrics.hairline, Forge.colors.border, CircleShape))
+            }
+            ForgeColorWell(AccentPrefs.customHex) { hex -> change { AccentPrefs.setCustomHex(context, hex) } }
+        }
+    }
+    RowDivider()
+    ToggleRow(stringResource(R.string.forge_ap_coloured_icons),
+              StudioText.t("Each menu symbol in the colour of its topic. Off makes them all blue."), ForgeIconColors.enabled) { on ->
+        change { ForgeIconColors.set(context, on) }
+    }
+}
+
+@Composable
+private fun chartStyleLabel(style: ChartStyle): String = stringResource(when (style) {
+    ChartStyle.SIGNATURE -> R.string.forge_ch_signature
+    ChartStyle.TITANIUM -> R.string.forge_ch_titanium
+    ChartStyle.CLASSIC -> R.string.forge_ch_classic
+    ChartStyle.HEALTH -> R.string.forge_ch_health
+    ChartStyle.AURORA -> R.string.forge_ch_aurora
+    ChartStyle.SUNSET -> R.string.forge_ch_sunset
+    ChartStyle.FOREST -> R.string.forge_ch_forest
+})
+
+/** The seven chart colour styles (generated from the Swift palette, `ChartStyleTable`) and the trend chart style. Display only. */
+@Composable
+private fun ColumnScope.ChartRows(change: (() -> Unit) -> Unit) {
+    val context = LocalContext.current
+    SettingRow(stringResource(R.string.forge_ch_colours)) {
+        MenuPicker(chartStyleLabel(ChartStylePrefs.style), ChartStyle.entries.toList(), label = { chartStyleLabel(it) },
+                   onSelect = { change { ChartStylePrefs.set(context, it) } })
+    }
+    RowDivider()
+    var trend by remember { mutableStateOf(com.noop.ui.UnitPrefs.trendChartStyle(context)) }
+    val trendLabel: @Composable (com.noop.ui.TrendChartStyle) -> String = {
+        stringResource(if (it == com.noop.ui.TrendChartStyle.BAR) R.string.settings_trend_bars else R.string.settings_trend_line)
+    }
+    SettingRow(stringResource(R.string.forge_ch_trend)) {
+        MenuPicker(trendLabel(trend), com.noop.ui.TrendChartStyle.entries.toList(), label = trendLabel,
+                   onSelect = { s -> trend = s; change { com.noop.ui.UnitPrefs.setTrendChartStyle(context, s) } })
+    }
+}
+
+/** What moves on screen. The first switch holds everything still, so the two below wait while it is on. */
+@Composable
+private fun ColumnScope.MotionRows(quiet: Boolean, change: (() -> Unit) -> Unit) {
+    val context = LocalContext.current
+    ToggleRow(stringResource(R.string.forge_ap_reduce_motion), StudioText.t("Everything on screen stands still. Saves battery."), quiet) { on ->
+        change { NoopPrefs.setQuietMotion(context, on) }
+    }
+    RowDivider()
+    // The living rings lean as the phone moves (iOS `heroMovementToggle`); off, they keep their own slow movement.
+    ToggleRow(StudioText.t("Rings lean with your phone"), StudioText.t("Only for rings that move."),
+              com.noop.ui.OrganicMotion.reactsToMovement(context),
+              enabled = !quiet && ScoreRingStyle.current == ScoreRingStyle.Organic) { on ->
+        change { com.noop.ui.OrganicMotion.setReactsToMovement(context, on) }
+    }
+    RowDivider()
+    // The coach button's slow pulse (iOS `CoachTilePrefs.breathingKey`).
+    ToggleRow(stringResource(R.string.fsp4_coach_animation), StudioText.t("The coach tile on Today pulses gently."),
+              CoachBreathPrefs.enabled(context), enabled = !quiet) { on -> change { CoachBreathPrefs.set(context, on) } }
+}
+
+private fun vibrationWord(level: ForgeHapticLevel): String = when (level.ordinal) { 0 -> "Off"; 1 -> "Subtle"; else -> "Full" }
 
 /**
  * How strongly the phone answers a touch (iOS `VibrationChoice`). A choice is felt at once and "Try it" plays the same few
  * words again; the strap's alarms and buzzes are not touched by it, and Android's own touch feedback setting stays above it.
  */
 @Composable
-private fun VibrationCard() {
+private fun ColumnScope.VibrationRows(level: ForgeHapticLevel, onPick: (ForgeHapticLevel) -> Unit) {
     val context = LocalContext.current
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var level by remember { mutableStateOf(ForgeHapticLevel.current(context)) }
     // A hold that takes, three ticks and a landing: at Subtle the ticks stay out.
     fun sample() {
         scope.launch {
@@ -502,20 +566,17 @@ private fun VibrationCard() {
             }
         }
     }
-    SettingsCard(title = StudioText.t("Vibration"), blurb = StudioText.t(
-        "How this phone answers a touch. Subtle leaves out the small ticks while you drag. The alarms and buzzes of your strap stay as they are.")) {
-        Text(StudioText.t("When you touch something"), style = Forge.type.body, color = Forge.colors.text,
-             modifier = Modifier.padding(top = ForgeMetrics.space2, bottom = ForgeMetrics.space2))
-        ForgeSegmented(listOf(StudioText.t("Off"), StudioText.t("Subtle"), StudioText.t("Full")), level.ordinal) { i ->
-            level = ForgeHapticLevel.entries[i]
-            ForgeHapticLevel.set(context, level)
-            sample()
-        }
-        if (level != ForgeHapticLevel.OFF) ActionRow(null, StudioText.t("Try it")) { sample() }
+    Text(StudioText.t("How this phone answers a touch. Subtle leaves out the small ticks while you drag. The alarms and buzzes of your strap stay as they are."),
+         style = Forge.type.footnote, color = Forge.colors.textSecondary)
+    ForgeSegmented(ForgeHapticLevel.entries.map { StudioText.t(vibrationWord(it)) }, level.ordinal) { i ->
+        ForgeHapticLevel.set(context, ForgeHapticLevel.entries[i])
+        onPick(ForgeHapticLevel.entries[i])
+        sample()
     }
+    if (level != ForgeHapticLevel.OFF) ActionRow(null, StudioText.t("Try it")) { sample() }
 }
 
-/** The light, dark and split system previews in the Style card, as on iOS. */
+/** The light, dark and split system previews, as on iOS. */
 @Composable
 internal fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
     val title = stringResource(R.string.l10n_settings_screen_theme_a797e309)
@@ -534,7 +595,6 @@ internal fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
     val shape = RoundedCornerShape(ForgeMetrics.space4)
     Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Text(title, style = Forge.type.body, color = colors.text)
         // A theme made for one appearance forces it (Ember light, Lumen dark), as [forgeDark] draws it: the tiles show
         // the forced one and cannot be chosen while it lasts (iOS `SettingsView+Appearance`).
         val forced = when (ForgeColorProfile.current.theme.scheme) {
@@ -584,37 +644,19 @@ internal fun ringStyleLabel(style: ScoreRingStyle?): Int = when (style) {
     ScoreRingStyle.Figure -> R.string.forge_ap_no_ring
 }
 
-/**
- * The ring style menu of the Style card (iOS `scoreRingsRow`): from the theme first, then every kind, with what the
- * choice means under it.
- */
+/** The ring styles as tiles with the real ring, "From the theme" first (iOS `scoreRingTiles`). */
 @Composable
-private fun ScoreRingsRow(change: (() -> Unit) -> Unit) {
+private fun ScoreRingTiles(change: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val choice = ScoreRingStyle.choice
-    // As tiles with the real ring, as iOS's `scoreRingTiles`.
-    Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Text(stringResource(R.string.forge_ap_score_rings), style = Forge.type.body, color = Forge.colors.text)
-        val score = TodayPreviewFacts.current(context).charge ?: 72.0
-        PictureTiles(listOf<ScoreRingStyle?>(null) + ScoreRingStyle.entries, selected = { it == choice }, tint = Forge.colors.accent,
-                     label = { stringResource(ringStyleLabel(it)) }, onSelect = { change { ScoreRingStyle.set(context, it) } }) { kind ->
-            val drawn = ScoreRingStyle.resolve(kind, ThemeRingStyle.active.style)
-            CompositionLocalProvider(LocalPicturedRings provides ThemeRingStyle.active.copy(style = drawn), LocalPoseStill provides true) {
-                OrganicRing(score, Forge.colors.chargeRing(score), 64.dp, OrganicMetric.Charge)
-            }
+    val score = TodayPreviewFacts.current(context).charge ?: 72.0
+    PictureTiles(listOf<ScoreRingStyle?>(null) + ScoreRingStyle.entries, selected = { it == choice }, tint = Forge.colors.accent,
+                 label = { stringResource(ringStyleLabel(it)) }, onSelect = { change { ScoreRingStyle.set(context, it) } }) { kind ->
+        val drawn = ScoreRingStyle.resolve(kind, ThemeRingStyle.active.style)
+        CompositionLocalProvider(LocalPicturedRings provides ThemeRingStyle.active.copy(style = drawn), LocalPoseStill provides true) {
+            OrganicRing(score, Forge.colors.chargeRing(score), 64.dp, OrganicMetric.Charge)
         }
     }
-    Text(stringResource(when (choice) {
-             null -> R.string.forge_ap_rings_from_theme_detail
-             ScoreRingStyle.Organic -> R.string.forge_ap_rings_living_detail
-             ScoreRingStyle.Classic -> R.string.forge_ap_rings_classic_detail
-             ScoreRingStyle.Colored -> R.string.forge_ap_rings_colored_detail
-             ScoreRingStyle.Figure -> R.string.forge_ap_rings_figure_detail
-             ScoreRingStyle.Neon, ScoreRingStyle.Segments, ScoreRingStyle.Dial, ScoreRingStyle.Gauge,
-             ScoreRingStyle.Level -> R.string.forge_ap_rings_still_detail
-         }),
-         style = Forge.type.footnote, color = Forge.colors.textSecondary,
-         modifier = Modifier.padding(bottom = ForgeMetrics.space2))
 }
 
 /**
@@ -622,7 +664,7 @@ private fun ScoreRingsRow(change: (() -> Unit) -> Unit) {
  * the journal card. Its Dashboard card is above it.
  */
 @Composable
-internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
+internal fun TodayCardsSection(change: (() -> Unit) -> Unit, onOpenNotifications: () -> Unit) {
     val context = LocalContext.current
     if (ForgeDesign.preview) {
         TodayHeaderChoice()
@@ -634,6 +676,9 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
         RowDivider()
         ToggleRow(stringResource(R.string.forge_settings_journal_card), stringResource(R.string.forge_settings_journal_card_detail),
                   NoopPrefs.journalReminderEnabled(context)) { on -> change { NoopPrefs.setJournalReminderEnabled(context, on) } }
+        RowDivider()
+        // The reminders have their one place with every other notice.
+        LinkRow(stringResource(R.string.journal_reminders), null, onClick = onOpenNotifications)
     }
     // The coach's entry on Today (banner, floating button, its corner), moved here from the coach settings as on iOS.
     if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
@@ -642,46 +687,33 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
     if (ForgeDesign.preview) ArrangementResetCard()
 }
 
-/** The iOS Appearance "Background" card: time-of-day sky, sky behind cards and card transparency. */
+/** What stands behind the cards, and how much of it they let through (iOS `backgroundRows`). */
 @Composable
-private fun BackgroundCard() {
+private fun ColumnScope.BackgroundRows() {
     val context = LocalContext.current
-    val opacityPercent = (CardAppearance.opacity * 100).roundToInt()
-    // iOS `backgroundGroups`: one group per setting, its control on the card and what it does as the footer under it.
-    // A sub-option (the transparency slider) stays on its parent's card.
-    SettingsCard(title = null, blurb = stringResource(R.string.forge_settings_day_sky_detail)) {
-        ToggleRow(stringResource(R.string.forge_settings_day_sky), null,
-                  ForgeBackground.dayCycle) { ForgeBackground.setDayCycle(context, it) }
+    ToggleRow(stringResource(R.string.forge_settings_day_sky),
+              StudioText.t("A sky that follows the time of day. Off gives a plain background."), ForgeBackground.dayCycle) {
+        ForgeBackground.setDayCycle(context, it)
     }
     if (ForgeBackground.dayCycle) {
-        SettingsCard(title = null, blurb = stringResource(R.string.forge_settings_sky_behind_cards_detail)) {
-            ToggleRow(stringResource(R.string.forge_settings_sky_behind_cards), null,
-                      ForgeBackground.behindCards) { ForgeBackground.setBehindCards(context, it) }
-        }
+        RowDivider()
+        ToggleRow(stringResource(R.string.forge_settings_sky_behind_cards), StudioText.t("Carries the sky down behind every card."),
+                  ForgeBackground.behindCards) { ForgeBackground.setBehindCards(context, it) }
     }
-    // The switch is a shortcut over the same percentage, as on iOS: on starts at 70 % unless already set lower. Its footer
-    // carries the slider's note too while the slider is shown, as iOS joins them.
-    val transparentFooter = if (opacityPercent < 100) {
-        stringResource(R.string.forge_settings_transparent_cards_detail) + "\n\n" +
-            stringResource(R.string.forge_settings_card_transparency_detail)
-    } else stringResource(R.string.forge_settings_transparent_cards_detail)
-    SettingsCard(title = null, blurb = transparentFooter) {
-        ToggleRow(stringResource(R.string.forge_settings_transparent_cards), null, opacityPercent < 100) { on ->
-            ForgeBackground.setCardOpacity(context, if (on) (if (opacityPercent >= 100) 70 else opacityPercent) else 100)
+    RowDivider()
+    // The one control for see-through cards: 0 % is a solid card.
+    val clear = 100 - (CardAppearance.opacity * 100).roundToInt()
+    Column {
+        val name = stringResource(R.string.forge_settings_card_transparency)
+        SettingRow(name, StudioText.t("Left is solid, right is clear.")) {
+            Text(stringResource(R.string.forge_percent, clear), style = Forge.type.bodyNumber, color = Forge.colors.textSecondary)
         }
-        if (opacityPercent < 100) {
-            RowDivider()
-            SettingRow(stringResource(R.string.forge_settings_card_transparency)) {
-                Text(stringResource(R.string.forge_percent, 100 - opacityPercent), style = Forge.type.bodyNumber, color = Forge.colors.accent)
-            }
-            Slider(value = (100 - opacityPercent).toFloat(), valueRange = 0f..100f,
-                   onValueChange = { ForgeBackground.setCardOpacity(context, 100 - it.roundToInt()) },
-                   colors = SliderDefaults.colors(thumbColor = Forge.colors.accent, activeTrackColor = Forge.colors.accent))
-        }
+        Slider(value = clear.toFloat(), valueRange = 0f..100f, modifier = Modifier.semantics { contentDescription = name },
+               onValueChange = { ForgeBackground.setCardOpacity(context, 100 - it.roundToInt()) },
+               colors = SliderDefaults.colors(thumbColor = Forge.colors.accent, activeTrackColor = Forge.colors.accent))
     }
-    SettingsCard(title = null, blurb = null) {
-        BackgroundPhotoControls()
-    }
+    RowDivider()
+    Column(Modifier.fillMaxWidth()) { BackgroundPhotoControls() }
 }
 
 internal fun Context.hostingActivity(): Activity? {

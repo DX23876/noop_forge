@@ -16,7 +16,7 @@ enum SleepTrendMetric: String, CaseIterable, Identifiable {
         switch self {
         case .hours: String(localized: "Hours")
         case .efficiency: String(localized: "Efficiency")
-        case .consistency: String(localized: "Consistency")
+        case .consistency: String(localized: "Regularity")
         case .restorative: String(localized: "Restorative")
         case .restingHr: String(localized: "Resting HR")
         case .hrv: String(localized: "HRV")
@@ -329,7 +329,7 @@ struct SleepTrendChart: View {
                     Text("need \(DurationText.words(needHours * 60))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 } else if let usual = s.usual {
-                    Text("usually \([metric.words(usual), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " "))")
+                    Text("Usually \([metric.words(usual), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " "))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
             }
@@ -381,11 +381,11 @@ struct SleepTrendChart: View {
         }
         .chartYScale(domain: s.domain)
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
-                AxisValueLabel {
-                    if let v = value.as(Double.self) { Text(metric.format(v)).font(ForgeFont.text(.caption)) }
-                }
+            if metric == .hours {
+                // The need is a mark of the scale, so the dotted line has its figure beside it.
+                AxisMarks(position: .leading, values: [0, (needHours / 2).rounded(), needHours]) { scaleMark($0) }
+            } else {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { scaleMark($0) }
             }
         }
         .chartXAxis {
@@ -394,7 +394,7 @@ struct SleepTrendChart: View {
                     AxisValueLabel(format: .dateTime.weekday(.narrow).day(), centered: true)
                 }
             } else if visibleDays <= 120 {
-                AxisMarks(values: .stride(by: .weekOfYear)) { _ in
+                AxisMarks(values: weekMarks(s)) { _ in
                     AxisValueLabel(format: .dateTime.day().month(.abbreviated))
                 }
             } else {
@@ -432,6 +432,24 @@ struct SleepTrendChart: View {
                      as: metric.figure,
                      reference: metric == .hours ? .need(needHours * 60) : s.usual.map { .usual(metric.spokenValue($0)) },
                      steps: ChartStepSource(reader: reader, count: spots.count) { reading(spots, at: $0) })
+    }
+
+    @AxisMarkBuilder private func scaleMark(_ value: AxisValue) -> some AxisMark {
+        AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
+        AxisValueLabel {
+            if let v = value.as(Double.self) { Text(metric.format(v)).font(ForgeFont.text(.caption)) }
+        }
+    }
+
+    /// The dated marks of a span of weeks, counted from the first day of the newest window: the first label stands at the
+    /// day the bar above names, and none hangs over the edge of the plot.
+    private func weekMarks(_ s: Series) -> [Date] {
+        let cal = Calendar.current
+        let window = Int(visibleDays.rounded()), step = window <= 45 ? 7 : window <= 75 ? 14 : 28
+        guard let first = cal.date(byAdding: .day, value: 1 - window, to: s.lastDate) else { return [] }
+        let back = Int(ceil(first.timeIntervalSince(s.firstDate) / Self.day / Double(step)))
+        return (-max(0, back)...(window / step)).compactMap { cal.date(byAdding: .day, value: $0 * step, to: first) }
+            .filter { $0 <= s.lastDate }
     }
 
     private var footer: some View {

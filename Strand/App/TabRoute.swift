@@ -110,7 +110,7 @@ extension View {
                 // Every caller passes a catalog key, so the fallback is theoretical; Health is the
                 // catch-all vitals surface. (Pre-#198 Trends fell back to the Explorer instead —
                 // unified here rather than carrying two never-taken branches.)
-                if let m = MetricCatalog.all.first(where: { $0.key == key }) {
+                if let m = MetricCatalog.page(key: key) {
                     MetricDetailView(metric: m)
                 } else {
                     metricFallback

@@ -44,7 +44,7 @@ struct ForgePermissionsGroup: View {
     @ViewBuilder private func row(_ kind: AppPermissions.Kind) -> some View {
         let state = kind == .health ? healthState : states[kind]
         let label = ForgeRow(systemImage: symbol(kind), tint: ForgeColor.secondary, title: AppPermissions.title(kind, apple: true),
-                             subtitle: AppPermissions.purpose(kind, apple: true), value: state?.title, compact: true,
+                             subtitle: AppPermissions.purpose(kind, apple: true), value: state?.title, valueIsWord: true, compact: true,
                              menuRole: hue(kind).role)
         if kind == .health {
             // Apple Health keeps its switches in its own app and never tells what may be read; its page here says both.

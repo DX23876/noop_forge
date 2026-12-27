@@ -61,6 +61,8 @@ enum CoreTrainingGuidance {
         var strengthDaysLow: Int
         var strengthDaysHigh: Int
         var balanceHint: Bool
+        /// Why few minutes stand beside a week full of lifting (`TrainingGuidanceText.strengthMinutesLine`).
+        var strengthMinutesLine: String?
         var fromOwnGoal: Bool
         var complete: Bool
     }
@@ -236,7 +238,8 @@ enum CoreTrainingGuidance {
         Week(start: w.start, minutes: w.equivalentMinutes, everydayMinutes: w.everydayMinutes, ratedMinutes: w.ratedMinutes,
              strengthDays: w.strengthDays, targetLow: w.target.minutesLow, targetHigh: w.target.minutesHigh,
              strengthDaysLow: w.target.strengthDaysLow, strengthDaysHigh: w.target.strengthDaysHigh,
-             balanceHint: w.target.balanceHint, fromOwnGoal: w.target.fromOwnGoal, complete: w.isComplete)
+             balanceHint: w.target.balanceHint,
+             strengthMinutesLine: TrainingGuidanceText.strengthMinutesLine(w), fromOwnGoal: w.target.fromOwnGoal, complete: w.isComplete)
     }
 
     // MARK: Training Load page

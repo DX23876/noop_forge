@@ -430,7 +430,7 @@ struct WeightDetailView: View {
                             Text(value.map(signedMass) ?? "—")
                                 .font(StrandFont.rounded(18)).foregroundStyle(color(for: value, goal: s.goal))
                                 .lineLimit(1).minimumScaleFactor(0.6)
-                            Text(days.map { String(localized: "\($0) days") } ?? String(localized: "since start"))
+                            Text(days.map { String(localized: "\($0) days") } ?? sinceFirst(s))
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -441,6 +441,12 @@ struct WeightDetailView: View {
         }
     }
 
+    /// The first weigh-in by its date: "since start" beside a goal that counts from its own day named two starts.
+    private func sinceFirst(_ s: WeightTracker.Snapshot) -> String {
+        guard let first = s.readings.map(\.date).min() else { return String(localized: "since start") }
+        return String(localized: "since \(first.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))")
+    }
+
     private func weekCard(_ w: WeightTracker.Week) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             sectionTitle("This week")
@@ -448,6 +454,7 @@ struct WeightDetailView: View {
                 HStack(alignment: .center, spacing: 14) {
                     // A line needs two points; a week with one weigh-in shows its figures alone.
                     if w.readings.count > 1 || w.trend.count > 1 {
+                    VStack(spacing: 4) {
                     Chart {
                         ForEach(Array(w.readings.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Day", p.date), y: .value("Weight", p.kg), series: .value("Line", "scale"))
@@ -463,19 +470,31 @@ struct WeightDetailView: View {
                     .chartYScale(domain: weekDomain(w))
                     .frame(height: 110)
                     .clipped()
+                    let days = (w.readings + w.trend).map(\.date)
+                    if let first = days.min(), let last = days.max() {
+                        HStack {
+                            Text(verbatim: weekday(first))
+                            Spacer(minLength: 0)
+                            Text(verbatim: weekday(last))
+                        }
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    }
                     .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        weekFigure("High", w.high.kg, StrandPalette.statusWarning)
+                        weekFigure("High", w.high.kg, StrandPalette.textSecondary)
                         weekFigure("Last", w.latest.kg, StrandPalette.textPrimary)
                         weekFigure("Trend", w.trendKg, Self.weightTint)
-                        weekFigure("Low", w.low.kg, StrandPalette.statusPositive)
+                        weekFigure("Low", w.low.kg, StrandPalette.textSecondary)
                     }
                     .frame(maxWidth: w.readings.count > 1 || w.trend.count > 1 ? 132 : .infinity, alignment: .leading)
                 }
             }
         }
     }
+
+    private func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.activeLocale)) }
 
     private func weekDomain(_ w: WeightTracker.Week) -> ClosedRange<Double> {
         let values = w.readings.map(\.kg) + w.trend.map(\.kg) + [w.trendKg]
@@ -796,7 +815,8 @@ struct WeightDetailView: View {
         return kg > 0.05 ? "+" + text : kg < -0.05 ? "−" + text : text
     }
 
-    private func perWeek(_ kg: Double) -> String { String(localized: "\(signedMass(kg)) a week") }
+    /// Two decimals: at one, −0.05 kg read as −0.1 kg and the date beside it did not follow from the rate.
+    private func perWeek(_ kg: Double) -> String { String(localized: "\(UnitFormatter.weeklyRate(kg, decimals: 2, signed: true)) a week") }
 
     /// "yesterday", "9 days ago", "3 weeks ago". Two weeks are counted in days: the system's own wording goes by
     /// calendar weeks and called a weigh-in of nine days ago "2 weeks ago".

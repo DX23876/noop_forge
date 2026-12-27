@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreFinishSetup
 import com.noop.core.CoreLooks
 import com.noop.core.StudioText
-import com.noop.ui.AppearancePrefs
 import com.noop.ui.BackupSyncPrefs
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +70,7 @@ internal object ForgeFinishSetup {
         if (BackupSyncPrefs.treeUri(context) != null) add("backup")
         if (NoopPrefs.smartAlarmEnabled(context)) add("alarm")
         if (com.noop.ai.CoachMemoryModel.isDownloaded(context)) add("coachMemory")
-    })
+    }, demo = ForgeDemoStart.finishSetup)
 }
 
 @Composable
@@ -238,10 +238,14 @@ internal fun ForgeReadyLooksPage(onBack: () -> Unit, onOpenAppearance: () -> Uni
                 }
             }
         }
-        SettingsCard(title = null, blurb = null) { AppearanceModeChoices { AppearancePrefs.set(context, it) } }
+        if (looks.isNotEmpty() && chosen == null) {
+            Text(StudioText.t("You have set your own look. A tap on one of these replaces it."), style = Forge.type.footnote,
+                 color = colors.textSecondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
+        }
+        // Light or dark has its one place there too.
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
             HubRow(ForgeSettingsPage.Appearance.icon, MenuTopic.neutral.symbol(), androidx.compose.ui.res.stringResource(ForgeSettingsPage.Appearance.titleRes),
-                   StudioText.t("Every colour, background and card setting"), onClick = onOpenAppearance)
+                   StudioText.t("Light or dark, colours, background and cards"), onClick = onOpenAppearance)
         }
     }
 }

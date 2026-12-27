@@ -53,7 +53,8 @@ internal fun HowScoresPage(viewModel: AppViewModel, onBack: () -> Unit, title: S
  * the chat's own settings link.
  */
 @Composable
-internal fun CoachSettingsPages(title: String, onBack: () -> Unit, headPage: ForgeSettingsPage?) {
+internal fun CoachSettingsPages(title: String, onBack: () -> Unit, headPage: ForgeSettingsPage?,
+                                onOpenToday: (() -> Unit)? = null) {
     val vm = viewModel<CoachViewModel>()
     // "" is the hub; otherwise the open page: a section name, or identity / memory / info / goals.
     var sub by rememberSaveable { mutableStateOf("") }
@@ -80,6 +81,7 @@ internal fun CoachSettingsPages(title: String, onBack: () -> Unit, headPage: For
             }
         else -> Hosted(title, onBack, head = headPage) {
             CoachSettingsScreen(vm, onOpenMemory = { sub = "memory" }, onOpenGoals = { sub = "goals" },
+                                onOpenToday = onOpenToday,
                                 section = CoachSettingsSection.Hub, onOpenSection = { sub = it.name })
         }
     }

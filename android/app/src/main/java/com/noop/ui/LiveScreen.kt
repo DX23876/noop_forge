@@ -166,6 +166,12 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
 
+    // The new design reads top to bottom as iOS's `forgeBody`: the pulse and whether it can be believed, what can be
+    // done with it, everything technical folded under Details (photo round, 2026-12-27).
+    val forge = ForgeDesign.preview
+    val signal = if (forge) com.noop.ui.forge.StrapReadingWords.of(live, activeIsWhoop, bpm != null, ouraWear) else null
+    val linked = live.connected
+
     // The runtime Bluetooth permission gates scanning. If it isn't granted, the Connect button
     // REQUESTS it (rather than silently doing nothing), then connects once allowed. Shared with
     // Settings → Re-scan via rememberRequestScan so no entry point can forget the gate (issue #1).
@@ -261,8 +267,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     }
 
     LazyScreenScaffold(
-        title = uiString(R.string.l10n_live_screen_live_body_console_54838e06),
-        subtitle = uiString(R.string.l10n_live_screen_current_physiology_strap_trust_and_sessi),
+        title = if (forge) StudioText.t("Live readings") else uiString(R.string.l10n_live_screen_live_body_console_54838e06),
+        subtitle = if (forge) null else uiString(R.string.l10n_live_screen_current_physiology_strap_trust_and_sessi),
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // behind the header + hero and the cards float over the flat canvas below. Reuses the shared
         // LiquidScreenSky() slot verbatim; when the day-cycle background is off, the scaffold paints the
@@ -276,13 +282,13 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // Active band row (MW-6) — names the band the console is reading, with a "Manage devices"
         // affordance that opens the Devices screen. Additive; the connect/disconnect controls below are
         // untouched. Mirrors the iOS Live screen's active-band header + Manage-devices link.
-        item {
+        if (!forge) item {
         ActiveBandRow(name = activeDeviceName ?: "WHOOP", onManageDevices = manageDevices)
         }
 
         // Console header — the pill + a connection-mode badge (+ a live SYNCING badge during a history
         // offload), with battery / worn / last-sync stats. Mirrors the macOS consoleHeader.
-        item {
+        if (!forge) item {
         ConsoleHeader(live = live, activeConnection = activeConnection, ouraWear = ouraWear,
             activeIsWhoop = activeIsWhoop, ouraBatteryPct = ouraBatteryPct)
         }
@@ -295,7 +301,9 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // connect — the #2303 reporter's Re-scan ran a full 5/MG handshake with the ring active.
         if (activeIsWhoop && !live.connected) {
             item {
-            OfflineConnectCallout(
+            if (forge) com.noop.ui.forge.ForgeLiveConnect(signal, live.scanning, onConnect = { requestConnect() },
+                                                          onManageDevices = manageDevices)
+            else OfflineConnectCallout(
                 scanning = live.scanning,
                 onConnect = { requestConnect() },
             )
@@ -358,7 +366,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // The item is gated on this block actually having something to render — in the old eager Column an
         // empty branch produced NO child (no spacing gap); an unconditional lazy `item {}` would instead
         // insert a 0-height row that `spacedBy(20.dp)` flanks, so the guard preserves the exact spacing.
-        if (live.backfilling || live.lastSyncError != null || live.lastSyncAt != null) {
+        // The new design says it under Details.
+        if (!forge && (live.backfilling || live.lastSyncError != null || live.lastSyncAt != null)) {
         item {
         if (live.backfilling) {
             // INDETERMINATE on purpose: the strap never tells us how many records remain, so a percent
@@ -406,19 +415,21 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         }
 
         // Body console — focal live HR VESSEL + live physiology (R-R thread, rolling RMSSD, frame/event).
-        item {
+        if (forge) {
+            if (linked) item { com.noop.ui.forge.ForgeLiveHero(bpm, signal) }
+        } else item {
         BodyConsole(live = live, bpm = bpm, activeConnection = activeConnection, zone = liveZone, hrMax = profile.hrMax,
             activeIsOura = activeIsOura, ringPhase = ringPhase)
         }
 
         // Signal Trust rail — one tile per signal that has to be current for the console to be trusted.
-        item {
+        if (!forge) item {
         SignalTrustRail(live = live, bpm = bpm, activeConnection = activeConnection,
             activeIsWhoop = activeIsWhoop, ouraBatteryPct = ouraBatteryPct)
         }
 
         // Max HR + the top-zone entry threshold (read-only; manage coaching in Automations).
-        item {
+        if (!forge) item {
         MaxHrZoneCard(hrMax = profile.hrMax, zone5Bpm = zone5Bpm, coachingOn = zoneCoaching && rememberWristAlertsEnabled())
         }
 
@@ -427,7 +438,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // composable-only `remember`/Dialog out of the LazyListScope lambda.)
 
         // Session console — record or inspect the current stream.
-        item {
+        if (!forge) item {
         SectionHeader(title = uiString(R.string.l10n_live_screen_session_f7f1997c), overline = stringResource(R.string.forge_lv_session_overline))
         }
 
@@ -437,7 +448,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // Wrapping the whole block in one lazy item, they'd lose that inter-child spacing — so an explicit
         // `Column(spacedBy(20.dp))` inside the item reproduces the exact gaps (the if-branch's single card
         // is unaffected). Spacing to the neighbouring items is the LazyColumn's own `spacedBy(20.dp)`.
-        item {
+        if (!forge || activeConnection || activeWorkout != null) item {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         val w = activeWorkout
         if (w != null) {
@@ -520,10 +531,11 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         } else {
             // Start-workout + a Refresh-battery action, gated on a live link (parity with the macOS
             // sessionActions). The Refresh button re-reads strap battery / connection on demand.
-            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                // Starting a workout lives with the workouts, not on the live readings (owner 2026-12-12, as iOS's
-                // Forge page since 2026-11-21); a running one still shows above, because it is this stream recorded.
-                if (!com.noop.ui.forge.ForgeDesign.preview) Button(
+            // Starting a workout lives with the workouts, not on the live readings (owner 2026-12-12, as iOS's Forge
+            // page since 2026-11-21); a running one still shows above, because it is this stream recorded. The last
+            // workout stands with them too, and the battery's refresh under Details.
+            if (!forge) Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
+                Button(
                     onClick = { showSportPicker = true },
                     modifier = Modifier.weight(1f),
                     enabled = activeConnection,
@@ -533,7 +545,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     ),
                 ) {
                     Text(
-                        uiString(R.string.l10n_live_screen_start_workout_d0f3f2cd), style = NoopType.captionNumber,
+                        stringResource(R.string.forge_tr_start_training), style = NoopType.captionNumber,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
                     )
                 }
@@ -555,7 +567,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     )
                 }
             }
-            lastWorkout?.let { row ->
+            lastWorkout?.takeIf { !forge }?.let { row ->
                 val mins = ((row.durationS ?: 0.0) / 60).toInt()
                 val parts = listOfNotNull(
                     "$mins min",
@@ -572,7 +584,11 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
 
             // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R stream,
             // so it's gated on a bonded connection just like the workout/refresh actions above.
-            OutlinedButton(
+            if (forge) { if (activeConnection) com.noop.ui.forge.ForgeCard(Modifier.fillMaxWidth()) {
+                com.noop.ui.forge.ForgeLinkRow(StudioText.t("HRV reading"),
+                    StudioText.t("Sit still for 60 seconds. Forge measures how much the time between your heartbeats varies."),
+                    onClick = { showHrvSnapshot = true })
+            } } else OutlinedButton(
                 onClick = { showHrvSnapshot = true },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = activeConnection,
@@ -633,7 +649,24 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // Controls. Connect / Buzz / Disconnect are the WHOOP path (`viewModel.connect()` →
         // `ble.connect(selectedModel)`), so WHOOP only (#2305); a ring gets its own row; any other brand
         // keeps the "Manage devices" row alone.
-        if (activeIsWhoop) {
+        if (forge) {
+            if (activeIsOura) item {
+                RingControls(phase = ringPhase, streaming = live.connected && live.streamingLiveHR,
+                    onReconnect = { viewModel.reconnectOuraRing() })
+            }
+            if (linked) item {
+                com.noop.ui.forge.ForgeLiveDetails(live, signal, activeDeviceName ?: "WHOOP", activeIsWhoop, ouraBatteryPct,
+                    rollingRMSSD(live.rrRecent), profile.hrMax, zone5Bpm, canSync = live.bonded && live.historyReady,
+                    onSync = { viewModel.syncNow() }, onBuzz = if (activeIsWhoop) ({ viewModel.buzzStrapOnce() }) else null,
+                    onRefresh = { viewModel.getBattery() }, onManageDevices = manageDevices)
+            }
+            if (activeIsWhoop && linked) item {
+                OutlinedButton(onClick = { viewModel.disconnect() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.statusCritical)) {
+                    Text(StudioText.t("Disconnect"), style = NoopType.headline)
+                }
+            }
+        } else if (activeIsWhoop) {
         item {
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
             // Compact, single-line labels: with three weight(1f) buttons in a row, the default
@@ -737,7 +770,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // the button can only vanish where the offload would have been refused anyway. While syncing, the button shows
         // an INDETERMINATE spinner (NEVER a percent — total pending records are unknowable from the
         // protocol); the "Syncing your strap history… N chunks pulled" line above carries the live count.
-        if (live.bonded && live.historyReady) {
+        if (!forge && live.bonded && live.historyReady) {
             item {
             OutlinedButton(
                 onClick = { viewModel.syncNow() },

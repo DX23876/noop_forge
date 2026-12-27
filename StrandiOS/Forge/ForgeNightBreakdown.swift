@@ -11,6 +11,9 @@ import WhoopStore
 struct ForgeNightBreakdown: View {
     let model: SleepModel
     let night: Night
+    /// The stages with the typical night, for a page whose chart above (`ForgeStageLanes`) is hidden: that chart
+    /// states each stage's length and its usual, and the page lists the stages once.
+    var listsStages = false
     @WatchedRepository(.refresh) private var repo: Repository
 
     /// The wake day's stored row: the figures below belong to the night on screen, not to the newest one.
@@ -26,7 +29,7 @@ struct ForgeNightBreakdown: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            stages
+            if listsStages { stages }
             shaped
         }
     }
@@ -102,31 +105,21 @@ struct ForgeNightBreakdown: View {
     // MARK: What shaped the night
 
     private var shaped: some View {
-        let stages = night.stages
         let upToNight = repo.days.filter { $0.day <= wakeKey }
-        // The need and the gap come from the one resolver the page's head reads, so the ring and the sentence
-        // above it name the same minutes for the same night.
-        let need = ForgeNightNeed.needMin(night, repo: repo)
-        let needGap = ForgeNightNeed.gap(night, repo: repo)
-        let needLabel = String(localized: "Against your need")
         let bedtimes = repo.sleeps.filter { $0.endTs <= night.session.endTs }
-        let candidates: [(String, Double?, Double?, String, Bool)] = [
-            (needLabel, needGap != nil ? stages.asleep / need * 100 : nil,
-             model.hoursVsNeeded.typical, "%", true),
-            (String(localized: "Efficiency"), Self.efficiency(night), model.efficiency.typical, "%", true),
-            (String(localized: "Steadiness"),
+        let candidates: [(String, Double?, Double?, String)] = [
+            (String(localized: "Efficiency"), Self.efficiency(night), model.efficiency.typical, "%"),
+            (String(localized: "Regularity"),
              SleepModel.latestConsistency(days: upToNight, sleeps: bedtimes, importedSleep: repo.importedSleep),
-             model.consistency.typical, "%", true),
-            (String(localized: "Restorative sleep"), stages.asleep > 0 ? (stages.deep + stages.rem) / stages.asleep * 100 : nil,
-             model.restorative.typical, "%", true),
-            (String(localized: "Breathing rate"), row?.respRateBpm, model.respiratory.typical, String(localized: "/min"), false),
+             model.consistency.typical, "%"),
+            (String(localized: "Breathing rate"), row?.respRateBpm, model.respiratory.typical, String(localized: "/min")),
         ]
         // A figure this night does not have is left out, not drawn as a dash. So is one that has never left
         // zero (tonight 0, usual 0): that is a measure without enough nights yet, not a result.
         let rows = candidates.filter { $0.1 != nil && !($0.1 == 0 && ($0.2 ?? 0) == 0) }
-        // The three shares of the night lead as rings; the rest follow as rows with the usual marked.
-        let ringNames: Set<String> = [needLabel, String(localized: "Efficiency"),
-                                      String(localized: "Restorative sleep")]
+        // The two shares of the night lead as rings; the rest follows as rows. How far the night fell short of the need
+        // and its restorative hours are said once, in the head and in the night's own card.
+        let ringNames: Set<String> = [String(localized: "Efficiency"), String(localized: "Regularity")]
         let rings = rows.filter { ringNames.contains($0.0) }
         let rest = rows.filter { !ringNames.contains($0.0) }
         return VStack(alignment: .leading, spacing: 8) {
@@ -135,21 +128,8 @@ struct ForgeNightBreakdown: View {
                 if !rings.isEmpty {
                     HStack(alignment: .top, spacing: 8) {
                         ForEach(Array(rings.enumerated()), id: \.offset) { i, r in
-                            if r.0 == needLabel, let needGap {
-                                // Labelled in minutes, not as a share over 100: "+1:12 h" reads where "115 %" did not.
-                                // The ring still fills to the share and the tick still marks the usual share.
-                                ForgeShareRing(label: r.0, value: r.1 ?? 0, typical: r.2, index: i,
-                                               center: (ForgeNightNeed.signedClock(needGap.signedMinutes),
-                                                        String(localized: "h")),
-                                               caption: r.2.map { usual in
-                                                   String(localized: "usually \(ForgeNightNeed.signedWords(Int(((usual / 100 - 1) * need).rounded())))")
-                                               },
-                                               spoken: ForgeNightNeed.sentence(needGap))
-                                    .frame(maxWidth: .infinity)
-                            } else {
-                                ForgeShareRing(label: r.0, value: r.1 ?? 0, typical: r.2, index: i)
-                                    .frame(maxWidth: .infinity)
-                            }
+                            ForgeShareRing(label: r.0, value: r.1 ?? 0, typical: r.2, index: i)
+                                .frame(maxWidth: .infinity)
                         }
                     }
                     .padding(.top, 4)
@@ -157,36 +137,25 @@ struct ForgeNightBreakdown: View {
                 if !rings.isEmpty && !rest.isEmpty { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
                 ForEach(Array(rest.enumerated()), id: \.offset) { i, r in
                     if i > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
-                    shapedRow(r.0, value: r.1, typical: r.2, unit: r.3, higherIsBetter: r.4)
+                    shapedRow(r.0, value: r.1, typical: r.2, unit: r.3)
                 }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
     }
 
-    private func shapedRow(_ label: String, value number: Double?, typical: Double?, unit: String, higherIsBetter: Bool) -> some View {
-        let value = number.map { "\(Int($0.rounded()))\(unit == "%" ? " %" : " " + unit)" } ?? "–"
-        let usual = typical.map { String(localized: "usual \(Int($0.rounded()))") }
-        let delta: Int = {
-            guard let v = number, let t = typical, higherIsBetter else { return 0 }
-            let d = v - t
-            return abs(d) < 2 ? 0 : (d > 0 ? 1 : -1)
-        }()
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
-                    if let usual { Text(usual).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+    private func shapedRow(_ label: String, value number: Double?, typical: Double?, unit: String) -> some View {
+        func words(_ v: Double) -> String { "\(Int(v.rounded()))\(unit == "%" ? " %" : " " + unit)" }
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                if let typical {
+                    Text("Usually \(words(typical))").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
-                Spacer(minLength: 8)
-                Text(value).font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.text)
-                    .contentTransition(.numericText())
-                if higherIsBetter { ForgeDirection(delta: delta) }
             }
-            // A share of the night as a bar, with the wearer's usual as a mark across it.
-            if unit == "%", let number {
-                ForgeShareBar(fraction: number / 100, typical: typical.map { $0 / 100 })
-            }
+            Spacer(minLength: 8)
+            Text(number.map(words) ?? "–").font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.text)
+                .contentTransition(.numericText())
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
@@ -200,13 +169,6 @@ struct ForgeShareRing: View {
     let value: Double
     let typical: Double?
     var index = 0
-    /// The figure and unit in the middle when the share is better read as something else (the need ring's
-    /// minutes); the percentage otherwise.
-    var center: (figure: String, unit: String)? = nil
-    /// The line under the label in place of "usual N", in the same unit as `center`.
-    var caption: String? = nil
-    /// What VoiceOver reads as the value in place of the percentage.
-    var spoken: String? = nil
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -218,10 +180,7 @@ struct ForgeShareRing: View {
     private var below: Bool { typical.map { value < $0 - 2 } ?? false }
 
     private var spokenValue: Text {
-        if let spoken {
-            return caption.map { Text(spoken) + Text(verbatim: ", ") + Text($0) } ?? Text(spoken)
-        }
-        return typical.map { Text(Self.percent(value)) + Text(verbatim: ", ") + Text("usual \(Int($0.rounded()))") }
+        typical.map { Text(Self.percent(value)) + Text(verbatim: ", ") + Text("Usually \(Self.percent($0))") }
             ?? Text(Self.percent(value))
     }
 
@@ -243,22 +202,19 @@ struct ForgeShareRing: View {
                         .rotationEffect(.degrees(360 * min(max(typical / 100, 0), 1)))
                 }
                 VStack(spacing: 0) {
-                    Text(verbatim: center?.figure ?? "\(Int(value.rounded()))")
-                        .font(ForgeFont.figure(center == nil ? 22 : 18)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: "\(Int(value.rounded()))")
+                        .font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 6)
-                    Text(verbatim: center?.unit ?? "%").font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text(verbatim: "%").font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
                 }
             }
             .frame(width: 74, height: 74)
             Text(label).font(ForgeFont.text(.caption, .semibold)).foregroundStyle(ForgeColor.text)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
-            if let caption {
-                Text(caption).font(ForgeFont.text(.caption2))
-                    .foregroundStyle(below ? ForgeColor.effortInk : ForgeColor.secondary)
-            } else if let typical {
-                Text("usual \(Int(typical.rounded()))").font(ForgeFont.text(.caption2))
+            if let typical {
+                Text("Usually \(Self.percent(typical))").font(ForgeFont.text(.caption2))
                     .foregroundStyle(below ? ForgeColor.effortInk : ForgeColor.secondary)
             }
         }

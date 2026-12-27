@@ -76,14 +76,9 @@ private fun rangeName(range: VitalDetailRange): String = stringResource(when (ra
 @Composable
 internal fun VitalStatTiles(insights: CoreMetricDetail.Insights, values: List<Double>, range: VitalDetailRange,
                             latest: String, latestCaption: String, accent: androidx.compose.ui.graphics.Color,
-                            higherIsBetter: Boolean?, format: (Double) -> String, signed: (Double) -> String) {
+                            format: (Double) -> String, signed: (Double) -> String) {
     val dash = "—"
     val hasDelta = insights.delta != null
-    val deltaColor = when {
-        !hasDelta || insights.direction == 0 || higherIsBetter == null -> Palette.textTertiary
-        (insights.direction > 0) == higherIsBetter -> Palette.statusPositive
-        else -> Palette.statusCritical
-    }
     val deltaCaption = when {
         hasDelta -> stringResource(R.string.forge_md_vs_prev, rangeName(range))
         range == VitalDetailRange.ALL -> stringResource(R.string.forge_md_all_history)
@@ -99,9 +94,7 @@ internal fun VitalStatTiles(insights: CoreMetricDetail.Insights, values: List<Do
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             StatTile(stringResource(R.string.forge_md_change), insights.delta?.let(signed) ?: dash, Modifier.weight(1f),
-                     caption = deltaCaption,
-                     delta = insights.pctChange?.let { String.format(Locale.getDefault(), "%+.1f%%", it) },
-                     deltaColor = deltaColor)
+                     caption = deltaCaption)
             StatTile(stringResource(R.string.forge_md_latest), latest, Modifier.weight(1f), caption = latestCaption,
                      accent = accent)
         }
@@ -334,9 +327,9 @@ internal fun DetailTrendCaption(title: String, trend: CoreForgeDisplay.DetailTre
     if (trend == null) return
     val colors = Forge.colors
     val sentence = when (trend.direction) {
-        "rose" -> stringResource(R.string.forge_detail_went_up, title)
-        "fell" -> stringResource(R.string.forge_detail_went_down, title)
-        "steady" -> stringResource(R.string.forge_detail_held_steady, title)
+        "rose" -> com.noop.core.StudioText.t("%@ went up over the last 4 weeks.", title)
+        "fell" -> com.noop.core.StudioText.t("%@ went down over the last 4 weeks.", title)
+        "steady" -> com.noop.core.StudioText.t("%@ held steady over the last 4 weeks.", title)
         else -> null
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -345,7 +338,7 @@ internal fun DetailTrendCaption(title: String, trend: CoreForgeDisplay.DetailTre
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showsBand) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(16.dp).height(10.dp).background(colors.charge.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
-                    Text(stringResource(R.string.forge_detail_normal_range), style = Forge.type.footnote, color = colors.textTertiary)
+                    Text(com.noop.core.StudioText.t("Your usual range"), style = Forge.type.footnote, color = colors.textTertiary)
                 }
                 if (trend.mean.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(16.dp).height(1.5.dp).background(colors.textSecondary))

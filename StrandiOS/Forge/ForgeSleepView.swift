@@ -426,8 +426,11 @@ struct ForgeSleepView: View {
                 Text(Repository.isLastNight(endTs: night.session.endTs, now: Date()) ? "Last night" : "This night")
                     .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Spacer()
-                Text("\(night.onsetText) to \(night.wakeText)")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                // The head's band carries the clock span; a night without sleep has no band, so it is named here.
+                if night.stages.asleep <= 0 {
+                    Text("\(night.onsetText) to \(night.wakeText)")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
                 // The same editor the full Sleep screen opens, here in place.
                 Button { editor.edit(night) } label: {
                     // The plain pencil, as Android draws it: the outlined circle at this size read as a no-entry
@@ -522,8 +525,8 @@ struct ForgeSleepView: View {
         }
     }
 
-    /// Time in bed, efficiency, and how much of the night was restorative against the wearer's usual. Time
-    /// asleep and its usual lead the page in the head (`ForgeSleepHead`), from the same facts.
+    /// Time in bed and how much of the night was restorative against the wearer's usual. Time asleep and its usual
+    /// lead the page in the head (`ForgeSleepHead`), from the same facts; efficiency is a ring below.
     ///
     /// The page had the last two only as percentage rings, and the hours only in the Highlights carousel
     /// and only when a stage was ten minutes off the usual. A tester asked for them back (2026-11-19):
@@ -542,12 +545,14 @@ struct ForgeSleepView: View {
             : nil
         VStack(alignment: .leading, spacing: 10) {
             Text(caption.map {
-                String(localized: "\(Self.durationText(facts.inBedMin)) in bed · \(Self.percentText(facts.efficiencyPct)) efficiency · \($0)")
-            } ?? String(localized: "\(Self.durationText(facts.inBedMin)) in bed · \(Self.percentText(facts.efficiencyPct)) efficiency"))
+                "\(String(localized: "\(Self.durationText(facts.inBedMin)) in bed")) · \($0)"
+            } ?? String(localized: "\(Self.durationText(facts.inBedMin)) in bed"))
                 .font(ForgeFont.caption)
                 .foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .top, spacing: 16) {
-                figure(String(localized: "Restorative sleep"), minutes: facts.restorativeMin,
+                figure(String(localized: "Restorative sleep"),
+                       share: night.stages.asleep > 0 ? facts.restorativeMin / night.stages.asleep : nil,
+                       minutes: facts.restorativeMin,
                        typical: facts.typicalRestorativeMin, typicalNights: facts.typicalRestorativeNights,
                        tint: StrandPalette.sleepStageColor(.rem))
                 Spacer(minLength: 0)
@@ -555,12 +560,17 @@ struct ForgeSleepView: View {
         }
     }
 
-    private func figure(_ label: String, minutes: Double, typical: Double?, typicalNights: Int,
+    private func figure(_ label: String, share: Double?, minutes: Double, typical: Double?, typicalNights: Int,
                         tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text.forgeFigure(Self.durationText(minutes), 26).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
+            if let share {
+                Text("Deep and REM, \(ForgeShareRing.percent(share * 100)) of your sleep")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let typical {
                 Text(Self.usualText(typical, nights: typicalNights))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -573,15 +583,11 @@ struct ForgeSleepView: View {
     /// "8 h 13 min": every length on the page in one form (`DurationText`).
     static func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 
-    /// "usually 7 h 40 min, from 12 nights": a usual says how many nights it stands on, so one of five nights is not
+    /// "Usually 7 h 40 min, from 12 nights": a usual says how many nights it stands on, so one of five nights is not
     /// stated as firmly as one of thirty (`NightSummaryFacts` counts them with the same floor as the mean).
     static func usualText(_ minutes: Double, nights: Int) -> String {
-        guard nights > 0 else { return String(localized: "usually \(durationText(minutes))") }
-        return String(localized: "usually \(durationText(minutes)), from \(nights) nights")
-    }
-
-    static func percentText(_ value: Double?) -> String {
-        value.map { "\(Int($0.rounded()))%" } ?? "—"
+        guard nights > 0 else { return String(localized: "Usually \(durationText(minutes))") }
+        return String(localized: "Usually \(durationText(minutes)), from \(nights) nights")
     }
 
     /// Adding a sleep NOOP never recorded: a night it missed, or a nap. It sits under the night it would
@@ -690,7 +696,9 @@ struct ForgeSleepView: View {
                 ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: ForgeNightNeed.needMin(night, repo: repo))
             }
         case "stages":
-            if let night, night.stages.total > 0 { ForgeStageLanes(night: night) }
+            if let night, night.stages.total > 0 { ForgeStageLanes(night: night, typicalMin: model.map { m in
+                [.deep: m.typicalDeepMin, .rem: m.typicalRemMin, .light: m.typicalLightMin].compactMapValues { $0 }
+            } ?? [:]) }
         case "night":
             if let night {
                 VStack(alignment: .leading, spacing: 14) {
@@ -702,7 +710,8 @@ struct ForgeSleepView: View {
         case "details":
             if let model, let night {
                 VStack(alignment: .leading, spacing: 14) {
-                    if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night) }
+                    if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night,
+                                                                          listsStages: !layoutStore.layout.visible.contains("stages")) }
                     nightFacts(model)
                     nightHeartRate(night)
                 }
@@ -730,7 +739,8 @@ struct ForgeSleepView: View {
             let system = UnitSystem(rawValue: defaults.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
             let unit = UnitPrefs.resolveTemperature(system: system, override: defaults.string(forKey: UnitPrefs.temperatureKey) ?? "")
             let phrase = UnitFormatter.skinTempSignalPhrase(value, fahrenheit: unit == .fahrenheit, locale: AppLanguage.activeLocale)
-            let parts = phrase.split(separator: " ", maxSplits: 1).map(String.init)
+            // The sign says that it is a difference, so the "Δ" of the exports stays off the tile.
+            let parts = phrase.replacingOccurrences(of: "\u{0394}", with: "").split(separator: " ", maxSplits: 1).map(String.init)
             return (parts.first ?? phrase, parts.count > 1 ? parts[1] : "")
         }
         var facts: [NightSignal] = [
@@ -753,6 +763,10 @@ struct ForgeSleepView: View {
             if (night?.stages.total ?? 0) <= 0 { ForgeSectionTitle(title: "What shaped the night") }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ForEach(facts) { ForgeNightSignalTile(signal: $0, highlightLast: recent.last?.day == key) }
+            }
+            if recent.count > 1 {
+                Text("The bars show the last \(recent.count) nights.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
         }
     }
