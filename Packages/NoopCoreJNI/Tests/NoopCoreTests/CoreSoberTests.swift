@@ -75,6 +75,12 @@ final class CoreSoberTests: XCTestCase {
         // Without the flag the words outside the app are the locked ones.
         let locked = try await dict("sober.outside", ["id": id, "now": start + 12 * day])
         XCTAssertEqual(locked["title"] as? String, "Your counter")
+        let lockedTile = try await dict("sober.tile", ["now": start + 12 * day])
+        XCTAssertEqual(lockedTile["title"] as? String, "Your counter")
+        XCTAssertNil((lockedTile["rows"] as? [[String: Any]])?.first?["name"])
+        let tile = try await dict("sober.tile", ["now": start + 12 * day, "privacyLock": false])
+        XCTAssertNil(tile["title"])
+        XCTAssertEqual((tile["rows"] as? [[String: Any]])?.first?["figure"] as? String, "12 days")
         let open = try await dict("sober.outside", ["id": id, "now": start + 12 * day, "privacyLock": false, "milestone": "days.7"])
         XCTAssertEqual(open["title"] as? String, "Without alcohol")
         XCTAssertEqual(open["body"] as? String, "7 days")

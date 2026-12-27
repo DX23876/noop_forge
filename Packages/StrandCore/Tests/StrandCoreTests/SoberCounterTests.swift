@@ -338,6 +338,27 @@ final class SoberCounterTests: XCTestCase {
         XCTAssertEqual(SoberText.outside(open, privacyLock: false).body.english, "3 days")
     }
 
+    func testTheCardOnTodayKeepsTheLock() throws {
+        let day = 86_400
+        let none = try started(.init(kind: .alcohol, noticeConfirmed: true), at: 0)
+        let less = try started(.init(kind: .caffeine, goal: .less, limitPerWeek: 7, noticeConfirmed: true), at: 0)
+        let ended = apply(try SoberCounter.end(none, now: day).get(), to: none)
+        func status(_ r: SoberRecord) -> SoberCounter.Status { SoberCounter.status(r, now: 12 * day, timeZone: utc) }
+
+        let open = SoberText.tile([status(none), status(less)], privacyLock: false)
+        XCTAssertNil(open.title)
+        XCTAssertEqual(open.rows.map(\.figure.english), ["12 days", "0 of 7 this week"])
+        XCTAssertNil(open.note)
+
+        let locked = SoberText.tile([status(none), status(less)], privacyLock: true)
+        XCTAssertEqual(locked.title?.english, "Your counter")
+        XCTAssertEqual(locked.rows.map(\.figure.english), ["12 days"])
+        XCTAssertTrue(locked.rows.allSatisfy { $0.name == nil })
+        XCTAssertEqual(SoberText.tile([status(less)], privacyLock: true).note?.id, "sober.tile.open")
+        XCTAssertEqual(SoberText.tile([status(ended)], privacyLock: false).note?.id, "sober.tile.empty")
+        XCTAssertEqual(SoberText.tile([], privacyLock: true).note?.id, "sober.tile.empty")
+    }
+
     func testFactsHaveOfficialLinksSayCanAndNoTextPlansCuttingDownAlcohol() throws {
         let hosts = ["www.who.int", "www.cdc.gov", "www.nhs.uk", "pubmed.ncbi.nlm.nih.gov", "pmc.ncbi.nlm.nih.gov"]
         for f in SoberSafety.facts {

@@ -3,8 +3,6 @@ package com.noop.ui.forge
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.EmojiPeople
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -82,12 +80,7 @@ internal fun ForgeExtrasPage(viewModel: AppViewModel, onBack: () -> Unit, onOpen
                 ForgeExtras.changed()
             }
         }
-        if (figure) add {
-            ForgeExtraRow(Icons.Rounded.EmojiPeople, MenuHue.orange, StudioText.t("The figure"),
-                          StudioText.t("A small person on Today who stands the way you are doing."), ForgeExtras.isOn(context, ForgeExtras.FIGURE), null) {
-                ForgeExtras.set(context, ForgeExtras.FIGURE, it)
-            }
-        }
+        if (figure) add { FigureExtraRow() }
     }
     // Only what the wearer uses can be locked here; the health records belong to everybody.
     val lockable = PrivateArea.entries.filter {

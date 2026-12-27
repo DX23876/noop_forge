@@ -12,6 +12,9 @@ struct ForgeWidgetOffers {
     var coach = false
     /// Whether anything has been eaten at all.
     var foodLogged = false
+    /// The two cards behind a switch of their own (`ForgePageCard.isOn`).
+    var forgecore = false
+    var sober = false
 
     /// One card on offer.
     struct Offer: Identifiable {
@@ -132,6 +135,8 @@ struct ForgeWidgetOffers {
             out.append(offer(.init(kind: .coachNote), "bubble.left.fill", String(localized: "Coach note"),
                              String(localized: "Wide · the coach's latest line")))
         }
+        if forgecore { out.append(page(.forgecore, "circle.dotted.circle")) }
+        if sober { out.append(page(.sober, "leaf")) }
         out.append(offer(.init(kind: .strap), "battery.75percent", String(localized: "Strap"),
                          String(localized: "Small · battery and last sync")))
         return out

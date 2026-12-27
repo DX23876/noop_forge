@@ -220,9 +220,21 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
         }
     }
 
-    ForgeMessageStack(centre, rings, identity, onOpen = ::open, onAct = ::act, onSkipTour = {
+    // Nothing to say today, and not only not yet.
+    val empty = all && waited && centre.cards.all { it.isFigure }
+    val figure = pageReady("figure")
+    LaunchedEffect(figure, day, empty, revision, guidance != null, TodayFigure.choices) {
+        if (figure) runCatching { TodayFigure.read(context, poseOnly = !empty) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
+    val own = if (figure && empty && TodayFigure.comes(context)) TodayFigure.shown?.card() else null
+    LaunchedEffect(own) { centre.speak(own) }
+
+    ForgeMessageStack(centre, rings, identity, figure, onOpen = ::open, onAct = ::act, onSkipTour = {
         scope.launch { withContext(Dispatchers.IO) { CoreHelpTour.skip() }; ForgeTour.revision.value += 1 }
-    })
+    }, onAway = { scope.launch { TodayFigure.putAway(app) } })
+    // Asked only where nothing else is said.
+    val ask = TodayFigure.ask
+    if (figure && ask != null && empty && centre.undoing == null) FigureOfferCard(ask)
 }
 
 /** The strap's warning as the core judged it (`strap.syncHealth`), read every minute on the strap's one clock and at once

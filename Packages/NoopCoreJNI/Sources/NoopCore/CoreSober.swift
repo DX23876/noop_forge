@@ -89,6 +89,13 @@ enum CoreSober {
         var notice: NoticeWire?
     }
     struct OutsideWire: Encodable { var title: String; var body: String }
+    /// The card on Today; `title` is absent without the lock (the page's name stands there).
+    struct TileWire: Encodable {
+        struct Row: Encodable { var id: String; var name: String?; var figure: String }
+        var title: String?
+        var rows: [Row]
+        var note: String?
+    }
 
     /// The operations on one counter, which need its `id`.
     private static let idOps: Set<String> = [
@@ -160,6 +167,16 @@ enum CoreSober {
                     strengths: (1...5).map { CorePhrase.text(SoberText.strength($0)) }))
             case "sober.state":
                 return CoreRead.json(try await SoberCounter.records(store: store).map { counter($0, clock) })
+            case "sober.tile":
+                let all = try await SoberCounter.records(store: store).map {
+                    SoberCounter.status($0, now: clock.now, timeZone: clock.timeZone, firstWeekday: clock.firstWeekday)
+                }
+                // Without the flag the lock counts as on, as in `sober.outside`.
+                let tile = SoberText.tile(all, privacyLock: (args["privacyLock"] as? NSNumber)?.boolValue ?? true)
+                return CoreRead.json(TileWire(
+                    title: tile.title.map(CorePhrase.text),
+                    rows: tile.rows.map { .init(id: $0.id, name: $0.name.map(CorePhrase.text), figure: CorePhrase.text($0.figure)) },
+                    note: tile.note.map(CorePhrase.text)))
             case "sober.start":
                 guard let kind = string("kind").flatMap(SoberKind.init(rawValue:)) else { return argsError }
                 let start = SoberCounter.Start(

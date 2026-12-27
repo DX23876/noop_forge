@@ -86,6 +86,8 @@ enum AppMessageNotifier {
         }
         TrainingNotificationGate.recordSent(budgetKind, id: id,
                                             at: Date(timeIntervalSince1970: TimeInterval(decision.countsAt(Int(at.timeIntervalSince1970)))))
+        let picture = kind == .weekRecap ? await MessagePicture.week(at: fireAt ?? now)
+            : kind == .morningLetter && fireAt == nil ? await MessagePicture.night(.morningLetter, now: now) : nil
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized else { return }
@@ -102,7 +104,9 @@ enum AppMessageNotifier {
             let trigger = fireAt.map {
                 UNTimeIntervalNotificationTrigger(timeInterval: max(60, $0.timeIntervalSinceNow), repeats: false)
             }
+            content.attachments = [picture].compactMap { $0 }
             NotificationQueue.add(UNNotificationRequest(identifier: kind.rawValue, content: content, trigger: trigger))
+            if picture != nil { Task { @MainActor in await MessagePicture.shown(at: fireAt ?? now) } }
         }
         return true
     }

@@ -224,6 +224,38 @@ public enum SoberText {
         }
     }
 
+    /// The counter's card on Today. Others look at that page too, so with the lock on it says no more than a message would.
+    public struct Tile: Equatable, Sendable {
+        public struct Row: Equatable, Sendable, Identifiable {
+            public let id: String
+            /// nil with the lock on, and when the figure alone is said.
+            public let name: CatalogPhrase?
+            public let figure: CatalogPhrase
+        }
+        /// nil without the lock: the card then carries its page's name.
+        public let title: CatalogPhrase?
+        public let rows: [Row]
+        /// The one line while there is no figure to show.
+        public let note: CatalogPhrase?
+    }
+
+    /// Every counter that is not ended, in the page's order. The words are those of `outside`.
+    public static func tile(_ counters: [SoberCounter.Status], privacyLock: Bool) -> Tile {
+        let mine = counters.filter { $0.state != .ended }
+        let rows: [Tile.Row] = mine.compactMap { status in
+            let words = outside(status, privacyLock: privacyLock)
+            if words.body.id == "sober.outside.open" {
+                // Less without a limit: what was used this week is the figure, for the wearer's own eyes only.
+                guard !privacyLock, let less = status.less else { return nil }
+                return Tile.Row(id: status.id, name: words.title, figure: week(less))
+            }
+            return Tile.Row(id: status.id, name: privacyLock ? nil : words.title, figure: words.body)
+        }
+        let note: CatalogPhrase? = mine.isEmpty ? CatalogPhrase("sober.tile.empty", "Nothing is counted yet. Tap to choose what.")
+            : rows.isEmpty ? CatalogPhrase("sober.tile.open", "Tap to see more.") : nil
+        return Tile(title: privacyLock ? CatalogPhrase("sober.outside.title", "Your counter") : nil, rows: rows, note: note)
+    }
+
     /// "3" or "2.5".
     static func figure(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
 }

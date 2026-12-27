@@ -76,6 +76,33 @@ final class FigureTests: XCTestCase {
         let gone = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertNil(gone)
     }
 
+    func testNobodyIsChosenUntilSomebodyIs() async throws {
+        let store = try await WhoopStore.inMemory()
+        let before = try await Figure.person(store); XCTAssertNil(before)
+        try await Figure.choose(.grist, store: store)
+        let grist = try await Figure.person(store); XCTAssertEqual(grist, .grist)
+        try await Figure.choose(nil, store: store)
+        let none = try await Figure.person(store); XCTAssertNil(none)
+        let answer = try await Figure.answer(store); XCTAssertEqual(answer, .no, "declining ends the asking")
+    }
+
+    /// Both apps carry these pictures under these names (`Tools/test_figure_pictures.py`).
+    func testEveryPoseHasAPicture() {
+        let names = Set(Figure.Person.allCases.flatMap { p in Figure.Pose.allCases.map { p.still($0) } })
+        XCTAssertEqual(names, ["figure_svea", "figure_svea_action", "figure_grist", "figure_grist_rest", "figure_marv", "figure_marv_action"])
+    }
+
+    func testItIsOfferedAfterSevenNightsAndOnlyOnce() async throws {
+        let store = try await WhoopStore.inMemory(), reader = StoreReader(store: store, activeDeviceId: "strap", registeredWhoopIds: ["strap"])
+        func rows(_ n: Int) -> [DailyMetric] { (0..<n).map { DailyMetric(day: StudioDay.add(day, -$0), totalSleepMin: 430, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil, strain: nil, exerciseCount: nil) } }
+        _ = try await store.upsertDailyMetrics(rows(6), deviceId: "strap-noop")
+        let early = try await Figure.offerDue(reader: reader, today: day); XCTAssertFalse(early)
+        _ = try await store.upsertDailyMetrics(rows(7), deviceId: "strap-noop")
+        let due = try await Figure.offerDue(reader: reader, today: day); XCTAssertTrue(due)
+        try await Figure.choose(nil, store: store)
+        let again = try await Figure.offerDue(reader: reader, today: day); XCTAssertFalse(again)
+    }
+
     func testWhatAnotherCardSaidStaysThere() async throws {
         let store = try await WhoopStore.inMemory(), now = 1_786_948_200
         try await Figure.setAnswer(.yes, store: store)
@@ -113,5 +140,13 @@ final class FigureTests: XCTestCase {
         XCTAssertEqual(Figure.topics(back), [.welcomeBack])
         _ = try await PlanPauseBook.set(PlanPause(id: "ill", reason: .ill, from: today, back: StudioDay.add(today, 5)), store: store, today: today, now: now)
         let ill = try await read(advice()); XCTAssertTrue(ill.quiet)
+    }
+
+    func testWhoSitsLeavesWithoutAWalk() {
+        XCTAssertEqual(Figure.Person.grist.entering(.resting), ["walkL", "halt", "rest"])
+        XCTAssertEqual(Figure.Person.grist.leaving(.resting), [])
+        // Svea and Marv have no seat: their resting picture stands.
+        XCTAssertEqual(Figure.Person.svea.leaving(.resting), ["start", "walkR"])
+        XCTAssertEqual(Figure.Person.grist.leaving(.calm), ["start", "walkR"])
     }
 }

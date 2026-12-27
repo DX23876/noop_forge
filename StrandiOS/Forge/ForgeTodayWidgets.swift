@@ -448,6 +448,8 @@ struct ForgeTodayWidgetArea: View {
     @AppStorage(ForgeTodayWidgetStore.showsTimelineKey) private var showsTimeline = true
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreOn = false
+    @AppStorage(ExtraFeatures.soberKey) private var soberOn = false
     @EnvironmentObject private var profile: ProfileStore
     @WatchedRepository(.refresh) private var repo: Repository
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -468,7 +470,7 @@ struct ForgeTodayWidgetArea: View {
         let lumen = LumenSet.isOffered
         return store.widgets.filter {
             // A page's card this build does not know stays stored, as a kind it does not know does.
-            ($0.kind != .page || $0.key.flatMap(ForgePageCard.init(rawValue:)) != nil) && ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
+            ($0.kind != .page || $0.key.flatMap(ForgePageCard.init(rawValue:))?.isOn(forgecore: forgecoreOn, sober: soberOn) == true) && ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
                 && ($0.kind != .lumen || (lumen && LumenPiece.shows($0.key, cycle: cycle)))
         }
     }
@@ -2433,6 +2435,8 @@ struct ForgeWidgetGallery: View {
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreOn = false
+    @AppStorage(ExtraFeatures.soberKey) private var soberOn = false
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @WatchedRepository() private var repo: Repository
     /// Whether anything has been eaten at all, which decides if the food cards are offered.
@@ -2474,7 +2478,8 @@ struct ForgeWidgetGallery: View {
 
     private var offers: ForgeWidgetOffers {
         ForgeWidgetOffers(themeSet: LumenSet.isOffered, cycle: cycleShown, ageless: healthspanEnabled,
-                          coach: coachFeatureEnabled, foodLogged: foodLogged)
+                          coach: coachFeatureEnabled, foodLogged: foodLogged,
+                          forgecore: PageReady.forgecore && forgecoreOn, sober: PageReady.sober && soberOn)
     }
 
     private var cards: some View {

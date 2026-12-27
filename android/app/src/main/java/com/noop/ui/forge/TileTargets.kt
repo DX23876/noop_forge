@@ -63,6 +63,8 @@ internal object TileTargets {
         PageCard.Nutrients -> TileTarget.Page(MoreDest.Food)
         PageCard.Balance -> TileTarget.SleepBalance
         PageCard.Week -> TileTarget.Page(MoreDest.Trends)
+        PageCard.Forgecore -> TileTarget.Page(MoreDest.Forgecore)
+        PageCard.Sober -> TileTarget.Page(MoreDest.Sober)
     }
 
     fun piece(piece: LumenPiece): TileTarget = when (piece) {

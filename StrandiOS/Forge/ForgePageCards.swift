@@ -18,6 +18,8 @@ enum ForgePageCard: String, CaseIterable, Identifiable {
     case nutrients = "food.nutrients", fasting = "food.fasting"
     case balance = "sleep.balance", bedtime = "sleep.bedtime", freeDays = "sleep.freeDays"
     case week = "health.week"
+    /// Offered only while their switch is on (`ExtraFeatures`); switched off they stay stored and are not drawn.
+    case forgecore = "today.forgecore", sober = "today.sober"
 
     var id: String { rawValue }
 
@@ -31,6 +33,8 @@ enum ForgePageCard: String, CaseIterable, Identifiable {
         case .bedtime: return String(localized: "Steady bedtime")
         case .freeDays: return FreeDaySleepText.title
         case .week: return String(localized: "Trends")
+        case .forgecore: return AppPages.title(.forgecore)
+        case .sober: return AppPages.title(.sober)
         }
     }
 
@@ -44,6 +48,17 @@ enum ForgePageCard: String, CaseIterable, Identifiable {
         case .bedtime: return String(localized: "Wide · how steady your bedtime is")
         case .freeDays: return String(localized: "Wide · your nights before free days")
         case .week: return String(localized: "Wide · Charge, Effort and Rest as rings")
+        case .forgecore: return String(localized: "Wide · how much is left of today")
+        case .sober: return String(localized: "Wide · the days you count, without names while it is locked")
+        }
+    }
+
+    /// Whether the matter behind the card is on for this wearer.
+    func isOn(forgecore: Bool, sober: Bool) -> Bool {
+        switch self {
+        case .forgecore: return PageReady.forgecore && forgecore
+        case .sober: return PageReady.sober && sober
+        default: return true
         }
     }
 }
@@ -62,6 +77,8 @@ struct ForgePageCardView: View {
         case .bedtime: ForgeBedtimeRegularityCard()
         case .freeDays: ForgeFreeDaySleepCard(placed: true)
         case .week: ForgeWeekInRingsCard()
+        case .forgecore: ForgecoreOnToday()
+        case .sober: ForgeSoberOnToday()
         case nil: EmptyView()
         }
     }
@@ -86,6 +103,39 @@ private struct PageCardWaiting: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The private counter. With the lock on it says "Your counter" and how long, never what: others look at Today too.
+private struct ForgeSoberOnToday: View {
+    @EnvironmentObject private var repo: Repository
+    @ObservedObject private var lock = PrivateLock.shared
+    @StateObject private var model = SoberPageModel()
+
+    var body: some View {
+        let tile = SoberText.tile(model.counters.map(\.status), privacyLock: lock.locked.contains(.sober))
+        ForgeWidgetCard(title: tile.title?.words ?? ForgePageCard.sober.title, symbol: "leaf", open: .page(.sober)) {
+            switch model.state {
+            case .loading: ForgeLinesLoading(lines: 1)
+            case .failed: said(String(localized: "This could not be read."))
+            case .ready:
+                ForEach(tile.rows) { row in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text.forgeFigure(row.figure.words, 26).foregroundStyle(ForgeColor.text)
+                        if let name = row.name { said(name.words) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                if let note = tile.note { said(note.words) }
+            }
+        }
+        // The page writes without a counter of its own to follow, so the card reads whenever it comes back into sight.
+        .onAppear { Task { await model.read(repo) } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in Task { await model.read(repo) } }
+    }
+
+    private func said(_ text: String) -> some View {
+        Text(verbatim: text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
 
