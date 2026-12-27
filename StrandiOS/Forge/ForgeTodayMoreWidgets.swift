@@ -69,7 +69,7 @@ struct ForgeTonightWidget: View {
         NextAlarmMoment { fire, now in
             let bed = ForgeToday.plannedBedtime(now: now)
             if let compact {
-                let alarm = NextStrapAlarm.statement(for: fire, now: now)
+                let alarm = NextStrapAlarm.statement(for: fire, now: now, strapRefuses: NextStrapAlarm.activeStrapRefuses(at: now))
                 // Without a bedtime there is no figure for the alarm to stand beside: it takes the line, unless none is set.
                 ForgeCardTile(symbol: "moon.stars.fill", label: String(localized: "Tonight"),
                               value: bed.map { Self.clock($0) },
@@ -96,6 +96,8 @@ struct ForgeTonightWidget: View {
                 // The alarm that will ring, or that none is set: never the planned wake time.
                 if let fire {
                     half(String(localized: "Alarm"), figure: NextStrapAlarm.Style.app.format(fire), line: Self.alarmLine(fire, now: now))
+                } else if NextStrapAlarm.activeStrapRefuses(at: now) {
+                    half(String(localized: "Alarm"), figure: String(localized: "Off"), line: String(localized: "Strap alarm not set"))
                 } else {
                     half(String(localized: "Alarm"), figure: String(localized: "Off"), line: String(localized: "Set an alarm"))
                 }

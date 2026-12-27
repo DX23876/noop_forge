@@ -758,7 +758,7 @@ object AndroidDiagnostics {
                 if (p.contains("alarm.lastArmHeartRate")) line += " · HR ${p.getInt("alarm.lastArmHeartRate", 0)} bpm at arm"
                 add(line)
                 val reported = p.getLong("alarm.lastReportedEpoch", 0L)
-                if (reported > 0L) {
+                if (p.contains("alarm.lastReportedEpoch")) {
                     // #1706: only judge when both halves are known to be the SAME strap. The readback is
                     // written on the WHOOP 4.0 path alone, so a 5.0-active install comparing these was
                     // always comparing two devices and then blaming one of them.
@@ -766,15 +766,23 @@ object AndroidDiagnostics {
                     // decode leaves the previous one standing, so without the arrival stamps this line
                     // compared two different arms and blamed the strap for the difference.
                     val reportedAt = p.getLong("alarm.lastReportedAt", 0L)
-                    val verdict = com.noop.analytics.AlarmReadback.verdict(
-                        sentEpoch = sent,
-                        reportedEpoch = reported,
-                        sentDeviceId = p.getString("alarm.lastArmDeviceId", null),
-                        reportedDeviceId = p.getString("alarm.lastReportedDeviceId", null),
-                        sentAt = at,
-                        reportedAt = reportedAt,
-                    )
-                    var rl = "Strap reports: ${alarmStamp(reported)}" + com.noop.analytics.AlarmReadback.suffix(verdict)
+                    val sentTo = p.getString("alarm.lastArmDeviceId", null)
+                    val answeredBy = p.getString("alarm.lastReportedDeviceId", null)
+                    // 0 is the strap's "nothing stored", which has no time to print.
+                    val verdict = if (reported == 0L) {
+                        com.noop.analytics.AlarmReadback.noAlarmVerdict(sentTo, answeredBy, sentAt = at, reportedAt = reportedAt)
+                    } else {
+                        com.noop.analytics.AlarmReadback.verdict(
+                            sentEpoch = sent,
+                            reportedEpoch = reported,
+                            sentDeviceId = sentTo,
+                            reportedDeviceId = answeredBy,
+                            sentAt = at,
+                            reportedAt = reportedAt,
+                        )
+                    }
+                    var rl = "Strap reports: ${if (reported == 0L) "no alarm" else alarmStamp(reported)}" +
+                        com.noop.analytics.AlarmReadback.suffix(verdict)
                     // When the readback landed, so a reader can see the provenance of both halves rather
                     // than having to trust that they belong together.
                     if (reportedAt > 0L) rl += " · read ${relTime(System.currentTimeMillis() - reportedAt)}"

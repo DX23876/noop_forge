@@ -5,7 +5,7 @@ import com.noop.analytics.AlarmReadback
 
 /**
  * How many times in a row the strap answered an alarm we sent with another time, or with none. The Alarms screen
- * warns from [WARN_AT] on, as the iPhone does (`alarm.rejectStreak`, counted there in `FrameRouter`).
+ * warns from [AlarmReadback.WARN_AT] on, as the iPhone does (`alarm.rejectStreak`, counted there in `FrameRouter`).
  *
  * It only reports: nothing here decides whether an alarm is sent. Whether a readback can be judged at all is
  * [AlarmReadback]'s to say. On top of that a refusal counts once per alarm, and only for one that reached the strap:
@@ -14,10 +14,32 @@ import com.noop.analytics.AlarmReadback
  */
 internal object AlarmRefusals {
     const val KEY = "alarm.rejectStreak"
-    const val WARN_AT = 2
     private const val OWED = "alarm.readbackOwed"
 
-    fun shouldWarn(prefs: SharedPreferences): Boolean = prefs.getInt(KEY, 0) >= WARN_AT
+    fun shouldWarn(prefs: SharedPreferences): Boolean = prefs.getInt(KEY, 0) >= AlarmReadback.WARN_AT
+
+    /** The strap's last answer against the alarm sent last: [heldEpoch] is the time it named, null for no alarm. */
+    data class Answer(val heldEpoch: Long?, val wantedEpoch: Long)
+
+    /** What the strap last said it holds instead of the alarm it was sent, null when it says nothing against it. */
+    fun answer(prefs: SharedPreferences, nowMs: Long): Answer? {
+        val wanted = prefs.getLong("alarm.lastArmSentEpoch", 0L)
+        val held = AlarmReadback.heldInstead(
+            wanted, if (prefs.contains("alarm.lastReportedEpoch")) prefs.getLong("alarm.lastReportedEpoch", 0L) else null,
+            prefs.getString("alarm.lastArmDeviceId", null), prefs.getString("alarm.lastReportedDeviceId", null),
+            prefs.getLong("alarm.lastArmAt", 0L), prefs.getLong("alarm.lastReportedAt", 0L), nowMs / 1000L) ?: return null
+        return Answer(held.takeIf { it != AlarmReadback.HOLDS_NONE }, wanted)
+    }
+
+    /**
+     * Whether the strap did not take the alarm, for every screen and widget that names the next one (iOS
+     * `NextStrapAlarm.strapRefuses`). Reads what the connection stored, so it also holds while no strap is connected.
+     */
+    fun strapRefuses(prefs: SharedPreferences, nowMs: Long = System.currentTimeMillis()): Boolean {
+        val held = answer(prefs, nowMs)?.let { it.heldEpoch ?: AlarmReadback.HOLDS_NONE }
+        return AlarmReadback.strapRefuses(prefs.getInt(KEY, 0), held,
+                                          (nowMs - prefs.getLong("alarm.lastReportedAt", 0L)) / 1000L)
+    }
 
     /**
      * An alarm goes out to [deviceId]. Call before `alarm.lastArmDeviceId` is rewritten: a count belongs to one strap,

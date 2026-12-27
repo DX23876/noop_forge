@@ -6510,10 +6510,14 @@ public final class BLEManager: NSObject, ObservableObject {
         send(.getAlarmTime, payload: [0x01])
     }
 
+    /// The strap answered what alarm it holds. For what shows the next alarm with the app closed.
+    var onAlarmAnswered: (() -> Void)?
+
     /// The strap answered the readback with another time, or with none: clear what it holds, then send the
     /// wake time again, one command at a time with room for each answer. The first arm goes out in one burst
     /// with the clock, and in DX23876/noop_forge#165 its SET got no answer at all while the older alarm stayed.
     private func repeatRefusedArm(_ verdict: AlarmReadback.Verdict) {
+        onAlarmAnswered?()
         if AlarmReadback.clearsRejectionStreak(verdict), !alarmClearedForRepeat, let kept = sentArm {
             // Two arms in quick succession: the first one's readback looked like a refusal of the second. The
             // strap has the right time after all, so a repeat that has not begun is called off.
@@ -6555,6 +6559,9 @@ public final class BLEManager: NSObject, ObservableObject {
     /// strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports at a glance.
     private func recordAlarmArm(sentEpoch: Int) {
         let d = UserDefaults.standard
+        // A count of refusals belongs to one strap. A 5.0/MG is never read back, so a count carried over from a 4.0
+        // could not end (Android: `AlarmRefusals.onArm`).
+        if d.string(forKey: "alarm.lastArmDeviceId") != deviceId { d.set(0, forKey: "alarm.rejectStreak") }
         d.set(sentEpoch, forKey: "alarm.lastArmSentEpoch")
         // #1706: WHICH strap this arm went to. Without it the export, and the reject streak, compare
         // this epoch against a readback that on a multi-strap install may be a different device.

@@ -533,6 +533,17 @@ final class AppModel: ObservableObject {
             AppModel.postSmartAlarm()
             self.applySmartAlarm()
         }
+        #if os(iOS)
+        // The Tonight widget names the next alarm with the app closed. Once it is settled whether the strap took the
+        // alarm, it is written again, so an alarm the strap refused does not stand there as set.
+        ble.onAlarmAnswered = { [weak self] in
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(AlarmReadback.settledAfter + 1) * 1_000_000_000)
+                guard let self else { return }
+                TonightWidgetPublisher.publish(from: self)
+            }
+        }
+        #endif
         // Strap battery alerts (#368): low-battery warning + full-charge note. The notifier self-gates
         // on the user's setting and the OS authorization, and carries its own persisted once-per-
         // crossing state, so feeding it every battery reading is safe.

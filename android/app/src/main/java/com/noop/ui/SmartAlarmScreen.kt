@@ -81,7 +81,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     // A Health Connect watch is the active device: there is no strap to arm, so what needs one stays out.
     val watch = vm.watchActive()
     val strapAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
-    val alarmRefused = rememberAlarmRefused()
+    val alarmRefused = rememberAlarmRefused() && !watch
 
     // True when exact alarms are permitted. Re-read on each (re)composition because the user can grant
     // it in Settings and come back — there's no result callback for this special-access permission.
@@ -98,14 +98,14 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     ) {
         // iOS `windowHero`: the next strap wake as large as it can be, how long until it goes off and the
         // evening nudge under it.
-        item { NextWakeHero(vm) }
+        item { NextWakeHero(vm, strapRefuses = alarmRefused) }
 
         // iOS `strapNotSwitchedOnCard`: right under the time the strap will not keep yet.
         if (!watch) item { StrapNotSwitchedOnCard(vm) }
 
         // iOS `strapRejectedCard`. Either switch arms the strap's one alarm, so either one can be let down by a
         // strap that refuses it.
-        if (alarmRefused && (strapAlarm || buzzWhoop4) && !watch) item { StrapAlarmRefusedCard() }
+        if (alarmRefused && (strapAlarm || buzzWhoop4)) item { StrapAlarmRefusedCard() }
 
         // The guaranteed-wake card always shows so the safety promise is the first thing read.
         item {
@@ -264,7 +264,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // here from Automations so every wake/alarm control sits on the one Alarms screen instead of being
         // conflated with the wind-down reminder. Distinct from "Buzz WHOOP 4" above, which arms the strap
         // at the PHONE alarm's time; this card is the strap's standalone schedule.
-        item { if (watch) StrapAlarmNeedsStrapCard() else StrapAlarmCard(vm) }
+        item { if (watch) StrapAlarmNeedsStrapCard() else StrapAlarmCard(vm, strapRefuses = alarmRefused) }
 
         // #821: the "how the smart wake works" explainer sat in the MIDDLE of the page (between the wake-alarm
         // settings and the strap alarm), which read as an interruption. It's reference detail, not a control,
@@ -280,7 +280,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
  * figures cannot disagree with what the strap was sent.
  */
 @Composable
-private fun NextWakeHero(vm: AppViewModel) {
+private fun NextWakeHero(vm: AppViewModel, strapRefuses: Boolean) {
     val context = LocalContext.current
     val smartAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
     val alarmMinutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
@@ -291,7 +291,8 @@ private fun NextWakeHero(vm: AppViewModel) {
     // A 5/MG arms the strap alarm only with Experimental probes on (#111); otherwise there is nothing to count to.
     val whoop5AlarmAllowed by vm.whoop5StrapAlarmAllowed.collectAsStateWithLifecycle()
     val whoop5 by vm.strapIsFiveMg.collectAsStateWithLifecycle()
-    val willArm = smartAlarm && (!whoop5 || whoop5AlarmAllowed)
+    // Nor to an alarm the strap did not take: the card below says so.
+    val willArm = smartAlarm && (!whoop5 || whoop5AlarmAllowed) && !strapRefuses
     val nowMs by produceState(initialValue = System.currentTimeMillis()) {
         while (true) {
             value = System.currentTimeMillis()
@@ -361,7 +362,7 @@ private fun NextWakeHero(vm: AppViewModel) {
  * new home). Functions are untouched: it drives the same `viewModel.setSmartAlarm*` calls as before.
  */
 @Composable
-private fun StrapAlarmCard(vm: AppViewModel) {
+private fun StrapAlarmCard(vm: AppViewModel, strapRefuses: Boolean) {
     val context = LocalContext.current
     val smartAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
     val alarmMinutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
@@ -414,12 +415,14 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                     val plan by produceState<com.noop.core.CoreAlarm.Plan?>(null, smartAlarm, followsPhone, followedEpoch) {
                         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.strapAlarmPlan() }
                     }
-                    val fireLabel = plan?.fireEpochSec?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
+                    val fireLabel = plan?.fireEpochSec?.takeIf { !strapRefuses }?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
                     Text(
                         if (plan == null) {
                             ""
                         } else if (fireLabel != null) {
                             stringResource(R.string.phone_alarm_follow_next, fireLabel)
+                        } else if (strapRefuses) {
+                            StudioText.t("Strap alarm not set")
                         } else {
                             stringResource(R.string.phone_alarm_follow_none)
                         },
@@ -496,17 +499,24 @@ private fun StrapAlarmCard(vm: AppViewModel) {
 
 // MARK: - Cards
 
-/** Whether the strap keeps refusing the alarm, live: the answer can arrive while the page is open. */
+/** Whether the strap did not take the alarm, live: the answer can arrive while the page is open, and it is judged once
+ *  the repeats had their time (`AlarmReadback.SETTLED_AFTER_S`). */
 @Composable
 private fun rememberAlarmRefused(): Boolean {
     val prefs = NoopPrefs.of(LocalContext.current)
-    var refused by remember { mutableStateOf(AlarmRefusals.shouldWarn(prefs)) }
+    var refused by remember { mutableStateOf(AlarmRefusals.strapRefuses(prefs)) }
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == AlarmRefusals.KEY) refused = AlarmRefusals.shouldWarn(prefs)
+            if (key == null || key.startsWith("alarm.")) refused = AlarmRefusals.strapRefuses(prefs)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    androidx.compose.runtime.LaunchedEffect(prefs) {
+        while (true) {
+            kotlinx.coroutines.delay(10_000L)
+            refused = AlarmRefusals.strapRefuses(prefs)
+        }
     }
     return refused
 }
@@ -541,14 +551,29 @@ private fun StrapNotSwitchedOnCard(vm: AppViewModel) {
 /** The strap keeps another alarm than the one sent (iOS `strapRejectedCard`, same words). */
 @Composable
 private fun StrapAlarmRefusedCard() {
+    val context = LocalContext.current
+    val answer = AlarmRefusals.answer(NoopPrefs.of(context), System.currentTimeMillis())
     NoopCard(padding = 20.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground,
                  modifier = Modifier.size(20.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(StudioText.t("Your strap isn't accepting the alarm"), style = NoopType.headline, color = Palette.textPrimary)
+                if (answer != null) {
+                    val day24 = ClockPrefs.uses24Hour(context)
+                    val wanted = phoneAlarmFireLabel(answer.wantedEpoch, day24)
+                    Text(
+                        if (answer.heldEpoch == null) {
+                            StudioText.t("Your strap last reported no alarm, so it will not buzz at %@.", wanted)
+                        } else {
+                            StudioText.t("Your strap last reported an alarm for %@, not for %@.",
+                                         phoneAlarmFireLabel(answer.heldEpoch, day24), wanted)
+                        },
+                        style = NoopType.subhead, color = Palette.textPrimary,
+                    )
+                }
                 Text(
-                    StudioText.t("The strap keeps reporting a different time than Forge sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes."),
+                    StudioText.t("Set an alarm on your phone until this is solved. Forge sends the time again whenever the strap connects. If it keeps happening, restart the strap on the Devices page or charge it fully."),
                     style = NoopType.footnote, color = Palette.textSecondary,
                 )
             }
