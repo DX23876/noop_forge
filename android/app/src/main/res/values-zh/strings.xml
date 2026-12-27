@@ -205,7 +205,6 @@
     <string name="l10n_automations_screen_from_3f66052a">自</string>
     <string name="l10n_automations_screen_haptic_coaching_e2fab286">震动指导</string>
     <string name="l10n_automations_screen_hr_zone_coaching_9306e6e1">心率区间震动指导</string>
-    <string name="l10n_automations_screen_illness_early_warning_453ab477">疾病预警</string>
     <string name="l10n_automations_screen_inactivity_reminder_ca49b1ba">久坐提醒</string>
     <string name="l10n_automations_screen_nap_detection_ca2dedf5">小睡侦测</string>
     <string name="l10n_automations_screen_no_naps_to_review_detected_naps_2e82e9fc">暂无待回顾的小睡记录。手环同步历史数据后，这里将显示系统侦测到的小睡。</string>
@@ -213,8 +212,6 @@
     <string name="l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8">低电量与充满电时发出提醒</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">仅在活动时段生效</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">个性化每日起床时间</string>
-    <string name="l10n_automations_screen_predictive_runtime_warning_4d85f5a6">续航预估告警</string>
-    <string name="l10n_automations_screen_re_nudge_every_646023cd">再次提醒间隔</string>
     <string name="l10n_automations_screen_recovery_buzz_1abc9a51">恢复达标震动</string>
     <string name="l10n_automations_screen_reset_44c57abd">重置</string>
     <string name="l10n_automations_screen_sitting_for_e464c472">已连续静坐</string>
@@ -714,11 +711,8 @@
     <string name="l10n_scoring_guide_screen_close_bbfa773e">关闭</string>
     <string name="l10n_scoring_guide_screen_every_score_carries_a_small_honesty_e5b722eb">每个评分都带有一个可信度标签。如果显示“校准中”，说明 Forge 仍在了解您的个人基线。</string>
     <string name="l10n_scoring_guide_screen_got_it_5b8027fa">明白了</string>
-    <string name="l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7">Forge 有多确定？ · 可靠 · 采集中 · 校准中</string>
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">评分是如何计算的</string>
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">Forge 每天会为您提供三个维度的评分 (Recovery、Strain 与 Sleep)，每项满分为 100。</string>
-    <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">这些是来自消费级手环的独立近似值，基于开放科学构建，并非医疗建议，也不是 WHOOP 的官方评分。</string>
-    <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">对比 WHOOP</string>
     <string name="l10n_settings_screen_12_hour_41c18ba0">12 小时制</string>
     <string name="l10n_settings_screen_24_hour_18e86819">24 小时制</string>
     <string name="l10n_settings_screen_clock_04f6b3ea">时钟</string>
@@ -1349,7 +1343,6 @@
     <string name="l10n_settings_screen_buzz_the_time_on_your_strap_06fc879d">在手环上通过震动播报时间</string>
     <string name="l10n_settings_screen_cancel_77dfd213">取消</string>
     <string name="l10n_settings_screen_charge_d4e1aee4">充能(Recovery)</string>
-    <string name="l10n_settings_screen_charge_effort_and_rest_and_how_d2c423a4">充能(Recovery)、负荷(Strain)与恢复(Sleep)，以及它们与官方 WHOOP 指标的区别</string>
     <string name="l10n_settings_screen_check_for_updates_736b9062">检查更新</string>
     <string name="l10n_settings_screen_checking_820d6004">正在检查…</string>
     <string name="l10n_settings_screen_couldn_t_check_try_again_b3c885d9">检查更新失败。请重试。</string>
@@ -1378,9 +1371,7 @@
     <string name="l10n_settings_screen_max_heart_rate_3d4ed858">最大心率</string>
     <string name="l10n_settings_screen_measurement_system_701d765d">单位制式</string>
     <string name="l10n_settings_screen_motion_aware_wake_refinement_67a91e47">引入体动感知的清醒时间修正算法</string>
-    <string name="l10n_settings_screen_noop_is_not_a_medical_device_ab32ef7e">Forge 不是医疗设备。它提供的数据仅供参考和个人洞察之用，不能用于诊断、治疗、治愈或预防任何疾病。如需医疗建议，请咨询专业医生。</string>
     <string name="l10n_settings_screen_offer_a_breath_automatically_6c709dee">适时自动推荐呼吸放松训练</string>
-    <string name="l10n_settings_screen_open_source_ble_reverse_engineering_work_40062271">致敬开源 BLE 逆向工程社区，感谢各位的付出。</string>
     <string name="l10n_settings_screen_profile_ff4fc027">个人资料</string>
     <string name="l10n_settings_screen_project_home_source_994627c1">项目主页与源码</string>
     <string name="l10n_settings_screen_recalibrate_aaa989ea">重新校准</string>
@@ -2085,19 +2076,11 @@
     <string name="today_driver_a11y">%1$s，%2$s，%3$s，%4$s 分，%5$s</string>
     <string name="scoring_guide_daily_scores">你的每日评分</string>
     <string name="scoring_guide_three_scores">三项评分</string>
-    <string name="scoring_guide_intro_body">Forge 每天提供三项评分：Recovery、负荷和Sleep，均为 0–100 分。评分依据手环信号和已发表的运动科学在设备上计算。它们是独立估算，并非 WHOOP 的私有评分，因此趋势可能相似，但数值不会完全一致。</string>
     <string name="scoring_guide_charge_headline">Recovery：你的恢复情况如何？</string>
-    <string name="scoring_guide_charge_body">Recovery主要依据 HRV 与个人基线的对比，同时考虑静息心率、昨晚的Sleep、呼吸和皮肤温度。HRV 越高，Recovery越高。Forge 需要几个夜晚学习基线；在此之前会显示“校准中”。</string>
-    <string name="scoring_guide_charge_vs_whoop" formatted="false">理念与 WHOOP 的 Recovery % 相似，但权重和基线计算由我们独立设计并公开说明。</string>
     <string name="scoring_guide_effort_headline">Strain：你的心脏工作得有多辛苦？</string>
-    <string name="scoring_guide_effort_body">你的心血管负荷。每一分钟的心率越接近你的最大心率，计入就越多：按你的心率储备（Karvonen）计算，介于你夜间的静息心率和 Forge 从你的训练中学到的最大心率（或你自己输入的值）之间。一天的负荷落在一条根据 3,760 次训练拟合、顶部有柔性上限的 0-100 曲线上，因此轻松的日子分数较低，100 始终无法达到。低于心率储备一半的心率不计入当天，所以长时间站立和走动不会累积成艰苦的一天。训练本身仍计入较轻松的分钟；一天的值绝不低于当天最强的一次训练。</string>
-    <string name="scoring_guide_effort_vs_whoop">与 WHOOP 的 Day Strain（0–21）是同一种心血管负荷思路。曲线根据大家分享的 3,760 次训练中 WHOOP 自己的 Strain 拟合，顶部从 21 重新缩放到 100，使三个分数共用一个刻度。</string>
     <string name="scoring_guide_rest_headline">Sleep：你的睡眠恢复效果如何？</string>
-    <string name="scoring_guide_rest_body">Sleep综合睡眠时长与个人需求、睡眠效率、恢复性深睡和 REM，以及入睡和起床时间的规律性。</string>
-    <string name="scoring_guide_rest_vs_whoop" formatted="false">理念与 WHOOP 的 Sleep Performance % 相似，但计算方法由我们独立设计。</string>
     <string name="scoring_guide_solid">可靠</string>
     <string name="scoring_guide_building">建立中</string>
-    <string name="scoring_guide_confidence_body">每项评分都会显示可靠性。“校准中”表示 Forge 正在学习基线或需要更多数据；“建立中”表示数据足以评分但仍有限；“可靠”表示输入齐全。如果无法可靠计算，Forge 会留空而不是猜测。</string>
     <string name="sleep_delete_user_edited_body">移除此次睡眠并重新计算当天数据。之后几秒内可以撤销。</string>
     <string name="sleep_delete_recorded_body">移除此次已记录的睡眠并重新计算当天数据。Forge 不会在此时间段内重新检测睡眠。之后几秒内可以撤销。</string>
     <string name="settings_waist_footnote_unset">可选 · VO₂max 由约 4 晚的心率数据构建；腰围可让它更准确。健康年龄本身并不需要它。请在肚脐高度绕腰一周测量。</string>
@@ -2285,7 +2268,6 @@
     <string name="raw_diag_export_log">导出被动记录和手环日志</string>
     <string name="ground_truth_marker_times">标记 %1$s · 当前 %2$s</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">自动检查</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Forge 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在你的收件箱中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">Forge %1$s 可用</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">你当前使用 %1$s。打开「设置」并使用「检查更新」查看新增内容并下载 %2$s。</string>
     <string name="crash_recovery_title">Forge 意外停止</string>
@@ -2392,7 +2374,6 @@
     <string name="l10n_live_workout_screen_cancel_77dfd213">取消</string>
     <string name="l10n_live_workout_screen_end_this_workout_4869c76a">结束此次运动？</string>
     <string name="l10n_live_workout_screen_this_stops_recording_and_saves_what_3e17a23e">这将停止记录并保存目前已采集的内容，且无法继续。</string>
-    <string name="l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b">已达到最佳负荷</string>
     <string name="l10n_app_changelog_optimal_strain_alerts_faster_history_sync_6488a27a">最佳负荷提醒、更快的历史同步，以及一批准确性修复</string>
     <string name="l10n_workouts_screen_heart_rate_recovery_516">心率恢复</string>
     <string name="l10n_workouts_screen_after_high_intensity_effort_516">高强度运动之后</string>
@@ -2631,19 +2612,13 @@
     <string name="forge_settings_imports">导入</string>
     <string name="forge_settings_data_sources_detail">WHOOP 历史、Apple 健康与 Health Connect</string>
     <string name="forge_settings_guides">指南</string>
-    <string name="forge_settings_diagnostics">诊断</string>
     <string name="forge_settings_test_centre_detail">测试、手环日志与报告</string>
     <string name="forge_settings_wellness_detail">可选健康信号，默认关闭</string>
     <string name="forge_settings_advanced_detail">探测、诊断、原始传感器导出与趋势报告</string>
     <string name="forge_settings_background">背景</string>
     <string name="forge_settings_day_sky">随时间变化的天空</string>
-    <string name="forge_settings_day_sky_detail">在今天、睡眠等页面后方显示随时间变化的天空。关闭后为纯深色背景。</string>
     <string name="forge_settings_sky_behind_cards">卡片后方的天空</string>
-    <string name="forge_settings_sky_behind_cards_detail">将天空延伸到每张卡片后方，透明卡片可透出天空。需要开启随时间变化的天空。</string>
-    <string name="forge_settings_transparent_cards">透明卡片</string>
-    <string name="forge_settings_transparent_cards_detail">让背景透过每张卡片显现。可在下方调整透出程度。</string>
     <string name="forge_settings_card_transparency">卡片透明度</string>
-    <string name="forge_settings_card_transparency_detail">卡片（心率、关键指标、Recovery 数据、…）的透明程度。左 = 不透明，右 = 透明。</string>
     <string name="forge_sp_on">开</string>
     <string name="forge_lab_rhythm">日节律</string>
     <string name="forge_lab_rhythm_detail">WHOOP 5.0 和 MG。你一周内日常活动的变化，与大型研究对比，得出节律年龄。需要连续三天昼夜佩戴。测试版，不是医学年龄。</string>
@@ -4305,7 +4280,6 @@
     <string name="forge_st_weight_unit">重量单位</string>
     <string name="forge_st_kg">千克 (kg)</string>
     <string name="forge_st_lb">磅 (lb)</string>
-    <string name="forge_st_weight_unit_note">仅更改训练中的输入和显示。已保存的重量仍以千克存储，因此切换单位不会改写任何训练。</string>
     <string name="forge_st_new_sets">新动作的组数：%1$d</string>
     <string name="forge_st_rest_times">休息时间</string>
     <string name="forge_st_default_rest">默认休息：%1$d 秒</string>
@@ -4328,7 +4302,6 @@
     <string name="forge_st_level_clear">仅明确的</string>
     <string name="forge_st_notify">通知我</string>
     <string name="forge_st_notify_note">每天最多两条，夜间不提醒。</string>
-    <string name="forge_st_units_note">体重、距离和温度单位在“语言与单位”中。</string>
     <string name="forge_tr_this_week">本周</string>
     <string name="forge_tr_last_week">上周</string>
     <string name="forge_tr_days_of_7">%1$d/7 天</string>
@@ -4453,7 +4426,6 @@
     <string name="forge_ef_rpe_note">主观用力程度：10 表示毫无余力。</string>
     <string name="forge_st_set_effort">每组用力程度</string>
     <string name="forge_st_off">关闭</string>
-    <string name="forge_st_set_effort_note">RIR 表示保留的次数；RPE 以 1 到 10 为一组评分。“关闭”会隐藏每组的输入，并保留已记录的评分。</string>
     <string name="forge_ef_use">使用 %1$s</string>
     <string name="forge_ef_exact">精确数值</string>
     <string name="forge_ef_not_rated">未评分</string>
@@ -4764,14 +4736,12 @@
     <string name="forge_h_off_label">超出常规范围</string>
     <string name="forge_h_off_title">%1$s 超出了你的常规范围</string>
     <string name="forge_h_off_last_night">昨晚 %1$s %2$s。%3$s。</string>
-    <string name="forge_h_off_baseline">偏离基线</string>
     <string name="forge_h_off_typical">超出范围</string>
     <string name="forge_health_trends_sub">数月的 Recovery、Strain 和 Sleep</string>
     <string name="forge_health_all_metrics_sub">每项指标，自由比较</string>
     <string name="forge_h_badge_in_range">在你的范围内</string>
     <string name="forge_range_above">高于你的范围</string>
     <string name="forge_range_below">低于你的范围</string>
-    <string name="forge_h_badge_typical">典型范围</string>
     <string name="forge_h_badge_estimated">估计的</string>
     <string name="forge_sleep_nav">%1$s · %2$s 至 %3$s</string>
     <string name="forge_sleep_days">%1$s 至 %2$s</string>
@@ -5444,7 +5414,6 @@
     <string name="forge_hv_weekly_sub">回顾你的一周</string>
     <string name="forge_hh_rhythm_sub">根据全天活动得出的节律年龄</string>
     <string name="forge_hh_daily_rhythm">日常节律</string>
-    <string name="forge_hh_trends_sub">数月的 Recovery、Strain 和 Sleep</string>
     <string name="forge_hh_last7">过去 7 天</string>
     <string name="forge_hh_areas">领域</string>
     <string name="forge_you_achievements">成就</string>
@@ -6064,9 +6033,6 @@
     <string name="forge_so_volume">体积</string>
     <string name="forge_so_tonnes_week">每周举起的吨数</string>
     <string name="forge_so_volume_spoken">每周训练量</string>
-    <string name="forge_so_change_same">与前四周大致相同。</string>
-    <string name="forge_so_change_up">比前四周增加 %1$d %%。</string>
-    <string name="forge_so_change_down">比前四周减少 %1$d %%。</string>
     <string name="forge_so_minutes">%1$d 分钟</string>
     <string name="forge_more_what_works">什么有效</string>
     <string name="forge_more_heart_rhythm">心律</string>
@@ -6303,12 +6269,10 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
 把每条序列画成相对其自身首次测量的变化，能诚实地把它们放到同一尺度上，也回答了人们真正关心的问题：体重不动时腰围是否在变——而这正是脂肪减少与水分变化的区别所在。</string>
     <string name="forge_lab_stress_baseline">个人压力基线</string>
     <string name="forge_lab_stress_baseline_note">将你每小时的压力与你平常的日子比较，而不是与同一天的平静时段比较。需要佩戴几天。目前仅基于一个人调校。从不影响恢复或疾病评分。</string>
-    <string name="forge_ap_color_profile">颜色配置</string>
     <string name="forge_ap_colorful">多彩</string>
     <string name="forge_ap_lumen">Lumen</string>
     <string name="forge_ap_anvil">铁砧</string>
     <string name="forge_ap_reduce_motion">减弱动态效果</string>
-    <string name="forge_ap_reduce_motion_note">让液态仪表、天空和倾斜响应保持静止，并关闭驱动它们的运动传感器。省电。低电量模式和系统的“减弱动态效果”设置已经会这样做。</string>
     <string name="forge_ap_score_rings">评分圆环</string>
     <string name="forge_ap_living">灵动</string>
     <string name="forge_ap_classic">经典</string>
@@ -6320,12 +6284,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="forge_ap_gauge">仪表</string>
     <string name="forge_ap_level">填充</string>
     <string name="forge_ap_no_ring">无圆环</string>
-    <string name="forge_ap_rings_living_detail">灵动圆环会移动和呼吸。</string>
-    <string name="forge_ap_rings_classic_detail">静止圆环，带柔和渐变，更省电。</string>
-    <string name="forge_ap_rings_colored_detail">扁平圆环，颜色清晰：Recovery 按数值从红到绿，Strain 为蓝色，Sleep 为浅蓝色。保持静止，更省电。</string>
-    <string name="forge_ap_rings_from_theme_detail">圆环跟随你选择的主题。选择自带圆环的主题时，会恢复为此设置。</string>
-    <string name="forge_ap_rings_still_detail">静止的圆环，更省电。</string>
-    <string name="forge_ap_rings_figure_detail">只显示数字和图标，没有圆环。</string>
     <string name="forge_ap_motion">运动</string>
     <string name="forge_log_photo">照片</string>
     <string name="forge_log_photo_question">这是一张我想记录的照片，比如一顿饭或训练屏幕。说说你看到了什么，以及我可以记录什么。估算请标明是估算，不要自行记录任何内容。</string>
@@ -7178,7 +7136,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsw4_wake_check">清醒检查</string>
     <string name="fsw4_wake_note">只有在你走动或改变姿势时才算作清醒。仅心率上升仍视为浅睡。运动数据过少的夜晚会跳过。从下一晚开始生效。</string>
     <string name="fsw4_style">风格</string>
-    <string name="fsw4_style_blurb">浅色、深色或跟随系统，以及强调色、圆环和图标。</string>
     <string name="fsw4_system">系统</string>
     <string name="fsw4_backup_group">备份与还原</string>
     <string name="fsw4_imports_blurb">Forge 读取的其他来源及其占用的空间。</string>
@@ -7233,7 +7190,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsw2_lim_no">否</string>
     <string name="fsw2_lim_a11y_mg">%1$s：WHOOP 4.0 %2$s，5.0 %3$s，MG %4$s</string>
     <string name="fsw2_lim_col_mg">MG</string>
-    <string name="fsp1_profile_blurb">这些数据为你的心率区间、卡路里估算和恢复基线提供支撑。请保持它们准确。</string>
     <string name="fsp1_sex_nonbinary">非二元性别</string>
     <string name="fsp1_body_formula">身体成分公式</string>
     <string name="fsp1_formula_male">男性公式</string>
@@ -7255,7 +7211,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsp1_zones_row">心率区间</string>
     <string name="fsp1_zones_standard">标准区间</string>
     <string name="fsp1_zones_custom">自定义 · %1$s</string>
-    <string name="fsp1_zones_note">每个区间从最大心率的多大比例开始。会改变你看到的区间和教练安排的区间，但不影响 Strain 分数。</string>
     <string name="fsp1_hz_title">自定义你的区间</string>
     <string name="fsp1_hz_max">最大心率 %1$d bpm</string>
     <string name="fsp1_hz_what">这是什么</string>
@@ -7372,7 +7327,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsp3_dt_moments">近期时刻</string>
     <string name="fsp3_hc_blurb">凭感觉训练。手环会震动提醒，你无需盯着屏幕。</string>
     <string name="fsp3_hc_ceiling">心率上限</string>
-    <string name="fsp3_hc_ceiling_help">平滑后的心率达到上限时振动。</string>
     <string name="fsp3_hc_source">上限来源</string>
     <string name="fsp3_hc_source_help">使用个人资料中的心率区间，或独立的固定心率值。</string>
     <string name="fsp3_hc_source_zone">个人资料区间</string>
@@ -7391,43 +7345,28 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsp3_hc_disclaimer">需要已连接且正在佩戴的腕带和最新心率数据。这是训练辅助功能，并非医疗监测，可能延迟响应或漏掉读数。</string>
     <string name="fsp3_hc_recovery">恢复后提示</string>
     <string name="fsp3_hc_recovery_help">心率回落到上限以下时振动一次。</string>
-    <string name="fsp3_hc_stress_help">静止时心率变异性下降，应用可能会建议你花一分钟做呼吸练习。这不是诊断。</string>
-    <string name="fsp3_hc_nudge">自动提醒</string>
-    <string name="fsp3_hc_nudge_help">向手机发送通知，并在应用内提示你做呼吸练习。</string>
     <string name="fsp3_hc_resonance">使用我的共振节奏</string>
-    <string name="fsp3_hc_resonance_help">使用上次测得的呼吸节奏，若无记录则每分钟呼吸 5.5 次。</string>
     <string name="fsp3_nap_detail">根据手环的运动识别可能的白天小睡，并请你确认。</string>
     <string name="fsp3_wrist_blurb">让 Forge 为你在下方开启的事项轻拍手腕，这样你可以放下手机，依然感知重要的事。</string>
     <string name="fsp3_wrist_master_help">控制应用通知、训练提示和指导的手环振动。</string>
     <string name="fsp3_wrist_apps">应用通知</string>
-    <string name="fsp3_in_blurb">每次同步历史记录时会检查活动情况，提醒可能延迟一到两次同步。如需手环振动，请在“应用通知 → NOOP Forge”中开启久坐提醒。</string>
     <string name="fsp3_in_enable_help">连续静坐达到设定时长后向手机发送通知。</string>
     <string name="fsp3_in_sitting_help">久坐多少分钟后发出第一次提醒。</string>
     <string name="fsp3_in_renudge_help">如果仍在静坐，按此间隔重复提醒。</string>
-    <string name="fsp3_in_active_help">仅在你的活跃时段发出提醒。</string>
     <string name="fsp3_in_to">至</string>
     <string name="fsp3_in_start_a11y">活跃时段开始</string>
     <string name="fsp3_in_end_a11y">活跃时段结束</string>
-    <string name="fsp3_il_blurb">将你的静息心率、HRV、皮肤温度和呼吸与你自己的 28 天基线进行比对。在设备本地运行且为近似值：仅供参考，并非诊断。</string>
-    <string name="fsp3_il_toggle_help">有 14 天的历史数据后，若至少两项指标同时发生变化，每天最多显示一次横幅并发送一次通知。</string>
     <string name="fsp3_hi_blurb">健康信息根据本机数据计算，仅供参考。</string>
     <string name="fsp3_hi_show_help">在“今天”和“健康”中显示周期卡片。关闭即可完全隐藏——这是个人选择，绝不基于年龄。你可以随时在此重新开启。</string>
     <string name="fsp3_hi_cycle_help">根据你每晚的皮肤温度粗略读取月经周期阶段，完全在这部手机上完成。仅供了解：不是避孕手段，不是生育预测，也不是医疗服务。该卡片显示在「健康」中。</string>
-    <string name="fsp3_hi_rhythm">节律可视化（实验性）</string>
     <string name="fsp3_hi_rhythm_help">一幅实验性的逐拍心跳节律图。它不是心电图，也不是诊断。在显示任何内容之前，你需要先阅读并接受一份实验性说明。</string>
     <string name="fsp3_hi_open">打开「节律」</string>
     <string name="fsp3_ba_blurb">手环电量低（15%）时收到通知，好在今晚前充上电；充满时也会通知。</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">每个充电周期在电量达到 15% 和 100% 时各通知一次。</string>
-    <string name="fsp3_ba_predictive_help">电池续航还剩约一天时提醒，每个周期一次。</string>
     <string name="fsp3_st_title">疲劳目标</string>
-    <string name="fsp3_st_blurb">当你的 Strain 达到今天最佳负荷范围的下限时，每天提醒一次，该范围根据你的 Recovery 计算。</string>
     <string name="fsp3_st_toggle">当最佳负荷达到时通知。</string>
     <string name="fsp3_st_toggle_help">在手环同步后，在 Forge 分数计算当天（非精确秒数）。每天最多一次。</string>
     <string name="fsp3_st_toggle_help_watch">手表数据到达 Forge 且 Forge 完成当天评分后发送，而不是在你达到的那一秒。每天最多一次。</string>
-    <string name="fsp3_tl_title">训练负荷提醒</string>
-    <string name="fsp3_tl_blurb">当你过去七天的力量或有氧负荷明显高于平常时发送一次通知——与训练负荷显示的区间相同。</string>
     <string name="fsp3_tl_toggle">当某类负荷明显高于平常时通知</string>
-    <string name="fsp3_tl_toggle_help">每个高负荷阶段只通知一次：负荷回到平常后才会再次通知。它只描述负荷，从不评判好坏。</string>
     <string name="fsp3_tla_strength_title">力量负荷明显高于平常</string>
     <string name="fsp3_tla_strength_body">你过去七天的力量训练明显高于平常。这里只描述负荷——训练负荷会显示其依据。</string>
     <string name="fsp3_tla_cardio_title">有氧负荷明显高于平常</string>
@@ -7450,12 +7389,9 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsp4_bg_fit_label">适应</string>
     <string name="fsp4_bg_custom_photo">自定义照片</string>
     <string name="fsp4_bg_problem">Forge 无法读取该图像。请尝试其他照片或 JPEG、PNG 文件。</string>
-    <string name="fsp4_bg_photo_note">用你自己的照片替代天空，显示在每个页面后方。照片保留在这部手机上，从不上传。开启“透明卡片”即可透出照片。</string>
     <string name="fsp4_coach_animation">Coach 动画</string>
-    <string name="fsp4_coach_animation_note">今天页上的 Coach 按钮会轻轻跳动。关闭后保持静止。</string>
     <string name="fsp5_repair_title">如果分数看起来不对</string>
     <string name="fsp5_repair_blurb">Forge 会自动更新新数据。仅在分数看起来过时或不对时使用这些工具。</string>
-    <string name="fsp5_repair_ready">若最近的分析看起来已过时，可随时更新。</string>
     <string name="fsp5_repair_last_completed">上次完成：%1$s</string>
     <string name="fsp5_repair_recalculating">正在重新计算过去 21 天…</string>
     <string name="fsp5_repair_refreshing">正在刷新今日活动…</string>
@@ -7524,10 +7460,7 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="fsp6_about_check_note">点击时会到项目主页（GitHub）检查最新版本，不发送任何其他内容。</string>
     <string name="fsp6_about_support">支持本项目</string>
     <string name="fsp6_about_support_detail">可选：在 Ko-fi 上请开发者喝杯咖啡。无论如何 Forge 都免费。</string>
-    <string name="fsp6_about_intro">为你的 WHOOP 打造的独立伴侣应用。一切都留在这台设备上，你的历史、你的实时数据流、你的各项数值。不上传任何内容。Forge 是一个独立的实验性项目，并非 WHOOP 官方应用。</string>
     <string name="fsp6_about_built_on">构建于</string>
-    <string name="fsp6_about_proto4">johnmiddleton12/my-whoop · WHOOP 4.0 协议</string>
-    <string name="fsp6_about_proto5">b-nnett/goose · WHOOP 5.0 协议</string>
     <string name="fsp6_ack_intro">Forge 在其自身许可下使用以下第三方内容。一个领域(代码、数据、媒体)的许可并不等同于另一个领域的许可。</string>
     <string name="fsp6_ack_detail">Forge 在其自身许可下使用的第三方内容。</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge 基于 ryanbr 的 NOOP 及其贡献者的成果。以下贡献者的修复和功能是直接从他们自己的分支或拉取请求中采用到 NOOP Forge 的。来源列在 ATTRIBUTION.md 中。</string>
@@ -8016,11 +7949,7 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="diet_change_not_now">暂不</string>
     <string name="diet_talk_coach">和教练聊聊</string>
     <string name="diet_coach_opening">看看我的饮食计划，告诉我进展如何，你会改什么。</string>
-    <string name="forge_ap_motion_effect">动态效果</string>
-    <string name="forge_ap_motion_effect_note">移动手机时，今天页的圆环会倾斜并泛起波纹。关闭后保持自身的缓慢运动。</string>
     <string name="forge_ap_coloured_icons">彩色图标</string>
-    <string name="forge_ap_coloured_icons_note">像 Apple 健康一样为设置、更多、Coach 和目标中的图标上色。图表和警告保持原有颜色。关闭时控件保持蓝色。</string>
-    <string name="forge_ch_blurb">图表的外观。数据保持不变。</string>
     <string name="forge_ch_cards_title">图表</string>
     <string name="forge_ch_colours">图表颜色</string>
     <string name="forge_ch_trend">趋势图表</string>
@@ -8493,7 +8422,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="jb_remove_this_one">删除这一条</string>
     <string name="jb_separate">分开</string>
     <string name="jb_show_everything">显示全部</string>
-    <string name="jb_show_least">查看最没信息量的</string>
     <string name="jb_show_them">查看</string>
     <string name="jb_suggest_by_coach">由教练根据你的目标、聊天和无法解释的早晨挑选。</string>
     <string name="jb_suggest_computed">这些项目有充分依据，因为有几个状态差的早晨还没有解释。</string>
@@ -8657,7 +8585,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="forge_tw_planned_left">计划的 %2$d 次训练还剩 %1$d 次</string>
     <string name="forge_tw_all_planned_done">计划的训练已全部完成</string>
     <string name="forge_tg_your_goal_short">你的目标</string>
-    <string name="forge_tg_recommended_short">推荐</string>
     <string name="forge_tr_card_today">今天</string>
     <plurals name="forge_tr_training_days_week">
         <item quantity="other">每周 %1$d 个训练日</item>
@@ -8852,7 +8779,6 @@ Forge 不设定固定阈值，而是从你自己的序列中读取该部位连�
     <string name="forge_sl_hyp_title">阶段明细</string>
     <string name="forge_sl_hyp_style">风格</string>
     <string name="forge_sl_hyp_fill">填充</string>
-    <string name="forge_sl_hyp_garmin_fill">Garmin 填充</string>
     <string name="forge_sl_hyp_ribbon">色带</string>
     <string name="forge_sl_graph_hint">轻点一个阶段，与你近 30 天的常见范围比较。</string>
     <string name="forge_sl_graph_typical">%1$s · 通常为 %2$s 至 %3$s，%4$s。</string>

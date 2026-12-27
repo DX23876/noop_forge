@@ -35,7 +35,6 @@
     <string name="tl_copy_name">%1$s – kopia</string>
     <string name="tl_not_saved">Nie udało się zapisać motywu.</string>
     <string name="tl_no_folder">Nie udało się zapisać motywu, bo aplikacja nie ma na tym telefonie folderu na motywy.</string>
-    <string name="tl_entry_detail">Zrób własny motyw z dowolnego motywu albo importuj i eksportuj pliki motywów.</string>
     <string name="tl_new_theme">Nowy motyw</string>
     <string name="tl_edit_theme">Edytuj motyw</string>
     <string name="tl_discard_question">Odrzucić zmiany?</string>
