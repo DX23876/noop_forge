@@ -175,7 +175,7 @@ struct RootTabView: View {
         // Same for the redesign's pushed pages and sheets, which the board comparison captures one by one.
         if let i = args.firstIndex(of: "--demo-route"), i + 1 < args.count {
             // Effort and Rest take Today's values, so they are opened from the rings instead.
-            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress, "jetlag": .jetLag, "strengthchanges": .strengthChanges, "endurancestrength": .enduranceStrength, "trainingstudio": .trainingStudio, "race": .race]
+            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress, "jetlag": .jetLag, "strengthchanges": .strengthChanges, "endurancestrength": .enduranceStrength, "trainingstudio": .trainingStudio, "race": .race, "data": .data, "history": .history, "finishsetup": .finishSetup, "readylooks": .readyLooks]
             // The cycle demo turns cycle tracking on; the seeder adds the cycle with `--demo-cycle`.
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
@@ -202,6 +202,12 @@ struct RootTabView: View {
             case "learned":
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(ForgeRoute.learned)
+                _tabPaths = State(initialValue: paths)
+                _demoOpensProfileSheet = State(initialValue: true)
+            // The theme editor on a copy of Lumen, and the font picker: the two pages Appearance reaches by taps only.
+            case "sub-themeeditor", "sub-fontpicker":
+                var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
+                paths[4].append(args[i + 1].lowercased() == "sub-themeeditor" ? DemoCaptureRoute.themeEditor : DemoCaptureRoute.fontPicker)
                 _tabPaths = State(initialValue: paths)
                 _demoOpensProfileSheet = State(initialValue: true)
             case "accuracy":
@@ -234,7 +240,7 @@ struct RootTabView: View {
                     "sub-heartratesharing": (.strap, .heartRateSharing), "sub-bodymeasurements": (.profile, .bodyMeasurements),
                     "sub-applewatch": (.help, .appleWatchData), "sub-shortcuts": (.siri, .shortcutsExport),
                     "sub-warmupsteps": (.training, .warmupSteps), "sub-resttimer": (.training, .restRules),
-                    "sub-ownedweights": (.training, .ownedWeights),
+                    "sub-ownedweights": (.training, .ownedWeights), "sub-themelibrary": (.appearance, .themeLibrary),
                 ]
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let (page, sub) = subs[key] {
@@ -589,6 +595,8 @@ struct RootTabView: View {
                         case .strapHealth: StrapHealthView()
                         case .trainingSensors: TrainingSensorsView()
                         case .sensorTest: SensorTestView()
+                        case .themeEditor: DemoThemeEditorPage()
+                        case .fontPicker: DemoFontPickerPage()
                         }
                     }
                     .navigationDestination(for: ForgeSettingsRoute.self) { route in
@@ -2155,6 +2163,25 @@ enum DemoCaptureRoute: Hashable {
     case strapHealth
     case trainingSensors
     case sensorTest
+    case themeEditor
+    case fontPicker
+}
+
+/// The theme editor on a copy of Lumen, for a capture start (`--demo-route sub-themeeditor`). The copy is only built, not saved.
+private struct DemoThemeEditorPage: View {
+    var body: some View {
+        let theme = ThemeStore.theme(id: "lumen") ?? ThemeStore.fallback
+        let object = UserThemeStore.shared.duplicate(theme)
+        if let copy = UserThemeFiles.decode(object) {
+            SettingsThemeEditor(session: ThemeEditorSession(source: object, theme: copy, isNew: true)) {}
+        }
+    }
+}
+
+/// The font picker with nothing chosen, for a capture start (`--demo-route sub-fontpicker`).
+private struct DemoFontPickerPage: View {
+    @State private var family = ""
+    var body: some View { ThemeFontPicker(selection: $family) }
 }
 
 extension RootTabView {

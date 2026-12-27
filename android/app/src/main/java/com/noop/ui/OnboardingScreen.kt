@@ -145,7 +145,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     // throw the user back to page 1. By the page's name under a key of its own, never by its number: a setup left half way
     // under a version with other pages starts again at the welcome instead of landing on a page nobody meant.
     @Suppress("DEPRECATION")
-    var pageName by rememberSaveable(key = "forge.setup.page") { mutableStateOf(OnboardingPage.Welcome.name) }
+    var pageName by rememberSaveable(key = "forge.setup.page") {
+        mutableStateOf(com.noop.ui.forge.ForgeDemoStart.setupPage?.let { pages.getOrNull(it - 1)?.name } ?: OnboardingPage.Welcome.name)
+    }
     val pageIndex = pages.indexOfFirst { it.name == pageName }.coerceAtLeast(0)
     val page = pages[pageIndex]
     // What matters to the wearer, in tap order (onboarding round 7).

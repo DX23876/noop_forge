@@ -32,8 +32,17 @@ object ForgeDemoStart {
     const val EXTRA_FRESH = "demo_fresh"
     /** The state Strap Health shows in the demo flavour (iOS `--demo-strap noPulse`, `StrapHealthDemo`). */
     const val EXTRA_STRAP = "demo_strap"
+    /** What Today's message card is given (iOS has no twin): "0", "1", "2", "5" or "warning" (`demoMessages`). */
+    const val EXTRA_MESSAGES = "demo_messages"
     @Volatile
     var strapKind: String? = null
+        private set
+    @Volatile
+    private var messagesKind: String? = null
+    /** The page of the setup walk (1 to 11 for a strap) a demo start opens on: iOS `--onboarding-step`. Never stored. */
+    const val EXTRA_SETUP = "demo_setup"
+    @Volatile
+    var setupPage: Int? = null
         private set
     private const val TAG = "ForgeDemoStart"
 
@@ -51,6 +60,10 @@ object ForgeDemoStart {
     fun acceptFresh(context: Context, intent: android.content.Intent?) {
         if (!BuildConfig.DEMO_ROUTES) return
         strapKind = intent?.getStringExtra(EXTRA_STRAP)
+        messagesKind = intent?.getStringExtra(EXTRA_MESSAGES)
+        setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
+        // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
+        if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()
         if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
         fresh = true
         com.noop.ui.NoopPrefs.of(context).edit()
@@ -79,6 +92,41 @@ object ForgeDemoStart {
         object YearLetter : Target
         object StrengthChanges : Target
         object EnduranceStrength : Target
+        /** The plus sheet (iOS `--demo-route log`). */
+        object Log : Target
+        /** The More page with its search field focused (iOS `ForgeRoute.search`). */
+        object Search : Target
+        class Metric(val metric: com.noop.core.CoreRead.Metric) : Target
+        object FullDay : Target
+        class Score(val kind: com.noop.core.CoreScoreDay.Kind) : Target
+        /** The theme editor on a copy of Lumen, and the font picker (iOS `sub-themeeditor`, `sub-fontpicker`). */
+        object ThemeEditor : Target
+        object FontPicker : Target
+    }
+
+    /**
+     * What Today's message card is told it has to say, for a photo of each size of the stack: [EXTRA_MESSAGES] "0" (nothing),
+     * "1", "2", "5" messages, or "warning" (a night that moved, in front of two more). Null outside a demo start, so the card
+     * reads what the phone really has. The core's own `found` shape (`CoreTodayMessages.Found`).
+     */
+    internal fun demoMessages(): org.json.JSONObject? {
+        if (!BuildConfig.DEMO_ROUTES) return null
+        val kind = messagesKind ?: return null
+        val found = org.json.JSONObject()
+        fun news(n: Int) = org.json.JSONArray().apply {
+            for (i in 1..n) put(org.json.JSONObject().put("id", "demo-news-$i").put("title", "Demo message $i")
+                .put("body", "A line to show how message $i stands on the card."))
+        }
+        when (kind) {
+            "0" -> Unit
+            "warning" -> {
+                found.put("illness", org.json.JSONObject().put("title", "Your night moved").put("note", "A demo warning")
+                    .put("signals", org.json.JSONArray(listOf("Resting heart rate up", "HRV down"))))
+                found.put("whatsNew", news(2))
+            }
+            else -> found.put("whatsNew", news(kind.toIntOrNull()?.coerceIn(1, 9) ?: 1))
+        }
+        return found
     }
 
     /** Tab names as iOS's `--demo-tab` spells them. */
@@ -114,7 +162,9 @@ object ForgeDemoStart {
         "hydration" to MoreDest.Hydration, "alarms" to MoreDest.Alarms,
         "intelligence" to MoreDest.Scoring, "journal" to MoreDest.Journal,
         "trainingstudio" to MoreDest.TrainingStudio, "race" to MoreDest.Race,
+        "inbox" to MoreDest.Inbox, "history" to MoreDest.History, "data" to MoreDest.Data,
     )
+
 
     private val settingsSubs: Map<String, ForgeSettingsSub> = mapOf(
         "settings-devices" to ForgeSettingsSub.DevicesSources, "settings-scores" to ForgeSettingsSub.ScoringGuide,
@@ -133,6 +183,8 @@ object ForgeDemoStart {
         "sub-ownedweights" to ForgeSettingsSub.OwnedWeights,
         "howitworks" to ForgeSettingsSub.HowItWorks,
         "learned" to ForgeSettingsSub.Learned, "accuracy" to ForgeSettingsSub.Accuracy,
+        "sub-themelibrary" to ForgeSettingsSub.ThemeLibrary, "readylooks" to ForgeSettingsSub.ReadyLooks,
+        "finishsetup" to ForgeSettingsSub.FinishSetup,
     )
 
     /** Route names as iOS's `--demo-route` spells them; null when this app has no page for the name. */
@@ -158,6 +210,17 @@ object ForgeDemoStart {
             key == "yearletter" -> Target.YearLetter
             key == "strengthchanges" -> Target.StrengthChanges
             key == "endurancestrength" -> Target.EnduranceStrength
+            key == "log" -> Target.Log
+            key == "search" -> Target.Search
+            key == "fullday" -> Target.FullDay
+            key == "charge" -> Target.Score(com.noop.core.CoreScoreDay.Kind.Charge)
+            key == "forge-effort" -> Target.Score(com.noop.core.CoreScoreDay.Kind.Effort)
+            key == "forge-rest" -> Target.Score(com.noop.core.CoreScoreDay.Kind.Rest)
+            key == "sub-themeeditor" -> Target.ThemeEditor
+            key == "sub-fontpicker" -> Target.FontPicker
+            key == "metric-hrv" -> Target.Metric(com.noop.core.CoreRead.Metric.Hrv)
+            key == "metric-recovery" -> Target.Metric(com.noop.core.CoreRead.Metric.Charge)
+            key == "metric-steps" -> Target.Metric(com.noop.core.CoreRead.Metric.Steps)
             else -> moreRoutes[key]?.let { Target.More(it) }
         }
     }
@@ -165,7 +228,8 @@ object ForgeDemoStart {
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
         moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery",
-              "jetlag", "yearletter", "strengthchanges", "endurancestrength")
+              "jetlag", "yearletter", "strengthchanges", "endurancestrength", "log", "search", "fullday", "charge", "forge-effort",
+              "forge-rest", "sub-themeeditor", "sub-fontpicker", "metric-hrv", "metric-recovery", "metric-steps")
 
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
@@ -241,6 +305,8 @@ object ForgeDemoStart {
             when (val t = takeTarget(context)) {
                 is Target.More -> nav.push(MoreRoute.Dest(t.dest))
                 Target.You -> onOpenSettings()
+                Target.Log -> ForgeLogRequest.pending = true
+                Target.Search -> { ForgeDesign.focusSearch = true; open = t }
                 null -> Unit
                 else -> open = t
             }
@@ -281,6 +347,25 @@ object ForgeDemoStart {
             }
             Target.EnduranceStrength -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeStrengthEndurancePage(onClose = close) }
+            }
+            is Target.Metric -> ForgeMetricDetail(t.metric, viewModel, onDismiss = close)
+            Target.FullDay -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = close) }
+            }
+            is Target.Score -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeScoreToday(t.kind, viewModel, onBack = close) }
+            }
+            Target.Search -> ForgeMoreOverlay(viewModel, onDismiss = close)
+            Target.ThemeEditor -> {
+                val session = remember { ThemeRegistry.byId("lumen")?.let { duplicateTheme(context, it) } }
+                if (session != null) ForgeOverlayPage(onDismiss = close) {
+                    ForgeSceneBackdrop(ForgeBackdrop.Sky) { ThemeEditorPage(session, onClose = close, onSaved = close) }
+                }
+            }
+            Target.FontPicker -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    ThemeFontPickerPage("Font", selection = "", onSelect = {}, onRemoveFamily = {}, onBack = close)
+                }
             }
             else -> Unit
         }

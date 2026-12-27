@@ -41,8 +41,16 @@ class LookError(ValueError):
     """The requested look cannot be made on that platform."""
 
 
+# The setup walk of a strap, page 1 to 11, as iOS names its steps (`--onboarding-step`, OnboardingWizard.Step.flow(.strap)).
+SETUP_STEPS = ("welcome", "what", "device", "bluetooth", "scan", "bonded", "profile", "priorities", "importData",
+               "notifications", "done")
+# How many messages Today's card is given (Android `demo_messages`; "warning" puts an illness warning in front of two).
+MESSAGE_COUNTS = ("0", "1", "2", "5", "warning")
+
+
 def states() -> list[str]:
-    return list(_FIXED_STATES) + [f"strap-{k}" for k in STRAP_KINDS]
+    return (list(_FIXED_STATES) + [f"strap-{k}" for k in STRAP_KINDS] + [f"setup-{n}" for n in range(1, len(SETUP_STEPS) + 1)]
+            + [f"messages-{k}" for k in MESSAGE_COUNTS])
 
 
 @dataclass(frozen=True)
@@ -65,6 +73,14 @@ class Look:
     @property
     def is_default(self) -> bool:
         return self == Look()
+
+    @property
+    def setup_page(self) -> int | None:
+        return int(self.state.split("-", 1)[1]) if self.state and self.state.startswith("setup-") else None
+
+    @property
+    def messages(self) -> str | None:
+        return self.state.split("-", 1)[1] if self.state and self.state.startswith("messages-") else None
 
     @property
     def strap_kind(self) -> str | None:
@@ -90,6 +106,10 @@ class Look:
             return list(args)
         if self.strap_kind:
             return list(args) + ["--demo-strap", self.strap_kind]
+        if self.setup_page:
+            return list(args) + ["--onboarding-step", SETUP_STEPS[self.setup_page - 1]]
+        if self.messages is not None:
+            raise LookError(f"state {self.state!r} has no iPhone demo start (the iPhone shows the stack with 'coach'); capture it by hand")
         extra = _FIXED_STATES[self.state][0]
         assert extra is not None
         if self.state == "fresh":
@@ -115,6 +135,10 @@ class Look:
             return []
         if self.strap_kind:
             return ["--es", "demo_strap", self.strap_kind]
+        if self.setup_page:
+            return ["--es", "demo_setup", str(self.setup_page)]
+        if self.messages is not None:
+            return ["--es", "demo_messages", self.messages]
         extra = _FIXED_STATES[self.state][1]
         if extra is None:
             raise LookError(f"state {self.state!r} has no Android demo start (ForgeDemoStart); capture it by hand")

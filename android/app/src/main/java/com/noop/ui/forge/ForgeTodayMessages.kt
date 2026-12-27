@@ -110,7 +110,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val jetLag = rememberJetLagLines(revision)
     val news = UpdateStore.from(app).items.filter { !it.read && (it.kind == UpdateKind.WHATS_NEW || it.kind == UpdateKind.NEW_VERSION) }
 
-    val found = JSONObject().apply {
+    val found = (ForgeDemoStart.demoMessages() ?: JSONObject()).apply {
+        if (ForgeDemoStart.demoMessages() != null) return@apply
         advice?.let { a ->
             put("advice", JSONObject().put("state", a.state).put("reason", a.reason)
                 .put("headline", a.headline.ifEmpty { stanceTitle(a.stance) }).put("reasonText", a.reasonText)

@@ -43,7 +43,8 @@ class RouteParserFloorTests(unittest.TestCase):
         swift = routes.ROOT_TAB_VIEW.read_text(encoding="utf-8")
         literals = set(__import__("re").findall(r'"([a-z][a-z0-9-]*)"', swift))
         names = {k.split(":", 1)[1] for k in routes.android_items() if not k.startswith("route:page-")}
-        self.assertEqual(sorted(n for n in names if n not in literals), [])
+        # `metric-<key>` is one prefix on iOS (every catalog key); Android lists the three it photographs.
+        self.assertEqual(sorted(n for n in names if n not in literals and not n.startswith("metric-")), [])
 
 
 class RegistryTests(unittest.TestCase):

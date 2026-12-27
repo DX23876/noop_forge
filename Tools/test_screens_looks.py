@@ -53,6 +53,20 @@ class LookTest(unittest.TestCase):
         self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--demo-widgets"])
         self.assertEqual(look.android_extras(), ["--ez", "demo_widgets", "true"])
 
+    def test_setup_page_and_message_stack(self):
+        look = looks.Look(state="setup-4")
+        self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--onboarding-step", "bluetooth"])
+        self.assertEqual(look.android_extras(), ["--es", "demo_setup", "4"])
+        self.assertEqual(looks.Look(state="messages-5").android_extras(), ["--es", "demo_messages", "5"])
+        with self.assertRaises(looks.LookError):
+            looks.Look(state="messages-5").ios_page_args([])
+
+    def test_setup_steps_are_the_ios_strap_flow(self):
+        text = (Path(__file__).resolve().parents[1] / "Strand/Onboarding/OnboardingWizard.swift").read_text(encoding="utf-8")
+        for step in looks.SETUP_STEPS:
+            self.assertRegex(text, rf"\b{step}\b")
+        self.assertEqual(len(looks.SETUP_STEPS), 11)
+
     def test_unknown_values_are_refused(self):
         for kwargs in ({"theme": "neon"}, {"text": "huge"}, {"units": "stone"}, {"state": "asleep"}):
             with self.assertRaises(looks.LookError):
