@@ -403,12 +403,12 @@ final class ForkBackupImportTests: XCTestCase {
         XCTAssertEqual(rating, 2)
     }
 
-    // MARK: what was deleted here stays deleted (v140)
+    // MARK: what was deleted here stays deleted (v139)
 
     /// One of each entry the wearer can delete, as the other app holds it, all made on `base`.
     private var oneOfEach: String {
         """
-        DELETE FROM foodLog; DELETE FROM logEntry; DELETE FROM foodItem; DELETE FROM bodyMeasurement; DELETE FROM labMarker; DELETE FROM journal;
+        DELETE FROM foodLog; DELETE FROM logEntry; DELETE FROM foodItem; DELETE FROM bodyMeasurement; DELETE FROM labMarker; DELETE FROM journal; DELETE FROM workoutFeel;
         INSERT INTO logEntry (id, deviceId, item, day, start, amount, unit, answer, source, createdAt) VALUES
           ('f-1', 'noop-log', 'food', '2026-05-28', \(base), 300, 'kcal', NULL, 'sheet', \(base)),
           ('j-1', 'noop-log', 'sauna', '2026-05-28', NULL, NULL, NULL, 1, 'tap', \(base));

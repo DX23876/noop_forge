@@ -2889,40 +2889,37 @@ extension WhoopStore {
             try RouteDigestSchema.create(db)
         }
 
-        // v139 is the body scan's, which is built on a branch of its own. GRDB runs it whenever it arrives, also on a
-        // store that already has v140.
-
-        // v140: what the wearer deleted (round B, 2026-12-27), so an import of an older backup does not bring it back.
+        // v139: what the wearer deleted (round B, 2026-12-27), so an import of an older backup does not bring it back.
         // See `RemovedEntry`.
         // Analysis migration required: no. No score reads it.
-        migrator.registerMigration("v140-removed-entries") { db in
+        migrator.registerMigration("v139-removed-entries") { db in
             try RemovedEntrySchema.create(db)
         }
 
-        // v141: what a pot weighed once cooked, in grams (2026-12-26): water leaves or joins while cooking, so a portion
+        // v140: what a pot weighed once cooked, in grams (2026-12-26): water leaves or joins while cooking, so a portion
         // weighed on the plate needs the finished weight. Wearer input, one nullable column; every recipe saved
         // before reads nil and keeps counting by its raw ingredients. Analysis migration required: no.
-        migrator.registerMigration("v141-food-recipe-cooked-weight") { db in
+        migrator.registerMigration("v140-food-recipe-cooked-weight") { db in
             try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN cookedGrams REAL")
         }
 
-        // v142: which food the wearer means by a word in a typed meal or a pasted recipe (2026-12-27), so a swap made once is
+        // v141: which food the wearer means by a word in a typed meal or a pasted recipe (2026-12-27), so a swap made once is
         // offered first the next time. Wearer input, one new table that starts empty.
         // Analysis migration required: no.
-        migrator.registerMigration("v142-food-choice") { db in
+        migrator.registerMigration("v141-food-choice") { db in
             try WhoopStore.createFoodChoiceTable(db)
         }
 
-        // v143: the wearer's supplements with the nutrients their labels state, and what was taken of them (2026-12-27).
+        // v142: the wearer's supplements with the nutrients their labels state, and what was taken of them (2026-12-27).
         // Wearer input, two new tables that start empty. The nutrient report is worked out when it is opened and stored
         // nowhere, so no kept value goes stale. Analysis migration required: no.
-        migrator.registerMigration("v143-supplements") { db in
+        migrator.registerMigration("v142-supplements") { db in
             try WhoopStore.createSupplementTables(db)
         }
 
-        // v144: food planned for a day and not eaten yet (2026-12-27), apart from the food log so a plan never counts as a
+        // v143: food planned for a day and not eaten yet (2026-12-27), apart from the food log so a plan never counts as a
         // meal. Wearer input, one new table that starts empty. Analysis migration required: no.
-        migrator.registerMigration("v144-food-plan") { db in
+        migrator.registerMigration("v143-food-plan") { db in
             try WhoopStore.createFoodPlanTable(db)
         }
         return migrator

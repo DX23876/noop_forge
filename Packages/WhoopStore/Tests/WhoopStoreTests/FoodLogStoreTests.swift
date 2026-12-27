@@ -161,7 +161,7 @@ final class FoodLogStoreTests: XCTestCase {
         XCTAssertFalse(refused, "a negative rest is not stored")
     }
 
-    /// The cooked weight (v141) is one nullable column: a recipe without one reads nil, and a weight that is none is
+    /// The cooked weight (v140) is one nullable column: a recipe without one reads nil, and a weight that is none is
     /// not stored.
     func testARecipeKeepsItsCookedWeight() async throws {
         let store = try await WhoopStore.inMemory()
@@ -311,7 +311,7 @@ final class FoodLogStoreTests: XCTestCase {
         XCTAssertEqual(first, "2023-01-09")
     }
 
-    /// v142: one remembered food per word and place; choosing again replaces it.
+    /// v141: one remembered food per word and place; choosing again replaces it.
     func testAFoodChoiceIsKeptPerWordAndPlace() async throws {
         let store = try await WhoopStore.inMemory()
         let milk = FoodChoice(place: "meal", word: "milch", foodId: "bls:M111300", chosenAt: 1)
@@ -322,7 +322,7 @@ final class FoodLogStoreTests: XCTestCase {
         XCTAssertEqual(kept, [oat, recipe])
     }
 
-    /// v143: a deleted or changed product leaves what was taken of it as it was; one day is taken back whole.
+    /// v142: a deleted or changed product leaves what was taken of it as it was; one day is taken back whole.
     func testSupplementsKeepWhatWasTaken() async throws {
         let store = try await WhoopStore.inMemory()
         var product = Supplement(id: "s", name: "D3", doseLabel: "1 drop", perDose: ["vitamin_d_ug": 25], createdAt: 1, updatedAt: 1)
@@ -346,7 +346,7 @@ final class FoodLogStoreTests: XCTestCase {
         XCTAssertFalse(empty)
     }
 
-    /// v144: planned food is no logged food, and a plan is handed out once.
+    /// v143: planned food is no logged food, and a plan is handed out once.
     func testAFoodPlanIsNoLoggedFoodAndIsTakenOnce() async throws {
         let store = try await WhoopStore.inMemory()
         let oats = FoodPlanItem(id: "p", day: "2026-12-28", meal: "breakfast", foodId: "bls:C133000", name: "Oats", grams: 60,

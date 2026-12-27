@@ -31,7 +31,7 @@ common release. Packages in work, each on its own local branch:
 | `feature/big-charts` | photo findings: numbers that contradict each other, charts, sleep, demo data |
 | `feature/big-usability` | photo findings: settings and data pages |
 | `feature/big-design` | photo findings: tabs, live pulse, journal, library, inbox |
-| `feature/big-round-b` | second round, core only: merge of the new functions, database review, remembered deletions (v140); joins after the first round |
+| `feature/big-round-b` | second round, core only: merge of the new functions, database review, remembered deletions (v139); joins after the first round |
 | `feature/big-design-kit` | paused until the designs are settled: a folder with which people and AI agents write a theme file |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
@@ -60,7 +60,7 @@ stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
 reports) is written on cloud branches. Three read-only reviews on 2026-12-26 found 21 defects that must be fixed before it is
-merged; the core's side is finished (4c53fc34, package tests on Linux without failures) and is being merged on `feature/big-round-b`. Migration numbers up to v139 are reserved; ask before taking one.
+merged; the core's side is finished (4c53fc34, package tests on Linux without failures) and is being merged on `feature/big-round-b`. Migrations v134 to v143 are taken, v144 is the body scan's; ask before taking one.
 
 - 2026-12-26, evening: merged after the notes above: the page fixes of the read-only review (c90c8238a: what a tap asks for comes to the front, food shows
   at once, warnings never fold away), the permission texts in every language (da5cc3df4), readable accent and amber for Anvil's light look (1befb45b0,
@@ -75,14 +75,14 @@ Better food search, household amounts and typed meals, core and both screens. Th
 iPhone app was not built, and no screen was seen. What to check before it ships: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPEED_PLAN.md).
 
 On top of it nine more functions (foods by nutrient, own targets, ratios, net carbs, recipe from text, weighed pots,
-companions, own charts, PDF report), with migration v141: [`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
+companions, own charts, PDF report), with migration v140: [`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
 Analysis migration required: no.
 
 Then more accuracy, speed and languages (2026-12-27): 378 everyday foods with checked weights, typical caffeine, typed meals in
-all app languages, a wrong food swapped and remembered, migration v142:
+all app languages, a wrong food swapped and remembered, migration v141:
 [`food-data/ACCURACY_AND_LANGUAGES.md`](food-data/ACCURACY_AND_LANGUAGES.md). Analysis migration required: no.
 
-Then supplements in the nutrients, the usual foods of a meal and planning ahead (2026-12-27), migrations v143 and v144,
+Then supplements in the nutrients, the usual foods of a meal and planning ahead (2026-12-27), migrations v142 and v143,
 supplements written to Health (switch, off) and a shorter Day view:
 [`food-data/SUPPLEMENTS_AND_PLANNING.md`](food-data/SUPPLEMENTS_AND_PLANNING.md). Analysis migration required: no.
 

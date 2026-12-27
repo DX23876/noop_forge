@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-/// What the wearer deleted here, so an import of an older backup does not bring it back (v140): logged food, weigh-ins,
+/// What the wearer deleted here, so an import of an older backup does not bring it back (v139): logged food, weigh-ins,
 /// lab values, journal answers, own foods and recipes. The same idea as `removedImport` for imported workouts.
 ///
 /// - The mark is written in the transaction that deletes the entry, and taken away in the one that stores the same

@@ -17,10 +17,10 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
-        ("v144-food-plan", ["foodPlan"]),
-        ("v143-supplements", ["supplementIntake", "supplement"]),
-        ("v142-food-choice", ["foodChoice"]),
-        ("v140-removed-entries", ["removedEntry"]),
+        ("v143-food-plan", ["foodPlan"]),
+        ("v142-supplements", ["supplementIntake", "supplement"]),
+        ("v141-food-choice", ["foodChoice"]),
+        ("v139-removed-entries", ["removedEntry"]),
         ("v138-route-digests", ["routeDigest"]),
         ("v137-medals", ["quest", "medal"]),
         ("v136-meal-plan", ["mealPlanTick", "mealPlanExclusion", "mealPlanItem"]),
@@ -114,7 +114,7 @@ final class RoundBBackupTests: XCTestCase {
         try await store.saveFastingWindow(FastingWindow(id: "kept", startTs: 5, createdTs: 5))
         try await store.registryWriter.write { db in
             // The one column of the round, on a table that is older than it.
-            try db.execute(sql: "ALTER TABLE foodRecipe DROP COLUMN cookedGrams; DELETE FROM grdb_migrations WHERE identifier = 'v141-food-recipe-cooked-weight'")
+            try db.execute(sql: "ALTER TABLE foodRecipe DROP COLUMN cookedGrams; DELETE FROM grdb_migrations WHERE identifier = 'v140-food-recipe-cooked-weight'")
             for step in Self.added {
                 for table in step.tables { try db.execute(sql: "DROP TABLE \(table)") }
                 try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = ?", arguments: [step.migration])

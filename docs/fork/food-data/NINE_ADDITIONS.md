@@ -5,9 +5,9 @@ for all nine functions NOOP did not have. It builds on [`LOGGING_SPEED_PLAN.md`]
 branch.
 
 Analysis migration required: no. Nothing stored is derived differently. One additive schema change: migration
-`v141-food-recipe-cooked-weight` adds the nullable column `foodRecipe.cookedGrams`. It was v134 on the branch; renumbered with the merge
-of 2026-12-27, because round B had taken v134 to v140. So was
-`v142-food-choice` of [`ACCURACY_AND_LANGUAGES.md`](ACCURACY_AND_LANGUAGES.md).
+`v140-food-recipe-cooked-weight` adds the nullable column `foodRecipe.cookedGrams`. It was v134 on the branch; renumbered with the merge
+of 2026-12-27, because round B had taken v134 to v139. So was
+`v141-food-choice` of [`ACCURACY_AND_LANGUAGES.md`](ACCURACY_AND_LANGUAGES.md).
 
 ## What was built
 

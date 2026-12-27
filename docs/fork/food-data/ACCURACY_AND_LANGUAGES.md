@@ -4,8 +4,8 @@ Written 2026-12-27 for the agent that takes this branch into the app. It builds 
 [`LOGGING_SPEED_PLAN.md`](LOGGING_SPEED_PLAN.md) and [`NINE_ADDITIONS.md`](NINE_ADDITIONS.md).
 
 Analysis migration required: no. Nothing already stored is derived differently: the caffeine values and weights only reach
-foods logged from now on. One additive schema change: migration `v142-food-choice` adds the table `foodChoice`. It was
-v135 on the branch; renumbered with the merge of 2026-12-27, because round B had taken v134 to v140.
+foods logged from now on. One additive schema change: migration `v141-food-choice` adds the table `foodChoice`. It was
+v135 on the branch; renumbered with the merge of 2026-12-27, because round B had taken v134 to v139.
 
 ## What changed
 

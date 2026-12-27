@@ -5,17 +5,16 @@ import XCTest
 /// The migrations of round B over a store that ended at v133, as every phone has it before the update.
 final class RoundBMigrationTests: XCTestCase {
     private let round = ["v134-sober-counter", "v135-medications", "v136-meal-plan", "v137-medals", "v138-route-digests",
-                         "v140-removed-entries", "v141-food-recipe-cooked-weight", "v142-food-choice", "v143-supplements", "v144-food-plan"]
+                         "v139-removed-entries", "v140-food-recipe-cooked-weight", "v141-food-choice", "v142-supplements", "v143-food-plan"]
 
     func testTheyStandOnceAndInOrderAfterV133() {
         let all = WhoopStore.makeMigrator().migrations
         XCTAssertEqual(all.firstIndex(of: "v133-spo2-pct-durable").map { Array(all[($0 + 1)...]) }, round)
         XCTAssertEqual(Set(all).count, all.count)
-        for n in Array(134...138) + Array(140...144) { XCTAssertEqual(all.filter { $0.hasPrefix("v\(n)-") }.count, 1, "v\(n)") }
+        for n in 134...143 { XCTAssertEqual(all.filter { $0.hasPrefix("v\(n)-") }.count, 1, "v\(n)") }
     }
 
-    /// v139 belongs to a part of the round that arrives later and will stand before v140. A store that already ran v140
-    /// takes it then; a store with a hole at v138 is the same case.
+    /// GRDB runs a migration whenever it arrives, also on a store that already has a later one: here one with a hole at v138.
     func testAMigrationThatArrivesBeforeAnAppliedOneStillRuns() throws {
         let queue = try DatabaseQueue()
         try WhoopStore.makeMigrator().migrate(queue)

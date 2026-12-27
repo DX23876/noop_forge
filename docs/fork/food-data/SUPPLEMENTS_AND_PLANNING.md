@@ -3,9 +3,9 @@
 Written 2026-12-27 for the agent that takes this branch into the app. It builds on
 [`ACCURACY_AND_LANGUAGES.md`](ACCURACY_AND_LANGUAGES.md) and the two documents named there.
 
-Analysis migration required: no. Nothing stored is derived differently. Two additive schema changes: `v143-supplements` (tables
-`supplement`, `supplementIntake`) and `v144-food-plan` (table `foodPlan`). They were v136 and v137 on the branch;
-renumbered with the merge of 2026-12-27, because round B had taken v134 to v140.
+Analysis migration required: no. Nothing stored is derived differently. Two additive schema changes: `v142-supplements` (tables
+`supplement`, `supplementIntake`) and `v143-food-plan` (table `foodPlan`). They were v136 and v137 on the branch;
+renumbered with the merge of 2026-12-27, because round B had taken v134 to v139.
 
 ## In round B
 

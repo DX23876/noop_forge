@@ -144,7 +144,7 @@ public struct FoodRecipe: Equatable, Sendable, Identifiable {
     /// A single plate from a food block (v124): it names its dish in the diary and in Health but stays out of the
     /// pot and recipe lists (`foodRecipes()`) until the wearer keeps it.
     public var hidden: Bool
-    /// What the finished dish weighed, in grams (v141); nil counts the ingredients as they went in.
+    /// What the finished dish weighed, in grams (v140); nil counts the ingredients as they went in.
     public var cookedGrams: Double?
 
     public init(id: String, name: String, servings: Double, items: [Item], createdAt: Int, updatedAt: Int,
@@ -171,7 +171,7 @@ public struct FoodSavedMeal: Equatable, Sendable, Identifiable {
 }
 
 /// The food the wearer means by a word they type, chosen by swapping what a typed meal or a pasted recipe was read as
-/// (v142). `place` says where, since a recipe's "Reis" is dry and a plate's is cooked.
+/// (v141). `place` says where, since a recipe's "Reis" is dry and a plate's is cooked.
 public struct FoodChoice: Equatable, Sendable {
     public var place: String
     public var word: String
