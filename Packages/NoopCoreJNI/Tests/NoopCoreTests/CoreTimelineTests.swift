@@ -94,10 +94,13 @@ final class CoreTimelineTests: CoachModelTestCase {
         coach.appendMessage(ChatMessage(role: .assistant, text: "Because. Of. Three things.", date: now.addingTimeInterval(-40)))
 
         let run = at(-2)
+        func workout(_ start: Double, effort: Double) -> [String: Any] {
+            ["start": start, "end": start + 1_800, "sport": "Running", "source": "manual", "effort": effort]
+        }
+        let earlier: [[String: Any]] = (1...3).map { workout(run - Double($0) * 10 * 86_400, effort: 40) }
+        let workouts: [[String: Any]] = [workout(run, effort: 52)] + earlier
         let args: [String: Any] = [
-            "workouts": [["start": run, "end": run + 1_800, "sport": "Running", "source": "manual", "effort": 52.0]]
-                + (1...3).map { ["start": run - Double($0) * 10 * 86_400, "end": run - Double($0) * 10 * 86_400 + 1_800, "sport": "Running",
-                                 "source": "manual", "effort": 40.0] as [String: Any] },
+            "workouts": workouts,
             "nights": [["start": at(-13), "end": at(-5), "asleep": 440.0]],
             "weights": [["day": LogicalDay.key(now), "kg": 80.5]],
             "coachOn": true, "ownCharge": 25.0, "charge": 25.0, "effortScale": "hundred",
