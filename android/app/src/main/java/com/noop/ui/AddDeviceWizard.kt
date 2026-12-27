@@ -829,9 +829,8 @@ private fun WhoopFirstNote() {
 
 /**
  * The one-phone pairing warning shown before pairing a WHOOP strap. A WHOOP band bonds to a single
- * device/app at a time, so connecting it to NOOP means it won't stream to the official WHOOP app at the
- * same time (and vice versa). Honest + reversible: re-pairing in the other app hands the strap back. No
- * em-dashes. Mirrors the iOS one-phone warning card so all platforms say the same thing.
+ * device/app at a time, so the official app must be closed first. The iPhone's words (`singleConnectionWarning`): it does
+ * not say that the strap can go back, because that app can install firmware that locks it for Forge.
  */
 @Composable
 private fun OnePhoneWarningCard() {
@@ -852,12 +851,12 @@ private fun OnePhoneWarningCard() {
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                uiString(R.string.l10n_add_device_wizard_one_phone_at_a_time_cff4ff44),
+                StudioText.t("Your WHOOP only talks to one phone at a time."),
                 style = NoopType.headline,
                 color = Palette.statusWarningForeground,
             )
             Text(
-                uiString(R.string.l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a),
+                StudioText.t("Force-quit the official WHOOP app first, or pairing may fail."),
                 style = NoopType.footnote,
                 color = Palette.statusWarningForeground,
             )
@@ -898,7 +897,7 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
             ) {
                 Icon(Icons.Filled.Science, contentDescription = null, tint = Palette.statusWarningForeground, modifier = Modifier.size(18.dp))
                 Text(
-                    uiString(R.string.l10n_add_device_wizard_whoop_5_0_mg_support_is_e452e686),
+                    StudioText.t("WHOOP 5.0 / MG supports live data and strap history. Protocol-research tools are available separately in Test Centre."),
                     style = NoopType.footnote,
                     color = Palette.statusWarningForeground,
                 )
@@ -908,8 +907,7 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
         }
 
         // A WHOOP strap bonds to ONE phone/app at a time. Make the trade-off explicit BEFORE pairing so it
-        // isn't a surprise, with the honest reassurance that it is reversible. Mirrors the iOS one-phone
-        // pairing warning card. Shown for both WHOOP models (the constraint is the strap's, not the app's).
+        // isn't a surprise. Mirrors the iOS one-phone pairing warning card. Shown for both WHOOP models (the constraint is the strap's, not the app's).
         if (type.isWhoop) {
             OnePhoneWarningCard()
         }
@@ -951,7 +949,7 @@ private fun prepInstructions(type: DeviceType): List<String> = when (type) {
         StudioText.t("Forge will look for it nearby."),
     )
     DeviceType.Whoop5MG -> listOf(
-        StudioText.t("WHOOP 5.0 / MG bonds to one device at a time. Unpair it from the official WHOOP app first."),
+        StudioText.t("Keep the strap away from the official WHOOP app. It can install firmware that locks the strap for Forge."),
         StudioText.t("Put the band into pairing mode, on your wrist and awake."),
         StudioText.t("Forge will look for it nearby."),
     )

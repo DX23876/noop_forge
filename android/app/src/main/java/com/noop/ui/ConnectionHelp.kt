@@ -1,155 +1,50 @@
 package com.noop.ui
 
-import com.noop.R
-import com.noop.core.StudioText
-import android.Manifest
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noop.core.StudioText
 
 /**
- * In-app connection walkthrough. The number-one reason a strap won't connect is the official
- * WHOOP app holding it (a strap only pairs with ONE app at a time), followed by Bluetooth being
- * off or the runtime permission not granted. This card detects each blocker and gives a one-tap
- * fix, including deep-linking straight to the WHOOP app's info screen so the user can Force stop it.
- *
- * Shown on the Live screen whenever the strap isn't bonded yet; it disappears once connected.
+ * What to check when the strap does not connect, in the words of the guide's own two topics (`HelpCatalog`), as the
+ * iPhone's `StrapConnectHelpCard` says it on the same page. Bluetooth being off or not allowed has its own notice above
+ * (`StrapRadioNotice`), with the button that fixes it. Android can do one thing more: while the official app is
+ * installed, a button opens its system page, where it can be stopped.
  */
 @Composable
-fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
+fun ConnectionHelp(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    // Re-read the live state so the checks below re-evaluate after the user fixes something.
-    val live by viewModel.live.collectAsStateWithLifecycle()
-
-    val perms = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-            arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
-        else
-            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-    }
-    // Read again whenever Android reports a change or the page comes back, so a fixed step ticks by itself.
-    val radio = rememberStrapRadio()
-    val btOn = remember(radio) {
-        (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter?.isEnabled == true
-    }
-    val permGranted = radio != com.noop.ble.StrapRadio.NOT_ALLOWED && perms.all {
-        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-    }
     val whoopInstalled = remember { packageInstalled(context, WHOOP_PACKAGE) }
-
-    val permLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { viewModel.connect() }
-    val enableBtLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { /* `rememberStrapRadio` sees the change */ }
-
-    // A WHOOP 5/MG strap is a different situation: it DID connect (battery reads), so the generic
-    // "is it on / is the WHOOP app holding it" checklist is misleading. Tell the user the honest
-    // truth instead — the strap and their setup are fine; the live-data handshake just isn't ready.
-    if (live.whoop5Detected) {
-        NoopCard(modifier = modifier) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(uiString(R.string.l10n_connection_help_whoop_5_mg_experimental_109076ae), style = NoopType.headline, color = Palette.textPrimary)
-                Text(
-                    uiString(R.string.l10n_connection_help_your_strap_is_connected_and_we_8ab98ac6),
-                    style = NoopType.footnote,
-                    color = Palette.textSecondary,
-                )
-            }
-        }
-        return
-    }
-
     NoopCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(uiString(R.string.l10n_connection_help_won_t_connect_run_through_these_cfef82f3), style = NoopType.headline, color = Palette.textPrimary)
-
-            HelpStep(
-                done = !whoopInstalled,
-                title = uiString(R.string.l10n_connection_help_close_the_official_whoop_app_768d7d17),
-                body = uiString(R.string.l10n_connection_help_your_strap_only_pairs_with_one_app_at_a),
-                actionLabel = if (whoopInstalled) StudioText.t("Open its app page to stop it") else StudioText.t("The WHOOP app isn't installed"),
-                enabled = whoopInstalled,
-                onAction = { openAppInfo(context, WHOOP_PACKAGE) },
-            )
-            HelpStep(
-                done = btOn,
-                title = uiString(R.string.l10n_connection_help_turn_bluetooth_on_75868e97),
-                body = if (btOn) StudioText.t("Bluetooth is on") else StudioText.t("Bluetooth is off"),
-                actionLabel = if (!btOn) StudioText.t("Turn on Bluetooth") else null,
-                enabled = !btOn,
-                onAction = {
-                    runCatching { enableBtLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
-                },
-            )
-            HelpStep(
-                done = permGranted,
-                title = uiString(R.string.l10n_connection_help_allow_nearby_devices_f7c74880),
-                body = if (permGranted) StudioText.t("Allowed")
-                else StudioText.t("Forge needs this to find your strap."),
-                actionLabel = if (!permGranted) StudioText.t("Allow") else null,
-                enabled = !permGranted,
-                onAction = { permLauncher.launch(perms) },
-            )
-            HelpStep(
-                done = false,
-                title = uiString(R.string.l10n_connection_help_charge_it_and_put_it_on_31b04814),
-                body = uiString(R.string.l10n_connection_help_a_flat_or_off_wrist_strap_won_t_advertis),
-                actionLabel = null,
-                enabled = false,
-                onAction = {},
-            )
-
-            OutlinedButton(
-                onClick = { if (permGranted) viewModel.connect() else permLauncher.launch(perms) },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(uiString(R.string.l10n_connection_help_try_connecting_now_41769900), style = NoopType.body) }
+            HelpEntry(StudioText.t("When your strap does not connect"),
+                      StudioText.t("Make sure Bluetooth is on and the strap has charge, then open Devices and tap Connect. If no other app is holding the strap, it usually connects within a minute."))
+            HelpEntry(StudioText.t("Why not the official WHOOP app"),
+                      StudioText.t("Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for Forge. That cannot be undone."))
+            if (whoopInstalled) {
+                OutlinedButton(onClick = { openAppInfo(context, WHOOP_PACKAGE) }) {
+                    Text(StudioText.t("Open its app page to stop it"), style = NoopType.footnote)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun HelpStep(
-    done: Boolean,
-    title: String,
-    body: String,
-    actionLabel: String?,
-    enabled: Boolean,
-    onAction: () -> Unit,
-) {
+private fun HelpEntry(title: String, body: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            (if (done) "✓  " else "•  ") + title,
-            style = NoopType.subhead,
-            color = if (done) Palette.accent else Palette.textPrimary,
-        )
+        Text(title, style = NoopType.subhead, color = Palette.textPrimary)
         Text(body, style = NoopType.footnote, color = Palette.textSecondary)
-        if (actionLabel != null) {
-            OutlinedButton(onClick = onAction, enabled = enabled) {
-                Text(actionLabel, style = NoopType.footnote)
-            }
-        }
     }
 }
 
