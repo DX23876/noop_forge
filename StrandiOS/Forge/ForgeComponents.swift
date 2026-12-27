@@ -104,7 +104,8 @@ struct ForgeRow: View {
             .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if let value {
-                VStack(alignment: .trailing, spacing: 0) {
+                // One line, "1.7 L", as every other figure with a unit.
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
                     if let unit {
                         Text(unit).font(ForgeFont.unit(figure: 19))

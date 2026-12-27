@@ -32,7 +32,7 @@ struct FoodSavedMealRow: View {
                     Image(systemName: "plus").fontWeight(.bold)
                 }
                 .font(ForgeFont.caption.weight(.semibold))
-                .foregroundStyle(ForgeColor.food)
+                .foregroundStyle(ForgeColor.nutritionInk)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 32)
                 .background(ForgeColor.fill, in: .capsule)

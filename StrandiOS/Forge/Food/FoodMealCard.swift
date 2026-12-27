@@ -118,8 +118,7 @@ struct FoodPortionRow: View {
                         .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     }
                     Spacer(minLength: 8)
-                    Text(FoodText.kcal(dish.totals[.energyKcal])).font(ForgeFont.rounded(17, .medium)).monospacedDigit()
-                        .foregroundStyle(ForgeColor.text)
+                    FoodRowEnergy(kcal: FoodText.kcal(dish.totals[.energyKcal]))
                 }
                 .padding(.vertical, 12)
                 .contentShape(.rect)

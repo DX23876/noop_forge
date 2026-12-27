@@ -2,11 +2,12 @@
 import SwiftUI
 import StrandCore
 
-/// Eaten, the goal and what the day burned, in one quiet row under the plate. A tap on the goal says how it is set.
+/// Eaten and the goal in one quiet row under the plate, with what a past day burned; today's burn stands in the Energy row
+/// below (`FoodEnergyWaterCard`), not twice. A tap on the goal says how it is set.
 struct FoodDayFigures: View {
     let eaten: Double
     let calories: FoodTargets.Calories?
-    /// Measured by the strap and Health; today only until now, never a forecast.
+    /// Measured by the strap and Health.
     let burned: Double?
     let isToday: Bool
     @State private var showsGoalReason = false
@@ -19,6 +20,7 @@ struct FoodDayFigures: View {
                     FoodEnergyFigure(title: String(localized: "Goal"), value: FoodText.kcal(calories.kcal), showsInfo: true)
                 }
                 .buttonStyle(.plain)
+                .tapArea(4)
                 .accessibilityHint(Text("How the goal is set"))
                 .popover(isPresented: $showsGoalReason) {
                     Text(reason(calories)).font(ForgeFont.body).padding(16)
@@ -26,9 +28,8 @@ struct FoodDayFigures: View {
                         .presentationCompactAdaptation(.popover)
                 }
             }
-            if let burned {
-                FoodEnergyFigure(title: isToday ? String(localized: "Burned so far") : String(localized: "Burned"),
-                                 value: FoodText.kcal(burned))
+            if let burned, !isToday {
+                FoodEnergyFigure(title: String(localized: "Burned"), value: FoodText.kcal(burned))
             }
         }
         .frame(maxWidth: .infinity)

@@ -24,7 +24,7 @@ struct FoodHabitCard: View {
             }
             Spacer(minLength: 8)
             Button("Add", systemImage: "plus.circle.fill", action: add)
-                .labelStyle(.iconOnly).font(.title2).tint(ForgeColor.food)
+                .labelStyle(.iconOnly).font(.title2).tint(ForgeColor.nutritionInk)
                 .frame(minWidth: 44, minHeight: 44)
             Button("Not today", systemImage: "xmark", action: dismiss)
                 .labelStyle(.iconOnly).font(.footnote.weight(.semibold)).tint(ForgeColor.secondary)

@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -89,8 +90,8 @@ internal fun AddPill(text: String, description: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.background(Forge.colors.inset, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.food)
-            Icon(Icons.Rounded.Add, null, tint = Forge.colors.food, modifier = Modifier.size(16.dp))
+            Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.nutritionInk)
+            Icon(Icons.Rounded.Add, null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -122,7 +123,7 @@ internal fun FoodPickRow(item: CoreFood.Item, motif: String?, lastGrams: Double?
             val amount = "${gramsText(quick)} ${if (item.liquid) "ml" else "g"}"
             AddPill(amount, stringResource(R.string.food_add_amount, amount)) { onQuickAdd(quick) }
         } else {
-            IconButton(onClick = onPick) { Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_add), tint = Forge.colors.food) }
+            IconButton(onClick = onPick) { Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_add), tint = Forge.colors.nutritionInk) }
         }
     }
 }
@@ -172,7 +173,7 @@ internal fun FoodIdeasCard(ideas: List<CoreFoodNotes.Idea>, onLog: (CoreFoodNote
                     Text(listOfNotNull(portion, energy).joinToString(" · "), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
                 IconButton(onClick = { onLog(idea) }) {
-                    Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_ideas_log, idea.name), tint = Forge.colors.food)
+                    Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_ideas_log, idea.name), tint = Forge.colors.nutritionInk)
                 }
             }
         }
@@ -185,7 +186,10 @@ internal fun FoodIdeasCard(ideas: List<CoreFoodNotes.Idea>, onLog: (CoreFoodNote
 internal fun FoodFavouritesBar(meals: List<CoreFoodNotes.Meal>, foods: List<CoreFood.Item>, motifs: Map<String, String>,
                                onLogMeal: (CoreFoodNotes.Meal) -> Unit, onPickFood: (CoreFood.Item) -> Unit,
                                onEditMeal: (CoreFoodNotes.Meal) -> Unit, onRemoveMeal: (CoreFoodNotes.Meal) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+    // From screen edge to screen edge, the page's margin inside (iOS): a tile is cut by the screen, not by a line before it.
+    val edge = ForgeMetrics.gutter
+    Row(Modifier.bleed(edge).horizontalScroll(rememberScrollState()).padding(horizontal = edge),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         meals.forEach { meal ->
             var menu by remember { mutableStateOf(false) }
             Box {
@@ -202,6 +206,14 @@ internal fun FoodFavouritesBar(meals: List<CoreFoodNotes.Meal>, foods: List<Core
                           Modifier.clickable(role = Role.Button) { onPickFood(food) })
         }
     }
+}
+
+/** Takes [edge] more room on both sides than its place offers, so a scrolling row can reach the screen's edges. */
+private fun Modifier.bleed(edge: Dp): Modifier = layout { measurable, constraints ->
+    val extra = edge.roundToPx() * 2
+    val width = constraints.maxWidth + extra
+    val placed = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placed.height) { placed.place(-extra / 2, 0) }
 }
 
 @Composable
@@ -265,8 +277,8 @@ internal fun ForgeMealBuilderPage(meal: CoreFoodNotes.Meal?, defaultName: String
                 }
             }
             TextButton(onClick = { picking = true }) {
-                Icon(Icons.Rounded.AddCircle, null, tint = Forge.colors.food)
-                Text(stringResource(R.string.food_add_a_food), color = Forge.colors.food)
+                Icon(Icons.Rounded.AddCircle, null, tint = Forge.colors.nutritionInk)
+                Text(stringResource(R.string.food_add_a_food), color = Forge.colors.nutritionInk)
             }
         }
         if (items.isNotEmpty()) {

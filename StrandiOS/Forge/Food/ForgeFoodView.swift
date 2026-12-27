@@ -97,7 +97,7 @@ struct ForgeFoodView: View {
                     // A tab hides its bar, so Food data is the row at the end of the Day view. As a second icon row
                     // here it made three header rows before the plate (design critique 2026-11-28).
                 } else {
-                    ForgeDetailHeader(overline: FoodDayPicker.title(model.day), title: String(localized: "Nutrition"),
+                    ForgeDetailHeader(overline: nil, title: String(localized: "Nutrition"),
                                       scrolledPast: $scrolledPast)
                 }
                 // The day's own row: arrows, the date with its calendar and a way back to today.
