@@ -73,6 +73,8 @@ struct ForgeTodayView: View {
     /// Counts returns to the foreground; part of `reloadKey`, so a return reads through the same wait as a change.
     @State private var foregroundReturns = 0
     @State private var showPlan = false
+    /// The connection help, from the strap warning's button.
+    @State private var showStrapHelp = false
     @State private var showCoachSheet = false
     @State private var rowWidth: CGFloat = 0
     @State private var whyEntry: ForgeTimeline.Entry?
@@ -395,6 +397,9 @@ struct ForgeTodayView: View {
             startEditingWidgets()
         }
         .coachDashboardPresentations(showCoach: $showCoachSheet, showPlan: $showPlan)
+        .navigationDestination(isPresented: $showStrapHelp) {
+            ForgePlainPage(title: AppPages.title(.strapHelp), tab: .today) { StrapHelpList() }
+        }
         .sheet(item: $openedMoment) { MarkedMomentSheet(moment: $0, undo: undo).presentationDetents([.medium, .large]) }
         .forgeUndoBar(undo)
         // Coach settings open once the sheet has gone, from its dismissal rather than a guessed delay.
@@ -1179,9 +1184,7 @@ struct ForgeTodayView: View {
                 guard let store = await repo.storeHandle() else { return }
                 await TodayIllnessHint.recordDoesntFit(book: ConversationLedger.Book(store: store), day: today)
             }
-        // An explicit Connect: one fresh handshake even while it is switched off (`BLEManager.connect`).
-        case .reconnect: model?.ble.connect()
-        case .openDevices: router.openDevices()
+        case .connectionHelp: showStrapHelp = true
         case .radio:
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         // Reconnecting does not help a locked strap; the firmware page says what does.

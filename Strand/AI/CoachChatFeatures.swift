@@ -172,15 +172,17 @@ extension AICoachEngine {
     /// last earlier one comes back, so regenerating never loses an answer.
     func attachPendingVersions() {
         let earlier = pendingVersions
+        let marks = pendingFigureMarks
         pendingVersions = []
+        pendingFigureMarks = []
         guard !earlier.isEmpty else { return }
         let lastUser = messages.lastIndex(where: { $0.role == .user }) ?? -1
         var msgs = messages
         if let idx = msgs.indices.last(where: { $0 > lastUser && msgs[$0].role == .assistant && !msgs[$0].text.isEmpty }) {
             let all = earlier + [msgs[idx].text]
-            msgs[idx] = msgs[idx].withVersions(all, showing: all.count - 1)
+            msgs[idx] = msgs[idx].withVersions(all, showing: all.count - 1).marking(marks)
         } else {
-            let restored = ChatMessage(role: .assistant, text: earlier[earlier.count - 1])
+            let restored = ChatMessage(role: .assistant, text: earlier[earlier.count - 1], figureMarks: marks)
             msgs.append(earlier.count > 1 ? restored.withVersions(earlier, showing: earlier.count - 1) : restored)
         }
         messages = msgs

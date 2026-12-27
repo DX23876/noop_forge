@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import MarkdownUI
+import StrandCore
 import StrandDesign
 import StrandTraining
 #if canImport(UIKit)
@@ -115,6 +116,8 @@ struct CoachView: View {
     /// Which messages' evidence chains (P6) are expanded — per-message, so opening one doesn't open
     /// every reply that has one.
     @State private var expandedEvidenceIds: Set<UUID> = []
+    /// The replies whose line about unfound figures stands open.
+    @State private var openFigureIds: Set<UUID> = []
     /// First-use trust/expectations note (#P6 6.3): shown once before the first conversation, via
     /// `activeSheet == .firstUse`.
     @AppStorage(CoachFirstUse.acknowledgedKey) private var coachFirstUseAcknowledged = false
@@ -1032,6 +1035,8 @@ struct CoachView: View {
             } else if !message.text.isEmpty {
                 // The coach's "Show me" marker (`HelpCatalog`) never shows as text; it becomes a button below.
                 let shown = HelpCatalog.split(message.text)
+                // Figures that stood nowhere in what the coach was given, for this version of the reply.
+                let figures = CoachFigureMarks.shown(shown.text, message.figureMarks)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .top, spacing: 0) {
                         VStack(alignment: .leading, spacing: 0) {
@@ -1049,9 +1054,7 @@ struct CoachView: View {
                                     CoachStreamCaret(animated: !reduceMotion)
                                 }
                             } else {
-                                Markdown(shown.text)
-                                    .markdownTheme(.strand)
-                                    .textSelection(.enabled)
+                                CoachReplyMarkdown(text: figures?.text ?? shown.text, marksFigures: figures != nil) { toggleFigures(message.id) }
                             }
                         }
                             // NO BUBBLE. The coach's reply is content on a page, not a spoken turn in a
@@ -1113,6 +1116,9 @@ struct CoachView: View {
 
                     // The evidence chain and action controls sit UNDER the reply, on its left edge.
                     VStack(alignment: .leading, spacing: 4) {
+                        if let figures, !isStreaming(message) {
+                            CoachFigureNote(shown: figures, isOpen: openFigureIds.contains(message.id)) { toggleFigures(message.id) }
+                        }
                         evidenceChain(for: message)
                         memoryReceipt(for: message)
                         writeReceipts(for: message)
@@ -1392,6 +1398,10 @@ struct CoachView: View {
         case .longTermHistory:     Text("Long-term trend")
         case .dataOverview:        Text("What the coach knows")
         }
+    }
+
+    private func toggleFigures(_ id: UUID) {
+        withAnimation(reduceMotion ? nil : StrandMotion.fade) { if openFigureIds.remove(id) == nil { openFigureIds.insert(id) } }
     }
 
     /// Expandable per-message evidence — which tools actually backed this specific reply, and hence

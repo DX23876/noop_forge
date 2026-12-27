@@ -292,6 +292,10 @@ final class ForgeTodayWidgetStore: ObservableObject {
     func add(_ w: ForgeTodayWidget) { widgets.append(w); save() }
     /// The onboarding's proposal, kept by the wearer, in place of whatever was placed before (round 7).
     func replace(with list: [ForgeTodayWidget]) { widgets = list; save() }
+    /// The tiles as setup compares them (`TodayStart.token`), to leave an order somebody arranged alone.
+    var tokens: [String] {
+        widgets.map { TodayStart.token(kind: $0.kind.rawValue, key: $0.key, resized: ($0.span ?? 1) > 1 || $0.wide != nil || $0.numbersOnly == true) }
+    }
     /// The first set again, with the cycle card for those it is for while tracking is on (`ArrangementReset`).
     func startOver() {
         let d = UserDefaults.standard

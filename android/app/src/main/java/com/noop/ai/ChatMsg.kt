@@ -39,7 +39,11 @@ data class ChatMsg(
     val voiceOnDevice: Boolean = false,
     /** What the reply wrote or held back, each with its one control (iOS `writeReceipts`, `CoachWriteReceipt`). */
     val receipts: List<Receipt> = emptyList(),
+    /** Figures the coach was not given (iOS `CoachFigureNote`, the core's `CoachFigureMarks`); null when none is marked. */
+    val figures: Figures? = null,
 ) {
+    /** The reply with its marks as links, the line under it, each figure with why it stands out, and what a mark does not say. */
+    data class Figures(val text: String, val line: String, val rows: List<Pair<String, String>>, val explain: String)
     data class Saved(val id: String, val line: String, val text: String, val confirmed: Boolean)
     /** One write receipt: its line, its control's title ("Undo", "Not true"), and once acted on, the line saying so. */
     data class Receipt(val id: String, val line: String, val action: String, val undone: Boolean, val undoneLine: String,

@@ -821,7 +821,15 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         // It speaks of the WHOOP app, so the new design keeps it off a ring's and a chest strap's page.
         if (!live.bonded && (activeIsWhoop || !forge)) {
             item {
-            ConnectionHelp(modifier = Modifier.fillMaxWidth())
+            var strapHelp by remember { mutableStateOf(false) }
+            if (strapHelp) {
+                com.noop.ui.forge.ForgeOverlayPage(onDismiss = { strapHelp = false }) {
+                    com.noop.ui.forge.ForgeSceneBackdrop(com.noop.ui.forge.ForgeBackdrop.Sky) {
+                        com.noop.ui.forge.ForgeStrapHelpPage(viewModel, onBack = { strapHelp = false }, onOpen = {})
+                    }
+                }
+            }
+            ConnectionHelp(modifier = Modifier.fillMaxWidth()) { strapHelp = true }
             }
         }
     }

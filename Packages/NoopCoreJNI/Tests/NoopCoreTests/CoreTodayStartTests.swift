@@ -45,5 +45,9 @@ final class CoreTodayStartTests: XCTestCase {
         XCTAssertTrue(new.arrange); XCTAssertEqual(new.tiles.first?.key, "weight"); XCTAssertEqual(OnboardingPriorities.load(), [.weightGain])
         let own = CoreOnboarding.today(picked: ["sleep"], dropped: [], layout: ["energy"])
         XCTAssertFalse(own.arrange); XCTAssertTrue(own.tiles.isEmpty)
+        let laid = UserDefaults.standard.string(forKey: TodayStart.key), picks = OnboardingPriorities.load()
+        let shown = CoreOnboarding.today(picked: ["strength"], dropped: [], layout: nil, save: false)
+        XCTAssertTrue(shown.arrange); XCTAssertEqual(shown.tiles.map(\.id), OnboardingPackage.tiles(for: [.strength]).map(\.rawValue))
+        XCTAssertEqual(UserDefaults.standard.string(forKey: TodayStart.key), laid, "a look writes nothing"); XCTAssertEqual(OnboardingPriorities.load(), picks)
     }
 }

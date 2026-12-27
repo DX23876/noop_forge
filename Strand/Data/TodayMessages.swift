@@ -16,8 +16,8 @@ enum TodayMessages {
     enum Action: String, Codable, Sendable {
         /// The illness hint does not fit: put away for today and remembered.
         case doesntFit
-        case reconnect
-        case openDevices
+        /// The list of what to try when the strap does not connect (`StrapHelpPage`).
+        case connectionHelp
         /// What the phone's Bluetooth needs.
         case radio
         /// The page about a strap whose firmware holds its history back.
@@ -32,9 +32,7 @@ enum TodayMessages {
         var title: String {
             switch self {
             case .doesntFit: return IllnessHintText.doesntFit
-            case .reconnect: return String(localized: "Reconnect strap")
-            case .openDevices: return String(localized: "Open Devices")
-            case .radio, .lockedHelp: return String(localized: "What you can do")
+            case .connectionHelp, .radio, .lockedHelp: return String(localized: "What you can do")
             case .confirmWake: return String(localized: "Wake time is right")
             case .answer: return String(localized: "Answer")
             case .accept: return String(localized: "Accept")
@@ -199,8 +197,7 @@ enum TodayMessages {
     /// The strap's warning (`StrapSyncHealth`).
     static func strapWarning(_ w: StrapSyncWarning, day: String, host: StrapRadioText.Host = .current) -> Item {
         let radio = w.radio.flatMap { StrapRadioText.words($0, host: host) }
-        let action: Action? = w.radio != nil ? (radio?.button == nil ? nil : .radio) : w.cause == .locked ? .lockedHelp
-            : w.kind == .noHistory && w.cause != .pairingRefused ? .reconnect : .openDevices
+        let action: Action? = w.radio != nil ? (radio?.button == nil ? nil : .radio) : w.cause == .locked ? .lockedHelp : .connectionHelp
         return Item(id: MessageStack.daily("strap-sync", day: day), kind: w.cause == .locked ? "hint.strapLocked" : "hint.strapSync",
                     title: StrapSyncWarningText.title(w, host: host), body: StrapSyncWarningText.detail(w, host: host), severity: w.urgent ? 2 : 1, action: action,
                     actionTitle: radio?.button)

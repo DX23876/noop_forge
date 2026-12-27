@@ -189,6 +189,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val uri = LocalUriHandler.current
     val fixRadio = com.noop.ui.rememberStrapRadioFix(StrapSyncWarning.parse(strap?.toString())?.radio ?: com.noop.ble.StrapRadio.UNKNOWN)
     val openCoach = LocalForgeOpenCoach.current
+    val openDest = LocalForgeOpenDest.current
 
     fun open(card: CoreTodayMessages.Card) {
         if (card.kind == "hint.jetLag") scope.launch(Dispatchers.IO) { CoreJetLag.opened(app) }
@@ -204,9 +205,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     fun act(card: CoreTodayMessages.Card) {
         when (card.action) {
             "doesntFit" -> scope.launch { withContext(Dispatchers.IO) { CoreIllness.doesntFit(app, day) }; answered++ }
-            // An explicit Connect: one fresh handshake even while it is switched off.
-            "reconnect" -> viewModel.connect()
-            "openDevices" -> ForgeHelpRequest.open("devices")
+            // The steps when the strap does not connect; the shell draws the page over Today.
+            "connectionHelp" -> openDest?.invoke(MoreDest.StrapHelp)
             "radio" -> fixRadio()
             // Reconnecting does not help a locked strap; the firmware page says what does.
             "lockedHelp" -> uri.openUri(STRAP_ACCESS_HELP_URL)

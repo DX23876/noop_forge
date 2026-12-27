@@ -1048,6 +1048,8 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
             }
         }
     } else {
+        // The line about figures the coach was not given: a tap on a marked figure opens it too.
+        var figuresOpen by remember(msg.id) { mutableStateOf(false) }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // "The coach got in touch": an unprompted message would otherwise read as a reply to nothing.
             msg.gotInTouch?.let {
@@ -1067,7 +1069,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
                         // Render the Coach's Markdown (bold/lists/headings) instead of raw symbols (#149), with the
                         // caret under the reply while it is still being written (`CoachStreamCaret`).
                         else -> Column {
-                            CoachMarkdown(msg.text, color = Palette.textPrimary)
+                            CoachMarkdown(msg.figures?.text ?: msg.text, color = Palette.textPrimary, onFigure = { figuresOpen = !figuresOpen })
                             if (sending && isLastAssistant) StreamCaret()
                         }
                     }
@@ -1081,6 +1083,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
                     Text(msg.showMeLabel, style = NoopType.caption, color = Palette.accent)
                 }
             }
+            msg.figures?.let { CoachFigureNote(it, figuresOpen, Modifier.padding(start = 48.dp)) { figuresOpen = !figuresOpen } }
             if (msg.evidence.isNotEmpty()) EvidenceChain(msg, Modifier.padding(start = 48.dp))
             if (msg.saved.isNotEmpty()) MemoryReceipt(msg, vm, receiptLabels, Modifier.padding(start = 48.dp))
             if (msg.receipts.isNotEmpty()) WriteReceipts(msg, vm, Modifier.padding(start = 48.dp))

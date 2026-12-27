@@ -142,7 +142,7 @@ extension CoreCall {
         case "onboarding.today":
             // `layout`: Today's tiles as `TodayStart.token` spells them, missing when none was ever stored.
             return CoreRead.json(CoreOnboarding.today(picked: args["picked"] as? [String] ?? [], dropped: args["dropped"] as? [String] ?? [],
-                                                      layout: args["layout"] as? [String]))
+                                                      layout: args["layout"] as? [String], save: args["save"] as? Bool ?? true))
         case "onboarding.heartLine":
             return CoreRead.json(["text": CoreOnboarding.heartLine(int("bpm", 0))])
         case "momentum.answer":

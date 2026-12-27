@@ -790,6 +790,12 @@ enum CoreCoach {
             var voiceOnDevice = false
             /// What the reply wrote or held back, each with its one control (`CoachWriteReceipt`).
             var receipts: [Receipt] = []
+            /// Figures the coach was not given (`CoachFigureMarks`): the reply with their marks, and the line under it.
+            var figures: Figures?
+        }
+        struct Figures: Encodable {
+            struct Row: Encodable { var text: String, why: String }
+            var text: String, line: String, rows: [Row], explain: String
         }
         struct Saved: Encodable { var id: String, line: String, text: String, confirmed: Bool }
         /// One write receipt: its line, its control's title, and once acted on the line that says so.
@@ -833,6 +839,9 @@ enum CoreCoach {
                 // The marker never reaches the screen; the topic it names becomes the reply's "Show me".
                 let shown = m.role == .assistant ? HelpCatalog.split(m.text) : (text: m.text, topic: nil)
                 var out = Message(id: m.id.uuidString, role: m.role.rawValue, text: shown.text)
+                out.figures = CoachFigureMarks.shown(shown.text, m.figureMarks).map { f in
+                    Figures(text: f.text, line: f.line.words, rows: f.figures.map { .init(text: $0.text, why: $0.why.words) }, explain: f.explain.words)
+                }
                 out.showMe = shown.topic.flatMap { $0.target == nil ? nil : CoreHelp.row($0) }
                 out.date = m.date.timeIntervalSince1970
                 out.rating = m.rating

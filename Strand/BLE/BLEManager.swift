@@ -1481,6 +1481,9 @@ public final class BLEManager: NSObject, ObservableObject {
     private var autoReconnectPausedForBondLoop = false
     /// What tripped the current pause, for the paused-disconnect line. Set with the latch at every trip site.
     private var bondLoopPauseCause: BondLoopPauseCause = .refusedBond
+    /// The system said that the strap no longer knows this phone's pairing. Noted for the connection help, forgotten with
+    /// the pause: a new connect of the wearer's or a genuine bond starts afresh.
+    private var strapRemovedPairing = false
     /// When the bond-loop pause last tripped (or last salvage-probed). Drives the #78 hole-4 salvage
     /// probe's 10-minute floor (`shouldSalvageProbe`): a paused strap the user has since FREED self-heals
     /// on the next app-foreground instead of staying disconnected until a manual Connect, while a strap
@@ -1910,6 +1913,7 @@ public final class BLEManager: NSObject, ObservableObject {
         if autoReconnectPausedForBondLoop {
             bondGiveUp.reset()
             autoReconnectPausedForBondLoop = false
+            strapRemovedPairing = false
             bondLoopPausedAt = nil
         }
         // #1635: the suppression path pauses NOTHING, so the reset above never fires for it. An explicit
@@ -2083,6 +2087,19 @@ public final class BLEManager: NSObject, ObservableObject {
                               earlierLinks: endedLinks.filter { $0.strap == id }.map(\.link))
     }
 
+    /// What this link knows of the pairing, for the connection help; `StrapHelp.pairing` judges it.
+    @MainActor var strapPairingSeen: StrapHelp.PairingSeen {
+        let paused: StrapHelp.Pairing? = !autoReconnectPausedForBondLoop ? nil : {
+            switch bondLoopPauseCause {
+            case .refusedBond: return .refused
+            case .pairingNeverFinished: return .unanswered
+            case .droppedAfterPairing: return .lost
+            }
+        }()
+        return .init(pairs: selectedModel.deviceFamily == .whoop5, connected: state.connected, bonded: didBond, removed: strapRemovedPairing,
+                     paused: paused, askedAt: clientHelloWriteAt.map { Int($0.timeIntervalSince1970) })
+    }
+
     /// Notes each link of a strap when it ends, for `StrapSyncHealth.keepsDropping`. Other sources publish through the same
     /// `connected` (a ring, a chest strap); without a strap in hand theirs are not counted.
     private func noteLink(connected: Bool) {
@@ -2119,6 +2136,7 @@ public final class BLEManager: NSObject, ObservableObject {
         postBondLoop.reset()   // #617: a clean teardown clears the bond-loop streak so a manual reconnect starts fresh
         bondGiveUp.reset()     // #747/#750: a clean teardown clears the bond-refusal give-up + un-pauses auto-reconnect
         autoReconnectPausedForBondLoop = false
+        strapRemovedPairing = false
         bondLoopPausedAt = nil
         state.reconnectGuide = nil   // #711: a user-initiated teardown resolves the re-pair guide (no longer looping)
         readoptingTo = nil   // #52: a clean teardown abandons any in-flight pin handoff
@@ -2186,6 +2204,7 @@ public final class BLEManager: NSObject, ObservableObject {
         if releasedUUID == nil || connectedPeripheralUUID == releasedUUID { connectedPeripheralUUID = nil }
         bondGiveUp.reset()
         autoReconnectPausedForBondLoop = false
+        strapRemovedPairing = false
         bondLoopPausedAt = nil
         stopScanning()
         log("Device removed — released the strap: stopped auto-reconnect, dropped the link, cleared targeting. Put it in pairing mode (blue LEDs) to re-pair if you want it back. (#78)")
@@ -7759,6 +7778,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // So both platforms detect this and both give the same advice; only Android can act on it. Do not
         // close the gap with a name match. Kotlin twin: `StaleBondRemoval.kt`.
         if let cbErr = error as? CBError, cbErr.code == .peerRemovedPairingInformation {
+            strapRemovedPairing = true
             state.reconnectGuide = """
             Your strap's Bluetooth pairing was reset - usually by a WHOOP firmware update, or the official WHOOP app reconnecting. Forge works fine on the new firmware; you just need to re-pair:
 
@@ -8211,6 +8231,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 bondRefusalStreak = 0         // #78: a genuine bond resets the refusal streak
                 bondGiveUp.reset()            // #747/#750: a genuine bond clears the give-up + re-arms auto-reconnect
                 autoReconnectPausedForBondLoop = false
+                strapRemovedPairing = false
                 bondLoopPausedAt = nil
                 noteGenuineBond(of: peripheral)   // #52: this strap bonds fine; clears any pin-refusal streak
                 emitConnectionBondState("encryptedBond family=whoop5 (CLIENT_HELLO acked)")

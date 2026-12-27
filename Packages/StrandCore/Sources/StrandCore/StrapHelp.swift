@@ -45,6 +45,35 @@ public enum StrapHelp {
         case running
     }
 
+    /// What the connection code noted about the pairing, unjudged. Both phones fill it and `pairing(_:)` reads it, so
+    /// neither decides for itself what a pause means.
+    public struct PairingSeen: Equatable, Sendable {
+        /// A 5.0 or MG; a 4.0 never pairs, so nothing here is about it.
+        public var pairs: Bool
+        public var connected: Bool
+        /// Paired over this link.
+        public var bonded: Bool
+        /// The phone was told that the strap has removed the pairing.
+        public var removed: Bool
+        /// Why the app stopped connecting by itself, if it did.
+        public var paused: Pairing?
+        /// When this link's pairing request went out, unix seconds.
+        public var askedAt: Int?
+
+        public init(pairs: Bool, connected: Bool, bonded: Bool, removed: Bool = false, paused: Pairing? = nil, askedAt: Int? = nil) {
+            self.pairs = pairs; self.connected = connected; self.bonded = bonded; self.removed = removed; self.paused = paused; self.askedAt = askedAt
+        }
+    }
+
+    /// The pairing's state and, while it runs, since when. Nil for a strap that is paired or never pairs.
+    public static func pairing(_ seen: PairingSeen) -> (state: Pairing, since: Int?)? {
+        guard seen.pairs, !(seen.connected && seen.bonded) else { return nil }
+        // Asking again: what stopped the app before is over until this one has its answer.
+        if seen.connected, let askedAt = seen.askedAt { return (.running, askedAt) }
+        if seen.removed { return (.lost, nil) }
+        return seen.paused.map { ($0, nil) }
+    }
+
     public enum Step: String, Codable, CaseIterable, Sendable {
         case allowBluetooth, turnOnBluetooth
         case comeClose, reconnect, closeOtherApps, charge, chargeFull

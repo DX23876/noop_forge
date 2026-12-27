@@ -70,6 +70,18 @@ final class StrapHelpTests: XCTestCase {
         StrapHelpProgress.tick(.restartPhone, false, reason: .outOfRange, now: t, defaults: d); XCTAssertFalse(StrapHelpProgress.ticked(.outOfRange, now: t, defaults: d).contains(.restartPhone))
     }
 
+    func testWhatTheConnectionSawOfThePairing() {
+        func state(_ s: StrapHelp.PairingSeen) -> StrapHelp.Pairing? { StrapHelp.pairing(s)?.state }
+        XCTAssertNil(state(.init(pairs: false, connected: false, bonded: false, removed: true, paused: .refused)), "a 4.0 never pairs")
+        XCTAssertNil(state(.init(pairs: true, connected: true, bonded: true, paused: .refused, askedAt: now)), "paired over this link")
+        XCTAssertNil(state(.init(pairs: true, connected: false, bonded: false)))
+        XCTAssertEqual(state(.init(pairs: true, connected: false, bonded: false, removed: true, paused: .refused)), .lost)
+        XCTAssertEqual(state(.init(pairs: true, connected: false, bonded: false, paused: .unanswered)), .unanswered)
+        let running = StrapHelp.pairing(.init(pairs: true, connected: true, bonded: false, paused: .refused, askedAt: now))
+        XCTAssertEqual(running?.state, .running); XCTAssertEqual(running?.since, now)
+        XCTAssertNil(state(.init(pairs: true, connected: true, bonded: false)), "connected and nothing asked: no word about pairing")
+    }
+
     func testEveryStepHasWords() {
         for r in StrapHelp.Reason.allCases { XCTAssertEqual(StrapHelpText.reason(r) == nil, r.rawValue.hasPrefix("bluetooth")) }
         for s in StrapHelp.Step.allCases {

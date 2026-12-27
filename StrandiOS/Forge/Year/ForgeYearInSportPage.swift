@@ -10,6 +10,7 @@ import StrandDesign
 struct ForgeYearInSportPage: View {
     @FollowsSettings("profile.sex") private var followed
     @WatchedRepository(.data(.workouts), .data(.strength)) private var repo: Repository
+    @FollowsSettings("profile.sex") private var followed
     /// The year asked for; nil opens with the one that has something to show.
     @State private var asked: Int?
     @State private var year: YearInSport?

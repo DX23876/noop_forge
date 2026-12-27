@@ -1,5 +1,7 @@
 import SwiftUI
 import AVFoundation
+@preconcurrency import MarkdownUI
+import StrandCore
 import StrandDesign
 #if canImport(UIKit)
 import UIKit
@@ -550,3 +552,59 @@ extension UIImage {
     }
 }
 #endif
+
+/// A finished reply. Where figures were not found in what the coach was given, each has a dotted line under it, and a tap
+/// on it opens the line below the reply (`CoachFigureNote`).
+struct CoachReplyMarkdown: View {
+    let text: String
+    let marksFigures: Bool
+    let onFigure: () -> Void
+
+    var body: some View {
+        Markdown(text)
+            .markdownTheme(marksFigures ? .strandWithFigures : .strand)
+            .textSelection(.enabled)
+            .environment(\.openURL, OpenURLAction { url in
+                guard url.scheme == CoachFigureMarks.scheme else { return .systemAction }
+                onFigure()
+                return .handled
+            })
+    }
+}
+
+/// "One figure was not found in what the coach was given.", and on a tap which one and why it stands out.
+struct CoachFigureNote: View {
+    let shown: CoachFigureMarks.Shown
+    let isOpen: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button(action: toggle) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Image(systemName: "questionmark.circle").accessibilityHidden(true)
+                    Text(verbatim: shown.line.words).multilineTextAlignment(.leading)
+                    Image(systemName: isOpen ? "chevron.up" : "chevron.down").accessibilityHidden(true)
+                }
+                .font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(minHeight: 32)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(isOpen ? Text("Open") : Text("Closed"))
+            if isOpen {
+                ForEach(Array(shown.figures.enumerated()), id: \.offset) { _, figure in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: figure.text).font(StrandFont.caption.weight(.semibold).monospacedDigit()).foregroundStyle(StrandPalette.textPrimary)
+                        Text(verbatim: figure.why.words).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text(verbatim: shown.explain.words).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

@@ -1691,21 +1691,37 @@ enum LiveRingCopy {
 /// What to check when the strap does not connect, in the words of the guide's own two topics, so Live, the guide and
 /// Android's `ConnectionHelp` give one answer.
 private struct StrapConnectHelpCard: View {
+    @State private var helpOpen = false
+
     var body: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: 14) {
-                ForEach([HelpTopic.strapNotConnecting, .whoopApp], id: \.self) { topic in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: topic.title)
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text(verbatim: topic.body)
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
+                // The steps have a page of their own; here only the way to it, and the warning that is about no step.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(verbatim: HelpTopic.strapNotConnecting.title)
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Button { helpOpen = true } label: { Label("Connection help", systemImage: "checklist") }
+                        .buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: HelpTopic.whoopApp.title)
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Text(verbatim: HelpTopic.whoopApp.body)
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .sheet(isPresented: $helpOpen) {
+            NavigationStack {
+                StrapHelpScreen()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { helpOpen = false } } }
+            }
+            #if os(macOS)
+            .frame(minWidth: 460, minHeight: 560)
+            #endif
         }
     }
 }

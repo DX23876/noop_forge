@@ -247,13 +247,15 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 if (needsNotif) { notifAdvanceLauncher.launch(Manifest.permission.POST_NOTIFICATIONS); return }
             }
             OnboardingPage.Priorities -> {
-                // Leaving the priorities sets Today up: the tiles they propose in their order, as iOS's `applyTiles`. Any
-                // tile is changed on Today itself.
+                // Leaving the priorities sets Today up: the tiles they propose in their order, as iOS's `applyTiles`. An
+                // order somebody arranged is theirs and stays (setup can be run again years later).
                 val keep = picked
                 scope.launch {
-                    val tiles = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.tiles(keep, save = true) }
+                    val layout = withContext(Dispatchers.IO) { com.noop.ui.forge.TodayWidgets.tokens(context) }
+                    val laid = com.noop.core.CoreTodayStart.read(context, keep, emptyList(), layout).json
+                        ?.takeIf { it.optBoolean("arrange") } ?: return@launch
                     // Nothing to place (the core unavailable) leaves Today as it is rather than empty.
-                    val widgets = com.noop.ui.forge.TodayWidgets.fromOnboarding(tiles)
+                    val widgets = com.noop.ui.forge.TodayWidgets.fromOnboarding(com.noop.core.CoreOnboarding.tiles(laid))
                     if (widgets.isNotEmpty()) com.noop.ui.forge.TodayWidgets.save(context, widgets)
                 }
             }
@@ -1757,7 +1759,16 @@ private fun PrioritiesStep(picked: List<String>, onChange: (List<String>) -> Uni
     val data by produceState(com.noop.core.CoreOnboarding.Packages(emptyList(), 3, emptyMap())) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages() }
     }
-    StepShell(title = data.labels["prioritiesTitle"].orEmpty(), subtitle = data.labels["prioritiesSubtitle"].orEmpty()) {
+    val context = LocalContext.current
+    // What Today would start with, as the picks stand; null until the core has answered, and then the page says nothing about it.
+    val start by produceState<TodayProposal?>(null, picked) {
+        val layout = withContext(Dispatchers.IO) { com.noop.ui.forge.TodayWidgets.tokens(context) }
+        value = com.noop.core.CoreTodayStart.read(context, picked, emptyList(), layout, save = false).json
+            ?.let { TodayProposal(it.optBoolean("arrange"), com.noop.core.CoreOnboarding.tiles(it).map { t -> t.title }) }
+    }
+    val own = start?.arrange == false
+    StepShell(title = data.labels["prioritiesTitle"].orEmpty(),
+              subtitle = if (own) com.noop.core.StudioText.t("Pick up to three, the most important first.") else data.labels["prioritiesSubtitle"].orEmpty()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             data.packages.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1774,7 +1785,34 @@ private fun PrioritiesStep(picked: List<String>, onChange: (List<String>) -> Uni
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+            if (own) {
+                Text(com.noop.core.StudioText.t("Today stays the way you arranged it."), style = NoopType.footnote, color = Palette.textSecondary)
+            } else if (picked.isNotEmpty()) {
+                start?.titles?.takeIf { it.isNotEmpty() }?.let { TodayProposalCard(it) }
+            }
         }
+    }
+}
+
+/** What Today would start with: whether it may be laid out at all, and the tiles by name in their order. */
+private data class TodayProposal(val arrange: Boolean, val titles: List<String>)
+
+/** The order the picks give Today, before it is laid (iOS `TodayProposalCard`). */
+@Composable
+private fun TodayProposalCard(titles: List<String>) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.surfaceRaised).padding(16.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(com.noop.core.StudioText.t("Your Today"), style = NoopType.headline, color = Palette.textPrimary)
+        titles.forEachIndexed { i, title ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text((i + 1).toString(), style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.widthIn(min = 16.dp))
+                Text(title, style = NoopType.subhead, color = Palette.textPrimary)
+            }
+        }
+        Text(com.noop.core.StudioText.t("Chosen for your goal, change what you like."), style = NoopType.footnote, color = Palette.textSecondary)
     }
 }
 

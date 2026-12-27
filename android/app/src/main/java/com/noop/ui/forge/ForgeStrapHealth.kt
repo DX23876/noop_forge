@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,6 +101,22 @@ internal data class StrapHealthPage(
     }
 }
 
+/** The link, the battery and this phone, as `strap.health` and `strap.help` both take them, on one clock. */
+internal suspend fun strapFacts(viewModel: AppViewModel, live: com.noop.ble.LiveState, activeIsWhoop: Boolean): JSONObject {
+    val args = runCatching { JSONObject(viewModel.ble.strapLinkFactsJson()) }.getOrDefault(JSONObject())
+    args.put("nowSec", System.currentTimeMillis() / 1000).put("active", activeIsWhoop)
+        .put("searching", live.scanning && !live.connected).put("demo", BuildConfig.ENABLE_DEMO)
+        .put("demoKind", ForgeDemoStart.strapKind)
+        .put("host", if (android.os.Build.VERSION.SDK_INT < 31) "androidLocation" else "android")
+    live.batteryPct?.let { args.put("livePercent", it) }
+    live.charging?.let { args.put("liveCharging", it) }
+    live.wristThisLink?.let { args.put("wrist", it) }
+    viewModel.repo.latestBattery(viewModel.activeStrapId)?.let { b ->
+        b.soc?.let { args.put("stored", JSONObject().put("readAt", b.ts).put("percent", it)) }
+    }
+    return args
+}
+
 /** The page's reading, taken again every minute and whenever the link, Bluetooth or the battery changes. */
 @Composable
 private fun rememberStrapHealth(viewModel: AppViewModel): StrapHealthPage? {
@@ -113,19 +130,9 @@ private fun rememberStrapHealth(viewModel: AppViewModel): StrapHealthPage? {
             withContext(Dispatchers.IO) {
                 runCatching {
                     com.noop.core.CoreRead.open(context)
-                    val args = runCatching { JSONObject(viewModel.ble.strapLinkFactsJson()) }.getOrDefault(JSONObject())
+                    val args = strapFacts(viewModel, live, activeIsWhoop)
                     val alarm = com.noop.core.CoreRhythm.notificationArgs(context)
                     for (key in listOf("alarmWakeMinute", "sleepNeedMinutes")) alarm.opt(key)?.let { args.put(key, it) }
-                    args.put("nowSec", System.currentTimeMillis() / 1000).put("active", activeIsWhoop)
-                        .put("searching", live.scanning && !live.connected).put("demo", BuildConfig.ENABLE_DEMO)
-                        .put("demoKind", ForgeDemoStart.strapKind)
-                        .put("host", if (android.os.Build.VERSION.SDK_INT < 31) "androidLocation" else "android")
-                    live.batteryPct?.let { args.put("livePercent", it) }
-                    live.charging?.let { args.put("liveCharging", it) }
-                    live.wristThisLink?.let { args.put("wrist", it) }
-                    viewModel.repo.latestBattery(viewModel.activeStrapId)?.let { b ->
-                        b.soc?.let { args.put("stored", JSONObject().put("readAt", b.ts).put("percent", it)) }
-                    }
                     StrapHealthPage.parse(com.noop.core.SwiftCore.call("strap.health", args.toString()))
                 }.getOrNull()
             }?.let { value = it }
@@ -137,6 +144,11 @@ private fun rememberStrapHealth(viewModel: AppViewModel): StrapHealthPage? {
 
 @Composable
 internal fun StrapHealthSettingsPage(viewModel: AppViewModel, title: String, onBack: () -> Unit, onDevices: () -> Unit) {
+    var help by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (help) {
+        ForgeStrapHelpPage(viewModel, onBack = { help = false }, onOpen = {})
+        return
+    }
     BackHandler(onBack = onBack)
     val page = rememberStrapHealth(viewModel)
     val connect = com.noop.ui.rememberRequestScan { viewModel.connect() }
@@ -156,6 +168,9 @@ internal fun StrapHealthSettingsPage(viewModel: AppViewModel, title: String, onB
                     }
                 }
             }
+        }
+        SettingsCard(title = null, blurb = null) {
+            LinkRow(StudioText.t("Connection help"), StudioText.t("Step by step when your strap does not connect.")) { help = true }
         }
     }
 }

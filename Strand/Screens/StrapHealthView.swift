@@ -45,9 +45,12 @@ private struct StrapHealthReader: View {
     }
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
             if let page {
                 StrapHealthContent(page: page, connect: connect)
+                SettingsSubGroup {
+                    SettingsSubLink(title: "Connection help", hint: Text("Step by step when your strap does not connect.")) { StrapHelpScreen() }
+                }
             } else {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, 48)
             }

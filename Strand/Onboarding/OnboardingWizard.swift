@@ -394,11 +394,13 @@ public struct OnboardingWizard: View {
     }
 
     /// Leaving the priorities sets Today up: the tiles they propose replace the first set, and the picks are kept so the
-    /// app knows what matters to the wearer. Any tile is changed on Today itself.
+    /// app knows what matters to the wearer. An order somebody arranged is theirs and stays (setup can be run again years
+    /// later); any tile is changed on Today itself.
     private func applyTiles() {
         OnboardingPriorities.save(picked)
         #if os(iOS)
-        let widgets = OnboardingPackage.tiles(for: picked).compactMap(ForgeTodayWidget.init(onboarding:))
+        let widgets = (TodayStart.tiles(picked: picked, layout: ForgeTodayWidgetStore.shared.tokens) ?? [])
+            .compactMap(ForgeTodayWidget.init(onboarding:))
         if !widgets.isEmpty { ForgeTodayWidgetStore.shared.replace(with: widgets) }
         #endif
     }
@@ -1929,12 +1931,14 @@ private struct OnboardingPreview: View {
 
 /// Up to three packages, ranked by the order they are tapped. Today gets the tiles they propose (`OnboardingPackage.tiles`).
 private struct PrioritiesStep: View {
+    @FollowsSettings(TodayStart.key) private var followed
     @Binding var picked: [OnboardingPackage]
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
         StepShell(title: String(localized: "What matters to you?"),
-                  subtitle: String(localized: "Pick up to three, the most important first. Today is set up around them, and everything can be changed later.")) {
+                  subtitle: ownToday ? String(localized: "Pick up to three, the most important first.")
+                      : String(localized: "Pick up to three, the most important first. Today is set up around them, and everything can be changed later.")) {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(OnboardingPackage.allCases, id: \.self) { package in
                     PackageTile(package: package, rank: picked.firstIndex(of: package).map { $0 + 1 }) {
@@ -1943,7 +1947,33 @@ private struct PrioritiesStep: View {
                 }
             }
             .frame(maxWidth: 520)
+            #if os(iOS)
+            if ownToday {
+                Text("Today stays the way you arranged it.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .frame(maxWidth: 520, alignment: .leading)
+            } else if !picked.isEmpty, let tiles = proposal {
+                TodayProposalCard(titles: tiles.map(\.title)).frame(maxWidth: 520)
+            }
+            #endif
         }
+    }
+
+    /// What Today would start with as the picks stand; nil when somebody arranged it, and on the Mac, whose Today is another.
+    private var proposal: [OnboardingTile]? {
+        #if os(iOS)
+        return TodayStart.proposal(picked: picked, layout: ForgeTodayWidgetStore.shared.tokens)
+        #else
+        return nil
+        #endif
+    }
+
+    private var ownToday: Bool {
+        #if os(iOS)
+        return !TodayStart.mayArrange(ForgeTodayWidgetStore.shared.tokens)
+        #else
+        return false
+        #endif
     }
 
     private func toggle(_ package: OnboardingPackage) {
@@ -1956,6 +1986,32 @@ private struct PrioritiesStep: View {
         }
     }
 }
+
+#if os(iOS)
+/// The order the picks give Today, before it is laid.
+private struct TodayProposalCard: View {
+    let titles: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Your Today").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+            ForEach(Array(titles.enumerated()), id: \.offset) { i, title in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(verbatim: "\(i + 1)").font(StrandFont.footnote.monospacedDigit()).foregroundStyle(StrandPalette.textTertiary)
+                        .frame(minWidth: 16, alignment: .leading)
+                    Text(verbatim: title).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                }
+            }
+            Text("Chosen for your goal, change what you like.").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+#endif
 
 private struct PackageTile: View {
     let package: OnboardingPackage

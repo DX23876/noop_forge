@@ -16,19 +16,21 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.StudioText
 
 /**
- * What to check when the strap does not connect, in the words of the guide's own two topics (`HelpCatalog`), as the
- * iPhone's `StrapConnectHelpCard` says it on the same page. Bluetooth being off or not allowed has its own notice above
+ * The way to the connection help and the warning that is about no step of it, as the iPhone's `StrapConnectHelpCard` has
+ * them on the same page. Bluetooth being off or not allowed has its own notice above
  * (`StrapRadioNotice`), with the button that fixes it. Android can do one thing more: while the official app is
  * installed, a button opens its system page, where it can be stopped.
  */
 @Composable
-fun ConnectionHelp(modifier: Modifier = Modifier) {
+fun ConnectionHelp(modifier: Modifier = Modifier, onSteps: () -> Unit) {
     val context = LocalContext.current
     val whoopInstalled = remember { packageInstalled(context, WHOOP_PACKAGE) }
     NoopCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            HelpEntry(StudioText.t("When your strap does not connect"),
-                      StudioText.t("Make sure Bluetooth is on and the strap has charge, then open Devices and tap Connect. If no other app is holding the strap, it usually connects within a minute."))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(StudioText.t("When your strap does not connect"), style = NoopType.subhead, color = Palette.textPrimary)
+                OutlinedButton(onClick = onSteps) { Text(StudioText.t("Connection help"), style = NoopType.footnote) }
+            }
             HelpEntry(StudioText.t("Why not the official WHOOP app"),
                       StudioText.t("Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for Forge. That cannot be undone."))
             if (whoopInstalled) {
