@@ -80,6 +80,7 @@ enum CoreInput {
             var refusal: SpokenSet.Refusal?
             if case .notUnderstood(let why)? = answers.first { refusal = why }
             return CoreRead.json(SetWire(proposals: answers.compactMap(\.proposal), refusal: refusal))
+        case "input.spoken", "input.spokenFill": return await spoken(op, args, language: language, store: store)
         case "input.line":
             // {text, now?: unix seconds, timeZone?: name, pounds?: bool}
             var calendar = Calendar(identifier: .gregorian)
@@ -110,6 +111,28 @@ enum CoreInput {
         case "input.cards", "input.fill", "input.save", "input.undo": return await sheet(op, args, language: language, store: store)
         default: return nil
         }
+    }
+
+    // MARK: A spoken set in the running workout (`SpokenSetSheet`)
+
+    /// `input.spoken` {alternatives, entry?, chosen?} reads it at the row of `entry` into `cards`, or says why not in `refusal`;
+    /// without anything heard it brings the `words` alone. `input.spokenFill` {proposal, field, typed} gives the `card` again with
+    /// the typed number, or nothing when it is none. `training.spokenSave` puts it into the workout.
+    private static func spoken(_ op: String, _ args: [String: Any], language: String, store: WhoopStore?) async -> String? {
+        struct Wire: Encodable { var words: SpokenSetSheet.Words?; var answer: SpokenSetSheet.Answer?; var card: SpokenSetSheet.Card? }
+        let heard = args["alternatives"] as? [String] ?? []
+        CoreStrengthRound.mirrorSettings(args)
+        if op == "input.spoken", heard.isEmpty { return CoreRead.json(Wire(words: .init())) }
+        let open: WorkoutDraft?, library: [TrainingExercise]
+        do { open = try await store?.workoutDraft() ?? nil; library = try await store?.trainingExercises() ?? [] } catch { return failed("store") }
+        guard let open else { return failed("draft") }
+        let exercises = library.isEmpty ? TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises : library
+        if op == "input.spokenFill" {
+            guard let proposal = CoreMath.decode(SpokenSet.Proposal.self, args["proposal"]) else { return failed("proposal could not be read") }
+            return CoreRead.json(Wire(card: SpokenSetSheet.fill(proposal, field: args["field"] as? String ?? "", typed: args["typed"] as? String ?? "", draft: open, exercises: exercises)))
+        }
+        return CoreRead.json(Wire(answer: SpokenSetSheet.read(heard, draft: open, entry: (args["entry"] as? String).flatMap(UUID.init(uuidString:)),
+                                                              chosen: args["chosen"] as? String, exercises: exercises, language: language)))
     }
 
     // MARK: The review of a lab report (`LabReportSheet`)

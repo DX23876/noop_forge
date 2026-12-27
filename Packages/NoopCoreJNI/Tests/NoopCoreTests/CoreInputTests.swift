@@ -27,6 +27,39 @@ final class CoreInputTests: XCTestCase {
         XCTAssertEqual((refused["proposals"] as? [Any])?.count, 0); XCTAssertNotNil(refused["refusal"])
     }
 
+    /// From the words to the row in the open workout, as Android's logger does it.
+    func testASpokenSetIsShownThenSavedInItsRow() async throws {
+        let store = try await WhoopStore.inMemory(), bench = "noop:barbell-bench-press", now = Int(Date().timeIntervalSince1970)
+        try await store.upsertTrainingExercises(TrainingStarterCatalog.exercises, nowTs: 1)
+        let gone = try object(await CoreInput.run("input.spoken", ["alternatives": ["80 kilos for 8"], "language": "en"], store: store))
+        XCTAssertEqual(gone["error"] as? String, "draft")
+        XCTAssertNotNil(try object(await CoreInput.run("input.spoken", ["language": "en"], store: store))["words"])
+        var draft = WorkoutDraft(title: "T", startedAt: now - 60, plannedDay: "2026-12-27", updatedAt: now - 60)
+        NativeWorkoutEngine.addExercise(bench, to: &draft, sets: [.init(index: 0, weightKg: 60, reps: 10)], definition: TrainingStarterCatalog.exercises.first { $0.id == bench })
+        try await store.saveWorkoutDraft(draft)
+        let entry = draft.exercises[0].id.uuidString
+
+        let read = try object(await CoreInput.run("input.spoken", ["alternatives": ["80 kilos"], "entry": entry, "language": "en"], store: store))
+        let card = try XCTUnwrap(((read["answer"] as? [String: Any])?["cards"] as? [[String: Any]])?.first, "\(read)")
+        XCTAssertEqual(card["ready"] as? Bool, false)
+        XCTAssertEqual((card["asks"] as? [[String: Any]])?.first?["field"] as? String, "reps")
+        let refused = await CoreTraining.saveSpoken(store: store, args: ["proposal": card["proposal"] as Any, "entry": entry], reader: nil, dismissedWorkoutSpans: [])
+        XCTAssertEqual(refused.error, "args", "a set with a missing number is not saved")
+
+        let filled = try object(await CoreInput.run("input.spokenFill", ["proposal": card["proposal"] as Any, "field": "reps", "typed": "8", "language": "en"], store: store))
+        let ready = try XCTUnwrap(filled["card"] as? [String: Any])
+        XCTAssertEqual(ready["ready"] as? Bool, true)
+        let saved = await CoreTraining.saveSpoken(store: store, args: ["proposal": ready["proposal"] as Any, "entry": entry], reader: nil, dismissedWorkoutSpans: [])
+        XCTAssertNil(saved.error); XCTAssertTrue(saved.isNew); XCTAssertEqual(saved.exercise, entry)
+        let kept = try await store.workoutDraft()
+        let set = try XCTUnwrap(kept?.exercises.first?.sets.first)
+        XCTAssertEqual(set.weightKg, 80); XCTAssertEqual(set.reps, 8); XCTAssertTrue(set.isCompleted)
+        XCTAssertEqual(set.id.uuidString, saved.set)
+
+        let nonsense = try object(await CoreInput.run("input.spoken", ["alternatives": ["what is the weather"], "entry": entry, "language": "en"], store: store))
+        XCTAssertNotNil((nonsense["answer"] as? [String: Any])?["refusal"])
+    }
+
     /// What could not be read is told apart from "there is none" and from "not understood".
     func testBrokenArgumentsAreAnError() async throws {
         for op in ["input.set", "input.line", "input.lab"] {

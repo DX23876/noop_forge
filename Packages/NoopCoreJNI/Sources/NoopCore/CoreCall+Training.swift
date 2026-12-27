@@ -450,6 +450,10 @@ extension CoreCall {
         case "training.changeDraft":
             return CoreRead.json(await CoreTraining.changeDraft(store: store, args: args, reader: reader,
                                                                 dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.spokenSave":
+            // {proposal, entry?}: the confirmed set in its row of the open workout. A new one is ticked off, its rest is the page's.
+            return CoreRead.json(await CoreTraining.saveSpoken(store: store, args: args, reader: reader,
+                                                               dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.finishDraft":
             let rpe = (args["sessionRPE"] as? NSNumber)?.doubleValue
             let finished = await CoreTraining.finishDraft(store: store, sessionRPE: rpe)

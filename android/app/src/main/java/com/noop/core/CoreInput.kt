@@ -2,6 +2,9 @@ package com.noop.core
 
 import android.content.Context
 import com.noop.core.CoreAsk.args
+import com.noop.ui.forge.TrainingStepPrefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,6 +18,25 @@ object CoreInput {
                     lastSetExerciseId: String? = null, recent: List<String>? = null): CoreAnswer =
         CoreAsk.ask(context, "input.set", args("alternatives" to heard, "unit" to if (pounds) "lb" else "kg", "exerciseId" to exerciseId, "lastSet" to lastSet,
             "lastSetExerciseId" to lastSetExerciseId, "recent" to recent))
+
+    // A spoken set in the running workout (`SpokenSetSheet`): the proposal of a card goes back as it came.
+
+    /** The words of the page; with [heard], what was understood at the row of [entry] too (`answer`: `cards`, `several`, `refusal`),
+     *  read in the [language] it was listened to in. */
+    suspend fun spoken(context: Context, heard: List<String>, entry: String? = null, chosen: String? = null, language: String? = null): CoreAnswer =
+        logger(context, "input.spoken", args("alternatives" to heard, "entry" to entry, "chosen" to chosen, "language" to language))
+    /** The `card` with a typed number; without one when it is none a set can have. */
+    suspend fun spokenFill(context: Context, proposal: JSONObject, field: String, typed: String): CoreAnswer =
+        logger(context, "input.spokenFill", args("proposal" to proposal, "field" to field, "typed" to typed))
+    /** Puts the confirmed set into the open workout: `exercise`, `set`, and `isNew` when it was ticked off. */
+    suspend fun spokenSave(context: Context, proposal: JSONObject, entry: String): CoreAnswer =
+        logger(context, "training.spokenSave", args("proposal" to proposal, "entry" to entry), CoreAsk.Needs.Dismissed)
+    /** The logger's own weight unit and steps come along; the unit may differ from the app's (`TrainingWeightUnit`). */
+    private suspend fun logger(context: Context, op: String, given: JSONObject, vararg needs: CoreAsk.Needs): CoreAnswer = withContext(Dispatchers.IO) {
+        val settings = TrainingStepPrefs.coreArgs(context)
+        settings.keys().forEach { given.put(it, settings.get(it)) }
+        CoreAsk.ask(context, op, given, *needs)
+    }
 
     /** One line for anything. */
     suspend fun line(context: Context, text: String, pounds: Boolean): CoreAnswer = CoreAsk.ask(context, "input.line", args("text" to text, "pounds" to pounds))

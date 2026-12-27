@@ -47,5 +47,29 @@ public enum StrengthTestText {
         case .rest: return CatalogPhrase("strengthTest.waits.rest", "Today is for resting. The open day stays open.")
         }
     }
+    /// The line of the running week while a day is open.
+    public static func today(_ exercises: Int) -> CatalogPhrase {
+        exercises == 1 ? CatalogPhrase("strengthTest.today.one", "One exercise is open today.") : CatalogPhrase("strengthTest.today", "%lld exercises are open today.", [.int(exercises)])
+    }
+    public static let days = CatalogPhrase("strengthTest.days", "Choose two to four days. About an hour each is enough.")
+    public static let begin = CatalogPhrase("strengthTest.begin", "Start the test week")
+    public static func perSide(_ plates: String) -> CatalogPhrase { CatalogPhrase("strengthTest.perSide", "On each side: %@", [.text(plates)]) }
+    public static let bar = CatalogPhrase("strengthTest.bar", "Only the bar, no plates")
+    public static let weights = CatalogPhrase("strengthTest.weights", "Your weights")
+    public static let inPlan = CatalogPhrase("strengthTest.inPlan", "These weights are in your plan now.")
+    public static let kept = CatalogPhrase("strengthTest.kept", "These weights are noted. Your sets are saved as workouts, so your next plan starts from them.")
+    public static let end = CatalogPhrase("strengthTest.end", "End the test week")
+    public static let endAsk = CatalogPhrase("strengthTest.endAsk", "End the test week? Your sets stay. Weights you have not taken over are not kept.")
+
+    /// Why the week could not start or a set could not be kept.
+    public static func refusal(_ code: String) -> CatalogPhrase? {
+        switch code {
+        case "blocked", "waits": return waits(.limits)
+        case "days": return days
+        case "planned": return CatalogPhrase("strengthTest.refusal.planned", "Your plan already has strength on one of these days. Choose others.")
+        case "nothing": return CatalogPhrase("strengthTest.refusal.nothing", "There is no exercise here that needs a weight. Choose another place.")
+        default: return nil
+        }
+    }
     public static let finished = CatalogPhrase("strengthTest.finished", "You are through. Look at your weights and take them over.")
 }

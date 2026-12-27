@@ -131,9 +131,12 @@ final class CoreRunningTests: XCTestCase {
         let r = try await reader()
         let offer = try await call("studio.strengthTest.offer", [:], r)
         XCTAssertEqual(offer["running"] as? Bool, false); XCTAssertNotNil(offer["safety"])
+        XCTAssertEqual(offer["asks"] as? Bool, false, "without a plan nobody is asked by the app itself")
+        XCTAssertEqual((offer["places"] as? [[String: Any]])?.count, 2)
+        XCTAssertEqual((offer["freeDays"] as? [Int])?.count, 7)
         let today = StudioDay.weekday(StoreReader.localDayKey(Date()))!.rawValue
         let refused = try await call("studio.strengthTest.start", ["days": [today]], r)
-        XCTAssertEqual(refused["error"] as? String, "days")
+        XCTAssertEqual(refused["error"] as? String, "days"); XCTAssertNotNil(refused["text"])
         let week = try await call("studio.strengthTest.start", ["days": [today, (today + 1) % 7 + 1, (today + 3) % 7 + 1], "place": "gym"], r)
         XCTAssertEqual(week["standing"] as? String, "today", "\(week)")
         let lifts = try XCTUnwrap((week["days"] as? [[String: Any]])?.first?["lifts"] as? [[String: Any]])
@@ -154,7 +157,9 @@ final class CoreRunningTests: XCTestCase {
         let logged = try await r.store.nativeWorkouts(from: 0, to: Int(Date().timeIntervalSince1970) + 86_400)
         XCTAssertEqual(logged.count, 1, "the sets of one day are one workout")
         let taken = try await call("studio.strengthTest.confirm", ["weights": [id: suggested, "nobody": 50]], r)
-        XCTAssertEqual(lift(taken)?["confirmedKg"] as? Double, suggested)
+        XCTAssertEqual(lift(taken)?["confirmedKg"] as? Double, suggested); XCTAssertNotNil(taken["taken"])
+        let weights = (lift(done)?["suggestion"] as? [String: Any])?["weights"] as? [[String: Any]] ?? []
+        XCTAssertTrue(weights.contains { $0["kg"] as? Double == suggested }, "the suggestion is one of the weights to choose from")
         let hurt = try await call("studio.strengthTest.hurts", ["exerciseId": id], r)
         XCTAssertEqual(lift(hurt)?["step"] as? String, "pain"); XCTAssertNil(lift(hurt)?["suggestion"])
         _ = try await call("studio.strengthTest.end", [:], r)
@@ -199,6 +204,9 @@ final class CoreRunningTests: XCTestCase {
         func row() async throws -> PlannedDay? { try await r.store.plannedDays(from: today, to: today, source: .studio).first { $0.family == .strength } }
         let before = try await row()
         XCTAssertEqual(before?.status.isOpen, true)
+        let offer = try await call("studio.strengthTest.offer", [:], r)
+        XCTAssertEqual(offer["asks"] as? Bool, true, "the plan has lifts nobody knows a weight for")
+        XCTAssertEqual((offer["places"] as? [Any])?.count, 0, "the plan says which exercises")
         let rest = [(weekday.rawValue + 1) % 7 + 1, (weekday.rawValue + 3) % 7 + 1]
         let week = try await call("studio.strengthTest.start", ["days": [weekday.rawValue] + rest, "place": "gym"], r)
         XCTAssertEqual(week["standing"] as? String, "today", "\(week)")
