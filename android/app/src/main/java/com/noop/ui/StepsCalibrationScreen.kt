@@ -350,11 +350,13 @@ private fun CurrentFitCard(profile: ProfileStore, matchedDays: Int, noMotion: Bo
 private fun stepsCalibrationHeadline(headline: StepsEstimateEngine.CalibrationStatus.Headline): String = when (headline) {
     StepsEstimateEngine.CalibrationStatus.Headline.Manual -> uiString(R.string.today_steps_headline_manual)
     is StepsEstimateEngine.CalibrationStatus.Headline.Calibrated ->
-        uiString(R.string.today_steps_headline_calibrated, headline.sampleDays)
+        if (headline.sampleDays == 1) com.noop.core.StudioText.t("Estimated from 1 day your phone also counted")
+        else uiString(R.string.today_steps_headline_calibrated, headline.sampleDays)
     StepsEstimateEngine.CalibrationStatus.Headline.ConnectPhoneSteps ->
         uiString(R.string.today_steps_headline_connect_phone)
     is StepsEstimateEngine.CalibrationStatus.Headline.NeedMoreDays ->
-        uiString(R.string.today_steps_headline_more_days, headline.remaining)
+        if (headline.remaining == 1) com.noop.core.StudioText.t("Need 1 more day where your phone also counted steps")
+        else uiString(R.string.today_steps_headline_more_days, headline.remaining)
 }
 
 /** The accuracy table: recent days with BOTH an estimate and a phone count, side by side, so the user
