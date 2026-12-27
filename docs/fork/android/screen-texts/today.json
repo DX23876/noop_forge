@@ -1,4 +1,6 @@
 {"open_at_most": 128, "texts": [
+  {"text": "Syncing strap history, {} parts, {}", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"},
+  {"text": "Syncing strap history, {} parts", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"},
   {"text": "{}. Tap to pick a day, swipe to change day.", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Profile and settings", "file": "LiquidTodayView.swift", "why": "open"},
   {"text": "Start a live session. Beta. Silent strap coaching against today's Charge.", "file": "LiquidTodayView.swift", "why": "open"},

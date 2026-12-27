@@ -1,4 +1,4 @@
-{"open_at_most": 17, "texts": [
+{"open_at_most": 16, "texts": [
   {"text": "SCORES", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A baseline-normalized recovery score: your resting heart rate, sleep quality and night-to-night consistency, weighted against your own baseline, with heart-rate variability (rMSSD) leading wherever the strap gives us a clean reading.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A cardiovascular load: each minute of heart rate weighs more the closer it sits to your maximum heart rate, summed over the day and placed on a 0-100 curve fitted on 3,760 workouts. The day counts heart rate above half your heart-rate reserve and never reads less than its strongest workout.", "file": "HowNoopWorksView.swift", "why": "open"},
@@ -10,7 +10,6 @@
   {"text": "NES / HUNT VO2MAX", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "METHOD", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "Each score follows a published method, computed on your device. We name the method family so you can read up on it, and we never claim to reproduce another company's number exactly.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "Forge scores your charge, effort and rest itself: on-device, no cloud.", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Building from your strap", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Recompute", "file": "IntelligenceView.swift", "why": "open"},
   {"text": "Tomorrow's Charge estimate {} plus or minus {}", "file": "IntelligenceView.swift", "why": "open"},

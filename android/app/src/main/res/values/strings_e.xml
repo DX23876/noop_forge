@@ -10,9 +10,7 @@
 
     <!-- The safety copy before a restore and Undo restore (iOS BackupSyncView) -->
     <string name="e_restore_confirm_text">Replace all current data with %1$s? Forge saves a copy of your current data first, so you can undo it here.</string>
-    <string name="e_safety_failed">Forge couldn\'t save a copy of your current data first, so nothing was restored. (%1$s)</string>
     <string name="e_safety_without_note">Without a copy the restore cannot be undone.</string>
-    <string name="e_undo_confirm_text">This puts back what Forge held before the restore and replaces what the restore brought. Forge restarts afterwards.</string>
 
     <!-- Delete everything (iOS DeleteEverythingView) -->
     <string name="e_delete_title">Delete everything on this phone</string>

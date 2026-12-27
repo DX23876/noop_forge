@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your themes (theme library, editor and font picker): the iOS wording and its translations. -->
 <resources>
-    <string name="tl_note_dark">Dieses Design wechselt mit deinem Telefon zwischen hell und dunkel. Du bearbeitest seine dunkle Version. Wenn du eine Farbe oder diese Auswahl änderst, bleibt das Design dunkel.</string>
-    <string name="tl_note_light">Dieses Design wechselt mit deinem Telefon zwischen hell und dunkel. Du bearbeitest seine helle Version. Wenn du eine Farbe oder diese Auswahl änderst, bleibt das Design hell.</string>
 </resources>

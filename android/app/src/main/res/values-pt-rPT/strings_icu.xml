@@ -1,22 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="icu_intro">Envia os teus valores e treinos para a tua própria conta intervals.icu e traz de volta atividades e o teu plano.</string>
-    <string name="icu_ds_subtitle">Envia valores e treinos para a tua própria conta intervals.icu e traz de volta atividades e o teu plano.</string>
     <string name="icu_open">Abrir intervals.icu</string>
-    <string name="icu_error_not_connected">Sem ligação ao intervals.icu.</string>
     <string name="icu_error_busy">Outro envio ainda está a decorrer. Tenta outra vez daqui a pouco.</string>
-    <string name="icu_error_other">Isso não funcionou. Tenta outra vez mais tarde.</string>
     <string name="icu_mode_runs">Execução</string>
-    <string name="icu_mode_morning">Todas as manhãs, automaticamente</string>
     <string name="icu_last_run">Última execução %1$s</string>
     <string name="icu_last_error">Última tentativa: %1$s</string>
     <string name="icu_failing_days">Isto não funciona há três dias. Verifica a ligação acima.</string>
     <string name="icu_wellness_blurb">Um registo por dia. Só seguem os valores que o Forge tem e que estão ativados; o que escreveste no intervals.icu não é substituído.</string>
-    <string name="icu_field_sleeping_hr">Frequência cardíaca durante o sono</string>
     <string name="icu_preview_title">O que será enviado</string>
     <string name="icu_preview_two_days">Ontem e hoje</string>
     <string name="icu_preview_nothing_day">Nada para enviar neste dia.</string>
-    <string name="icu_preview_empty">Nada para enviar nestes dias.</string>
     <string name="icu_already_sent">Já está atualizado. Nada de novo para enviar.</string>
     <plurals name="icu_sent_days">
         <item quantity="one">Enviado: %d dia</item>
@@ -24,10 +17,6 @@
         <item quantity="other">Enviado: %d dias</item>
     </plurals>
     <string name="icu_upload_result">%1$d carregados, %2$d ignorados</string>
-    <string name="icu_plan_empty">Sem treinos planeados nos próximos 14 dias.</string>
-    <string name="icu_plan_guided">O Forge guia-te pela frequência cardíaca</string>
-    <string name="icu_reason_unreadable">Sem passos legíveis.</string>
     <string name="icu_ledger_empty">Ainda nada enviado.</string>
     <string name="icu_workout_sent_on">Enviado para o intervals.icu em %1$s</string>
-    <string name="icu_refused_from_intervals">Veio do intervals.icu.</string>
 </resources>
