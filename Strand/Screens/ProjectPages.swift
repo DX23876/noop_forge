@@ -374,6 +374,11 @@ struct ProjectWishesView: View {
                     Text("That did not go out. Try again later.")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
+                } else {
+                    Text("It reaches the developer, not the other people using Forge. Nothing becomes visible until it is released.")
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

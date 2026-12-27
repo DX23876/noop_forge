@@ -952,7 +952,10 @@ struct JournalCatalogSheet: View {
                             Text("An empty day counts as no on days you answer something else in the journal.")
                         }
                     }
-                } label: { Image(systemName: "ellipsis.circle").foregroundStyle(StrandPalette.textSecondary) }
+                } label: {
+                    Image(systemName: "ellipsis.circle").foregroundStyle(StrandPalette.textSecondary)
+                        .accessibilityLabel(Text("Options"))
+                }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 Toggle("", isOn: Binding(get: { entry.active }, set: { on in Task { await model.setActive(entry.id, on) } }))
@@ -1131,7 +1134,7 @@ struct JournalTidyUpSheet: View {
                             Button("Assign to an entry") { picking = item }
                             Button("New entry") { creating = item }
                             Button("Leave out", role: .destructive) { Task { await model.decide(item.wording, behaviourId: nil) } }
-                        } label: { Image(systemName: "ellipsis.circle") }
+                        } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Options")) }
                         .menuStyle(.borderlessButton)
                         .fixedSize()
                     }
