@@ -1962,19 +1962,13 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
 /** iOS's `ForgeAgeLessWidget`: the AgeLess age of the latest week against the actual age. */
 @Composable
 private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, detailed: Boolean = false) {
-    val context = LocalContext.current
-    // The same kept week as the row-wide card, so either opens on what the other last read.
-    val revision = rememberDataKey("series", "daily", "body", "profile")
-    val week by produceCachedState<com.noop.core.CoreAgeLess.Week?>("today.w.ageless", null, revision) {
-        withContext(Dispatchers.IO) {
-            CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.latest(context) }.getOrNull()
-        }
-    }
+    val output = rememberLatestAgeLess()
+    val week = output?.weeks?.lastOrNull()
     val years = { v: Double -> String.format(java.util.Locale.getDefault(), "%.1f", v) }
     val tint = week?.let { if (it.age <= it.actualAge) Forge.colors.charge else Forge.colors.effort } ?: Forge.colors.accent
     ForgeTodayTile(Icons.Rounded.HourglassBottom, tint, stringResource(R.string.forge_ageless_title), week?.let { years(it.age) },
                    stringResource(R.string.forge_w_years), week?.let { stringResource(R.string.forge_w_age_n, years(it.actualAge)) },
-                   if (ForgeTabCache.isRead("today.w.ageless")) stringResource(R.string.forge_no_data) else "",
+                   if (output != null) stringResource(R.string.forge_no_data) else "",
                    dense, modifier.clickable(onClick = onOpen),
                    delta = if (detailed) week?.let { agelessGap(it.age - it.actualAge) } else null,
                    deltaTone = week?.let { if (it.age <= it.actualAge) "good" else "large" })
@@ -1986,15 +1980,23 @@ private fun agelessGap(gap: Double): String {
     return if (kotlin.math.abs(gap) < 0.05) "±0" else if (gap < 0) "↘\uFE0E −$n" else "↗\uFE0E +$n"
 }
 
-/** iOS's `ForgeAgeLessWideWidget`: the top of the AgeLess page on its age line, across the row. */
+/** The newest AgeLess week, or what the first one waits for: one kept answer, so every card opens on what another last read. */
 @Composable
-internal fun AgeLessWideCard(onOpen: () -> Unit) {
+private fun rememberLatestAgeLess(): com.noop.core.CoreAgeLess.Output? {
     val context = LocalContext.current
     val revision = rememberDataKey("series", "daily", "body", "profile")
-    val week by produceCachedState<com.noop.core.CoreAgeLess.Week?>("today.w.ageless", null, revision) {
+    val output by produceCachedState<com.noop.core.CoreAgeLess.Output?>("today.w.ageless", null, revision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.latest(context) }.getOrNull()
         }
     }
-    ForgeAgeLessSummary(week, onOpen)
+    return output
 }
+
+/** iOS's `ForgeAgeLessWideWidget`: the top of the AgeLess page on its age line, across the row. */
+@Composable
+internal fun AgeLessWideCard(onOpen: () -> Unit) = ForgeAgeLessSummary(rememberLatestAgeLess(), onOpen)
+
+/** The way into AgeLess on the Health tab (iOS `ForgeAgeLessHero`). */
+@Composable
+internal fun AgeLessHealthCard(onOpen: () -> Unit) = ForgeAgeLessHealthCard(rememberLatestAgeLess(), onOpen)

@@ -67,6 +67,7 @@ import com.noop.data.ImportSummary
 import com.noop.data.LabMarkerRow
 import com.noop.data.WhoopDao
 import com.noop.ingest.LabMarkerCsvImport
+import com.noop.ui.forge.forgeSheetGlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -816,6 +817,7 @@ internal fun NoopBottomSheet(onDismiss: () -> Unit, content: @Composable () -> U
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .forgeSheetGlow()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp),

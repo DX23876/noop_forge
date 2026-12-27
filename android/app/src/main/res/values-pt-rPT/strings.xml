@@ -140,7 +140,6 @@
     <string name="l10n_insights_screen_experiment_behaviour_selection_bcb29b58">Comportamento da experiência: %1$s</string>
     <string name="l10n_insights_screen_experiment_progress_snapshot_dayselapsed_of_snapshot_ff62b228">Progresso da experiência %1$s de %2$s dias</string>
     <string name="l10n_insights_screen_mark_done_0911cce7">Marcar como concluído</string>
-    <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">Recovery pondera a variabilidade da frequência cardíaca em relação à sua linha de base pessoal (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Strain is a 0 - %1$s cardiovascular load from time spent in each heart-rate zone. Sleep is staged from movement and heart rate. The full on-device recompute from the strap\'s raw streams is a later port; the scores below are read from each day\'s cached metrics.</string>
     <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684">Ainda não há dias marcados. Sincronize a tua bracelete para recolher streams em bruto. O esforço e o descanso são scored once a day\'s data is in. Recovery needs about four nights of sleep to learn your baseline (you\'ll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That\'s its sync limit, not a fault. Import your WHOOP export to skip the wait.</string>
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Faça uma pausa para mudar de trabalho, descanso ou ronda.</string>
     <string name="l10n_journal_log_group_995a11e5">Grupo…</string>
@@ -1317,7 +1316,6 @@
     <string name="coach_privacy_default">Privado por omissão: só seguem a sua pergunta e um breve resumo dos seus valores, e só depois de definir uma chave.</string>
     <string name="coach_paste_key">Cole a sua chave %1$s</string>
     <string name="live_sync_history">A sincronizar o histórico da strap…</string>
-    <string name="live_sync_history_chunks">A sincronizar o histórico da strap… %1$d blocos obtidos</string>
     <string name="live_zone5_on">A strap vibra quando sobe para a Zona 5 (≥ %1$d bpm). Ajusta-se em Alertas de pulso → Saúde.</string>
     <string name="live_zone5_off">Ligue o coaching por zonas em Automatizações para sentir uma vibração no pulso ao chegar à Zona 5 (≥ %1$d bpm).</string>
     <string name="compare_normalized_within">Cada linha levada ao seu próprio mínimo e máximo dentro de %1$s</string>

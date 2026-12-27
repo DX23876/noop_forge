@@ -1,4 +1,4 @@
-{"open_at_most": 138, "texts": [
+{"open_at_most": 137, "texts": [
   {"text": "Compare with", "file": "EnergyBurnRateCard.swift", "why": "open"},
   {"text": "Session start", "file": "EnergyBurnRateCard.swift", "why": "open"},
   {"text": "Session end", "file": "EnergyBurnRateCard.swift", "why": "open"},
@@ -20,7 +20,6 @@
   {"text": "Measured {} ml/kg/min at {}, converted to {}.", "file": "EnergyCalculationView.swift", "why": "open"},
   {"text": "not known yet", "file": "EnergyCalculationView.swift", "why": "open"},
   {"text": "No resting heart rate yet, so workouts are priced from the activity's published energy cost.", "file": "EnergyCalculationView.swift", "why": "open"},
-  {"text": "entered {}", "file": "EnergyCalculationView.swift", "why": "open"},
   {"text": "estimated, activity level {}", "file": "EnergyCalculationView.swift", "why": "open"},
   {"text": "Calibration", "file": "EnergyCalculationView.swift", "why": "open"},
   {"text": "Calibrate against Apple Watch", "file": "EnergyCalculationView.swift", "why": "open"},

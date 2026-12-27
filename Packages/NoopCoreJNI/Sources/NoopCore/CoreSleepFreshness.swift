@@ -27,7 +27,7 @@ enum CoreSleepFreshness {
         switch status {
         case .syncing:
             return Note(status: status?.rawValue, title: String(localized: "Syncing strap history…"),
-                        message: chunks > 0 ? String(localized: "\(chunks) chunks pulled") : "")
+                        message: chunks > 0 ? String(localized: "\(chunks) parts loaded") : "")
         case .calculating:
             return Note(status: status?.rawValue, title: String(localized: "Calculating last night's sleep…"),
                         message: String(localized: "Your strap history is in. Forge is detecting and staging the night now."))

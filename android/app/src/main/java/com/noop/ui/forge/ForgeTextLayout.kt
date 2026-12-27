@@ -15,6 +15,32 @@ import androidx.compose.ui.unit.dp
 internal fun String.keepingPercentWithNumber(): String = replace(Regex("(\\d) +%"), "$1\u00A0%")
 
 /**
+ * Two buttons in one row at equal widths while the wider one's single line fits half the row, otherwise one under the
+ * other at the whole width (iOS `ForgeChipPairLayout`): a long title never wraps beside a one-line neighbour.
+ */
+@Composable
+internal fun ForgeEqualPair(modifier: Modifier = Modifier, gap: Dp = 10.dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val count = measurables.size.coerceAtLeast(1)
+        val width = constraints.maxWidth
+        val cell = (width - gapPx * (count - 1)) / count
+        val inRow = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= cell }
+        val each = if (inRow) cell else width
+        val placeables = measurables.map { it.measure(Constraints(minWidth = each, maxWidth = each)) }
+        val height = if (inRow) placeables.maxOfOrNull { it.height } ?: 0
+                     else placeables.sumOf { it.height } + gapPx * (placeables.size - 1).coerceAtLeast(0)
+        layout(width, height) {
+            var at = 0
+            placeables.forEach { p ->
+                if (inRow) p.placeRelative(at, 0) else p.placeRelative(0, at)
+                at += (if (inRow) cell else p.height) + gapPx
+            }
+        }
+    }
+}
+
+/**
  * Two pieces side by side while both fit on one line at their full width, the second at the end; otherwise the second
  * under the first at the whole width (iOS `ViewThatFits` over an `HStack` and a `VStack`). Neither piece is ever
  * squeezed into a narrow column, so no word and no "10 %" is broken in two, in any theme font or text size.

@@ -14,10 +14,10 @@
 # translations (Tools/gen_android_strings.py), and every file of a folder counts, not only strings.xml.
 
 values-de 2
-values-es 33
-values-fr 32
-values-it 34
-values-pl 33
-values-pt-rPT 33
-values-ru 33
-values-zh 29
+values-es 32
+values-fr 31
+values-it 33
+values-pl 32
+values-pt-rPT 32
+values-ru 32
+values-zh 28

@@ -84,6 +84,7 @@ import com.noop.ui.NoopPrefs
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeMetrics
+import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.roundedFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -172,7 +173,7 @@ fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, o
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
         BackHandler(enabled = stack.size > 1) { pop() }
-        Box(Modifier.fillMaxSize().imePadding()) {
+        Box(Modifier.fillMaxSize().forgeSheetGlow().imePadding()) {
             when (val page = stack.last()) {
                 StartPage.Start -> StartContent(hasCoach, offerWalk, offerRun, offerSingle, onPick, push)
                 StartPage.Systems -> StudioSystemsList(onPick = onPick, onOpen = { push(StartPage.System(it)) }, onBack = pop)

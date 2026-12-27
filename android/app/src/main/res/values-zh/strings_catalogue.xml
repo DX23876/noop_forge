@@ -3370,7 +3370,7 @@
     <string name="forge_momentum_all">全部</string>
     <string name="forge_momentum_empty">当前没有需要标记的内容。</string>
     <string name="forge_momentum_hide">今天隐藏此消息</string>
-    <string name="forge_momentum_loading">探索关键因素</string>
+    <string name="forge_momentum_loading">正在找出今天最重要的事</string>
     <string name="forge_momentum_quiet">动能在无需行动的信号下保持安静。佩戴带子并记录您的一天，它会自动补充。</string>
     <string name="forge_momentum_subtitle">当前最关键的是什么</string>
     <string name="forge_momentum_swipe_hint">向左滑动即可今天隐藏。</string>
@@ -5137,7 +5137,6 @@
     <string name="fsp6_coach_conn_detail">提供商、API 密钥以及对应的型号。</string>
     <string name="fsp6_coach_forget_confirm">忘记钥匙</string>
     <string name="fsp6_coach_forget_key">忘记保存的密钥</string>
-    <string name="fsp6_coach_forget_message">您需要再次粘贴它才能重新连接。这与 Disconnect 不同，Disconnect 保留密钥。</string>
     <string name="fsp6_coach_forget_title">忘记保存的 %1$s 密钥？</string>
     <string name="fsp6_coach_privacy">隐私和数据</string>
     <string name="fsp6_coach_privacy_detail">分享的内容以及教练的指示。</string>
@@ -5817,7 +5816,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s 个重叠日 · %2$s %3$s 相关性</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">移除 %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">已拉取 %1$s 个数据块</string>
     <string name="l10n_components_close_bbfa773e">关闭</string>
     <string name="l10n_components_copy_af74f7c5">复制</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">校准中，第 %1$s / %2$s 晚</string>
@@ -5842,7 +5840,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">移除</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">移除导入的数据</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">这将永久删除从 Apple 健康导入的一切，心率、HRV、睡眠、步数、锻炼等。你的实时手环数据不受影响。此操作无法撤销。</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP 手环（实时 BLE）</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP 手环</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">训练文件（GPX / TCX / FIT）</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">添加设备</string>
     <string name="l10n_devices_screen_battery_4a9be042">电量</string>
@@ -7113,7 +7111,7 @@
     <string name="stress_timeline_caption_day">这条线代表每天清醒时段的0-3指标，基于您今天平静状态的评分。下方横轴将一天分为平静、适度压力和高压力时间。</string>
     <string name="stress_timeline_caption_personal">该指标是每日清醒时段的0-3个参考值，基于您个人日常状态（您通常的生活节奏）。下方条形图将您的一天分为平静、适度压力和高压力时间。</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="other">连接时落后 %1$d 页</item>
+        <item quantity="other">手环上还有 %1$d 页</item>
     </plurals>
     <string name="tc_label_calibration">校准</string>
     <string name="tc_label_charge">最近一次 Recovery 构成</string>

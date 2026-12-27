@@ -294,6 +294,10 @@ extension CoreCall {
             return CoreRead.json(op == "ageless.snapshot"
                 ? await CoreAgeLess.snapshot(reader: reader, age: age, sex: string("sex"))
                 : await CoreAgeLess.latest(reader: reader, age: age, sex: string("sex")))
+        case "ageless.fitness":
+            return CoreRead.json(await CoreAgeLess.fitness(reader: reader, age: Int(double("age", 0)), sex: string("sex"),
+                                                           heightCm: double("heightCm", 0), weightKg: double("weightKg", 0),
+                                                           waistCm: double("waistCm", 0), manualVO2: manualVO2(args)))
         case "activity.list":
             return CoreRead.json(await CoreActivity.list(reader: reader, args: args))
         case "activity.answer":

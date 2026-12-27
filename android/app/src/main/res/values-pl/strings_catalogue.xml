@@ -3433,7 +3433,7 @@
     <string name="forge_momentum_all">Wszystko</string>
     <string name="forge_momentum_empty">W tej chwili nic do zgłaszania.</string>
     <string name="forge_momentum_hide">Ukryj tę wiadomość na dziś</string>
-    <string name="forge_momentum_loading">Poznaj to, co jest ważne.</string>
+    <string name="forge_momentum_loading">Szukanie tego, co dziś najważniejsze</string>
     <string name="forge_momentum_quiet">Momentum milczy, gdy nic nie wymaga działania. Noszenie pasa i rejestrowanie dnia uzupełnia to dane.</string>
     <string name="forge_momentum_subtitle">Co jest najważniejsze dla Ciebie właśnie teraz.</string>
     <string name="forge_momentum_swipe_hint">Przesuń w lewo, aby ukryć to na dziś.</string>
@@ -5224,7 +5224,6 @@
     <string name="fsp6_coach_conn_detail">Dostawca, klucz API i model, który odpowiada.</string>
     <string name="fsp6_coach_forget_confirm">Zapomnij klucz</string>
     <string name="fsp6_coach_forget_key">Zapomnij zapisany klucz</string>
-    <string name="fsp6_coach_forget_message">Aby połączyć się ponownie, trzeba będzie wkleić go jeszcze raz. To co innego niż Rozłącz, które zachowuje klucz.</string>
     <string name="fsp6_coach_forget_title">Zapomnieć zapisany klucz %1$s?</string>
     <string name="fsp6_coach_privacy">Prywatność i dane</string>
     <string name="fsp6_coach_privacy_detail">Co jest udostępniane oraz instrukcje trenera.</string>
@@ -5940,7 +5939,6 @@
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s pokrywające się dni · %2$s %3$s korelacja</string>
     <string name="l10n_compare_screen_remove_title_ddb5361c">Usuń %1$s</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_chunks_chunks_pulled_cec186cf">Wyciągnięto fragmenty %1$s</string>
     <string name="l10n_components_close_bbfa773e">Zamknij</string>
     <string name="l10n_components_copy_af74f7c5">Kopia</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Kalibracja, %1$s z %2$s nocy</string>
@@ -5965,7 +5963,7 @@
     <string name="l10n_data_sources_screen_remove_e963907d">Usunąć</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Usuń zaimportowane dane</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Spowoduje to trwałe usunięcie wszystkich danych zaimportowanych z Apple Health: tętna, HRV, snu, kroków, treningów i innych. Dane Twojego paska na żywo pozostają nietknięte. Tego nie można cofnąć.</string>
-    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Pasek WHOOP (na żywo BLE)</string>
+    <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Pasek WHOOP</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Plik ćwiczeń (GPX / TCX / FIT)</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Dodaj urządzenie</string>
     <string name="l10n_devices_screen_battery_4a9be042">Bateria</string>
@@ -6941,7 +6939,7 @@
     <string name="onboarding_device_oura_body">Forge przejmuje pierścień i odczytuje go bezpośrednio przez Bluetooth, bez aplikacji Oura. Na razie przetestowano go na niewielu pierścieniach.</string>
     <string name="onboarding_device_oura_title">Pierścień Oura (beta)</string>
     <string name="onboarding_device_strap_body">Łączy się przez Bluetooth. Każdy wynik mierzy opaska.</string>
-    <string name="onboarding_device_strap_title">Opaska WHOOP</string>
+    <string name="onboarding_device_strap_title">Pasek WHOOP</string>
     <string name="onboarding_device_title">Co nosisz?</string>
     <string name="onboarding_done_picture">Od teraz NOOP Forge uczy się, co jest dla ciebie normalne. Pierwszy tydzień buduje linię bazową.</string>
     <string name="onboarding_expectation_independent_body">Forge to osobisty, otwarty projekt: to nie aplikacja WHOOP i nie jest powiązany z WHOOP. Odczytuje twoją opaskę lub zegarek na twoim własnym urządzeniu. Traktuj go jako solidny projekt w toku, a nie gotowy produkt.</string>
@@ -7239,10 +7237,10 @@
     <string name="stress_timeline_caption_day">Linia to przybliżony wskaźnik 0-3 każdej godziny czuwania, porównany z Twoimi dzisiejszymi spokojnymi godzinami. Poniższy pasek dzieli Twój dzień na czas spokoju, umiarkowanego i dużego stresu.</string>
     <string name="stress_timeline_caption_personal">Linia przedstawia dla każdego godziny budzenia od 0 do 3 proxy, oceniane względem osobistej podstawowej wartości dziennej (jak wygląda Twój typ dzień). Krzyż poniżej dzieli dzień na czas spokoju, umiarkowanego stresu i wysokiego stresu.</string>
     <plurals name="sync_chip_pages_behind_count">
-        <item quantity="one">%1$d strona zaległości przy połączeniu</item>
-        <item quantity="few">%1$d strony zaległości przy połączeniu</item>
-        <item quantity="many">%1$d stron zaległości przy połączeniu</item>
-        <item quantity="other">%1$d strony zaległości przy połączeniu</item>
+        <item quantity="one">%1$d strona wciąż na pasku</item>
+        <item quantity="few">%1$d strony wciąż na pasku</item>
+        <item quantity="many">%1$d stron wciąż na pasku</item>
+        <item quantity="other">%1$d strony wciąż na pasku</item>
     </plurals>
     <string name="tc_label_calibration">Kalibrowanie</string>
     <string name="tc_label_charge">Ostatnie składniki Recovery</string>

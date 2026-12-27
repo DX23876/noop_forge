@@ -1033,7 +1033,7 @@ struct DataSourcesView: View {
     }
     private var liveCard: some View {
         // The link in the words every page uses, so one strap never reads two ways on two screens (issue #8).
-        card(title: String(localized: "WHOOP Strap (Live BLE)"), icon: "antenna.radiowaves.left.and.right",
+        card(title: String(localized: "WHOOP strap"), icon: "antenna.radiowaves.left.and.right",
              tint: StrandPalette.accent,
              status: StatePill(LocalizedStringKey(live.linkWords.title), tone: live.link.tone, pulsing: live.link == .connecting),
              subtitle: String(localized: "Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud.")) {

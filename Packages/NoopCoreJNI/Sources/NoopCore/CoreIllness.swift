@@ -25,14 +25,28 @@ enum CoreIllness {
     }
 
     /// `today.illnessHint`: the hint's words (`IllnessHintText`) over the same days the reading reads, under the
-    /// reading's `message` (raised or already unwell) that Android's banner already holds.
+    /// reading's `message`. Without one the journal says which it is, as the reading does: feeling unwell logged in the
+    /// last two days is `alreadyUnwell`.
     static func hint(args: [String: Any], reader: StoreReader, now: Date = Date()) async -> String {
         let today = StoreReader.localDayKey(now)
         let from = CycleSnapshot.add(-historyDays, to: today) ?? today
         let days = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today),
                                           computed: await reader.unionComputedDailyMetrics(from: from, to: today))
             .sorted { $0.day < $1.day }
-        return CoreRead.json(IllnessHintText.hint(days: days, message: args["message"] as? String))
+        var message = args["message"] as? String
+        if message == nil, await causes(days: days, reader: reader).contains(.sick) {
+            message = IllnessSignalEngine.Message.alreadyUnwell.rawValue
+        }
+        return CoreRead.json(IllnessHintText.hint(days: days, message: message))
+    }
+
+    /// What the journal names for the last two days (`JournalCause`), as `AppModel.evaluateIllness` reads it: a cause
+    /// the wearer logged quietens the reading.
+    static func causes(days: [DailyMetric], reader: StoreReader) async -> Set<JournalCause> {
+        let recent = days.suffix(2).map(\.day)
+        guard let from = recent.first, let to = recent.last else { return [] }
+        return JournalCause.present(in: await JournalAnswers.read(reader: reader, from: from, to: to)
+            .filter { $0.answeredYes && recent.contains($0.day) }.map { (question: $0.question, notes: $0.notes) })
     }
 
     /// The history a reading needs: the baseline's month and the earlier cycles the wearer's own rise is learned from.
@@ -53,9 +67,12 @@ enum CoreIllness {
                                             context: CycleContext.stored(args["context"] as? String))
         let cycle = await CycleCurrentPhase.illnessContext(reader: reader, applies: applies, today: today, days: days)
         let labels = args["labels"] as? [String: String] ?? [:]
-        let context = IllnessSignalEngine.Context(alcohol: flag("alcohol"), stress: flag("stress"), sauna: flag("sauna"),
-                                                  hardOrLateWorkout: flag("hardOrLateWorkout"),
-                                                  travelPhaseJump: flag("travel"), alreadyUnwell: flag("alreadyUnwell"))
+        let named = await causes(days: days, reader: reader)
+        let context = IllnessSignalEngine.Context(
+            alcohol: flag("alcohol") || named.contains(.alcohol), stress: flag("stress") || named.contains(.stress),
+            sauna: flag("sauna"), hardOrLateWorkout: flag("hardOrLateWorkout") || named.contains(.hardWorkout),
+            travelPhaseJump: flag("travel") || named.contains(.travel),
+            alreadyUnwell: flag("alreadyUnwell") || named.contains(.sick))
         guard let out = IllnessSignalReading.evaluate(days, context: context, labels: labels, cycle: cycle) else {
             return "null"
         }

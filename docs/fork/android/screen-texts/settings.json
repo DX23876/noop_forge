@@ -1,4 +1,4 @@
-{"open_at_most": 514, "texts": [
+{"open_at_most": 512, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -393,8 +393,6 @@
   {"text": "Also reads water from Apple Health when allowed; drinks logged in Forge are not written back.", "file": "SettingsView+Today.swift", "why": "open"},
   {"text": "Every style reads the same data. Switch back any time.", "file": "SettingsView+Today.swift", "why": "open"},
   {"text": "Arrange dashboard", "file": "SettingsView+Today.swift", "why": "open"},
-  {"text": "How much each tap on − and + changes a weight.", "file": "SettingsView+Training.swift", "why": "open"},
-  {"text": "As above", "file": "SettingsView+Training.swift", "why": "open"},
   {"text": "Notifies you when rest or a timed set ends", "file": "SettingsView+Training.swift", "why": "open"},
   {"text": "Vibrates when you complete a set and, with the notification on, when a timer ends", "file": "SettingsView+Training.swift", "why": "open"},
   {"text": "Buzz the strap 5 seconds early", "file": "SettingsView+Training.swift", "why": "open"},

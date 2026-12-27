@@ -225,9 +225,9 @@ site's colour or number and keeps it under a theme that leaves the token at its 
 | Today, Training, Sleep, Health, Nutrition, Trends containers; `SettingsColumn` (Energy and every pushed Settings-style page) | `gutterToday`, `gutter`, `gutterDetail`; `cardGapTab(own)`, `cardGapDetail(own)` move off the page's own gap only when the theme moves the step off its default |
 | Appearance tiles in Design | forced by `scheme` (shown, disabled) |
 
-Not yet on Android: `chartRange` (no Compose `TrendChart` band reads it), Weight, Stress, Insights, Cycle and Health
-area sites, the filled main button and prominent chip (Android has no shared primary button), Momentum's caution and
-critical marks.
+Since 2026-12-27 Android reads the areas (cycle, health, energy, stress and insights besides weight, training and
+nutrition), `chartRange`, the filled prominent chip (`ForgeCapsuleChip`) and Momentum's caution and critical marks at
+the places iOS reads them. The two page pictures of iOS (`pagePicture`) are not drawn on either phone.
 
 ## Meaning colours kept fixed
 
