@@ -28,6 +28,13 @@ struct WorkoutCompletionView: View {
                     WorkoutRecordingSectionsView(timeline: completion.recording.timeline,
                                                  seconds: completion.recording.row.durationS ?? 0,
                                                  sport: completion.recording.row.sport)
+                    let laps = completion.recording.timeline.guidance == nil ? LiveWorkoutExtras.shared.laps(startTs: completion.recording.row.startTs) : []
+                    if !laps.isEmpty {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                            Text(verbatim: RunningText.Track.title.words).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                            ForEach(laps, id: \.number) { LiveTrackLapRow(lap: $0) }
+                        }
+                    }
                     zones
                 }
                 .screenPadding()

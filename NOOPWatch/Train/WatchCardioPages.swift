@@ -147,6 +147,16 @@ struct WatchPacePage: View {
                     }
                     .font(ForgeWatchPalette.Font.label)
                     .watchDimmable(hides: true)
+                    // The laps the wearer marked, the newest first: on a track they say more than whole kilometres.
+                    ForEach(workout.laps.suffix(3).reversed(), id: \.index) { lap in
+                        HStack {
+                            Text("Lap \(lap.index)").foregroundStyle(ForgeWatchPalette.secondaryText)
+                            Spacer(minLength: 4)
+                            Text(verbatim: WatchTrainFormat.clock(lap.duration)).foregroundStyle(ForgeWatchPalette.primaryText).monospacedDigit()
+                        }
+                        .font(ForgeWatchPalette.Font.label)
+                        .accessibilityElement(children: .combine)
+                    }
                     if !workout.splits.isEmpty {
                         WatchSplitRows(splits: workout.splits.reversed())
                             .watchDimmable(hides: true)

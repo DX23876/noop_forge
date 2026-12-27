@@ -251,6 +251,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     style = NoopType.number(56f), color = Palette.textPrimary,
                 )
             }
+            LiveExtraLine()
 
             // Centered live-HR hero — tinted to the current zone; the zone label sits on the zone rail below.
             HeroHeartRate(bpm = bpm, zone = zone)
@@ -288,6 +289,10 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
 
             // Additive sensor readout — only renders when a connected standard fitness sensor is feeding.
             SensorRow(sensor)
+
+            // Laps on a running track and the route that is followed, once chosen (the iPhone's pages Laps and Metrics).
+            LiveTrackSection(isPaused = w.pausedAtMs != null, hasPositions = w.gpsEnabled)
+            LiveFollowCard()
 
             // #845: a fixed gap before End instead of a weighted Spacer. A weight needs a bounded height to
             // share out, but the column is now scrollable (unbounded), so a weighted Spacer can't size and

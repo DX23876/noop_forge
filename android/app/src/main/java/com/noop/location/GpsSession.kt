@@ -63,6 +63,14 @@ object GpsSession {
 
     fun noteMotion(m: Motion) { if (_state.value.active) motion = m }
 
+    /** How exact the newest kept positions are, in metres by their time, for following a route. Never part of the recording. */
+    private val exactness = java.util.concurrent.ConcurrentHashMap<Long, Double>()
+    fun noteExactness(tMs: Long, meters: Double) {
+        if (exactness.size > 120) exactness.keys.sorted().take(60).forEach { exactness.remove(it) }
+        exactness[tMs] = meters
+    }
+    fun exactness(tMs: Long): Double? = exactness[tMs]
+
     /** How far the barometer's scale lies from sea level, from the route's first fix that knew. The points carry the
      *  barometer's own heights until [stopWithPoints] moves them all by it, so a late sea level never makes a step. */
     @Volatile private var seaLevelM: Double? = null
@@ -72,6 +80,7 @@ object GpsSession {
     /** Begin a route for [sportName]'s workout started at [startMs]. A re-arm just resets the track. */
     fun start(startMs: Long, sportName: String) {
         motion = null
+        exactness.clear()
         seaLevelM = null
         _state.value = State(active = true, startMs = startMs, sportName = sportName)
     }

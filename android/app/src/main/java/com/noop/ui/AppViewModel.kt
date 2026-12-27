@@ -1692,7 +1692,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                          /** The pulse a pulse phase waits for, nil for a timed or distance phase. */
                          val untilBpm: Int? = null,
                          /** That pulse as the screen says it ("Until pulse 120"), worded by the core. */
-                         val untilLine: String? = null)
+                         val untilLine: String? = null,
+                         /** The phase is one to run in, and how long it has gone on, for the beat of the steps. */
+                         val isWork: Boolean = false, val phaseSeconds: Double = 0.0)
 
     /** The fitness test running inside the active workout (Q78), as iOS's `AppModel.fitnessTest`. */
     data class FitnessTestRun(val kind: String, val startMs: Long, val line: String = "", val vo2max: Double? = null,

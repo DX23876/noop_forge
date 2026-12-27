@@ -108,6 +108,7 @@ class LocationTracker(private val context: Context) {
                 report(GpsSession.Motion(stationary = speed?.let { it + acc <= 0.3 }?.takeIf { it },
                                          moving = speed != null && speed - acc >= 0.8, tMs = loc.time))
             }
+            if (loc.hasAccuracy()) GpsSession.noteExactness(loc.time, loc.accuracy.toDouble())
             filter.accept(RawFix(loc.latitude, loc.longitude, if (loc.hasAccuracy()) loc.accuracy else 0f, loc.time))
                 ?.let { trySend(RoutePoint(it.lat, it.lon, loc.time, altimeter.altitudeFor(loc, onSeaLevel))) }
         }

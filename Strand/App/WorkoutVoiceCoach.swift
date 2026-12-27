@@ -96,6 +96,11 @@ final class WorkoutVoiceCoach {
         say(text)
     }
 
+    /// The voice is saying something right now.
+    var isSpeaking: Bool { speaker.isSpeaking }
+    /// Headphones are in, or the wearer allowed the speaker.
+    var mayBeHeard: Bool { speaker.headphonesConnected || UserDefaults.standard.bool(forKey: WorkoutFeedbackPreferences.speakerKey) }
+
     /// Speaks the recap and stops. `elapsedSeconds` is active time.
     func ended(workoutID: UUID, elapsedSeconds: Int, distanceMeters: Double?, sport: String = "Running", averageBpm: Int? = nil,
                personalBest: WorkoutPersonalBest.Result? = nil) {

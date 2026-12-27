@@ -62,6 +62,7 @@ struct WorkoutFeedbackSettingsView: View {
                 } footer: {
                     Text("Offline, in the app language. Headphones by default. If GPS is missing, only time and measured heart rate are announced.")
                 }
+                if SessionMeasures.family(sport: sport) == .running { WorkoutStepBeatSection(asksForSpeaker: !voice) }
                 Section {
                     Toggle("Target-zone warnings", isOn: $heartRate).disabled(!hasTargetZone)
                     Toggle("Warnings while minimized", isOn: $notifications)

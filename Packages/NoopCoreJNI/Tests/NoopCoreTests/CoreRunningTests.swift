@@ -94,6 +94,23 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertEqual(ended["token"] as? String, token)
     }
 
+    func testAnotherLaneAndTheLapsBesideTheWorkout() async throws {
+        let r = try await reader()
+        let open = try await call("studio.running.track.open", ["lane": 1, "start": 1_000.0], r)
+        let token = try XCTUnwrap(open["token"] as? String)
+        _ = try await call("studio.running.track.tap", ["token": token, "ts": 1_100.0], r)
+        let lane = try await call("studio.running.track.lane", ["token": token, "lane": 2, "ts": 1_110.0], r)
+        XCTAssertEqual(try XCTUnwrap(lane["lapMeters"] as? Double), 407.04, accuracy: 0.05)
+        XCTAssertNotNil(lane["laneText"])
+        _ = try await call("studio.running.track.tap", ["token": token, "ts": 1_210.0], r)
+        let key: [String: Any] = ["token": token, "ts": 1_220.0, "deviceId": "phone", "startTs": 1_000, "sport": "Running"]
+        let saved = try await call("studio.running.track.save", key, r)
+        XCTAssertEqual(saved["saved"] as? Bool, true)
+        XCTAssertEqual(saved["laps"] as? Int, 2)
+        let again = try await call("studio.running.track.save", key, r)
+        XCTAssertEqual(again["error"] as? String, "token", "the counting is over once it is stored")
+    }
+
     func testATestWeekFromTheStartToConfirmedWeights() async throws {
         let r = try await reader()
         let offer = try await call("studio.strengthTest.offer", [:], r)
