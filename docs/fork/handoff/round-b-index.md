@@ -136,7 +136,7 @@ The sober counter, the medication list and the body scan never reach the coach, 
 **Before a page ships**
 
 - Enter its words into the catalogue. The files with them carry `// i18n: data`, so no gate reports them.
-- 70 texts of the input package are plain literals that are not in the catalogue. `Tools/i18n_audit.py --ci origin/work` and four Tools tests
+- 74 texts, 70 of them of the input package, are plain literals that are not in the catalogue. `Tools/i18n_audit.py --ci origin/work` and four Tools tests
   (`test_help_wording` three times, `test_i18n_audit_gate` once) fail for that reason alone.
 
 **Not connected yet**
@@ -166,4 +166,21 @@ The sober counter, the medication list and the body scan never reach the coach, 
 
 ## Tested on the joined state
 
-The full run on this state has not finished yet. Green so far: the lab tests, the figure check, journal, medications and backup in StrandCore, and `CoachNeverHearsTests`.
+On 2026-12-27, on Linux, after the coach check was merged in:
+
+| Package | Tests | Failed |
+|---|---|---|
+| StrandTraining | 1,213 | 0 |
+| WhoopStore | 1,255 | 0 |
+| StrandAnalytics | 4,109 | 0 |
+| StrandCore | 2,359 | 0 |
+| NoopCoreJNI | 1,155 | 1, see below |
+| StrandImport | 531 | 0 |
+| Tools/RouteRegions | 3 | 0 |
+| Tools (Python) | 896 | 4, the missing translations above |
+
+- The one failure is an older test that failed every night between midnight and one o'clock (`CorePostOffloadPassTests`). The test is repaired and passes at every hour tried,
+  also at 00:59. The app was right.
+- A right number in a reply of the coach is `covered`, a wrong one `notCovered`: `CoachEvidenceDumpTests`, `CoachFigureCheckTests`.
+- A backup from before the new tables restores with them empty: `RoundBBackupTests`.
+- `CoachNeverHearsTests` was tried against itself: without the filter it finds the medicine in seven places, with it in none.

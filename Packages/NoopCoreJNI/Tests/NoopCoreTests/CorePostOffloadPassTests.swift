@@ -19,10 +19,12 @@ final class CorePostOffloadPassTests: XCTestCase {
         return (0..<(12 * 60)).map { HRSample(ts: start + $0 * 60, bpm: 70 + ($0 % 30)) }
     }
 
-    /// One reading a minute over the hour that just ended.
+    /// One reading a minute over the hour that just ended, but only today's: between midnight and one the hour
+    /// begins yesterday, and then yesterday has moved as well.
     private func lastHourHeartRate() -> [HRSample] {
-        let start = Int(Date().timeIntervalSince1970) - 3_600
-        return (0..<60).map { HRSample(ts: start + $0 * 60, bpm: 70 + ($0 % 30)) }
+        let now = Date(), end = Int(now.timeIntervalSince1970)
+        let midnight = Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970)
+        return (0..<60).map { HRSample(ts: end - $0 * 60, bpm: 70 + ($0 % 30)) }.filter { $0.ts >= midnight }.reversed()
     }
 
     private func settings(afterOffload: Bool) -> CoreAnalysis.Settings {
