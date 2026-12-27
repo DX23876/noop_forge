@@ -270,6 +270,9 @@ class ProfileStore(private val prefs: SharedPreferences) {
         get() = prefs.getString(KEY_BODY_FORMULA_SEX, "")?.takeIf { it == "male" || it == "female" } ?: ""
         set(v) = prefs.edit().putString(KEY_BODY_FORMULA_SEX, if (v == "male" || v == "female") v else "").apply()
 
+    /** Only what the wearer entered: [sex] answers a default for somebody who never said. */
+    val enteredSex: String? get() = if (prefs.contains(KEY_SEX)) sex else null
+
     /** The Navy equation for the body-fat estimate: the sex when it is male or female, else the profile's own answer. */
     val bodyEquation: String get() = when (sex.lowercase()) { "male" -> "male"; "female" -> "female"; else -> bodyFormulaSex }
 

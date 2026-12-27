@@ -104,14 +104,27 @@ class ForgeDesignTest {
     }
     @Test fun shippedTabsKeepTrendsAndMore() {
         assertEquals(listOf(ForgeTab.Today, ForgeTab.Trends, ForgeTab.Training, ForgeTab.Sleep, ForgeTab.More),
-                     ForgeDesign.tabs(newDesign = false, coachEnabled = true))
+                     ForgeDesign.tabs(newDesign = false, free = ForgeTab.Coach))
     }
 
-    /** Five tabs as on the iPhone; the coach sits in each page's header, never in the bar (owner, 2026-11-21). */
-    @Test fun newDesignHasFiveTabsAndNoCoachTab() {
+    /** Five tabs as on the iPhone; the coach sits in each page's header unless the wearer gives it Nutrition's place. */
+    @Test fun newDesignHasFiveTabsAndNutritionUntilSomethingElseIsChosen() {
         assertEquals(listOf(ForgeTab.Today, ForgeTab.Training, ForgeTab.Nutrition, ForgeTab.Sleep, ForgeTab.Health),
-                     ForgeDesign.tabs(newDesign = true, coachEnabled = true))
+                     ForgeDesign.tabs(newDesign = true, free = FreeTab.chosen(null, coachOn = true)))
         assertEquals(listOf(ForgeTab.Today, ForgeTab.Training, ForgeTab.Nutrition, ForgeTab.Sleep, ForgeTab.Health),
-                     ForgeDesign.tabs(newDesign = true, coachEnabled = false))
+                     ForgeDesign.tabs(newDesign = true, free = FreeTab.chosen("coach", coachOn = false)))
+        assertEquals(listOf(ForgeTab.Today, ForgeTab.Training, ForgeTab.Trends, ForgeTab.Sleep, ForgeTab.Health),
+                     ForgeDesign.tabs(newDesign = true, free = FreeTab.chosen("trends", coachOn = false)))
+    }
+
+    /** Unknown words leave Nutrition, every offered page but the coach has a page of its own to open without its tab. */
+    @Test fun theFreeTabFollowsItsWord() {
+        listOf(null, "", "nonsense", "sleep", "food").forEach { assertEquals(ForgeTab.Nutrition, FreeTab.chosen(it, coachOn = true)) }
+        FreeTab.offered.forEach { (word, tab) ->
+            assertEquals(tab, FreeTab.chosen(word, coachOn = true))
+            assertEquals(word, tab == ForgeTab.Coach, FreeTab.pageOf(tab) == null)
+        }
+        assertEquals(FreeTab.offered.values - ForgeTab.Coach, FreeTab.choices(coachOn = false))
+        listOf(ForgeTab.Today, ForgeTab.Training, ForgeTab.Sleep, ForgeTab.Health).forEach { assertEquals(null, FreeTab.pageOf(it)) }
     }
 }

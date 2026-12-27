@@ -46,10 +46,17 @@ fun ForgeRoot(viewModel: AppViewModel) {
     val covers = rememberForgeCovers()
     // The coach can log food in its chat; the pages under it read again when it closes.
     androidx.compose.runtime.LaunchedEffect(covers.coach) { if (!covers.coach) com.noop.core.CoreRevisions.refresh() }
+    val coachIsTab = FreeTab.shows(ForgeTab.Coach)
     // A tab asked for by a page drawn over the shell (search, a tapped page, "You", the coach). The shell hands its own
     // switch only to the tabs inside it, so up here `LocalForgeTabSelect` did nothing: a routine started from the search
     // began and left the reader on the search.
     var askedTab by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<ForgeTab?>(null) }
+    // Whatever asks for the chat opens its tab while it has one, instead of a second chat over it.
+    androidx.compose.runtime.LaunchedEffect(covers.coach, coachIsTab) {
+        if (!covers.coach || !coachIsTab) return@LaunchedEffect
+        covers.close()
+        askedTab = ForgeTab.Coach
+    }
     val coachScope = androidx.compose.runtime.rememberCoroutineScope()
     val openCoach: ((CoachPage?) -> Unit)? =
         if (ForgeDesign.preview && com.noop.ui.BottomBarStyleStore.coachEnabled) { page ->
@@ -83,7 +90,11 @@ fun ForgeRoot(viewModel: AppViewModel) {
             val openWeight by com.noop.widget.WeightNavigation.open.collectAsState()
             val selectTab = LocalForgeTabSelect.current
             androidx.compose.runtime.LaunchedEffect(openWeight, tab) {
-                if (openWeight && tab != ForgeTab.Today) selectTab(ForgeTab.Today)
+                if (!openWeight) return@LaunchedEffect
+                if (FreeTab.shows(ForgeTab.Weight)) {
+                    com.noop.widget.WeightNavigation.open.value = false
+                    selectTab(ForgeTab.Weight)
+                } else if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
             // A widget ring's tap (`ScoreNavigation`): Today's hero opens that score, so the shell moves there first.
             val openScore by com.noop.widget.ScoreNavigation.open.collectAsState()
@@ -103,7 +114,10 @@ fun ForgeRoot(viewModel: AppViewModel) {
             androidx.compose.runtime.LaunchedEffect(openJournal, openBreathe, tab) {
                 if (!openJournal && !openBreathe) return@LaunchedEffect
                 covers.close()
-                if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
+                if (openJournal && FreeTab.shows(ForgeTab.Journal)) {
+                    com.noop.notif.JournalNavigation.open.value = false
+                    selectTab(ForgeTab.Journal)
+                } else if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
             // A help topic's "Show me" (guide page, coach, tips): what covers Today closes and Today opens the place.
             val helpTarget = ForgeHelpRequest.target
@@ -117,7 +131,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
                     "startWorkout" -> ({ ForgeLogRequest.startWorkout = true })
                     "addSleep" -> ({ SleepArrival.requestAdd(); selectTab(ForgeTab.Sleep) })
                     "data" -> ({ covers.tapped.push(MoreRoute.Dest(MoreDest.Data)) })
-                    else -> null
+                    // A main page that stands in the bar is its tab; else Today opens it as before.
+                    else -> FreeTab.offered[helpTarget]?.takeIf(FreeTab::shows)?.let { shown -> { selectTab(shown) } }
                 }
                 if (here != null) {
                     ForgeHelpRequest.target = null
@@ -153,11 +168,12 @@ fun ForgeRoot(viewModel: AppViewModel) {
                     "sleep" -> selectTab(ForgeTab.Sleep)
                     "windDown" -> SleepArrival.requestWindDown()
                     "training" -> selectTab(ForgeTab.Training)
-                    "food" -> if (ForgeDesign.preview) selectTab(ForgeTab.Nutrition) else covers.tapped.push(MoreRoute.Dest(MoreDest.Food))
+                    // Its tab, or the page while another one has that place (the shell's `select`).
+                    "food" -> selectTab(ForgeTab.Nutrition)
+                    "weight" -> selectTab(ForgeTab.Weight)
                     "journal" -> com.noop.notif.JournalNavigation.open.value = true
                     "breathe" -> com.noop.notif.StressCheckInNotifier.openBreathe.value = true
                     "alarms" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Alarms))
-                    "weight" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Weight))
                     "trainingLoad" -> covers.tapped.push(MoreRoute.Dest(MoreDest.TrainingLoad))
                     "workouts" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Workouts))
                     "cycle", "jetLag", "reports" -> covers.tappedPage = route.page
@@ -175,7 +191,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 // wrapped here rather than inside each screen so one place decides which tabs offer it
                 // and no screen can quietly stop offering it.
                 ForgeTab.Today -> ForgePullToRefresh(viewModel) { ForgeTodayScreen(padding, width, viewModel) }
-                ForgeTab.Trends -> ForgeTrendsScreen(padding, width, viewModel)
+                ForgeTab.Trends -> if (ForgeDesign.preview) ForgeFreeTabPage(tab, padding, width, viewModel)
+                                   else ForgeTrendsScreen(padding, width, viewModel)
                 ForgeTab.Health -> ForgePullToRefresh(viewModel) { ForgeHealthTab(padding, width, viewModel) }
                 ForgeTab.Training -> ForgePullToRefresh(viewModel) { ForgeTrainingScreen(padding, viewModel) }
                 ForgeTab.Sleep -> ForgePullToRefresh(viewModel) { ForgeSleepScreen(padding, width, viewModel) }
@@ -188,8 +205,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
                         ForgeFoodPage(onBack = { select(ForgeTab.Today) }, asTab = true, viewModel = viewModel)
                     }
                 }
-                // No bar shows the coach as a tab any more (owner, 2026-11-21); selecting it opens the coach sheet.
-                ForgeTab.Coach -> Unit
+                // In the bar only where the wearer put them (`FreeTab`); selecting the coach without a tab opens its sheet.
+                ForgeTab.Coach, ForgeTab.Goals, ForgeTab.Journal, ForgeTab.Weight -> ForgeFreeTabPage(tab, padding, width, viewModel)
             }
         }
         }
@@ -212,7 +229,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
         }
         // In the new design the coach sits in each main page's header and opens as a sheet, as on iOS; the floating
         // button is for the shipped tabs.
-        if (covers.coach && openCoach != null) ForgeCoachSheet(viewModel, onDismiss = { covers.coach = false })
+        if (covers.coach && openCoach != null && !coachIsTab) ForgeCoachSheet(viewModel, onDismiss = { covers.coach = false })
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
         MoreOverlay(covers.tapped, viewModel, onOpenSettings = { covers.settings = true })
         // The plus and what it opens, over whichever tab is open.

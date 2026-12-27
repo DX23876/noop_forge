@@ -179,6 +179,10 @@ final class NavRouter: ObservableObject {
 
     func open(help target: HelpTarget) { requestedHelpTarget = target }
 
+    /// The page a message on Today's card or in the inbox leads to, a key both phones know (`MessageKinds.Traits.page`).
+    /// The iOS shell opens it and resets this to nil.
+    @Published var messagePage: String?
+
     /// A tapped notification, until the shell opened its page. Kept here rather than sent as an event, so a tap that
     /// starts the app is still there once the shell stands and the first-run pages are done.
     @Published var tappedNotification: NotificationTap?

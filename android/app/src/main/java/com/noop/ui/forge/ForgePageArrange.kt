@@ -51,12 +51,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -107,12 +106,18 @@ internal class PageArrangeState(val page: String) {
     }
 }
 
+/** Forgets a page's stored arrangement and what this process keeps of it (`ArrangementReset`). */
+internal fun clearPageArrange(context: android.content.Context, page: String) {
+    CorePageLayout.clear(context, page)
+    PageArrangeCache.layouts.remove(page)
+}
+
 /** The page's arrangement, read off the main thread: a core call there can wait on work that needs that same thread. */
 @Composable
 internal fun rememberPageArrange(page: String): PageArrangeState {
     val context = LocalContext.current
     val state = remember(page) { PageArrangeState(page) }
-    LaunchedEffect(page) {
+    LaunchedEffect(page, ArrangementReset.count) {
         state.settle(withContext(Dispatchers.IO) { PageArrangeCache.calls.withLock { CorePageLayout.load(context, page) } })
     }
     return state
@@ -133,10 +138,10 @@ private fun startArranging(context: android.content.Context, state: PageArrangeS
  */
 internal fun Modifier.arrangeHold(state: PageArrangeState): Modifier = composed {
     val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val label = stringResource(R.string.forge_tr_arrange_page)
     fun start() {
-        if (startArranging(context, state)) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (startArranging(context, state)) ForgeHaptic.ENGAGE.play(view)
     }
     semantics { customActions = listOf(CustomAccessibilityAction(label) { start(); true }) }
         .pointerInput(state) {
@@ -167,7 +172,7 @@ internal fun Modifier.arrangeHold(state: PageArrangeState): Modifier = composed 
 internal fun ForgeArrangeBoard(state: PageArrangeState, tint: Color = Forge.colors.accent) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val colors = Forge.colors
     val page = state.page
     // Serialised, and the board takes each answer before the next drag step reads its neighbours.
@@ -233,11 +238,11 @@ internal fun ForgeArrangeBoard(state: PageArrangeState, tint: Color = Forge.colo
                                        val at = now.indexOf(id)
                                        if (carried > rowHeight / 2 && at < now.lastIndex) {
                                            carried -= rowHeight
-                                           haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                           ForgeHaptic.TICK.play(view)
                                            apply { CorePageLayout.move(context, page, id, now[at + 1]) }
                                        } else if (carried < -rowHeight / 2 && at > 0) {
                                            carried += rowHeight
-                                           haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                           ForgeHaptic.TICK.play(view)
                                            apply { CorePageLayout.move(context, page, id, now[at - 1]) }
                                        }
                                    })

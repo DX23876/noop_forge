@@ -19,15 +19,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.Scale
 import androidx.compose.material.icons.rounded.HourglassBottom
@@ -68,6 +67,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -156,7 +157,9 @@ internal data class TodayWidget(
          * One piece of a theme's own widget set (iOS `lumen`, its `key` naming the piece, [LumenPiece]), offered and
          * drawn only while the chosen theme declares that set; under another theme it is kept and never shown.
          */
-        Lumen("lumen");
+        Lumen("lumen"),
+        /** A card of Training, Nutrition, Sleep or Health on Today (iOS `page`, its `key` naming the card, [PageCard]). */
+        Page("page");
         companion object { fun of(raw: String?) = entries.firstOrNull { it.raw == raw } }
     }
 
@@ -293,6 +296,16 @@ internal object TodayWidgets {
 
     val measures: List<String> = sections.flatMap { it.second }
 
+    /** [list] as it is stored. A widget of a kind this version does not know stays in the list at its end, as the iPhone
+     *  keeps it: [stored] is the text it came from. */
+    fun encode(list: List<TodayWidget>, stored: String?): String {
+        val unknown = runCatching {
+            val a = JSONArray(stored ?: return encode(list))
+            (0 until a.length()).mapNotNull(a::optJSONObject).filter { TodayWidget.Kind.of(it.optString("kind")) == null }
+        }.getOrDefault(emptyList())
+        return JSONArray(encode(list)).apply { unknown.forEach(::put) }.toString()
+    }
+
     fun encode(list: List<TodayWidget>): String = JSONArray(list.map { w ->
         JSONObject().put("id", w.id).put("kind", w.kind.raw).apply {
             w.key?.let { put("key", it) }
@@ -322,6 +335,27 @@ internal object TodayWidgets {
             }
         }.getOrDefault(emptyList())
     }
+
+    /**
+     * The list as the backup carries it, null while the wearer has none: a measure under its catalogue key, which both
+     * phones know, instead of this phone's own spelling.
+     */
+    internal fun backupText(prefs: android.content.SharedPreferences): String? {
+        val stored = prefs.getString(KEY, null) ?: return null
+        return encode(decode(stored).map { w -> w.copy(key = KeyMetric.fromRaw(w.key)?.catalogKey() ?: w.key) }, stored)
+    }
+
+    /** Writes the backup's list as this phone keeps it. A list that cannot be read changes nothing. */
+    internal fun restore(text: String, editor: android.content.SharedPreferences.Editor) {
+        if (runCatching { JSONArray(text) }.isFailure) return
+        val list = decode(text)
+        editor.putBoolean(SEEDED_KEY, true).putString(KEY, encode(list.map(::ownSpelling), text))
+    }
+
+    /** A measure's catalogue key as a Key Metric where one exists. */
+    internal fun ownSpelling(w: TodayWidget): TodayWidget =
+        if (w.kind != TodayWidget.Kind.Measure || w.key == null || w.key == TodayWidget.SLEEP_KEY) w
+        else w.copy(key = KeyMetric.entries.firstOrNull { it.catalogKey() == w.key }?.raw ?: w.key)
 
     /** [id] taken out and put where [targetId] stands, the others closing up, as a drag drops it; unchanged if either is missing. */
     fun move(list: List<TodayWidget>, id: String, targetId: String): List<TodayWidget> {
@@ -403,7 +437,7 @@ internal object TodayWidgets {
         // would otherwise show its first tiles twice.
         val have = stored.filter { it.kind == TodayWidget.Kind.Measure }.mapNotNull { it.key }.toSet()
         val seeded = firstTiles(KeyMetricPrefs.enabledRaw(context)).filter { it.key !in have } + stored
-        prefs.edit().putBoolean(SEEDED_KEY, true).putString(KEY, encode(seeded)).apply()
+        prefs.edit().putBoolean(SEEDED_KEY, true).putString(KEY, encode(seeded, prefs.getString(KEY, null))).apply()
         return seeded
     }
 
@@ -467,15 +501,27 @@ internal object TodayWidgets {
     internal fun fromOnboarding(tiles: List<com.noop.core.CoreOnboarding.Tile>): List<TodayWidget> = tiles.mapNotNull { t ->
         val kind = TodayWidget.Kind.entries.firstOrNull { it.raw == t.kind } ?: return@mapNotNull null
         if (kind == TodayWidget.Kind.Measure) {
-            val catalog = t.key ?: return@mapNotNull null
-            val key = if (catalog == TodayWidget.SLEEP_KEY) catalog
-                      else KeyMetric.entries.firstOrNull { it.catalogKey() == catalog }?.raw ?: catalog
-            TodayWidget(kind = kind, key = key)
+            ownSpelling(TodayWidget(kind = kind, key = t.key ?: return@mapNotNull null))
         } else TodayWidget(kind = kind)
     }
 
+    /** The first set again, with the cycle card while tracking is on, and the timeline as it came (`ArrangementReset`). */
+    internal fun startOver(context: Context) {
+        val prefs = NoopPrefs.of(context)
+        val cycle = if (NoopPrefs.cycleTracking(context)) listOf(TodayWidget(kind = TodayWidget.Kind.Cycle)) else emptyList()
+        save(context, firstSet.map { it.copy(id = UUID.randomUUID().toString()) } + cycle)
+        prefs.edit().putBoolean(SEEDED_KEY, true).remove(SHOWS_TIMELINE_KEY).remove(BELOW_TIMELINE_KEY).apply()
+        showsTimeline.value = true
+        belowTimeline.value = false
+    }
+
+    /** Moves with every save, for what reads the list beside the board. */
+    val saves = kotlinx.coroutines.flow.MutableStateFlow(0)
+
     internal fun save(context: Context, list: List<TodayWidget>) {
-        context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit().putString(KEY, encode(list)).apply()
+        val prefs = context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY, encode(list, prefs.getString(KEY, null))).apply()
+        saves.value++
     }
 }
 
@@ -494,7 +540,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                   onOpenFood: () -> Unit = {}, onOpenDest: (MoreDest) -> Unit = {}) {
     val context = LocalContext.current
     // Read again once the core named its retired measures, should the board be drawn before that.
-    val widgets = remember(CoreTile.retiredAges) { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
+    val widgets = remember(CoreTile.retiredAges, ArrangementReset.count) { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
     fun update(list: List<TodayWidget>) { widgets.clear(); widgets.addAll(list); TodayWidgets.save(context, list) }
     var gallery by remember { mutableStateOf(false) }
     // Moving by drag in edit mode, as iOS: hold a tile, drag it over another, let go to put it there.
@@ -524,7 +570,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     }
     // Tiles per row as iOS: the choice shared with Key Metrics (`KeyMetricPrefs`, three until chosen), two at the
     // largest text sizes where three cut their figures off.
-    var columnsChoice by remember {
+    var columnsChoice by remember(ArrangementReset.count) {
         androidx.compose.runtime.mutableIntStateOf(com.noop.ui.KeyMetricPrefs.columns(com.noop.ui.KeyMetricPrefs.storedColumns(context) ?: 3))
     }
     val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
@@ -561,6 +607,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     // The day rows the Sleep page reads its usual from, and the night vitals of the Health tab: the sleep cards and the
     // usual-range scale state the same usual as the pages they open.
     val dayRows by viewModel.recentDays.collectAsState()
+    // What the small Today in Settings shows beside the scores.
+    androidx.compose.runtime.SideEffect { TodayPreviewFacts.days = dayRows }
     val spo2ByDay by viewModel.spo2CandidateByDay.collectAsState()
     val hrvOverCount by viewModel.hrvOverCountByDay.collectAsState()
     val vitalPlaced = widgets.any { it.size == TodayWidget.Size.Medium && vitalKeyOf(it.key) != null }
@@ -619,12 +667,53 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         }
     }
 
+    // One widget as it stands on Today; the gallery shows the very same as its preview.
+    val drawn: @Composable (TodayWidget, Boolean) -> Unit = { w, dense ->
+        when (w.kind) {
+            TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles, sleepMinutes, sleepTrend,
+                                                     factSeries, date.toString(), noData, dayRows, vitals,
+                                                     dense = dense, Modifier.fillMaxSize(),
+                                                     detailed = w.size == TodayWidget.Size.Medium,
+                                                     wide = w.size == TodayWidget.Size.Wide,
+                                                     onOpenSleep = onOpenSleep, onOpenMeasure = openMeasure) { open = it }
+            TodayWidget.Kind.TrainingLoad -> TodayTrainingLoadForge(onOpenTrainingLoad)
+            TodayWidget.Kind.Goals -> TodayGoals(forge = true)
+            TodayWidget.Kind.Energy -> TodayEnergy(w.compactSize)
+            TodayWidget.Kind.Nutrition -> TodayNutrition(w.compactSize, onOpenFood)
+            TodayWidget.Kind.LiveHeart ->
+                if (w.size == TodayWidget.Size.Wide) HeartCard(viewModel, date, live = date == com.noop.ui.logicalDayNow())
+                else LiveHeartTile(viewModel, showsCurve = w.size == TodayWidget.Size.Medium, dense = dense,
+                                   modifier = Modifier.fillMaxSize(), onOpen = { onOpenDest(MoreDest.Live) })
+            TodayWidget.Kind.Momentum -> ForgeTodayMomentum(viewModel)
+            TodayWidget.Kind.LastWorkout -> TodayWorkoutsForge(viewModel, w.compactSize) { onOpenDest(MoreDest.Workouts) }
+            TodayWidget.Kind.Cycle -> TodayCycleForge(viewModel)
+            TodayWidget.Kind.LastNight -> TodayLastNightForge(dayRows, onOpenSleep, w.compactSize)
+            TodayWidget.Kind.SleepWeek -> TodaySleepWeekForge(dayRows, onOpenSleep)
+            TodayWidget.Kind.Tonight -> TodayTonightForge(viewModel, onOpenAlarms, w.compactSize)
+            TodayWidget.Kind.WeekPlan -> TodayWeekPlanForge(viewModel, onOpenTraining)
+            TodayWidget.Kind.Breathe -> TodayBreatheTile(onOpenBreathe, dense = dense, modifier = Modifier.fillMaxSize())
+            TodayWidget.Kind.NextSession -> TodayNextSessionForge(onOpenTraining)
+            TodayWidget.Kind.WhatWorks -> TodayWhatWorksForge(viewModel, onOpenInsights)
+            TodayWidget.Kind.Changes -> TodayChangesForge(viewModel, onOpenTrends)
+            TodayWidget.Kind.Strap -> TodayStrapTile(viewModel, onOpenStrap, dense = dense, modifier = Modifier.fillMaxSize(), detailed = w.size == TodayWidget.Size.Medium)
+            TodayWidget.Kind.Water -> WaterTile(viewModel, dense = dense, modifier = Modifier.fillMaxSize(), onOpen = onOpenHydration, detailed = w.size == TodayWidget.Size.Medium)
+            TodayWidget.Kind.AgeLess -> if (w.size == TodayWidget.Size.Wide) AgeLessWideCard(onOpenAgeLess)
+                else AgeLessTile(dense = dense, modifier = Modifier.fillMaxSize(), onOpen = onOpenAgeLess, detailed = w.size == TodayWidget.Size.Medium)
+            TodayWidget.Kind.CoachNote -> ForgeCoachNoteCard { onOpenDest(MoreDest.Coach) }
+            TodayWidget.Kind.DietGoal -> TodayDietGoalCard(onOpenFood)
+            TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel) { onOpenDest(MoreDest.Stress) }
+            TodayWidget.Kind.Lumen -> LumenPieceView(w.key, viewModel, lumenNav)
+            TodayWidget.Kind.Page -> PageCardView(w.key, dayRows, onOpenFood, onOpenDest)
+        }
+    }
+
     // The cards' own headings (Training load, Goals, Momentum, Cycle) were written for the shipped Today, where they
     // sit on the scene; here they sit below the hero on the canvas, so they take the canvas ink, as iOS's section
     // titles take the text colour. Scene-white headings all but vanished on a light canvas.
     val colors = Forge.colors
+    val ink = SceneInk(colors.text, colors.textSecondary, colors.textTertiary, colors.dark)
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalSceneInk provides SceneInk(colors.text, colors.textSecondary, colors.textTertiary, colors.dark),
+        LocalSceneInk provides ink,
         LocalForgeLoading provides !(keyTiles.read && factsRead && sleepRead)) {
     // Arranging is watched on the whole area, not on one tile: a tile that trades places mid-drag moves to another
     // slot (or row), and a gesture on the tile itself would end there.
@@ -709,7 +798,11 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         val watch = viewModel.watchActive()
         // A piece of the theme's own set only while the chosen theme offers it, in the editor too (iOS `shown`).
         val lumen = lumenSetOffered()
-        val lumenShows = { w: TodayWidget -> w.kind != TodayWidget.Kind.Lumen || (lumen && LumenPiece.shows(w.key, cycleOn)) }
+        // A page's card this build does not know stays stored and is not drawn.
+        val lumenShows = { w: TodayWidget ->
+            (w.kind != TodayWidget.Kind.Lumen || (lumen && LumenPiece.shows(w.key, cycleOn))) &&
+                (w.kind != TodayWidget.Kind.Page || PageCard.of(w.key) != null)
+        }
         val shown = if (editing) widgets.filter(lumenShows)
                     else widgets.filter {
                         lumenShows(it) &&
@@ -763,41 +856,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                onSize = { update(widgets.map { if (it.id == w.id) it.nextSize() else it }) },
                                onShift = { by -> update(TodayWidgets.shift(widgets, w.id, by, shown.map { it.id })) },
                                onFigure = { update(widgets.map { if (it.id == w.id) it.copy(numbersOnly = !(it.numbersOnly ?: false)) else it }) }) {
-                        when (w.kind) {
-                            TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles, sleepMinutes, sleepTrend,
-                                                                     factSeries, date.toString(), noData, dayRows, vitals,
-                                                                     dense = columns > 2, Modifier.fillMaxSize(),
-                                                                     detailed = w.size == TodayWidget.Size.Medium,
-                                                                     wide = w.size == TodayWidget.Size.Wide,
-                                                                     onOpenSleep = onOpenSleep, onOpenMeasure = openMeasure) { open = it }
-                            TodayWidget.Kind.TrainingLoad -> TodayTrainingLoadForge(onOpenTrainingLoad)
-                            TodayWidget.Kind.Goals -> TodayGoals(forge = true)
-                            TodayWidget.Kind.Energy -> TodayEnergy(w.compactSize)
-                            TodayWidget.Kind.Nutrition -> TodayNutrition(w.compactSize, onOpenFood)
-                            TodayWidget.Kind.LiveHeart ->
-                                if (w.size == TodayWidget.Size.Wide) HeartCard(viewModel, date, live = date == com.noop.ui.logicalDayNow())
-                                else LiveHeartTile(viewModel, showsCurve = w.size == TodayWidget.Size.Medium, dense = columns > 2,
-                                                   modifier = Modifier.fillMaxSize(), onOpen = { onOpenDest(MoreDest.Live) })
-                            TodayWidget.Kind.Momentum -> ForgeTodayMomentum(viewModel)
-                            TodayWidget.Kind.LastWorkout -> TodayWorkoutsForge(viewModel, w.compactSize) { onOpenDest(MoreDest.Workouts) }
-                            TodayWidget.Kind.Cycle -> TodayCycleForge(viewModel)
-                            TodayWidget.Kind.LastNight -> TodayLastNightForge(dayRows, onOpenSleep, w.compactSize)
-                            TodayWidget.Kind.SleepWeek -> TodaySleepWeekForge(dayRows, onOpenSleep)
-                            TodayWidget.Kind.Tonight -> TodayTonightForge(viewModel, onOpenAlarms, w.compactSize)
-                            TodayWidget.Kind.WeekPlan -> TodayWeekPlanForge(viewModel, onOpenTraining)
-                            TodayWidget.Kind.Breathe -> TodayBreatheTile(onOpenBreathe, dense = columns > 2, modifier = Modifier.fillMaxSize())
-                            TodayWidget.Kind.NextSession -> TodayNextSessionForge(onOpenTraining)
-                            TodayWidget.Kind.WhatWorks -> TodayWhatWorksForge(viewModel, onOpenInsights)
-                            TodayWidget.Kind.Changes -> TodayChangesForge(viewModel, onOpenTrends)
-                            TodayWidget.Kind.Strap -> TodayStrapTile(viewModel, onOpenStrap, dense = columns > 2, modifier = Modifier.fillMaxSize(), detailed = w.size == TodayWidget.Size.Medium)
-                            TodayWidget.Kind.Water -> WaterTile(viewModel, dense = columns > 2, modifier = Modifier.fillMaxSize(), onOpen = onOpenHydration, detailed = w.size == TodayWidget.Size.Medium)
-                            TodayWidget.Kind.AgeLess -> if (w.size == TodayWidget.Size.Wide) AgeLessWideCard(onOpenAgeLess)
-                                else AgeLessTile(dense = columns > 2, modifier = Modifier.fillMaxSize(), onOpen = onOpenAgeLess, detailed = w.size == TodayWidget.Size.Medium)
-                            TodayWidget.Kind.CoachNote -> ForgeCoachNoteCard { onOpenDest(MoreDest.Coach) }
-                            TodayWidget.Kind.DietGoal -> TodayDietGoalCard(onOpenFood)
-                            TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel) { onOpenDest(MoreDest.Stress) }
-                            TodayWidget.Kind.Lumen -> LumenPieceView(w.key, viewModel, lumenNav)
-                        }
+                        drawn(w, columns > 2)
                     }
                 } }
                 // As iOS: a short last row shares the width by span instead of leaving a hole; while arranging every row
@@ -838,8 +897,10 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     }
     if (gallery) {
         ForgeOverlayPage(onDismiss = { gallery = false }) {
-            WidgetGallery(cycleOn = viewModel.cycleTrackingEnabled.collectAsState().value, onAdd = { update(widgets + it); gallery = false },
-                          onClose = { gallery = false })
+            androidx.compose.runtime.CompositionLocalProvider(LocalSceneInk provides ink) {
+                WidgetGallery(cycleOn = viewModel.cycleTrackingEnabled.collectAsState().value, placed = widgets, preview = { drawn(it, false) },
+                              onAdd = { update(widgets + it); gallery = false }, onClose = { gallery = false })
+            }
         }
     }
 }
@@ -1643,111 +1704,172 @@ private fun summaryLine(s: com.noop.core.CoreTile.Summary, unit: String, namesRa
     return if (namesRange) line + " · " + stringResource(R.string.forge_tile_range, s.low, s.high) else line
 }
 
+/** One widget on offer in the gallery. */
+private data class GalleryOffer(val icon: ImageVector, val title: String, val sub: String, val widget: TodayWidget)
+
 /**
- * "Add a widget" as iOS's `ForgeWidgetGallery`: every measure as a small tile, then the cards in iOS's order, each
- * size its own row with what it shows; a row adds its widget and closes the gallery.
+ * What can stand on Today, as iOS's `ForgeWidgetGallery`, in two parts: the cards, grouped by the page they come from and
+ * each shown as it will stand there with the wearer's own figures ([preview]), and the measures as a plain list (their
+ * tiles differ only in the figure). The list is lazy, so a card reads only once it is scrolled to.
  */
 @Composable
-private fun WidgetGallery(cycleOn: Boolean, onAdd: (TodayWidget) -> Unit, onClose: () -> Unit) {
+private fun WidgetGallery(cycleOn: Boolean, placed: List<TodayWidget>, preview: @Composable (TodayWidget) -> Unit,
+                          onAdd: (TodayWidget) -> Unit, onClose: () -> Unit) {
     val colors = Forge.colors
-    val context = LocalContext.current
+    var measures by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val groups = galleryGroups(cycleOn)
+    val add = { w: TodayWidget -> onAdd(w.copy(id = UUID.randomUUID().toString())) }
     ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
-                   .padding(horizontal = ForgeMetrics.screenPadding),
-               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Box(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)) {
+            Box(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space4)) {
                 Text(stringResource(R.string.forge_g_add), style = Forge.type.headline, color = colors.text, modifier = Modifier.align(Alignment.Center))
                 Text(stringResource(R.string.forge_g_done), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.accent, modifier = Modifier.align(Alignment.CenterEnd).clickable(role = Role.Button, onClick = onClose)
                          .padding(ForgeMetrics.space2))
             }
-            // One group per catalogue section, as iOS lists them: twenty-odd measures in a single run is a
-            // list nobody reads to the end.
-            // The chosen theme's own set, first and apart (iOS `Theme.widgetSet`).
-            if (lumenSetOffered()) {
-                val pieces = LumenPiece.entries.filter { LumenPiece.shows(it.raw, cycleOn) }
-                GalleryHeading(stringResource(R.string.lumen_section))
-                ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                    pieces.forEachIndexed { i, piece ->
-                        if (i > 0) HubDivider()
-                        GalleryRow(piece.icon, lumenGalleryTitle(piece), stringResource(piece.gallerySub)) {
-                            onAdd(TodayWidget(kind = TodayWidget.Kind.Lumen, key = piece.raw))
-                        }
+            ForgeSegmented(listOf(stringResource(R.string.forge_g_cards), com.noop.core.StudioText.t("Measures")), if (measures) 1 else 0,
+                           Modifier.fillMaxWidth()) { measures = it == 1 }
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = ForgeMetrics.space3),
+                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+                if (measures) items(TodayWidgets.sections.size) { MeasureOffers(TodayWidgets.sections[it], placed, add) }
+                else groups.forEach { (title, offers) ->
+                    item(key = "h.$title") { GalleryHeading(title) }
+                    items(offers.size, key = { offers[it].widget.offerId }) { i ->
+                        CardOffer(offers[i], placed.any { it.standsFor(offers[i].widget) }, preview, add)
                     }
                 }
             }
-            val measureSub = stringResource(R.string.forge_g_measure_sub)
-            val wideSub = stringResource(R.string.forge_g_measure_wide_sub)
-            TodayWidgets.sections.forEach { (section, keys) ->
-                GalleryHeading(stringResource(sectionTitle(section)))
-                ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                    keys.forEachIndexed { i, key ->
-                        if (i > 0) HubDivider()
-                        GalleryRow(measureIcon(key), measureLabel(key),
-                                   if (key in TodayWidget.WHOLE_ROW_MEASURES) wideSub else measureSub) {
-                            onAdd(TodayWidget(kind = TodayWidget.Kind.Measure, key = key))
-                        }
-                    }
-                }
-            }
-            val coach = com.noop.ui.BottomBarStyleStore.coachEnabled
-            val ageless = com.noop.core.CoreFeatures.healthspan(context)
-            val foodLogged = rememberNutritionReading()?.logged == true
-            data class Entry(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val widget: TodayWidget)
-            fun w(kind: TodayWidget.Kind, wide: Boolean = false) = TodayWidget(kind = kind, wide = wide)
-            val agelessTitle = stringResource(R.string.forge_ageless_title)
-            val cards = listOfNotNull(
-                Entry(Icons.Rounded.BarChart, stringResource(R.string.forge_g_training_load), stringResource(R.string.forge_g_training_load_sub), w(TodayWidget.Kind.TrainingLoad)),
-                Entry(Icons.Rounded.Flag, stringResource(R.string.forge_g_goals), stringResource(R.string.forge_g_goals_sub), w(TodayWidget.Kind.Goals)),
-                Entry(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_g_energy), com.noop.core.StudioText.t("Wide · what you burned today and its parts"), w(TodayWidget.Kind.Energy)),
-                Entry(Icons.Rounded.DirectionsRun, stringResource(R.string.forge_g_last_workout), stringResource(R.string.forge_g_last_workout_sub), w(TodayWidget.Kind.LastWorkout)),
-                if (ageless) Entry(Icons.Rounded.HourglassBottom, agelessTitle, stringResource(R.string.forge_al_small_sub), w(TodayWidget.Kind.AgeLess)) else null,
-                if (ageless) Entry(Icons.Rounded.HourglassBottom, agelessTitle, stringResource(R.string.forge_al_wide_sub), w(TodayWidget.Kind.AgeLess, wide = true)) else null,
-                Entry(Icons.Rounded.Bedtime, stringResource(R.string.forge_g_last_night), stringResource(R.string.forge_g_last_night_sub), w(TodayWidget.Kind.LastNight)),
-                Entry(Icons.Rounded.KingBed, com.noop.core.StudioText.t("Sleep duration"),
-                      com.noop.core.StudioText.t("Wide · seven nights against your usual"), w(TodayWidget.Kind.SleepWeek)),
-                Entry(Icons.Rounded.CalendarMonth, stringResource(R.string.forge_g_week_plan), stringResource(R.string.forge_g_week_plan_sub), w(TodayWidget.Kind.WeekPlan)),
-                Entry(Icons.Rounded.Terrain, stringResource(R.string.forge_dg_title), stringResource(R.string.forge_dg_sub), w(TodayWidget.Kind.DietGoal)),
-                if (coach) Entry(Icons.Rounded.ChatBubble, stringResource(R.string.forge_g_coach_note), stringResource(R.string.forge_g_coach_note_sub), w(TodayWidget.Kind.CoachNote)) else null,
-                Entry(Icons.Rounded.Bedtime, stringResource(R.string.forge_g_tonight), stringResource(R.string.forge_g_tonight_sub), w(TodayWidget.Kind.Tonight)),
-                Entry(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_g_next), stringResource(R.string.forge_g_next_sub), w(TodayWidget.Kind.NextSession)),
-                Entry(Icons.AutoMirrored.Rounded.ShowChart, stringResource(R.string.forge_g_changes), stringResource(R.string.forge_g_changes_sub), w(TodayWidget.Kind.Changes)),
-                Entry(Icons.Rounded.Lightbulb, stringResource(R.string.forge_g_what_works), stringResource(R.string.forge_g_what_works_sub), w(TodayWidget.Kind.WhatWorks)),
-                Entry(Icons.Rounded.Air, stringResource(R.string.forge_g_breathe), stringResource(R.string.forge_g_breathe_sub), w(TodayWidget.Kind.Breathe)),
-                Entry(Icons.Rounded.BatteryFull, stringResource(R.string.forge_g_strap), stringResource(R.string.forge_g_strap_sub), w(TodayWidget.Kind.Strap)),
-                if (cycleOn) Entry(Icons.Rounded.WaterDrop, stringResource(R.string.forge_g_cycle), stringResource(R.string.forge_g_cycle_sub), w(TodayWidget.Kind.Cycle)) else null,
-                Entry(Icons.Rounded.AutoAwesome, stringResource(R.string.forge_g_momentum), stringResource(R.string.forge_g_momentum_sub), w(TodayWidget.Kind.Momentum)),
-                Entry(Icons.Rounded.WaterDrop, stringResource(R.string.forge_g_hydration), stringResource(R.string.forge_g_hydration_sub), w(TodayWidget.Kind.Water)),
-                Entry(Icons.Rounded.Favorite, stringResource(R.string.forge_g_live), stringResource(R.string.forge_g_live_sub), w(TodayWidget.Kind.LiveHeart)),
-                Entry(Icons.Rounded.MonitorHeart, stringResource(R.string.forge_g_live), stringResource(R.string.forge_g_live_wide_sub), w(TodayWidget.Kind.LiveHeart, wide = true)),
-                Entry(Icons.Rounded.Favorite, stringResource(R.string.forge_day_heart_title), stringResource(R.string.forge_g_day_heart_sub), w(TodayWidget.Kind.DayHeart)),
-            )
-            GalleryHeading(stringResource(R.string.forge_g_cards))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                cards.forEachIndexed { i, e ->
-                    if (i > 0) HubDivider()
-                    GalleryRow(e.icon, e.title, e.sub) { onAdd(e.widget.copy(id = UUID.randomUUID().toString())) }
-                }
-            }
-            Spacer(Modifier.heightIn(min = ForgeMetrics.space8))
         }
     }
 }
 
-/** iOS's gallery row: the symbol on an accent wash, the name over its size and content, a plus at the end. */
+private val TodayWidget.offerId: String get() = "${kind.raw}.${key.orEmpty()}.${wide == true}"
+
+/** Whether this placed widget is the one on offer: a card stands once, a second copy would say the same fact twice. */
+private fun TodayWidget.standsFor(offer: TodayWidget): Boolean = kind == offer.kind && key == offer.key &&
+    ((kind != TodayWidget.Kind.AgeLess && kind != TodayWidget.Kind.LiveHeart) || (size == TodayWidget.Size.Wide) == (offer.size == TodayWidget.Size.Wide))
+
+/** The chosen theme's own set first and apart (iOS `Theme.widgetSet`), then one group per page, then what belongs to none. */
 @Composable
-private fun GalleryRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onAdd: () -> Unit) {
+private fun galleryGroups(cycleOn: Boolean): List<Pair<String, List<GalleryOffer>>> {
+    val context = LocalContext.current
+    val coach = com.noop.ui.BottomBarStyleStore.coachEnabled
+    val ageless = com.noop.core.CoreFeatures.healthspan(context)
+    val foodLogged = rememberNutritionReading()?.logged == true
+    @Composable
+    fun offer(kind: TodayWidget.Kind, icon: ImageVector, title: Int, sub: Int, wide: Boolean? = null) =
+        GalleryOffer(icon, stringResource(title), stringResource(sub), TodayWidget(kind = kind, wide = wide))
+    fun page(card: PageCard) = GalleryOffer(card.icon, com.noop.core.StudioText.t(card.title), com.noop.core.StudioText.t(card.sub),
+                                            TodayWidget(kind = TodayWidget.Kind.Page, key = card.raw))
+    val theme = if (!lumenSetOffered()) null else stringResource(R.string.lumen_section) to
+        LumenPiece.entries.filter { LumenPiece.shows(it.raw, cycleOn) }.map { piece ->
+            GalleryOffer(piece.icon, lumenGalleryTitle(piece), stringResource(piece.gallerySub), TodayWidget(kind = TodayWidget.Kind.Lumen, key = piece.raw))
+        }
+    return listOfNotNull(
+        theme,
+        stringResource(ForgeTab.Training.labelRes) to listOf(
+            offer(TodayWidget.Kind.TrainingLoad, Icons.Rounded.BarChart, R.string.forge_g_training_load, R.string.forge_g_training_load_sub),
+            offer(TodayWidget.Kind.LastWorkout, Icons.Rounded.DirectionsRun, R.string.forge_g_last_workout, R.string.forge_g_last_workout_sub),
+            offer(TodayWidget.Kind.NextSession, Icons.Rounded.FitnessCenter, R.string.forge_g_next, R.string.forge_g_next_sub),
+            offer(TodayWidget.Kind.WeekPlan, Icons.Rounded.CalendarMonth, R.string.forge_g_week_plan, R.string.forge_g_week_plan_sub),
+            page(PageCard.Enough), page(PageCard.Muscles)),
+        stringResource(ForgeTab.Nutrition.labelRes) to listOfNotNull(
+            // Offered only once something has been eaten: an empty Nutrition tile is a goal with nothing to weigh against it.
+            if (foodLogged) GalleryOffer(Icons.Rounded.Restaurant, stringResource(ForgeTab.Nutrition.labelRes),
+                                         com.noop.core.StudioText.t("Small · what is left of today"),
+                                         TodayWidget(kind = TodayWidget.Kind.Nutrition)) else null,
+            if (foodLogged) page(PageCard.Nutrients) else null,
+            offer(TodayWidget.Kind.Water, Icons.Rounded.WaterDrop, R.string.forge_g_hydration, R.string.forge_g_hydration_sub),
+            offer(TodayWidget.Kind.DietGoal, Icons.Rounded.Terrain, R.string.forge_dg_title, R.string.forge_dg_sub),
+            page(PageCard.Fasting)),
+        stringResource(ForgeTab.Sleep.labelRes) to listOf(
+            offer(TodayWidget.Kind.LastNight, Icons.Rounded.Bedtime, R.string.forge_g_last_night, R.string.forge_g_last_night_sub),
+            GalleryOffer(Icons.Rounded.KingBed, com.noop.core.StudioText.t("Sleep duration"),
+                         com.noop.core.StudioText.t("Wide · seven nights against your usual"), TodayWidget(kind = TodayWidget.Kind.SleepWeek)),
+            offer(TodayWidget.Kind.Tonight, Icons.Rounded.Bedtime, R.string.forge_g_tonight, R.string.forge_g_tonight_sub),
+            page(PageCard.Balance), page(PageCard.Bedtime), page(PageCard.FreeDays)),
+        stringResource(ForgeTab.Health.labelRes) to listOfNotNull(
+            if (ageless) offer(TodayWidget.Kind.AgeLess, Icons.Rounded.HourglassBottom, R.string.forge_ageless_title, R.string.forge_al_small_sub) else null,
+            if (ageless) offer(TodayWidget.Kind.AgeLess, Icons.Rounded.HourglassBottom, R.string.forge_ageless_title, R.string.forge_al_wide_sub, wide = true) else null,
+            page(PageCard.Week),
+            offer(TodayWidget.Kind.DayHeart, Icons.Rounded.Favorite, R.string.forge_day_heart_title, R.string.forge_g_day_heart_sub),
+            offer(TodayWidget.Kind.LiveHeart, Icons.Rounded.Favorite, R.string.forge_g_live, R.string.forge_g_live_sub),
+            offer(TodayWidget.Kind.LiveHeart, Icons.Rounded.MonitorHeart, R.string.forge_g_live, R.string.forge_g_live_wide_sub, wide = true),
+            GalleryOffer(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_g_energy),
+                         com.noop.core.StudioText.t("Wide · what you burned today and its parts"), TodayWidget(kind = TodayWidget.Kind.Energy)),
+            if (cycleOn) offer(TodayWidget.Kind.Cycle, Icons.Rounded.WaterDrop, R.string.forge_g_cycle, R.string.forge_g_cycle_sub) else null,
+            offer(TodayWidget.Kind.Breathe, Icons.Rounded.Air, R.string.forge_g_breathe, R.string.forge_g_breathe_sub)),
+        com.noop.core.StudioText.t("More") to listOfNotNull(
+            offer(TodayWidget.Kind.Goals, Icons.Rounded.Flag, R.string.forge_g_goals, R.string.forge_g_goals_sub),
+            offer(TodayWidget.Kind.Momentum, Icons.Rounded.AutoAwesome, R.string.forge_g_momentum, R.string.forge_g_momentum_sub),
+            offer(TodayWidget.Kind.Changes, Icons.AutoMirrored.Rounded.ShowChart, R.string.forge_g_changes, R.string.forge_g_changes_sub),
+            offer(TodayWidget.Kind.WhatWorks, Icons.Rounded.Lightbulb, R.string.forge_g_what_works, R.string.forge_g_what_works_sub),
+            if (coach) offer(TodayWidget.Kind.CoachNote, Icons.Rounded.ChatBubble, R.string.forge_g_coach_note, R.string.forge_g_coach_note_sub) else null,
+            offer(TodayWidget.Kind.Strap, Icons.Rounded.BatteryFull, R.string.forge_g_strap, R.string.forge_g_strap_sub)),
+    )
+}
+
+/** A card on offer: its name and size with the plus, and the card itself a little smaller underneath. */
+@Composable
+private fun CardOffer(offer: GalleryOffer, placed: Boolean, preview: @Composable (TodayWidget) -> Unit, onAdd: (TodayWidget) -> Unit) {
+    val wide = offer.widget.size == TodayWidget.Size.Wide
+    Box {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            GalleryRow(offer.icon, offer.title, offer.sub, placed, inset = 0.dp) { onAdd(offer.widget) }
+            Box(Modifier.clearAndSetSemantics {}.then(if (wide) Modifier.scaledPreview(0.8f) else Modifier.width(168.dp))) { preview(offer.widget) }
+        }
+        // Over the picture, so a tap places the card instead of opening its page.
+        Box(Modifier.matchParentSize().clearAndSetSemantics {}.clickable(enabled = !placed) { onAdd(offer.widget) })
+    }
+}
+
+/** Laid out as wide as it stands on its page and drawn at [scale] of that. */
+private fun Modifier.scaledPreview(scale: Float): Modifier = layout { measurable, constraints ->
+    val width = (constraints.maxWidth / scale).toInt()
+    val placeable = measurable.measure(androidx.compose.ui.unit.Constraints(minWidth = width, maxWidth = width))
+    layout((placeable.width * scale).toInt(), (placeable.height * scale).toInt()) {
+        placeable.placeWithLayer(0, 0) {
+            scaleX = scale; scaleY = scale
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+        }
+    }
+}
+
+/** One catalogue group of the measures: twenty-odd in a single run is a list nobody reads to the end. */
+@Composable
+private fun MeasureOffers(group: Pair<TodayWidgets.Section, List<String>>, placed: List<TodayWidget>, onAdd: (TodayWidget) -> Unit) {
+    val measureSub = stringResource(R.string.forge_g_measure_sub)
+    val wideSub = stringResource(R.string.forge_g_measure_wide_sub)
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        GalleryHeading(stringResource(sectionTitle(group.first)))
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+            group.second.forEachIndexed { i, key ->
+                if (i > 0) HubDivider()
+                val widget = TodayWidget(kind = TodayWidget.Kind.Measure, key = key)
+                GalleryRow(measureIcon(key), measureLabel(key), if (key in TodayWidget.WHOLE_ROW_MEASURES) wideSub else measureSub,
+                           placed.any { it.standsFor(widget) }) { onAdd(widget) }
+            }
+        }
+    }
+}
+
+/** iOS's gallery row: the symbol, the name over its size and content, a plus at the end, a tick once it stands on Today. */
+@Composable
+private fun GalleryRow(icon: ImageVector, title: String, subtitle: String, placed: Boolean,
+                       inset: androidx.compose.ui.unit.Dp = ForgeMetrics.space4, onAdd: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onAdd).padding(horizontal = ForgeMetrics.space4, vertical = 10.dp),
+    Row(Modifier.fillMaxWidth().clickable(enabled = !placed, role = Role.Button, onClick = onAdd).padding(horizontal = inset, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.width(30.dp).height(36.dp), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-            Text(subtitle, style = Forge.type.caption, color = colors.textSecondary)
+            Text(if (placed) com.noop.core.StudioText.t("Shown on Today") else subtitle, style = Forge.type.caption, color = colors.textSecondary)
         }
-        Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+        Icon(if (placed) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircle, contentDescription = null,
+             tint = if (placed) colors.textTertiary else colors.accent, modifier = Modifier.size(24.dp))
     }
 }
 

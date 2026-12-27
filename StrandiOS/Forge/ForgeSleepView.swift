@@ -54,6 +54,10 @@ struct ForgeSleepView: View {
     /// "After your correction: Rest 78 instead of 71" for the night that woke on `day`, said once after the corrected
     /// night was scored again (`SleepCorrectionEcho`; Android asks `sleep.correctionEcho`).
     @State private var correctionNote: CorrectionNote?
+    /// Last night while it is still being scored, with the question whether its wake time is right: the same words and
+    /// the same button as on Today's card, which may have been put away.
+    @State private var nightPending: UnsettledNightReadout.Reading?
+    @EnvironmentObject private var coach: AICoachEngine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     struct CorrectionNote: Equatable {
@@ -103,6 +107,7 @@ struct ForgeSleepView: View {
                                 Text(note.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
+                            if nightOffset == 0, let nightPending { pendingCard(nightPending) }
                             if nightOffset == 0, let feltLine { feltCard(feltLine) }
                         } else if loaded {
                             // Held until the page has read its nights, so it never flashes.
@@ -215,6 +220,9 @@ struct ForgeSleepView: View {
             consistencyByDay = memoryConsistencyByDay.merging(Self.byDay(read["sleep_consistency"] ?? [])) { _, series in series }
         }
         .task(id: "\(wakeKey ?? "")|\(repo.refreshSeq)") {
+            nightPending = await coach.unconfirmedWakeNeedingReview().map {
+                UnsettledNightReadout.reading(wakeTs: $0, fetching: appModel.live.backfilling)
+            }
             // Yesterday's morning answer beside the comparison it fed, and a corrected night's before and after.
             guard let store = await repo.storeHandle() else { return }
             let reader = repo.storeReader(store)
@@ -223,6 +231,7 @@ struct ForgeSleepView: View {
                 correctionNote = CorrectionNote(day: day, line: line)
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .noopWakeConfirmed)) { _ in nightPending = nil }
         .task(id: nightOffset) {
             defer {
                 // The night asked for is on screen now, so the editor can open on it.
@@ -253,6 +262,23 @@ struct ForgeSleepView: View {
     }
 
     // MARK: Answers
+
+    /// Why last night's figures may still move, and the way to say that its wake time is right.
+    private func pendingCard(_ night: UnsettledNightReadout.Reading) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: night.headline).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+            Text(verbatim: night.line).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForgeChip(title: TodayMessages.Action.confirmWake.title, systemImage: "checkmark") {
+                StrandHaptic.commit.play()
+                UpdateStore.shared.confirmWake()
+                withAnimation(reduceMotion ? nil : .smooth) { nightPending = nil }
+            }
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
+    }
 
     /// The felt nights against the measured ones, with the answer that fed them named under it.
     private func feltCard(_ line: AnswerEchoText.FeltLine) -> some View {
@@ -773,23 +799,7 @@ struct ForgeSleepView: View {
             // Navigation prototype: tomorrow's Charge where the evening decision is made.
             ForgeTomorrowChargeCard()
             if let model, let presentation {
-                // The balance opens its own page: the running estimate over a chosen span and what it says.
-                NavigationLink {
-                    ForgeSleepDebtView(groups: presentation.groups, habitualMidsleepSec: presentation.habitualMidsleepSec,
-                                       napMinByDay: model.napSleepMinByDay)
-                } label: {
-                    SleepDebtLedgerCard(model: model, bare: true)
-                        .overlay(alignment: .topTrailing) {
-                            Image(systemName: "chevron.right")
-                                .font(.system(.footnote, weight: .semibold))
-                                .foregroundStyle(ForgeColor.tertiary)
-                                .accessibilityHidden(true)
-                        }
-                        .forgeCard(radius: ForgeRadius.card, padding: 16)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(LiquidPressStyle())
-                .accessibilityHint(Text("Opens your sleep debt over time"))
+                ForgeSleepBalanceCard(model: model, presentation: presentation)
             }
             ForgeGroup {
                 NavigationLink(value: MoreDestination.alarms) {

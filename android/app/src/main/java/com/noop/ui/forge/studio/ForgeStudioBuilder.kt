@@ -1,6 +1,7 @@
 package com.noop.ui.forge.studio
 
 import com.noop.ui.forge.ForgeDisplaySize
+import com.noop.ui.forge.ForgeHaptic
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,9 +52,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -121,7 +121,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
                       fromAgeLess: Boolean = false, fromRace: Boolean = false, afterFirst: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     var page by remember { mutableStateOf<JSONObject?>(null) }
     var working by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -197,12 +197,12 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
         }
     }
     fun next() {
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        ForgeHaptic.SELECTION.play(view)
         if (page?.optJSONObject("calendar") != null) { pendingNext = true; askCalendar() }
         else call("studio.builder.next")
     }
     fun back() {
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        ForgeHaptic.SELECTION.play(view)
         call("studio.builder.back")
     }
     fun finish(activate: Boolean) {
@@ -552,7 +552,7 @@ private fun HealthLine(symbol: String, tint: Color, text: String) {
 /** Where the wearer trains as three large tiles, a picture and a word each; the chosen one is filled orange. */
 @Composable
 private fun PlaceTiles(place: String, onPick: (String) -> Unit) {
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val places: List<Triple<String, ImageVector, String>> = listOf(
         Triple("gym", Icons.Rounded.FitnessCenter, StudioText.t("Gym")),
         Triple("home", Icons.Rounded.Home, StudioText.t("Home")),
@@ -563,7 +563,7 @@ private fun PlaceTiles(place: String, onPick: (String) -> Unit) {
             Column(Modifier.weight(1f).heightIn(min = 88.dp).clip(RoundedCornerShape(studioCardRadius))
                     .background(if (chosen) builderAccent() else Forge.colors.surface)
                     .clickable(role = Role.RadioButton) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        ForgeHaptic.SELECTION.play(view)
                         onPick(key)
                     }
                     .semantics(mergeDescendants = true) { selected = chosen }

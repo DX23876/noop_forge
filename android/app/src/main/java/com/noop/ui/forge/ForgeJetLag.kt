@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -47,7 +45,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreJetLag
 import kotlinx.coroutines.Dispatchers
@@ -81,7 +78,7 @@ internal fun jetLagShift(minutes: Int): String {
 
 /** A clock time from minutes after midnight, in the wearer's clock format. */
 @Composable
-private fun rememberJetLagClock(): (Int) -> String {
+internal fun rememberJetLagClock(): (Int) -> String {
     val format = rememberClockFormatter()
     return remember(format) { { m: Int -> val w = ((m % 1440) + 1440) % 1440; LocalTime.of(w / 60, w % 60).format(format) } }
 }
@@ -98,67 +95,6 @@ private fun rememberJetLagDay(): (String) -> String {
 }
 
 private fun String.capitalizedFirst(): String = replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-
-// MARK: - Today's card
-
-/**
- * Today's card (iOS `ForgeJetLagCard`): the shift, today's step, the way to the plan and "Not for this trip". It looks
- * at the phone's zone first, so the first open after landing already shows it.
- */
-@Composable
-internal fun ForgeJetLagCard(onOpen: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val colors = Forge.colors
-    val clock = rememberJetLagClock()
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    var declined by remember { mutableStateOf(false) }
-    var card by remember { mutableStateOf<CoreJetLag.Card?>(null) }
-    LaunchedEffect(revision) {
-        card = withContext(Dispatchers.IO) {
-            runCatching {
-                CoreJetLag.observe(context, background = false)
-                CoreJetLag.card(context)
-            }.getOrNull()
-        }
-    }
-    val c = card ?: return
-    if (declined) return
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Flight, contentDescription = null, tint = colors.rest, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(stringResource(R.string.w2_jetlag_title), style = Forge.type.headline, color = colors.text)
-            }
-            Text(stringResource(R.string.w2_jetlag_card_day, c.day.index, c.plan.days.size, jetLagShift(c.plan.shiftMinutes)),
-                 style = Forge.type.subhead, color = colors.text)
-            Text(stringResource(R.string.w2_jetlag_card_today, clock(c.day.lightStartMinute), clock(c.day.lightEndMinute),
-                                clock(c.day.dimStartMinute), clock(c.day.dimEndMinute), clock(c.day.bedMinute)),
-                 style = Forge.type.subhead, color = colors.textSecondary)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.w2_jetlag_see_plan), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.accent,
-                     modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)
-                         .clickable(role = Role.Button) {
-                             scope.launch(Dispatchers.IO) { CoreJetLag.opened(context) }
-                             onOpen()
-                         }
-                         .wrapContentHeight(Alignment.CenterVertically))
-                Spacer(Modifier.weight(1f))
-                val hint = stringResource(R.string.w2_jetlag_not_this_trip_hint)
-                Text(stringResource(R.string.w2_jetlag_not_this_trip), style = Forge.type.subhead, color = colors.textSecondary,
-                     modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)
-                         .clickable(role = Role.Button, onClickLabel = hint) {
-                             declined = true
-                             scope.launch(Dispatchers.IO) { CoreJetLag.decline(context) }
-                         }
-                         .padding(horizontal = ForgeMetrics.space2)
-                         .wrapContentHeight(Alignment.CenterVertically))
-            }
-        }
-    }
-}
 
 /** The plan page over the current screen while [open], as the other Forge pages open (`ForgeOverlayPage`). */
 @Composable

@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandCore
 import WhoopStore
@@ -89,7 +90,7 @@ struct FoodMealEditor: View {
                 }
             }
             .sheet(isPresented: $picking) { FoodPickSheet(model: model, add: add).environmentObject(repo) }
-            .sensoryFeedback(.increase, trigger: lines.count)
+            .strandHaptic(.commit, trigger: lines.count)
         }
         .tint(ForgeColor.accent)
     }

@@ -140,7 +140,7 @@ internal fun MetricTimeBar(window: CoreCharts.Window, back: Int, onBack: (Int) -
 @Composable
 private fun TimeArrow(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     val view = LocalView.current
-    Box(Modifier.size(48.dp).clickable(enabled = enabled, role = Role.Button) { ForgeHaptic.TICK.play(view); onClick() },
+    Box(Modifier.size(48.dp).clickable(enabled = enabled, role = Role.Button) { ForgeHaptic.SELECTION.play(view); onClick() },
         contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = if (enabled) Forge.colors.text else Forge.colors.textTertiary.copy(alpha = 0.5f))
     }
@@ -177,7 +177,7 @@ internal fun Modifier.metricTurns(back: Int, hasEarlier: Boolean, onBack: (Int) 
             if (!whole || abs(moved) < 24.dp.toPx()) return@awaitEachGesture
             val next = if ((moved > 0) == leftToRight) now + 1 else now - 1
             if (next < 0 || (next > now && !hasEarlier)) return@awaitEachGesture
-            ForgeHaptic.TICK.play(view)
+            ForgeHaptic.SELECTION.play(view)
             turn(next)
         }
     }

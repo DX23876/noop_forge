@@ -545,6 +545,8 @@ public enum CoreCall {
         if op.hasPrefix("alerts."), let answer = CoreAlerts.run(op, args) { return answer }
         // The one message list (`AppMessages.swift`): words, adding and the list's marks, all pure.
         if op.hasPrefix("messages."), let answer = CoreMessages.run(op, args) { return answer }
+        // Today's one message card, over the same list (`TodayMessages`).
+        if op.hasPrefix("messages.today"), let answer = CoreTodayMessages.run(op, args, json: argsJSON) { return answer }
         // The Sleep page's note while last night is not in yet, pure as well.
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
         // Today's one Effort target from the advice and Charge (`TodaySnapshot.effortTarget`), pure.
@@ -591,6 +593,10 @@ public enum CoreCall {
         }
         // Today's one state line under the rings (`TodayStateLine`, plan "lebendig").
         if op == "today.stateLine" { return await CoreTodayState.run(args, reader: reader) }
+        // Last night while it is still waited for, for the sleep page: why, and "Wake time is right".
+        if op == "today.nightPending" { return await CoreTodayState.pendingNight(args, reader: reader) }
+        // What Today's header says beside the scores, for the kinds that say more than the rings.
+        if op == "today.header" { return await CoreTodayHeader.run(args, reader: reader) }
         // Today's illness hint as an observation, with the signals that moved and "Doesn't fit" (Forge round 2026-12-17).
         if op == "today.illnessHint" { return await CoreIllness.hint(args: args, reader: reader) }
         if op == "today.illnessDoesntFit" {

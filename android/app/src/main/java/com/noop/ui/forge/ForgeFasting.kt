@@ -72,9 +72,12 @@ import java.time.format.FormatStyle
  * when a length was chosen, and End. The fasts that ended today and yesterday stand under it, each deletable through
  * the page's undo bar. No streaks, no badges, no phases. Every rule is the core's (`CoreFasting` over `FastingTimer`).
  * A meal logged during a fast (the core notes it in `FoodLog.save`) brings its one question here.
+ *
+ * Without [undo] it is the card on Today: the clock alone, without the picture, the question and the fasts that ended,
+ * which stay on the Nutrition page with the bar that can bring one back.
  */
 @Composable
-internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Any) {
+internal fun FoodFastingCard(undo: ForgeUndoState?, pageRevision: Any) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val coreRevision by CoreShadow.dataRevision.collectAsState()
@@ -87,7 +90,7 @@ internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Any) {
     LaunchedEffect(coreRevision, pageRevision) {
         val read = withContext(Dispatchers.IO) { CoreFasting.state(context) }
         state = read
-        asking = read?.asksToEnd == true
+        asking = undo != null && read?.asksToEnd == true
         FastingNotification.follow(context, read?.running)
     }
     val s = state ?: return
@@ -99,7 +102,7 @@ internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Any) {
             if (running == null) {
                 // Idle with no fast ended today or yesterday: the timer's picture above Start. Decorative only.
                 // A strip, not the page's largest picture: the timer is idle (unslop round, 2026-12-19, as iOS).
-                if (s.ended.none { it.id !in hidden }) ForgePagePhoto(R.drawable.fasting_hero, height = 96.dp)
+                if (undo != null && s.ended.none { it.id !in hidden }) ForgePagePhoto(R.drawable.fasting_hero, height = 96.dp)
                 val chosen = if (pickedSet) picked else s.lastTargetMinutes
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FastingIcon()
@@ -117,7 +120,7 @@ internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Any) {
                 FastingRunning(running, s.choicesHours, onEnd = { act { CoreFasting.stop(context) } },
                                onLength = { minutes -> act { CoreFasting.setTarget(context, minutes) } })
             }
-            s.ended.filter { it.id !in hidden }.forEach { line ->
+            if (undo != null) s.ended.filter { it.id !in hidden }.forEach { line ->
                 HorizontalDivider(color = Forge.colors.divider, thickness = 0.5.dp)
                 FastingEndedRow(line) {
                     hidden = hidden + line.id

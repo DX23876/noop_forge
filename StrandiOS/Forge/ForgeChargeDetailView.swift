@@ -64,6 +64,8 @@ enum ForgeRoute: Hashable, Codable {
     case sourceChoice, exportAll, storage, deleteAll, yourData, learned, achievements
     /// What the short setup left for later, and the ready looks it offers.
     case finishSetup, readyLooks
+    /// What is still coming in the first weeks (`WhatIsComing`), opened from its message on Today.
+    case whatIsComing
 }
 
 extension View {
@@ -110,6 +112,7 @@ extension View {
             case .achievements: GoalBadgesView()
             case .finishSetup: ForgeFinishSetupPage()
             case .readyLooks: ForgeReadyLooksView()
+            case .whatIsComing: ForgeWhatIsComingPage()
             }
         }
     }
@@ -223,6 +226,8 @@ struct ForgeChargeDetailView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+
+                ForgeIllnessBlock()
 
                 if let breakdown {
                     HStack(alignment: .firstTextBaseline) {

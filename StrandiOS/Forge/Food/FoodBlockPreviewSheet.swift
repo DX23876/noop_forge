@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandCore
 import WhoopStore
@@ -73,7 +74,7 @@ struct FoodBlockPreviewSheet: View {
             } message: {
                 Text("Pieces and spoons are never guessed. Enter what the line weighed.")
             }
-            .sensoryFeedback(.success, trigger: logged)
+            .strandHaptic(.success, trigger: logged)
             .task { await load() }
         }
         .tint(ForgeColor.accent)

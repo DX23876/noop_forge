@@ -91,6 +91,9 @@ object CoreHelpTour {
         if (SwiftCore.available) SwiftCore.call("tour.mark", JSONObject().put("topic", topic).put("coach", coach).toString())
     }
 
+    /** "Undo" right after a step was put away. */
+    fun unmark(topic: String) { if (SwiftCore.available) SwiftCore.call("tour.unmark", JSONObject().put("topic", topic).toString()) }
+
     fun start() { if (SwiftCore.available) SwiftCore.call("tour.start", "{}") }
     fun skip() { if (SwiftCore.available) SwiftCore.call("tour.skip", "{}") }
 

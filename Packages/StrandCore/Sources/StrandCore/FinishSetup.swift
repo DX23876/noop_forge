@@ -103,11 +103,21 @@ public enum MovedNotes {
         defaults.set(usedBefore, forKey: audienceKey)
     }
 
+    /// The note waiting for this place, without counting it as seen: Today's card says itself when it was read.
+    public static func waiting(_ place: Place, _ defaults: UserDefaults = .standard) -> Note? {
+        guard defaults.bool(forKey: audienceKey) else { return nil }
+        let seen = seen(defaults)
+        return Note.allCases.first { $0.place == place && !seen.contains($0.rawValue) }
+    }
+
+    private static func seen(_ defaults: UserDefaults) -> Set<String> {
+        Set((defaults.string(forKey: seenKey) ?? "").split(separator: ",").map(String.init))
+    }
+
     /// The note for this visit, if any. It counts as seen from here on, whether it is closed or not.
     public static func take(_ place: Place, _ defaults: UserDefaults = .standard) -> Note? {
-        guard defaults.bool(forKey: audienceKey) else { return nil }
-        var seen = Set((defaults.string(forKey: seenKey) ?? "").split(separator: ",").map(String.init))
-        guard let note = Note.allCases.first(where: { $0.place == place && !seen.contains($0.rawValue) }) else { return nil }
+        guard let note = waiting(place, defaults) else { return nil }
+        var seen = seen(defaults)
         seen.insert(note.rawValue)
         defaults.set(seen.sorted().joined(separator: ","), forKey: seenKey)
         return note

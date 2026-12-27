@@ -60,8 +60,11 @@ object CorePageLayout {
     fun setHidden(context: Context, page: String, section: String, hidden: Boolean): Layout =
         call(context, page, "page.layout.hide", JSONObject().put("section", section).put("hidden_", hidden))
 
-    fun reset(context: Context, page: String): Layout {
+    fun clear(context: Context, page: String) =
         NoopPrefs.of(context).edit().remove(orderKey(page)).remove(hiddenKey(page)).apply()
+
+    fun reset(context: Context, page: String): Layout {
+        clear(context, page)
         return load(context, page)
     }
 

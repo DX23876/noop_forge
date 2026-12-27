@@ -30,6 +30,13 @@ internal data class ThemeDraft(
     val ringStyle: ScoreRingStyle? = null,
     /** The score rings' thickness (`ring.thickness`), a factor on every kind's own line. */
     val ringThickness: Float = 1f,
+    /** How the charts' lines are drawn: their colour, thickness, the newest reading's dot and the grid. */
+    val chartLine: ThemeLineInk = ThemeCharts.STANDARD.line,
+    val chartLineWidth: Float = ThemeCharts.STANDARD.lineWidth,
+    val chartDot: Boolean = ThemeCharts.STANDARD.endPoint,
+    val chartGrid: Boolean = ThemeCharts.STANDARD.gridWidth > 0f,
+    /** What tells the sleep stages apart beside their colour. */
+    val stageMark: ThemeStageMark = ThemeSleepStages.STANDARD.mark,
 ) {
     companion object {
         fun of(theme: Theme, prefersDark: Boolean): ThemeDraft {
@@ -41,6 +48,7 @@ internal data class ThemeDraft(
             fun pick(c: ForgeColor) = ThemeFileCodec.hex(if (dark) c.dark else c.light)
             val c = theme.colors
             val accent = c.accent?.let(::pick)
+            val charts = theme.charts ?: ThemeCharts.STANDARD
             return ThemeDraft(
                 name = theme.name, dark = dark, accent = accent, canvas = pick(c.canvas), surface = pick(c.surface),
                 primaryText = pick(c.primaryText), secondaryText = pick(c.secondaryText), tertiaryText = pick(c.tertiaryText),
@@ -52,6 +60,8 @@ internal data class ThemeDraft(
                 glowOn = theme.pageGlow != null, glowColor = theme.pageGlow?.let { pick(it.color) } ?: accent ?: pick(c.rest),
                 sourceScheme = theme.scheme, cardStyle = cardPreset(theme.card),
                 ringStyle = theme.ring.style, ringThickness = theme.ring.thickness,
+                chartLine = charts.line, chartLineWidth = charts.lineWidth, chartDot = charts.endPoint, chartGrid = charts.gridWidth > 0f,
+                stageMark = (theme.sleepStages ?: ThemeSleepStages.STANDARD).mark,
             )
         }
 
@@ -111,6 +121,8 @@ internal data class ThemeDraft(
         .put("ringStyle", ringStyle?.raw ?: JSONObject.NULL)
         // Over the float's shortest spelling, so 1.2 reaches the file as 1.2 and not as 1.2000000476837158.
         .put("ringThickness", ringThickness.toString().toDouble())
+        .put("chartLine", chartLine.raw).put("chartLineWidth", chartLineWidth.toString().toDouble())
+        .put("chartDot", chartDot).put("chartGrid", chartGrid).put("stageMark", stageMark.raw)
 }
 
 /**

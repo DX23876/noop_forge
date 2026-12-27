@@ -28,6 +28,9 @@ import WhoopStore
     /// Ties what is kept to `repo`'s active strap. Called by the tab shell before its tabs are built.
     static func follow(_ repo: Repository) { self.repo = repo }
 
+    /// The active strap's days, as every page has them in memory.
+    static var days: [DailyMetric] { repo?.days ?? [] }
+
     static func value<T>(_ key: String) -> T? {
         forgetIfOtherStrap()
         return values[key] as? T
@@ -71,6 +74,8 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
         /// One piece of the Lumen theme's own set (`LumenPiece`, named by `key`), offered and drawn only while the
         /// chosen theme declares that set (`Theme.widgetSet`). Kept in the stored layout under any other theme.
         case lumen
+        /// A card of Training, Nutrition, Sleep or Health on Today (`ForgePageCard`, named by `key`).
+        case page
     }
 
     var id = UUID()
@@ -187,20 +192,20 @@ extension ForgeTodayWidget {
 /// The wearer's widgets, oldest first, kept as JSON in UserDefaults.
 @MainActor
 final class ForgeTodayWidgetStore: ObservableObject {
-    static let key = "forge.today.widgets"
+    static let key = TodayCardsBackupKeys.shared
     static let shared = ForgeTodayWidgetStore()
     /// True: the tiles start after the timeline instead of under the rings.
     static let belowTimelineKey = "forge.today.tilesBelowTimeline"
     /// False: Today shows no timeline, only the rings and the tiles.
     static let showsTimelineKey = "forge.today.showsTimeline"
     /// Set once the first set of tiles was placed, so removing them all stays removed.
-    private static let seededKey = "forge.today.widgetsSeeded"
+    private static let seededKey = TodayCardsBackupKeys.seeded
     /// Set once the cycle card, fixed on Today until 2026-11-08, became a widget for those who saw it.
     private static let cycleSeededKey = "forge.today.cycleWidgetSeeded"
 
     /// The whole list, every kind this build knows and the entries it does not, in their order. `key` holds the
     /// same list with only the kinds every released build decodes (`Kind.olderBuildsDecode`).
-    static let fullKey = "forge.today.widgets.full"
+    static let fullKey = TodayCardsBackupKeys.full
 
     @Published private(set) var widgets: [ForgeTodayWidget] = []
     /// The whole list as it was last read or written, raw, so an entry this build cannot read (a newer build's kind)
@@ -219,8 +224,14 @@ final class ForgeTodayWidgetStore: ObservableObject {
             let list = stored.compactMap(Self.widget)
             // One age heads anything (Q32): a saved fitness or body age tile becomes the AgeLess card.
             widgets = list.map { w in
-                guard w.kind == .measure, let key = w.key, TileMeasures.retiredAgeKeys.contains(key) else { return w }
-                var card = w; card.kind = .ageless; card.key = nil; card.source = nil
+                guard w.kind == .measure, let key = w.key else { return w }
+                var card = w
+                if TileMeasures.retiredAgeKeys.contains(key) {
+                    card.kind = .ageless; card.key = nil; card.source = nil
+                } else if w.source == nil {
+                    // A tile out of the other phone's backup names its measure only.
+                    card.source = ForgeWidgetMeasures.all.first { $0.key == key }?.source
+                }
                 return card
             }
         }
@@ -281,6 +292,15 @@ final class ForgeTodayWidgetStore: ObservableObject {
     func add(_ w: ForgeTodayWidget) { widgets.append(w); save() }
     /// The onboarding's proposal, kept by the wearer, in place of whatever was placed before (round 7).
     func replace(with list: [ForgeTodayWidget]) { widgets = list; save() }
+    /// The first set again, with the cycle card for those it is for while tracking is on (`ArrangementReset`).
+    func startOver() {
+        let d = UserDefaults.standard
+        let cycle = d.bool(forKey: AppModel.cycleAwarenessKey)
+            && ForgeCycleAudience.applies(sex: d.string(forKey: "profile.sex") ?? "male",
+                                          bodyFormulaSex: d.string(forKey: "profile.bodyFormulaSex") ?? "")
+        stored = []
+        replace(with: Self.firstTiles(selection: nil) + (cycle ? [.init(kind: .cycle)] : []))
+    }
     func remove(_ id: UUID) { widgets.removeAll { $0.id == id }; save() }
 
     /// Flips a small or two-column measure tile between the figure with its line and the figure alone.
@@ -447,7 +467,8 @@ struct ForgeTodayWidgetArea: View {
         let watch = repo.activeDeviceIsAppleWatch
         let lumen = LumenSet.isOffered
         return store.widgets.filter {
-            ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
+            // A page's card this build does not know stays stored, as a kind it does not know does.
+            ($0.kind != .page || $0.key.flatMap(ForgePageCard.init(rawValue:)) != nil) && ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
                 && ($0.kind != .lumen || (lumen && LumenPiece.shows($0.key, cycle: cycle)))
         }
     }
@@ -556,7 +577,7 @@ struct ForgeTodayWidgetArea: View {
                 // whole proposal, so a tile's width can never feed back into the width it is computed from.
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { ($0.size.width).rounded(.down) } action: { areaWidth = $0 }
-                                .sensoryFeedback(.selection, trigger: store.widgets.map(\.id))
+                                .strandHaptic(.tick, trigger: store.widgets.map(\.id))
                 // Let go between tiles: the tile is already in its new place, only the faint slot clears.
                 .onDrop(of: [.text], isTargeted: nil) { _ in dragged = nil; return true }
                 .onChange(of: editing) { _, _ in dragged = nil }
@@ -572,7 +593,7 @@ struct ForgeTodayWidgetArea: View {
                 }
             }
             .sheet(isPresented: $addingWidget) { ForgeWidgetGallery() }
-            .sensoryFeedback(.impact, trigger: editing)
+            .strandHaptic(.engage, trigger: editing)
         }
     }
 
@@ -733,6 +754,7 @@ struct ForgeTodayWidgetView: View {
         case .dayHeart: ForgeDayHeartWidget()
         case .lumen: LumenPieceView(key: widget.key)
         case .sleepWeek: ForgeSleepWeekWidget()
+        case .page: ForgePageCardView(key: widget.key)
         }
     }
 }
@@ -1270,7 +1292,8 @@ struct ForgeMomentumWidget: View {
     var body: some View {
         let open = MomentumDoneToday.open(store.messages, raw: doneRaw, day: Repository.logicalDayKey(Date()))
         let hidden = MomentumResolver.snoozedKinds(tileHiddenRaw)
-        let rows = open.filter { !hidden.contains($0.kind.rawValue) }
+        // What the message card says stands there only (`TodayMessages.onTile`).
+        let rows = open.filter { !hidden.contains($0.kind.rawValue) && TodayMessages.onTile(momentum: $0.kind.rawValue) }
         VStack(alignment: .leading, spacing: 12) {
             NavigationLink(value: MoreDestination.momentum) {
                 ForgeTileHeader(symbol: "sparkles", title: String(localized: "Momentum"), tint: Self.identity)
@@ -1336,7 +1359,7 @@ struct ForgeMomentumWidget: View {
                         .padding(4).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .sensoryFeedback(.success, trigger: doneRaw)
+                .strandHaptic(.success, trigger: doneRaw)
                 .accessibilityLabel(Text("Done"))
                 .padding(.vertical, -4).padding(.trailing, -4)
             }
@@ -2368,6 +2391,9 @@ struct ForgeEnergyWidget: View {
 
 // MARK: - Gallery
 
+/// What can stand on Today, in two parts: the cards, grouped by the page they come from and each shown as it will stand
+/// there with the wearer's own figures, and the measures as a plain list (their tiles differ only in the figure). The
+/// lists are lazy, so a card reads only once it is scrolled to.
 struct ForgeWidgetGallery: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = ForgeTodayWidgetStore.shared
@@ -2376,101 +2402,47 @@ struct ForgeWidgetGallery: View {
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @WatchedRepository() private var repo: Repository
-    /// Whether anything has been eaten at all, which decides if the Nutrition tile is offered.
+    /// Whether anything has been eaten at all, which decides if the food cards are offered.
     @State private var foodLogged = false
+    @State private var part: Part = .cards
+
+    private enum Part: Hashable { case cards, measures }
+
+    /// One card on offer.
+    private struct Offer: Identifiable {
+        let widget: ForgeTodayWidget
+        let symbol: String
+        let title: String
+        let subtitle: String
+        var id: String { [widget.kind.rawValue, widget.key ?? "", widget.wide == true ? "wide" : ""].joined(separator: ".") }
+    }
+
+    private struct CardGroup: Identifiable {
+        let id: String
+        let title: String
+        let offers: [Offer]
+    }
+
+    private var cycleShown: Bool {
+        cycleEnabled && ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex)
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                // The chosen theme's own set, first and apart (`Theme.widgetSet`).
-                if LumenSet.isOffered {
-                    let cycle = cycleEnabled && ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex)
-                    Section {
-                        ForEach(LumenPiece.allCases.filter { LumenPiece.shows($0.rawValue, cycle: cycle) }) { piece in
-                            row(symbol: piece.symbol, title: piece.galleryTitle, subtitle: piece.gallerySubtitle) {
-                                store.add(.init(kind: .lumen, key: piece.rawValue))
-                            }
-                        }
-                    } header: { Text("This theme's widgets") }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 20) {
+                    Picker("Add a widget", selection: $part) {
+                        Text("Cards").tag(Part.cards)
+                        Text("Measures").tag(Part.measures)
+                    }
+                    .pickerStyle(.segmented).labelsHidden()
+                    switch part {
+                    case .cards: cards
+                    case .measures: measures
+                    }
                 }
-                // One section per catalogue group (owner, 2026-11-18): twenty-odd measures in a single run
-                // is a list nobody reads to the end.
-                ForEach(ForgeWidgetMeasures.sections) { group in
-                    Section {
-                        ForEach(group.measures) { m in
-                            if let d = ForgeWidgetMeasures.descriptor(m.key, m.source) {
-                                row(symbol: d.icon, title: d.title,
-                                    subtitle: ForgeTodayWidget.wholeRowMeasures.contains(m.key)
-                                        ? String(localized: "Wide · its thirty days")
-                                        : String(localized: "Small · the latest value and its month")) {
-                                    store.add(.init(kind: .measure, key: m.key, source: m.source))
-                                }
-                            }
-                        }
-                    } header: { Text(verbatim: ForgeWidgetMeasures.title(group.section)) }
-                }
-                Section {
-                    row(symbol: "chart.bar.fill", title: String(localized: "Training load"),
-                        subtitle: String(localized: "Wide · both lanes against your usual")) { store.add(.init(kind: .trainingLoad)) }
-                    row(symbol: "flag.fill", title: String(localized: "Goals"),
-                        subtitle: String(localized: "Wide · this week's goals")) { store.add(.init(kind: .goals)) }
-                    row(symbol: "flame.fill", title: String(localized: "Energy"),
-                        subtitle: String(localized: "Wide · what you burned today and its parts")) { store.add(.init(kind: .energy)) }
-                    // Offered only once something has been eaten, as the cycle card is offered only to the
-                    // people it is for: an empty Nutrition tile is a goal with nothing to weigh against it.
-                    if foodLogged {
-                        row(symbol: "fork.knife", title: String(localized: "Nutrition"),
-                            subtitle: String(localized: "Small · what is left of today")) { store.add(.init(kind: .nutrition)) }
-                    }
-                    row(symbol: "figure.run", title: String(localized: "Latest workout"),
-                        subtitle: String(localized: "Wide · your last session and its Effort")) { store.add(.init(kind: .lastWorkout)) }
-                    if healthspanEnabled {
-                        row(symbol: "hourglass", title: "AgeLess",
-                            subtitle: String(localized: "Small · your AgeLess age")) { store.add(.init(kind: .ageless)) }
-                        row(symbol: "hourglass", title: "AgeLess",
-                            subtitle: String(localized: "Wide · your AgeLess age on the age line")) { store.add(.init(kind: .ageless, wide: true)) }
-                    }
-                    row(symbol: "moon.fill", title: String(localized: "Last night"),
-                        subtitle: String(localized: "Wide · hours asleep and bedtime")) { store.add(.init(kind: .lastNight)) }
-                    row(symbol: "bed.double.fill", title: String(localized: "Sleep duration"),
-                        subtitle: String(localized: "Wide · seven nights against your usual")) { store.add(.init(kind: .sleepWeek)) }
-                    row(symbol: "calendar", title: String(localized: "This week's plan"),
-                        subtitle: String(localized: "Wide · done and planned days")) { store.add(.init(kind: .weekPlan)) }
-                    row(symbol: "mountain.2.fill", title: String(localized: "Way to your goal"),
-                        subtitle: String(localized: "Wide · how far your diet plan has come")) { store.add(.init(kind: .dietGoal)) }
-                    if coachFeatureEnabled {
-                        row(symbol: "bubble.left.fill", title: String(localized: "Coach note"),
-                            subtitle: String(localized: "Wide · the coach's latest line")) { store.add(.init(kind: .coachNote)) }
-                    }
-                    row(symbol: "moon.stars.fill", title: String(localized: "Tonight"),
-                        subtitle: String(localized: "Wide · bedtime for a full night and the alarm")) { store.add(.init(kind: .tonight)) }
-                    row(symbol: "dumbbell.fill", title: String(localized: "Next session"),
-                        subtitle: String(localized: "Wide · your next planned routine, ready to start")) { store.add(.init(kind: .nextSession)) }
-                    row(symbol: "chart.line.uptrend.xyaxis", title: String(localized: "What changed"),
-                        subtitle: String(localized: "Wide · this week against last, in a word")) { store.add(.init(kind: .changes)) }
-                    row(symbol: "lightbulb.fill", title: String(localized: "What works"),
-                        subtitle: String(localized: "Wide · the habit that moves your Charge most")) { store.add(.init(kind: .whatWorks)) }
-                    row(symbol: "wind", title: String(localized: "Breathe"),
-                        subtitle: String(localized: "Small · two calm minutes, one tap away")) { store.add(.init(kind: .breathe)) }
-                    row(symbol: "battery.75percent", title: String(localized: "Strap"),
-                        subtitle: String(localized: "Small · battery and last sync")) { store.add(.init(kind: .strap)) }
-                    if cycleEnabled, ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex) {
-                        row(symbol: "drop.fill", title: String(localized: "Cycle"),
-                            subtitle: String(localized: "Wide · cycle day and phase")) { store.add(.init(kind: .cycle)) }
-                    }
-                    row(symbol: "sparkles", title: String(localized: "Momentum"),
-                        subtitle: String(localized: "Wide · what matters most right now")) { store.add(.init(kind: .momentum)) }
-                    row(symbol: "drop.fill", title: String(localized: "Hydration"),
-                        subtitle: String(localized: "Small · water today against your goal")) { store.add(.init(kind: .water)) }
-                    row(symbol: "heart.fill", title: String(localized: "Live heart rate"),
-                        subtitle: String(localized: "Small · a heart beating with your pulse")) { store.add(.init(kind: .liveHeart)) }
-                    row(symbol: "waveform.path.ecg", title: String(localized: "Live heart rate"),
-                        subtitle: String(localized: "Wide · your heart rate as a curve")) { store.add(.init(kind: .liveHeart, wide: true)) }
-                    row(symbol: "heart.text.square.fill", title: String(localized: "Heart rate through the day"),
-                        subtitle: String(localized: "Wide · the whole day, with sleep and workouts")) { store.add(.init(kind: .dayHeart)) }
-                } header: { Text("Cards") }
+                .padding(.horizontal, 16).padding(.vertical, 12)
             }
-            .scrollContentBackground(.hidden)
             .background(ForgeColor.canvas.ignoresSafeArea())
             .navigationTitle(Text("Add a widget"))
             .navigationBarTitleDisplayMode(.inline)
@@ -2480,23 +2452,241 @@ struct ForgeWidgetGallery: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func row(symbol: String, title: String, subtitle: String, add: @escaping () -> Void) -> some View {
-        Button {
-            add()
+    // MARK: Cards
+
+    private var cards: some View {
+        ForEach(groups) { group in
+            heading(group.title)
+            ForEach(group.offers) { offer in card(offer) }
+        }
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(verbatim: title).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+            .padding(.top, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The card's name and size with the button that places it, and the card itself a little smaller underneath.
+    private func card(_ offer: Offer) -> some View {
+        let placed = isPlaced(offer.widget)
+        return Button {
+            store.add(offer.widget)
             dismiss()
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
-                    .frame(width: 30, height: 36)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
-                    Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                }
-                Spacer(minLength: 6)
-                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(ForgeColor.accent)
+            VStack(alignment: .leading, spacing: 10) {
+                rowLabel(symbol: offer.symbol, title: offer.title, subtitle: offer.subtitle, placed: placed)
+                preview(offer.widget)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(placed)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: offer.title))
+        .accessibilityValue(Text(verbatim: placed ? String(localized: "Shown on Today") : offer.subtitle))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private func preview(_ widget: ForgeTodayWidget) -> some View {
+        let drawn = ForgeTodayWidgetView(widget: widget).frame(maxWidth: .infinity)
+        Group {
+            if widget.isWide {
+                ForgeScaledPreview(scale: 0.8) { drawn.scaleEffect(0.8, anchor: .topLeading) }
+            } else {
+                // A tile as it stands two to a row.
+                drawn.frame(width: 168)
             }
         }
-        .listRowBackground(ForgeColor.card)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// A card stands once: a second copy would say the same fact twice on one page.
+    private func isPlaced(_ widget: ForgeTodayWidget) -> Bool {
+        store.widgets.contains { $0.kind == widget.kind && $0.key == widget.key && ($0.isWide == widget.isWide || $0.kind != .ageless && $0.kind != .liveHeart) }
+    }
+
+    /// The chosen theme's own set first and apart (`Theme.widgetSet`), then one group per page, then what belongs to none.
+    private var groups: [CardGroup] {
+        var out: [CardGroup] = []
+        if LumenSet.isOffered {
+            out.append(CardGroup(id: "theme", title: String(localized: "This theme's widgets"),
+                             offers: LumenPiece.allCases.filter { LumenPiece.shows($0.rawValue, cycle: cycleShown) }.map {
+                Offer(widget: .init(kind: .lumen, key: $0.rawValue), symbol: $0.symbol, title: $0.galleryTitle, subtitle: $0.gallerySubtitle)
+            }))
+        }
+        out.append(CardGroup(id: "training", title: String(localized: "Training"), offers: training))
+        out.append(CardGroup(id: "food", title: String(localized: "Nutrition"), offers: food))
+        out.append(CardGroup(id: "sleep", title: String(localized: "Sleep"), offers: sleep))
+        out.append(CardGroup(id: "health", title: String(localized: "Health"), offers: health))
+        out.append(CardGroup(id: "more", title: String(localized: "More"), offers: more))
+        return out
+    }
+
+    private func offer(_ widget: ForgeTodayWidget, _ symbol: String, _ title: String, _ subtitle: String) -> Offer {
+        Offer(widget: widget, symbol: symbol, title: title, subtitle: subtitle)
+    }
+
+    private func page(_ card: ForgePageCard, _ symbol: String) -> Offer {
+        Offer(widget: .init(kind: .page, key: card.rawValue), symbol: symbol, title: card.title, subtitle: card.gallerySubtitle)
+    }
+
+    private var training: [Offer] {
+        [offer(.init(kind: .trainingLoad), "chart.bar.fill", String(localized: "Training load"),
+               String(localized: "Wide · both lanes against your usual")),
+         offer(.init(kind: .lastWorkout), "figure.run", String(localized: "Latest workout"),
+               String(localized: "Wide · your last session and its Effort")),
+         offer(.init(kind: .nextSession), "dumbbell.fill", String(localized: "Next session"),
+               String(localized: "Wide · your next planned routine, ready to start")),
+         offer(.init(kind: .weekPlan), "calendar", String(localized: "This week's plan"),
+               String(localized: "Wide · done and planned days")),
+         page(.enough, "checkmark.circle"),
+         page(.muscles, "figure.strengthtraining.traditional")]
+    }
+
+    private var food: [Offer] {
+        var out: [Offer] = []
+        // Offered only once something has been eaten, as the cycle card is offered only to the people it is for: an
+        // empty Nutrition tile is a goal with nothing to weigh against it.
+        if foodLogged {
+            out.append(offer(.init(kind: .nutrition), "fork.knife", String(localized: "Nutrition"),
+                             String(localized: "Small · what is left of today")))
+            out.append(page(.nutrients, "leaf.fill"))
+        }
+        out.append(offer(.init(kind: .water), "drop.fill", String(localized: "Hydration"),
+                         String(localized: "Small · water today against your goal")))
+        out.append(offer(.init(kind: .dietGoal), "mountain.2.fill", String(localized: "Way to your goal"),
+                         String(localized: "Wide · how far your diet plan has come")))
+        out.append(page(.fasting, "timer"))
+        return out
+    }
+
+    private var sleep: [Offer] {
+        [offer(.init(kind: .lastNight), "moon.fill", String(localized: "Last night"),
+               String(localized: "Wide · hours asleep and bedtime")),
+         offer(.init(kind: .sleepWeek), "bed.double.fill", String(localized: "Sleep duration"),
+               String(localized: "Wide · seven nights against your usual")),
+         offer(.init(kind: .tonight), "moon.stars.fill", String(localized: "Tonight"),
+               String(localized: "Wide · bedtime for a full night and the alarm")),
+         page(.balance, "scalemass"),
+         page(.bedtime, "clock"),
+         page(.freeDays, "calendar")]
+    }
+
+    private var health: [Offer] {
+        var out: [Offer] = []
+        if healthspanEnabled {
+            out.append(offer(.init(kind: .ageless), "hourglass", "AgeLess", String(localized: "Small · your AgeLess age")))
+            out.append(offer(.init(kind: .ageless, wide: true), "hourglass", "AgeLess",
+                             String(localized: "Wide · your AgeLess age on the age line")))
+        }
+        out.append(page(.week, "chart.line.uptrend.xyaxis"))
+        out.append(offer(.init(kind: .dayHeart), "heart.text.square.fill", String(localized: "Heart rate through the day"),
+                         String(localized: "Wide · the whole day, with sleep and workouts")))
+        out.append(offer(.init(kind: .liveHeart), "heart.fill", String(localized: "Live heart rate"),
+                         String(localized: "Small · a heart beating with your pulse")))
+        out.append(offer(.init(kind: .liveHeart, wide: true), "waveform.path.ecg", String(localized: "Live heart rate"),
+                         String(localized: "Wide · your heart rate as a curve")))
+        out.append(offer(.init(kind: .energy), "flame.fill", String(localized: "Energy"),
+                         String(localized: "Wide · what you burned today and its parts")))
+        if cycleShown {
+            out.append(offer(.init(kind: .cycle), "drop.fill", String(localized: "Cycle"),
+                             String(localized: "Wide · cycle day and phase")))
+        }
+        out.append(offer(.init(kind: .breathe), "wind", String(localized: "Breathe"),
+                         String(localized: "Small · two calm minutes, one tap away")))
+        return out
+    }
+
+    private var more: [Offer] {
+        var out = [offer(.init(kind: .goals), "flag.fill", String(localized: "Goals"), String(localized: "Wide · this week's goals")),
+                   offer(.init(kind: .momentum), "sparkles", String(localized: "Momentum"),
+                         String(localized: "Wide · what matters most right now")),
+                   offer(.init(kind: .changes), "chart.line.uptrend.xyaxis", String(localized: "What changed"),
+                         String(localized: "Wide · this week against last, in a word")),
+                   offer(.init(kind: .whatWorks), "lightbulb.fill", String(localized: "What works"),
+                         String(localized: "Wide · the habit that moves your Charge most"))]
+        if coachFeatureEnabled {
+            out.append(offer(.init(kind: .coachNote), "bubble.left.fill", String(localized: "Coach note"),
+                             String(localized: "Wide · the coach's latest line")))
+        }
+        out.append(offer(.init(kind: .strap), "battery.75percent", String(localized: "Strap"),
+                         String(localized: "Small · battery and last sync")))
+        return out
+    }
+
+    // MARK: Measures
+
+    /// One group per catalogue group (owner, 2026-11-18): twenty-odd measures in a single run is a list nobody reads to
+    /// the end.
+    private var measures: some View {
+        ForEach(ForgeWidgetMeasures.sections) { group in
+            VStack(alignment: .leading, spacing: 8) {
+                heading(ForgeWidgetMeasures.title(group.section))
+                ForgeGroup {
+                    ForEach(Array(group.measures.enumerated()), id: \.element.id) { index, m in
+                        if index > 0 { ForgeRowDivider() }
+                        if let d = ForgeWidgetMeasures.descriptor(m.key, m.source) {
+                            measure(m, symbol: d.icon, title: d.title)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func measure(_ m: ForgeWidgetMeasures.Measure, symbol: String, title: String) -> some View {
+        let widget = ForgeTodayWidget(kind: .measure, key: m.key, source: m.source)
+        let placed = isPlaced(widget)
+        return Button {
+            store.add(widget)
+            dismiss()
+        } label: {
+            rowLabel(symbol: symbol, title: title,
+                     subtitle: widget.isWholeRowMeasure ? String(localized: "Wide · its thirty days")
+                                                        : String(localized: "Small · the latest value and its month"), placed: placed)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(placed)
+    }
+
+    private func rowLabel(symbol: String, title: String, subtitle: String, placed: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .frame(width: 30, height: 36)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: title).font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
+                Text(verbatim: placed ? String(localized: "Shown on Today") : subtitle)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 6)
+            Image(systemName: placed ? "checkmark.circle.fill" : "plus.circle.fill").font(.title3)
+                .foregroundStyle(placed ? ForgeColor.tertiary : ForgeColor.accent)
+        }
+    }
+}
+
+/// A view laid out as wide as it stands on its page and measured at `scale` of that, for one that is drawn at the same
+/// scale from its top leading corner.
+private struct ForgeScaledPreview: Layout {
+    let scale: CGFloat
+
+    private func inner(_ proposal: ProposedViewSize) -> ProposedViewSize {
+        ProposedViewSize(width: proposal.width.map { $0 / scale }, height: nil)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(inner(proposal)) ?? .zero
+        return CGSize(width: size.width * scale, height: size.height * scale)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width / scale, height: nil))
     }
 }
 #endif

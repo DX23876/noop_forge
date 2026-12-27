@@ -362,7 +362,7 @@ final class WatchWorkoutSession: NSObject {
                     }
                 }
             }
-            WKInterfaceDevice.current().play(.start)
+            StrandHaptic.engage.play()
         } catch {
             phase = .idle
             self.descriptor = nil
@@ -408,7 +408,7 @@ final class WatchWorkoutSession: NSObject {
         let event = HKWorkoutEvent(type: .lap, dateInterval: DateInterval(start: start, end: now), metadata: nil)
         builder?.addWorkoutEvents([event]) { _, _ in }
         #endif
-        WKInterfaceDevice.current().play(.click)
+        StrandHaptic.light.play()
     }
 
     /// Live elapsed time for a ticking clock: the builder's pause-aware elapsed time while it exists, the
@@ -647,7 +647,7 @@ final class WatchWorkoutSession: NSObject {
         route = nil
         phase = .saved
         clearPersistedDescriptor()
-        WKInterfaceDevice.current().play(early ? .failure : .success)
+        (early ? StrandHaptic.warning : StrandHaptic.success).play()
         if descriptor.purpose == .cardio { Self.sendCardio(result) }
         let completion = pendingEnd
         pendingEnd = nil
@@ -925,7 +925,7 @@ final class WatchWorkoutSession: NSObject {
         guard !goalReached, phase == .active, descriptor?.purpose == .cardio,
               let progress = goalProgress(elapsed: elapsed), progress >= 1 else { return }
         goalReached = true
-        WKInterfaceDevice.current().play(.success)
+        StrandHaptic.success.play()
     }
 
     /// Main queue. Distance moved: the current pace over the last 20 to 60 seconds, and a split at each
@@ -967,7 +967,7 @@ extension WatchWorkoutSession: HKWorkoutSessionDelegate {
             guard let self, workoutSession === self.session, self.phase != .ending, self.phase != .saved else { return }
             switch toState {
             case .running:
-                if self.phase == .paused { WKInterfaceDevice.current().play(.start) }
+                if self.phase == .paused { StrandHaptic.engage.play() }
                 self.phase = .active
             case .paused:
                 self.phase = .paused

@@ -201,7 +201,9 @@ enum GoalEventPlan {
             let step = MilestoneLedger.advance(high: ledger.counts[key], storedRoute: ledger.routes[key], window: window)
             let route = MilestoneLedger.route(window)
             if step.fresh > 0 {
-                marks.append(PageMark(id: "goal-milestone:\(key):\(route):\(step.high)",
+                // Its measure at the end of the id (`TodayMessages.subject`): some pictures never stand beside a goal about
+                // the body or about eating.
+                marks.append(PageMark(id: "goal-milestone:\(key):\(route):\(step.high):\(metric.rawValue)",
                                       line: String(localized: "\(snapshot.displayTitle): \(LongTermFormat.value(window.values[step.high - 1], metric))")))
             }
             ledger.counts[key] = step.high
@@ -225,7 +227,7 @@ enum GoalEventPlan {
             let key = "achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)"
             guard !posted.contains(key) else { continue }
             posted.insert(key)
-            events.append(PageEvent(kind: .goalAchieved, id: "goal-achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)",
+            events.append(PageEvent(kind: .goalAchieved, id: "goal-achieved:\(snapshot.id.uuidString):\(snapshot.periodStart):\(snapshot.goal.metric.rawValue)",
                                     title: String(localized: "Goal reached"), body: GoalFormat.title(snapshot.goal)))
         }
         if let week = snapshots.first(where: { $0.goal.period == .week && $0.goal.status == .active && !$0.history.isEmpty }),

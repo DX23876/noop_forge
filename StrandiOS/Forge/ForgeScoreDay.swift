@@ -70,7 +70,7 @@ struct ForgeScoreDayHost<Today: View>: View {
             let read = await repo.scoreDayNavigation(kind, day: day)
             if !Task.isCancelled { navigation = read }
         }
-        .sensoryFeedback(.selection, trigger: day)
+        .strandHaptic(.selection, trigger: day)
     }
 }
 

@@ -35,7 +35,7 @@ internal object IllnessAlertPolicy {
  */
 object IllnessAlertNotifier {
     internal const val CHANNEL_ID = "noop_illness_watch"
-    private const val NOTIF_ID = 4202   // 4201 is the ongoing connection notification
+    internal const val NOTIF_ID = 4202   // 4201 is the ongoing connection notification
 
     /** The watch averages the last two stored wake-days, so name both while either can keep it raised. */
     fun withWindow(context: Context, alert: String, days: List<DailyMetric>): String {
@@ -61,6 +61,10 @@ object IllnessAlertNotifier {
         // gate below this call site already avoids by keying on actual movement.
         if (wasRaised == null || wasRaised != (alert != null))
             NoopPrefs.setIllnessWasRaised(context, alert != null)
+        // The signals are gone: the message about them says so too.
+        if (alert == null && wasRaised == true) runCatching {
+            AppMessageNotifier.ask(context, com.noop.core.CoreTodayMessages.facts(null, illness = false))
+        }
         if (!notify) return
         // One list and one budget (messages page plan B2): the page shows it, and as an urgent message it may notify
         // outside the day's three, on this watch's own channel. Defensive: never let it throw into a collector.

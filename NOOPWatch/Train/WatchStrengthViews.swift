@@ -177,7 +177,7 @@ struct WatchStrengthLoggerPage: View {
                            selected: Bool, large: Bool) -> some View {
         Button {
             // First tap: this number goes under the Crown. Tap it again to type it.
-            WKInterfaceDevice.current().play(.click)
+            StrandHaptic.light.play()
             if selected { typing = TypedField(field: f, focus: focus) } else { field = f }
         } label: {
             VStack(spacing: 0) {
@@ -975,7 +975,7 @@ struct WatchNumberPad: View {
 
     /// The first key replaces the shown number; later keys add to it. Every key clicks on the wrist.
     private func press(_ key: String) {
-        WKInterfaceDevice.current().play(.click)
+        StrandHaptic.light.play()
         if key == "⌫" {
             if fresh { text = "" } else if !text.isEmpty { text.removeLast() }
             fresh = false

@@ -10,10 +10,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.noop.ui.rememberPoseStill
 import kotlinx.coroutines.launch
@@ -46,7 +45,7 @@ internal fun Modifier.pageSwipe(page: Int, count: Int, enabled: Boolean, shift: 
     val current by rememberUpdatedState(page)
     val turn by rememberUpdatedState(onPage)
     val still by rememberUpdatedState(rememberPoseStill())
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     if (!enabled) return this
     return pointerInput(count) {
@@ -73,7 +72,7 @@ internal fun Modifier.pageSwipe(page: Int, count: Int, enabled: Boolean, shift: 
             }
             if (!ours) return@awaitEachGesture
             val next = pageAfterSwipe(current, count, moved.x.toDp().value, moved.y.toDp().value) ?: return@awaitEachGesture
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            ForgeHaptic.SELECTION.play(view)
             turn(next)
             if (!still) {
                 val from = (if (moved.x < 0) 48.dp else (-48).dp).toPx()

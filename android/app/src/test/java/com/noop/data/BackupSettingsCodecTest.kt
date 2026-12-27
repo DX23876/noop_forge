@@ -119,6 +119,23 @@ class BackupSettingsCodecTest {
         assertNull(BackupSettingsCodec.decode("""{"food.goal.kcal": "lots"}""")["food.goal.kcal"])
     }
 
+    /** How the wearer arranged the app crosses a backup under the iPhone's keys and kinds. */
+    @Test fun theArrangementCrossesABackup() {
+        val json = requireNotNull(BackupSettingsCodec.encode(mapOf(
+            "today.header" to "sentence", "tabs.choice" to "coach", "haptics.level" to "subtle",
+            "today.showsTimeline" to false, "today.tilesBelowTimeline" to true,
+            "today.widgets" to """[{"id":"a","kind":"goals"}]""",
+        )))
+        val back = BackupSettingsCodec.decode(json)
+        assertEquals("sentence", back["today.header"])
+        assertEquals("coach", back["tabs.choice"])
+        assertEquals("subtle", back["haptics.level"])
+        assertEquals(false, back["today.showsTimeline"])
+        assertEquals(true, back["today.tilesBelowTimeline"])
+        assertEquals("""[{"id":"a","kind":"goals"}]""", back["today.widgets"])
+        assertTrue(BackupSettingsBridge.PLAIN_STRING_KEYS.containsAll(listOf("today.header", "tabs.choice", "haptics.level")))
+    }
+
     /**
      * Tester report 2026-12-15: an activity the Mac detected was never detected on the phone the backup was restored
      * onto. Detection is the shared core on every platform but runs only while its switch is on, and the switch was

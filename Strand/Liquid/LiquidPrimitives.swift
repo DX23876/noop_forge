@@ -634,33 +634,14 @@ private struct LiquidGlassModifier<S: Shape>: ViewModifier {
 }
 
 extension View {
-    /// A light selection/impact haptic, available only where `sensoryFeedback` is (iOS 17 / macOS 14);
-    /// a no-op below that so the liquid primitives still compile on the macOS 13 deployment target.
-    @ViewBuilder func liquidTapHaptic(trigger: some Equatable) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
-            self.sensoryFeedback(.impact(weight: .light), trigger: trigger)
-        } else {
-            self
-        }
-    }
+    /// The liquid primitives' three words, all through `strandHaptic`, so the wearer's vibration setting reaches them.
+    func liquidTapHaptic(trigger: some Equatable) -> some View { strandHaptic(.light, trigger: trigger) }
 
-    /// A selection tick (e.g. the WHOOP-style day change), guarded so it compiles on macOS 13.
-    @ViewBuilder func liquidSelectionHaptic(trigger: some Equatable) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
-            self.sensoryFeedback(.selection, trigger: trigger)
-        } else {
-            self
-        }
-    }
+    /// A selection tick (e.g. the WHOOP-style day change).
+    func liquidSelectionHaptic(trigger: some Equatable) -> some View { strandHaptic(.selection, trigger: trigger) }
 
-    /// A firmer medium impact (e.g. the pull-to-refresh release), guarded for the macOS 13 target.
-    @ViewBuilder func liquidMediumHaptic(trigger: some Equatable) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
-            self.sensoryFeedback(.impact(weight: .medium), trigger: trigger)
-        } else {
-            self
-        }
-    }
+    /// A firmer medium impact (e.g. the pull-to-refresh release).
+    func liquidMediumHaptic(trigger: some Equatable) -> some View { strandHaptic(.engage, trigger: trigger) }
 }
 
 /// The "this card was pressed" response for any tappable liquid card — a small settle inward plus a

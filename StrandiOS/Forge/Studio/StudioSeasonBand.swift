@@ -68,7 +68,7 @@ struct StudioSeasonBand: View {
                 withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(week, anchor: .center) }
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .strandHaptic(.selection, trigger: selected)
         .accessibilityElement(children: .contain)
     }
 

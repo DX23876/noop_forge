@@ -21,7 +21,7 @@ internal sealed interface WidgetPlace {
 }
 
 /**
- * The place of [page] with the tabs that are shown: the iPhone opens the Nutrition and the Health tab where the design
+ * The place of [page] with the tabs that are shown: the iPhone opens the Nutrition, Goals and Health tab where the bar
  * has them and the same content as a page where it does not. Null for the two pages Today opens itself.
  */
 internal fun widgetPlace(page: WidgetPage, tabs: List<ForgeTab>): WidgetPlace? {
@@ -36,7 +36,7 @@ internal fun widgetPlace(page: WidgetPage, tabs: List<ForgeTab>): WidgetPlace? {
         WidgetPage.Steps -> WidgetPlace.Metric(CoreRead.Metric.Steps)
         WidgetPage.Workouts -> WidgetPlace.Dest(MoreDest.Workouts)
         WidgetPage.TrainingLoad -> WidgetPlace.Dest(MoreDest.TrainingLoad)
-        WidgetPage.Goals -> WidgetPlace.Dest(MoreDest.Goals)
+        WidgetPage.Goals -> tabOr(ForgeTab.Goals, MoreDest.Goals)
         WidgetPage.Stress -> WidgetPlace.Dest(MoreDest.Stress)
         WidgetPage.Energy -> WidgetPlace.Energy
         WidgetPage.Heart -> WidgetPlace.Heart
@@ -60,8 +60,7 @@ internal fun ForgeWidgetPageHost(viewModel: AppViewModel, covers: ForgeCovers, o
         val page = requested ?: return@LaunchedEffect
         WidgetPageNavigation.open.value = null
         covers.close()
-        val tabs = ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
-        when (val place = widgetPlace(page, tabs)) {
+        when (val place = widgetPlace(page, ForgeDesign.shownTabs)) {
             is WidgetPlace.Tab -> select(place.tab)
             is WidgetPlace.Dest -> nav.push(MoreRoute.Dest(place.dest))
             // Off, the coach is hidden everywhere; the tap then only opens the app.

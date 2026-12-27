@@ -32,7 +32,7 @@ struct StudioGoalStackView: View {
             }
             if !stack.isEmpty { picked }
         }
-        .sensoryFeedback(.selection, trigger: stack.goals.map(\.id))
+        .strandHaptic(.selection, trigger: stack.goals.map(\.id))
         .sheet(item: $why) { conflict in
             StudioConflictSheet(conflict: conflict, goals: stack.goals)
                 .presentationDetents([.medium])

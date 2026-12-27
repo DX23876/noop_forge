@@ -201,4 +201,34 @@ class TodayWidgetsTest {
             }
         }
     }
+
+    /** A card of another page keeps its name through storage and always takes the whole row; one of a newer build stays. */
+    @Test fun aCardOfAnotherPageIsKept() {
+        val list = PageCard.entries.map { TodayWidget(kind = TodayWidget.Kind.Page, key = it.raw) } +
+            TodayWidget(kind = TodayWidget.Kind.Page, key = "sleep.somethingNew")
+        assertEquals(list, TodayWidgets.decode(TodayWidgets.encode(list)))
+        list.forEach { assertEquals(TodayWidget.Size.Wide, it.size); assertEquals(false, it.resizable) }
+        assertEquals(list, TodayWidgets.rows(list, 3).flatten())
+    }
+
+    /** What the wearer arranged before this release reads as it was, tile for tile. */
+    @Test fun anOldArrangementStaysAsItWas() {
+        val old = """[{"id":"a","kind":"measure","key":"hrv"},{"id":"b","kind":"energy","wide":false},{"id":"c","kind":"goals"},{"id":"d","kind":"measure","key":"steps","span":2,"numbersOnly":true}]"""
+        val list = TodayWidgets.decode(old)
+        assertEquals(listOf("a", "b", "c", "d"), list.map { it.id })
+        assertEquals(listOf(TodayWidget.Size.Small, TodayWidget.Size.Medium, TodayWidget.Size.Wide, TodayWidget.Size.Medium), list.map { it.size })
+        assertEquals(list, TodayWidgets.decode(TodayWidgets.encode(list)))
+    }
+
+    /** A backup of a newer version, or an older build after a page card was placed: the tile waits for its version. */
+    @Test
+    fun aKindThisVersionDoesNotKnowStaysInTheList() {
+        val stored = """[{"id":"a","kind":"measure","key":"hrv"},{"id":"n","kind":"somethingNew","key":"k"}]"""
+        val list = TodayWidgets.decode(stored)
+        assertEquals(listOf("a"), list.map { it.id })
+        val saved = org.json.JSONArray(TodayWidgets.encode(list, stored))
+        assertEquals(2, saved.length())
+        assertEquals("somethingNew", saved.getJSONObject(1).getString("kind"))
+        assertEquals("k", saved.getJSONObject(1).getString("key"))
+    }
 }

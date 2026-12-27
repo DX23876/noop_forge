@@ -1,7 +1,9 @@
 #if os(iOS)
 import SwiftUI
 import UIKit
+import StrandCore
 import StrandDesign
+import WhoopStore
 
 /// The pages the theme editor's preview can show: Today with its three rings, Sleep and Training, each with its own
 /// page glow and area colour.
@@ -25,6 +27,117 @@ enum ThemePreviewKind: String, CaseIterable, Identifiable {
         case .sleep: return "Sleep"
         case .training: return "Training"
         }
+    }
+}
+
+/// What a preview of Today shows: the wearer's own figures as Today last read them, sample figures for a wearer who has
+/// none yet. Nothing is read for it.
+@MainActor
+struct TodayPreviewFacts: Equatable {
+    var hero: ForgeTodayHeroFacts
+    var hrv: [Double]
+    var restingHr: [Double]
+
+    static func current(now: Date = Date()) -> TodayPreviewFacts {
+        let today = Repository.logicalDayKey(now)
+        let sample = Self.sample
+        let week = ForgeLastValues.days.filter { $0.day <= today }.suffix(7)
+        let hrv = week.compactMap(\.avgHrv), restingHr = week.compactMap { $0.restingHr.map(Double.init) }
+        var facts = TodayPreviewFacts(hero: sample.hero, hrv: hrv.isEmpty ? sample.hrv : hrv,
+                                      restingHr: restingHr.isEmpty ? sample.restingHr : restingHr)
+        guard let read = ForgeTodayMemory.snapshot(day: today) ?? ForgeTodayRingsCache.load(day: today),
+              read.charge.pct != nil || read.rest != nil else { return facts }
+        facts.hero = ForgeTodayHeroFacts(charge: read.charge.pct, effortStored: read.effortStored, rest: read.rest,
+                                         ownCharge: read.ownCharge, effortScale: sample.hero.effortScale, read: true,
+                                         words: read.header)
+        return facts
+    }
+
+    static var sample: TodayPreviewFacts {
+        let words = TodayHeaderText.Reading(
+            sentences: [String(localized: "You slept \(MomentumBuilder.durationText(462)), \(MomentumBuilder.durationText(9)) longer than usual.")],
+            charge: .init(low: 48, high: 76), effort: .init(low: 30, high: 62), rest: .init(low: 70, high: 88))
+        return TodayPreviewFacts(hero: ForgeTodayHeroFacts(charge: 72, effortStored: 46, rest: 84, ownCharge: 72,
+                                                           effortScale: UnitPrefs.currentEffortScale(), read: true, words: words),
+                                 hrv: [52, 55, 53, 58, 57, 60, 62], restingHr: [58, 57, 58, 56, 55, 55, 54])
+    }
+
+    /// With the ranges and the sentence of the wearer's own nights, for the pictures of the kinds that show them.
+    func withWords(repo: Repository, now: Date = Date()) async -> TodayPreviewFacts {
+        guard hero.words == nil else { return self }
+        let today = Repository.logicalDayKey(now)
+        let rest = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource,
+                                            days: TodaySnapshot.restSeriesDays)
+        let nights = await ForgeRecentSleep.load(repo: repo, days: 4).nights
+        var facts = self
+        facts.hero.words = ForgeTodayHero.words(night: nights.max { $0.end < $1.end }, ownCharge: hero.ownCharge,
+                                                days: repo.days, rest: rest, today: today)
+        return facts
+    }
+}
+
+/// A small Today in the app's own look, for the tiles of a choice: the page drawn once into a picture and kept, so the
+/// tiles scroll as pictures and coming back shows them at once.
+struct TodayPreviewTile: View {
+    var theme: Theme?
+    var dark: Bool?
+    var header: ThemeHeaderScores?
+    /// How much of the page shows, from the top; the whole page has its tab bar.
+    var pageHeight = ThemePreviewPage.size.height
+    var height = TodayPreviewTile.standardHeight
+    let facts: TodayPreviewFacts
+
+    /// A whole page three to a row on a phone.
+    static let standardHeight: CGFloat = 170
+
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(ThemeHeaderScores.storageKey) private var headerRaw = ""
+    @AppStorage(ScoreRingStyle.storageKey) private var ringRaw = ScoreRingStyle.followsTheme
+    @State private var picture: UIImage?
+
+    private struct Input: Hashable {
+        let theme: Theme
+        let dark: Bool
+        let header: ThemeHeaderScores
+        let ring: String
+        let facts: String
+        let size: String
+    }
+
+    /// The last pictures drawn. An own theme is keyed by its whole content, so an edited one is drawn again.
+    @MainActor private static var kept: [Input: UIImage] = [:]
+
+    var body: some View {
+        let theme = self.theme ?? ThemeStore.current.theme
+        let isDark = dark ?? { switch theme.scheme { case .dark: true; case .light: false; case .system: colorScheme == .dark } }()
+        let kind = header ?? ThemeHeaderScores.resolve(headerRaw, proposed: (theme.header ?? .standard).scores)
+        let shrink = height / pageHeight
+        let input = Input(theme: theme, dark: isDark, header: kind, ring: ringRaw,
+                          facts: String(describing: facts), size: "\(pageHeight)|\(height)|\(displayScale)")
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        ZStack {
+            Color(hex: isDark ? theme.colors.canvas.dark : theme.colors.canvas.light)
+            if let shown = picture ?? Self.kept[input] {
+                Image(uiImage: shown).resizable().interpolation(.high)
+            }
+        }
+        .frame(width: ThemePreviewPage.size.width * shrink, height: height)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
+        .task(id: input) {
+            if let kept = Self.kept[input] { picture = kept; return }
+            // One after another, each in its own turn of the main thread: opening the page never waits for them.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            let style = ScoreRingStyle(rawValue: ringRaw) ?? theme.ring.style ?? ScoreRingStyle.defaultStyle
+            let drawn = ThemePreviewPage.picture(of: theme, dark: isDark, kind: .today, scale: displayScale * shrink,
+                                                 facts: facts, header: kind, ringStyle: style, height: pageHeight)
+            if Self.kept.count > 40 { Self.kept.removeAll() }
+            Self.kept[input] = drawn
+            picture = drawn
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -82,6 +195,11 @@ struct ThemeDraftPreview: View {
 /// One page of the app with sample values, drawn by the app's own views from the tokens of the theme drawn now.
 struct ThemePreviewPage: View {
     let kind: ThemePreviewKind
+    var facts: TodayPreviewFacts
+    var headerKind: ThemeHeaderScores
+    var ringStyle: ScoreRingStyle?
+    /// How much of the page is drawn, from the top.
+    var height = ThemePreviewPage.size.height
 
     /// The page's size in points, an ordinary phone's.
     static let size = CGSize(width: 390, height: 700)
@@ -93,10 +211,14 @@ struct ThemePreviewPage: View {
 
     /// The page as a picture `scale` times its size in points, drawn with `theme` as the store's theme.
     @MainActor
-    static func picture(of theme: Theme, dark: Bool, kind: ThemePreviewKind, scale: CGFloat) -> UIImage? {
-        ThemeStore.drawingPreview(of: theme) {
-            let page = ThemePreviewPage(kind: kind)
-                .frame(width: size.width, height: size.height)
+    static func picture(of theme: Theme, dark: Bool, kind: ThemePreviewKind, scale: CGFloat, facts: TodayPreviewFacts? = nil,
+                        header: ThemeHeaderScores? = nil, ringStyle: ScoreRingStyle? = nil,
+                        height: CGFloat = size.height) -> UIImage? {
+        let facts = facts ?? .current()
+        return ThemeStore.drawingPreview(of: theme) {
+            let page = ThemePreviewPage(kind: kind, facts: facts, headerKind: header ?? (theme.header ?? .standard).scores,
+                                        ringStyle: ringStyle ?? theme.ring.style, height: height)
+                .frame(width: size.width, height: height)
                 .environment(\.colorScheme, dark ? .dark : .light)
                 .environment(\.locale, AppLanguage.activeLocale)
                 .environment(\.dynamicTypeSize, .large)
@@ -121,10 +243,12 @@ struct ThemePreviewPage: View {
             .padding(.horizontal, kind == .today ? ForgeSpacing.gutterToday : ForgeSpacing.gutter)
             .padding(.top, Self.topInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            ThemePreviewTabBar(selected: kind.tab, bottomInset: Self.bottomInset)
-                .frame(maxHeight: .infinity, alignment: .bottom)
+            if height >= Self.size.height {
+                ThemePreviewTabBar(selected: kind.tab, bottomInset: Self.bottomInset)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
         }
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(width: Self.size.width, height: height, alignment: .top)
         .clipped()
     }
 
@@ -165,23 +289,18 @@ struct ThemePreviewPage: View {
 
     private var today: some View {
         VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
-            let rowWidth = Self.size.width - 2 * ForgeSpacing.gutterToday - 16
-            let diameter = LiquidHeroRingLayout.diameter(rowWidth: rowWidth) * ForgeTodayView.ringScale
-            let hit = LiquidHeroRingLayout.hitDiameter(rowWidth: rowWidth) * ForgeTodayView.ringScale
-            HStack(alignment: .top, spacing: 0) {
-                ring(.charge, score: 72, diameter: diameter, hit: hit,
-                     band: ChargeBand.of(score: 72).word.lowercased(with: AppLanguage.activeLocale))
-                ring(.effort, score: 46, diameter: diameter, hit: hit)
-                ring(.rest, score: 84, diameter: diameter, hit: hit,
-                     band: ForgeToday.restWord(84).lowercased(with: AppLanguage.activeLocale))
-            }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 8)
-            .modifier(ForgeHeroChamber())
-            tiles(ForgeTodayTile(label: String(localized: "HRV"), symbol: "waveform.path.ecg", value: "62", unit: "ms",
-                                 tint: StrandPalette.metricPurple, trend: Self.trendUp),
-                  ForgeTodayTile(label: String(localized: "Resting heart rate"), symbol: "heart.fill", value: "54",
-                                 unit: "bpm", tint: StrandPalette.liquidHeart, trend: Self.trendDown))
+            ForgeTodayHero(facts: facts.hero, kind: headerKind,
+                           rowWidth: .constant(Self.size.width - 2 * ForgeSpacing.gutterToday - 16), opens: false,
+                           ringStyle: ringStyle)
+                .padding(.vertical, 10)   // with the header's own 4, Today's 14
+                .padding(.horizontal, 8)
+                .modifier(ForgeHeroChamber())
+            tiles(ForgeTodayTile(label: String(localized: "HRV"), symbol: "waveform.path.ecg",
+                                 value: facts.hrv.last.map { String(Int($0.rounded())) } ?? "–", unit: "ms",
+                                 tint: StrandPalette.metricPurple, trend: facts.hrv),
+                  ForgeTodayTile(label: String(localized: "Resting heart rate"), symbol: "heart.fill",
+                                 value: facts.restingHr.last.map { String(Int($0.rounded())) } ?? "–",
+                                 unit: "bpm", tint: StrandPalette.liquidHeart, trend: facts.restingHr))
             textCard(title: "Charge", line: "Ready for a hard day.", button: "Start workout")
         }
     }
@@ -210,28 +329,6 @@ struct ThemePreviewPage: View {
             textCard(title: "Strain", line: "Ready for a hard day.", button: "Start workout")
                 .environment(\.appleInspiredControlColor, ForgeColor.trainingAccent)
         }
-    }
-
-    /// One of Today's rings as `ForgeTodayView` draws a ring cell: the ring in the theme's kind (else the wearer's) and its name.
-    private func ring(_ metric: OrganicScoreMetric, score: Double, diameter: CGFloat, hit: CGFloat,
-                      band: String? = nil) -> some View {
-        VStack(spacing: 2) {
-            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: metric, value: score),
-                      tint: ForgeScoreTint.living(metric, score: score), score: score, decimals: 0,
-                      frame: .still, diameter: diameter, hitDiameter: hit, style: ThemeStore.current.ring.style)
-                .frame(width: hit, height: diameter)
-            HStack(spacing: 4) {
-                Text(verbatim: Self.name(metric)).font(ForgeFont.text(.subheadline, .medium))
-                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-            }
-            .foregroundStyle(ForgeColor.secondaryOnPicture)
-            .lineLimit(1).minimumScaleFactor(0.8)
-            .padding(.top, 8)
-            if let band {
-                Text(verbatim: band).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
-            }
-        }
-        .frame(maxWidth: .infinity)
     }
 
     /// A tab's lead card: one score ring beside its title and a line.
@@ -272,45 +369,39 @@ struct ThemePreviewPage: View {
         .forgeCard(radius: ForgeRadius.card, padding: ForgeSpacing.cardPadding)
     }
 
-    private static func name(_ metric: OrganicScoreMetric) -> String {
-        switch metric {
-        case .charge: return DomainTheme.charge.productName
-        case .effort: return DomainTheme.effort.productName
-        case .rest: return DomainTheme.rest.productName
-        }
-    }
-
     private static let trendUp: [Double] = [52, 55, 53, 58, 57, 60, 62]
     private static let trendDown: [Double] = [58, 57, 58, 56, 55, 55, 54]
 }
 
 /// The tab bar as the theme dresses the system's (`ForgeTabBarAppearance`): the canvas at the bar's fill, its
 /// hairline, the labels in the caption face, the chosen tab in its tint (`ForgeColor.tabTint`).
-private struct ThemePreviewTabBar: View {
+struct ThemePreviewTabBar: View {
     let selected: ForgeTab
     let bottomInset: CGFloat
+    /// The page in the free place, the wearer's own unless a preview shows another (`AppTabs`).
+    var free: AppPages.ID = AppTabs.chosen(UserDefaults.standard.string(forKey: AppTabs.storageKey), coachOn: CoachFeaturePrefs.isEnabled)
 
-    /// The tabs in the shell's order (`RootTabView`).
+    /// The tabs in the shell's order (`RootTabView`); `.nutrition` is the free place.
     private static let order: [ForgeTab] = [.today, .training, .nutrition, .sleep, .health]
 
-    private static func title(_ tab: ForgeTab) -> LocalizedStringKey {
+    private func title(_ tab: ForgeTab) -> LocalizedStringKey {
         switch tab {
         case .today: return "Today"
         case .training: return "Training"
-        case .nutrition: return "Nutrition"
+        case .nutrition: return free.tabTitle
         case .sleep: return "Sleep"
         case .health: return "Health"
         }
     }
 
-    /// The shell's symbol, filled for the chosen tab as the system bar shows it (the runner has no filled form).
-    private static func symbol(_ tab: ForgeTab, chosen: Bool) -> String {
+    /// The shell's symbol; filled for the chosen tab as the system bar shows it, where a filled form exists.
+    private func symbol(_ tab: ForgeTab) -> String {
         switch tab {
-        case .today: return chosen ? "sun.max.fill" : "sun.max"
+        case .today: return "sun.max"
         case .training: return "figure.run"
-        case .nutrition: return "fork.knife"
-        case .sleep: return chosen ? "moon.fill" : "moon"
-        case .health: return chosen ? "heart.fill" : "heart"
+        case .nutrition: return free.symbol
+        case .sleep: return "moon"
+        case .health: return "heart"
         }
     }
 
@@ -321,14 +412,15 @@ private struct ThemePreviewTabBar: View {
             ForEach(Self.order, id: \.self) { tab in
                 let chosen = tab == selected
                 VStack(spacing: 3) {
-                    Image(systemName: Self.symbol(tab, chosen: chosen))
+                    Image(systemName: symbol(tab))
+                        .symbolVariant(chosen ? .fill : .none)
                         .font(.system(size: 21, weight: .medium))
                         .frame(height: 26)
-                    Text(Self.title(tab))
+                    Text(title(tab))
                         .font(ThemeFonts.font(.caption, style: .caption2, defaultWeight: .medium))
                         .lineLimit(1)
                 }
-                .foregroundStyle(chosen ? ForgeColor.tabTint(tab) : ForgeColor.secondary)
+                .foregroundStyle(chosen ? ForgeColor.tabTint(tab == .nutrition ? free.forgeTab : tab) : ForgeColor.secondary)
                 .frame(maxWidth: .infinity)
             }
         }

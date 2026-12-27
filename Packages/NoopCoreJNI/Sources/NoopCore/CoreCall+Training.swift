@@ -44,6 +44,9 @@ extension CoreCall {
         case "tour.mark":
             HelpTopic(rawValue: string("topic")).map { HelpTour.mark($0, coachAvailable: args["coach"] as? Bool ?? false) }
             return ok(true)
+        case "tour.unmark":
+            HelpTopic(rawValue: string("topic")).map { HelpTour.unmark($0) }
+            return ok(true)
         case "tour.start":
             HelpTour.start(); return ok(true)
         case "tour.skip":

@@ -53,7 +53,7 @@ public enum BackupSettings {
     /// install-specific — INCLUDING the Today/Sleep section order, Key-Metrics and dashboard-card
     /// selections, which stay per-install.
     ///
-    /// The ONE layout pref that IS carried is `today.hostedCards` (#today-hosted-cards): the Trends/Sleep
+    /// Those are the older dashboards'. Of theirs only `today.hostedCards` (#today-hosted-cards) is carried: the Trends/Sleep
     /// cards the user chose to host in Today. Unlike section order, this is a deliberate composition the
     /// user built and expects to keep across a restore; it is a JSON `[String]` (rides the String kind).
     /// The hosted cards' POSITION (the `addedCards` section slot in `today.sectionOrder`) is not carried,
@@ -175,6 +175,19 @@ public enum BackupSettings {
         "activity.detect": .bool,
         "activity.walks": .bool,
         "activity.level": .string,
+        // How the wearer arranged the app (2026-12-27): the way Today's header sets the scores ("rings", "large",
+        // "bars", "sentence"), the page on the free place of the tab bar, how strongly the phone answers a touch
+        // ("off", "subtle", "full"), whether Today shows its timeline and whether the cards come after it. Never set,
+        // they are not written, and a restore leaves the default.
+        "today.header": .string,
+        "tabs.choice": .string,
+        "haptics.level": .string,
+        "today.showsTimeline": .bool,
+        "today.tilesBelowTimeline": .bool,
+        // The cards on Today as one JSON list, each with its kind, catalogue key and size. Like
+        // `journal.customBehaviors` not in `appleDefaultsKey`: the iPhone keeps the list as data under two keys, so the
+        // app layer (`DataBackup`) bridges it.
+        "today.widgets": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -240,6 +253,11 @@ public enum BackupSettings {
         "activity.detect": "noopAutoDetectWorkouts",
         "activity.walks": "noop.activityDetection.walks",
         "activity.level": "noop.activityDetection.level",
+        "today.header": "today.header",
+        "tabs.choice": "tabs.choice",
+        "haptics.level": "haptics.level",
+        "today.showsTimeline": "forge.today.showsTimeline",
+        "today.tilesBelowTimeline": "forge.today.tilesBelowTimeline",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

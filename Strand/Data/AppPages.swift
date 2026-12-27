@@ -84,6 +84,8 @@ enum AppPages {
         /// False with a watch as the source: it never stores the R-R intervals the beat-to-beat picture reads.
         var beatToBeat = true
         var coach = true
+        /// False while another page has Nutrition's place in the tab bar (`AppTabs`): Nutrition then leads the You page.
+        var nutritionTab = true
         /// False on Android, which has no page for `appleOnly` ids.
         var apple = true
 
@@ -182,9 +184,10 @@ enum AppPages {
         }
     }
 
-    /// Where the search says a page lives.
-    static func place(_ id: ID) -> String {
+    /// Where the search says a page lives. Without its tab, Nutrition lives behind You.
+    static func place(_ id: ID, nutritionTab: Bool = true) -> String {
         switch id {
+        case .food where !nutritionTab: return String(localized: "You")
         case .charge, .momentum, .messages, .arrangeToday, .status: return String(localized: "Today")
         case .trainingStudio, .race, .exercises, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
              .trainingSettings, .startWorkout:
@@ -298,7 +301,7 @@ enum AppPages {
     /// A list's groups. No page stands under two of them. No colour appears twice in one group.
     static func list(_ tab: Tab, _ switches: Switches = Switches()) -> [Group] {
         groups(tab).map { group in
-            Group(title: group.title, rows: group.rows.filter { switches.shows($0.id) }.map { row in
+            Group(title: group.title, rows: group.rows.filter { switches.shows($0.id) && ($0.id != .food || !switches.nutritionTab) }.map { row in
                 // Someone who wears a watch has no strap page; their devices take its place on "You".
                 guard row.id == .strap, !switches.beatToBeat else { return row }
                 return Row(id: .devices, subtitle: String(localized: "Strap, chest strap, ring, Apple Watch"), topic: .device)
@@ -375,6 +378,8 @@ enum AppPages {
             ])]
         case .you:
             return [Group(title: nil, rows: [
+                // Only while another page has its place in the tab bar.
+                Row(id: .food, subtitle: String(localized: "Meals, calories and nutrients"), topic: .food),
                 Row(id: .achievements, subtitle: String(localized: "What you reached so far"), topic: .training),
                 Row(id: .strap, subtitle: String(localized: "Battery, sync, devices"), topic: .device),
                 Row(id: .data, subtitle: String(localized: "Bring in, back up, export or delete"), topic: .water),

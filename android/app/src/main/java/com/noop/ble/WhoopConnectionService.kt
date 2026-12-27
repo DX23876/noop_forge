@@ -453,6 +453,10 @@ class WhoopConnectionService : Service() {
                             currPct = state.batteryPct?.roundToInt(),
                             charging = state.charging,
                         )
+                        // A strap that was charged, or is heard again, is no longer the one its warnings speak of.
+                        runCatching {
+                            com.noop.notif.AppMessageNotifier.ask(this@WhoopConnectionService, com.noop.core.CoreTodayMessages.facts(state))
+                        }
                         crossings && critical
                     }
                     batteryCheck.ran(batteryKey, ok = settled, nowMs = SystemClock.elapsedRealtime())
@@ -485,7 +489,12 @@ class WhoopConnectionService : Service() {
                                 this@WhoopConnectionService,
                                 remainingHours = estimate?.hoursRemaining,
                                 charging = state.charging,
-                            )
+                            ).also {
+                                estimate?.let { e ->
+                                    com.noop.notif.AppMessageNotifier.ask(this@WhoopConnectionService,
+                                        com.noop.core.CoreTodayMessages.facts(state, hoursLeft = e.hoursRemaining))
+                                }
+                            }
                         }
                         // ESCALATION 2 — bedtime night-guard (iOS/macOS twin:
                         // BatteryNotifier.onBedtimeRunway). Near the LEARNED habitual bedtime, does the

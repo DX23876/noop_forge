@@ -101,10 +101,11 @@ internal object CoreFreeDaySleep {
 
 /**
  * Nights before free days against nights before work days: the difference in words, both usual nights as bars on one
- * clock axis, and the wearer's own free days to choose. Not there until both kinds have a usual time.
+ * clock axis, and the wearer's own free days to choose. Not there until both kinds have a usual time,
+ * except on Today, where the wearer [placed] it: it then says what it waits for.
  */
 @Composable
-internal fun ForgeFreeDaySleepCard() {
+internal fun ForgeFreeDaySleepCard(placed: Boolean = false) {
     val context = LocalContext.current
     val prefs = remember { NoopPrefs.of(context) }
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -116,7 +117,7 @@ internal fun ForgeFreeDaySleepCard() {
             .also { ForgeTabCache.put("sleep.freeDays", it) }
     }
     val c = card ?: return
-    if (!c.shown && !editing) return
+    if (!c.shown && !editing && !placed) return
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(c.title, style = Forge.type.headline, color = Forge.colors.text, modifier = Modifier.semantics { heading() })

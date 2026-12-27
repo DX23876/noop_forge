@@ -3,8 +3,8 @@ import StrandAnalytics
 import StrandCore
 import WhoopStore
 
-/// `today.stateLine`: the one line under Today's rings on Android (`TodayStateLine`, plan "lebendig" step 2.6), worded
-/// by the same `TodayStateLineText.line` the iPhone's `dayAnswer` reads. The host hands in what only it knows: the
+/// `today.stateLine`: the one line under Today's rings on Android and what the state says on the message card
+/// (`TodayStateLine`, plan "lebendig" step 2.6), worded by the same `TodayStateLineText.read` the iPhone reads. The host hands in what only it knows: the
 /// strap's link facts (the same JSON `strap.syncHealth` takes), whether an offload runs, its recalibration epochs and
 /// the score's name as its rings show it. The carried Charge comes from the core's own `TodaySnapshot`, and a night
 /// still on the strap from the coach's rule (`TodayStateLine.nightStillOnStrap`), which Android has no coach to ask.
@@ -12,13 +12,23 @@ enum CoreTodayState {
     struct Out: Encodable, Equatable {
         /// The line, or nil for an ordinary day.
         var line: String?
+        /// What speaks on the message card (`TodayMessages`).
+        var messages: [TodayStateLineText.Message]?
     }
 
     static func run(_ args: [String: Any], reader: StoreReader, now: Date = Date()) async -> String {
-        CoreRead.json(Out(line: await line(args, reader: reader, now: now)))
+        let read = await read(args, reader: reader, now: now)
+        return CoreRead.json(Out(line: read.line, messages: read.messages.isEmpty ? nil : read.messages))
     }
 
-    static func line(_ args: [String: Any], reader: StoreReader, now: Date = Date()) async -> String? {
+    /// `{"title", "line", "button"}`, or null: the same words and the same button as on Today's card.
+    static func pendingNight(_ args: [String: Any], reader: StoreReader, now: Date = Date()) async -> String {
+        struct Out: Encodable { let title: String, line: String, button: String }
+        let night = await nightPending(reader: reader, fetching: args["fetching"] as? Bool ?? false, now: now)
+        return CoreRead.json(["night": night.map { Out(title: $0.headline, line: $0.line, button: TodayMessages.Action.confirmWake.title) }])
+    }
+
+    static func read(_ args: [String: Any], reader: StoreReader, now: Date = Date()) async -> TodayStateLineText.Reading {
         func date(_ key: String) -> Date? { (args[key] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } }
         // The strap warning card's tick (`nowSec`), so the line and the card read the strap on one clock.
         let now = date("nowSec") ?? now
@@ -34,10 +44,13 @@ enum CoreTodayState {
         let restName = (args["restName"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "Rest"
         // An empty ring speaks once the first-week line has gone, as on the iPhone.
         let firstWeekShown = !(await CoreHelp.firstWeek(reader: reader, now: now)["line"] ?? "").isEmpty
+        // The coach's morning note waits for this night while the coach is on and has not written today's yet.
+        let coachOn = args["coachOn"] as? Bool ?? false
+        let noted = await MainActor.run { CoachBriefStamp.lastBriefDay() == LogicalDay.key(now) }
         let strap = await TodayStateLine.strapReading(store: reader.store, deviceId: ShadowSession.activeDeviceId,
                                                       facts: facts, now: now)
-        return await TodayStateLineText.line(reader: reader, deviceId: ShadowSession.activeDeviceId, facts: facts,
-                                             nightPending: pending, carried: carried,
+        return await TodayStateLineText.read(reader: reader, deviceId: ShadowSession.activeDeviceId, facts: facts,
+                                             nightPending: pending, coachNoteWaits: coachOn && !noted, carried: carried,
                                              restCarried: snapshot.restCarriedDay,
                                              ringsEmpty: snapshot.emptyRings(firstWeekShown: firstWeekShown),
                                              strap: strap, chargeName: name, restName: restName, now: now)

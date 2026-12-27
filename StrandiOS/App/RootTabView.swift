@@ -92,10 +92,14 @@ struct RootTabView: View {
     @State private var shellRestored = false
     /// The open area of the new design's tab bar.
     private var forgeOpenTab: ForgeTab? {
-        [0: ForgeTab.today, 1: .health, 2: .training, 3: .sleep, Self.forgeNutritionTag: .nutrition][selectedTab]
+        [0: ForgeTab.today, 1: .health, 2: .training, 3: .sleep, Self.forgeFreeTag: freeTab.forgeTab][selectedTab]
     }
+    /// The page in Nutrition's place, chosen under Settings › Today & Trends (`AppTabs`).
+    @AppStorage(AppTabs.storageKey) private var freeTabRaw = ""
+    private var freeTab: AppPages.ID { AppTabs.chosen(freeTabRaw, coachOn: coachFeatureEnabled) }
     @State private var customizeTodayAfterDismissal = false
-    /// How many tab stacks the shell keeps: the four classic tabs, More, and Nutrition at tag 5.
+    /// How many tab stacks the shell keeps: the four classic tabs, More, and the free place (Nutrition unless the wearer
+    /// chose another page) at tag 5.
     private static let tabPathCount = 6
     /// One `NavigationPath` per tab, indexed by tab tag. Re-tapping the already-active tab pops
     /// that tab's stack to its root (#135) by clearing its path — an animated pop that leaves the
@@ -161,7 +165,7 @@ struct RootTabView: View {
         ForgeTodayWidgetStore.shared.seedDemoIfRequested()
         if let i = args.firstIndex(of: "--demo-tab"), i + 1 < args.count {
             let demoTabs = ["today": 0, "trends": 1, "health": 1, "training": 2, "sleep": 3, "more": 4,
-                            "nutrition": Self.forgeNutritionTag]
+                            "nutrition": Self.forgeFreeTag]
             // The coach has no tab any more: "coach" opens its sheet over Today.
             if args[i + 1].lowercased() == "coach" { _showCoach = State(initialValue: true) }
             if let tab = demoTabs[args[i + 1].lowercased()] {
@@ -353,7 +357,7 @@ struct RootTabView: View {
 
     /// The tab tags in the order the bar shows them. The redesign keeps the tags (so every stack and
     /// route keeps its index) and only changes what tag 1 shows (Health instead of Trends) and its place.
-    private var tabOrder: [Int] { forgeDesign ? [0, 2, Self.forgeNutritionTag, 3, 1] : [0, 1, 2, 3, 4] }
+    private var tabOrder: [Int] { forgeDesign ? [0, 2, Self.forgeFreeTag, 3, 1] : [0, 1, 2, 3, 4] }
 
     var body: some View {
         // The platform tab bar drives navigation. NOOP drew its own floating bar for one reason — a
@@ -444,7 +448,7 @@ struct RootTabView: View {
             if let tab = router.shellTab { selectedTab = tab; return }
             let args = CommandLine.arguments
             guard forgeDesign, !args.contains("--demo-tab"), !args.contains("--demo-route") else { return }
-            if [0, 1, 2, 3, Self.forgeNutritionTag].contains(storedTab) { selectedTab = storedTab }
+            if [0, 1, 2, 3, Self.forgeFreeTag].contains(storedTab) { selectedTab = storedTab }
             tabPaths = ForgeShellMemory.decode(storedPaths, into: tabPaths)
         }
         .onChange(of: selectedTab) { _, tab in
@@ -455,6 +459,8 @@ struct RootTabView: View {
         .onAppear { ForgeTabBarAppearance.apply(forge: forgeDesign) }
         .onChange(of: forgeProfileRaw) { _, _ in ForgeTabBarAppearance.apply(forge: forgeDesign) }
         .onChange(of: forgeDesign) { _, forge in ForgeTabBarAppearance.apply(forge: forge) }
+        // Another page in the free place starts at its root; what was open there belonged to the page before.
+        .onChange(of: freeTab) { _, _ in tabPaths[Self.forgeFreeTag] = NavigationPath() }
         .onChange(of: tabPaths) { _, paths in
             router.shellPaths = paths
             if shellRestored { storedPaths = ForgeShellMemory.encode(paths) }
@@ -658,6 +664,11 @@ struct RootTabView: View {
                 }
             }
         }
+        .onChange(of: router.messagePage) { _, page in
+            guard let page else { return }
+            router.messagePage = nil
+            afterClosingCovers { openMessagePage(page) }
+        }
         .onChange(of: router.requestedDestination) { _, dest in
             guard let dest else { return }
             router.requestedDestination = nil
@@ -731,9 +742,12 @@ struct RootTabView: View {
             openCoachArea()
         case .trends:
             // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it. The redesign keeps
-            // it under Health, so it is pushed there.
-            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 1 }
-            if forgeDesign { tabPaths[1] = NavigationPath([TabRoute.trends]) }
+            // it under Health, so it is pushed there, unless it is the tab of the wearer's choice.
+            if forgeDesign {
+                openMainPage(.trends) { openTab(1, pushing: TabRoute.trends) }
+            } else {
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 1 }
+            }
         case .sleep:
             // Sleep is a primary tab too. Raised by the morning card's "Fix it" when last night's
             // wake time looks truncated, so the editor is one tap away rather than a hunt.
@@ -741,16 +755,19 @@ struct RootTabView: View {
         case .goals:
             // Goal widget, lock-screen accessory, notification or Siri: the overview (and the goal)
             // pushed on Today's stack, the same routes Today's own goals section uses.
-            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
-            var path = NavigationPath([TabRoute.goals])
-            if let id = router.requestedGoalId { path.append(TabRoute.periodGoal(id)) }
-            tabPaths[0] = path
+            let goal = router.requestedGoalId.map(TabRoute.periodGoal)
             router.requestedGoalId = nil
+            openMainPage(.goals) { openTab(0, pushing: TabRoute.goals) }
+            if let goal { tabPaths[forgeDesign && freeTab == .goals ? Self.forgeFreeTag : 0].append(goal) }
         case .todayDetail:
             // A fitness widget's deep link: land on Today and push the detail its Today card opens.
-            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
-            tabPaths[0] = NavigationPath(router.requestedTodayRoute.map { [$0] } ?? [])
+            let route = router.requestedTodayRoute
             router.requestedTodayRoute = nil
+            let onToday: () -> Void = {
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
+                tabPaths[0] = NavigationPath(route.map { [$0] } ?? [])
+            }
+            if route == .weight { openMainPage(.weight, elsewhere: onToday) } else { onToday() }
         case .lab:
             // A feature introduction in the bell: Settings → Lab on the More tab's own stack, appended
             // like Data Sources so Back returns the reader to where they were.
@@ -762,11 +779,8 @@ struct RootTabView: View {
             // The guide page, from the tour, a tip or the coach: on the More stack like Backup & Sync.
             openOnYouStack(MoreDestination.howItWorks)
         case .food:
-            // The Nutrition widget: the Nutrition tab under the new design, else the Food page on Today.
-            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) {
-                selectedTab = forgeDesign ? Self.forgeNutritionTag : 0
-            }
-            if !forgeDesign { tabPaths[0] = NavigationPath([ForgeRoute.food]) }
+            // The Nutrition widget and the food notifications: the Nutrition tab, else the page on Today.
+            openMainPage(.food) { openTab(0, pushing: ForgeRoute.food) }
         case .energy:
             // Widget deep link: land on Today and push the same detail route the in-app card uses.
             withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
@@ -787,7 +801,7 @@ struct RootTabView: View {
         case .journal:
             // The #627 Today journal widget opens the journal through the quick-action Journal sheet
             // (InsightsView), matching the FAB's "Log journal" action. Calm sheet easing.
-            withAnimation(Self.sheetEase) { quickAction = .journal }
+            openMainPage(.journal) { withAnimation(Self.sheetEase) { quickAction = .journal } }
         case .dataSources:
             // Raised by the empty states' "Open Data Sources" button. Pushed onto the More tab's
             // own stack — the same MoreDestination the More row uses — so Back returns the reader
@@ -900,6 +914,14 @@ struct RootTabView: View {
         }
     }
 
+    /// The one way to a main page that may stand in the free place (`AppTabs`): its tab while it does, at the tab's
+    /// root, else `elsewhere`, the page where it lives without a tab. Every widget, notification, Siri action and
+    /// message that leads to such a page comes through here.
+    private func openMainPage(_ page: AppPages.ID, elsewhere: () -> Void) {
+        guard forgeDesign, AppTabs.isTab(page, stored: freeTabRaw, coachOn: coachFeatureEnabled) else { elsewhere(); return }
+        openTab(Self.forgeFreeTag)
+    }
+
     private func openTab(_ tag: Int) {
         withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = tag }
         tabPaths[tag] = NavigationPath()
@@ -908,6 +930,32 @@ struct RootTabView: View {
     private func openTab<R: Hashable & Codable>(_ tag: Int, pushing route: R) {
         withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = tag }
         tabPaths[tag] = NavigationPath([route])
+    }
+
+    /// Where a message leads (`MessageKinds.Traits.page`).
+    private func openMessagePage(_ page: String) {
+        switch page {
+        case "devices": router.openDevices()
+        case "sleep": openTab(3)
+        case "charge": pushOnToday(ForgeRoute.charge)
+        case "advice", "training": openTab(2)
+        case "adviceCoach": if coachFeatureEnabled { router.openCoach() } else { openTab(2) }
+        case "health": router.requestedDestination = .healthTab
+        case "status": quickAction = .activityStatus
+        case "momentum": pushOnToday(MoreDestination.momentum)
+        case "whatIsComing": pushOnToday(ForgeRoute.whatIsComing)
+        case "jetLag": pushOnToday(ForgeRoute.jetLag)
+        case "finishSetup": pushOnToday(ForgeRoute.finishSetup)
+        case "goals": router.openGoals()
+        case "weight": router.openTodayDetail(.weight)
+        case "plan": pushOnToday(ForgeRoute.weekPlan)
+        case "backupSync": router.requestedDestination = .backupSync
+        case "whatsNew": openInbox()
+        default:
+            if page.hasPrefix("help:"), let target = HelpTarget(rawValue: String(page.dropFirst("help:".count))) {
+                router.open(help: target)
+            }
+        }
     }
 
     /// The bell's list; Today presents it.
@@ -926,7 +974,12 @@ struct RootTabView: View {
         if action == .goals {
             // A push on the Today stack, like the battery row, not a sheet.
             homeScreenQuickActions.consume(action)
-            afterClosingCovers { openTab(0, pushing: TabRoute.goals) }
+            afterClosingCovers { openMainPage(.goals) { openTab(0, pushing: TabRoute.goals) } }
+            return
+        }
+        if action == .logJournal, forgeDesign, freeTab == .journal {
+            homeScreenQuickActions.consume(action)
+            afterClosingCovers { openTab(Self.forgeFreeTag) }
             return
         }
         let destination: QuickAction = switch action {
@@ -1047,8 +1100,7 @@ struct RootTabView: View {
                         tabPaths[0].append(TabRoute.battery)
                     }
                     else if picked == .goals {
-                        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
-                        tabPaths[0].append(TabRoute.goals)
+                        openMainPage(.goals) { pushOnToday(TabRoute.goals) }
                     }
                     else if picked == .workout, model.activeWorkout != nil {
                         afterClosingCovers { session.present() }
@@ -1145,14 +1197,19 @@ struct RootTabView: View {
 
     // MARK: - Redesign (New design preview)
 
-    /// The Nutrition tab (owner, 2026-11-21): the food log one tap away. Its own stack is `tabPaths[5]`; 4 stays the
-    /// More/All features stack.
-    private static let forgeNutritionTag = 5
+    /// The free place between Training and Sleep: Nutrition (owner, 2026-11-21: the food log one tap away), or the page
+    /// the wearer put there. Its own stack is `tabPaths[5]`; 4 stays the More/All features stack.
+    private static let forgeFreeTag = 5
 
     /// Opens the chat: a half sheet in the redesign, the full-screen cover in the shipped design. The redesign's
-    /// bar has no coach tab since Nutrition took the fifth place (owner, 2026-11-21): an iPhone shows five.
+    /// bar has no coach tab since Nutrition took the fifth place (owner, 2026-11-21): an iPhone shows five. Someone who
+    /// gave the coach that place gets the tab instead of a second chat over it.
     private func presentCoach() {
         guard coachFeatureEnabled else { return }
+        if forgeDesign, freeTab == .coach {
+            afterClosingCovers { openTab(Self.forgeFreeTag) }
+            return
+        }
         afterClosingCovers(keepCoach: true) { showCoach = true }
     }
 
@@ -1222,6 +1279,30 @@ struct RootTabView: View {
         ForgeFoodView(onAsk: askCoach, onProfile: { showAllFeatures = true })
     }
 
+    /// The page in the free place. A page other than Nutrition stands there as it does everywhere else in the app, with
+    /// the tabs' search, plus and person in the bar above it.
+    @ViewBuilder private var forgeFreeRoot: some View {
+        switch freeTab {
+        case .trends: ForgeTrendsView().modifier(forgeFreeBar)
+        case .goals: GoalsOverviewScreen().modifier(forgeFreeBar)
+        case .weight: WeightDetailView().modifier(forgeFreeBar)
+        case .journal: ForgeJournalView().modifier(forgeFreeBar)
+        case .coach:
+            CoachView()
+                // As the sheet does (`coachCover`): opening the chat is having seen it, and a header's page frames only
+                // the questions asked while the chat it opened is up.
+                .onAppear { coach.markCoachMessagesSeen() }
+                .onDisappear {
+                    coach.clearEntryPage()
+                    coach.markCoachMessagesSeen()
+                }
+                .modifier(forgeFreeBar)
+        default: forgeNutritionRoot
+        }
+    }
+
+    private var forgeFreeBar: ForgeFreeTabBar { ForgeFreeTabBar(onProfile: { showAllFeatures = true }) }
+
     private var forgeHealthRoot: some View {
         ForgeHealthView(onProfile: { showAllFeatures = true }, onAsk: askCoach)
     }
@@ -1251,14 +1332,14 @@ struct RootTabView: View {
                 } label: {
                     forgeTabLabel("Training", symbol: "figure.run", selected: selectedTab == 2)
                 }
-                Tab(value: Self.forgeNutritionTag) {
-                    tabStack(forgeNutritionRoot, path: $tabPaths[Self.forgeNutritionTag],
-                             scrollSignal: scrollTop[Self.forgeNutritionTag], registersMore: true)
-                        .environment(\.forgeTab, .nutrition)
-                        .onAppear { NoopSignposts.tabAppeared(Self.forgeNutritionTag) }
-                        .environment(\.dashboardIsActive, selectedTab == Self.forgeNutritionTag)
+                Tab(value: Self.forgeFreeTag) {
+                    tabStack(forgeFreeRoot, path: $tabPaths[Self.forgeFreeTag],
+                             scrollSignal: scrollTop[Self.forgeFreeTag], registersMore: true, showsBar: freeTab != .food)
+                        .environment(\.forgeTab, freeTab.forgeTab)
+                        .onAppear { NoopSignposts.tabAppeared(Self.forgeFreeTag) }
+                        .environment(\.dashboardIsActive, selectedTab == Self.forgeFreeTag)
                 } label: {
-                    forgeTabLabel("Nutrition", symbol: "fork.knife", selected: selectedTab == Self.forgeNutritionTag)
+                    forgeTabLabel(freeTab.tabTitle, symbol: freeTab.symbol, selected: selectedTab == Self.forgeFreeTag)
                 }
                 Tab(value: 3) {
                     tabStack(forgeSleepRoot, path: $tabPaths[3], scrollSignal: scrollTop[3], registersMore: true)
@@ -1283,8 +1364,8 @@ struct RootTabView: View {
                     .onAppear { NoopSignposts.tabAppeared(0) }.tag(0)
                 tab(forgeTrainingRoot, "Training", "figure.run", path: $tabPaths[2], scrollSignal: scrollTop[2], registersMore: true).environment(\.dashboardIsActive, selectedTab == 2)
                     .onAppear { NoopSignposts.tabAppeared(2) }.tag(2)
-                tab(forgeNutritionRoot, "Nutrition", "fork.knife", path: $tabPaths[Self.forgeNutritionTag], scrollSignal: scrollTop[Self.forgeNutritionTag], registersMore: true).environment(\.dashboardIsActive, selectedTab == Self.forgeNutritionTag)
-                    .onAppear { NoopSignposts.tabAppeared(Self.forgeNutritionTag) }.tag(Self.forgeNutritionTag)
+                tab(forgeFreeRoot, freeTab.tabTitle, freeTab.symbol, path: $tabPaths[Self.forgeFreeTag], scrollSignal: scrollTop[Self.forgeFreeTag], registersMore: true, showsBar: freeTab != .food).environment(\.dashboardIsActive, selectedTab == Self.forgeFreeTag)
+                    .onAppear { NoopSignposts.tabAppeared(Self.forgeFreeTag) }.tag(Self.forgeFreeTag)
                 tab(forgeSleepRoot, "Sleep", "moon.fill", path: $tabPaths[3], scrollSignal: scrollTop[3], registersMore: true).environment(\.dashboardIsActive, selectedTab == 3)
                     .onAppear { NoopSignposts.tabAppeared(3) }.tag(3)
                 tab(forgeHealthRoot, "Health", "heart.fill", path: $tabPaths[1], scrollSignal: scrollTop[1], registersMore: true).environment(\.dashboardIsActive, selectedTab == 1)
@@ -1398,7 +1479,7 @@ struct RootTabView: View {
     /// The redesign's tabs also push More's destinations (ECG, Body, AgeLess, ...), since there is no More
     /// tab to reach them from; registered once per stack, like `tabRouteDestinations`.
     private func tabStack<V: View>(_ view: V, path: Binding<NavigationPath>, scrollSignal: Int,
-                                   registersMore: Bool = false) -> some View {
+                                   registersMore: Bool = false, showsBar: Bool = false) -> some View {
         NavigationStack(path: path) {
             Group {
                 if registersMore {
@@ -1409,7 +1490,7 @@ struct RootTabView: View {
                 }
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbar(showsBar ? .visible : .hidden, for: .navigationBar)
             .tabRouteDestinations()
         }
         // A theme's fade above the tab bar (none for a theme without one), over the whole stack: on the root alone it
@@ -1421,7 +1502,7 @@ struct RootTabView: View {
 
     private func tab<V: View>(_ view: V, _ title: LocalizedStringKey, _ icon: String,
                               path: Binding<NavigationPath>, scrollSignal: Int,
-                              registersMore: Bool = false) -> some View {
+                              registersMore: Bool = false, showsBar: Bool = false) -> some View {
         // Each primary tab gets its OWN NavigationStack so the in-content NavigationLinks (e.g. the Today
         // dashboard card rows) both navigate AND render opaque. An ORPHANED NavigationLink (no
         // NavigationStack ancestor) renders its whole label in a disabled/translucent state — that was
@@ -1432,7 +1513,7 @@ struct RootTabView: View {
         // TabRoute values, registered here ONCE per stack (a double registration double-pushes, #38).
         // Drive this tab's root scroll-to-top on an at-root re-tap (#198 follow-up); read by ScreenScaffold
         // / LiquidTodayView inside. Only THIS tab's token changes on its reselect, so the others don't scroll.
-        tabStack(view, path: path, scrollSignal: scrollSignal, registersMore: registersMore)
+        tabStack(view, path: path, scrollSignal: scrollSignal, registersMore: registersMore, showsBar: showsBar)
             .tabItem { Label(title, systemImage: icon) }
     }
 

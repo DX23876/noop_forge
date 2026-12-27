@@ -396,7 +396,7 @@ private class StudioGuidedVoice(context: Context) {
 }
 
 /** A step's haptic (`GuidedStep.Haptic`) on the phone's vibrator: long heavy, double medium, triple success, tap light. */
-private class StudioGuidedHaptics(context: Context) {
+private class StudioGuidedHaptics(private val context: Context) {
     @Suppress("DEPRECATION")
     private val vibrator: Vibrator? = context.applicationContext.getSystemService(Vibrator::class.java)
 

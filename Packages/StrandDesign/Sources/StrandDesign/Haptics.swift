@@ -88,6 +88,12 @@ public enum StrandHaptic: CaseIterable, Sendable {
     /// Fire this haptic now, if the wearer's level lets it through. No-op on macOS.
     public func play() {
         guard StrandHapticLevel.current.plays(self) else { return }
+        cue()
+    }
+
+    /// Fires whatever the level: a cue the body waits for (a rest that is over, a phase that changes), which answers no
+    /// touch and has a switch of its own.
+    public func cue() {
         #if os(watchOS)
         fire()
         #elseif canImport(UIKit)
@@ -105,6 +111,18 @@ public extension View {
         #if os(iOS)
         if #available(iOS 17.0, *) {
             self.sensoryFeedback(trigger: trigger) { _, _ in StrandHapticLevel.current.plays(haptic) ? haptic.sensory : nil }
+        } else { self }
+        #else
+        self
+        #endif
+    }
+
+    /// A cue (`StrandHaptic.cue`) whose word depends on what `trigger` became; nil is felt as nothing.
+    @ViewBuilder
+    func strandCue<V: Equatable>(trigger: V, _ haptic: @escaping () -> StrandHaptic?) -> some View {
+        #if os(iOS)
+        if #available(iOS 17.0, *) {
+            self.sensoryFeedback(trigger: trigger) { _, _ in haptic()?.sensory }
         } else { self }
         #else
         self

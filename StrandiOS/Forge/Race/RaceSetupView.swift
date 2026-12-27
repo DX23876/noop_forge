@@ -73,7 +73,7 @@ struct RaceSetupView: View {
             if page.step + 1 == page.steps { save() } else { move(1) }
         }
         .allowsHitTesting(!saving)
-        .sensoryFeedback(.impact(weight: .light), trigger: page.step)
+        .strandHaptic(.light, trigger: page.step)
     }
 
     private func move(_ by: Int) { draft?.go(by); page = draft?.page() }

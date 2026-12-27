@@ -73,6 +73,11 @@ enum JetLagText {
         return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
     }
 
+    /// "Day 2 of 5: 6 hours ahead compared with before."
+    static func dayLine(_ card: JetLag.Card) -> String {
+        String(localized: "Day \(card.day.index) of \(card.totalDays): \(shift(card.plan.shiftMinutes)) compared with before.")
+    }
+
     /// Today's step on one line.
     static func todayLine(_ d: JetLag.Day) -> String {
         String(localized: "Today: daylight \(clock(d.lightStartMinute)) to \(clock(d.lightEndMinute)), keep the light low \(clock(d.dimStartMinute)) to \(clock(d.dimEndMinute)), bed around \(clock(d.bedMinute)).")
@@ -92,90 +97,6 @@ enum JetLagText {
 
     static func pace(days: Int) -> String {
         String(localized: "Your body clock moves about an hour a day. This plan moves your sleep from your old time to local time over \(days) days.")
-    }
-}
-
-// MARK: - Today's card
-
-/// Today's card while a plan day falls on today and the conversation ledger lets it speak: the shift, today's step,
-/// the way to the plan and "Not for this trip".
-struct ForgeJetLagCard: View {
-    @WatchedRepository(.refresh) private var repo: Repository
-    @State private var card: JetLag.Card?
-    @State private var declined = false
-
-    var body: some View {
-        Group {
-            if let card, !declined {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "airplane").font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(ForgeColor.restInk)
-                            .accessibilityHidden(true)
-                        Text("Time zone change").font(ForgeFont.roundedText(.headline, .medium))
-                            .foregroundStyle(ForgeColor.text)
-                    }
-                    Text("Day \(card.day.index) of \(card.totalDays): \(JetLagText.shift(card.plan.shiftMinutes)) compared with before.")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(JetLagText.todayLine(card.day)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 8) {
-                        NavigationLink(value: ForgeRoute.jetLag) {
-                            Text("See the plan").font(ForgeFont.rowLabel)
-                                .frame(minHeight: NoopButtonMetrics.minHitTarget)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(ForgeColor.accent)
-                        .simultaneousGesture(TapGesture().onEnded { opened(card.plan.trip) })
-                        Spacer(minLength: 8)
-                        Button { decline() } label: {
-                            Text("Not for this trip").font(ForgeFont.body)
-                                .frame(minHeight: NoopButtonMetrics.minHitTarget)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(ForgeColor.secondary)
-                        .accessibilityHint(Text("Forge stops offering the plan for this trip"))
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .forgeCard(radius: ForgeRadius.card, padding: 16)
-                .transition(.opacity)
-            }
-        }
-        .taskEvenWhileEmpty(id: repo.refreshSeq) { await load() }
-        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
-            Task { await load() }
-        }
-    }
-
-    private func load() async {
-        guard let store = await repo.storeHandle() else { return }
-        let now = Date()
-        let book = JetLagBook(store: store)
-        let today = Repository.localDayKey(now)
-        let nowTs = Int(now.timeIntervalSince1970)
-        await book.observe(deviceOffsetMinutes: JetLagWatch.deviceOffsetMinutes, today: today, now: nowTs)
-        let read = await book.card(reader: repo.storeReader(store), today: today, now: nowTs,
-                                   caffeineLeadMinutes: JetLagWatch.caffeineLeadMinutes)
-        withAnimation(.snappy) { card = read; declined = false }
-    }
-
-    private func opened(_ trip: JetLag.Trip) {
-        Task {
-            guard let store = await repo.storeHandle() else { return }
-            await ConversationLedger.Book(store: store).acted(JetLag.cardID(trip))
-        }
-    }
-
-    private func decline() {
-        withAnimation(.snappy) { declined = true }
-        Task {
-            guard let store = await repo.storeHandle() else { return }
-            await JetLagBook(store: store).decline(now: Int(Date().timeIntervalSince1970))
-        }
     }
 }
 

@@ -226,7 +226,7 @@ object ForgeDemoStart {
         LaunchedEffect(Unit) {
             val tab = takeTab(context) ?: return@LaunchedEffect
             // The new design has no Trends tab; iOS maps both names to its second tab, Health.
-            select(if (tab == ForgeTab.Trends && ForgeDesign.preview) ForgeTab.Health else tab)
+            select(if (tab == ForgeTab.Trends && ForgeDesign.preview && !FreeTab.shows(ForgeTab.Trends)) ForgeTab.Health else tab)
         }
     }
 

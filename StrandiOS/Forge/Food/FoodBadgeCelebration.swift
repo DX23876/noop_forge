@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import StrandCore
 
@@ -30,7 +31,7 @@ struct FoodBadgeCelebration: View {
         }
         .padding(24)
         .presentationDetents([.medium])
-        .sensoryFeedback(.success, trigger: shown)
+        .strandHaptic(.success, trigger: shown)
         .onAppear(perform: appear)
     }
 

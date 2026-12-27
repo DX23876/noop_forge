@@ -34,8 +34,8 @@ struct StudioWeekBoard: View {
                     tomorrow: days.indices.contains(index + 1) ? days[index + 1].sessions.first : nil)
             }
         }
-        .sensoryFeedback(.selection, trigger: target)
-        .sensoryFeedback(.success, trigger: moves)
+        .strandHaptic(.tick, trigger: target)
+        .strandHaptic(.success, trigger: moves)
     }
 
     private func row(day: String, sessions: [StudioSession], tomorrow: StudioSession?) -> some View {

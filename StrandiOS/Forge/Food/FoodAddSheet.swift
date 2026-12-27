@@ -1,4 +1,5 @@
 #if os(iOS)
+import StrandDesign
 import SwiftUI
 import UIKit
 import StrandCore
@@ -112,8 +113,8 @@ struct FoodAddSheet: View {
                 }
             }
             .animation(.smooth, value: cart.isEmpty)
-            .sensoryFeedback(.increase, trigger: quickAdded)
-            .sensoryFeedback(.success, trigger: keptCart)
+            .strandHaptic(.commit, trigger: quickAdded)
+            .strandHaptic(.success, trigger: keptCart)
             .sheet(item: $mealEditor) { FoodMealEditor(model: model, target: $0).environmentObject(repo) }
             .alert("Save as meal", isPresented: $namingCart) {
                 TextField("Name", text: $cartName)
@@ -144,7 +145,7 @@ struct FoodAddSheet: View {
             .sheet(item: $pastedBlock) { pasted in
                 FoodBlockPreviewSheet(model: model, text: pasted.text).environmentObject(repo)
             }
-            .sensoryFeedback(.success, trigger: copiedTemplate)
+            .strandHaptic(.success, trigger: copiedTemplate)
             .sheet(item: $editingPot) { FoodPotEditSheet(pot: $0, model: model).environmentObject(repo) }
             .confirmationDialog(Text(discardTitle), isPresented: $confirmingDiscard, titleVisibility: .visible) {
                 Button("Discard", role: .destructive, action: discard)

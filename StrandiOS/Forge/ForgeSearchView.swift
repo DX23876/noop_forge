@@ -18,10 +18,12 @@ struct ForgeSearchView: View {
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
+    @AppStorage(AppTabs.storageKey) private var freeTabRaw = ""
     /// What Health's list shows (`ForgeHealthAllIn`) is what the search finds.
     private var switches: AppPages.Switches {
         AppPages.Switches(cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies), ageless: HealthspanFeature.isEnabled,
-                          dailyRhythm: dailyRhythmShown, beatToBeat: !repo.activeDeviceIsAppleWatch, coach: CoachFeaturePrefs.isEnabled)
+                          dailyRhythm: dailyRhythmShown, beatToBeat: !repo.activeDeviceIsAppleWatch, coach: CoachFeaturePrefs.isEnabled,
+                          nutritionTab: AppTabs.isTab(.food, stored: freeTabRaw, coachOn: CoachFeaturePrefs.isEnabled))
     }
 
     /// Where a screen result goes. Each case pushes the value its stack already knows.
@@ -56,7 +58,7 @@ struct ForgeSearchView: View {
     static func screens(_ switches: AppPages.Switches = AppPages.Switches()) -> [Screen] {
         AppPages.searchable(switches).compactMap { id in
             guard let target = id.target else { return nil }
-            return Screen(id: id, title: AppPages.title(id), place: AppPages.place(id), symbol: id.symbol, target: target,
+            return Screen(id: id, title: AppPages.title(id), place: AppPages.place(id, nutritionTab: switches.nutritionTab), symbol: id.symbol, target: target,
                           keywords: AppPages.keywords(id))
         }
     }

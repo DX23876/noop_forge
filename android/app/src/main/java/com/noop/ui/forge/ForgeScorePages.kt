@@ -512,6 +512,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         // The band's colour, as Today's ring draws the same figure (`chargeRing`, one resolver for both).
         ScoreHero(pct, pct?.let { colors.chargeRing(it) } ?: colors.charge, OrganicMetric.Charge, bandWord,
                   stringResource(R.string.forge_charge), null)
+        ForgeIllnessBlock(viewModel)
         // Only today's own Charge sets today's target; a carried one names its night above instead.
         val todayTarget = todayEffortTarget(if (carried) null else pct)
         todayTarget?.let { t ->

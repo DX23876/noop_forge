@@ -139,8 +139,8 @@ struct ForgeArrangeBoard: View {
             dragged = nil
             return true
         }
-        .sensoryFeedback(.impact, trigger: store.arranging)
-        .sensoryFeedback(.selection, trigger: store.layout.order)
+        .strandHaptic(.engage, trigger: store.arranging)
+        .strandHaptic(.tick, trigger: store.layout.order)
         .onAppear {
             guard !motion.poseStill(reduceMotion) else { return }
             withAnimation(.easeInOut(duration: 0.14).repeatForever(autoreverses: true)) { wiggle = true }

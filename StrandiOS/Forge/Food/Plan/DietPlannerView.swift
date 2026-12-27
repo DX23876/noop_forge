@@ -97,7 +97,7 @@ struct DietPlannerView: View {
             .onChange(of: draft.strength) { refreshSuggestions() }
             .onChange(of: likesRules) { refreshSuggestions() }
             .onChange(of: draft.mode) { refreshSuggestions(); clampToMode() }
-            .sensoryFeedback(.selection, trigger: step)
+            .strandHaptic(.selection, trigger: step)
         }
     }
 

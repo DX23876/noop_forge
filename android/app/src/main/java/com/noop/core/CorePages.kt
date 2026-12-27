@@ -9,7 +9,9 @@ import org.json.JSONObject
  */
 object CorePages {
     /** What decides whether some rows are there. */
-    data class Switches(val cycle: Boolean, val ageless: Boolean, val dailyRhythm: Boolean, val beatToBeat: Boolean, val coach: Boolean)
+    data class Switches(val cycle: Boolean, val ageless: Boolean, val dailyRhythm: Boolean, val beatToBeat: Boolean, val coach: Boolean,
+                        /** False while another page has Nutrition's place in the tab bar: Nutrition then leads the You page. */
+                        val nutritionTab: Boolean = true)
 
     /** [opens] is the place the search opens for something that is no page of its own (`HelpTarget`). */
     class Page(val title: String, val keywords: List<String>, val place: String = "", val opens: String? = null)
@@ -30,7 +32,8 @@ object CorePages {
     fun load(switches: Switches): Table? {
         cached(switches)?.let { return it }
         val json = CoreMath.call("pages.all", JSONObject().put("cycle", switches.cycle).put("ageless", switches.ageless)
-            .put("dailyRhythm", switches.dailyRhythm).put("beatToBeat", switches.beatToBeat).put("coach", switches.coach)) ?: return null
+            .put("dailyRhythm", switches.dailyRhythm).put("beatToBeat", switches.beatToBeat).put("coach", switches.coach)
+            .put("nutritionTab", switches.nutritionTab)) ?: return null
         return parse(json).also { kept = switches to it }
     }
 

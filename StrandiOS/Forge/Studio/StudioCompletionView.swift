@@ -55,7 +55,7 @@ struct StudioCompletionView: View {
             .scrollIndicators(.hidden)
             buttons
         }
-        .sensoryFeedback(.success, trigger: shown)
+        .strandHaptic(.success, trigger: shown)
         .onAppear {
             if reduceMotion { shown = true } else { withAnimation(.easeOut(duration: 0.6).delay(0.15)) { shown = true } }
         }
@@ -164,7 +164,7 @@ struct StudioCompletionView: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
-            .sensoryFeedback(.selection, trigger: feeling)
+            .strandHaptic(.selection, trigger: feeling)
         }
     }
 
@@ -219,7 +219,7 @@ struct StudioCompletionView: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: length)
+            .strandHaptic(.selection, trigger: length)
             .transition(.opacity)
         } else {
             Button {
@@ -300,7 +300,7 @@ struct StudioEffortPicker: View {
             .foregroundStyle(ForgeColor.secondary)
             .accessibilityHidden(true)
         }
-        .sensoryFeedback(.selection, trigger: value)
+        .strandHaptic(.selection, trigger: value)
     }
 
     private func circle(_ n: Int) -> some View {

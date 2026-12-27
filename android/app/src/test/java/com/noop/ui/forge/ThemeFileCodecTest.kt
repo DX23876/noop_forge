@@ -106,4 +106,16 @@ class ThemeFileCodecTest {
         assertEquals("gauge", wire.getString("ringStyle"))
         assertEquals(1.2, wire.getDouble("ringThickness"), 0.0)
     }
+
+    @Test fun theDraftCarriesHowChartsAndStagesAreDrawn() {
+        val base = ThemeCatalog.colorful
+        val drawn = base.copy(charts = ThemeCharts(line = ThemeLineInk.NEUTRAL, lineWidth = 3.5f, endPoint = false, gridWidth = 0f),
+                              sleepStages = ThemeSleepStages(mark = ThemeStageMark.HEIGHT))
+        val wire = ThemeDraft.of(drawn, prefersDark = false).wire()
+        assertEquals("neutral", wire.getString("chartLine"))
+        assertEquals(3.5, wire.getDouble("chartLineWidth"), 0.0)
+        assertEquals(false, wire.getBoolean("chartDot"))
+        assertEquals(false, wire.getBoolean("chartGrid"))
+        assertEquals("height", wire.getString("stageMark"))
+    }
 }

@@ -39,7 +39,7 @@ internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchR
             val page = table?.search?.get(d.page)
             listOf(context.getString(d.titleRes)) + d.keywords + (page?.let { listOf(it.title) + it.keywords } ?: emptyList())
         } +
-            settings.map { listOf(context.getString(it.titleRes)) + it.keywords }
+            settings.map { listOf(it.title(context)) + it.keywords }
     }
     fun results(hit: (Int) -> Boolean, guide: CoreHelp.Page?, settled: Boolean): SearchResults {
         val firstSetting = metrics.size + screens.size
@@ -51,7 +51,7 @@ internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchR
                 .sortedByDescending { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) },
             settings.filterIndexed { i, _ -> hit(firstSetting + i) }.take(6),
             guide?.sections.orEmpty().flatMap { it.topics }.take(3), guide?.labels?.get("showMe").orEmpty(),
-            settingsFirst = !named && settings.any { context.getString(it.titleRes).contains(query, ignoreCase = true) }, settled)
+            settingsFirst = !named && settings.any { it.title(context).contains(query, ignoreCase = true) }, settled)
     }
     // Each letter drew the list twice, once from the typed letters and once from the core's answer. The last answer stays
     // until the next one is there, so a letter costs one drawing; only the very first shows the typed letters' own hits.

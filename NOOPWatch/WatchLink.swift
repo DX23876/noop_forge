@@ -217,7 +217,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     private func showCompanionNotice(_ text: String) {
-        WKInterfaceDevice.current().play(.failure)
+        StrandHaptic.warning.play()
         companionNotice = text
         companionNoticeItem?.cancel()
         let item = DispatchWorkItem { [weak self] in self?.companionNotice = nil }

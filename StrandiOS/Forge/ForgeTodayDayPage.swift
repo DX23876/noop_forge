@@ -128,7 +128,7 @@ struct ForgeTodayDayPage: View {
         .forgeDetailBar(title: ForgeScoreDayBar.title(day), showsTitle: scrolledPast)
         .environment(\.forgeScoreDay, control)
         .task(id: "\(day)|\(repo.refreshSeq)") { await load(day) }
-        .sensoryFeedback(.selection, trigger: day)
+        .strandHaptic(.selection, trigger: day)
     }
 
     /// Every calendar day, not only the scored ones: a day without a night still has steps and workouts.
