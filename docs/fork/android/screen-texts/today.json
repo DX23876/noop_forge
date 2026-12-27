@@ -175,5 +175,7 @@
   {"text": "Stress is estimated from your heart rate over the hours. It describes load on your body, not a judgement.", "file": "ForgeTodayWidgets.swift", "why": "open"},
   {"text": "Reading your vitals…", "file": "ForgeVitalsReadout.swift", "why": "open"},
   {"text": "{} of {} in range", "file": "ForgeVitalsReadout.swift", "why": "open"},
-  {"text": "{} out of {}", "file": "LiquidTodayView.swift", "why": "unshown: the Forge Today draws its own rings; Liquid Today is not reachable"}
+  {"text": "{} out of {}", "file": "LiquidTodayView.swift", "why": "unshown: the Forge Today draws its own rings; Liquid Today is not reachable"},
+  {"text": "Syncing strap history, {} parts, {}", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"},
+  {"text": "Syncing strap history, {} parts", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"}
 ]}

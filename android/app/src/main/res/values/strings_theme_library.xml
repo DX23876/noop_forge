@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your themes (theme library, editor and font picker): the iOS wording and its translations. -->
 <resources>
-    <string name="tl_note_dark">This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.</string>
-    <string name="tl_note_light">This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.</string>
 </resources>

@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your themes (theme library, editor and font picker): the iOS wording and its translations. -->
 <resources>
-    <string name="tl_note_dark">Ten motyw przełącza się między jasnym a ciemnym razem z telefonem. Edytujesz jego ciemną wersję. Jeśli zmienisz kolor lub ten wybór, motyw pozostanie ciemny.</string>
-    <string name="tl_note_light">Ten motyw przełącza się między jasnym a ciemnym razem z telefonem. Edytujesz jego jasną wersję. Jeśli zmienisz kolor lub ten wybór, motyw pozostanie jasny.</string>
 </resources>

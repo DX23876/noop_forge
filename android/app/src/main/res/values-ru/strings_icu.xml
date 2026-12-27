@@ -1,22 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="icu_intro">Отправляй свои показатели и тренировки в собственный аккаунт intervals.icu, а активности и план забирай обратно.</string>
-    <string name="icu_ds_subtitle">Отправляй показатели и тренировки в собственный аккаунт intervals.icu, а активности и план забирай обратно.</string>
     <string name="icu_open">Открыть intervals.icu</string>
-    <string name="icu_error_not_connected">Нет подключения к intervals.icu.</string>
     <string name="icu_error_busy">Другая отправка ещё идёт. Попробуй через минуту.</string>
-    <string name="icu_error_other">Не получилось. Попробуй позже.</string>
     <string name="icu_mode_runs">Запуск</string>
-    <string name="icu_mode_morning">Каждое утро автоматически</string>
     <string name="icu_last_run">Последний запуск: %1$s</string>
     <string name="icu_last_error">Последняя попытка: %1$s</string>
     <string name="icu_failing_days">Это не работает уже три дня. Проверь подключение выше.</string>
     <string name="icu_wellness_blurb">Одна запись в день. Уходят только показатели, которые есть у Forge и которые включены; то, что ты ввёл в intervals.icu сам, не перезаписывается.</string>
-    <string name="icu_field_sleeping_hr">Пульс во сне</string>
     <string name="icu_preview_title">Что будет отправлено</string>
     <string name="icu_preview_two_days">Вчера и сегодня</string>
     <string name="icu_preview_nothing_day">За этот день нечего отправлять.</string>
-    <string name="icu_preview_empty">За эти дни нечего отправлять.</string>
     <string name="icu_already_sent">Всё уже актуально. Новых данных для отправки нет.</string>
     <plurals name="icu_sent_days">
         <item quantity="one">Отправлено: %d день</item>
@@ -25,10 +18,6 @@
         <item quantity="other">Отправлено: %d дня</item>
     </plurals>
     <string name="icu_upload_result">Загружено: %1$d, пропущено: %2$d</string>
-    <string name="icu_plan_empty">В ближайшие 14 дней нет запланированных тренировок.</string>
-    <string name="icu_plan_guided">Forge ведёт по пульсу</string>
-    <string name="icu_reason_unreadable">Нет читаемых шагов.</string>
     <string name="icu_ledger_empty">Пока ничего не отправлено.</string>
     <string name="icu_workout_sent_on">Отправлено в intervals.icu: %1$s</string>
-    <string name="icu_refused_from_intervals">Пришла из intervals.icu.</string>
 </resources>

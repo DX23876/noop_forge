@@ -1,26 +1,16 @@
-{"open_at_most": 24, "strings": [
-  {"name": "icu_intro", "why": "open"},
-  {"name": "icu_error_not_connected", "why": "open"},
+{"open_at_most": 14, "strings": [
   {"name": "icu_error_busy", "why": "open"},
-  {"name": "icu_error_other", "why": "open"},
   {"name": "icu_mode_runs", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
-  {"name": "icu_mode_morning", "why": "open"},
   {"name": "icu_last_run", "why": "open"},
   {"name": "icu_last_error", "why": "open"},
   {"name": "icu_failing_days", "why": "open"},
   {"name": "icu_wellness_blurb", "why": "open"},
-  {"name": "icu_field_sleeping_hr", "why": "open"},
   {"name": "icu_preview_title", "why": "open"},
   {"name": "icu_preview_two_days", "why": "open"},
   {"name": "icu_preview_nothing_day", "why": "open"},
-  {"name": "icu_preview_empty", "why": "open"},
   {"name": "icu_already_sent", "why": "open"},
   {"name": "icu_sent_days", "why": "open"},
   {"name": "icu_upload_result", "why": "open"},
-  {"name": "icu_plan_empty", "why": "open"},
-  {"name": "icu_plan_guided", "why": "open"},
-  {"name": "icu_reason_unreadable", "why": "open"},
   {"name": "icu_ledger_empty", "why": "open"},
-  {"name": "icu_workout_sent_on", "why": "open"},
-  {"name": "icu_refused_from_intervals", "why": "open"}
+  {"name": "icu_workout_sent_on", "why": "open"}
 ]}
