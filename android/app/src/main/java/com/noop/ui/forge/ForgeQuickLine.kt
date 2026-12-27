@@ -343,7 +343,9 @@ private suspend fun store(app: Context, viewModel: AppViewModel, entry: QuickLin
             return QuickLineOutcome.Stored(QuickLineUndo.Workout(row))
         }
     }
-    val answer = CoreInput.save(app, entry.item, entry.id, (app as NoopApplication).activeDeviceId).json ?: return QuickLineOutcome.Failed
+    // Blood pressure and pulse belong to the health records, which are kept under one id here; body measures follow the strap in use.
+    val deviceId = if (said.str("kind") == "bodyMeasure") (app as NoopApplication).activeDeviceId else com.noop.ui.LAB_STRAP_DEVICE_ID
+    val answer = CoreInput.save(app, entry.item, entry.id, deviceId).json ?: return QuickLineOutcome.Failed
     answer.str("refusal")?.let { return QuickLineOutcome.Refused(it) }
     val receipt = answer.optJSONObject("receipt") ?: return QuickLineOutcome.Failed
     if (receipt.optBoolean("already")) return QuickLineOutcome.Stored(null)

@@ -33,6 +33,23 @@ object CoreInput {
     suspend fun lab(context: Context, text: String): CoreAnswer = CoreAsk.ask(context, "input.lab", args("text" to text))
     /** A photo wants two [readings] of the same sheet; with one, every value asks. */
     suspend fun lab(context: Context, readings: List<List<Word>>): CoreAnswer = CoreAsk.ask(context, "input.lab",
-        args("readings" to JSONArray(readings.map { words -> JSONArray(words.map { w ->
-            args("text" to w.text, "x" to w.x, "y" to w.y, "width" to w.width, "height" to w.height, "confidence" to w.confidence, "page" to w.page) }) })))
+        args("readings" to json(readings)))
+    private fun json(readings: List<List<Word>>) = JSONArray(readings.map { words -> JSONArray(words.map { w ->
+        args("text" to w.text, "x" to w.x, "y" to w.y, "width" to w.width, "height" to w.height, "confidence" to w.confidence, "page" to w.page) }) })
+
+    // The review of a report (`LabReportSheet`): the sheet goes back as it came.
+
+    /** What was read as rows, notes and `words`. [readings]: every page recognised twice. Without anything it brings the words alone. */
+    suspend fun report(context: Context, deviceId: String, readings: List<List<Word>>? = null, pages: Int = 0, demo: Boolean = false): CoreAnswer =
+        CoreAsk.ask(context, "input.report", args("readings" to readings?.let(::json), "deviceId" to deviceId, "pages" to pages, "demo" to demo))
+    suspend fun reportDay(context: Context, deviceId: String, sheet: JSONObject, day: String): CoreAnswer =
+        CoreAsk.ask(context, "input.reportDay", args("sheet" to sheet, "day" to day, "deviceId" to deviceId))
+    /** The row with the number the wearer typed; null when it is none a person can have. */
+    suspend fun reportValue(context: Context, value: JSONObject, typed: String): JSONObject? =
+        CoreAsk.ask(context, "input.reportValue", args("value" to value, "typed" to typed)).json?.optJSONObject("value")
+    /** Stores the ticked rows: `receipt`, or a `refusal`. */
+    suspend fun reportSave(context: Context, deviceId: String, sheet: JSONObject, ticked: Collection<String>): CoreAnswer =
+        CoreAsk.ask(context, "input.reportSave", args("sheet" to sheet, "ticked" to ticked.toList(), "deviceId" to deviceId))
+    suspend fun reportUndo(context: Context, receipt: JSONObject): Boolean =
+        CoreAsk.ask(context, "input.reportUndo", args("receipt" to receipt)).json?.optBoolean("ok") == true
 }

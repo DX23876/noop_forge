@@ -6,7 +6,7 @@ import WhoopStore
 
 /// The bridge to the three readers of what the wearer says, types or photographs: a spoken set (`SpokenSet`), one line for
 /// anything (`QuickLine`) and a lab report (`LabReport`). Every answer is a proposal; none of these operations stores
-/// anything. The store is only read, for exercise names and foods.
+/// anything until the wearer says yes to a card (`input.save`) or to the ticked values of a report (`input.reportSave`).
 enum CoreInput {
     struct SetWire: Encodable {
         /// Best first. Empty: not understood, `refusal` says why.
@@ -106,8 +106,48 @@ enum CoreInput {
                 names: Dictionary(uniqueKeysWithValues: keys.compactMap { key in
                     MarkerCatalog.definition(for: key).map { (key, .init(name: $0.displayName.localizedCatalogValue, decimals: $0.decimals)) }
                 })))
+        case "input.report", "input.reportDay", "input.reportValue", "input.reportSave", "input.reportUndo": return await report(op, args, language: language, store: store)
         case "input.cards", "input.fill", "input.save", "input.undo": return await sheet(op, args, language: language, store: store)
         default: return nil
+        }
+    }
+
+    // MARK: The review of a lab report (`LabReportSheet`)
+
+    private struct ReportSavedWire: Encodable { var receipt: LabReportSheet.Receipt?; var refusal: String? }
+
+    private static func report(_ op: String, _ args: [String: Any], language: String, store: WhoopStore?) async -> String? {
+        if op == "input.reportUndo" {
+            // {receipt}
+            guard let receipt = CoreMath.decode(LabReportSheet.Receipt.self, args["receipt"]), let store else { return failed("receipt could not be read") }
+            return CoreRead.json(["ok": await LabReportSheet.undo(receipt, store: store)])
+        }
+        if op == "input.reportValue" {
+            // {value, typed}: the row with the number the wearer typed, or an empty answer when it is none.
+            guard let value = CoreMath.decode(LabReportSheet.Value.self, args["value"]) else { return failed("value could not be read") }
+            return CoreRead.json(["value": LabReportSheet.corrected(value, typed: args["typed"] as? String ?? "")])
+        }
+        guard let deviceId = args["deviceId"] as? String else { return failed("deviceId is missing") }
+        if op == "input.report" {
+            // {text} or {readings}, or {demo: true}; pages: how many the file has. An empty request brings the words alone.
+            let answer: LabReport.Answer
+            if let given = args["readings"], !(given is NSNull) {
+                guard let readings = words(given) else { return failed("readings could not be read") }
+                answer = LabReport.read(scans: readings, language: language)
+            } else { answer = LabReport.read(args["demo"] as? Bool == true ? LabReportSheet.demoText : args["text"] as? String ?? "", language: language) }
+            return CoreRead.json(await LabReportSheet.read(answer, pages: (args["pages"] as? NSNumber)?.intValue ?? 0, store: store, deviceId: deviceId))
+        }
+        guard let sheet = CoreMath.decode(LabReportSheet.Sheet.self, args["sheet"]) else { return failed("sheet could not be read") }
+        if op == "input.reportDay" {
+            // {sheet, day}
+            return CoreRead.json(await LabReportSheet.on(args["day"] as? String ?? "", sheet, store: store, deviceId: deviceId))
+        }
+        // {sheet, ticked: [id]}
+        guard let store else { return CoreRead.json(["error": "noStore"]) }
+        switch await LabReportSheet.save(sheet, ticked: Set(args["ticked"] as? [String] ?? []), store: store, deviceId: deviceId) {
+        case .stored(let receipt): return CoreRead.json(ReportSavedWire(receipt: receipt))
+        case .refused(let why): return CoreRead.json(ReportSavedWire(refusal: why))
+        case .failed: return CoreRead.json(["error": "write"])
         }
     }
 

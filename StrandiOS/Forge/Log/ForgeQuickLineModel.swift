@@ -109,7 +109,7 @@ final class ForgeQuickLineModel: ObservableObject {
             return .undo(.water(entry.id, day: day))
         case .caffeine:
             guard let mg = QuickLineSheet.milligrams(item),
-                  await QuickLogWidgetBridge.store(repo: repo, id: QuickLog.coffee, token: entry.id.uuidString, amount: mg, unit: "mg", scale: nil, at: at) != nil
+                  await QuickLogWidgetBridge.store(repo: repo, id: QuickLog.coffee, token: entry.id.uuidString, amount: mg, unit: QuickLineSheet.caffeineUnit, scale: nil, at: at) != nil
             else { return nil }
             return .undo(.caffeine(entry.id))
         case .weight:

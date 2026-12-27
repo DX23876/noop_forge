@@ -100,8 +100,13 @@ enum QuickLineSheet {
         var pages = ["medication": String(localized: "Open your medicines"), "sleep": String(localized: "Add sleep"), "food": String(localized: "Search foods")]
     }
 
-    /// Milligrams of a coffee or a cola whose number is known, for the caffeine curve.
-    static func milligrams(_ item: Item) -> Double? { preset(item.entry.id, of: "caffeine").flatMap { each in item.entry.count.map { each * $0 } } }
+    /// The field of `fill` that takes the moment, in unix seconds, and the unit the caffeine curve counts in.
+    static let timeField = "time", caffeineUnit = "mg"
+
+    /// Milligrams of a coffee or a cola whose number is known, or the ones that were said, for the caffeine curve.
+    static func milligrams(_ item: Item) -> Double? {
+        item.entry.kind == .journal ? item.entry.amount : preset(item.entry.id, of: "caffeine").flatMap { each in item.entry.count.map { each * $0 } }
+    }
 
     // MARK: Reading
 
@@ -310,7 +315,10 @@ enum QuickLineSheet {
             if out.value.isEmpty { out.value = "?" }
             out.now = false
             if entry.missing.contains(.minutes) { out.question = ask("minutes", String(localized: "How long was it?"), unit: "min", number: true) }
-        case .journal: journal(item, &out, language: language)
+        case .journal:
+            journal(item, &out, language: language)
+            // "80 mg caffeine at three" belongs on the curve like a coffee does.
+            if entry.id == "caffeine", entry.answer != false, entry.amount != nil, entry.unit == caffeineUnit, item.at != nil { out.route = .caffeine }
         case .nightFeel:
             out.title = String(localized: "Last night")
             out.value = switch Int(entry.amount ?? 2) { case 1: String(localized: "Poorly"); case 3: String(localized: "Rested"); default: String(localized: "Okay") }

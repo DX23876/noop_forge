@@ -1,4 +1,4 @@
-{"open_at_most": 273, "texts": [
+{"open_at_most": 272, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -202,7 +202,6 @@
   {"text": "Already a goal: {}", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Customize", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "What do you want to reach?", "file": "PeriodGoalSetupView.swift", "why": "open"},
-  {"text": "How much?", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Fine-tune", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "This is how it will look", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Weekly goals shape your week. Monthly goals give it room.", "file": "PeriodGoalSetupView.swift", "why": "open"},

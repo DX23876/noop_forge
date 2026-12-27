@@ -220,7 +220,7 @@ private struct ForgeQuickLineCard: View {
 
     private var when: some View {
         DatePicker(selection: Binding(get: { Date(timeIntervalSince1970: TimeInterval(entry.card.at ?? 0)) },
-                                      set: { _ = fill("time", String(Int($0.timeIntervalSince1970))) }), in: ...Date()) {
+                                      set: { _ = fill(QuickLineSheet.timeField, String(Int($0.timeIntervalSince1970))) }), in: ...Date()) {
             Text(verbatim: words.when).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
         }
         .tint(ForgeColor.accent)
