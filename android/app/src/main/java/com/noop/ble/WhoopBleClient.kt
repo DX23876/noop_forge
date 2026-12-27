@@ -4821,6 +4821,13 @@ class WhoopBleClient(
         val device = runCatching { adp.getRemoteDevice(address) }.getOrNull() ?: return
         selectedModel = model
         intentionalDisconnect = false
+        if (runCatching { !adp.isEnabled }.getOrDefault(false)) {
+            // Nothing can connect yet. Remembered, so [onBluetoothRadioOn] goes straight to this strap instead of
+            // searching for any strap of the family.
+            lastDevice = device
+            log("Bluetooth is off, connecting to your saved ${model.displayName} once it is on")
+            return
+        }
         log("Auto-reconnecting to your saved ${model.displayName}…")
         // #1030 (ryanbr): a targeted reconnect supersedes any pending involuntary backoff timer.
         cancelPendingReconnect()

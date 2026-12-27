@@ -1635,6 +1635,7 @@ object NoopPrefs {
         of(context).edit()
             .putString(KEY_LAST_DEVICE_ADDR, address)
             .putString(KEY_LAST_DEVICE_MODEL, model.name)
+            .remove(KEY_DISCONNECTED_BY_WEARER)
             .apply()
     }
 
@@ -1645,6 +1646,16 @@ object NoopPrefs {
             ?.let { name -> runCatching { WhoopModel.valueOf(name) }.getOrNull() }
             ?: WhoopModel.WHOOP4
         return addr to model
+    }
+
+    /** The wearer tapped Disconnect. Kept until the next connection, so a phone restart does not undo it
+     *  ([com.noop.ble.BackgroundReconnect]). */
+    private const val KEY_DISCONNECTED_BY_WEARER = "noop.disconnectedByWearer"
+
+    fun disconnectedByWearer(context: Context): Boolean = of(context).getBoolean(KEY_DISCONNECTED_BY_WEARER, false)
+
+    fun setDisconnectedByWearer(context: Context) {
+        of(context).edit().putBoolean(KEY_DISCONNECTED_BY_WEARER, true).apply()
     }
 
     fun clearLastDevice(context: Context) {
