@@ -9437,6 +9437,7 @@
   "An AgeLess age of %.1f would take at least one week of these steps, and then keeping them.": "Una edad AgeLess de %.1f requeriría al menos una semana con estos pasos, y después mantenerlos.",
   "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them.": "Una edad AgeLess de %.1f requeriría al menos %lld semanas con estos pasos, y después mantenerlos.",
   "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks.": "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras unas %lld semanas.",
+  "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about one week.": "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras una semana aproximadamente.",
   "These measures would not make your AgeLess age any younger.": "Estas medidas no harían tu edad AgeLess más joven.",
   "Each week, %lld minutes more sleep a night than the week before": "Cada semana, %lld minutos más de sueño por noche que la semana anterior",
   "Each week, go to bed and get up a little closer to the same times (%.1f points more regular)": "Cada semana, acuéstate y levántate a horas un poco más parecidas (%.1f puntos más regular)",

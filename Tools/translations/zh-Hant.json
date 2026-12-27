@@ -9578,6 +9578,7 @@
   "An AgeLess age of %.1f would take at least one week of these steps, and then keeping them.": "要達到 %.1f 的 AgeLess 年齡，這些步驟至少需要堅持一週，之後還要繼續保持。",
   "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them.": "要達到 %.1f 的 AgeLess 年齡，這些步驟至少需要堅持 %lld 週，之後還要繼續保持。",
   "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks.": "%.1f 超出了這些步驟堅持一年能達到的程度。最接近的是 %.1f，大約需要 %lld 週。",
+  "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about one week.": "%.1f 超出了這些步驟堅持一年能達到的程度。最接近的是 %.1f，大約需要一週。",
   "These measures would not make your AgeLess age any younger.": "這些措施不會讓你的 AgeLess 年齡變得更年輕。",
   "Each week, %lld minutes more sleep a night than the week before": "每週每晚比前一週多睡 %lld 分鐘",
   "Each week, go to bed and get up a little closer to the same times (%.1f points more regular)": "每週讓上床和起床的時間更接近一點（規律性提高 %.1f 分）",

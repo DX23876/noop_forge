@@ -27,7 +27,8 @@ public enum AgeSlidersText {
             return w.weeks == 1 ? CatalogPhrase("ageSliders.wayOne", "An AgeLess age of %.1f would take at least one week of these steps, and then keeping them.", [.double(wished)])
                 : CatalogPhrase("ageSliders.way", "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them.", [.double(wished), .int(w.weeks)])
         case .tooFar(let w):
-            return CatalogPhrase("ageSliders.tooFar", "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks.", [.double(wished), .double(w.age), .int(w.weeks)])
+            return w.weeks == 1 ? CatalogPhrase("ageSliders.tooFarOne", "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about one week.", [.double(wished), .double(w.age)])
+                : CatalogPhrase("ageSliders.tooFar", "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks.", [.double(wished), .double(w.age), .int(w.weeks)])
         case .nothingToGain: return CatalogPhrase("ageSliders.nothing", "These measures would not make your AgeLess age any younger.")
         }
     }

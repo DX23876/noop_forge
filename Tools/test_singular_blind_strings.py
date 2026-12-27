@@ -64,8 +64,13 @@ def apple_singular_blind() -> list[str]:
         path = ROOT / rel
         if not path.exists():
             continue
-        for key, entry in json.loads(path.read_text(encoding="utf-8")).get("strings", {}).items():
+        strings = json.loads(path.read_text(encoding="utf-8")).get("strings", {})
+        for key, entry in strings.items():
             if not singular_blind(key):
+                continue
+            # The code picks the wording for one itself ("one week"): the way for a text with a second number, where the
+            # catalogue cannot tell which number the plural follows (`test_catalogue_plurals`).
+            if COUNT.sub(lambda m: "one " + m.group(0).split()[-1][:-1], key) in strings:
                 continue
             # An entry that carries plural variations anywhere has been dealt with.
             if '"plural"' in json.dumps(entry):

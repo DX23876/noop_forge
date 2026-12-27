@@ -1062642,6 +1062642,70 @@
         }
       }
     },
+    "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about one week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f ist weiter, als ein Jahr mit diesen Schritten führen würde. Am nächsten käme %.1f, nach etwa einer Woche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about one week."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f está más lejos de lo que llevaría un año con estos pasos. Lo más cercano sería %.1f, tras una semana aproximadamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f va plus loin que ce qu'un an de ces mesures permettrait. Le plus proche serait %.1f, après environ une semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f è oltre quello a cui porterebbe un anno di questi passi. Il più vicino sarebbe %.1f, dopo circa una settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f jest dalej, niż zaprowadziłby rok tych kroków. Najbliżej byłoby %.1f, po około tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f vai além do que um ano com estes passos alcançaria. O mais próximo seria %.1f, após cerca de uma semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f 超出了这些步骤坚持一年能达到的程度。最接近的是 %.1f，大约需要一周。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f 超出了這些步驟堅持一年能達到的程度。最接近的是 %.1f，大約需要一週。"
+          }
+        }
+      }
+    },
     "These measures would not make your AgeLess age any younger." : {
       "localizations" : {
         "de" : {

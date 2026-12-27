@@ -9416,6 +9416,7 @@
   "An AgeLess age of %.1f would take at least one week of these steps, and then keeping them.": "Чтобы достичь возраста AgeLess %.1f, нужна как минимум одна неделя этих шагов, а потом их нужно сохранять.",
   "An AgeLess age of %.1f would take at least %lld weeks of these steps, and then keeping them.": "Чтобы достичь возраста AgeLess %.1f, нужно как минимум %lld нед. этих шагов, а потом их нужно сохранять.",
   "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about %lld weeks.": "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через %lld нед.",
+  "%.1f is further than a year of these steps would lead. The nearest would be %.1f, after about one week.": "%.1f дальше, чем приведёт год этих шагов. Ближе всего было бы %.1f, примерно через неделю.",
   "These measures would not make your AgeLess age any younger.": "Эти меры не сделали бы твой возраст AgeLess моложе.",
   "Each week, %lld minutes more sleep a night than the week before": "Каждую неделю на %lld мин больше сна за ночь, чем на прошлой неделе",
   "Each week, go to bed and get up a little closer to the same times (%.1f points more regular)": "Каждую неделю ложись и вставай в чуть более близкое время (на %.1f балла регулярнее)",
