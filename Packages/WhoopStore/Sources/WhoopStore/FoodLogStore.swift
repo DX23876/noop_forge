@@ -170,6 +170,19 @@ public struct FoodSavedMeal: Equatable, Sendable, Identifiable {
     }
 }
 
+/// The food the wearer means by a word they type, chosen by swapping what a typed meal or a pasted recipe was read as
+/// (v135). `place` says where, since a recipe's "Reis" is dry and a plate's is cooked.
+public struct FoodChoice: Equatable, Sendable {
+    public var place: String
+    public var word: String
+    public var foodId: String
+    public var chosenAt: Int
+
+    public init(place: String, word: String, foodId: String, chosenAt: Int) {
+        self.place = place; self.word = word; self.foodId = foodId; self.chosenAt = chosenAt
+    }
+}
+
 /// A food the wearer starred, by its catalogue or custom id.
 public struct FoodFavourite: Equatable, Sendable {
     public var foodId: String
@@ -597,6 +610,34 @@ extension WhoopStore {
         try syncRead { db in
             try Row.fetchAll(db, sql: "SELECT * FROM foodFavourite ORDER BY addedAt DESC, foodId").map {
                 FoodFavourite(foodId: $0["foodId"], name: $0["name"], addedAt: $0["addedAt"])
+            }
+        }
+    }
+
+    // MARK: - Choices
+
+    static func createFoodChoiceTable(_ db: Database) throws {
+        try db.create(table: "foodChoice") { t in
+            t.column("place", .text).notNull()
+            t.column("word", .text).notNull()
+            t.column("foodId", .text).notNull()
+            t.column("chosenAt", .integer).notNull()
+            t.primaryKey(["place", "word"])
+        }
+    }
+
+    /// Remembers one choice, in place of an earlier one for the same word.
+    public func setFoodChoice(_ choice: FoodChoice) async throws {
+        try syncWrite { db in
+            try db.execute(sql: "INSERT OR REPLACE INTO foodChoice (place, word, foodId, chosenAt) VALUES (?, ?, ?, ?)",
+                           arguments: [choice.place, choice.word, choice.foodId, choice.chosenAt])
+        }
+    }
+
+    public func foodChoices() async throws -> [FoodChoice] {
+        try syncRead { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM foodChoice ORDER BY chosenAt DESC, place, word").map {
+                FoodChoice(place: $0["place"], word: $0["word"], foodId: $0["foodId"], chosenAt: $0["chosenAt"])
             }
         }
     }

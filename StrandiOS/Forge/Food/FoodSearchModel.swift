@@ -63,6 +63,16 @@ final class FoodSearchModel {
         }
     }
 
+    /// Puts another food in a line of the typed meal, and remembers it for the word, so it leads the next time.
+    func swapPhrase(at index: Int, to food: FoodItem, repo: Repository) {
+        guard let line = phrase?.lines.indices.contains(index) == true ? phrase?.lines[index] : nil else { return }
+        phrase?.lines[index] = line.swapped(to: food.id)
+        Task {
+            guard let store = await repo.storeHandle() else { return }
+            await FoodShelf.remember(store: store, word: line.word, foodId: food.id, place: .meal)
+        }
+    }
+
     func loadLists(repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
         let recent = await FoodLibrary.recents(store: store)

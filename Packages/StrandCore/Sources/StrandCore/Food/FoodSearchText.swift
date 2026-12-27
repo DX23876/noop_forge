@@ -29,8 +29,13 @@ public enum FoodSearchText {
     public static func tokens(_ text: String) -> [String] {
         var seen = Set<String>()
         return normalised(text).split(separator: " ").map(String.init).filter {
-            $0.count >= minTokenLength && seen.insert($0).inserted
+            ($0.count >= minTokenLength || isHan($0)) && seen.insert($0).inserted
         }
+    }
+
+    /// One Chinese character is a whole word ("蛋", egg).
+    private static func isHan(_ token: String) -> Bool {
+        token.unicodeScalars.first.map { (0x4E00...0x9FFF).contains($0.value) } ?? false
     }
 
     /// Neighbouring words written together ("hafer flocken" also as "haferflocken"), because a catalogue may
@@ -86,14 +91,14 @@ public enum FoodSearchText {
         return previous.min() ?? a.count
     }
 
-    /// Latin letters with marks, to their base letters. Covers the languages Open Food Facts has most
+    /// Letters with marks, to their base letters. Covers the languages Open Food Facts has most
     /// products in; any other letter is kept as it is.
     static let fold: [Unicode.Scalar: String] = {
         let pairs: [(String, String)] = [
             ("àáâãäåāăą", "a"), ("æ", "ae"), ("çćĉċč", "c"), ("ďđ", "d"), ("èéêëēĕėęě", "e"),
             ("ĝğġģ", "g"), ("ĥħ", "h"), ("ìíîïĩīĭįı", "i"), ("ĵ", "j"), ("ķ", "k"), ("ĺļľŀł", "l"),
             ("ñńņňŉ", "n"), ("òóôõöøōŏő", "o"), ("œ", "oe"), ("ŕŗř", "r"), ("śŝşšș", "s"), ("ß", "ss"),
-            ("ţťŧț", "t"), ("ùúûüũūŭůűų", "u"), ("ŵ", "w"), ("ýÿŷ", "y"), ("źżž", "z"), ("þ", "th"), ("ð", "d"),
+            ("ţťŧț", "t"), ("ùúûüũūŭůűų", "u"), ("ŵ", "w"), ("ýÿŷ", "y"), ("źżž", "z"), ("þ", "th"), ("ð", "d"), ("ё", "е"),
         ]
         var table: [Unicode.Scalar: String] = [:]
         for (letters, base) in pairs {

@@ -310,4 +310,15 @@ final class FoodLogStoreTests: XCTestCase {
         let first = try await store.earliestFoodLogDay()
         XCTAssertEqual(first, "2023-01-09")
     }
+
+    /// v135: one remembered food per word and place; choosing again replaces it.
+    func testAFoodChoiceIsKeptPerWordAndPlace() async throws {
+        let store = try await WhoopStore.inMemory()
+        let milk = FoodChoice(place: "meal", word: "milch", foodId: "bls:M111300", chosenAt: 1)
+        let oat = FoodChoice(place: "meal", word: "milch", foodId: "bls:C660000", chosenAt: 3)
+        let recipe = FoodChoice(place: "recipe", word: "milch", foodId: "bls:M111200", chosenAt: 2)
+        for choice in [milk, recipe, oat] { try await store.setFoodChoice(choice) }
+        let kept = try await store.foodChoices()
+        XCTAssertEqual(kept, [oat, recipe])
+    }
 }

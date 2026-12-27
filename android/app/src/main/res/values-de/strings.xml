@@ -5115,6 +5115,7 @@
     <string name="food_nutrients_estimated">%1$d %% geschätzt</string>
     <string name="food_nutrients_mostly_model">Vor allem eine Schätzung deines Coaches, deshalb nicht bewertet.</string>
     <string name="food_estimated_ai_note">%1$d Vitamine und Mineralstoffe sind eine Schätzung deines Coaches. Kein Lebensmittel im Bundeslebensmittelschlüssel war ähnlich genug. Nimm sie als grobe Werte.</string>
+    <string name="food_caffeine_typical">Koffein ist ein typischer Wert, nach USDA FoodData Central. Wie stark deins ist, kann deutlich abweichen.</string>
     <string name="food_other_intake">Dein Energieplan zählt für diesen Tag %1$s kcal aus %2$s. Sobald du hier Mahlzeiten loggst, zählen diese.</string>
     <string name="food_other_manual">dem Wert, den du eingetragen hast</string>
     <string name="food_other_csv">einem CSV-Import</string>

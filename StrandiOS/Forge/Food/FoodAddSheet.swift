@@ -86,7 +86,7 @@ struct FoodAddSheet: View {
                         }
                     }
                 } else {
-                    if let phrase = search.phrase { FoodPhraseSection(reading: phrase, add: addPhrase) }
+                    if let phrase = search.phrase { FoodPhraseSection(reading: phrase, swap: swapPhrase, add: addPhrase) }
                     FoodListSection(items: search.local, empty: nil, lastGrams: search.lastGrams,
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                     if mode == .online {
@@ -312,6 +312,7 @@ struct FoodAddSheet: View {
     private func addLine(_ line: FoodCartLine) { cart.append(line) }
     private func addLines(_ lines: [FoodCartLine]) { cart.append(contentsOf: lines) }
     /// A typed meal goes into the cart, where every amount is still open to change, and the field is free again.
+    private func swapPhrase(at index: Int, to food: FoodItem) { search.swapPhrase(at: index, to: food, repo: repo) }
     private func addPhrase(_ reading: FoodPhrase.Reading) {
         cart.append(contentsOf: reading.lines.map { FoodCartLine(item: $0.item, grams: $0.grams, portionLabel: $0.portionLabel) })
         search.query = ""

@@ -103,6 +103,7 @@ struct FoodPortionSheet: View {
                 }
                 Section {
                     if let note = FoodText.estimateNote(item) { Text(note) }
+                    if let note = FoodText.caffeineNote(item) { Text(note) }
                     Text(FoodText.sourceNote(item))
                 }
                 .font(.footnote).foregroundStyle(ForgeColor.secondary)

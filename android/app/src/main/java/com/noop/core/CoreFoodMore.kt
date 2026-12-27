@@ -11,7 +11,8 @@ import org.json.JSONObject
 object CoreFoodMore {
     data class RichRow(val item: CoreFood.Item, val amount: Double, val grams: Double, val portionLabel: String?)
     data class Companion(val item: CoreFood.Item, val grams: Double, val together: Int, val meals: Int)
-    data class RecipeLine(val text: String, val item: CoreFood.Item, val grams: Double, val assumed: Boolean, val alternatives: List<CoreFood.Item>)
+    data class RecipeLine(val text: String, val item: CoreFood.Item, val grams: Double, val assumed: Boolean, val word: String,
+                          val alternatives: List<CoreFood.Item>)
     data class Recipe(val name: String?, val servings: Double?, val lines: List<RecipeLine>, val unmatched: List<String>,
                       val withoutAmount: List<String>)
     /** One saved chart; [beside] is a nutrient's or a measure's key, null for a chart of one. */
@@ -69,7 +70,7 @@ object CoreFoodMore {
     fun recipe(text: String): Recipe? = call("food.recipeText", JSONObject().put("text", text))?.let { json ->
         Recipe(json.text("name"), json.number("servings"), json.objects("lines").mapNotNull { line ->
             RecipeLine(line.optString("text"), CoreFood.item(line.optJSONObject("item") ?: return@mapNotNull null), line.optDouble("grams"),
-                       line.optBoolean("assumed"), line.objects("alternatives").map(CoreFood::item))
+                       line.optBoolean("assumed"), line.optString("word"), line.objects("alternatives").map(CoreFood::item))
         }, json.texts("unmatched"), json.texts("withoutAmount"))
     }
 

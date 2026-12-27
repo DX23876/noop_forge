@@ -24,3 +24,10 @@ The food log (decision 2026-11-08) reads two catalogues. Both are named in the a
 - Product values are entered by volunteers; the app says so where it shows them.
 
 Faster logging (everyday words, household amounts, typed meals): [`LOGGING_SPEED_PLAN.md`](LOGGING_SPEED_PLAN.md).
+
+## USDA FoodData Central, SR Legacy (April 2018)
+
+- Source: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, https://fdc.nal.usda.gov
+- Licence: public domain (CC0 1.0); USDA asks to be named as the source.
+- Used for: typical caffeine (`FoodCaffeine.swift`, by NDB number) and for checking household weights
+  ([`household-weights.tsv`](household-weights.tsv)). No USDA table ships with the app.

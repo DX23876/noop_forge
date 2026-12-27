@@ -82,4 +82,15 @@ final class CoreFoodMoreTests: XCTestCase {
         XCTAssertEqual((report["energy"] as? [String: Any])?["kcal"] as? Double, 700)
         XCTAssertEqual(((report["nutrients"] as? [String: Any])?["netCarbs"] as? [String: Any])?["net"] as? Double, 80)
     }
+
+    /// A swap in the meal card is remembered for its word, and a wrong place is refused.
+    func testAChosenFoodIsRememberedOverTheWire() async throws {
+        let store = try await WhoopStore.inMemory()
+        let done = try object(await CoreFood.run("food.choose", args: ["word": "milch", "foodId": "bls:C660000", "place": "meal"], store: store))
+        XCTAssertEqual(done["ok"] as? Bool, true)
+        let kept = try await store.foodChoices()
+        XCTAssertEqual(kept.map(\.foodId), ["bls:C660000"])
+        let refused = try object(await CoreFood.run("food.choose", args: ["word": "milch", "foodId": "bls:C660000", "place": "shop"], store: store))
+        XCTAssertNotNil(refused["error"])
+    }
 }

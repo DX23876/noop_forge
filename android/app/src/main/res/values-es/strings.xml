@@ -5136,6 +5136,7 @@
     <string name="food_nutrients_estimated">%1$d %% estimado</string>
     <string name="food_nutrients_mostly_model">Sobre todo una estimación de tu coach, así que no se valora.</string>
     <string name="food_estimated_ai_note">%1$d vitaminas y minerales son una estimación de tu coach. Ningún alimento de la base alemana de nutrientes se parecía lo suficiente. Tómalos como aproximados.</string>
+    <string name="food_caffeine_typical">La cafeína es un valor típico, según USDA FoodData Central. La tuya puede ser bastante más fuerte o más suave.</string>
     <string name="food_other_intake">Tu plan energético cuenta %1$s kcal para este día a partir de %2$s. Cuando registres comidas aquí, contarán ellas.</string>
     <string name="food_other_manual">el valor que escribiste</string>
     <string name="food_other_csv">una importación CSV</string>

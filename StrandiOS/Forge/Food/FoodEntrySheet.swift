@@ -51,7 +51,8 @@ struct FoodEntrySheet: View {
                             HStack(spacing: 12) {
                                 FoodNutrientBadge(nutrient: nutrient)
                                 Text(FoodText.nutrient(nutrient))
-                                if entry.estimatedKeys.contains(nutrient.rawValue) || entry.estimatedKeys.contains(FoodEstimate.aiPrefix + nutrient.rawValue) {
+                                if entry.estimatedKeys.contains(nutrient.rawValue) || entry.estimatedKeys.contains(FoodEstimate.aiPrefix + nutrient.rawValue)
+                                    || entry.estimatedKeys.contains(FoodCaffeine.markPrefix + nutrient.rawValue) {
                                     Text("estimated").font(.caption).foregroundStyle(ForgeColor.secondary)
                                 }
                             }

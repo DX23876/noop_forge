@@ -505,12 +505,13 @@ public actor FoodCatalog {
         // No BLS row states a portion, so an everyday food gets its first household amount.
         let servingG: Double? = row["serving_g"]
         let household = source == .bls ? FoodEveryday.portions(foodId: id).first : nil
-        return FoodItem(id: id, source: source,
+        let item = FoodItem(id: id, source: source,
                         name: FoodItem.displayName(name: name, nameEn: nameEn, source: source, language: nameLanguage),
                         nameEn: nameEn, brand: text("brand"),
                         group: text("grp"), nova: row["nova"], servingG: servingG ?? household?.grams,
                         servingLabel: text("serving_label") ?? household?.label(language: nameLanguage), per100g: NutrientAmounts(amounts),
                         barcode: source == .off ? String(id.dropFirst(4)) : nil)
+        return FoodCaffeine.filled(item)
     }
 }
 

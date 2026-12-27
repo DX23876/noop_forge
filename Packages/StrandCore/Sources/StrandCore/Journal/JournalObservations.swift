@@ -429,7 +429,10 @@ public enum JournalObservations {
     /// higher-ranked source's copy is kept), everything else adds up.
     static func merged(day: String, id: String, events: [JournalEvent], provenance: JournalObservation.Provenance)
         -> JournalObservation {
-        let ordered = events.sorted { (tier($0.source), -$0.updatedTs, $0.id) < (tier($1.source), -$1.updatedTs, $1.id) }
+        // A typical amount goes last: any source that knows the amount keeps it.
+        let ordered = events.sorted {
+            (tier($0.source), isTypicalAmount($0) ? 1 : 0, -$0.updatedTs, $0.id) < (tier($1.source), isTypicalAmount($1) ? 1 : 0, -$1.updatedTs, $1.id)
+        }
         var kept: [JournalEvent] = []
         for event in ordered where !kept.contains(where: { isDuplicate($0, event) }) { kept.append(event) }
 
@@ -452,11 +455,21 @@ public enum JournalObservations {
                                   provenance: provenance, note: kept.compactMap(\.note).first)
     }
 
+    /// A food's caffeine that is typical for it, not stated (`FoodCaffeine`).
+    static func isTypicalAmount(_ event: JournalEvent) -> Bool {
+        event.externalId?.hasPrefix(JournalSources.typicalCaffeinePrefix) == true
+    }
+
     /// One event seen by two sources. An event without a time matches any time: a coffee the wearer logged
     /// without one is the same coffee a source recorded that day, if the amounts agree.
     static func isDuplicate(_ a: JournalEvent, _ b: JournalEvent) -> Bool {
         guard a.source != b.source else { return false }
-        if let ta = a.ts, let tb = b.ts, abs(ta - tb) > duplicateWindowSeconds { return false }
+        if let ta = a.ts, let tb = b.ts {
+            if abs(ta - tb) > duplicateWindowSeconds { return false }
+            // A typical amount says nothing about the cup, so it need not agree: the coffee logged as food and as
+            // caffeine is one coffee.
+            if isTypicalAmount(a) || isTypicalAmount(b) { return true }
+        }
         switch (a.amount, b.amount) {
         case (nil, nil): return true
         case let (x?, y?):

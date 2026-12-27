@@ -20,7 +20,7 @@ Measured on the bundled BLS table (7,140 foods) with everyday words:
 
 | Part | File in `Packages/StrandCore/Sources/StrandCore/Food/` |
 |---|---|
-| Everyday words, synonyms and household amounts for about 120 foods | `FoodEveryday.swift` (new) |
+| Everyday words, synonyms and household amounts, about 120 foods at first, 378 since 2026-12-27 | `FoodEveryday.swift` (new) |
 | Plurals and endings, typing errors | `FoodSearchText.variants`, `prefixDistance`, `allowedErrors` |
 | Ranking: exact word, whole word, everyday meaning, what the wearer logs often | `FoodCatalog.search`, `nameScore`, `habitScore` |
 | Own foods lead but fill at most half the list; letters inside a word come last | `FoodLibrary.search` |
@@ -35,9 +35,9 @@ switched on the text therefore goes to Open Food Facts as any other search does.
 
 Typing errors are only tried when the catalogue finds nothing, and only for words of five letters or more.
 
-**The household weights are typical rounded values from general knowledge, not from a cited table.** They are starting
-amounts the wearer changes. Check them against a source that may be used before calling them more than that. Labels are
-German or English, as the BLS names are.
+**The household weights are typical rounded values, checked against USDA measures where one exists** (since 2026-12-27,
+[`ACCURACY_AND_LANGUAGES.md`](ACCURACY_AND_LANGUAGES.md)). They are starting amounts the wearer changes. Labels speak the
+app language.
 
 ## To do before it ships
 

@@ -20,12 +20,32 @@ public enum FoodPhrase {
         public var measure: Measure
     }
 
-    public struct Line: Equatable, Sendable, Codable {
+    /// One food the words can mean, with what the typed amount weighs of it.
+    public struct Choice: Equatable, Sendable, Codable {
         public var item: FoodItem
         public var grams: Double
         public var portionLabel: String?
         /// The text gave no amount this food has a weight for, so a usual one was taken.
         public var assumed: Bool
+    }
+
+    public struct Line: Equatable, Sendable, Codable {
+        public var item: FoodItem
+        public var grams: Double
+        public var portionLabel: String?
+        public var assumed: Bool
+        /// The food as typed, under which a swap is remembered (`FoodShelf.remember`).
+        public var word: String
+        /// Other foods the word could mean, best first.
+        public var alternatives: [Choice]
+
+        /// The line with one of its other foods instead, weighed for that food; the old one stays on offer.
+        public func swapped(to id: String) -> Line {
+            guard let next = alternatives.first(where: { $0.item.id == id }) else { return self }
+            let old = Choice(item: item, grams: grams, portionLabel: portionLabel, assumed: assumed)
+            return Line(item: next.item, grams: next.grams, portionLabel: next.portionLabel, assumed: next.assumed, word: word,
+                        alternatives: [old] + alternatives.filter { $0.item.id != id })
+        }
     }
 
     public struct Reading: Equatable, Sendable, Codable {
@@ -41,23 +61,43 @@ public enum FoodPhrase {
 
     /// The most foods one line is read for; anything longer is not a meal.
     public static let maxParts = 12
+    /// The most other foods offered for one word.
+    static let maxAlternatives = 6
 
     /// Whether the text may be more than a food's name: an amount, or several foods. "Reis mit Huhn" is both, so the
     /// screens show the search's results below the meal.
-    public static func isPhrase(_ text: String) -> Bool {
-        let parts = parse(text)
+    public static func isPhrase(_ text: String, language: String = FoodCatalog.nameLanguage) -> Bool {
+        let parts = parse(text, language: language)
         return parts.count > 1 || parts.contains { $0.measure != .none }
     }
 
     // MARK: Reading the words
 
-    public static func parse(_ text: String) -> [Part] {
+    public static func parse(_ text: String, language: String = FoodCatalog.nameLanguage) -> [Part] {
+        let words = FoodPhraseWords.of(language)
         // A comma between digits is a decimal comma, every other one separates.
-        var separated = decimals(text.lowercased())
-        for (pattern, with) in [(#"[,;\n+&]"#, "|"), (#"\s(und|mit|and|with|plus)\s"#, "|")] {
-            separated = separated.replacingOccurrences(of: pattern, with: with, options: .regularExpression)
+        let separated = prepared(text, language: language).replacingOccurrences(of: #"[,;\n+&、，；＋]"#, with: "|", options: .regularExpression)
+        return separated.split(separator: "|").flatMap { piece in
+            split(String(piece), at: words.and, words, language).flatMap { split($0, at: words.with, words, language) }
+        }.compactMap { part($0, words) }.prefix(maxParts).map { $0 }
+    }
+
+    /// The foods joined by one of `joining`. An everyday name that holds the word itself ("café con leche", "oliwa z
+    /// oliwek") is one food.
+    private static func split(_ text: String, at joining: [String], _ words: FoodPhraseWords, _ language: String) -> [String] {
+        let pattern = #"\s(?:"# + joining.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|") + #")(?=\s)"#
+        let pieces = text.replacingOccurrences(of: pattern, with: " |", options: .regularExpression).split(separator: "|").map(String.init)
+        guard pieces.count > 1, let whole = part(text, words), FoodEveryday.isTerm(whole.food, language: language) else { return pieces }
+        return [text]
+    }
+
+    /// Lower case, amounts as decimal numbers, and a language's measures of several words written as one.
+    static func prepared(_ text: String, language: String) -> String {
+        var out = decimals(text.lowercased())
+        for (pattern, word) in FoodPhraseWords.of(language).spelled {
+            out = out.replacingOccurrences(of: pattern, with: word, options: .regularExpression)
         }
-        return separated.split(separator: "|").compactMap { part(String($0)) }.prefix(maxParts).map { $0 }
+        return language == "zh" ? FoodPhraseWords.spaced(out) : out
     }
 
     static let vulgar: [Character: String] = ["½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8"]
@@ -84,22 +124,28 @@ public enum FoodPhrase {
         return out
     }
 
-    static func part(_ text: String) -> Part? {
-        // "150g" and "2x" are a number and a word.
-        var words = text.replacingOccurrences(of: #"(\d)([a-zäöü])"#, with: "$1 $2", options: .regularExpression)
+    static func part(_ text: String, _ lexicon: FoodPhraseWords) -> Part? {
+        // "150g" and "2x" are a number and a word; "d'huile" is "huile".
+        var words = text.replacingOccurrences(of: #"(\d)(\p{L})"#, with: "$1 $2", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<!\p{L})(l|d|un|dell|dall|all)['’](?=\p{L})"#, with: "$1 ", options: .regularExpression)
             .split(whereSeparator: \.isWhitespace).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".:!?()")) }
             .filter { !$0.isEmpty }
         guard !words.isEmpty else { return nil }
         // "1.5 % milch", "milch 3.5 % fett": a number before a per cent sign belongs to the name.
         func isAmount(at index: Int) -> Bool {
-            number(words[index]) != nil && !(index + 1 < words.count && words[index + 1].hasPrefix("%"))
+            number(words[index], lexicon) != nil && !(index + 1 < words.count && words[index + 1].hasPrefix("%"))
+        }
+        func unit(_ word: String) -> ((Double) -> Measure)? {
+            if let factor = lexicon.masses[word] { return { .mass($0 * factor) } }
+            if let unit = lexicon.units[word] { return { .household($0, unit) } }
+            return nil
         }
         var amount: Double?, measure = Measure.none
         /// The amount beginning at `index`, removed from the words.
         func take(at index: Int) {
-            amount = number(words.remove(at: index))
+            amount = number(words.remove(at: index), lexicon)
             // "ein halbes": the second number word says how much of one.
-            if index < words.count - 1, let half = numberWords[words[index]], half < 1 { amount = half; words.remove(at: index) }
+            if index < words.count - 1, let half = lexicon.numbers[words[index]], half < 1 { amount = half; words.remove(at: index) }
             if index < words.count, ["x", "mal"].contains(words[index]), index + 1 < words.count { words.remove(at: index) }
             if index < words.count, let found = unit(words[index]) {
                 words.remove(at: index)
@@ -107,53 +153,22 @@ public enum FoodPhrase {
             } else { measure = .count(amount ?? 1) }
         }
         if words.count > 1, isAmount(at: 0) { take(at: 0) }
-        else if words.count > 1, let found = unit(words[0]), !["portion"].contains(words[1]) {
+        else if words.count > 1, let found = unit(words[0]), lexicon.units[words[1]] != .portion {
             // "Scheibe Brot" is one of it.
             words.removeFirst()
             measure = found(1)
         } else if words.count > 2, unit(words[words.count - 1]) != nil, isAmount(at: words.count - 2) { take(at: words.count - 2) }
         else if words.count > 1, isAmount(at: words.count - 1) { take(at: words.count - 1) }
-        while let first = words.first, words.count > 1, ["of", "von", "a", "an", "the", "etwas", "some"].contains(first) { words.removeFirst() }
+        while let first = words.first, words.count > 1, lexicon.leading.contains(first) { words.removeFirst() }
         let food = words.joined(separator: " ")
         guard food.contains(where: \.isLetter) else { return nil }
         return Part(food: food, measure: measure)
     }
 
-    static func number(_ word: String) -> Double? {
+    static func number(_ word: String, _ lexicon: FoodPhraseWords) -> Double? {
         if let value = Double(word), value.isFinite { return value > 0 && value <= 10_000 ? value : nil }
-        return numberWords[word]
+        return lexicon.numbers[word]
     }
-
-    private static let numberWords: [String: Double] = [
-        "ein": 1, "eine": 1, "einen": 1, "einem": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6,
-        "halbe": 0.5, "halber": 0.5, "halbes": 0.5, "halben": 0.5, "anderthalb": 1.5,
-        "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "half": 0.5,
-    ]
-
-    private static func unit(_ word: String) -> ((Double) -> Measure)? {
-        if let factor = masses[word] { return { .mass($0 * factor) } }
-        if let unit = units[word] { return { .household($0, unit) } }
-        return nil
-    }
-
-    private static let masses: [String: Double] = [
-        "g": 1, "gr": 1, "gramm": 1, "gram": 1, "grams": 1, "kg": 1_000, "kilo": 1_000, "ml": 1, "cl": 10, "dl": 100,
-        "l": 1_000, "liter": 1_000, "litre": 1_000,
-    ]
-
-    private static let units: [String: FoodEveryday.Unit] = {
-        let words: [(FoodEveryday.Unit, String)] = [
-            (.piece, "stück stücke stk piece pieces filet filets"), (.slice, "scheibe scheiben slice slices"),
-            (.glass, "glas gläser glass glasses"), (.cup, "tasse tassen cup cups becher"), (.mug, "mug mugs"),
-            (.bowl, "schale schalen schüssel bowl bowls"), (.tbsp, "el esslöffel tbsp tablespoon tablespoons"),
-            (.tsp, "tl teelöffel tsp teaspoon teaspoons"), (.handful, "handvoll handful handfuls"),
-            (.bottle, "flasche flaschen bottle bottles"), (.can, "dose dosen can cans"),
-            (.portion, "portion portionen serving servings"), (.pack, "packung packungen pack packs tüte tüten"),
-            (.ball, "kugel kugeln ball balls"), (.clove, "zehe zehen clove cloves"), (.bar, "tafel tafeln riegel bar bars"),
-            (.scoop, "scoop scoops messlöffel"),
-        ]
-        return words.reduce(into: [:]) { out, pair in for word in pair.1.split(separator: " ") { out[String(word)] = pair.0 } }
-    }()
 
     // MARK: Weighing
 
@@ -202,19 +217,31 @@ public enum FoodPhrase {
         }
     }
 
-    /// The typed line as foods with amounts: each part's best match in the wearer's own foods and the catalogues.
-    public static func read(store: WhoopStore, catalog: FoodCatalog = .shared, _ text: String) async -> Reading {
-        let last = Dictionary(await FoodLibrary.recents(store: store, catalog: catalog, limit: 200)
-            .compactMap { recent in recent.lastGrams.map { (recent.item.id, $0) } }, uniquingKeysWith: { first, _ in first })
+    /// The food taken and the ones offered instead: the wearer's own first, since those are what a swap is mostly for,
+    /// then the catalogue's.
+    static func offered(_ foods: [FoodItem]) -> [FoodItem] {
+        guard let first = foods.first else { return [] }
+        let rest = foods.dropFirst(), isOwn: (FoodItem) -> Bool = { $0.source == .own || $0.source == .recipe }
+        let own = rest.filter(isOwn).prefix(maxAlternatives / 2)
+        return [first] + own + rest.filter { !isOwn($0) }.prefix(maxAlternatives - own.count)
+    }
+
+    /// The typed line as foods with amounts: each part's best match in the wearer's own foods and the catalogues, with
+    /// the next ones to swap it for. The wearer's foods are read from the store once for the whole line.
+    public static func read(store: WhoopStore, catalog: FoodCatalog = .shared, _ text: String,
+                            language: String = FoodCatalog.nameLanguage) async -> Reading {
+        let shelf = await FoodShelf.load(store: store)
         var out = Reading(lines: [], unmatched: [])
-        for part in parse(text) {
-            guard let item = await FoodLibrary.meant(store: store, catalog: catalog, query: part.food, limit: 12).first else {
-                out.unmatched.append(part.food)
-                continue
+        for part in parse(text, language: language) {
+            let found = await FoodLibrary.meant(shelf: shelf, catalog: catalog, query: part.food, limit: 24, place: .meal)
+            let choices = offered(found).compactMap { item -> Choice? in
+                let weighed = weigh(part.measure, of: item, lastGrams: shelf.lastGrams[item.id])
+                guard weighed.grams > 0, weighed.grams <= 10_000 else { return nil }
+                return Choice(item: item, grams: weighed.grams, portionLabel: weighed.label, assumed: weighed.assumed)
             }
-            let weighed = weigh(part.measure, of: item, lastGrams: last[item.id])
-            guard weighed.grams > 0, weighed.grams <= 10_000 else { out.unmatched.append(part.food); continue }
-            out.lines.append(Line(item: item, grams: weighed.grams, portionLabel: weighed.label, assumed: weighed.assumed))
+            guard let best = choices.first else { out.unmatched.append(part.food); continue }
+            out.lines.append(Line(item: best.item, grams: best.grams, portionLabel: best.portionLabel, assumed: best.assumed,
+                                  word: part.food, alternatives: Array(choices.dropFirst())))
         }
         return out
     }

@@ -42,6 +42,10 @@ public enum JournalSources {
 
     // MARK: - Food log
 
+    /// A caffeine event whose amount is only typical for the food. The journal drops it beside a caffeine event of
+    /// another source at the same time (`JournalObservations.isDuplicate`).
+    static let typicalCaffeinePrefix = "caffeine-typical:"
+
     /// Meals, alcohol (standard drinks) and caffeine (mg) from food log entries.
     public static func foodEvents(_ entries: [FoodLogEntry], onsets: [String: Int], now: Int) -> [JournalEvent] {
         var out: [JournalEvent] = []
@@ -62,9 +66,10 @@ public enum JournalSources {
                 out.append(event("alcohol", ts: entry.loggedAt, amount: grams / JournalBehaviourCatalog.gramsPerStandardDrink,
                                  unit: .drinks, source: source, externalId: "alcohol:" + entry.id, onsets: onsets, now: now))
             }
-            if let mg = entry.totals[FoodNutrient.caffeineMg.rawValue], mg > 0 {
+            let typical = FoodCaffeine.isTypical(entry.estimatedKeys)
+            if let mg = entry.totals[FoodNutrient.caffeineMg.rawValue], mg > (typical ? FoodCaffeine.journalMinimumMg : 0) {
                 out.append(event("caffeine", ts: entry.loggedAt, amount: mg, unit: .mg, source: source,
-                                 externalId: "caffeine:" + entry.id, onsets: onsets, now: now))
+                                 externalId: (typical ? typicalCaffeinePrefix : "caffeine:") + entry.id, onsets: onsets, now: now))
             }
         }
         return out

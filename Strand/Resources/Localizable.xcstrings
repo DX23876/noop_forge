@@ -205373,6 +205373,64 @@
         }
       }
     },
+    "Caffeine is a typical value, based on USDA FoodData Central. How strong yours is can differ a lot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koffein ist ein typischer Wert, nach USDA FoodData Central. Wie stark deins ist, kann deutlich abweichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cafeína es un valor típico, según USDA FoodData Central. La tuya puede ser bastante más fuerte o más suave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caféine est une valeur typique, d'après USDA FoodData Central. La tienne peut être nettement plus forte ou plus légère."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caffeina è un valore tipico, secondo USDA FoodData Central. La tua può essere molto più forte o più leggera."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kofeina to wartość typowa, na podstawie USDA FoodData Central. Twoja może być wyraźnie mocniejsza lub słabsza."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cafeína é um valor típico, com base na USDA FoodData Central. A tua pode ser bastante mais forte ou mais fraca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кофеин указан как типичное значение по данным USDA FoodData Central. У тебя он может заметно отличаться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡因为典型值，依据 USDA FoodData Central。实际浓度可能相差很大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡因為典型值，依據 USDA FoodData Central。實際濃度可能相差很大。"
+          }
+        }
+      }
+    },
     "Caffeine log" : {
       "localizations" : {
         "de" : {

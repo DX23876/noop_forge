@@ -5146,6 +5146,7 @@
     <string name="food_nutrients_estimated">%1$d %% szacunkowo</string>
     <string name="food_nutrients_mostly_model">Głównie szacunek twojego coacha, więc nie jest oceniany.</string>
     <string name="food_estimated_ai_note">%1$d witamin i minerałów to szacunek coacha. Żaden podobny produkt w niemieckiej bazie składników nie był dość bliski. Traktuj je orientacyjnie.</string>
+    <string name="food_caffeine_typical">Kofeina to wartość typowa, na podstawie USDA FoodData Central. Twoja może być wyraźnie mocniejsza lub słabsza.</string>
     <string name="food_other_intake">Plan energii liczy na ten dzień %1$s kcal z %2$s. Gdy zapiszesz tu posiłki, to one będą się liczyć.</string>
     <string name="food_other_manual">wpisanej wartości</string>
     <string name="food_other_csv">importu CSV</string>

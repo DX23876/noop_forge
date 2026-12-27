@@ -14,6 +14,10 @@ On top of it nine more functions (foods by nutrient, own targets, ratios, net ca
 companions, own charts, PDF report), with migration v134: [`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
 Analysis migration required: no.
 
+Then more accuracy, speed and languages (2026-12-27): 378 everyday foods with checked weights, typical caffeine, typed meals in
+all app languages, a wrong food swapped and remembered, migration v135:
+[`food-data/ACCURACY_AND_LANGUAGES.md`](food-data/ACCURACY_AND_LANGUAGES.md). Analysis migration required: no.
+
 ## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)
 
 On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one

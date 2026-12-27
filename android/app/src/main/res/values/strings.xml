@@ -5194,6 +5194,7 @@
     <string name="food_nutrients_estimated">%1$d %% estimated</string>
     <string name="food_nutrients_mostly_model">Mostly your coach\'s estimate, so it is not rated.</string>
     <string name="food_estimated_ai_note">%1$d vitamins and minerals are your coach\'s estimate. No similar food in the German Nutrient Database was close enough. Treat them as rough.</string>
+    <string name="food_caffeine_typical">Caffeine is a typical value, based on USDA FoodData Central. How strong yours is can differ a lot.</string>
     <string name="food_other_intake">Your energy plan counts %1$s kcal for this day from %2$s. Once you log meals here, they count instead.</string>
     <string name="food_other_manual">the value you typed</string>
     <string name="food_other_csv">a CSV import</string>

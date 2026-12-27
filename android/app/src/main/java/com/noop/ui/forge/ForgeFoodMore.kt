@@ -300,7 +300,8 @@ internal fun FoodPotWeightDialog(pot: CoreFoodBlock.Pot, onDismiss: () -> Unit, 
 /** A recipe from a pasted list of ingredients: read on the phone, checked line by line, kept as a pot. */
 @Composable
 internal fun ForgeFoodRecipeTextPage(onBack: () -> Unit) {
-    data class Line(val text: String, val item: CoreFood.Item, val grams: String, val assumed: Boolean, val alternatives: List<CoreFood.Item>)
+    data class Line(val text: String, val item: CoreFood.Item, val grams: String, val assumed: Boolean, val word: String,
+                    val alternatives: List<CoreFood.Item>)
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
     var reading by remember { mutableStateOf<CoreFoodMore.Recipe?>(null) }
@@ -328,7 +329,7 @@ internal fun ForgeFoodRecipeTextPage(onBack: () -> Unit) {
                             name = found.name ?: name
                             servings = found.servings?.let { (it * 2).roundToInt() / 2.0 }?.coerceIn(0.5, 40.0) ?: servings
                             lines.clear()
-                            lines.addAll(found.lines.map { Line(it.text, it.item, fieldText(it.grams), it.assumed, it.alternatives) })
+                            lines.addAll(found.lines.map { Line(it.text, it.item, fieldText(it.grams), it.assumed, it.word, it.alternatives) })
                             reading = found; readText = asked; editing = false
                         }
                     } else {
@@ -377,6 +378,7 @@ internal fun ForgeFoodRecipeTextPage(onBack: () -> Unit) {
                                 DropdownMenuItem(text = { Text(other.name) }, onClick = {
                                     menu = false
                                     lines[index] = line.copy(item = other, alternatives = listOf(line.item) + line.alternatives.filter { it.id != other.id })
+                                    scope.launch(Dispatchers.IO) { CoreFood.choose(line.word, other.id, "recipe") }
                                 })
                             }
                         }

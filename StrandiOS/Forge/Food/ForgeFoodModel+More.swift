@@ -27,6 +27,12 @@ extension ForgeFoodModel {
         return await FoodRecipeText.read(store: store, text)
     }
 
+    /// The food the wearer means by a word of a recipe leads the next time that word is read.
+    func rememberChoice(word: String, foodId: String, repo: Repository) async {
+        guard let store = await repo.storeHandle() else { return }
+        await FoodShelf.remember(store: store, word: word, foodId: foodId, place: .recipe)
+    }
+
     /// Keeps the checked recipe as a pot.
     func saveRecipe(name: String, servings: Double, lines: [(item: FoodItem, grams: Double)], cookedGrams: Double?,
                     repo: Repository) async -> Bool {

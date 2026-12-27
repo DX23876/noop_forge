@@ -16,6 +16,8 @@ object CoreFood {
         val estimatedFrom: String? = null, val estimatedCount: Int = 0,
         /** A drink, measured in millilitres; one package piece and how many the pack holds (core `FoodItem`). */
         val liquid: Boolean = false, val packageAmount: Double? = null, val packageCount: Int? = null,
+        /** The caffeine is a typical value, not one the source states (core `FoodCaffeine`). */
+        val typicalCaffeine: Boolean = false,
     ) {
         fun scaled(grams: Double): Map<String, Double> = per100g.mapValues { it.value * grams / 100.0 }
     }
@@ -83,10 +85,16 @@ object CoreFood {
     fun item(json: JSONObject) = Item(
         json, json.optString("id"), json.optString("source"), json.optString("name"), json.text("brand"),
         json.number("servingG"), json.text("servingLabel"), numbers(json.optJSONObject("per100g")), json.text("barcode"),
-        json.text("estimatedFrom"), json.optJSONArray("estimatedKeys")?.length() ?: 0,
+        json.text("estimatedFrom"), borrowedCount(json.optJSONArray("estimatedKeys")),
         json.optBoolean("liquid", false), json.number("packageAmount"),
         json.number("packageCount")?.toInt(),
+        typicalCaffeine = marks(json.optJSONArray("estimatedKeys")).any { it == "typical:caffeine_mg" },
     )
+
+    private fun marks(keys: JSONArray?): List<String> = keys?.let { (0 until it.length()).map(it::optString) }.orEmpty()
+
+    /** Values taken from a similar food; a worked-out energy value and typical caffeine have marks of their own. */
+    private fun borrowedCount(keys: JSONArray?): Int = marks(keys).count { !it.startsWith("calc:") && !it.startsWith("typical:") }
 
     /** One choice in the amount dialog, from the core (`FoodPortions`): [kind] is serving, household, lastTime, piece,
      *  halfPack, wholePack or amount; [amount] is grams, or millilitres for a drink. */
@@ -124,22 +132,38 @@ object CoreFood {
     /** Builds the BLS search file on first use. */
     fun prepare(): Boolean = call("food.prepare")?.optBoolean("ok") == true
 
-    /** One food of a typed meal; [assumed] when the text gave no amount the food has a weight for. */
-    data class PhraseLine(val line: CartLine, val assumed: Boolean)
+    /** One food a typed word can mean; [assumed] when the text gave no amount the food has a weight for. */
+    data class PhraseChoice(val line: CartLine, val assumed: Boolean)
+    /** One part of a typed meal: the food taken, the [word] it was typed as and the others it could mean. */
+    data class PhraseLine(val line: CartLine, val assumed: Boolean, val word: String, val alternatives: List<PhraseChoice>) {
+        /** The line with [other] instead; the food it had stays on offer. */
+        fun swapped(other: PhraseChoice): PhraseLine =
+            PhraseLine(other.line, other.assumed, word, listOf(PhraseChoice(line, assumed)) + alternatives.filter { it.line.item.id != other.line.item.id })
+    }
     data class Phrase(val lines: List<PhraseLine>, val unmatched: List<String>)
 
     /** "2 Eier und 150 g Reis" as foods with amounts, read on the phone (core `FoodPhrase`); null for a plain name. */
     fun phrase(text: String): Phrase? {
         val json = call("food.phrase", JSONObject().put("text", text)) ?: return null
         val array = json.optJSONArray("lines") ?: return null
+        fun choice(line: JSONObject): PhraseChoice? = line.optJSONObject("item")?.let(::item)?.let { food ->
+            PhraseChoice(CartLine(food, line.optDouble("grams"), line.text("portionLabel")), line.optBoolean("assumed"))
+        }
         val lines = (0 until array.length()).mapNotNull { i ->
             val line = array.optJSONObject(i) ?: return@mapNotNull null
-            val food = line.optJSONObject("item")?.let(::item) ?: return@mapNotNull null
-            PhraseLine(CartLine(food, line.optDouble("grams"), line.text("portionLabel")), line.optBoolean("assumed"))
+            val taken = choice(line) ?: return@mapNotNull null
+            val others = line.optJSONArray("alternatives")
+            PhraseLine(taken.line, taken.assumed, line.optString("word"),
+                       (0 until (others?.length() ?: 0)).mapNotNull { others!!.optJSONObject(it)?.let(::choice) })
         }
         if (lines.isEmpty()) return null
         val missing = json.optJSONArray("unmatched")
         return Phrase(lines, (0 until (missing?.length() ?: 0)).map { missing!!.optString(it) })
+    }
+
+    /** Remembers that the wearer means [foodId] by [word]; [place] is `meal` or `recipe` (core `FoodShelf`). */
+    fun choose(word: String, foodId: String, place: String) {
+        call("food.choose", JSONObject().put("word", word).put("foodId", foodId).put("place", place))
     }
 
     fun search(query: String, limit: Int = 40): List<Item> = items(call("food.search", JSONObject().put("query", query).put("limit", limit)))

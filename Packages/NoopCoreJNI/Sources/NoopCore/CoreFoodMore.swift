@@ -36,6 +36,10 @@ enum CoreFoodMore {
             return CoreRead.json(["targets": targets.stored])
         case "food.recipeText":
             return CoreRead.json(await FoodRecipeText.read(store: store, string("text")))
+        case "food.choose":
+            // Which food the wearer means by a typed word, from a swap in a meal or a recipe (`FoodShelf`).
+            guard let place = FoodShelf.Place(rawValue: string("place")) else { return #"{"error":"invalid"}"# }
+            return CoreRead.json(["ok": await FoodShelf.remember(store: store, word: string("word"), foodId: string("foodId"), place: place)])
         case "food.recipeTextSave":
             let lines = ((args["items"] as? [[String: Any]]) ?? []).compactMap { line -> (item: FoodItem, grams: Double)? in
                 guard let item = CoreFoodBlock.decode(FoodItem.self, line["item"]), let grams = (line["grams"] as? NSNumber)?.doubleValue

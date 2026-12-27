@@ -4088,3 +4088,19 @@ weighed after cooking, "Had this too?", own charts, and a report as PDF. Rules, 
 Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+### 2026-12-27 — Food logging: checked weights, typical caffeine, every app language
+
+Asked for by the owner after the nine additions. Details, limits and checks:
+[`food-data/ACCURACY_AND_LANGUAGES.md`](food-data/ACCURACY_AND_LANGUAGES.md).
+
+- Household weights are checked against USDA SR Legacy (public domain) where it has the measure; the rest say "typical".
+- Caffeine for coffee, tea, cola and chocolate is a typical value with a mark of its own (`typical:`), shown as such. It fills
+  a gap only; entries already logged keep what they hold.
+- The journal drops a typical caffeine amount beside another source's caffeine within 30 minutes, and ignores one of 15 mg
+  or less, so chocolate in the evening is no late caffeine.
+- A food swapped in a typed meal or a pasted recipe is remembered for that word.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no

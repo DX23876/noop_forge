@@ -6,7 +6,8 @@ branch.
 
 Analysis migration required: no. Nothing stored is derived differently. One additive schema change: migration
 `v134-food-recipe-cooked-weight` adds the nullable column `foodRecipe.cookedGrams`. If `main` has its own v134 by the
-time of the merge, rename this one to the next free number **before** it reaches any phone.
+time of the merge, rename this one to the next free number **before** it reaches any phone. The same holds for
+`v135-food-choice` of [`ACCURACY_AND_LANGUAGES.md`](ACCURACY_AND_LANGUAGES.md).
 
 ## What was built
 

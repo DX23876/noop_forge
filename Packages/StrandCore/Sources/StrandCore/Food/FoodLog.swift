@@ -374,7 +374,7 @@ public enum FoodLog {
             let id = saved.foodId ?? ""
             let source: FoodItem.Source = id.hasPrefix("bls:") ? .bls : id.hasPrefix("off:") ? .off
                 : id.hasPrefix("recipe:") ? .recipe : .own
-            let item = FoodItem(id: id, source: source, name: saved.name, per100g: NutrientAmounts(stored: saved.per100g))
+            let item = FoodCaffeine.filled(FoodItem(id: id, source: source, name: saved.name, per100g: NutrientAmounts(stored: saved.per100g)))
             var entry = entry(for: item, grams: saved.grams, at: at, origin: .copy, meal: kind, now: now)
             if saved.foodId == nil { entry.foodId = nil }
             return entry
@@ -392,8 +392,13 @@ public enum FoodLog {
         let grams = FoodPot.weight(of: recipe)
         guard grams > 0 else { return nil }
         let total = NutrientAmounts.sum(recipe.items.map { NutrientAmounts(stored: $0.per100g).scaled(toGrams: $0.grams) })
+        // One typical value among the ingredients makes the dish's caffeine one too.
+        let typical = recipe.items.contains { saved in
+            saved.foodId.flatMap(FoodCaffeine.per100g(foodId:)).map { $0 == saved.per100g[FoodNutrient.caffeineMg.rawValue] } == true
+        }
         return FoodItem(id: "recipe:\(recipe.id)", source: .recipe, name: recipe.name,
-                        servingG: grams / recipe.servings, per100g: total.scaled(toGrams: 100 * 100 / grams))
+                        servingG: grams / recipe.servings, per100g: total.scaled(toGrams: 100 * 100 / grams),
+                        estimatedKeys: typical ? [FoodCaffeine.mark] : nil)
     }
 }
 
@@ -401,38 +406,40 @@ public enum FoodLog {
 public enum FoodLibrary {
     /// The wearer's own foods and recipes matching the query, then BLS and the installed packs; what the wearer
     /// logs often leads in both. An own food that holds the query only inside a word ("ei" in "Reis") comes last,
-    /// so a long list of own foods cannot push the food that was meant out of sight.
+    /// so a long list of own foods cannot push the food that was meant out of sight. A food the wearer chose for
+    /// exactly this word before leads everything.
     public static func search(store: WhoopStore, catalog: FoodCatalog = .shared, query: String,
                               limit: Int = 40) async -> [FoodItem] {
+        let shelf = await FoodShelf.load(store: store)
+        let found = await ranked(shelf: shelf, catalog: catalog, query: query, limit: limit)
+        guard let chosen = await shelf.chosen(query, place: .meal, catalog: catalog) else { return found }
+        return Array(([chosen] + found.filter { $0.id != chosen.id }).prefix(limit))
+    }
+
+    /// The search without what the wearer chose for the word, over foods already read from the store.
+    static func ranked(shelf: FoodShelf, catalog: FoodCatalog, query: String, limit: Int) async -> [FoodItem] {
         let words = FoodSearchText.tokens(query)
         guard !words.isEmpty else { return [] }
         let forms = words.map { [$0] + FoodSearchText.variants($0) }
         /// Every word begins a word of the text (`true`), is somewhere in it (`false`), or not (nil).
-        func match(_ text: String) -> Bool? {
-            let tokens = FoodSearchText.tokens(text) + FoodSearchText.joinedPairs(text)
-            if forms.allSatisfy({ form in form.contains { word in tokens.contains { $0.hasPrefix(word) } } }) { return true }
-            let whole = FoodSearchText.normalised(text)
-            return words.allSatisfy { whole.contains($0) } ? false : nil
+        func match(_ own: FoodShelf.Own) -> Bool? {
+            if forms.allSatisfy({ form in form.contains { word in own.tokens.contains { $0.hasPrefix(word) } } }) { return true }
+            return words.allSatisfy { own.text.contains($0) } ? false : nil
         }
-        let times = Dictionary(((try? await store.recentFoods(limit: 500)) ?? []).map { ($0.foodId, $0.timesLogged) },
-                               uniquingKeysWith: max)
-        let customs = (try? await store.customFoods()) ?? []
-        let recipes = ((try? await store.foodRecipes()) ?? []).compactMap(FoodLog.item(for:))
         var leading: [(item: FoodItem, score: Double)] = [], inside: [FoodItem] = []
-        for item in recipes + customs.map(item(for:)) {
-            switch match(item.name + " " + (item.brand ?? "")) {
+        for own in shelf.own {
+            switch match(own) {
             case true?:
-                leading.append((item, FoodCatalog.nameScore(item.name, brand: item.brand, words: words)
-                    + FoodCatalog.habitScore(times[item.id] ?? 0)))
-            case false?: inside.append(item)
+                leading.append((own.item, FoodCatalog.nameScore(own.item.name, brand: own.item.brand, words: words)
+                    + FoodCatalog.habitScore(shelf.times[own.item.id] ?? 0)))
+            case false?: inside.append(own.item)
             case nil: break
             }
         }
         leading.sort { $0.score != $1.score ? $0.score > $1.score : $0.item.name < $1.item.name }
         // A product kept as the wearer's own (often with its gaps filled) replaces its catalogue row.
-        let kept = Set(customs.compactMap(\.sourceId))
-        let catalogue = await catalog.search(query, limit: limit, timesLogged: times,
-                                             forgiving: leading.isEmpty && inside.isEmpty).filter { !kept.contains($0.id) }
+        let catalogue = await catalog.search(query, limit: limit, timesLogged: shelf.times,
+                                             forgiving: leading.isEmpty && inside.isEmpty).filter { shelf.kept[$0.id] == nil }
         var seen = Set<String>()
         // Own foods lead, but never fill the whole list.
         let ownFirst = leading.prefix(max(1, limit / 2)).map(\.item)
@@ -441,11 +448,14 @@ public enum FoodLibrary {
 
     /// The search for a food picked without the wearer choosing it (a typed meal, a pasted recipe). There an own food
     /// leads only when its name is the word itself ("Kerrygold Butter" for "butter"); one that merely begins with it
-    /// ("Butterkeks") or is a dish of it ("Reis mit Huhn" for "reis") comes after the catalogue.
-    static func meant(store: WhoopStore, catalog: FoodCatalog = .shared, query: String, limit: Int) async -> [FoodItem] {
-        let found = await search(store: store, catalog: catalog, query: query, limit: limit)
+    /// ("Butterkeks") or is a dish of it ("Reis mit Huhn" for "reis") comes after the catalogue. What the wearer
+    /// swapped the word for before comes first.
+    static func meant(shelf: FoodShelf, catalog: FoodCatalog, query: String, limit: Int, place: FoodShelf.Place) async -> [FoodItem] {
+        let found = await ranked(shelf: shelf, catalog: catalog, query: query, limit: limit)
         let isOther: (FoodItem) -> Bool = { ($0.source == .own || $0.source == .recipe) && !isNamed($0.name, query) }
-        return found.filter { !isOther($0) } + found.filter(isOther)
+        let sorted = found.filter { !isOther($0) } + found.filter(isOther)
+        guard let chosen = await shelf.chosen(query, place: place, catalog: catalog) else { return sorted }
+        return [chosen] + sorted.filter { $0.id != chosen.id }
     }
 
     /// Words of a product name that say how a food is, not what it is.
@@ -479,8 +489,8 @@ public enum FoodLibrary {
                 : recent.foodId.hasPrefix("off:") ? .off : recent.foodId.hasPrefix("recipe:") ? .recipe : .own
             // A BLS food under its name in the app language, as search and the day's meals show it.
             let name = source == .bls ? (await catalog.name(id: recent.foodId) ?? recent.name) : recent.name
-            out.append((FoodItem(id: recent.foodId, source: source, name: name, brand: recent.brand,
-                                 per100g: NutrientAmounts(stored: per100g)), recent.grams))
+            out.append((FoodCaffeine.filled(FoodItem(id: recent.foodId, source: source, name: name, brand: recent.brand,
+                                                     per100g: NutrientAmounts(stored: per100g))), recent.grams))
         }
         return out
     }

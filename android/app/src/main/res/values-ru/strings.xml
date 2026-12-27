@@ -5140,6 +5140,7 @@
     <string name="food_nutrients_estimated">%1$d %% оценено</string>
     <string name="food_nutrients_mostly_model">В основном оценка коуча, поэтому не оценивается.</string>
     <string name="food_estimated_ai_note">%1$d витаминов и минералов оценил коуч. Похожего продукта в немецкой базе нутриентов не нашлось. Считай их приблизительными.</string>
+    <string name="food_caffeine_typical">Кофеин указан как типичное значение по данным USDA FoodData Central. У тебя он может заметно отличаться.</string>
     <string name="food_other_intake">План энергии учитывает за этот день %1$s ккал из %2$s. Когда ты запишешь здесь приёмы пищи, учитываться будут они.</string>
     <string name="food_other_manual">введённого значения</string>
     <string name="food_other_csv">импорта CSV</string>

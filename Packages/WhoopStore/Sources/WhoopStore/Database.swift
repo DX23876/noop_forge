@@ -2856,6 +2856,12 @@ extension WhoopStore {
         migrator.registerMigration("v134-food-recipe-cooked-weight") { db in
             try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN cookedGrams REAL")
         }
+        // Which food the wearer means by a word in a typed meal or a pasted recipe (2026-12-27), so a swap made once is
+        // offered first the next time. Wearer input, one new table that starts empty.
+        // Analysis migration required: no.
+        migrator.registerMigration("v135-food-choice") { db in
+            try WhoopStore.createFoodChoiceTable(db)
+        }
         return migrator
     }
 }

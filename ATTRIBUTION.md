@@ -219,6 +219,9 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 Weather for a race day comes from [Open-Meteo](https://open-meteo.com) (data CC BY 4.0). Every screen that shows it says
 "Weather: Open-Meteo".
 
+Typical caffeine and the check of the household weights in the food log use USDA FoodData Central, SR Legacy (public domain,
+U.S. Department of Agriculture). The screens that show such a caffeine value name it.
+
 Bundled third-party content is credited separately: the body geometry (MuscleMap,
 react-native-body-highlighter) and the ExerciseDB exercise data in
 [docs/fork/THIRD_PARTY_NOTICES.md](docs/fork/THIRD_PARTY_NOTICES.md) and the app's Acknowledgements screen,

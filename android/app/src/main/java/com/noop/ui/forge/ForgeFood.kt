@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.TextSnippet
+import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.res.pluralStringResource
 import com.noop.core.CoreUndoDelete
@@ -1484,7 +1485,11 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
                 Text(stringResource(R.string.food_branded_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             } else {
                 phrase?.let { reading ->
-                    FoodPhraseCard(reading) {
+                    FoodPhraseCard(reading, onSwap = { index, other ->
+                        val line = reading.lines[index]
+                        phrase = reading.copy(lines = reading.lines.toMutableList().also { it[index] = line.swapped(other) })
+                        scope.launch(Dispatchers.IO) { CoreFood.choose(line.word, other.line.item.id, "meal") }
+                    }) {
                         cart.addAll(reading.lines.map { it.line })
                         query = ""
                     }
@@ -1566,20 +1571,36 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     }
 }
 
-/** A meal typed into the search field: each food with its amount, and one button into the cart (iOS `FoodPhraseSection`). */
+/** A meal typed into the search field: each food with its amount, the others it could be on a tap, and one button into
+ *  the cart (iOS `FoodPhraseSection`). */
 @Composable
-private fun FoodPhraseCard(reading: CoreFood.Phrase, onAdd: () -> Unit) {
+private fun FoodPhraseCard(reading: CoreFood.Phrase, onSwap: (Int, CoreFood.PhraseChoice) -> Unit, onAdd: () -> Unit) {
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.food_phrase_title), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-        reading.lines.forEach { (line, assumed) ->
-            Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1)) {
-                Text(line.item.name, style = Forge.type.body, color = Forge.colors.text, maxLines = 2)
-                val unit = if (line.item.liquid) "ml" else "g"
-                val amount = line.portionLabel ?: "${gramsText(line.grams)} $unit"
-                Text(listOfNotNull(amount,
-                                   stringResource(R.string.food_kcal_value, kcalText(line.item.scaled(line.grams)["energy_kcal"])),
-                                   if (assumed) stringResource(R.string.food_phrase_assumed) else null).joinToString(" · "),
-                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        reading.lines.forEachIndexed { index, part ->
+            val line = part.line
+            var menu by remember(line.item.id) { mutableStateOf(false) }
+            Box {
+                Row(Modifier.fillMaxWidth().clickable(enabled = part.alternatives.isNotEmpty(), role = Role.Button,
+                                                      onClickLabel = stringResource(R.string.food_more_other_food)) { menu = true }
+                    .padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(line.item.name, style = Forge.type.body, color = Forge.colors.text, maxLines = 2)
+                        val unit = if (line.item.liquid) "ml" else "g"
+                        val amount = line.portionLabel ?: "${gramsText(line.grams)} $unit"
+                        Text(listOfNotNull(amount,
+                                           stringResource(R.string.food_kcal_value, kcalText(line.item.scaled(line.grams)["energy_kcal"])),
+                                           if (part.assumed) stringResource(R.string.food_phrase_assumed) else null).joinToString(" · "),
+                             style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    }
+                    if (part.alternatives.isNotEmpty()) Icon(Icons.Rounded.UnfoldMore, null, tint = Forge.colors.textSecondary)
+                }
+                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                    part.alternatives.forEach { other ->
+                        DropdownMenuItem(text = { Text(listOfNotNull(other.line.item.name, other.line.item.brand).joinToString(" · ")) },
+                                         onClick = { menu = false; onSwap(index, other) })
+                    }
+                }
             }
         }
         if (reading.unmatched.isNotEmpty()) Text(stringResource(R.string.food_not_found_list, reading.unmatched.joinToString(", ")),
@@ -1650,6 +1671,7 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
                 if (from == "ai") stringResource(R.string.food_estimated_ai_note, item.estimatedCount)
                 else stringResource(R.string.food_estimated_note, item.estimatedCount, from),
                 style = Forge.type.caption, color = Forge.colors.textSecondary) }
+            if (item.typicalCaffeine) Text(stringResource(R.string.food_caffeine_typical), style = Forge.type.caption, color = Forge.colors.textSecondary)
             FoodCorrectRow(stringResource(R.string.food_fix_title), foodEnergyWarning(item)) { correcting = true }
             Text(foodSourceNote(item), style = Forge.type.caption, color = Forge.colors.textTertiary)
         }

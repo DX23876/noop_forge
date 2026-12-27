@@ -5056,6 +5056,7 @@
     <string name="food_nutrients_estimated">%1$d %% 为估算</string>
     <string name="food_nutrients_mostly_model">主要是教练的估算，因此不作评价。</string>
     <string name="food_estimated_ai_note">%1$d 种维生素和矿物质是教练的估算。德国营养数据库中没有足够相似的食物。请视为粗略值。</string>
+    <string name="food_caffeine_typical">咖啡因为典型值，依据 USDA FoodData Central。实际浓度可能相差很大。</string>
     <string name="food_other_intake">你的能量计划从%1$s中为这一天计入 %2$s 大卡。在这里记录餐食后，将改为计入这些餐食。</string>
     <string name="food_other_manual">你输入的数值</string>
     <string name="food_other_csv">CSV 导入</string>

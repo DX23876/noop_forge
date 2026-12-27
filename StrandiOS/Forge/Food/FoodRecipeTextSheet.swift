@@ -25,6 +25,7 @@ struct FoodRecipeTextSheet: View {
         var item: FoodItem
         var grams: String
         var assumed: Bool
+        var word: String
         var alternatives: [FoodItem]
         var amount: Double? { FoodPortionText.amount(grams) }
     }
@@ -125,6 +126,8 @@ struct FoodRecipeTextSheet: View {
         line.wrappedValue.alternatives.removeAll { $0.id == other.id }
         line.wrappedValue.alternatives.insert(old, at: 0)
         line.wrappedValue.item = other
+        let word = line.wrappedValue.word
+        Task { await model.rememberChoice(word: word, foodId: other.id, repo: repo) }
     }
     private func close() { dismiss() }
     private func again() { editing = true }
@@ -139,7 +142,8 @@ struct FoodRecipeTextSheet: View {
             name = found.name ?? name
             servings = found.servings.map { ($0 * 2).rounded() / 2 } ?? servings
             lines = found.lines.map {
-                Row(text: $0.text, item: $0.item, grams: FoodPortionText.input($0.grams), assumed: $0.assumed, alternatives: $0.alternatives)
+                Row(text: $0.text, item: $0.item, grams: FoodPortionText.input($0.grams), assumed: $0.assumed, word: $0.word,
+                    alternatives: $0.alternatives)
             }
             reading = found; readText = asked; editing = false
         }
