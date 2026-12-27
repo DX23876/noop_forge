@@ -1,4 +1,4 @@
-{"open_at_most": 428, "texts": [
+{"open_at_most": 427, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -211,7 +211,6 @@
   {"text": "of your usual", "file": "TrainingDesignKit.swift", "why": "open"},
   {"text": "Usual low", "file": "TrainingDesignKit.swift", "why": "open"},
   {"text": "Usual high", "file": "TrainingDesignKit.swift", "why": "open"},
-  {"text": "Your usual week", "file": "TrainingDesignKit.swift", "why": "open"},
   {"text": "Partly unmeasured", "file": "TrainingDesignKit.swift", "why": "open"},
   {"text": "Your usual range appears after eight complete weeks.", "file": "TrainingDesignKit.swift", "why": "open"},
   {"text": "Opens the details", "file": "TrainingDesignKit.swift", "why": "open"},

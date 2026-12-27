@@ -101,7 +101,7 @@ struct ForgeMedicationPage: View {
                 Text(verbatim: WallClock.weekday(d.day).map(MedicationFormat.short) ?? "").font(ForgeFont.caption)
                     .foregroundStyle(isShown ? ForgeColor.text : ForgeColor.secondary).lineLimit(1).minimumScaleFactor(0.6)
                 ForEach(d.doses.prefix(4)) { MedicationMark(state: $0.state).font(ForgeFont.caption) }
-                if d.doses.count > 4 { Text(verbatim: "+\(d.doses.count - 4)").font(ForgeFont.axis).foregroundStyle(ForgeColor.secondary) }
+                if d.doses.count > 4 { Text(verbatim: ["+", String(d.doses.count - 4)].joined()).font(ForgeFont.axis).foregroundStyle(ForgeColor.secondary) }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
             .padding(.vertical, 8)

@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreYear
 import com.noop.core.StudioText
 
+/** The app name at the foot of a year card. A name, never translated. */
+private const val BRAND_NAME = "NOOP Forge"
+
 /** From this text size on the words over a photo take its whole width, as at iOS's accessibility sizes. */
 internal const val LARGE_TEXT = 1.5f
 
@@ -60,7 +63,7 @@ internal fun YearCardView(card: CoreYear.Card, modifier: Modifier = Modifier) {
                         }
                     }
                     card.line?.let { Text(it, style = Forge.type.body, color = ink) }
-                    card.before?.let { Text("${it.label}: ${it.value}", style = Forge.type.footnote, color = quiet) }
+                    card.before?.let { Text(listOf(it.label, it.value).joinToString(": "), style = Forge.type.footnote, color = quiet) }
                 }
             }
             if (drawn) Column(Modifier.fillMaxWidth().padding(ForgeMetrics.cardPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -105,7 +108,7 @@ internal fun YearPicture(deck: CoreYear.Deck, card: CoreYear.Card, format: Forge
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             val foot = Forge.type.caption.copy(fontWeight = FontWeight.Medium)
             Text(if (card.id == "cover") "" else deck.title, style = foot, color = ink.quiet)
-            Text("NOOP Forge", style = foot, color = ink.quiet)
+            Text(BRAND_NAME, style = foot, color = ink.quiet)
         }
     }
 }

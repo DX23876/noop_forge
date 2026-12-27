@@ -79,11 +79,11 @@ private struct FollowRouteSheet: View {
     }
 
     private func read() async {
-        if let polyline = part("line:") { line = RouteMatch.decode(polyline); failed = line == nil; return }
+        if let polyline = tail(.line) { line = RouteMatch.decode(polyline); failed = line == nil; return }
         guard let store = await repo.storeHandle() else { failed = true; return }
         var route: RouteToFollow?
-        if let id = part("course:") { route = await RunningBook.route(course: id, store: store) }
-        if let id = part("session:") {
+        if let id = tail(.course) { route = await RunningBook.route(course: id, store: store) }
+        if let id = tail(.session) {
             let p = id.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
             if p.count == 3, let start = Int(p[1]) {
                 route = await RunningBook.route(session: WorkoutKey(deviceId: p[0], startTs: start, sport: p[2]), store: store, timeZone: .current)
@@ -94,7 +94,12 @@ private struct FollowRouteSheet: View {
         failed = line == nil
     }
 
-    private func part(_ prefix: String) -> String? { wayId.hasPrefix(prefix) ? String(wayId.dropFirst(prefix.count)) : nil }
+    /// The three forms a way id can take (ids, never shown).
+    private enum WayKind: String { case line, course, session }
+    private func tail(_ kind: WayKind) -> String? {
+        let prefix = kind.rawValue + String(Character(UnicodeScalar(58)))
+        return wayId.hasPrefix(prefix) ? String(wayId.dropFirst(prefix.count)) : nil
+    }
 
     private func start(_ line: [RouteFix]) {
         let follow = LiveWorkoutExtras.Follow(id: wayId, title: title, line: RouteMatch.encode(line), isReversed: isReversed)

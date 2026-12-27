@@ -35,6 +35,9 @@ import com.noop.ui.UnitPrefs
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
+/** The app name on a shared picture. A name, never translated. */
+private const val BRAND_WORD = "Forge"
+
 /*
  * A picture of ways for others: first the question whether the usual start is private, then only what may be seen, on a plain ground
  * without streets. What is left out is decided in the core (`ways.shareLine`, `forSharing`), never here. The iPhone's `WayShareFlow`.
@@ -118,7 +121,7 @@ private fun WayPictureView(picture: WayPicture, showsFigure: Boolean) {
                 picture.title?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
                 picture.credit?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
             }
-            Text("Forge", style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
+            Text(BRAND_WORD, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
         }
     }
 }
