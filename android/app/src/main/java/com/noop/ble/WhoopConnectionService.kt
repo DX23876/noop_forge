@@ -421,10 +421,9 @@ class WhoopConnectionService : Service() {
                 // `onEvaluated` blocks when it notifies (the messages list and the core's budget), so it runs off
                 // the main thread, as AppViewModel already does.
                 if (dayState.days.size >= 14) {
-                    val alert = dayState.illness?.let {
-                        IllnessAlertNotifier.withWindow(this@WhoopConnectionService, it, dayState.days)
+                    withContext(Dispatchers.IO) {
+                        IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService, dayState.illness)
                     }
-                    withContext(Dispatchers.IO) { IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService, alert) }
                 }
                 // Evaluated only when (SoC, charging, the switch) actually MOVES — see [batteryCheck]. Both policies
                 // are once-per-crossing and persisted, so re-running them on an unchanged reading can only repeat

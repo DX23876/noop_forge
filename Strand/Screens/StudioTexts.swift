@@ -809,7 +809,7 @@ enum StudioSessionText {
             case .fullBody: name = String(localized: "Full body")
             case .upper: name = String(localized: "Upper body")
             case .lower: name = String(localized: "Lower body")
-            case .push: name = String(localized: "Push")
+            case .push: name = String(localized: "session.push", defaultValue: "Push")
             case .pull: name = String(localized: "Pull")
             case .legs: name = String(localized: "Legs")
             }

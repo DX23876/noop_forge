@@ -70,6 +70,8 @@ struct StrengthSessionDetailView: View {
         }
     }
 
+    @State private var pageTop = PageTop()
+
     /// The guided level shows the figures and what was lifted, and the rest on a tap (`WorkoutDetail`).
     private var brief: Bool { WorkoutDetail.resolve(detailRaw) == .guided && !showsEverything }
 
@@ -103,6 +105,7 @@ struct StrengthSessionDetailView: View {
                     if brief { WorkoutShowEverythingButton { showsEverything = true } } else { provenance }
                 }
                 .padding(NoopMetrics.screenPadding)
+                .pageTopColumn(pageTop)
                 DemoScrollBottomAnchor()
             }
             .background {
@@ -113,6 +116,7 @@ struct StrengthSessionDetailView: View {
                 #endif
             }
             .navigationTitle(Text(NoopVisualStyle.skin == .forge ? "" : title))
+            .pageTopBar(Text(title), pageTop)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

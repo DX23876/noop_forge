@@ -305,7 +305,7 @@ def check(source: Source) -> list[str]:
 def ceiling_problem(source: Source) -> list[str]:
     """The open resources of all lists together may not become more in a commit."""
     def total(where: str, names: str) -> int:
-        return sum(json.loads(source._git("show", where + f))["open_at_most"] for f in names.splitlines() if f.endswith(".json"))
+        return sum(max(map(int, re.findall(r'"open_at_most": (\d+)', source._git("show", where + f))), default=0) for f in names.splitlines() if f.endswith(".json"))
 
     before = total("HEAD:", source._git("ls-tree", "-r", "--name-only", "HEAD", "--", LISTS))
     after = total(":", source._git("ls-files", "--", LISTS))

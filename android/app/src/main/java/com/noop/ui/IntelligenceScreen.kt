@@ -68,6 +68,9 @@ fun IntelligenceScreen(vm: AppViewModel) {
         }
     }
 
+    // A scoring pass is waiting or running, as the iPhone's page says while it computes.
+    val computing by remember { derivedStateOf { live.analyzingHistory } }
+
     // Effort display scale (#268) — routes every Effort value/label on this screen. Display-only.
     val effortScale = UnitPrefs.effortScale(LocalContext.current)
 
@@ -109,6 +112,11 @@ fun IntelligenceScreen(vm: AppViewModel) {
         item { forecast?.let { ForecastCard(it) } }
         item { ExplainerCard(effortScale) }
         item { ModelBreakdownCard(effortScale) }
+        if (computing) item {
+            NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
+                Text(StudioText.t("Calculating your scores…"), style = NoopType.subhead, color = Palette.textSecondary)
+            }
+        }
 
         if (ordered.isEmpty()) {
             item {

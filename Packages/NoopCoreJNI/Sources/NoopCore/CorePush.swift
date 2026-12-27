@@ -19,6 +19,10 @@ enum CorePush {
     static func run(_ op: String, _ args: [String: Any], store dbStore: WhoopStore?) async -> String? {
         switch op {
         case "push.validate": return validate(args)
+        case "push.failureText":
+            let failure = PushFailure.restore(code: args["code"] as? String, httpStatus: (args["httpStatus"] as? NSNumber)?.intValue,
+                                              receiverCode: args["receiverCode"] as? String) ?? PushFailure(.networkIO)
+            return json(["text": PushFailureText.text(failure)])
         case "push.capabilitiesRequest":
             guard let endpoint = endpoint(args) else { return #"{"error":"endpoint"}"# }
             return json(["url": endpoint.url, "headers": withoutAuthorization(PushRequests.capabilitiesHeaders(token: ""))])

@@ -14,5 +14,13 @@
   {"text": "Your Effort outpaced your Charge this week. Watch for a dip in recovery.", "file": "WeeklyDigestView.swift", "why": "open"},
   {"text": "Effort and Charge tracked together this week, a load you can keep up.", "file": "WeeklyDigestView.swift", "why": "open"},
   {"text": "Coach · weekly report", "file": "ForgeWeeklyReportView.swift", "why": "open"},
-  {"text": "Open this day", "file": "ForgeWeeklyReportView.swift", "why": "open"}
+  {"text": "Open this day", "file": "ForgeWeeklyReportView.swift", "why": "open"},
+  {"text": "Week in review", "file": "WeeklyDigestView.swift", "why": "words: \"This week\" with its dates; Android shares the recap as text, not as a picture"},
+  {"text": "{} of 7 days had data this week", "file": "WeeklyDigestView.swift", "why": "unshown: spoken only on WeeklyDigestView, which no page opens; the shared picture is not read aloud"},
+  {"text": "Sleep steadiness: Rest varied ±{} pts night to night.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "Informational only, not medical advice.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, no comparison.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, up {} week over week", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, down {} week over week", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
+  {"text": "{}: {} this week, unchanged {} week over week", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"}
 ]}

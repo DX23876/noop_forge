@@ -118,6 +118,8 @@ struct StrengthView: View {
     private var trend: [ExercisePerformancePoint] { model.trend }
     private var weekOffset: Int { model.weekOffset }
 
+    @State private var pageTop = PageTop()
+
     @ViewBuilder
     var body: some View {
         #if os(macOS)
@@ -160,6 +162,7 @@ struct StrengthView: View {
                 }
             }
             .padding(NoopMetrics.screenPadding)
+            .pageTopColumn(pageTop)
             DemoScrollBottomAnchor()
         }
         #if os(iOS)
@@ -167,6 +170,7 @@ struct StrengthView: View {
         #endif
         .forgeScreenBackground()
         .navigationTitle("")
+        .pageTopBar(Text("Strength"), pageTop)
         .safeAreaInset(edge: .top) { syncStatusBar }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

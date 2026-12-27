@@ -1212,7 +1212,7 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
         // the nightstand, so a watch wearer does not get it (as iOS's `StrapOnly`).
         if (!com.noop.ui.rememberWatchActive()) ForgePagePhoto(R.drawable.empty_first_night)
         Text(StudioText.t("No readings yet"), style = Forge.type.title2, color = colors.text)
-        Text(if (connected) StudioText.t("Connected") else StudioText.t("Offline"),
+        Text(if (connected) StudioText.t("Connected") else StudioText.t("Not connected"),
              style = Forge.type.caption, color = colors.textSecondary,
              modifier = Modifier.clip(CircleShape).background(colors.inset).padding(horizontal = 10.dp, vertical = 4.dp))
         // A connected strap with nothing scored yet is waiting, not missing: say that instead of asking the

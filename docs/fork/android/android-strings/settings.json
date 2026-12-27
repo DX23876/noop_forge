@@ -1,4 +1,4 @@
-{"open_at_most": 326, "strings": [
+{"open_at_most": 324, "strings": [
   {"name": "forge_settings_group_notifications_alerts", "why": "open"},
   {"name": "push_settings_row_detail", "why": "open"},
   {"name": "fast_link_phy", "why": "open"},
@@ -150,7 +150,6 @@
   {"name": "forge_backup_imported_body", "why": "open"},
   {"name": "forge_settings_weight_health_connect", "why": "open"},
   {"name": "forge_backup_importing", "why": "open"},
-  {"name": "forge_working", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "forge_strap_log_share", "why": "open"},
   {"name": "forge_strap_log_detail", "why": "open"},
   {"name": "forge_settings_hrv_rescoring", "why": "open"},
@@ -190,7 +189,6 @@
   {"name": "fsp1_hz_percent", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "fsp1_hz_percent_range", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "fsp1_profile_years", "why": "open"},
-  {"name": "fsp2_detail_searching", "why": "open"},
   {"name": "fsp2_keep_title", "why": "open"},
   {"name": "fsp2_hrs_phone_title", "why": "open"},
   {"name": "fsp2_hrs_phone_blurb", "why": "open"},

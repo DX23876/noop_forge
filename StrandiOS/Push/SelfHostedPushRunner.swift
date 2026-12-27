@@ -91,6 +91,8 @@ final class SelfHostedPushRunner {
     /// The store the run reads; set once the app's repository is open.
     var storeProvider: (@MainActor () async -> WhoopStore?)?
     private var running = false
+    /// The data type on its way right now, for the status; nil between runs.
+    private(set) var currentStream: String?
 
     /// One run, unless push is off, incomplete or already running. Returns whether it ended without a failure.
     @discardableResult
@@ -102,6 +104,7 @@ final class SelfHostedPushRunner {
         running = true
         defer { running = false }
         SelfHostedPushSettingsStore.recordStarted()
+        defer { currentStream = nil }
         let http = URLSessionPushHTTP(wifiOnly: SelfHostedPushSettingsStore.wifiOnly)
         let url = endpoint.url
         let report: PushReport
@@ -111,6 +114,7 @@ final class SelfHostedPushRunner {
                 store: UserDefaultsPushStore(),
                 source: WhoopStorePushSource(store: store, foodScores: Self.foodScores(store: store)), http: http,
                 today: PushDay.key(Date(), timeZone: .current), timeZone: .current,
+                sending: { stream in Task { @MainActor in SelfHostedPushRunner.shared.showSending(stream) } },
                 destinationStillCurrent: { SelfHostedPushSettingsStore.endpoint?.url == url })
         } catch {
             // Cancelled, or the destination changed mid-run: the next run starts clean, and the inbox waits for
@@ -128,6 +132,9 @@ final class SelfHostedPushRunner {
         if case .terminal = report.outcome { return false }
         return true
     }
+
+    /// A note that arrives after its run ended names nothing.
+    private func showSending(_ stream: String) { if running { currentStream = stream } }
 
     /// The food blocks the inbox accepted for the preview, oldest first, each handed out once. The Food page's
     /// preview takes them here (or installs itself with `PushFoodInbox.shared.install`, which hands it what

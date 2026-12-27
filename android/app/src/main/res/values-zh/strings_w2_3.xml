@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w23_left">剩余</string>
     <string name="w23_notif_until">所选时长截止到 %1$s</string>
 </resources>

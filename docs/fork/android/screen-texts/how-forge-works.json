@@ -1,5 +1,4 @@
-{"open_at_most": 18, "texts": [
-  {"text": "Calculating your scores…", "file": "IntelligenceView.swift", "why": "gap: the Android Intelligence page shows no line while the scores are being calculated"},
+{"open_at_most": 17, "texts": [
   {"text": "SCORES", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A baseline-normalized recovery score: your resting heart rate, sleep quality and night-to-night consistency, weighted against your own baseline, with heart-rate variability (rMSSD) leading wherever the strap gives us a clean reading.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A cardiovascular load: each minute of heart rate weighs more the closer it sits to your maximum heart rate, summed over the day and placed on a 0-100 curve fitted on 3,760 workouts. The day counts heart rate above half your heart-rate reserve and never reads less than its strongest workout.", "file": "HowNoopWorksView.swift", "why": "open"},

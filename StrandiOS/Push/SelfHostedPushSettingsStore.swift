@@ -23,6 +23,7 @@ enum SelfHostedPushSettingsStore {
     private static let streamsKey = prefix + "streams"
     private static let streamsEndpointKey = prefix + "streamsEndpoint"
     private static let offeredKey = prefix + "offered"
+    private static let checkedKey = prefix + "checkedAt"
 
     enum RunState: String { case idle, running, continuing, retrying, complete, failed }
 
@@ -96,20 +97,21 @@ enum SelfHostedPushSettingsStore {
     static var acceptedRecords: Int { defaults.integer(forKey: acceptedRecordsKey) }
 
     /// What the receiver at the saved endpoint said it accepts, and how many the protocol offers.
-    static var capabilities: (streams: [String], offered: Int)? {
+    static var capabilities: (streams: [String], offered: Int, checkedAt: Date?)? {
         guard let endpoint, defaults.string(forKey: streamsEndpointKey) == endpoint.url,
               let streams = defaults.stringArray(forKey: streamsKey) else { return nil }
-        return (streams, defaults.integer(forKey: offeredKey))
+        return (streams, defaults.integer(forKey: offeredKey), defaults.object(forKey: checkedKey) as? Date)
     }
 
     static func recordCapabilities(_ streams: [String], offered: Int, endpoint: PushEndpointPolicy.ValidEndpoint) {
         defaults.set(streams, forKey: streamsKey)
         defaults.set(offered, forKey: offeredKey)
         defaults.set(endpoint.url, forKey: streamsEndpointKey)
+        defaults.set(Date(), forKey: checkedKey)
     }
 
     private static func clearCapabilities() {
-        for key in [streamsKey, offeredKey, streamsEndpointKey] { defaults.removeObject(forKey: key) }
+        for key in [streamsKey, offeredKey, streamsEndpointKey, checkedKey] { defaults.removeObject(forKey: key) }
     }
 
     static func recordStarted() {

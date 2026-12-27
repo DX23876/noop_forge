@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import com.noop.R
-import com.noop.data.DailyMetric
 import com.noop.ui.NoopPrefs
 
 /** Small pure policy so the once-per-day gate is JVM-testable. */
@@ -36,13 +35,6 @@ internal object IllnessAlertPolicy {
 object IllnessAlertNotifier {
     internal const val CHANNEL_ID = "noop_illness_watch"
     internal const val NOTIF_ID = 4202   // 4201 is the ongoing connection notification
-
-    /** The watch averages the last two stored wake-days, so name both while either can keep it raised. */
-    fun withWindow(context: Context, alert: String, days: List<DailyMetric>): String {
-        val recent = days.takeLast(2)
-        if (recent.size < 2) return alert
-        return "$alert\n${context.getString(R.string.illness_alert_window, recent[0].day, recent[1].day)}"
-    }
 
     /** Blocking when it notifies (the messages list and the core's budget): call it off the main thread. */
     fun onEvaluated(context: Context, alert: String?) {

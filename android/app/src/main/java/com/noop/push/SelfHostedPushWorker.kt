@@ -301,7 +301,6 @@ class SelfHostedPushWorker(
         }
 
     private fun failureMessage(failure: PushFailure?): String = pushFailureMessage(
-        applicationContext,
         failure ?: PushFailure(PushFailureCode.NETWORK_IO),
     )
 

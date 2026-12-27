@@ -2873,10 +2873,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun illnessAlertMessage(days: List<DailyMetric>): String? {
         if (!_illnessWatchEnabled.value || _today.value == null || days.size < 14 ||
             days.lastOrNull()?.day != _today.value?.day) return null
-        val text = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        return kotlinx.coroutines.withContext(Dispatchers.IO) {
             com.noop.core.CoreIllness.alertMessage(appContext, days)
-        } ?: return null
-        return IllnessAlertNotifier.withWindow(appContext, text, days)
+        }
     }
 
     /** #hide-cycle: hide/show the cycle-awareness offer. Hiding also stops active tracking, so "hidden"

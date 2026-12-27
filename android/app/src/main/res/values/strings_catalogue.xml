@@ -259,6 +259,7 @@
     <string name="coach_memory_unexpire">Remove expiry</string>
     <string name="coach_morning_brief">Morning brief</string>
     <string name="coach_morning_brief_off">Off: nothing is generated or sent on a schedule.</string>
+    <string name="coach_morning_brief_time">Time</string>
     <string name="coach_new_chat">New chat</string>
     <string name="coach_new_models">New models: %1$s</string>
     <string name="coach_no_reply">(no reply)</string>
@@ -300,6 +301,7 @@
     <string name="coach_setup_provider">Provider</string>
     <string name="coach_setup_server_url">Server URL</string>
     <string name="coach_share_action">Share</string>
+    <string name="coach_voice_grounded">Grounded</string>
     <string name="coach_voice_neutral">Neutral</string>
     <string name="coach_voice_warm">Warm</string>
     <string name="coach_you_said">You said: %1$s</string>
@@ -444,7 +446,7 @@
     <string name="data_sources_starting">Starting…</string>
     <string name="data_sources_status_bonded_streaming">Bonded, streaming.</string>
     <string name="data_sources_status_disconnected">Not connected. Open Live to pair.</string>
-    <string name="data_sources_status_live_hr">Live HR (not fully paired)</string>
+    <string name="data_sources_status_live_hr">Connected, not fully paired</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d weigh-in</item>
         <item quantity="other">%1$d weigh-ins</item>
@@ -1378,6 +1380,7 @@
     <string name="forge_as_valid_for">Valid for</string>
     <string name="forge_as_week">This week</string>
     <string name="forge_ask_coach">Ask coach</string>
+    <string name="forge_asleep">Asleep</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
     <string name="forge_b_amount_estimated">%1$s, estimated</string>
     <string name="forge_b_delete_meal_title">Delete %1$s?</string>
@@ -2609,6 +2612,7 @@
     <string name="forge_goals_over">%1$s over target</string>
     <string name="forge_goals_past">Past goals</string>
     <string name="forge_goals_past_archived">Archived</string>
+    <string name="forge_goals_past_set_aside">Set aside</string>
     <string name="forge_goals_pause">Pause</string>
     <string name="forge_goals_pause_life">Life got busy</string>
     <string name="forge_goals_pause_other">Something else</string>
@@ -2703,6 +2707,7 @@
     <string name="forge_gym_use_it">Use it</string>
     <string name="forge_h_badge_estimated">Estimated</string>
     <string name="forge_h_badge_in_range">In your range</string>
+    <string name="forge_h_hr_asleep">Asleep</string>
     <string name="forge_h_hr_before_sleep">Before sleep</string>
     <string name="forge_h_hr_footnote">This describes the night. One night does not show what caused it.</string>
     <string name="forge_h_hr_settling">Your usual is still settling.</string>
@@ -2818,6 +2823,7 @@
     <string name="forge_history_weighted_sets">weighted sets</string>
     <string name="forge_history_why">Why the lanes stay separate</string>
     <string name="forge_hl_body_age">Body Age %1$d</string>
+    <string name="forge_hl_contributors">Contributors</string>
     <string name="forge_hl_from_rr">from R-R</string>
     <string name="forge_hl_records">Records &amp; sources</string>
     <string name="forge_hl_strap_history">Strap history</string>
@@ -2865,6 +2871,7 @@
     <string name="forge_in_pearson">Pearson r</string>
     <string name="forge_in_personal_experiment">Personal Experiment</string>
     <string name="forge_in_protocol">N-of-1 protocol</string>
+    <string name="forge_in_setup">Setup</string>
     <string name="forge_in_still_exploring">Still exploring</string>
     <string name="forge_join_arrow">%1$s → %2$s</string>
     <string name="forge_join_dot">%1$s · %2$s</string>
@@ -3528,6 +3535,7 @@
     <string name="forge_plan_finding_over_time">%1$s comes to about %2$d minutes, more than the %3$d you asked for.</string>
     <string name="forge_plan_finding_untrained">Nothing for %1$s this week.</string>
     <string name="forge_plan_follow">Follow this plan</string>
+    <string name="forge_plan_following">Following</string>
     <string name="forge_plan_kind">Kind</string>
     <string name="forge_plan_kind_conditioning">Conditioning</string>
     <string name="forge_plan_kind_mobility">Mobility</string>
@@ -4870,6 +4878,7 @@
     <string name="forge_wo_n_total">%1$d total</string>
     <string name="forge_wo_this_session">This session</string>
     <string name="forge_woke">Woke</string>
+    <string name="forge_working">Working…</string>
     <string name="forge_workout_actions">Workout actions</string>
     <string name="forge_workout_remove_import_apple">It stays in Apple Health. Forge will not import it again.</string>
     <string name="forge_workout_remove_import_file">Your file is not changed. Forge will not import this session again.</string>
@@ -4998,10 +5007,11 @@
     <string name="fsp2_confidence_low">Low</string>
     <string name="fsp2_confidence_medium">Medium</string>
     <string name="fsp2_detail_finishing">Connected. Finishing the secure pairing handshake…</string>
-    <string name="fsp2_detail_live_only">Live heart rate is streaming, but your strap is not fully paired. The encrypted pairing is what carries motion, skin temperature, SpO₂ and respiratory rate — without it, sleep is staged from heart rate alone. Buzz, alarms and history sync need it too.</string>
+    <string name="fsp2_detail_live_only">Your pulse arrives. Motion, skin temperature, blood oxygen and breathing rate only come once the strap is fully paired, so sleep is judged from your pulse alone. Buzzing, alarms and sync need it too.</string>
     <string name="fsp2_detail_none">No strap connected. Put your WHOOP nearby and tap Re-scan to pair.</string>
     <string name="fsp2_detail_paired">Your strap is paired and sending data. Open Live for a real-time heart rate.</string>
     <string name="fsp2_detail_previous">Previously paired but not currently connected. Re-scan to reconnect.</string>
+    <string name="fsp2_detail_searching">Make sure it is charged and near your phone and that the official WHOOP app is not connected to it.</string>
     <string name="fsp2_devices_detail">Pair, find or restart the strap, other devices</string>
     <string name="fsp2_diag_detail">Strap log, connection readouts and exports</string>
     <string name="fsp2_diag_title">Connection diagnostics</string>
@@ -5022,7 +5032,7 @@
     <string name="fsp2_status_connected">Connected</string>
     <string name="fsp2_status_disconnected">Disconnected</string>
     <string name="fsp2_status_idle">Bonded · idle</string>
-    <string name="fsp2_status_live_only">Live HR (not fully paired)</string>
+    <string name="fsp2_status_live_only">Connected, not fully paired</string>
     <string name="fsp2_status_streaming">Bonded · streaming</string>
     <string name="fsp2_step_auto">Auto · %1$s confidence</string>
     <string name="fsp2_step_correction">Step correction</string>
@@ -5607,6 +5617,7 @@
     <string name="jb_search">Search</string>
     <string name="jb_sentence_example">I take 2 g of glycine before bed</string>
     <string name="jb_separate">Separate</string>
+    <string name="jb_set">Set</string>
     <string name="jb_set_logs_all">Logs every entry of this set now</string>
     <string name="jb_set_name_hint">Name, for example Morning</string>
     <string name="jb_share_with_coach">Share with the coach</string>
@@ -5615,6 +5626,7 @@
     <string name="jb_side_body">Body</string>
     <string name="jb_side_feelings">Feelings</string>
     <string name="jb_source_journal">Journal</string>
+    <string name="jb_stage_clear">Clear</string>
     <string name="jb_stage_collecting">Collecting</string>
     <string name="jb_stage_tendency">First tendency</string>
     <string name="jb_step_100mg">100 mg</string>
@@ -5629,6 +5641,7 @@
     <string name="jb_tidy_up">Tidy up</string>
     <string name="jb_tidy_up_count">Tidy up (%1$d)</string>
     <string name="jb_tidy_up_lead">These questions came with an import and fit no entry yet. Sort each once; every answer follows it.</string>
+    <string name="jb_time">Time</string>
     <plurals name="jb_times">
         <item quantity="one">%1$d time</item>
         <item quantity="other">%1$d times</item>
@@ -5776,7 +5789,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Breathe out…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Calm me · 3 min</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Calm me</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a bonded connection.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Connect your strap for haptic guidance. You\'ll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Estimate only — not medical advice. Stop if you feel unwell.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Done</string>
@@ -6164,6 +6177,7 @@
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
     <string name="l10n_live_session_screen_session_summary_f9418e16">Session summary</string>
     <string name="l10n_live_workout_screen_avg_cdc93143">Avg</string>
+    <string name="l10n_live_workout_screen_cadence_68af11f0">Cadence</string>
     <string name="l10n_live_workout_screen_cancel_77dfd213">Cancel</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_workout_screen_end_this_workout_4869c76a">End this workout?</string>
@@ -6894,11 +6908,11 @@
     <string name="onboarding_ring_title">Your Oura ring</string>
     <string name="onboarding_sex">Sex</string>
     <string name="onboarding_state_bonded_streaming">Bonded · streaming</string>
-    <string name="onboarding_state_live_hr_unpaired">Live HR (not fully paired)</string>
+    <string name="onboarding_state_live_hr_unpaired">Connected, not fully paired</string>
     <string name="onboarding_state_ready_scan">Ready to scan</string>
     <string name="onboarding_state_searching">Searching</string>
-    <string name="onboarding_strap_bonded_battery">Your strap is bonded · %1$d%% battery.</string>
-    <string name="onboarding_strap_bonded_ready">Your strap is bonded and ready to stream.</string>
+    <string name="onboarding_strap_bonded_battery">Your strap is connected · %1$d%% battery.</string>
+    <string name="onboarding_strap_bonded_ready">Your strap is connected and ready.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_three_promises">Three things up front.</string>
     <string name="onboarding_units">Units</string>
@@ -7124,7 +7138,7 @@
     <string name="strap_sync_open_devices">Open Devices</string>
     <string name="strap_sync_pairing_refused">It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone\'s Bluetooth settings, tap it until it flashes blue, then connect it in Devices.</string>
     <string name="strap_sync_reconnect">Reconnect strap</string>
-    <string name="strap_sync_retry_hint">Reconnecting tries the handshake again.</string>
+    <string name="strap_sync_retry_hint">Reconnecting tries the pairing again.</string>
     <string name="strap_sync_title_no_history">Your strap only sends live heart rate</string>
     <string name="strap_sync_title_out_of_range">Your strap is out of reach</string>
     <string name="strap_sync_urgent">The strap keeps its data for a while, but not forever: reconnect soon.</string>
@@ -7210,6 +7224,7 @@
     <string name="timeline_all">All</string>
     <string name="timeline_avg">AVG</string>
     <string name="timeline_empty_metric">No %1$s here</string>
+    <string name="timeline_lane_heart">Heart</string>
     <string name="timeline_lane_sleep">Sleep</string>
     <string name="timeline_lane_workouts">Workouts</string>
     <string name="timeline_loading_day">Loading the day…</string>
@@ -7457,6 +7472,7 @@
     <string name="today_card_weight_subtitle">Current weight</string>
     <string name="today_charge_carried">Recovery · %1$s</string>
     <string name="today_confidence_calibrating">CALIBRATING</string>
+    <string name="today_contributors">Contributors</string>
     <string name="today_customize_action">Customize</string>
     <string name="today_day_yesterday">Yesterday</string>
     <string name="today_driver_above_limiting">above baseline, limiting recovery</string>
@@ -7515,6 +7531,7 @@
     <string name="today_readiness_normal_range">in your normal range</string>
     <string name="today_readiness_primed">Primed</string>
     <string name="today_readiness_primed_summary">Your signals are aligned and your load is supported. A harder session is well backed today.</string>
+    <string name="today_readiness_push">Push</string>
     <string name="today_readiness_resp_bad">up vs baseline - sometimes an early sign of getting sick</string>
     <string name="today_readiness_resp_watch">slightly raised vs baseline</string>
     <string name="today_readiness_rest">Rest</string>
@@ -7619,6 +7636,7 @@
     <string name="w23_fasting_timer">Fasting timer</string>
     <string name="w23_hours">%1$d h</string>
     <string name="w23_keep_fasting">Keep fasting</string>
+    <string name="w23_left">Left</string>
     <string name="w23_length">Length: %1$s</string>
     <string name="w23_length_reached">Length reached</string>
     <string name="w23_meal_question">Did this meal end your fast?</string>
@@ -7814,6 +7832,7 @@
     <string name="wt_stops">Stops on the way</string>
     <string name="wt_stops_reached">%1$d of %2$d stops reached</string>
     <string name="wt_this_week">This week</string>
+    <string name="wt_time">Time</string>
     <string name="wt_title">Weight</string>
     <string name="wt_to_go">%1$s to go</string>
     <string name="wt_today">today</string>

@@ -505,7 +505,7 @@ def staged_ceiling_problem(root: Path) -> list[str]:
         return []
     totals = []
     for files, where in ((git("ls-tree", "-r", "--name-only", "HEAD", "--", BASELINE), "HEAD:"), (git("ls-files", "--", BASELINE), ":")):
-        totals.append(sum(json.loads(git("show", where + f))["open_at_most"] for f in files.splitlines() if f.endswith(".json")))
+        totals.append(sum(max(map(int, re.findall(r'"open_at_most": (\d+)', git("show", where + f))), default=0) for f in files.splitlines() if f.endswith(".json")))
     before, after = totals
     if before and after > before:
         return [f"the reviewed lists allow {after} open texts, before this commit {before}: that number only goes down"]

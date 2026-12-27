@@ -59,7 +59,7 @@ class CoreSharedReadsTest {
     /** What a page asks while it draws must not count as a change, or no two cards would ever share a read. */
     @Test fun wordsAndAmountsAskedWhileDrawingLeaveTheSharingAlone() {
         val reads = CoreSharedReads { 0 }
-        for (op in listOf("strap.signal", "strap.radioText", "strap.clock", "water.total", "chart.gaps", "l10n.format")) {
+        for (op in listOf("strap.signal", "strap.link", "strap.radioText", "strap.clock", "water.total", "chart.gaps", "l10n.format")) {
             val asked = AtomicInteger()
             val release = CountDownLatch(1)
             val first = reads.slowRead(asked, release, "one")

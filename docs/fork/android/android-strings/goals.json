@@ -1,4 +1,4 @@
-{"open_at_most": 43, "strings": [
+{"open_at_most": 42, "strings": [
   {"name": "forge_goals_unavailable", "why": "open"},
   {"name": "forge_goals_by_date", "why": "open"},
   {"name": "forge_goals_per_period", "why": "open"},
@@ -37,7 +37,6 @@
   {"name": "forge_lt_why", "why": "open"},
   {"name": "forge_gn_footer", "why": "open"},
   {"name": "forge_goals_past_reached", "why": "open"},
-  {"name": "forge_goals_past_set_aside", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "forge_gn_offer_body", "why": "open"},
   {"name": "forge_goals_tally_weeks", "why": "open"},
   {"name": "forge_goals_tally_months", "why": "open"},

@@ -105,5 +105,6 @@
   {"text": "No respiratory-rate value", "file": "VitalSignsSummary.swift", "why": "unshown: BodyVitalReading.missingCaption, caveat and source words are read by no page"},
   {"text": "No SpO₂ import or Health value", "file": "VitalSignsSummary.swift", "why": "unshown: BodyVitalReading.missingCaption, caveat and source words are read by no page"},
   {"text": "No resting HR value", "file": "VitalSignsSummary.swift", "why": "unshown: BodyVitalReading.missingCaption, caveat and source words are read by no page"},
-  {"text": "No nightly skin-temp yet — needs ~4 worn nights (or import a WHOOP CSV)", "file": "VitalSignsSummary.swift", "why": "unshown: BodyVitalReading.missingCaption, caveat and source words are read by no page"}
+  {"text": "No nightly skin-temp yet — needs ~4 worn nights (or import a WHOOP CSV)", "file": "VitalSignsSummary.swift", "why": "unshown: BodyVitalReading.missingCaption, caveat and source words are read by no page"},
+  {"text": "STREAMING", "file": "HealthView.swift", "why": "unshown: no iPhone page opens HeartRateSection"}
 ]}

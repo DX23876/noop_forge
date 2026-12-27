@@ -250,7 +250,7 @@ enum class ForgeSettingsSub(val titleRes: Int, val closes: Boolean = false) {
     ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
     HowScores(R.string.forge_set_how_scores),
     HowItWorks(R.string.forge_help_title),
-    Limitations(R.string.fsw2_lim_title),
+    Limitations(R.string.nav_noop_limitations),
     TestCentre(R.string.nav_test_centre),
     // Settings parity, wave 3: the pages the Test Centre index opens, and the classic screen (reached from All settings).
     TestCentreModes(R.string.l10n_test_centre_screen_test_modes_e21f1d3c),
@@ -787,7 +787,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage(onBack)
         ForgeSettingsSub.AppleHealth -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.AppleHealthScreen(viewModel) }
         ForgeSettingsSub.SelfHostedPush -> Hosted(stringResource(sub.titleRes), onBack) { SelfHostedPushScreen() }
-        ForgeSettingsSub.Limitations -> LimitationsSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.Limitations -> LimitationsSettingsPage(MoreDest.WhatIsRead.pageTitle(), onBack)
         ForgeSettingsSub.TestCentre -> TestCentreSettingsPage(viewModel, stringResource(sub.titleRes), onBack, onOpen)
         ForgeSettingsSub.TestCentreModes, ForgeSettingsSub.TestCentreProtocol, ForgeSettingsSub.TestCentreDiagnostics,
         ForgeSettingsSub.TestCentreExport, ForgeSettingsSub.TestCentreExperimental ->

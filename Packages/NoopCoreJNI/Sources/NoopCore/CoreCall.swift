@@ -45,7 +45,7 @@ public enum CoreCall {
         }
         // How the link and the reading are, and what the phone's Bluetooth says: asked while Live draws, on every change
         // of the live state, and pure.
-        if op == "strap.signal" || op == "strap.radioText" {
+        if op == "strap.signal" || op == "strap.link" || op == "strap.radioText" {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreStrap.words(op, args)
         }

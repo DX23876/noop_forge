@@ -1,4 +1,4 @@
-{"open_at_most": 48, "strings": [
+{"open_at_most": 47, "strings": [
   {"name": "steps_history", "why": "open"},
   {"name": "steps_loading", "why": "open"},
   {"name": "steps_loading_title", "why": "open"},
@@ -43,7 +43,6 @@
   {"name": "forge_hl_on_phone", "why": "open"},
   {"name": "forge_hl_nightly", "why": "open"},
   {"name": "forge_hl_five_years", "why": "open"},
-  {"name": "forge_hl_contributors", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "cycle_phase_unavailable", "why": "open"},
   {"name": "forge_vb_counted", "why": "open"},
   {"name": "l10n_hrv_snapshot_screen_your_reading", "why": "open"}

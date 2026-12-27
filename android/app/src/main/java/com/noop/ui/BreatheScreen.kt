@@ -1495,7 +1495,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     }
                     when {
                         !canBuzz -> Text(
-                            uiString(R.string.l10n_breathe_screen_connect_your_strap_calm_me_is_71314744),
+                            com.noop.core.StudioText.t("Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap."),
                             style = NoopType.footnote, color = Palette.textTertiary)
                         !canRun -> Text(
                             uiString(R.string.l10n_breathe_screen_waiting_for_a_resting_heart_rate_980cedbf),

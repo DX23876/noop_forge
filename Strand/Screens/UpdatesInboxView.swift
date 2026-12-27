@@ -285,6 +285,10 @@ struct UpdatesInboxView: View {
             ForEach(ordered) { item in
                 UpdateRow(item: item, onTap: { handleTap(item) }, onRestore: { restore(item) },
                           onCloseForChange: onClose)
+                    .modifier(SwipeToMarkRead(enabled: !item.read) {
+                        StrandHaptic.selection.play()
+                        withAnimation(StrandMotion.interactive) { updateStore.markRead(item.id) }
+                    })
             }
         }
     }
@@ -367,6 +371,47 @@ struct UpdatesInboxView: View {
         }
         updateStore.requestRestore(item)
         onClose()
+    }
+}
+
+// MARK: - Swipe to mark read
+
+/// A sideways swipe marks an unread row read without opening where it leads, as on Android (`SwipeableUnreadRow`).
+/// The rows stand in a scroll view, not a List, so `swipeActions` is not available; the drag runs beside the scroll.
+private struct SwipeToMarkRead: ViewModifier {
+    let enabled: Bool
+    let onRead: () -> Void
+    @State private var offset: CGFloat = 0
+    /// How far the row has to go for the swipe to count.
+    private let reach: CGFloat = 88
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: offset)
+            .background {
+                if offset != 0 {
+                    Label("Mark read", systemImage: "checkmark")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .opacity(abs(offset) >= reach ? 1 : 0.6)
+                        .padding(.horizontal, NoopMetrics.space4)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: offset > 0 ? .leading : .trailing)
+                        .accessibilityHidden(true)
+                }
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24)
+                    .onChanged { value in
+                        guard enabled, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        offset = max(-reach * 1.5, min(reach * 1.5, value.translation.width))
+                    }
+                    .onEnded { _ in
+                        let far = abs(offset) >= reach
+                        withAnimation(StrandMotion.interactive) { offset = 0 }
+                        if enabled, far { onRead() }
+                    },
+                including: enabled ? .all : .subviews)
+            .accessibilityActions { if enabled { Button("Mark read", action: onRead) } }
     }
 }
 

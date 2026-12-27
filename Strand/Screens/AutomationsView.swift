@@ -702,9 +702,14 @@ struct AutomationsView: View {
             Text("\(Night.clockString(nap.start)) to \(Night.clockString(nap.end))")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
-            HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("\(nap.durationMin) min")
-                if let bpm = nap.meanHr { Text("\(bpm) bpm") }
+                // Why it was found.
+                if let bpm = nap.meanHr {
+                    Text("Quiet and settled, mean HR ~\(bpm) bpm.")
+                } else {
+                    Text("Quiet and settled.")
+                }
             }
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
@@ -1193,14 +1198,13 @@ struct AutomationsView: View {
 
 // MARK: - Live-observing leaf (scroll-stutter isolation)
 
-/// The strap bond-status pill in the double-tap card ("Strap bonded" / "Strap not connected"). It owns
+/// The strap bond-status pill in the double-tap card ("Strap connected" / "Strap not connected"). It owns
 /// its OWN `@EnvironmentObject live` so a ~1 Hz strap publish re-renders only this pill, not the whole
-/// automations column (the parent `AutomationsView` no longer observes `LiveState`). Renders
-/// byte-for-byte the previous inline `StatePill(live.bonded ? …)`.
+/// automations column (the parent `AutomationsView` no longer observes `LiveState`).
 private struct BondStatePill: View {
     @EnvironmentObject private var live: LiveState
     var body: some View {
-        StatePill(live.bonded ? "Strap bonded" : "Strap not connected",
+        StatePill(live.bonded ? "Strap connected" : "Strap not connected",
                   tone: live.bonded ? .positive : .warning, showsDot: true)
     }
 }

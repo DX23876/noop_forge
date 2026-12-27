@@ -1,4 +1,4 @@
-{"open_at_most": 64, "strings": [
+{"open_at_most": 62, "strings": [
   {"name": "l10n_coach_screen_api_key_hidden_f3cde531", "why": "open"},
   {"name": "l10n_coach_screen_coach_error_error_ad9c8c46", "why": "open"},
   {"name": "l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb", "why": "open"},
@@ -17,7 +17,6 @@
   {"name": "coach_token_warning", "why": "open"},
   {"name": "coach_settings_subtitle", "why": "open"},
   {"name": "coach_morning_brief_desc", "why": "open"},
-  {"name": "coach_morning_brief_time", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "coach_morning_brief_best_effort", "why": "open"},
   {"name": "coach_save_to_journal", "why": "open"},
   {"name": "coach_status_suffix", "why": "open"},
@@ -43,7 +42,6 @@
   {"name": "coach_stop_reply", "why": "open"},
   {"name": "coach_identity_subtitle", "why": "open"},
   {"name": "coach_identity_photo_note", "why": "open"},
-  {"name": "coach_voice_grounded", "why": "open: the catalogue has the same English with another meaning, give it a key of its own"},
   {"name": "coach_memory_subtitle", "why": "open"},
   {"name": "coach_memory_forget_all_title", "why": "open"},
   {"name": "coach_memory_forget_all_body", "why": "open"},

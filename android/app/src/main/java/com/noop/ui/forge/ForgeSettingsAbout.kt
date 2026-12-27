@@ -193,8 +193,11 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
             onOpen(ForgeSettingsSub.ScoringGuide)
         }
         RowDivider()
-        TileLinkRow(Icons.Rounded.ListAlt, MenuTopic.device.color(), StudioText.t("What each strap can do"),
-                    StudioText.t("WHOOP 4.0 compared with 5.0 and MG.")) { onOpen(ForgeSettingsSub.Limitations) }
+        TileLinkRow(Icons.Rounded.ListAlt, MenuTopic.device.color(),
+                MoreDest.WhatIsRead.pageTitle(),
+                StudioText.t("WHOOP 4.0 compared with 5.0 and MG.")) {
+            onOpen(ForgeSettingsSub.Limitations)
+        }
     }
     // iOS `testCentreCard`: one row into the Test Centre. Sharing the strap log stays here too (Android-only, A-08).
     SettingsCard(title = stringResource(R.string.nav_test_centre), blurb = stringResource(R.string.fsp6_help_tc_blurb)) {

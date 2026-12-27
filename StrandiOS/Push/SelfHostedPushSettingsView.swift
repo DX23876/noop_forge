@@ -46,6 +46,8 @@ struct SelfHostedPushSettingsView: View {
                 Text("This sends raw health data off your iPhone, to the address below only. Forge never receives it.")
                     .settingsCaption()
                     .foregroundStyle(StrandPalette.statusWarningForeground)
+                Text("One-way export only. Forge cannot restore data from this endpoint and does not provide a receiver.")
+                    .settingsCaption()
                 TextField("https://receiver.example/push", text: $endpoint)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -120,8 +122,12 @@ struct SelfHostedPushSettingsView: View {
 
     private var statusGroup: some View {
         let _ = tick
-        return SettingsSubGroup(title: "Status") {
+        return SettingsSubGroup(title: "Status",
+                                footer: Text("The status never shows your token or the address.")) {
             PushStatusRow(title: "State", value: stateText)
+            if let stream = SelfHostedPushRunner.shared.currentStream {
+                Text("Current data type: \(stream)").settingsCaption()
+            }
             PushStatusRow(title: "Records sent", value: SelfHostedPushSettingsStore.acceptedRecords.formatted())
             PushStatusRow(title: "Last complete push", value: SelfHostedPushSettingsStore.lastSuccessAt.map {
                 $0.formatted(date: .abbreviated, time: .shortened)
@@ -130,9 +136,16 @@ struct SelfHostedPushSettingsView: View {
                 PushStatusRow(title: "Receiver accepts",
                                     hint: caps.streams.isEmpty ? nil : Text(verbatim: caps.streams.joined(separator: " · ")),
                                     value: String(localized: "\(caps.streams.count) of \(caps.offered)"))
+                if let checked = caps.checkedAt {
+                    Text("Last checked: \(checked.formatted(date: .abbreviated, time: .shortened))").settingsCaption()
+                }
+                if caps.streams.isEmpty {
+                    Text("This receiver currently accepts no protocol 1.0 health data.")
+                        .settingsCaption().foregroundStyle(StrandPalette.statusWarningForeground)
+                }
             }
             if let code = SelfHostedPushSettingsStore.lastErrorCode {
-                Text(verbatim: Self.failureText(code)).settingsCaption().foregroundStyle(StrandPalette.statusWarningForeground)
+                Text(verbatim: PushFailureText.text(PushFailure(safeCode: code) ?? PushFailure(.networkIO))).settingsCaption().foregroundStyle(StrandPalette.statusWarningForeground)
             }
         }
     }
@@ -188,7 +201,7 @@ struct SelfHostedPushSettingsView: View {
             }
             message = String(localized: "Connected. The receiver accepts \(caps.wireNames.count) of \(caps.version.streams.count) data types.")
         case .failure(let failure):
-            message = Self.failureText(failure.safeCode)
+            message = PushFailureText.text(failure)
         }
     }
 
@@ -203,25 +216,6 @@ struct SelfHostedPushSettingsView: View {
         case .httpRequiresLocalAddress:
             return String(localized: "Plain HTTP is allowed only for your own network or Tailnet. Use HTTPS for anything else.")
         }
-    }
-
-    /// A stored safe code (`PushFailure.safeCode`) in words, the code itself in brackets for a report.
-    static func failureText(_ safeCode: String) -> String {
-        let name = safeCode.split(separator: ":").first.map { String($0).uppercased() } ?? ""
-        let text: String
-        switch PushFailureCode(rawValue: name) {
-        case .dnsLookup, .tlsCertificate, .tlsHandshake, .networkTimeout, .connectionRefused, .networkUnreachable,
-             .connectionReset, .networkIO:
-            text = String(localized: "The receiver could not be reached.")
-        case .httpAuth: text = String(localized: "The receiver refused the token.")
-        case .httpNotFound: text = String(localized: "Nothing answers at that address on the receiver.")
-        case .httpTimeout, .httpRateLimit, .httpServer:
-            text = String(localized: "The receiver is busy or failed. Forge tries again later.")
-        case .localData, .localDatabase: text = String(localized: "Forge could not read its own data for the push.")
-        case .localDayTooLarge: text = String(localized: "One day holds more entries than a push can carry.")
-        default: text = String(localized: "The receiver did not accept what Forge sent.")
-        }
-        return "\(text) (\(safeCode))"
     }
 }
 

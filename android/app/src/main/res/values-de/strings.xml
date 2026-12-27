@@ -35,7 +35,6 @@
 
     <string name="timeline_subtitle">Jede Sekunde deines Tages. Bis zu 3 Tage zurückziehen.</string>
     <string name="timeline_zoomed_in">Herangezoomt · zum Verschieben ziehen · halten zum Ablesen</string>
-    <string name="timeline_lane_heart">Puls</string>
     <string name="timeline_min">MIN</string>
     <string name="timeline_max">MAX</string>
 
@@ -175,7 +174,6 @@
     <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Bewacht für %1$s</string>
     <string name="l10n_live_session_screen_session_ring_statelabel_long_press_to_42ac1b3b">Session Ring. %1$s. Long-Press, um die Herzfrequenz anzuzeigen.</string>
     <string name="l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead">Das Strap-Signal war 10 Minuten lang weg, so dass die Sitzung von selbst endete.</string>
-    <string name="l10n_live_workout_screen_cadence_68af11f0">Trittfrequenz</string>
     <string name="l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c">Das Laborbuch bewahrt deine eigenen Zahlen auf. Es misst sie nicht, liest sie nicht und bewertet sie nicht, und es ist kein ärztlicher Rat. Alles bleibt auf diesem Telefon.</string>
     <string name="l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702">Speichert als %1$s.</string>
     <string name="l10n_marker_editor_screen_type_in_a_number_from_your_c2f4ffb8">Gib eine Zahl aus deinem eigenen Bericht ein. Es bleibt auf diesem Telefon.</string>
@@ -728,7 +726,6 @@
     <string name="vo2max_method_unknown">Auf dem Gerät · Unbekannte Methode</string>
     <string name="today_source_fitbit">Fitbit-Tracker</string>
     <string name="today_source_garmin">Garmin-Uhr</string>
-    <string name="today_readiness_push">Belasten</string>
     <string name="today_card_stress_subtitle">Autonome Belastung</string>
     <string name="today_readiness_wear_for_nights">Trage den Strap einige Nächte; danach erscheint hier deine Bereitschaftseinschätzung.</string>
     <string name="today_readiness_rhr_good">auf oder unter dem Basiswert</string>
@@ -737,7 +734,6 @@
     <string name="today_readiness_load_building_fast">schneller Aufbau (akut:chronisch %1$s) - auf Ermüdung achten</string>
     <string name="today_readiness_load_spiking">Spitze (akut:chronisch %1$s) - höheres Verletzungsrisiko</string>
     <string name="today_action_show_workout">Workout-Details anzeigen</string>
-    <string name="today_contributors">Einflussfaktoren</string>
     <string name="today_unit_rpm">Atemz./Min.</string>
     <string name="today_vs_your_baseline">vs. deinem Basiswert</string>
     <string name="today_what_drove_charge">Einflüsse auf Recovery</string>
@@ -914,7 +910,6 @@
     <string name="coach_token_warning">" · kann kleine Kontextfenster überschreiten"</string>
     <string name="coach_settings_subtitle">Worauf der Coach zugreifen darf, wie er antworten soll und wann er dir schreibt.</string>
     <string name="coach_morning_brief_desc">Eine lokale Benachrichtigung mit heutiger Bereitschaft + Trainingsplan, jeden Morgen auf dem Gerät erstellt.</string>
-    <string name="coach_morning_brief_time">Uhrzeit</string>
     <string name="coach_morning_brief_best_effort">Best-Effort: Android entscheidet genau, wann eine App im Hintergrund erwacht, um es zu erstellen.</string>
     <string name="coach_save_to_journal">Im Tagebuch speichern</string>
     <string name="coach_status_suffix">: %1$s</string>
@@ -969,7 +964,6 @@
     <string name="raw_diag_ecg_probe">WHOOP MG EKG-Einschaltprobe</string>
     <string name="raw_diag_ecg_probe_running">Auf diesem Strap läuft möglicherweise noch eine Aufzeichnung. Das Ergebnis steht im Strap-Log.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">„Heute“ nach deinen Wünschen, Herzfrequenz für jede App und Italienisch</string>
-    <string name="forge_asleep">Eingeschlafen</string>
     <string name="forge_no_nights">Noch keine Nächte. Trag den Strap im Bett und synchronisiere morgens.</string>
     <string name="forge_sl_in_bed_full">%1$s im Bett · %2$d %% Effizienz · %3$s</string>
     <string name="forge_average_value">Durchschnitt %1$s</string>
@@ -993,7 +987,6 @@
     <string name="forge_backup_importing">Wird importiert. Ein großes Backup kann viele Minuten dauern; lass Forge geöffnet.</string>
     <string name="forge_backup_too_large">Dieses Backup ist ungewöhnlich groß. Trotzdem einspielen?</string>
     <string name="forge_backup_import_anyway">Trotzdem einspielen</string>
-    <string name="forge_working">Läuft…</string>
     <string name="forge_strap_log_share">Strap-Log teilen</string>
     <string name="forge_strap_log_detail">Für eine Fehlermeldung: was App und Strap zuletzt ausgetauscht haben.</string>
     <string name="forge_version">Version %1$s</string>
@@ -1177,12 +1170,10 @@
     <string name="coach_stop_reply">Antwort stoppen</string>
     <string name="coach_identity_subtitle">Name, Bild und Ton</string>
     <string name="coach_identity_photo_note">Dein Foto bleibt auf diesem Handy. Der Coach sieht dein Bild nie — nur sein Name und sein Ton erreichen deinen Anbieter.</string>
-    <string name="coach_voice_grounded">Sachlich</string>
     <string name="coach_memory_subtitle">Was sich der Coach über dich merkt</string>
     <string name="coach_memory_forget_all_title">Alles vergessen?</string>
     <string name="coach_memory_forget_all_body">Alle Fakten, die sich der Coach merkt, werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
     <string name="forge_goals_past_reached">Erreicht</string>
-    <string name="forge_goals_past_set_aside">Beiseitegelegt</string>
     <string name="coach_goals_journey">Ziele &amp; Weg</string>
 
     <string name="forge_st_subtitle">Sätze, Pausen und Gewichte</string>
@@ -1331,7 +1322,6 @@
 
     <!-- Training plans: the plan list, a plan's page, the builder and the ready-made plans. -->
     <string name="forge_plan_rows_sub">Mehrere Pläne, einer zur Zeit</string>
-    <string name="forge_plan_following">Aktiv</string>
     <string name="forge_plan_none_title">Noch kein Plan</string>
     <string name="forge_plan_none_detail">Aus ein paar Antworten bauen, einen fertigen nehmen oder leer anfangen.</string>
     <string name="forge_plan_block_deload_detail">Eine leichtere Woche: die Einheiten stehen bei %1$d %% ihrer Last.</string>
@@ -1391,13 +1381,11 @@
     <string name="forge_hl_on_phone">Auf diesem Telefon</string>
     <string name="forge_hl_nightly">Aus deinen Messungen in der Nacht</string>
     <string name="forge_hl_five_years">± 5 Jahre</string>
-    <string name="forge_in_setup">Aufbau</string>
     <string name="forge_mind_overline">Wie geht es dir gerade</string>
     <string name="forge_sl_tonight_target">Ziel für heute Nacht</string>
     <string name="forge_sl_selected_night">Gewählte Nacht</string>
     <string name="forge_sl_marker_mean">Markierung = dein Mittelwert</string>
     <string name="forge_st_vs_baseline">gegen 30 Tage Normalwert</string>
-    <string name="forge_hl_contributors">Einflüsse</string>
     <string name="forge_ih_dose_response">Dosis und Wirkung</string>
     <string name="forge_roadmap_report_detail">Erstellt ein Protokoll zum Anhängen, von allein wird nichts gesendet</string>
     <string name="forge_roadmap_suggest">Etwas vorschlagen</string>
@@ -1443,7 +1431,6 @@
         <item quantity="one">%1$d Jahr</item>
         <item quantity="other">%1$d Jahre</item>
     </plurals>
-    <string name="fsp2_detail_searching">Suche nach deinem WHOOP … stelle sicher, dass der Strap geladen ist, am Handgelenk sitzt und die offizielle WHOOP-App nicht mit ihm verbunden ist.</string>
     <string name="fsp2_keep_title">Verbunden bleiben</string>
     <string name="fsp2_hrs_phone_title">Über dieses Telefon</string>
     <string name="fsp2_hrs_phone_blurb">Arbeitet wie ein normaler Bluetooth-Pulssensor. Funktioniert mit jedem Strap. Teilt, bis du es ausschaltest.</string>
@@ -1482,7 +1469,6 @@
     <string name="wt_open_page">Gewichtstrend, Prognose und Berichte</string>
     <string name="wt_empty_body">Erfasse eine, und Forge folgt dem Trend hinter dem täglichen Auf und Ab. Messungen aus Health Connect erscheinen hier auch.</string>
     <string name="wt_basis_low_short">Tiefster aus 10 Tagen</string>
-    <string name="wt_time">Uhrzeit</string>
     <string name="wt_tint_pink">Pink</string>
     <string name="wt_tint_orange">Orange</string>
     <string name="wt_tint_yellow">Gelb</string>
@@ -1660,10 +1646,7 @@
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_vb_counted">%1$d von %2$d in deinem üblichen Bereich</string>
     <string name="score_names_in_my_language_detail">Recovery, Strain und Sleep behalten in jeder Sprache ihre englischen Namen. Schalte das ein, um sie in der Sprache der App zu benennen.</string>
-    <string name="jb_stage_clear">Deutlich</string>
-    <string name="jb_time">Uhrzeit</string>
     <string name="jb_options">Optionen</string>
-    <string name="jb_set">Satz</string>
     <plurals name="jb_minutes_long">
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>

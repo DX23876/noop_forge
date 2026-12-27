@@ -21,7 +21,6 @@
     </plurals>
     <string name="forge_h_tomorrow_estimate_from_last_night">Оценка по сегодняшней нагрузке и последней оценённой ночи, а не измерение.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, оценка. %2$s. %3$s</string>
-    <string name="forge_h_hr_asleep">Во сне</string>
     <plurals name="forge_h_hr_pre_about">
         <item quantity="one">Примерно как обычно, %1$d, за полчаса до сна, на основе %2$d ночи.</item>
         <item quantity="few">Примерно как обычно, %1$d, за полчаса до сна, на основе %2$d ночей.</item>

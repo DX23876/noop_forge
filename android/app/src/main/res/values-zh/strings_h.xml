@@ -12,7 +12,6 @@
     </plurals>
     <string name="forge_h_tomorrow_estimate_from_last_night">根据今天的 Effort 和你最近一个已评分夜晚得出的估算，并非实测。</string>
     <string name="forge_h_tomorrow_spoken">%1$s，估算。%2$s。%3$s</string>
-    <string name="forge_h_hr_asleep">睡眠中</string>
     <plurals name="forge_h_hr_pre_about">
         <item quantity="other">入睡前半小时与你平常的 %1$d 相近，依据 %2$d 晚。</item>
     </plurals>

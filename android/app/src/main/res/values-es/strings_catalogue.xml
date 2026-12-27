@@ -261,6 +261,7 @@
     <string name="coach_memory_unexpire">Quitar caducidad</string>
     <string name="coach_morning_brief">Resumen matutino</string>
     <string name="coach_morning_brief_off">Desactivado: no se genera ni se envía nada según un horario.</string>
+    <string name="coach_morning_brief_time">Hora</string>
     <string name="coach_new_chat">Nuevo chat</string>
     <string name="coach_new_models">Nuevos modelos: %1$s</string>
     <string name="coach_no_reply">(sin respuesta)</string>
@@ -302,6 +303,7 @@
     <string name="coach_setup_provider">Proveedor</string>
     <string name="coach_setup_server_url">URL del servidor</string>
     <string name="coach_share_action">Compartir</string>
+    <string name="coach_voice_grounded">Sereno</string>
     <string name="coach_voice_neutral">Neutral</string>
     <string name="coach_voice_warm">Cálido</string>
     <string name="coach_you_said">Dijiste: %1$s</string>
@@ -447,7 +449,7 @@
     <string name="data_sources_starting">Iniciando…</string>
     <string name="data_sources_status_bonded_streaming">Emparejada, transmitiendo.</string>
     <string name="data_sources_status_disconnected">No conectado. Abre En vivo para emparejar.</string>
-    <string name="data_sources_status_live_hr">FC en vivo (no emparejada del todo)</string>
+    <string name="data_sources_status_live_hr">Conectada, no del todo emparejada</string>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%1$d pesaje</item>
         <item quantity="many">%1$d pesajes</item>
@@ -770,7 +772,7 @@
     <string name="explore_category_charge">Recovery</string>
     <string name="explore_category_effort">Strain</string>
     <string name="explore_category_health">Salud</string>
-    <string name="explore_category_heart">corazón</string>
+    <string name="explore_category_heart">Corazón</string>
     <string name="explore_category_mind">Mente</string>
     <string name="explore_category_nutrition">Nutrición</string>
     <string name="explore_category_rest">Sleep</string>
@@ -1385,6 +1387,7 @@
     <string name="forge_as_valid_for">Válido durante</string>
     <string name="forge_as_week">Esta semana</string>
     <string name="forge_ask_coach">Preguntar al coach</string>
+    <string name="forge_asleep">Dormido</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
     <string name="forge_b_amount_estimated">%1$s, estimado</string>
     <string name="forge_b_delete_meal_title">¿Borrar %1$s?</string>
@@ -2624,6 +2627,7 @@
     <string name="forge_goals_over">%1$s por encima del objetivo</string>
     <string name="forge_goals_past">Objetivos pasados</string>
     <string name="forge_goals_past_archived">Archivados</string>
+    <string name="forge_goals_past_set_aside">Dejar a un lado</string>
     <string name="forge_goals_pause">Pausar</string>
     <string name="forge_goals_pause_life">La vida se complicó</string>
     <string name="forge_goals_pause_other">Otra cosa</string>
@@ -2720,6 +2724,7 @@
     <string name="forge_gym_use_it">Usarlo</string>
     <string name="forge_h_badge_estimated">Estimado</string>
     <string name="forge_h_badge_in_range">En tu rango</string>
+    <string name="forge_h_hr_asleep">Dormido</string>
     <string name="forge_h_hr_before_sleep">Antes de dormir</string>
     <string name="forge_h_hr_footnote">Esto describe la noche. Una sola noche no muestra qué la causó.</string>
     <string name="forge_h_hr_settling">Tu valor habitual aún se está asentando.</string>
@@ -2836,6 +2841,7 @@
     <string name="forge_history_weighted_sets">series ponderadas</string>
     <string name="forge_history_why">Por qué las categorías se mantienen separadas</string>
     <string name="forge_hl_body_age">Edad corporal %1$d</string>
+    <string name="forge_hl_contributors">Factores</string>
     <string name="forge_hl_from_rr">desde R-R</string>
     <string name="forge_hl_records">Registros y fuentes</string>
     <string name="forge_hl_strap_history">Historial de la pulsera</string>
@@ -2884,6 +2890,7 @@
     <string name="forge_in_pearson">r de Pearson</string>
     <string name="forge_in_personal_experiment">Experimento personal</string>
     <string name="forge_in_protocol">Protocolo n de 1</string>
+    <string name="forge_in_setup">Configuración</string>
     <string name="forge_in_still_exploring">Aún explorando</string>
     <string name="forge_join_arrow">%1$s → %2$s</string>
     <string name="forge_join_dot">%1$s · %2$s</string>
@@ -3342,7 +3349,7 @@
     <string name="forge_mcat_charge">Recovery</string>
     <string name="forge_mcat_effort">Strain</string>
     <string name="forge_mcat_health">Salud</string>
-    <string name="forge_mcat_heart">corazón</string>
+    <string name="forge_mcat_heart">Corazón</string>
     <string name="forge_mcat_mind">Mente</string>
     <string name="forge_mcat_nutrition">Nutrición</string>
     <string name="forge_mcat_rest">Sleep</string>
@@ -3550,6 +3557,7 @@
     <string name="forge_plan_finding_over_time">%1$s llega a unos %2$d minutos, más de los %3$d que pediste.</string>
     <string name="forge_plan_finding_untrained">Nada para %1$s esta semana.</string>
     <string name="forge_plan_follow">Seguir este plan</string>
+    <string name="forge_plan_following">Siguiendo</string>
     <string name="forge_plan_kind">Tipo</string>
     <string name="forge_plan_kind_conditioning">Acondicionamiento</string>
     <string name="forge_plan_kind_mobility">Movilidad</string>
@@ -3870,7 +3878,7 @@
     <string name="forge_search_screens">Pantallas</string>
     <string name="forge_sec_body">Cuerpo</string>
     <string name="forge_sec_food">Comida</string>
-    <string name="forge_sec_heart">corazón</string>
+    <string name="forge_sec_heart">Corazón</string>
     <string name="forge_sec_mind">Mente</string>
     <string name="forge_session_body_response">Lo que hizo tu cuerpo</string>
     <string name="forge_session_bodyweight">peso corporal</string>
@@ -4899,6 +4907,7 @@
     <string name="forge_wo_n_total">%1$d en total</string>
     <string name="forge_wo_this_session">Esta sesión</string>
     <string name="forge_woke">Despertó</string>
+    <string name="forge_working">Trabajando…</string>
     <string name="forge_workout_actions">Acciones del entrenamiento</string>
     <string name="forge_workout_remove_import_apple">Se conserva en Apple Health. Forge no volverá a importarlo.</string>
     <string name="forge_workout_remove_import_file">El archivo no cambia. Forge no volverá a importar esta sesión.</string>
@@ -5027,10 +5036,11 @@
     <string name="fsp2_confidence_low">Bajo</string>
     <string name="fsp2_confidence_medium">Medio</string>
     <string name="fsp2_detail_finishing">Conectada. Finalizando el emparejamiento seguro…</string>
-    <string name="fsp2_detail_live_only">La frecuencia cardíaca en vivo se está transmitiendo, pero su correa no está completamente emparejada. La conexión cifrada es la que transmite movimiento, temperatura de la piel, SpO₂ y ritmo respiratorio — sin ella, la fase de sueño se calcula a partir de la frecuencia cardíaca sola. El seguimiento de movimientos, las alarmas y la sincronización de la historia también lo requieren.</string>
+    <string name="fsp2_detail_live_only">Tu pulso llega. El movimiento, la temperatura de la piel, el oxígeno en sangre y la frecuencia respiratoria solo llegan cuando la pulsera está del todo emparejada, así que el sueño se juzga solo por tu pulso. Vibrar, las alarmas y la sincronización también lo necesitan.</string>
     <string name="fsp2_detail_none">Sin pulsera conectada. Acerca tu WHOOP y toca Reescanear para emparejar.</string>
     <string name="fsp2_detail_paired">Tu pulsera está emparejada y enviando datos. Abre En vivo para ver la frecuencia cardíaca en tiempo real.</string>
     <string name="fsp2_detail_previous">Emparejada antes pero no conectada ahora. Vuelve a escanear para reconectar.</string>
+    <string name="fsp2_detail_searching">Asegúrate de que esté cargada y cerca de tu teléfono, y de que la app oficial de WHOOP no esté conectada a ella.</string>
     <string name="fsp2_devices_detail">Vincular, buscar o reiniciar la banda, otros dispositivos</string>
     <string name="fsp2_diag_detail">Registro de la correa, lecturas de conexión y exportaciones</string>
     <string name="fsp2_diag_title">Diagnóstico de conexión</string>
@@ -5051,7 +5061,7 @@
     <string name="fsp2_status_connected">Conectado</string>
     <string name="fsp2_status_disconnected">Desconectado</string>
     <string name="fsp2_status_idle">Vinculada · en reposo</string>
-    <string name="fsp2_status_live_only">FC en vivo (no emparejada del todo)</string>
+    <string name="fsp2_status_live_only">Conectada, no del todo emparejada</string>
     <string name="fsp2_status_streaming">Emparejada · transmitiendo</string>
     <string name="fsp2_step_auto">Auto · %1$s de confianza</string>
     <string name="fsp2_step_correction">Corrección de pasos</string>
@@ -5646,6 +5656,7 @@
     <string name="jb_search">Buscar</string>
     <string name="jb_sentence_example">Tomo 2 g de glicina antes de dormir</string>
     <string name="jb_separate">Separar</string>
+    <string name="jb_set">Conjunto</string>
     <string name="jb_set_logs_all">Registra ahora cada entrada de este conjunto</string>
     <string name="jb_set_name_hint">Nombre, por ejemplo Mañana</string>
     <string name="jb_share_with_coach">Compartir con el coach</string>
@@ -5654,6 +5665,7 @@
     <string name="jb_side_body">Cuerpo</string>
     <string name="jb_side_feelings">Sensaciones</string>
     <string name="jb_source_journal">Diario</string>
+    <string name="jb_stage_clear">Borrar</string>
     <string name="jb_stage_collecting">Recopilando</string>
     <string name="jb_stage_tendency">Primera tendencia</string>
     <string name="jb_step_100mg">100 mg</string>
@@ -5668,6 +5680,7 @@
     <string name="jb_tidy_up">Ordenar</string>
     <string name="jb_tidy_up_count">Ordenar (%1$d)</string>
     <string name="jb_tidy_up_lead">Estas preguntas llegaron con una importación y aún no encajan en ninguna entrada. Ordena cada una una vez; todas sus respuestas la siguen.</string>
+    <string name="jb_time">Hora</string>
     <plurals name="jb_times">
         <item quantity="one">%1$d vez</item>
         <item quantity="many">%1$d veces</item>
@@ -5817,7 +5830,7 @@
     <string name="l10n_breathe_screen_breathe_out_e9f0a1b2">Exhala…</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Cálmame · 3 min</string>
     <string name="l10n_breathe_screen_calm_me_a1b2c3d4">Cálmame</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Conecta tu pulsera. Cálmame es un ritmo que se siente en la muñeca, así que necesita una conexión vinculada.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Conecta tu pulsera. «Cálmame» es un ritmo que se siente en la muñeca, así que necesita una pulsera conectada.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Conecta tu pulsera para recibir guía háptica. Sentirás un pulso al inhalar y dos al exhalar, para que puedas respirar con los ojos cerrados.</string>
     <string name="l10n_breathe_screen_disclaimer_w1x2y3z4">Solo una estimación — no es consejo médico. Para si te encuentras mal.</string>
     <string name="l10n_breathe_screen_done_s7t8u9v0">Listo</string>
@@ -6205,6 +6218,7 @@
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
     <string name="l10n_live_session_screen_session_summary_f9418e16">Resumen de la sesión</string>
     <string name="l10n_live_workout_screen_avg_cdc93143">Prom</string>
+    <string name="l10n_live_workout_screen_cadence_68af11f0">Cadencia</string>
     <string name="l10n_live_workout_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_workout_screen_end_this_workout_4869c76a">¿Finalizar entrenamiento?</string>
@@ -6775,7 +6789,7 @@
     <string name="lumen_t_energy">Lo que ha costado hoy</string>
     <string name="lumen_t_food">Comida</string>
     <string name="lumen_t_heart">Frecuencia cardíaca ahora</string>
-    <string name="lumen_t_heart_row">corazón</string>
+    <string name="lumen_t_heart_row">Corazón</string>
     <string name="lumen_t_last_night">Anoche</string>
     <string name="lumen_t_orb">Esfera de respiración</string>
     <string name="lumen_t_rhythm">Ritmo diario</string>
@@ -6936,11 +6950,11 @@
     <string name="onboarding_ring_title">Tu anillo Oura</string>
     <string name="onboarding_sex">Sexo</string>
     <string name="onboarding_state_bonded_streaming">Emparejada · transmitiendo</string>
-    <string name="onboarding_state_live_hr_unpaired">FC en vivo (no emparejada del todo)</string>
+    <string name="onboarding_state_live_hr_unpaired">Conectada, no del todo emparejada</string>
     <string name="onboarding_state_ready_scan">Listo para escanear</string>
     <string name="onboarding_state_searching">Buscando</string>
-    <string name="onboarding_strap_bonded_battery">Tu pulsera está vinculada · %1$d%% de batería.</string>
-    <string name="onboarding_strap_bonded_ready">Tu pulsera está vinculada y lista para transmitir.</string>
+    <string name="onboarding_strap_bonded_battery">Tu pulsera está conectada · %1$d %% de batería.</string>
+    <string name="onboarding_strap_bonded_ready">Tu pulsera está conectada y lista.</string>
     <string name="onboarding_system">Sistema</string>
     <string name="onboarding_three_promises">Tres cosas antes de empezar.</string>
     <string name="onboarding_units">Unidades</string>
@@ -7166,7 +7180,7 @@
     <string name="strap_sync_open_devices">Abrir Dispositivos</string>
     <string name="strap_sync_pairing_refused">No se deja emparejar, así que Sleep, los pasos y Recovery se quedan en la pulsera. Cierra la app de WHOOP, quita la pulsera de los ajustes de Bluetooth del teléfono, tócala hasta que parpadee en azul y conéctala en Dispositivos.</string>
     <string name="strap_sync_reconnect">Reconectar pulsera</string>
-    <string name="strap_sync_retry_hint">Al reconectar se vuelve a intentar el protocolo de conexión.</string>
+    <string name="strap_sync_retry_hint">Al volver a conectar se intenta de nuevo el emparejamiento.</string>
     <string name="strap_sync_title_no_history">Tu pulsera solo envía el pulso en directo</string>
     <string name="strap_sync_title_out_of_range">Tu pulsera está fuera de alcance</string>
     <string name="strap_sync_urgent">La pulsera guarda sus datos un tiempo, pero no para siempre: reconéctala pronto.</string>
@@ -7253,6 +7267,7 @@
     <string name="timeline_all">Todo</string>
     <string name="timeline_avg">PROM</string>
     <string name="timeline_empty_metric">No hay %1$s aquí</string>
+    <string name="timeline_lane_heart">Corazón</string>
     <string name="timeline_lane_sleep">Sueño</string>
     <string name="timeline_lane_workouts">Entrenamientos</string>
     <string name="timeline_loading_day">Cargando el día…</string>
@@ -7500,6 +7515,7 @@
     <string name="today_card_weight_subtitle">Peso actual</string>
     <string name="today_charge_carried">Recovery · %1$s</string>
     <string name="today_confidence_calibrating">CALIBRANDO</string>
+    <string name="today_contributors">Factores</string>
     <string name="today_customize_action">Personalizar</string>
     <string name="today_day_yesterday">Ayer</string>
     <string name="today_driver_above_limiting">por encima de tu línea base, limita la recuperación</string>
@@ -7558,6 +7574,7 @@
     <string name="today_readiness_normal_range">dentro de tu rango normal</string>
     <string name="today_readiness_primed">Preparado</string>
     <string name="today_readiness_primed_summary">Tus señales están alineadas y tu carga está respaldada. Hoy una sesión más dura está bien respaldada.</string>
+    <string name="today_readiness_push">Empuje</string>
     <string name="today_readiness_resp_bad">por encima de tu línea base: a veces un signo temprano de estar enfermando</string>
     <string name="today_readiness_resp_watch">ligeramente elevada respecto a tu línea base</string>
     <string name="today_readiness_rest">Descansa</string>
@@ -7665,6 +7682,7 @@
     <string name="w23_fasting_timer">Temporizador de ayuno</string>
     <string name="w23_hours">%1$d h</string>
     <string name="w23_keep_fasting">Seguir en ayunas</string>
+    <string name="w23_left">Queda</string>
     <string name="w23_length">Duración: %1$s</string>
     <string name="w23_length_reached">Duración alcanzada</string>
     <string name="w23_meal_question">¿Esta comida terminó tu ayuno?</string>
@@ -7864,6 +7882,7 @@
     <string name="wt_stops">Etapas</string>
     <string name="wt_stops_reached">%1$d de %2$d etapas alcanzadas</string>
     <string name="wt_this_week">Esta semana</string>
+    <string name="wt_time">Hora</string>
     <string name="wt_title">Peso</string>
     <string name="wt_to_go">Faltan %1$s</string>
     <string name="wt_today">hoy</string>

@@ -1,4 +1,4 @@
-{"open_at_most": 39, "texts": [
+{"open_at_most": 38, "texts": [
   {"text": "I understand", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "I'm wearing it", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Backup restored", "file": "OnboardingWizard.swift", "why": "open"},
@@ -11,7 +11,6 @@
   {"text": "When the system prompt appears, choose Allow so Forge can find your strap.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "And make sure it's charged.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Keep it within about a metre of {}.", "file": "OnboardingWizard.swift", "why": "open"},
-  {"text": "Connected. Let's go.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Pick your strap below, then tap Scan. Forge will find it.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Which strap are you pairing?", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Scanning…", "file": "OnboardingWizard.swift", "why": "open"},
