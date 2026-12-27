@@ -269,6 +269,7 @@ repaired name, a number only one reading has. So the values a wearer cares about
   figures are Tesseract's.
 - Leave `page` out only when there is one page. Never hand over the same reading twice.
 - Show the picture or the printed line beside every value before it is saved.
+- One review page for every photo and scan, decided on 2026-12-27: see "Lab reports: the review page" in [`round-b-index.md`](round-b-index.md).
 - **PDF with a text layer: `text`, no recognition.** The iPhone does that already with PDFKit. Android draws every PDF as a
   picture today, because its `PdfRenderer` gave no text on the versions the app supports; the newest Android may (to
   be checked), otherwise a library is needed. Until then a digital PDF goes in as a drawn page: the "clean" figures.

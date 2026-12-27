@@ -48,7 +48,7 @@ A single name under "Stored in", such as `heatAnswer`, is a kind of record in th
 | New loops from here, and the regions of map data for them | `LoopRoutes`, `RouteRegions` | `loops.find`, `loops.choices`, `regions.*` | region files in the app folder, not in a backup | [care, loops](core-training-care.md) |
 | Say a set | `SpokenSet` | `input.set` | nothing, the page saves | [input, 1](core-input.md) |
 | One line for anything | `QuickLine`, `QuickLineFood` | `input.line` | nothing, the page saves | [input, 2](core-input.md) |
-| Lab reports | `LabReport` | `input.lab` | nothing, the page saves into the lab book | [input, 3](core-input.md) |
+| Lab reports, from text, a photo or a scan | `LabReport.read(_:)`, `LabReport.read(scans:)` with `LabScanWord` | `input.lab` with `text` or `readings` | nothing, the page saves into the lab book | [input, 3](core-input.md) |
 | Imports: Fitbit | `FitbitCSVExport` | `import.file` | the tables that exist | [imports, 1](imports.md) |
 | Imports: a backup of another fork, asked before it writes | `ForkBackupFile.preview`, then the import | `import.preview`, then `import.file` with `forkBackup` | the tables that exist | [imports, 2](imports.md), [coach check, 2](core-coach-check.md) |
 | Numbers in a reply of the coach | `CoachFigureCheck.check` | `check.coach` | nothing | [coach check, 1](core-coach-check.md) |
@@ -129,7 +129,45 @@ The sober counter, the medication list and the body scan never reach the coach, 
 - What somebody writes to the coach in the chat is theirs to tell.
 - The body scan (`body-scan`) is not in this branch. Nothing in it touches the coach.
 
-['year', 'read']
+## Lab reports: the review page
+
+Decided on 2026-12-27, for both phones:
+
+- **A photo or a scan always leads to one review page.** Every value stands beside the printed line it came from.
+- **Nothing is stored before the wearer confirms that page.** The core writes nothing either: `input.lab` only answers.
+- **Values the reader is unsure about are confirmed one by one**, the others with one tap for all.
+
+What the core gives for it:
+
+| On the page | From the answer |
+|---|---|
+| The value and the printed line beside it | `value`, `unit`, `bound`; `line`, with `printedValue` and `printedUnit` as on the paper |
+| Confirm one by one | every entry of `findings` whose `doubts` is not empty; each doubt is a question with a text of its own |
+| One tap for all | the entries of `findings` with empty `doubts` |
+| "Not taken over" | `unassigned`, with its `line` and `reason`; to type in, never silently dropped |
+| The day | `suggestedDay`, otherwise ask; the `day` of a finding wins for that value |
+| Before anything else | `severalPeople`: say that two people seem to be on the sheet |
+
+The line beside a value matters for the sure ones too: a letter O printed in place of a zero looks like a zero to the reader and carries no doubt. On photos of unseen sheets about
+four of ten values that were read right carried a question, most often the high and low ones, so the page must make single confirmations quick.
+**A photo needs two readings with the places of the words**, otherwise every value asks.
+
+## One question, one answer
+
+Where two packages touched the same fact, this one decides. Do not work it out again on a page.
+
+| Question | The one answer |
+|---|---|
+| Is there a plan today? | `studio.day.today`. A paused plan is `paused`, never "no plan". It also says so when somebody without a plan paused training |
+| Which week of the plan is it? | `StudioPlan.weekIndex(of:)`, empty while the plan waits; `weekIndexOrNext(of:)` for the week it goes on with. Also for a plan with walking breaks. Never count from the start day |
+| What is easier after a pause? | `PlanPause.wayBack`. The Studio plan, the run and walk plan, a session without a plan and the suggestions of the week all read it |
+| Which route for today? | `routes.suggest`. Hand it the `session` that `studio.day.today` or the plan gave, then follow it with `studio.running.follow.open` and the `polyline` as `line` |
+| How fast could I run? | `RunningBook.outlook`, for "What you could run" and the race page. `routes.suggest` works with the usual easy speed, which is another question |
+| How long and how far was it? | the stored row. A shortened workout is cut everywhere: best times, forecast, fitness, own routes, records and the year |
+| What may leave the app? | `share.workout.picture` for one workout, `ways.map` with `forSharing` for all ways; `ways.shareLine` cuts any other line. All three hide the same ground by one rule, also when no place is marked; ask `share.workout.place` before each. No other line, also not one from `routes.suggest` or `year.read` |
+| Why is there no value? | `values.states` for what the strap measures. The fitness reading has reasons of its own (`missing`), since it is about runs |
+| Is this number of the coach right? | `CoachFigureCheck` marks what is not in the data, in a finished reply, and removes nothing. `ForgeNoteFigures` strikes sentences from the texts the coach writes unasked. Two jobs, both stay |
+| What stands on a lab sheet, and which range? | `LabReport.read` for a sheet, as text or as a picture, `LabReferenceRanges` for a stored value. Both read numbers and ranges with the one `LabLexer` |
 
 ## Open points
 
@@ -150,7 +188,7 @@ The sober counter, the medication list and the body scan never reach the coach, 
 | One line for anything | "took my ibuprofen" answers `cannotLog` with the id `medication`. Say "open your list", a line cannot tick a dose yet |
 | Workout picture | The older share picture does not use the private places. Only `share.workout.*` does |
 | Medication list | The habit pickers above |
-| Lab reports | The existing iPhone page takes everything at once; the doubts of a finding have to be asked ([input, 3](core-input.md)). The session of the reader is still working on it, a small second merge may follow |
+| Lab reports | The iPhone page takes everything at once, loses the printed range and hands over lines instead of words with their places. What to build: "Lab reports: the review page" above. Models for Russian and Chinese are not in the app (8.7 MB), which is the owner's decision ([input, 3](core-input.md)) |
 | Loops | Region files have to be hosted somewhere, and their size and rhythm are the owner's decision ([care, loops](core-training-care.md)) |
 
 **Only a phone, a strap or a real file can show**
@@ -179,8 +217,10 @@ On 2026-12-27, on Linux, after the coach check was merged in:
 | Tools/RouteRegions | 3 | 0 |
 | Tools (Python) | 896 | 4, the missing translations above |
 
-- The one failure is an older test that failed every night between midnight and one o'clock (`CorePostOffloadPassTests`). The test is repaired and passes at every hour tried,
-  also at 00:59. The app was right.
+- **The test that failed after midnight** (`CorePostOffloadPassTests`) was wrong, not the app. Its "last hour" began yesterday between midnight and one, so yesterday really had moved and one day more was
+  scored again. The scores were those of a full pass even in the failing run. For a wearer the first sync after midnight works on one day more, and nothing shown is wrong. The test now hands over only
+  readings of today, and a second one brings the hour before midnight on purpose, at any time of day. Tried at six hours in UTC and three each in Berlin, Los Angeles and Tokyo. The engine reads
+  the phone's clock in many places, so a truly fixed clock would have meant rebuilding it for one test.
 - A right number in a reply of the coach is `covered`, a wrong one `notCovered`: `CoachEvidenceDumpTests`, `CoachFigureCheckTests`.
 - A backup from before the new tables restores with them empty: `RoundBBackupTests`.
 - `CoachNeverHearsTests` was tried against itself: without the filter it finds the medicine in seven places, with it in none.
