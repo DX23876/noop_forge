@@ -839,7 +839,11 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.Explore -> TrendsExploreScreen(viewModel)
             MoreDest.Mood -> {
                 // The metric's own page inside All metrics, as Health's mood tile opens it.
-                remember { com.noop.ui.ExploreLaunch.pendingKey = "mood" }
+                remember {
+                    com.noop.ui.ExploreLaunch.pendingKey = "mood"
+                    // With its name the page reads the measure as its tile does.
+                    com.noop.ui.ExploreLaunch.pendingTitle = title
+                }
                 TrendsExploreScreen(viewModel)
             }
             MoreDest.Compare -> CompareScreen(viewModel)

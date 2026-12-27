@@ -122,7 +122,7 @@ struct ForgeCycleSummaryCard: View {
                 card(snap)
             } else if cycleEnabled, keepsPlace {
                 ForgeWidgetCard(title: String(localized: "Cycle"), symbol: "drop.fill", tint: ForgeColor.cyclePeriod,
-                                route: ForgeRoute.cycle) {
+                                open: .card(.cycle)) {
                     if loader.snapshot == nil {
                         ForgeLinesLoading(lines: 3)
                     } else {

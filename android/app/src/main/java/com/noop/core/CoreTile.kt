@@ -140,9 +140,36 @@ object CoreTile {
      * cannot read a tile's history from somewhere else than the iPhone does. Before 2026-11-19 it asked for
      * every measure under the strap's source and its weight tile got nothing back at all.
      */
-    data class History(val days: List<String>, val values: List<Double>, val skinKind: String?) {
+    data class History(val days: List<String>, val values: List<Double>, val skinKind: String?,
+                       /** Where each day's value comes from (`NightVitals.Origin`), for the night vitals only. */
+                       val origins: List<String> = emptyList(),
+                       /** What the tile stands on; null only where the core did not answer. */
+                       val reading: Reading? = null) {
         val isEmpty: Boolean get() = days.isEmpty()
         companion object { val none = History(emptyList(), emptyList(), null) }
+    }
+
+    /**
+     * What a tile stands on (`TileReading` in the core): its figure, the day that figure was measured, and in [line] the
+     * date under an older figure or why there is none. [value] is null where the tile has no figure; [day] and [lastValue]
+     * then still name the newest stored one. No screen picks "the latest value" by itself.
+     */
+    data class Reading(val state: String, val value: Double?, val day: String?, val lastValue: Double?, val line: String?)
+
+    /** A `CoreTileReading` as the core writes it; [History.none] when its days and values do not match. */
+    internal fun parseHistory(o: JSONObject): History {
+        val d = o.getJSONArray("days"); val v = o.getJSONArray("values")
+        // A day without its value, or the other way round, is no history at all: a tile that drew the
+        // two lists against each other would date every figure wrongly.
+        if (d.length() != v.length()) return History.none
+        fun JSONObject.dbl(k: String) = if (has(k) && !isNull(k)) getDouble(k) else null
+        fun JSONObject.str(k: String) = if (has(k) && !isNull(k)) getString(k) else null
+        val origins = o.optJSONArray("origins")
+        return History((0 until d.length()).map { d.getString(it) }, (0 until v.length()).map { v.getDouble(it) }, o.str("skinKind"),
+                       (0 until (origins?.length() ?: 0)).map { origins!!.getString(it) },
+                       o.optJSONObject("reading")?.let { r ->
+                           Reading(r.getString("state"), r.dbl("value"), r.str("day"), r.dbl("lastValue"), r.str("line"))
+                       })
     }
 
     /** The VO₂max the wearer entered (day, ml/kg/min), as the profile keeps it; null when none is set. */
@@ -157,25 +184,20 @@ object CoreTile {
      */
     fun history(key: String, skinTempPrefer: String? = null, manualVO2: Pair<String, Double>? = null,
                 /** The first day to read, for a page that shows more than a tile; null takes the tile's own window. */
-                from: String? = null): History {
+                from: String? = null,
+                /** The day the tile stands on, when it is not the logical today; nothing after it is read. */
+                today: String? = null): History {
         if (!SwiftCore.available) return History.none
         val args = JSONObject().put("key", key)
         if (skinTempPrefer != null) args.put("skinTempPrefer", skinTempPrefer)
         if (from != null) args.put("from", from)
+        if (today != null) args.put("today", today)
         // VO₂max is the measured value (`MeasuredVO2` in the core); an entered test leads it, so it travels along.
         if (key == "vo2max" || key == "vo2max_est") manualVO2?.let { (day, value) ->
             args.put("manualVO2max", value).put("manualVO2maxDay", day)
         }
         val json = SwiftCore.call("read.tileHistory", args.toString()) ?: return History.none
-        return runCatching {
-            val o = JSONObject(json)
-            val d = o.getJSONArray("days"); val v = o.getJSONArray("values")
-            // A day without its value, or the other way round, is no history at all: a tile that drew the
-            // two lists against each other would date every figure wrongly.
-            if (d.length() != v.length()) return@runCatching History.none
-            History((0 until d.length()).map { d.getString(it) }, (0 until v.length()).map { v.getDouble(it) },
-                    if (o.isNull("skinKind")) null else o.optString("skinKind"))
-        }.getOrDefault(History.none)
+        return runCatching { parseHistory(JSONObject(json)) }.getOrDefault(History.none)
     }
 
     /** [key] is the shared catalog key ("hrv", "rhr", "spo2", "resp_rate", "skin_temp", "weight", ...). */

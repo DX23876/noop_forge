@@ -127,19 +127,12 @@ public enum CoreRead {
         }
         let rest = await restSeries(from: day, to: day, reader: reader).last?.value
         // The day's steps from the one steps resolver and the source the wearer chose (`StepsSource`), as the
-        // iPhone reads them; SpO2 the strap measured none for comes from the phone's health store.
+        // iPhone reads them.
         let steps = await MetricResolver.resolvedSteps(store: reader.store, actualWhoopSource: reader.activeDeviceId,
                                                         from: day, to: day).points.first { $0.day == day }
             .map { Int($0.value.rounded()) }
-        var spo2 = row.spo2Pct
-        if spo2 == nil {
-            for source in [MetricResolver.appleHealthSource, MetricResolver.healthConnectSource] {
-                if let v = ((try? await reader.store.metricSeries(deviceId: source, key: "spo2", from: day, to: day)) ?? [])
-                    .last?.value {
-                    spo2 = v; break
-                }
-            }
-        }
+        // The night's blood oxygen from the source that has it, the strap's own reading included (`NightVitals`).
+        let spo2 = await reader.nightVital(key: "spo2", from: day, to: day).last?.value
         return Day(day: row.day, charge: row.recovery, effort: row.strain, rest: rest,
                    sleepMinutes: row.totalSleepMin, deepMinutes: row.deepMin, remMinutes: row.remMin,
                    lightMinutes: row.lightMin, efficiency: row.efficiency, restingHr: row.restingHr,
@@ -224,17 +217,10 @@ public enum CoreRead {
             return await MetricResolver.resolvedSteps(store: reader.store, actualWhoopSource: reader.activeDeviceId,
                                                       from: from, to: to).points.map { Point(day: $0.day, value: $0.value) }
         }
-        let own = await strapSeries(metric, from: from, to: to, reader: reader)
-        guard metric == .spo2 else { return own }
-        // SpO2 a day's row lacks comes from the phone's health store: Apple Health first, then Health Connect.
-        var byDay = Dictionary(own.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
-        for source in [MetricResolver.appleHealthSource, MetricResolver.healthConnectSource] {
-            for p in (try? await reader.store.metricSeries(deviceId: source, key: "spo2", from: from, to: to)) ?? []
-            where byDay[p.day] == nil {
-                byDay[p.day] = Point(day: p.day, value: p.value)
-            }
+        if metric == .spo2 {
+            return await reader.nightVital(key: "spo2", from: from, to: to).map { Point(day: $0.day, value: $0.value) }
         }
-        return byDay.values.sorted { $0.day < $1.day }
+        return await strapSeries(metric, from: from, to: to, reader: reader)
     }
 
     private static func strapSeries(_ metric: Metric, from: String, to: String, reader: StoreReader) async -> [Point] {
@@ -249,11 +235,10 @@ public enum CoreRead {
             case .restingHr: row.restingHr.map(Double.init)
             case .sleepMinutes: row.totalSleepMin
             case .respRate: row.respRateBpm
-            case .spo2: row.spo2Pct
             case .steps: row.steps.map(Double.init)
             case .skinTemp: row.skinTempDevC
             case .skinTempAbs: row.skinTempC
-            case .rest: nil
+            case .rest, .spo2: nil
             }
             return value.map { Point(day: row.day, value: $0) }
         }.sorted { $0.day < $1.day }

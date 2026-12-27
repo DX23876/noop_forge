@@ -28,27 +28,27 @@ struct ForgeCycleWidget: View {
 
 /// A wide widget's frame, as Energy and Training load draw it: its symbol in its colour, the name and a chevron on
 /// top, the graphic and its figures under it, on a card. The whole card opens the page.
-struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
+struct ForgeWidgetCard<Content: View>: View {
     let title: String
     var symbol: String = "square.grid.2x2"
     var tint: Color = ForgeColor.accent
     /// A short figure at the right of the head ("3 of 4"), where the card has one worth reading first.
     var trailing: String? = nil
-    let route: Route
+    /// Its page, from the one table (`TileTargets`).
+    let open: LumenOpen
     /// False when the body holds its own taps (rows, a start button): then only the header opens the page.
     var bodyOpens = true
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         if bodyOpens {
-            NavigationLink(value: route) {
+            LumenOpening(open: open) {
                 VStack(alignment: .leading, spacing: 12) { header; content() }
                     .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
             }
-            .buttonStyle(LiquidPressStyle())
         } else {
             VStack(alignment: .leading, spacing: 12) {
-                NavigationLink(value: route) { header.contentShape(Rectangle()) }.buttonStyle(.plain)
+                LumenOpening(open: open) { header.contentShape(Rectangle()) }
                 content()
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
@@ -75,7 +75,7 @@ struct ForgeTonightWidget: View {
                               value: bed.map { Self.clock($0) },
                               caption: bed != nil ? String(localized: "Bedtime")
                                   : fire != nil ? alarm : String(localized: "Set a wake time to plan the night."),
-                              tint: ForgeColor.rest, route: nil, more: .alarms,
+                              tint: ForgeColor.rest, open: .card(.tonight),
                               trailing: compact == .medium ? alarm : nil)
             } else {
                 full(bed: bed, wake: ForgeToday.plannedWake(now: now), fire: fire, now: now)
@@ -85,7 +85,7 @@ struct ForgeTonightWidget: View {
 
     private func full(bed: Date?, wake: Date?, fire: Date?, now: Date) -> some View {
         ForgeWidgetCard(title: String(localized: "Tonight"), symbol: "moon.stars.fill", tint: ForgeColor.rest,
-                        route: MoreDestination.alarms) {
+                        open: .card(.tonight)) {
             HStack(alignment: .top, spacing: 16) {
                 if let bed {
                     half(String(localized: "Bedtime"), figure: Self.clock(bed), line: Self.bedLine(bed: bed, wake: wake, now: now))
@@ -173,7 +173,7 @@ struct ForgeNextSessionWidget: View {
     var body: some View {
         let title = next.map { String(localized: "Next up · \(Self.dayText($0.day))") } ?? String(localized: "Next session")
         ForgeWidgetCard(title: title, symbol: "dumbbell.fill", tint: ForgeColor.trainingAccent,
-                        route: ForgeRoute.strength, bodyOpens: false) {
+                        open: .card(.nextSession), bodyOpens: false) {
             if let next {
                 HStack(spacing: 12) {
                     TrendsChangeSummary.categoryMark("dumbbell.fill", tint: ForgeColor.trainingData, size: 40)
@@ -274,12 +274,11 @@ struct ForgeStrapWidget: View {
     @WatchedStrap(.battery, .link, .sync, .wrist) private var live: LiveState
 
     var body: some View {
-        NavigationLink(value: TabRoute.battery) {
+        LumenOpening(open: .card(.strap)) {
             ForgeTodayTile(label: String(localized: "Strap"), symbol: live.charging == true ? "battery.100percent.bolt" : "battery.75percent",
                            value: live.batteryPct.map { "\(Int($0.rounded()))" }, unit: "%",
                            caption: caption, tint: live.connected ? ForgeColor.charge : ForgeColor.secondary)
         }
-        .buttonStyle(LiquidPressStyle())
     }
 
     /// The wrist only from an event on this link (the stored default says nothing), then the sync.

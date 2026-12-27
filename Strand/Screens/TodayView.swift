@@ -4036,22 +4036,21 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
-    /// The `TabRoute` a Key-Metric tile opens, keyed by the SAME (key, source) pair `loadHistoryWide()`
-    /// already fetches that tile's sparkline from (`sparkValues` call sites below) — so the tap-through
-    /// destination and the graph it shows are always the same signal, never a mismatch.
+    /// The `TabRoute` a Key-Metric tile opens, by the table every tile opens by (`TileTargets`).
     static func keyMetricRoute(_ metric: KeyMetric) -> TabRoute {
         switch metric {
-        case .charge:      return .metricSourced(key: "recovery", source: "my-whoop")
-        case .effort:      return .metricSourced(key: "strain", source: "my-whoop")
-        case .rest:        return .metricSourced(key: "sleep_performance", source: "my-whoop")
-        case .hrv:         return .metricSourced(key: "hrv", source: "my-whoop")
-        case .restingHr:   return .metricSourced(key: "rhr", source: "my-whoop")
-        case .bloodOxygen: return .metricSourced(key: "spo2", source: "my-whoop")
-        case .respiratory: return .metricSourced(key: "resp_rate", source: "apple-health")
-        case .steps:       return .metricSourced(key: "steps", source: MetricCatalog.combinedStepsSource)
+        case .charge:      return .tileMeasure("recovery")
+        case .effort:      return .tileMeasure("strain")
+        case .rest:        return .tileMeasure("sleep_performance")
+        case .hrv:         return .tileMeasure("hrv")
+        case .restingHr:   return .tileMeasure("rhr")
+        case .bloodOxygen: return .tileMeasure("spo2")
+        // Every source's nights, as the tile has them; Apple Health's page alone was empty for a strap wearer.
+        case .respiratory: return .tileMeasure("resp_rate")
+        case .steps:       return .tileMeasure("steps")
         case .weight:      return .weight
         case .calories:    return .energy
-        case .skinTemp:    return .metricSourced(key: "skin_temp", source: "my-whoop")
+        case .skinTemp:    return .tileMeasure("skin_temp")
         }
     }
 
@@ -4190,7 +4189,9 @@ struct TodayView: View {
                 : spo2.value
             let spo2Caption: String = showCandidate
                 ? PuffinExperiment.spo2CandidateCaption
-                : (spo2.caption ?? "")
+                : (spo2.value == "—" && spo2CandidateOn
+                   ? String(localized: "No data yet")
+                   : (spo2.caption ?? ""))
             // SpO₂ is the label, "Blood Oxygen" the caption — not the other way round. The full name
             // runs 17-19 characters in es/it/pt-PT (and 14 in de) against a tile that fits ~16, so it
             // truncated in four of the nine shipped languages. The abbreviation is the international

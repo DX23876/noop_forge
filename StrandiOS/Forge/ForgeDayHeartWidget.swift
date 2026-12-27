@@ -103,7 +103,7 @@ struct ForgeDayHeartWidget: View {
         // The same places the curve makes of the same readings and gaps.
         let spots = ChartReadingMath.spots(points.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps)
         return VStack(alignment: .leading, spacing: 12) {
-            NavigationLink(value: TabRoute.fullDayChart) {
+            LumenOpening(open: .card(.dayHeart)) {
                 VStack(alignment: .leading, spacing: 10) {
                     ChartReadingSwitch(reader, reading: { reading(spots, at: $0) }) { header }
                     if points.count >= 2, let window {
@@ -130,7 +130,6 @@ struct ForgeDayHeartWidget: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(LiquidPressStyle())
             .accessibilityHint(Text("Opens the full-day heart rate timeline"))
             if points.count >= 2 { ChartCompanionButtons(companions: companions) }
             if let line = stressLine {

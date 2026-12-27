@@ -41,6 +41,8 @@ object CoreEnergyDetail {
         val comparisonPoints: List<Point>, val comparisonCaption: String?, val comparisonUnavailable: String?,
         /** Eaten per day of the window (`NutritionReads.nutritionByDay`), and a usual day's burn (`EnergyUsualDay`). */
         val intake: Map<String, Double> = emptyMap(), val usualTotal: Double? = null,
+        /** The burn as the Today tile states it, from the page's own days. */
+        val tile: CoreTile.History = CoreTile.History.none,
     )
 
     fun read(context: Context, day: String?, comparison: String, dismissedWorkouts: List<String>): Detail? {
@@ -117,6 +119,7 @@ object CoreEnergyDetail {
             comparisonUnavailable = o.str("comparisonUnavailable"),
             intake = o.optJSONObject("intake")?.let { m -> m.keys().asSequence().associateWith { m.getDouble(it) } }.orEmpty(),
             usualTotal = o.dbl("usualTotal"),
+            tile = o.optJSONObject("tile")?.let { runCatching { CoreTile.parseHistory(it) }.getOrNull() } ?: CoreTile.History.none,
         )
     }
 }

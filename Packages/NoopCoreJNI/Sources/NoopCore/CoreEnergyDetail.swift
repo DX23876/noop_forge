@@ -28,6 +28,8 @@ enum CoreEnergyDetail {
         var intake: [String: Double] = [:]
         /// A usual day's burn (`EnergyUsualDay`), nil before five finished days.
         var usualTotal: Double?
+        /// The burn as the Today tile states it (`tile`), from these summaries: the page's days and the tile's are one.
+        var tile: CoreTileReading?
     }
     struct Summary: Encodable {
         var day: String
@@ -49,6 +51,13 @@ enum CoreEnergyDetail {
         /// The share of the day so far that was measured (`EnergyCoverage.overall`, 0 to 1), for the Lumen energy card.
         var coverageOverall: Double?
     }
+
+    /// The day's whole burn as the Today tile states it, from the summaries the page draws.
+    static func tile(_ summaries: [Summary], today: String) -> CoreTileReading {
+        let points = summaries.compactMap { s in s.total.map { (day: s.day, value: $0) } }.sorted { $0.day < $1.day }
+        return CoreTileReading(TileHistory(points), key: "energy_kcal", todayKey: today)
+    }
+
     struct Point: Encodable { var start: Double, duration: Double, kcalPerMinute: Double }
     struct Band: Encodable { var start: Double, end: Double, sport: String }
 
@@ -98,7 +107,8 @@ enum CoreEnergyDetail {
         return Output(today: today, day: day, summaries: summaries, selected: selected, points: points(rate.points),
                       bands: rate.bands, trainingKcal: training, movementKcal: movement, comparison: mode,
                       comparisonPoints: points(compare), comparisonCaption: caption, comparisonUnavailable: unavailable,
-                      intake: intake, usualTotal: EnergyUsualDay.total(summaries.map { (day: $0.day, total: $0.total) }, today: today))
+                      intake: intake, usualTotal: EnergyUsualDay.total(summaries.map { (day: $0.day, total: $0.total) }, today: today),
+                      tile: tile(summaries, today: today))
     }
 
     /// Today's summary alone, for the Today card (`EnergyCard`): the same 30-day read, without the day's curve.

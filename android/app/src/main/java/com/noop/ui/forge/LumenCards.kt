@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,9 +59,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.FullDayChartScreen
 import com.noop.ui.StressBand
 import com.noop.ui.TimelineWorkoutSpan
-import com.noop.ui.UnitPrefs
 import com.noop.ui.chartTimeTicks
-import com.noop.ui.latestVitals
 import com.noop.ui.sportIcon
 import com.noop.ui.workoutSpansOverlapping
 import java.time.Instant
@@ -103,38 +100,29 @@ internal fun LumenRowWidget(piece: LumenPiece, viewModel: AppViewModel, nav: Lum
     val colors = Forge.colors
     when (piece) {
         LumenPiece.HeartRow -> {
-            var open by remember { mutableStateOf(false) }
-            LumenDestinationRow(LumenGlyphKind.Heart, colors.accent, stringResource(R.string.lumen_t_heart_row)) { open = true }
-            if (open) LumenFullDayChart(viewModel) { open = false }
+            LumenDestinationRow(LumenGlyphKind.Heart, colors.accent, stringResource(R.string.lumen_t_heart_row)) { nav.open(piece) }
         }
         LumenPiece.VitalsRow -> {
             // The vitals the Vitals page bands ([latestVitals], as `ForgeVitalsPage` reads them) and its one count.
-            val context = LocalContext.current
-            val days by viewModel.recentDays.collectAsStateWithLifecycle()
-            val spo2 by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
-            val counted = remember(days, spo2) {
-                vitalPersonalCount(latestVitals(days, UnitPrefs.temperature(context), spo2))
-            }
+            val latest = com.noop.ui.rememberLatestVitals(viewModel)
+            val counted = remember(latest) { vitalPersonalCount(latest) }
             val watch = counted?.let { max(0, it.second - it.first) }
             val tone = if ((watch ?: 0) > 0) colors.effort else colors.accent
             LumenDestinationRow(LumenGlyphKind.Lungs, tone, stringResource(R.string.lumen_t_vitals),
                                 stringResource(R.string.lumen_vitals_detail),
                                 watch?.let { if (it == 0) stringResource(R.string.lumen_all_in_zone) else stringResource(R.string.lumen_to_watch, it) },
-                                tone) { nav.openDest(MoreDest.Vitals) }
+                                tone) { nav.open(piece) }
         }
         LumenPiece.StressRow -> {
             val now = rememberLumenStress()?.now
             LumenDestinationRow(LumenGlyphKind.Spark, colors.accent, stringResource(R.string.lumen_t_stress_row),
                                 stringResource(R.string.lumen_stress_detail), now?.let { StressBand.forScore(it).title },
-                                now?.let(::lumenStressColor) ?: colors.accent) { nav.openDest(MoreDest.Stress) }
+                                now?.let(::lumenStressColor) ?: colors.accent) { nav.open(piece) }
         }
         else -> {
-            var open by remember { mutableStateOf(false) }
+            // Opens on the ring's own Rest; without it the page's ring reads "—" beside a scored night.
             LumenDestinationRow(LumenGlyphKind.Moon, colors.rest, stringResource(R.string.forge_rest),
-                                stringResource(R.string.lumen_rest_detail)) { open = true }
-            // The ring's own Rest, as the Sleep tile hands it on; without it the page's ring reads "—" beside a scored night.
-            val rest = LocalLumenRings.current.rest
-            if (open) LumenScorePage(com.noop.core.CoreScoreDay.Kind.Rest, viewModel, rest) { open = false }
+                                stringResource(R.string.lumen_rest_detail)) { nav.open(piece) }
         }
     }
 }
@@ -215,7 +203,7 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
 internal fun LumenCoachCard(nav: LumenNav) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().lumenCard(LumenMetrics.panelRadius)
-            .clickable(role = Role.Button) { nav.openDest(MoreDest.Coach) }
+            .clickable(role = Role.Button) { nav.open(LumenPiece.Coach) }
             .semantics(mergeDescendants = true) {}.padding(20.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(LumenPiece.Coach.icon, contentDescription = null, tint = LumenPalette.nightLight, modifier = Modifier.size(28.dp))
@@ -265,7 +253,7 @@ internal fun LumenSessionCard(viewModel: AppViewModel, nav: LumenNav) {
             .clickable(role = Role.Button) {
                 when {
                     workout != null -> openWorkout(workout)
-                    routine != null -> nav.openDest(MoreDest.Strength)
+                    routine != null -> nav.openTarget(TileTarget.Page(MoreDest.Strength))
                     else -> nav.openTraining()
                 }
             }
@@ -433,7 +421,7 @@ internal fun LumenDayCard(viewModel: AppViewModel, nav: LumenNav) {
             }
         }
         if (hasCurve && summary != null && (summary.stressNow != null || summary.highStressMinutes > 0)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).clickable(role = Role.Button) { nav.openDest(MoreDest.Stress) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).clickable(role = Role.Button) { nav.open(LumenPiece.StressRow) }
                     .padding(top = 2.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.width(18.dp).height(6.dp).background(

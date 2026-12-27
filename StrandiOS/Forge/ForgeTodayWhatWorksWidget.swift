@@ -15,7 +15,7 @@ struct ForgeWhatWorksWidget: View {
 
     var body: some View {
         ForgeWidgetCard(title: String(localized: "What moves your Charge"), symbol: "sparkle.magnifyingglass",
-                        tint: ForgeColor.charge, route: MoreDestination.insightsHub) {
+                        tint: ForgeColor.charge, open: .card(.whatWorks)) {
             // A difference that rounds to nothing neither helps nor costs.
             let moving = model.ranked.filter { abs($0.delta) >= 0.5 }
             let helps = Array(moving.filter { $0.delta > 0 }.prefix(Self.perGroup))
