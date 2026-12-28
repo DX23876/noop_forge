@@ -746,8 +746,10 @@ internal fun ScaleRow(state: JournalBookState, row: CoreJournal.Row, canEdit: Bo
         // What the two ends mean, until one is chosen: the faces alone do not say which end of "Tension" is calm.
         if (chosen == null && steps.size > 1) {
             Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // The second word takes what it needs, the first the rest: in two equal halves "Niedergeschlagen" broke
+                // between two letters at large text.
                 Text(steps.first().word, Modifier.weight(1f), style = NoopType.caption, color = Palette.textTertiary)
-                Text(steps.last().word, Modifier.weight(1f), style = NoopType.caption, color = Palette.textTertiary, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                Text(steps.last().word, style = NoopType.caption, color = Palette.textTertiary, textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
         }
     }

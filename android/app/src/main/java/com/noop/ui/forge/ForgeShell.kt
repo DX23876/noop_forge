@@ -326,11 +326,12 @@ private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClic
  */
 @Composable
 private fun TabLabel(label: String, tint: Color) {
-    // A tab bar's labels stop growing early, as iOS's does: at the largest text sizes they read "Ern…" and "Ges…".
+    // A tab bar's labels do not grow with the text size, as iOS's do not: five tabs have no room for it, and
+    // "Gesundheit" read "Ges…".
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides
-            androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+            androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1f)),
     ) { TabLabelText(label, tint) }
 }
 
