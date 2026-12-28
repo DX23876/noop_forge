@@ -14,7 +14,7 @@ import GRDB
 /// only when the bytes it was computed from are the same AND it was read from the same owner. Anything
 /// else — a backfilled old night, a re-pointed device, a fingerprint we simply do not have — falls
 /// through to a full scan. Missing always means "scan it".
-public struct DayScanFingerprint: Equatable, Sendable {
+public struct DayScanFingerprint: Equatable, Sendable, Codable {
     public let day: String
     public let ownerId: String
     public let hrCount: Int
@@ -48,7 +48,7 @@ public struct DayScanFingerprint: Equatable, Sendable {
     /// Resolutions: consistency to 1/100 (its own range is 0…1), sleep need to 0.1 h (6 min — finer than
     /// the Rest scorer can express), midsleep to the minute. Each is roughly "a change a wearer could
     /// notice in the score", so a real drift invalidates and ordinary jitter does not.
-    public struct TraitSignature: Equatable, Sendable {
+    public struct TraitSignature: Equatable, Sendable, Codable {
         public let consistencyHundredths: Int?
         public let needHoursTenths: Int
         public let midsleepMinutes: Int?

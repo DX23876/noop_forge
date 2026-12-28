@@ -2922,6 +2922,13 @@ extension WhoopStore {
         migrator.registerMigration("v143-food-plan") { db in
             try WhoopStore.createFoodPlanTable(db)
         }
+
+        // v144: the days a running rebuild has already derived (2026-12-28), so a rebuild that is interrupted goes on
+        // where it stopped. Working rows of the rebuild, one new table that starts empty and is emptied when the daily
+        // step is done. The scores come out the same. Analysis migration required: no.
+        migrator.registerMigration("v144-rebuild-day-scan") { db in
+            try WhoopStore.createRebuildDayScanTable(db)
+        }
         return migrator
     }
 }

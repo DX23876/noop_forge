@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 
 /// The persisted raw-input version intersecting one analysis window.
-public struct AnalysisInputRevision: Equatable, Sendable {
+public struct AnalysisInputRevision: Equatable, Sendable, Codable {
     public let inputRevision: Int
     public let deviceRevision: Int
 

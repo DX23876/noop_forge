@@ -144,7 +144,8 @@
   "v140-food-recipe-cooked-weight",
   "v141-food-choice",
   "v142-supplements",
-  "v143-food-plan"
+  "v143-food-plan",
+  "v144-rebuild-day-scan"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -9067,6 +9068,41 @@
      ]
     }
    ]
+  },
+  "rebuildDayScan": {
+   "platform": "ios_only",
+   "reason": "Working rows of a running rebuild (GRDB v144, 2026-12-28): days already derived, so an interrupted rebuild goes on where it stopped; emptied when its daily step is done. Android runs the same rebuild through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "deviceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "recipe",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "affinity": "BLOB",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "deviceId",
+    "day"
+   ],
+   "indices": []
   }
  }
 }

@@ -17,6 +17,7 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
+        ("v144-rebuild-day-scan", ["rebuildDayScan"]),
         ("v143-food-plan", ["foodPlan"]),
         ("v142-supplements", ["supplementIntake", "supplement"]),
         ("v141-food-choice", ["foodChoice"]),
@@ -49,6 +50,7 @@ final class RoundBBackupTests: XCTestCase {
         try await store.saveSupplement(Supplement(id: "v", name: "Vitamin D", doseLabel: "1 Kapsel", perDose: ["vitamin_d_ug": 25], createdAt: 11, updatedAt: 11))
         try await store.saveSupplementIntake(SupplementIntake(id: "i", supplementId: "v", name: "Vitamin D", day: "2026-01-06", takenAt: 12, doses: 2, totals: ["vitamin_d_ug": 50]))
         try await store.saveFoodPlan([FoodPlanItem(id: "f", day: "2026-01-07", meal: "lunch", foodId: nil, name: "Müsli", grams: 60, per100g: ["energy_kcal": 370], createdAt: 12)])
+        try await store.saveRebuildDayScans([RebuildDayScanRow(day: "2026-01-07", recipe: 1, payload: Data([1, 2]))], deviceId: "d")
         try await store.setMealPlanTick(MealPlanTick(foodId: "bls:G620100", grams: 300, throughDay: "2026-01-08", tickedTs: 9))
     }
 

@@ -66,7 +66,7 @@ public enum RestoreSafetyNet {
     /// bookkeeping and the strap registry. Rows only here are nothing a safety copy would keep.
     static let machineryTables: Set<String> = [
         "grdb_migrations", "cursors", "rawStreamCounter", "device", "pairedDevice", "analysisInputRevision",
-        "analysisDeviceRevision", "dayScanFingerprint", "hostInputOwnership", "dayOwnership",
+        "analysisDeviceRevision", "dayScanFingerprint", "rebuildDayScan", "hostInputOwnership", "dayOwnership",
         // Records from before a strap was paired: no copy holds them, and a restore carries them over by itself.
         "strapPairing", "olderStrapRecord",
     ]

@@ -121,7 +121,9 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         func passDidFinish(_ ticket: AnalysisPassTicket, elapsedSeconds: Double) -> AnalysisPassReport {
             AnalysisPassReport(settled: true, costLine: "re-score: cost test")
         }
-        nonisolated func paceIfBackgrounded(since mark: inout UInt64) async {}
+        /// Called by the day loop between two days, off the main actor.
+        nonisolated(unsafe) var onPace: (() -> Void)?
+        nonisolated func paceIfBackgrounded(since mark: inout UInt64) async { onPace?() }
         func costReading() -> (cpuSeconds: Double?, batteryPercent: Int?) { (nil, nil) }
     }
 
@@ -1337,6 +1339,137 @@ final class DailyAnalysisSmokeTests: XCTestCase {
 
         XCTAssertGreaterThanOrEqual(services.storeHandleCalls, 2, "the step's pass and the queued re-pass both ran")
         XCTAssertFalse(engine.computing, "no pass is still running when the step returns")
+    }
+
+    /// Every row of every table, without the rebuild's own working rows and the times rows were written at.
+    private func contents(_ store: WhoopStore) async throws -> [String: [String]] {
+        try await store.registryWriter.read { db in
+            let tables = try String.fetchAll(db, sql: """
+                SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'rebuildDayScan'
+                """)
+            let clocks: Set<String> = ["updatedAt", "updatedTs", "createdAt", "computedAt", "computedTs", "generatedAt"]
+            return try Dictionary(uniqueKeysWithValues: tables.map { table in
+                let rows = try Row.fetchAll(db, sql: "SELECT * FROM \"\(table)\"")
+                return (table, rows.map { row in
+                    row.filter { !clocks.contains($0.0) }.map { "\($0.0)=\(Self.sortedJSON($0.1))" }.joined(separator: "|")
+                }.sorted())
+            })
+        }
+    }
+
+    /// A stored JSON text with its keys in order: the encoder writes a dictionary's in no fixed one.
+    private nonisolated static func sortedJSON(_ value: DatabaseValue) -> String {
+        guard let text = String.fromDatabaseValue(value), let first = text.first, "{[".contains(first),
+              let object = try? JSONSerialization.jsonObject(with: Data(text.utf8)),
+              let data = try? JSONSerialization.data(withJSONObject: inOrder(object), options: .sortedKeys)
+        else { return value.description }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// A dictionary whose key is no String is encoded as a list of key, value, key, value; those are put in order too.
+    private nonisolated static func inOrder(_ object: Any) -> Any {
+        if let map = object as? [String: Any] { return map.mapValues(inOrder) }
+        guard let list = object as? [Any] else { return object }
+        let done = list.map(inOrder)
+        guard done.count.isMultiple(of: 2), !done.isEmpty,
+              stride(from: 0, to: done.count, by: 2).allSatisfy({ done[$0] is String }),
+              stride(from: 1, to: done.count, by: 2).allSatisfy({ !(done[$0] is String) }) else { return done }
+        return Dictionary(stride(from: 0, to: done.count, by: 2).map { (done[$0] as! String, done[$0 + 1]) },
+                          uniquingKeysWith: { first, _ in first })
+    }
+
+    private func assertSameContents(_ a: [String: [String]], _ b: [String: [String]], _ what: String,
+                                    file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(Set(a.keys), Set(b.keys), file: file, line: line)
+        for (table, rows) in a where rows != b[table] {
+            let other = b[table] ?? []
+            XCTFail("\(what), \(table): \(Set(rows).subtracting(other).sorted().prefix(3)) against "
+                + "\(Set(other).subtracting(rows).sorted().prefix(3))", file: file, line: line)
+        }
+    }
+
+    /// The app is closed in the middle of the rebuild's daily step. The next start goes on from the days already
+    /// derived, and every table ends up as it does without the interruption. The interruption is a copy of the
+    /// database taken while the pass runs, which is what a closed app leaves behind.
+    func testAnInterruptedDailyStepGoesOnWhereItStoppedAndEndsTheSame() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rebuild-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let store = try await WhoopStore(path: dir.appendingPathComponent("whole.sqlite").path)
+        try await store.setCursor(AnalysisRecipe.cursor, AnalysisRecipe.currentVersion - 1)
+        // Sixteen nights that differ in heart rate, beats and skin temperature, so every night moves the baselines.
+        for ago in 1...16 {
+            let midnight = Int(dayStart(ago).timeIntervalSince1970)
+            let level = 48 + (ago * 7) % 9
+            let hr = stride(from: midnight, to: midnight + 86_400, by: 60).map { ts -> HRSample in
+                let hour = (ts - midnight) / 3_600
+                let training = ago % 3 == 0 && hour == 17
+                return HRSample(ts: ts, bpm: hour < 7 ? level + (ts / 600) % 4 : training ? 150 + (ts / 60) % 9 : 72 + ago % 5)
+            }
+            let night = hr.filter { $0.ts < midnight + 7 * 3_600 }
+            try await store.insert(Streams(
+                hr: hr,
+                rr: night.flatMap { s in (0..<20).map { i in
+                    RRInterval(ts: s.ts + i, rrMs: 60_000 / s.bpm + (i % 2 == 0 ? 1 : -1) * (15 + ago % 7)) } },
+                gravity: hr.map { GravitySample(ts: $0.ts, x: $0.ts >= midnight + 7 * 3_600 ? Double($0.ts / 60 % 2) : 0, y: 0, z: 1) }),
+                deviceId: "my-whoop")
+        }
+        func engine(_ store: WhoopStore, _ host: Host) -> DailyAnalysis {
+            let services = StoreServices(reader: StoreReader(store: store, activeDeviceId: "my-whoop",
+                                                             registeredWhoopIds: []))
+            let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: host,
+                                       messages: { "\($0)" })
+            engine.rebuildKeepInterval = 0
+            return engine
+        }
+        let copies = ["resumed", "changed", "changed-from-start"].map { dir.appendingPathComponent("\($0).sqlite").path }
+        let writer = store.registryWriter
+        let host = Host()
+        var days = 0
+        host.onPace = {
+            days += 1
+            guard days == 10 else { return }
+            for path in copies { try? writer.backup(to: DatabaseQueue(path: path)) }
+        }
+        let whole = await engine(store, host).prepareAnalysisRecipe()
+        XCTAssertTrue(whole)
+        let expected = try await contents(store)
+        XCTAssertGreaterThan(expected["dailyMetric"]?.filter { !$0.contains("recovery=NULL") }.count ?? 0, 3,
+                             "the days carry scores that rest on the nights before them")
+        let left = try await store.rebuildDayScanDays(deviceId: "my-whoop-noop", recipe: AnalysisRecipe.currentVersion)
+        XCTAssertTrue(left.isEmpty, "a finished daily step keeps no working rows")
+
+        func taken(_ host: Host) -> Int? {
+            host.lines.first { $0.hasSuffix("taken from the interrupted run") }
+                .flatMap { $0.split(separator: " ").compactMap { Int($0) }.first }
+        }
+        let resumed = try await WhoopStore(path: copies[0])
+        let kept = try await resumed.rebuildDayScanDays(deviceId: "my-whoop-noop", recipe: AnalysisRecipe.currentVersion)
+        XCTAssertGreaterThan(kept.count, 4, "the copy was taken in the middle of the step")
+        let resumedHost = Host()
+        let ok = await engine(resumed, resumedHost).prepareAnalysisRecipe()
+        XCTAssertTrue(ok)
+        XCTAssertEqual(taken(resumedHost), kept.count, "\(resumedHost.lines)")
+        assertSameContents(expected, try await contents(resumed), "resumed")
+
+        // Data that arrives between the two starts: its days are derived again, the others are still taken.
+        let changed = try await WhoopStore(path: copies[1]), fromStart = try await WhoopStore(path: copies[2])
+        try await fromStart.clearRebuildDayScans()
+        let late = Int(dayStart(5).timeIntervalSince1970) + 20 * 3_600
+        for store in [changed, fromStart] {
+            try await store.insert(Streams(hr: (0..<1_200).map { HRSample(ts: late + $0 * 3 + 1, bpm: 165) }), deviceId: "my-whoop")
+        }
+        let changedHost = Host(), fromStartHost = Host()
+        let a = await engine(changed, changedHost).prepareAnalysisRecipe()
+        let b = await engine(fromStart, fromStartHost).prepareAnalysisRecipe()
+        XCTAssertTrue(a && b)
+        XCTAssertNil(taken(fromStartHost))
+        let takenAfterChange = try XCTUnwrap(taken(changedHost))
+        XCTAssertLessThan(takenAfterChange, kept.count)
+        XCTAssertGreaterThan(takenAfterChange, 0)
+        assertSameContents(try await contents(fromStart), try await contents(changed), "changed")
+        let changedDays = try await contents(changed)["dailyMetric"]
+        XCTAssertNotEqual(expected["dailyMetric"], changedDays)
     }
 
     // MARK: - Sleep marks bound the night without locking it (2026-12-11)

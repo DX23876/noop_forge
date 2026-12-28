@@ -50,6 +50,7 @@ enum ForkBackupTables {
     static let internalTables: Set<String> = [
         "grdb_migrations", "sqlite_sequence", "cursors", "device", "pairedDevice", "dayOwnership", "rawBatch",
         "dayScanFingerprint", "analysisInputRevision", "analysisDeviceRevision", "dayInputMemo", "scoreInputProvenance",
+        "rebuildDayScan",
         "importBatch", "importBatchRange", "finding", "timeZoneHistory",
     ]
 

@@ -290,7 +290,9 @@ public final class DailyAnalysis {
     /// returned a `DayResult` across the `Task.detached` boundary under this project's `minimal` strict-
     /// concurrency setting (SWIFT_STRICT_CONCURRENCY: minimal, Swift 5 mode) , this wraps the same value
     /// type the same way, so it crosses the boundary identically.
-    private struct DayScan {
+    ///
+    /// `Codable` so a rebuild can keep each derived day until its daily step is done (`KeptDayScan`).
+    private struct DayScan: Codable {
         public let result: AnalyticsEngine.DayResult
         /// Revisions of every scoring-relevant input intersecting this day's exact read window. Recorded
         /// only after scores persist. nil means the probe failed and the day is deliberately not reusable.
@@ -351,6 +353,32 @@ public final class DailyAnalysis {
         /// in lockstep with `primarySessionRHR`.
         public let primarySessionRHRCoverage: PrimarySessionRestingHR.Coverage?
     }
+
+    /// One derived day of a running rebuild as `rebuildDayScan` keeps it, with what it was derived from: a
+    /// resumed pass takes it only while the day's inputs still match, by the rule ordinary day reuse goes by.
+    private struct KeptDayScan: Codable {
+        let inputs: DayScanFingerprint
+        let scan: DayScan
+
+        func encoded() throws -> Data {
+            let encoder = PropertyListEncoder()
+            encoder.outputFormat = .binary   // every Double comes back bit for bit
+            return try encoder.encode(self)
+        }
+
+        /// nil for a day another build wrote in another shape: it is derived again.
+        static func decoded(_ data: Data?) -> KeptDayScan? {
+            data.flatMap { try? PropertyListDecoder().decode(KeptDayScan.self, from: $0) }
+        }
+    }
+
+    /// Today and yesterday still gather data and are always derived again.
+    nonisolated static let rebuildKeepsDaysFrom = 2
+    /// How long derived days gather before they are written, so that a pass does not commit once per day.
+    var rebuildKeepInterval: TimeInterval = 5
+
+    /// The span of the rebuild's daily step while it runs; nil outside it. Its passes keep their derived days.
+    private var rebuildDailyStepDays: Int?
 
     public struct Computed: Identifiable {
         public let day: String
@@ -915,6 +943,8 @@ public final class DailyAnalysis {
             try Task.checkCancellation()
             try await store.setCursor(AnalysisRecipe.rebuildCursor,
                                       AnalysisRecipe.rebuildPosition(target: to, after: step))
+            // Only after the step is recorded: stopped in between, the days are still there for the next start.
+            if step == .dailyHistory { try? await store.clearRebuildDayScans() }
             host.diagnostic("rebuild \(label): \(step) done, "
                 + Self.costText(since: stepReading, uptime: stepUptime, now: host.costReading()), domain: nil)
         }
@@ -1099,6 +1129,8 @@ public final class DailyAnalysis {
     /// the later steps ran beside it. A pass that gave up without scoring leaves the step owed.
     func runDailyHistoryPass(days: Int) async throws {
         let unfinishedBefore = unfinishedPasses
+        rebuildDailyStepDays = days
+        defer { rebuildDailyStepDays = nil }
         await analyzeRecent(maxDays: days, force: true, allowDayReuse: false, reason: .semanticChange)
         await waitForAnalysisQueueToDrain()
         try Task.checkCancellation()
@@ -2339,6 +2371,14 @@ public final class DailyAnalysis {
                 .map { ($0.day, $0) },
             uniquingKeysWith: { _, last in last })
         let reuseAllowed = allowDayReuse
+        // The rebuild's daily step keeps the days it has derived and goes on from them after an interruption
+        // (`RebuildDayScanRow`). A narrower or changed-span pass running beside it does not touch them.
+        let keepsDays = !allowDayReuse && affectedUTCInterval == nil
+            && rebuildDailyStepDays.map { maxDays >= $0 } == true
+        let rebuildRecipe = AnalysisRecipe.currentVersion
+        let keepInterval = rebuildKeepInterval
+        let keptDays = keepsDays
+            ? ((try? await store.rebuildDayScanDays(deviceId: computedId, recipe: rebuildRecipe)) ?? []) : []
         // The learned traits THIS pass will score with, quantised once. A reused day must have been
         // scored against the same ones — they feed `analyzeDay` and therefore the stored Rest score, and
         // no amount of raw-input matching can see them move.
@@ -2346,6 +2386,14 @@ public final class DailyAnalysis {
             let inputs = restInputs(day)
             return DayScanFingerprint.TraitSignature(consistency: inputs.consistency, needHours: inputs.needHours,
                                                      midsleepSec: habitualMidsleepSec)
+        }
+        // What a day is derived from. The one assembly for ordinary reuse, a rebuild's kept days and the stored record.
+        let inputsFingerprint: @Sendable (String, String, AnalysisInputRevision, Double?) -> DayScanFingerprint = {
+            day, owner, probe, nightlySkinC in
+            DayScanFingerprint(day: day, ownerId: owner, hrCount: 0, hrMaxTs: 0, nightlySkinC: nightlySkinC,
+                               traits: traitSignature(day), inputRevision: probe.inputRevision,
+                               deviceRevision: probe.deviceRevision, scoringVersion: scoringVersion,
+                               semanticSignature: semanticSignature(day))
         }
         // Per-day progress out of the detached loop. `self` is captured WEAKLY and touched only inside the
         // main-actor hop — the loop body itself still reads nothing isolated, which is the invariant FIX 1
@@ -2398,6 +2446,10 @@ public final class DailyAnalysis {
                     nowLocalMidnight - (maxDays - 1) * 86_400))),
                 toDay: StoreReader.localDayKey(Date()))
             var paceMark = DispatchTime.now().uptimeNanoseconds
+            // Days derived since the last write of a rebuild's kept days, and how many came from an earlier run.
+            var daysToKeep: [RebuildDayScanRow] = []
+            var lastKept = ProcessInfo.processInfo.systemUptime
+            var resumedDays = 0
             for offset in 0..<maxDays {
                 // A data delete is waiting for this pass, which will write nothing.
                 if abandon.isRaised { break }
@@ -2498,13 +2550,7 @@ public final class DailyAnalysis {
                 // replayed through `host.diagnostic` on the main actor, exactly like `skippedDayLines`.
                 if reuseAllowed {
                     if let probe, let stored = storedFingerprints[day], persistedRowsByDay[day] != nil {
-                        let current = DayScanFingerprint(day: day, ownerId: owner,
-                                                         hrCount: 0, hrMaxTs: 0,
-                                                         nightlySkinC: nil, traits: traitSignature(day),
-                                                         inputRevision: probe.inputRevision,
-                                                         deviceRevision: probe.deviceRevision,
-                                                         scoringVersion: scoringVersion,
-                                                         semanticSignature: semanticSignature(day))
+                        let current = inputsFingerprint(day, owner, probe, nil)
                         let misses = stored.reuseMisses(current)
                         if misses.isEmpty, !bringsWorkouts, !edited {
                             reusedDays.append(day)
@@ -2530,6 +2576,16 @@ public final class DailyAnalysis {
                 }
                 if keptOnlyForWorkouts, reuseMissesByDay.count == missEntriesBefore {
                     reuseMissesByDay.append((day: day, misses: [Self.newerDayMovedMiss]))
+                }
+
+                let keepsThisDay = keepsDays && offset >= Self.rebuildKeepsDaysFrom && !edited
+                if keepsThisDay, keptDays.contains(day), let probe,
+                   let kept = KeptDayScan.decoded((try? await store.rebuildDayScan(
+                       deviceId: computedId, recipe: rebuildRecipe, day: day)) ?? nil),
+                   kept.inputs.inputsMatch(inputsFingerprint(day, owner, probe, nil)) {
+                    out.append(kept.scan)
+                    resumedDays += 1
+                    continue
                 }
 
                 let hrRead = try? await store.hrSamples(deviceId: owner, from: from, to: to, limit: Int.max)
@@ -3247,7 +3303,20 @@ public final class DailyAnalysis {
                                    hrvOverCounted: hrvOverCounted,
                                    primarySessionRHR: primarySessionRHR,
                                    primarySessionRHRCoverage: primarySessionRHRCoverage))
+                if keepsThisDay, !failedDays.contains(day), let probe, let scan = out.last,
+                   let payload = try? KeptDayScan(inputs: inputsFingerprint(day, owner, probe, nil),
+                                                  scan: scan).encoded() {
+                    daysToKeep.append(RebuildDayScanRow(day: day, recipe: rebuildRecipe, payload: payload))
+                }
+                if ProcessInfo.processInfo.systemUptime - lastKept >= keepInterval {
+                    try? await store.saveRebuildDayScans(daysToKeep, deviceId: computedId)
+                    daysToKeep.removeAll()
+                    lastKept = ProcessInfo.processInfo.systemUptime
+                }
             }
+            // Also a pass told to stop, and one that is closed while it stores the scores, goes on from here.
+            try? await store.saveRebuildDayScans(daysToKeep, deviceId: computedId)
+            if resumedDays > 0 { skippedDayLines.append("rebuild: \(resumedDays) day(s) taken from the interrupted run") }
             return (out, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays, failedDays)
         }
 
@@ -4635,6 +4704,8 @@ public final class DailyAnalysis {
             }
             let witness = SleepSessionDedup.healWitness(for: healId, computedId: computedId, keptStarts: keptStarts)
             let sweep = SleepSessionDedup.dedupe(healable, freshStarts: witness)
+            // The re-pass below must read the healed nights: days a rebuild kept were derived before the heal.
+            if keepsDays, !sweep.dropped.isEmpty { try? await store.clearRebuildDayScans() }
             for stale in sweep.dropped {
                 _ = try? await store.deleteSleepSession(deviceId: healId, startTs: stale.startTs)
                 // #1284: log which copy was dropped and which survived, so the corpus can confirm the heal
@@ -4770,14 +4841,7 @@ public final class DailyAnalysis {
         let scanFingerprints: [DayScanFingerprint] = scanned.compactMap { scan in
             let day = scan.result.daily.day
             guard persistedDays.contains(day), let probe = scan.inputProbe else { return nil }
-            return DayScanFingerprint(day: day, ownerId: scan.readOwner,
-                                      hrCount: 0, hrMaxTs: 0,
-                                      nightlySkinC: scan.result.nightlySkinTempC,
-                                      traits: traitSignature(day),
-                                      inputRevision: probe.inputRevision,
-                                      deviceRevision: probe.deviceRevision,
-                                      scoringVersion: scoringVersion,
-                                      semanticSignature: semanticSignature(day))
+            return inputsFingerprint(day, scan.readOwner, probe, scan.result.nightlySkinTempC)
         }
         if !scanFingerprints.isEmpty {
             _ = try? await store.upsertDayScanFingerprints(scanFingerprints, deviceId: computedId)

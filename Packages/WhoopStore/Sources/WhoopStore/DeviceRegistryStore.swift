@@ -286,6 +286,8 @@ public struct DeviceRegistryStore: Sendable {
         // day whose inputs were just deleted, and the next pass would skip re-deriving it. Deleting them
         // is free: absence means "scan it".
         "dayScanFingerprint",
+        // v144: days a running rebuild derived from this device's streams; they go with the streams.
+        "rebuildDayScan",
         // v40-analysis-input-revision: cache-invalidation metadata is device data too. A delete must not
         // leave revisions behind that describe raw rows which no longer exist.
         "analysisInputRevision", "analysisDeviceRevision",
