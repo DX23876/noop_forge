@@ -187,7 +187,7 @@ internal fun ForgeChartReadout(reader: ForgeChartReader, rest: Int?, modifier: M
                                                 fontWeight = FontWeight.SemiBold),
              color = if (empty) quiet else ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(listOfNotNull(shown?.whenText, if (empty) null else shown?.note).filter { it.isNotEmpty() }.joinToString(" · "),
-             modifier = Modifier.alignByBaseline(), style = Forge.type.subhead, color = quiet, maxLines = 1,
+             modifier = Modifier.alignByBaseline(), style = Forge.type.subhead, color = quiet, maxLines = 2,
              overflow = TextOverflow.Ellipsis)
     }
 }
