@@ -108,7 +108,7 @@ internal fun ForgeScoreDayHost(kind: CoreScoreDay.Kind, viewModel: AppViewModel,
                                today: @Composable () -> Unit) {
     val context = LocalContext.current
     var shown by rememberSaveable { mutableStateOf(day?.takeIf { it < logicalDayNow().toString() }) }
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("daily", "series", "sleep", "workouts")
     val read by produceState<CoreScoreDay.Read?>(null, kind, shown, revision) {
         value = withContext(Dispatchers.IO) {
             CoreRead.open(context)
@@ -387,7 +387,7 @@ private fun driver(d: CoreScoreDay.Driver): ChargeDriver? = DRIVERS[d.label]?.le
 internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppViewModel) {
     val context = LocalContext.current
     val colors = Forge.colors
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("daily", "series", "sleep", "workouts")
     val read by produceState<Triple<String, CoreScoreDay.Night?, List<WorkoutRow>>?>(null, day, revision) {
         value = withContext(Dispatchers.IO) {
             CoreRead.open(context)

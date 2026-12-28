@@ -95,7 +95,7 @@ private fun everydaySeries(viewModel: AppViewModel, key: String, source: String,
 
 @Composable
 private fun everydaySeries(viewModel: AppViewModel, key: String, read: suspend () -> List<Pair<String, Double>>): List<Pair<String, Double>> {
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("series", "daily", "body")
     val strap = viewModel.activeStrapId
     val points by produceCachedState(cacheKey(key, strap), emptyList<Pair<String, Double>>(), key, revision) {
         withContext(Dispatchers.IO) {

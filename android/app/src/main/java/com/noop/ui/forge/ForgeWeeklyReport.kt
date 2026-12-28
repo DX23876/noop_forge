@@ -128,6 +128,8 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
     val scale = remember { UnitPrefs.effortScale(context) }
     fun eff(v: Double) = UnitFormatter.effortValue(v, scale)
     val effortMax = if (scale == EffortScale.WHOOP) 21.0 else 100.0
+    val weekKey = rememberDataKey("daily", "series", "sleep", "profile")
+    // The coach's note is no counted kind, so its line follows every change.
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val workouts by viewModel.workouts.collectAsState()
     // The bar tapped in one of the three charts, opened as that day's score page.
@@ -138,7 +140,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
     data class Loaded(val weeks: Pair<ForgeWeekly.Week, ForgeWeekly.Week>?, val needMin: Double)
     // Opens on the weeks it held when the report was last shown in this process, for this strap and day
     // (`produceCachedState`); the five series are read side by side behind it.
-    val loaded by produceCachedState("weeklyReport.${viewModel.activeStrapId}.${LocalDate.now()}.$firstDay", Loaded(null, 480.0), coreRevision) {
+    val loaded by produceCachedState("weeklyReport.${viewModel.activeStrapId}.${LocalDate.now()}.$firstDay", Loaded(null, 480.0), weekKey) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val today = LocalDate.now()

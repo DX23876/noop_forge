@@ -58,7 +58,7 @@ internal fun TodayChangesForge(viewModel: com.noop.ui.AppViewModel, onOpen: () -
     var measure by remember { mutableStateOf<CoreTrendsChange.Row?>(null) }
     val context = LocalContext.current
     val colors = Forge.colors
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("daily", "series", "sleep")
     val today = com.noop.ui.logicalDayNow()
     // Opens on the rows it held when Today was last shown (of this strap and day), and reads again behind them.
     val summary by produceCachedState<CoreTrendsChange.Summary?>("today.w.changes.$strapId.$today", null, coreRevision) {

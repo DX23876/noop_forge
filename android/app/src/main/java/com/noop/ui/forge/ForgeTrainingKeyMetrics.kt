@@ -66,7 +66,7 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
     val context = LocalContext.current
     val noData = stringResource(R.string.forge_no_data)
     val effortFormat = rememberEffortFormat()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("series", "daily", "workouts", "body", "profile")
     // Loading is not empty (W2-7): each tile knows whether its own read has come back.
     var effortRead by remember { mutableStateOf(false) }
     var vo2Read by remember { mutableStateOf(false) }

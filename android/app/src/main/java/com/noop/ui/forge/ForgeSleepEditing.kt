@@ -592,7 +592,7 @@ internal fun SleepPeriodsLink(viewModel: AppViewModel) {
     val colors = Forge.colors
     var open by remember { mutableStateOf(false) }
     // Read again when the store changes too, so a night deleted on this page shows the link at once.
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("sleep")
     val any by produceState(false, open, revision) {
         value = withContext(Dispatchers.IO) {
             runCatching { viewModel.repo.dismissedSleepsUnion(viewModel.activeStrapId).isNotEmpty() }.getOrDefault(false)

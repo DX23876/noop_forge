@@ -110,7 +110,7 @@ internal object CoreFreeDaySleep {
 internal fun ForgeFreeDaySleepCard(placed: Boolean = false) {
     val context = LocalContext.current
     val prefs = remember { NoopPrefs.of(context) }
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("sleep")
     var editing by rememberSaveable { mutableStateOf(false) }
     var stored by remember { mutableStateOf(prefs.getString(FREE_DAYS_KEY, null)) }
     val scope = rememberCoroutineScope()

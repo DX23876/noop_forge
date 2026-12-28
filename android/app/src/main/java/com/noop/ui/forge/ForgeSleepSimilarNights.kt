@@ -55,7 +55,7 @@ internal fun parseSimilarNights(raw: String?): SimilarNightsWords? {
 internal fun ForgeSimilarNightsCard(day: String) {
     val context = LocalContext.current
     // Read again after a rescore, an edited night or a journal answer, as iOS keys on `refreshSeq`.
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("sleep", "daily", "series", "journal")
     val words by produceState<SimilarNightsWords?>(null, day, revision) {
         value = withContext(Dispatchers.IO) { runCatching { similarNights(context, day) }.getOrNull() }
     }

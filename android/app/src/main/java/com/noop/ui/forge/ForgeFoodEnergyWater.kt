@@ -43,6 +43,7 @@ import java.util.Locale
 internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: () -> Unit, onHydration: (() -> Unit)?) {
     val context = LocalContext.current
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val waterKey = rememberDataKey("series")
     val dayKey = com.noop.ui.logicalDayNow().toString()
     val energy by produceCachedState<CoreEnergyDetail.Summary?>("food.energy.$dayKey", null, coreRevision) {
         withContext(Dispatchers.IO) {
@@ -51,7 +52,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                 .getOrNull()
         }
     }
-    val water by produceCachedState<Double?>("food.water.$dayKey", null, coreRevision) {
+    val water by produceCachedState<Double?>("food.water.$dayKey", null, waterKey) {
         withContext(Dispatchers.IO) { runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) }.getOrNull() }
     }
     val number = { v: Double -> NumberFormat.getIntegerInstance(Locale.getDefault()).format(Math.round(v)) }

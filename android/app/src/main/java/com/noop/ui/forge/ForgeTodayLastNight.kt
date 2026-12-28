@@ -154,7 +154,7 @@ internal fun lastNightKey() = "today.w.lastNight.${com.noop.ui.logicalDayNow()}"
 @Composable
 internal fun rememberLastNight(key: String): CoreRead.Night? {
     val context = LocalContext.current
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("sleep", "daily")
     val night by produceCachedState<CoreRead.Night?>(key, null, coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)

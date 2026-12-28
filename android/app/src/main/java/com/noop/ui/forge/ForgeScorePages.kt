@@ -305,7 +305,7 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     val todays = workouts.filter { java.time.Instant.ofEpochSecond(it.startTs).atZone(ZoneId.systemDefault()).toLocalDate() == today }
         .sortedByDescending { it.startTs }
     val workoutsRead by viewModel.workoutsRead.collectAsState()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("series", "daily", "sleep")
     // The score pages open on what they read last (`ForgeTabCache`) and read again behind it, as iOS draws them
     // from the daily rows in memory, so the chart does not pop in.
     val daysKey = "score.effort.days.${viewModel.activeStrapId}.$today"
@@ -359,7 +359,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                            carriedCaption: String? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("sleep", "daily", "series")
     val recentDays by viewModel.recentDays.collectAsState()
     // Opens on the night, model and chart this page read last (`ForgeTabCache`), as iOS's Rest page draws the model
     // the Sleep store already holds, and reads again behind them.
@@ -567,7 +567,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
     val carried = row != null && row.day != LocalDate.now().toString()
     val (drivers, ranges) = night.drivers to night.ranges
     val tier = remember(night.baselines, row) { com.noop.ui.chargeConfidenceTier(night.baselines, row) }
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("series", "daily", "sleep")
     val daysKey = "score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}"
     val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {
         withContext(Dispatchers.IO) {

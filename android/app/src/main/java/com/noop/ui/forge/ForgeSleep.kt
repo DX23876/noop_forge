@@ -604,7 +604,7 @@ private fun DayNaps(night: CoreRead.Night, wakeDay: java.time.LocalDate, zone: Z
     // Keyed on the core's data revision as every other read on this page is: without it a nap the wearer
     // just added (or deleted) stayed invisible until the page was rebuilt, which is how it looked on the
     // emulator — written to the store, absent from the card.
-    val napRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val napRevision = rememberDataKey("sleep")
     val naps by produceState(emptyList<CoreRead.Nap>(), night.endTs, wakeDay, napRevision) {
         val end = wakeDay.plusDays(1).atStartOfDay(zone).toEpochSecond()
         value = withContext(Dispatchers.IO) { CoreRead.open(context); CoreRead.naps(night.endTs, end) }

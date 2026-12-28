@@ -22,5 +22,9 @@ internal fun rememberDataKey(vararg kinds: String): Any {
         val any by CoreShadow.dataRevision.collectAsState()
         return any
     }
-    return listOf(outside) + kinds.map { counters[it] ?: 0 }
+    return dataKey(counters, outside, kinds.asList())
 }
+
+/** What a page following [kinds] is keyed on. */
+internal fun dataKey(counters: Map<String, Int>, outside: Any, kinds: List<String>): List<Any> =
+    listOf(outside) + kinds.map { counters[it] ?: 0 }

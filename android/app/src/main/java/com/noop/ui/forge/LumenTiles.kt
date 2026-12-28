@@ -261,7 +261,7 @@ private fun bedtimeFace(viewModel: AppViewModel): LumenFace {
 private fun debtFace(): LumenFace {
     val context = LocalContext.current
     val label = stringResource(R.string.lumen_debt_label)
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("sleep", "daily", "series", "profile")
     val today = logicalDayKeyNow()
     val debt by produceCachedState<CoreTile.Reading?>("lumen.debt.$today", null, coreRevision) {
         withContext(Dispatchers.IO) { CoreRead.open(context); CoreTile.history("sleep_debt_min", today = today).reading }
@@ -302,7 +302,7 @@ private data class LumenWeight(val latestKg: Double?, val changeKg: Double?)
 private fun weightFace(): LumenFace {
     val context = LocalContext.current
     val system = UnitPrefs.system(context)
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("body", "series", "profile")
     val read by produceCachedState<LumenWeight?>("lumen.weight.${LocalDate.now()}", null, coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)

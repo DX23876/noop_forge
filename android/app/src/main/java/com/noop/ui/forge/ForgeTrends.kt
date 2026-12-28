@@ -143,7 +143,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     var scoreDay by remember { mutableStateOf<ForgeScoreDayTarget?>(null) }
     // The measure whose own page is open over Trends, and the name its row wears.
     var measure by remember { mutableStateOf<CoreTrendsPage.Link?>(null) }
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("daily", "series", "sleep", "workouts", "strength", "body", "journal", "profile")
     val today = LocalDate.now()
     val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
     // The page and the series open on what was last read in this process (`ForgeTabCache`), so Trends opened again

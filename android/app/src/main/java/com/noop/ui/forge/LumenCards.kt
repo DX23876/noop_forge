@@ -155,7 +155,7 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
     val m = night?.minutes.orEmpty()
     // The need this night was scored with and the core's verdict, both as the Sleep page's head reads them
     // (`ForgeNightNeed`): tonight's bedtime plan named another need, so the two printed different gaps for one night.
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("sleep", "daily", "series")
     val gap by produceState<Int?>(null, night, coreRevision) {
         value = night?.let { n ->
             withContext(Dispatchers.IO) {
