@@ -649,6 +649,27 @@ final class ForgeFoodModel {
         await readGoalParts(store: store)
     }
 
+    @ObservationIgnored private var following: Task<Void, Never>?
+    @ObservationIgnored private var followAgain = false
+
+    /// After a save: the day as it now stands, at once, and everything worked out from it behind. A sheet that waits for
+    /// this closes as soon as the meal is on the page.
+    func showSaved(store: WhoopStore) async {
+        readFood = store.dataRevisions.food
+        show(await FoodLog.day(store: store, day))
+        followAgain = true
+        guard following == nil else { return }
+        // One run at a time: a second save during it adds one more run, not one of its own beside it.
+        following = Task { [weak self] in
+            while let self, self.followAgain {
+                self.followAgain = false
+                await self.loadDayParts(store: store)
+                await self.readGoalParts(store: store)
+            }
+            self?.following = nil
+        }
+    }
+
     /// Readings of the shown day that need no goal, side by side: the groups for the meal pictures, the habit, the
     /// favourites, the week strip and an intake from elsewhere.
     private func loadDayParts(store: WhoopStore) async {
@@ -796,32 +817,35 @@ final class ForgeFoodModel {
     func log(_ lines: [FoodCartLine], at: Date, meal: FoodLog.MealKind?, repo: Repository, coach: AICoachEngine?) async -> Bool {
         guard let store = await repo.storeHandle(), !lines.isEmpty else { return false }
         // The whole sequence is the core's (`FoodCartLog`), the same Android runs: an online result kept as the
-        // wearer's own food, the origin, the meal photo, and with the coach on its part. Missing vitamins and
-        // minerals only when the wearer chose that (`FoodEstimate.enabledKey`).
-        guard let logged = await FoodCartLog.log(Self.cart(lines), at: at, meal: meal, store: store, coach: cartCoach(coach, store: store))
-        else { return false }
-        await finish(logged, store: store)
+        // wearer's own food, the origin, the meal photo.
+        guard let logged = await FoodCartLog.log(Self.cart(lines), at: at, meal: meal, store: store) else { return false }
+        await finish(logged, store: store, coach: coach)
         return true
     }
 
-    /// The coach's part in logging, nil while the coach is off.
-    func cartCoach(_ coach: AICoachEngine?, store: WhoopStore) -> FoodCartLog.Coach? {
+    /// The coach's part in logging, nil while the coach is off. Missing vitamins and minerals only when the wearer chose
+    /// that (`FoodEstimate.enabledKey`).
+    private func cartCoach(_ coach: AICoachEngine?, store: WhoopStore) -> FoodCartLog.Coach? {
         guard let coach, CoachFeaturePrefs.isEnabled else { return nil }
         return coach.foodCartLogCoach(store: store, fillGaps: UserDefaults.standard.bool(forKey: FoodEstimate.enabledKey))
     }
 
-    /// After a cart or planned food was logged: Apple Health, the page, and the score once the coach has classified.
-    func finish(_ logged: FoodCartLog.Logged, store: WhoopStore) async {
-        await FoodHealthSync.wrote(logged.entries, store: store)
-        await reload(store: store)
+    /// After a cart or planned food was logged: the page, Apple Health, and the coach's part behind both.
+    func finish(_ logged: FoodCartLog.Logged, store: WhoopStore, coach: AICoachEngine?) async {
+        FoodHealthSync.wrote(logged.entries, store: store)
+        await showSaved(store: store)
         savedRevision += 1
-        // The score counts what each product is made of once the coach has classified it, after the save.
-        if let classifying = logged.classifying {
-            Task { [weak self] in
-                guard await classifying.value > 0, let self else { return }
+        guard let coach = cartCoach(coach, store: store) else { return }
+        let time = AppLeaveTime("noop.food.coach")
+        Task { [weak self] in
+            // Filled nutrients change the entries, a classification only what the score knows of the products.
+            let done = await FoodCartLog.complete(logged, store: store, coach: coach)
+            for pair in done.restated { FoodHealthSync.replaced(old: pair.old, new: pair.new, store: store) }
+            if let self, done.changedAnything {
                 self.factsById = [:]
-                await self.loadQuality(store: store)
+                await self.showSaved(store: store)
             }
+            time.end()
         }
     }
 
@@ -831,8 +855,8 @@ final class ForgeFoodModel {
         let entry = FoodLog.quickEntry(name: quick.name, kcal: quick.kcal, proteinG: quick.protein, carbsG: quick.carbs,
                                        fatG: quick.fat, at: quick.at, meal: quick.meal)
         guard await FoodLog.save(store: store, [entry]) else { return false }
-        await FoodHealthSync.wrote([entry], store: store)
-        await reload(store: store)
+        FoodHealthSync.wrote([entry], store: store)
+        await showSaved(store: store)
         savedRevision += 1
         return true
     }
@@ -841,8 +865,8 @@ final class ForgeFoodModel {
         guard let store = await repo.storeHandle() else { return }
         let next = FoodLog.edited(entry, grams: grams, at: at, meal: .some(meal))
         guard await FoodLog.save(store: store, [next]) else { return }
-        await FoodHealthSync.replaced(old: entry, new: next, store: store)
-        await reload(store: store)
+        FoodHealthSync.replaced(old: entry, new: next, store: store)
+        await showSaved(store: store)
     }
 
     /// What a correction to `item` can be applied to: the entries logged from that product in the last two weeks,
@@ -860,10 +884,10 @@ final class ForgeFoodModel {
         guard let store = await repo.storeHandle(),
               let correction = await FoodLibrary.correct(store: store, item, restating: restating) else { return nil }
         for pair in correction.restated {
-            await FoodHealthSync.replaced(old: pair.old, new: pair.new, store: store)
+            FoodHealthSync.replaced(old: pair.old, new: pair.new, store: store)
         }
         let kept = correction.kept
-        await reload(store: store)
+        await showSaved(store: store)
         savedRevision += 1
         return kept
     }
@@ -878,7 +902,7 @@ final class ForgeFoodModel {
     private func delete(ids: Set<String>, repo: Repository) async -> Bool {
         guard let store = await repo.storeHandle() else { return false }
         let removed = await FoodPot.delete(store: store, ids: Array(ids))
-        await FoodHealthSync.removed(removed)
+        FoodHealthSync.removed(removed)
         await deleted(ids, store: store)
         return !removed.isEmpty
     }
@@ -887,7 +911,7 @@ final class ForgeFoodModel {
     private func deleted(_ ids: Set<String>, store: WhoopStore) async {
         hiddenIds.subtract(ids)
         await loadPots(store: store)
-        await reload(store: store)
+        await showSaved(store: store)
     }
 
     // MARK: Deleting with the undo bar (decision 7, 2026-12-17)
@@ -922,7 +946,7 @@ final class ForgeFoodModel {
                        // holds the repository and the ids, and only the page refresh needs the model.
                        guard let store = await repo.storeHandle() else { return false }
                        let removed = await FoodPot.delete(store: store, ids: Array(ids))
-                       await FoodHealthSync.removed(removed)
+                       FoodHealthSync.removed(removed)
                        await self?.deleted(ids, store: store)
                        return !removed.isEmpty
                    })
@@ -954,8 +978,8 @@ final class ForgeFoodModel {
         guard let store = await repo.storeHandle() else { return }
         let copies = FoodLog.copies(of: entries, toDays: days)
         guard await FoodLog.save(store: store, copies) else { return }
-        await FoodHealthSync.wrote(copies, store: store)
-        await reload(store: store)
+        FoodHealthSync.wrote(copies, store: store)
+        await showSaved(store: store)
         savedRevision += 1
     }
 
@@ -1034,11 +1058,11 @@ final class ForgeFoodModel {
         let at = slot?.at ?? defaultTime()
         let entries = FoodLog.entries(of: meal, at: at, kind: slot.map(\.mark) ?? FoodLog.MealKind.around(at))
         guard await FoodLog.save(store: store, entries) else { return false }
-        await FoodHealthSync.wrote(entries, store: store)
+        FoodHealthSync.wrote(entries, store: store)
         var used = meal
         used.updatedAt = Int(Date.now.timeIntervalSince1970)
         try? await store.saveFoodMeal(used)
-        await reload(store: store)
+        await showSaved(store: store)
         savedRevision += 1
         return true
     }

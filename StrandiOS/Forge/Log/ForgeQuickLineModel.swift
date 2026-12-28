@@ -120,13 +120,13 @@ final class ForgeQuickLineModel: ObservableObject {
             guard let line = item.line, let logged = await FoodCartLog.log([.init(item: line.item, grams: line.grams, portionLabel: line.portionLabel)],
                                                                             at: at, meal: nil, store: store) else { return nil }
             if entry.swapped { await FoodShelf.remember(store: store, word: line.word, foodId: logged.kept.first?.id ?? line.item.id, place: .meal) }
-            await FoodHealthSync.wrote(logged.entries, store: store)
+            FoodHealthSync.wrote(logged.entries, store: store)
             return .undo(.food(logged.entries.map(\.id)))
         case .quickFood:
             guard let kcal = item.entry.kcal else { return nil }
             let row = FoodLog.quickEntry(name: item.entry.name ?? item.entry.text, kcal: kcal, proteinG: nil, carbsG: nil, fatG: nil, at: at, meal: nil)
             guard await FoodLog.save(store: store, [row]) else { return nil }
-            await FoodHealthSync.wrote([row], store: store)
+            FoodHealthSync.wrote([row], store: store)
             return .undo(.food([row.id]))
         case .workout:
             guard let minutes = item.entry.minutes, let sport = item.entry.id ?? item.entry.name else { return nil }
@@ -167,7 +167,7 @@ final class ForgeQuickLineModel: ObservableObject {
             await repo.reconcileProfileWeight(profile)
         case .food(let ids):
             let removed = await FoodPot.delete(store: store, ids: ids)
-            await FoodHealthSync.removed(removed)
+            FoodHealthSync.removed(removed)
             done = !removed.isEmpty
         case .workout(let row): done = await repo.deleteWorkout(row)
         case .core(let receipt):

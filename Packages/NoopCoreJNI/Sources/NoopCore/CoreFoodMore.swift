@@ -166,16 +166,16 @@ enum CoreFoodMore {
         case "food.aheadRemove":
             return CoreRead.json(["ok": ((try? await store.takeFoodPlan(ids: ids)) ?? []).isEmpty == false])
         case "food.aheadEat":
-            return await eatAhead(ids, coach: nil, store: store)
+            return await eatAhead(ids, store: store)
         default:
             return nil
         }
     }
 
-    /// Planned foods logged as eaten; with the coach on through `coach.foodAheadEat`, as a cart is.
-    static func eatAhead(_ ids: [String], coach: FoodCartLog.Coach?, store: WhoopStore) async -> String {
-        guard let logged = await FoodPlan.eat(store: store, ids: ids, coach: coach) else { return #"{"error":"invalid"}"# }
-        return CoreRead.json(["entries": logged.entries.map(CoreFood.EntryWire.init)])
+    /// Planned foods logged as eaten, answered as a cart is.
+    static func eatAhead(_ ids: [String], store: WhoopStore) async -> String {
+        guard let logged = await FoodPlan.eat(store: store, ids: ids) else { return #"{"error":"invalid"}"# }
+        return await CoreFoodCarts.answer(logged)
     }
 
     /// The two that read beyond the food log: weight, sleep and heart rate through the shared reader.

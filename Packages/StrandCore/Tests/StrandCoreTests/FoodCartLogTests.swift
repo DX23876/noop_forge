@@ -76,45 +76,76 @@ final class FoodCartLogTests: XCTestCase {
 
     // MARK: The coach's part
 
-    func testTheCoachFillsGapsBeforeTheSaveAndClassifiesAfterIt() async throws {
-        let store = try await WhoopStore.inMemory()
-        let seen = Recorder()
-        let coach = FoodCartLog.Coach(
+    /// A coach that fills in iron and notes what it was asked.
+    private func filling(_ seen: Recorder, before: @escaping @Sendable () async -> Void = {}) -> FoodCartLog.Coach {
+        FoodCartLog.Coach(
             fillGaps: { items in
                 await seen.note("fill \(items.map(\.source.rawValue).joined(separator: ","))")
+                await before()
                 return items.map { var item = $0; item.per100g[.ironMg] = 2; item.estimatedKeys = ["iron_mg"]; return item }
             },
             classify: { kept, originals in
-                await seen.note("classify \(kept.count) \(originals.first?.ingredients ?? "-")")
+                await seen.note("classify \(kept.first?.per100g[.ironMg] ?? 0) \(originals.first?.ingredients ?? "-")")
                 return kept.count
             })
-        let result = await FoodCartLog.log([.init(item: found, grams: 100)], at: at, meal: nil, store: store, coach: coach)
+    }
+
+    func testTheCartIsSavedBeforeTheCoachIsAskedAndFilledAfterIt() async throws {
+        let store = try await WhoopStore.inMemory()
+        let seen = Recorder()
+        let result = await FoodCartLog.log([.init(item: found, grams: 150, amountEstimated: true)], at: at, meal: nil, store: store)
         let logged = try XCTUnwrap(result)
-        XCTAssertEqual(logged.entries.first?.totals["iron_mg"], 2, "filled values are in the stored totals")
-        XCTAssertEqual(logged.entries.first?.estimatedKeys, ["iron_mg"])
-        let classified = await logged.classifying?.value
-        XCTAssertEqual(classified, 1)
+        let id = try XCTUnwrap(logged.entries.first?.id)
+        let first = try await store.foodLogEntry(id: id)
+        XCTAssertEqual(first?.totals["energy_kcal"], 390, "the meal counts at once")
+        XCTAssertNil(first?.totals["iron_mg"])
+
+        try await store.setFoodLogHealthId(entryId: id, healthId: "record")
+        let done = await FoodCartLog.complete(logged, store: store, coach: filling(seen))
+        let stored = try await store.foodLogEntry(id: id)
+        XCTAssertEqual(stored?.totals["iron_mg"], 3, "the filled values reach the stored entry")
+        XCTAssertEqual(stored?.totals["energy_kcal"], 390)
+        XCTAssertEqual(Set(stored?.estimatedKeys ?? []), ["iron_mg", FoodEstimate.amountMark])
+        XCTAssertEqual(done.restated.map(\.new), [stored].compactMap { $0 })
+        XCTAssertEqual(done.restated.first?.old.healthId, "record", "the record to replace")
+        XCTAssertEqual(done.classified, 1)
         let notes = await seen.notes
-        XCTAssertEqual(notes, ["fill own", "classify 1 Weizeneiweiß, Sojaschrot"],
-                       "gaps are filled on the kept copy; the classification reads the found ingredients")
+        XCTAssertEqual(notes, ["fill own", "classify 2.0 Weizeneiweiß, Sojaschrot"],
+                       "the gaps are filled on the kept copy; the classification gets the filled one and the found ingredients")
+    }
+
+    func testWhatTheWearerDidMeanwhileStands() async throws {
+        let store = try await WhoopStore.inMemory()
+        let result = await FoodCartLog.log([.init(item: oats, grams: 50), .init(item: porridge, grams: 300), .init(item: found, grams: 60)],
+                                           at: at, meal: nil, store: store)
+        let logged = try XCTUnwrap(result)
+        let ids = logged.entries.map(\.id)
+        let coach = filling(Recorder()) {
+            // While the model answers: one amount changed, one entry deleted, one given its own values.
+            let amount = FoodLog.edited(logged.entries[0], grams: 100)
+            var values = logged.entries[2]
+            values.per100g?["energy_kcal"] = 999
+            _ = try? await store.saveFoodLogEntries([amount, values])
+            _ = try? await store.deleteFoodLogEntries(ids: [ids[1]])
+        }
+        let done = await FoodCartLog.complete(logged, store: store, coach: coach)
+        XCTAssertEqual(done.restated.map(\.new.id), [ids[0]])
+        let left = try await store.foodLogEntries(ids: ids)
+        XCTAssertEqual(Set(left.map(\.id)), [ids[0], ids[2]], "a deleted entry does not come back")
+        XCTAssertEqual(left.first { $0.id == ids[0] }?.totals["iron_mg"], 2, "filled at the new amount of 100 g")
+        XCTAssertEqual(left.first { $0.id == ids[0] }?.grams, 100)
+        XCTAssertEqual(left.first { $0.id == ids[2] }?.per100g?["energy_kcal"], 999)
     }
 
     func testWithoutGapFillingTheCoachOnlyClassifies() async throws {
         let store = try await WhoopStore.inMemory()
         let seen = Recorder()
         let coach = FoodCartLog.Coach(fillGaps: nil, classify: { kept, _ in await seen.note("classify"); return kept.count })
-        let result = await FoodCartLog.log([.init(item: oats, grams: 50)], at: at, meal: nil, store: store, coach: coach)
-        let logged = try XCTUnwrap(result)
-        _ = await logged.classifying?.value
+        let result = await FoodCartLog.log([.init(item: oats, grams: 50)], at: at, meal: nil, store: store)
+        let done = await FoodCartLog.complete(try XCTUnwrap(result), store: store, coach: coach)
+        XCTAssertTrue(done.restated.isEmpty)
         let notes = await seen.notes
         XCTAssertEqual(notes, ["classify"])
-    }
-
-    func testWithoutACoachNothingIsClassified() async throws {
-        let store = try await WhoopStore.inMemory()
-        let logged = await FoodCartLog.log([.init(item: oats, grams: 50)], at: at, meal: nil, store: store)
-        XCTAssertNotNil(logged)
-        XCTAssertNil(logged?.classifying)
     }
 
     // MARK: Refusals

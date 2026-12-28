@@ -197,12 +197,12 @@ enum CoreFood {
                                                 proteinGoalG: double("proteinGoalG"), references: references)
             return CoreRead.json(["points": points.map { PointWire(nutrient: $0.nutrient.rawValue, plenty: $0.plenty, watch: $0.watch) }])
         case "food.logCart":
-            // The add sheet's cart and a favourite, without the coach (`coach.foodLogCart` with it): the one
-            // sequence iOS runs too (`FoodCartLog`); the origin is the core's rule, never the caller's.
+            // The add sheet's cart and a favourite, by the one sequence iOS runs too (`FoodCartLog`); the origin is the
+            // core's rule, never the caller's. `cart` names it for the coach's part (`coach.foodCartComplete`).
             guard let lines = cartLines(args),
                   let logged = await FoodCartLog.log(lines, at: date("at"), meal: meal("meal"), store: store)
             else { return #"{"error":"invalid"}"# }
-            return entries(logged.entries)
+            return await CoreFoodCarts.answer(logged)
         case "food.quick":
             guard let kcal = double("kcal") else { return #"{"error":"invalid"}"# }
             let entry = FoodLog.quickEntry(name: string("name"), kcal: kcal, proteinG: double("proteinG"),

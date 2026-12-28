@@ -25,7 +25,7 @@ renumbered with the merge of 2026-12-27, because round B had taken v134 to v139.
 | Food planned for up to 14 days ahead, confirmed when eaten | `FoodPlan`, `FoodPlanStore` | `FoodPlannedCard`, `FoodPlanSheet` | `ForgeFoodAhead.kt` |
 
 Android reaches the core through `food.supplement…`, `food.usual` and `food.ahead…` (`food.plan…` is the diet plan), and through
-`coach.foodAheadEat` when the coach is on.
+`coach.foodCartComplete` after it when the coach is on.
 
 ## Decisions to know
 

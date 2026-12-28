@@ -125,8 +125,13 @@ extension AICoachEngine {
             if classify, next.source != .bls, next.source != .recipe, next.classification == nil,
                let classified = await classifying(next) { next = classified }
             if fillGaps, let filled = await estimateMissingNutrients(next) { next = filled }
-            guard next != item,
-                  let kept = await FoodLibrary.saveOwn(store: store, next, origin: item.source == .online ? .online : .own)
+            guard next != item else { out.append(item); continue }
+            // The wearer corrected this product while the model was answering: their values stand.
+            if item.source == .own, let now = await FoodLibrary.item(store: store, id: item.id), now.per100g != item.per100g {
+                out.append(item)
+                continue
+            }
+            guard let kept = await FoodLibrary.saveOwn(store: store, next, origin: item.source == .online ? .online : .own)
             else { out.append(next); continue }
             out.append(kept)
         }

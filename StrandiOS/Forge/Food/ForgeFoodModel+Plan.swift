@@ -96,11 +96,11 @@ extension ForgeFoodModel {
     /// Planned foods logged as eaten, with the coach's part as for a cart.
     func eat(_ items: [FoodPlanItem], repo: Repository, coach: AICoachEngine?) async {
         guard let store = await repo.storeHandle() else { return }
-        guard let logged = await FoodPlan.eat(store: store, ids: items.map(\.id), coach: cartCoach(coach, store: store)) else {
+        guard let logged = await FoodPlan.eat(store: store, ids: items.map(\.id)) else {
             await loadPlanned(store: store)
             return
         }
-        await finish(logged, store: store)
+        await finish(logged, store: store, coach: coach)
     }
 
     func change(_ item: FoodPlanItem, grams: Double, repo: Repository) async {

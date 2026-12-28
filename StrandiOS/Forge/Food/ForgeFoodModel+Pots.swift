@@ -26,9 +26,9 @@ extension ForgeFoodModel {
         guard let store = await repo.storeHandle(),
               let entries = await FoodPot.log(store: store, recipe: pot, servings: servings, at: at, meal: meal)
         else { return false }
-        await FoodHealthSync.wrote(entries, store: store)
+        FoodHealthSync.wrote(entries, store: store)
         await loadPots(store: store)
-        await reload(store: store)
+        await showSaved(store: store)
         savedRevision += 1
         return true
     }
@@ -52,9 +52,9 @@ extension ForgeFoodModel {
         guard let store = await repo.storeHandle(),
               let split = await FoodPot.split(store: store, name: name, entries: entries, servings: servings)
         else { return false }
-        await FoodHealthSync.removed(split.removed)
+        FoodHealthSync.removed(split.removed)
         await loadPots(store: store)
-        await reload(store: store)
+        await showSaved(store: store)
         return true
     }
 
@@ -81,10 +81,10 @@ extension ForgeFoodModel {
         else { return false }
         let touched = Set((change.saved + change.removed).compactMap(\.portionId))
         if !touched.isEmpty {
-            await FoodHealthSync.rewrote(portions: touched, removedEntries: change.removed, store: store)
+            FoodHealthSync.rewrote(portions: touched, removedEntries: change.removed, store: store)
         }
         await loadPots(store: store)
-        await reload(store: store)
+        await showSaved(store: store)
         return true
     }
 
@@ -102,9 +102,9 @@ extension ForgeFoodModel {
     func log(_ block: FoodBlockPreview.Block, servings: Double, repo: Repository) async -> Bool {
         guard let store = await repo.storeHandle(),
               let logged = await FoodBlockImport.log(block, servings: servings, store: store) else { return false }
-        await FoodHealthSync.wrote(logged.entries, store: store)
+        FoodHealthSync.wrote(logged.entries, store: store)
         await loadPots(store: store)
-        await reload(store: store)
+        await showSaved(store: store)
         savedRevision += 1
         return true
     }

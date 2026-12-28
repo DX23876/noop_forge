@@ -99,6 +99,7 @@ import com.noop.core.CoreEnergyPlan
 import com.noop.core.CoreFood
 import com.noop.core.CoreRead
 import com.noop.core.StudioText
+import com.noop.ingest.FoodCartFollowUp
 import com.noop.ingest.FoodHealthConnect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -451,7 +452,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             scope.launch {
                 val at = if (day == logicalDayNow()) Instant.now().epochSecond
                          else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
-                withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.logCart(listOf(line), at, null)) }
+                withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.logCart(listOf(line), at, null).entries) }
             }
         }
     }
@@ -819,9 +820,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                         eatingPlanned = true
                                         scope.launch {
                                             withContext(Dispatchers.IO) {
-                                                val coachOn = com.noop.ui.NoopPrefs.coachEnabled(context)
-                                                FoodHealthConnect.wrote(context, com.noop.core.CoreFoodAhead.eat(items.map { it.id }, coach = coachOn,
-                                                    fillGaps = coachOn && FoodDataPrefs(context).estimateMissing))
+                                                FoodCartFollowUp.start(context, com.noop.core.CoreFoodAhead.eat(items.map { it.id }),
+                                                                       fillGaps = FoodDataPrefs(context).estimateMissing)
                                             }
                                             ForgeHaptic.SUCCESS.play(view)
                                             eatingPlanned = false
@@ -1747,10 +1747,8 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
                     } else scope.launch {
                         withContext(Dispatchers.IO) {
                             // The whole sequence runs in the core (`FoodCartLog`, as iOS `ForgeFoodModel.log`); missing
-                            // vitamins and minerals only when the wearer chose that.
-                            val coachOn = com.noop.ui.NoopPrefs.coachEnabled(context)
-                            FoodHealthConnect.wrote(context, CoreFood.logCart(cart.toList(), atEpoch, meal, coach = coachOn,
-                                fillGaps = coachOn && prefs.estimateMissing))
+                            // vitamins and minerals only when the wearer chose that, after the save.
+                            FoodCartFollowUp.start(context, CoreFood.logCart(cart.toList(), atEpoch, meal), fillGaps = prefs.estimateMissing)
                         }
                         saving = false
                         onBack()
