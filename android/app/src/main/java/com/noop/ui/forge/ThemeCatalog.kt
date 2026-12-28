@@ -506,7 +506,10 @@ object ThemeCatalog {
         sectionLabel = ThemeSectionLabel(uppercase = false, tracking = 0f, style = "title3", role = "section", tone = "primary"),
         pageGlow = ThemePageGlow(color = ForgeColor(0xFF2E5A88, 0xFF2E5A88), height = 0.45f, opacity = 0.3f, tabs = ThemePageGlowTabs()),
         tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.16f, contentFade = 56f, tint = ThemeTabTint.ACCENT),
+        scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST),
         header = ThemeHeader(surface = ThemeHeaderSurface.PLAIN, figureWeight = null, figureWidth = ThemeFigureWidth.STANDARD, scores = ThemeHeaderScores.FIGURES),
+        pulse = ThemePulse(calm = ForgeColor(0xFF7FA8D8, 0xFF7FA8D8), hot = ForgeColor(0xFFF2B46A, 0xFFF2B46A), peak = ForgeColor(0xFFFFE4C4, 0xFFFFE4C4)),
+        trail = ThemeTrail(style = ThemeTrailStyle.LINE, width = 10f, glow = 0.4f, asleep = ForgeColor(0xFF7E93B8, 0xFF7E93B8)),
         background = "scene:tarn",
         dataColorsAreDefault = false,
     )

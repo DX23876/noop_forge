@@ -415,5 +415,31 @@
   },
   "header": {
     "scores": "figures"
+  },
+  "trail": {
+    "style": "line",
+    "width": 10,
+    "glow": 0.4,
+    "asleep": {
+      "light": "#7E93B8",
+      "dark": "#7E93B8"
+    }
+  },
+  "pulse": {
+    "calm": {
+      "light": "#7FA8D8",
+      "dark": "#7FA8D8"
+    },
+    "hot": {
+      "light": "#F2B46A",
+      "dark": "#F2B46A"
+    },
+    "peak": {
+      "light": "#FFE4C4",
+      "dark": "#FFE4C4"
+    }
+  },
+  "scriptFallbacks": {
+    "cyrillic": "Onest"
   }
 }

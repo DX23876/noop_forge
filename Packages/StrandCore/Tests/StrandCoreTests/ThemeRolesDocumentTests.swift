@@ -76,7 +76,7 @@ final class ThemeRolesDocumentTests: XCTestCase {
             let data = try JSONSerialization.data(withJSONObject: theme)
             let v = ThemeDocument.validate(data, knownFontFamilies: [], reservedIds: [])
             XCTAssertEqual(v.issues.map(\.code), ["unknownBackground"])
-            XCTAssertTrue(v.issues[0].advice?.contains("Set background to one of none, gradient, scene:test.") == true)
+            XCTAssertTrue(v.issues[0].advice?.contains("Set background to one of none, gradient, scene:tarn, scene:test.") == true)
             let json = try XCTUnwrap(v.json)
             XCTAssertNil(try ThemeJSON.parse(json, maxDepth: 16)["background"])
             let carried = try XCTUnwrap(ThemeDocument.carryingUnknownKeys(from: data, into: json))

@@ -352,6 +352,20 @@
       }
     }
   },
+  "pulse": {
+    "calm": {
+      "dark": "#7FA8D8",
+      "light": "#7FA8D8"
+    },
+    "hot": {
+      "dark": "#F2B46A",
+      "light": "#F2B46A"
+    },
+    "peak": {
+      "dark": "#FFE4C4",
+      "light": "#FFE4C4"
+    }
+  },
   "radii": {
     "button": 18,
     "card": 24,
@@ -373,6 +387,9 @@
     "thickness": 0.9
   },
   "scheme": "dark",
+  "scriptFallbacks": {
+    "cyrillic": "Onest"
+  },
   "sectionLabel": {
     "role": "section",
     "style": "title3",
@@ -394,6 +411,15 @@
     "fillOpacity": 0.94,
     "strokeOpacity": 0.16,
     "tint": "accent"
+  },
+  "trail": {
+    "asleep": {
+      "dark": "#7E93B8",
+      "light": "#7E93B8"
+    },
+    "glow": 0.4,
+    "style": "line",
+    "width": 10
   },
   "washes": {
     "energy": {

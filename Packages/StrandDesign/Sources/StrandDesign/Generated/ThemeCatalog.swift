@@ -450,7 +450,10 @@ public enum ThemeCatalog {
         sectionLabel: ThemeSectionLabel(uppercase: false, tracking: 0, style: .title3, role: .section, tone: .primary),
         pageGlow: ThemePageGlow(color: .init(light: "#2E5A88", dark: "#2E5A88"), height: 0.45, opacity: 0.3, tabs: ThemePageGlowTabs()),
         tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.16, contentFade: 56, tint: .accent),
+        scriptFallbacks: ["cyrillic": "Onest"],
         header: ThemeHeader(surface: .plain, figureWeight: nil, figureWidth: .standard, scores: .figures),
+        pulse: ThemePulse(calm: .init(light: "#7FA8D8", dark: "#7FA8D8"), hot: .init(light: "#F2B46A", dark: "#F2B46A"), peak: .init(light: "#FFE4C4", dark: "#FFE4C4")),
+        trail: ThemeTrail(style: .line, width: 10, glow: 0.4, asleep: .init(light: "#7E93B8", dark: "#7E93B8")),
         background: "scene:tarn")
 }
 

@@ -28,7 +28,7 @@ instead, more leniently (see Import check).
 | `pageGlow` | object, optional | A tinted wash at the top of a page (see Page glow and tab bar). |
 | `tabBar` | object, optional | The tab bar's fill, hairline, the fade above it and the open tab's tint, every key optional. |
 | `palette` | object, optional | The data palette beside Charge, Effort and Rest, every key optional (see below). |
-| `controls` | object, optional | `buttons` (`tinted` or `filledPill`), `icons` (`tile`, `plain` or `colored`), `lines` (`page` or `measure`) and `cards` (`surface` or `tinted`), each optional (see below). |
+| `controls` | object, optional | `buttons` (`tinted` or `filledPill`), `icons` (`tile`, `plain` or `colored`), `lines` (`page` or `measure`) and `cards` (`surface`, `tinted` or `open`), each optional (see below). |
 | `sectionLabel` | object, optional | A section's title: `uppercase`, `tracking`, `style`, `role`, `tone`, each optional (see below). |
 | `typography` | object, optional | Figure weights, a figure's unit and the header title's size (see Typography). |
 | `scriptFallbacks` | object, optional | A bundled family per script, drawn when the app language needs a script a role's family lacks (see Script fallback). |
@@ -172,7 +172,7 @@ Android screens do not read them yet).
 | `controls` | `buttons` | `tinted` | `filledPill`: a screen's main button (`NoopButtonStyle` primary, `.noopProminent`), a prominent `ForgeChip`, a system segmented control's chosen segment and the app's own `SegmentedPillControl` are filled with the accent, their text in `onAccent` |
 | `controls` | `icons` | `tile` | `plain`: a menu symbol (`MenuSymbolTile`, so Settings, You and the menus) is a line symbol in the accent without its tile; a colour that means something keeps its own. The same holds for You's bedtime symbol, the Insights behaviour marks (in `areas.insights`) and Momentum's mark on Today (accent; caution and concern in `status`) |. `colored`: the same line symbol in its topic's colour
 | `controls` | `lines` | `page` | the trend lines of the metric tiles on Today and Health: `page` draws every line in its tab's tint, `measure` draws each in its measure's colour, the one its symbol has |
-| `controls` | `cards` | `surface` | `tinted`: a card with a colour of its own (a metric tile, a Health tile) lays it over its surface and takes it for its rim, any other card its tab's tint, fainter (`ThemeCardTint`); `surface` leaves every card in the theme's surface. Set by a theme file only: no bundled theme and no field of the editor uses it. |
+| `controls` | `cards` | `surface` | `tinted`: a card with a colour of its own (a metric tile, a Health tile) lays it over its surface and takes it for its rim, any other card its tab's tint, fainter (`ThemeCardTint`); `surface` leaves every card in the theme's surface; `open` draws no card, a group stands on the page itself (unless the system reduces transparency), for a theme whose page is a place, as Tarn. No field of the editor uses it. |
 | `sectionLabel` | `uppercase`, `tracking` | `false`, `0` | `ForgeSectionTitle` and `strandOverline` in the new design |
 | `sectionLabel` | `style`, `role` | `title3`, `section` | the label's text style (`largeTitle` to `caption2`) and font role |
 | `sectionLabel` | `tone` | `primary` | `primary`, `secondary` or `tertiary` text |
