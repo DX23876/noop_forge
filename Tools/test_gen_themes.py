@@ -158,8 +158,10 @@ class ThemeFilesTest(unittest.TestCase):
 
     def test_lumen_falls_back_to_onest_for_cyrillic_and_the_older_themes_have_none(self):
         self.assertEqual(self.by_id["lumen"]["scriptFallbacks"], {"cyrillic": "Onest"})
+        self.assertEqual(self.by_id["tarn"]["scriptFallbacks"], {"cyrillic": "Onest"})
         for tid in OLDER:
-            self.assertIsNone(self.by_id[tid]["scriptFallbacks"], tid)
+            if tid != "tarn":
+                self.assertIsNone(self.by_id[tid]["scriptFallbacks"], tid)
         self.assertEqual(g.script_fallback_failures(self.themes), [])
         import gen_font_assets
         self.assertEqual(g.SCRIPTS, gen_font_assets.SCRIPTS)
@@ -168,7 +170,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertIn('scriptFallbacks: ["cyrillic": "Onest"]', swift)
         self.assertIn('scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST)', kotlin)
         self.assertIn('const val FAMILY_ONEST = "Onest"', kotlin)
-        self.assertEqual(swift.count("scriptFallbacks:"), 2, "Lumen and Anvil")
+        self.assertEqual(swift.count("scriptFallbacks:"), 3, "Lumen, Anvil and Tarn")
 
     def test_a_script_fallback_must_be_bundled_and_cover_the_script(self):
         t = copy.deepcopy(self.by_id["lumen"])
