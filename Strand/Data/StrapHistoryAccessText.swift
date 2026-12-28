@@ -9,7 +9,9 @@ extension StrapHistoryAccess {
     @MainActor static func current(_ live: LiveState, isWhoop5: Bool) -> StrapHistoryAccess {
         guard live.connected || live.strapLockState != nil else { return .open }
         return assess(isWhoop5: isWhoop5, lockState: live.strapLockState,
-                      historyEmpty: live.historySyncExperimental, firmware: live.strapFirmware)
+                      historyEmpty: live.historySyncExperimental, firmware: live.strapFirmware,
+                      arrivedAt: live.historyArrivedAt, asked: live.historyAsked,
+                      now: Int(Date().timeIntervalSince1970))
     }
 }
 

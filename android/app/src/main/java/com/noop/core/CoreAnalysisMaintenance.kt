@@ -106,13 +106,13 @@ object CoreAnalysisMaintenance {
     /**
      * Whether the idle tick runs the pass although no history sync completed, by the shared rule
      * (`AnalysisWithoutSync`): the strap holds its history back, or its last sync is over twelve hours old while it is
-     * connected. Remembers when that was last seen and answered. Blocking.
+     * connected. [access] is `strap.historyAccess`. Remembers when that was last seen and answered. Blocking.
      */
-    fun withoutSyncDue(context: Context, live: com.noop.ble.LiveState): Boolean = runCatching {
+    fun withoutSyncDue(context: Context, live: com.noop.ble.LiveState, access: String): Boolean = runCatching {
         if (!SwiftCore.available) return@runCatching false
         val prefs = NoopPrefs.of(context)
         val now = System.currentTimeMillis() / 1000
-        val heldBack = live.historySyncExperimental || live.strapLockState == "locked"
+        val heldBack = live.historySyncExperimental || access == "locked"
         if (heldBack) prefs.edit().putLong(HELD_BACK_AT, now).apply()
         val args = JSONObject().put("now", now).put("historyEmpty", heldBack).put("connected", live.connected)
             .put("lastSyncedAt", live.lastSyncAt ?: 0L).put("lastPassAt", prefs.getLong(WITHOUT_SYNC_AT, 0L))

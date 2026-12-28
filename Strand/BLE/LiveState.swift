@@ -377,6 +377,11 @@ public final class LiveState: ObservableObject {
     /// "not_initialised"; nil until a 5/MG answers it, and cleared on disconnect with the firmware. Twin of
     /// the Android `LiveState.strapLockState`.
     @Published public var strapLockState: String? = nil
+    /// When the connected strap last handed over stored records (unix seconds), read at the connect from what earlier
+    /// links stored; the strongest word on whether it is locked (`StrapHistoryAccess`). Twin of the Android field.
+    @Published public var historyArrivedAt: Int? = nil
+    /// An offload ended on this link, with or without records. Cleared on disconnect.
+    @Published public var historyAsked: Bool = false
     /// True while a user-initiated reboot (#166) is in flight — from sending REBOOT_STRAP until the strap
     /// reconnects (or the settle timeout gives up). Combined with `!connected` it drives the Devices
     /// card's transient "Reconnecting…" pill so the restart reads as intentional. Twin of the Android

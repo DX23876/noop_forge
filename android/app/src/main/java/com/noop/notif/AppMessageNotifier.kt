@@ -78,13 +78,13 @@ object AppMessageNotifier {
     }
 
     /** The message for a locked strap (`strap-locked`, Swift `AppModel`'s lock sink): raised once per strap when the
-     *  core's `strap.historyAccess` says "locked", taken back only when the strap says it is unlocked
-     *  and history arrives. */
-    fun updateStrapLocked(context: Context, access: String, lockState: String?, historyEmpty: Boolean) {
+     *  core's `strap.historyAccess` says "locked", taken back when its history arrives after all or the strap says it is
+     *  unlocked. */
+    fun updateStrapLocked(context: Context, access: String, lockState: String?) {
         // Only the strap's own word: an empty offload has other causes (a clock never set).
         if (access == "locked") {
             raise(context, "strap-locked", emptyMap(), NOTIF_ID_STRAP_LOCKED, id = "strap-locked")
-        } else if (lockState == "unlocked" && !historyEmpty) {
+        } else if (lockState != null && access == "open") {
             withdraw(context, "strap-locked", NOTIF_ID_STRAP_LOCKED)
         }
     }

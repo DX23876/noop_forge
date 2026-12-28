@@ -1408,7 +1408,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val fingerprint = repository.analysisFingerprint()
                 val newData = fingerprint != NoopPrefs.analyzeWatermark(appContext)
                 val withoutSync = !owed && newData && withContext(Dispatchers.IO) {
-                    com.noop.core.CoreAnalysisMaintenance.withoutSyncDue(appContext, ble.state.value)
+                    com.noop.core.CoreAnalysisMaintenance.withoutSyncDue(appContext, ble.state.value, ble.historyAccess())
                 }
                 if (owed || withoutSync) {
                     ble.externalLog("re-score: trigger=${if (owed) "launch" else "no-sync"} newData=${if (newData) "yes" else "no"}")

@@ -189,7 +189,10 @@ enum CoreStrap {
             return StrapHistoryAccess.assess(isWhoop5: args["isWhoop5"] as? Bool ?? false,
                                              lockState: args["lockState"] as? String,
                                              historyEmpty: args["historyEmpty"] as? Bool ?? false,
-                                             firmware: args["firmware"] as? String).rawValue
+                                             firmware: args["firmware"] as? String,
+                                             arrivedAt: (args["arrivedAt"] as? NSNumber)?.intValue,
+                                             asked: args["asked"] as? Bool ?? false,
+                                             now: Int(now.timeIntervalSince1970)).rawValue
         default:
             return nil
         }

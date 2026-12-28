@@ -1023,7 +1023,9 @@ private fun BondedStep(viewModel: AppViewModel) {
             // Said at pairing, from the strap's own hello (iOS `BondedStep`): a locked strap keeps its history.
             // A core call, so off the main thread (`strap.historyAccess`).
             val access by produceState("open", live.strapLockState, live.historySyncExperimental, live.strapFirmware,
-                live.connected) { value = withContext(Dispatchers.IO) { viewModel.ble.historyAccess() } }
+                live.connected, live.historyArrivedAt, live.historyAsked) {
+                value = withContext(Dispatchers.IO) { viewModel.ble.historyAccess() }
+            }
             if (access != "open") {
                 Spacer(Modifier.height(20.dp))
                 com.noop.ui.forge.StrapHistoryAccessNote(
