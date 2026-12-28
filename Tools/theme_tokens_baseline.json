@@ -303,8 +303,7 @@
       "radius": 7
     },
     "Strand/Screens/SettingsThemeEditor.swift": {
-      "colour": 4,
-      "font": 2
+      "colour": 4
     },
     "Strand/Screens/SettingsThemePreview.swift": {
       "colour": 2,
