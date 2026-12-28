@@ -7,6 +7,7 @@ object ThemeCatalog {
     const val FALLBACK_ID = "colorful"
 
     /** The font families the themes name (`ThemeFonts` on iOS); the system ones stand for the platform faces. */
+    const val FAMILY_ALBERT_SANS = "Albert Sans"
     const val FAMILY_BIG_SHOULDERS_DISPLAY = "Big Shoulders Display"
     const val FAMILY_INSTRUMENT_SANS = "Instrument Sans"
     const val FAMILY_INSTRUMENT_SERIF = "Instrument Serif"
@@ -421,7 +422,95 @@ object ThemeCatalog {
         dataColorsAreDefault = false,
     )
 
-    val all: List<Theme> = listOf(colorful, lumen, forgeHeat, anvil)
+    val tarn = Theme(
+        id = "tarn", name = "Tarn", scheme = ThemeScheme.DARK,
+        colors = ThemeColors(
+            canvas = ForgeColor(0xFF0A111C, 0xFF0A111C),
+            surface = ForgeColor(0xC70D1826, 0xC70D1826),
+            surfaceTop = ForgeColor(0xC7122033, 0xC7122033),
+            surfaceBottom = ForgeColor(0xD10A131F, 0xD10A131F),
+            inset = ForgeColor(0xFF17273C, 0xFF17273C),
+            border = ForgeColor(0x4D8FB0D6L, 0x4D8FB0D6L),
+            borderHighlight = ForgeColor(0xFFA9C6E8, 0xFFA9C6E8),
+            divider = ForgeColor(0x2E9CB8DAL, 0x2E9CB8DAL),
+            accent = ForgeColor(0xFFF2B46A, 0xFFF2B46A),
+            onAccent = ForgeColor(0xFF20140A, 0xFF20140A),
+            primaryText = ForgeColor(0xFFF4F7FB, 0xFFF4F7FB),
+            secondaryText = ForgeColor(0xCCF4F7FB, 0xCCF4F7FB),
+            tertiaryText = ForgeColor(0xA8F4F7FB, 0xA8F4F7FB),
+            charge = ForgeColor(0xFF8FD8C4, 0xFF8FD8C4),
+            effort = ForgeColor(0xFFF2B46A, 0xFFF2B46A),
+            rest = ForgeColor(0xFFA9BEEA, 0xFFA9BEEA),
+            chargeInk = ForgeColor(0xFFA8E4D3, 0xFFA8E4D3),
+            effortInk = ForgeColor(0xFFFFCB8E, 0xFFFFCB8E),
+            restInk = ForgeColor(0xFFC3D2F2, 0xFFC3D2F2),
+        ),
+        fonts = ThemeFontSet(
+            figure = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.MEDIUM),
+            section = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.MEDIUM),
+            headline = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.MEDIUM),
+            caption = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.MEDIUM),
+            editorial = ThemeFontRole(FAMILY_ALBERT_SANS, ThemeFontWeight.REGULAR),
+        ),
+        radii = ThemeRadii(card = 24f, inner = 14f, control = 14f, button = 18f, panel = 24f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 22f, sheet = 28f, xl = 22f, feature = 26f, xxl = 28f),
+        spacing = ThemeSpacing(gutter = 20f, cardPadding = 16f, cardGap = 12f, gutterToday = 20f, gutterDetail = 20f, cardGapTab = 12f, cardGapDetail = 12f),
+        card = ThemeCardStyle(borderWidth = 0.5f, borderOpacity = 0.3f, shadow = false, topHighlight = false, glass = ThemeGlass(0.05f, 0f)),
+        ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 0.9f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFF122338, 0xFF122338),
+            training = ForgeColor(0xFF122338, 0xFF122338),
+            sleep = ForgeColor(0xFF122338, 0xFF122338),
+            health = ForgeColor(0xFF122338, 0xFF122338),
+            nutrition = ForgeColor(0xFF122338, 0xFF122338),
+            energy = ForgeColor(0xFF122338, 0xFF122338),
+        ),
+        chrome = ThemeChrome(
+            cardHighlight = ForgeColor(0xFFC4DAF5, 0xFFC4DAF5),
+            tabBarBorder = ForgeColor(0xFF8FB0D6, 0xFF8FB0D6),
+            tileGloss = ForgeColor(0x00FFFFFFL, 0x00FFFFFFL),
+            ringHighlight = ForgeColor(0x40FFFFFFL, 0x40FFFFFFL),
+            onAccentFixed = ForgeColor(0xFF20140A, 0xFF20140A),
+        ),
+        palette = ThemePalette(
+            chargeLine = ForgeColor(0xFF8FD8C4, 0xFF8FD8C4),
+            effortLine = ForgeColor(0xFFF2B46A, 0xFFF2B46A),
+            restLine = ForgeColor(0xFFA9BEEA, 0xFFA9BEEA),
+            ringEffort = ForgeColor(0xFFF2B46A, 0xFFF2B46A),
+            ringRest = ForgeColor(0xFF8FA6D9, 0xFF8FA6D9),
+            chargeDepleted = ForgeColor(0xFFB5554C, 0xFFB5554C),
+            chargeLow = ForgeColor(0xFFD88470, 0xFFD88470),
+            chargeModerate = ForgeColor(0xFFF0A560, 0xFFF0A560),
+            chargePrimed = ForgeColor(0xFFFFC878, 0xFFFFC878),
+            chargePeak = ForgeColor(0xFFFFE9C2, 0xFFFFE9C2),
+            metricCyan = ForgeColor(0xFFA9C6D6, 0xFFA9C6D6),
+            metricPurple = ForgeColor(0xFFB0BAD0, 0xFFB0BAD0),
+            metricAmber = ForgeColor(0xFFFFC05E, 0xFFFFC05E),
+            metricRose = ForgeColor(0xFFFF8268, 0xFFFF8268),
+            areas = ThemeAreas(
+                weight = ThemeAreaColor(accent = ForgeColor(0xFFD8C2AE, 0xFFD8C2AE), ink = ForgeColor(0xFFE3D2C2, 0xFFE3D2C2), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                training = ThemeAreaColor(accent = ForgeColor(0xFFFF4D00, 0xFFFF4D00), ink = ForgeColor(0xFFFF8A54, 0xFFFF8A54), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                nutrition = ThemeAreaColor(accent = ForgeColor(0xFFFFC05E, 0xFFFFC05E), ink = ForgeColor(0xFFFFD08A, 0xFFFFD08A), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                stress = ThemeAreaColor(accent = ForgeColor(0xFFB3BFCE, 0xFFB3BFCE), ink = ForgeColor(0xFFCBD4DF, 0xFFCBD4DF), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                energy = ThemeAreaColor(accent = ForgeColor(0xFFFF9A4D, 0xFFFF9A4D), ink = ForgeColor(0xFFFFB780, 0xFFFFB780), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                insights = ThemeAreaColor(accent = ForgeColor(0xFFFFC878, 0xFFFFC878), ink = ForgeColor(0xFFFFD9A0, 0xFFFFD9A0), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                cycle = ThemeAreaColor(accent = ForgeColor(0xFFFF93A0, 0xFFFF93A0), ink = ForgeColor(0xFFFFB0B9, 0xFFFFB0B9), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+                health = ThemeAreaColor(accent = ForgeColor(0xFFFF4D00, 0xFFFF4D00), ink = ForgeColor(0xFFFF8A54, 0xFFFF8A54), on = ForgeColor(0xFF1C0A00, 0xFF1C0A00)),
+            ),
+            status = ThemeStatusColors(warning = ForgeColor(0xFFFFC05E, 0xFFFFC05E), alert = ForgeColor(0xFFFF8268, 0xFFFF8268)),
+            chartRange = ForgeColor(0xFFA87850, 0xFFA87850),
+        ),
+        controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN, lines = ThemeLineColor.PAGE, cards = ThemeCardTint.SURFACE),
+        sectionLabel = ThemeSectionLabel(uppercase = false, tracking = 0f, style = "title3", role = "section", tone = "primary"),
+        pageGlow = ThemePageGlow(color = ForgeColor(0xFF2E5A88, 0xFF2E5A88), height = 0.45f, opacity = 0.3f, tabs = ThemePageGlowTabs()),
+        tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.16f, contentFade = 56f, tint = ThemeTabTint.ACCENT),
+        background = "scene:tarn",
+        dataColorsAreDefault = false,
+    )
+
+    val all: List<Theme> = listOf(colorful, lumen, forgeHeat, anvil, tarn)
 
     fun byId(id: String?): Theme? = all.firstOrNull { it.id == id }
 }
@@ -522,9 +611,9 @@ object ThemeDefaults {
     val RATING = ThemeRating(veryLow = ForgeColor(0xFFC2410C, 0xFFFF8A5C), low = ForgeColor(0xFFA16207, 0xFFF2B84B), middle = ForgeColor(0xFF5F6B7E, 0xFFA7B0BE), high = ForgeColor(0xFF0E7490, 0xFF4FC3D9), veryHigh = ForgeColor(0xFF1D4ED8, 0xFF7FA8FF))
     const val BACKGROUND = "none"
     /** Every background a theme can name; the scenes are the ones the app ships. */
-    val BACKGROUNDS: List<String> = listOf("none", "gradient", "scene:test")
+    val BACKGROUNDS: List<String> = listOf("none", "gradient", "scene:tarn", "scene:test")
     /** Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`). */
-    val SCENE_RENDERERS: Map<String, List<String>> = mapOf("glow" to listOf("breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"))
+    val SCENE_RENDERERS: Map<String, List<String>> = mapOf("landscape" to listOf(), "glow" to listOf("breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"))
 
     /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */
     val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf(

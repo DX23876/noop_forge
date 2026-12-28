@@ -260,6 +260,8 @@ DEFAULT_RATING = {
 # carry exactly those. A theme names its background from the closed list of scene files and nothing else: no address, no
 # picture, no code. `scene:test` is a plain two-tone sky that proves the slot.
 SCENE_RENDERERS = {
+    # A baked landscape (Scenery/<id>): its numbers live beside its maps, so the scene file carries none.
+    "landscape": {"colors": (), "numbers": {}},
     "glow": {
         "colors": ("sky", "ground"),
         "numbers": {"lightX": (0, 1), "lightY": (0, 1), "reach": (0.1, 3), "reachBreath": (0, 1), "strength": (0, 1),

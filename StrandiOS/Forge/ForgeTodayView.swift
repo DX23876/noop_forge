@@ -350,6 +350,8 @@ struct ForgeTodayView: View {
             }
         }
         .background(ForgeBackground(tab: .today, showsMotif: true))
+        // A place behind the pages shows today's recovery as its weather.
+        .onChange(of: chargeScore, initial: true) { _, charge in TarnScene.weather.recovery = charge }
         // Reads the strap for the warning card and the line under the rings while Today is on screen.
         .background { ForgeStrapClockTicker() }
         .background { OlderStrapRecordsTicker() }

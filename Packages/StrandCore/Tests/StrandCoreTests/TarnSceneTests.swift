@@ -36,3 +36,11 @@ final class TarnSceneTests: XCTestCase {
         XCTAssertTrue(air.sky.allSatisfy { $0.isFinite && $0 >= 0 })
     }
 }
+
+extension TarnSceneTests {
+    /// The painters read these structs byte for byte: the shader's `SceneU` is 128 bytes, its `PlaceU` 256.
+    func testUniformsKeepTheShaderLayout() {
+        XCTAssertEqual(MemoryLayout<TarnSceneUniforms>.stride, 128)
+        XCTAssertEqual(MemoryLayout<TarnPlaceUniforms>.stride, 256)
+    }
+}

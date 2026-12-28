@@ -1,0 +1,145 @@
+import SwiftUI
+import MetalKit
+import StrandCore
+import StrandDesign
+
+/// The Tarn theme's place behind a page: the painter the background slot calls, and what the app tells it.
+///
+/// Analysis migration required: no. The scene shows stored values and changes none.
+@MainActor
+enum TarnScene {
+    /// What the pages know that the place shows as weather. Without a recovery there is cloud on the summit, never
+    /// mist.
+    final class Weather {
+        var recovery: Double?
+        /// The nights learned so far; the caller leaves the default once the app knows the wearer.
+        var nightsLearned = 30
+    }
+
+    static let weather = Weather()
+
+    static let painter = ThemeLandscapeScene.Painter(
+        live: { id, paused in AnyView(TarnView(place: id, paused: paused)) },
+        still: { id in AnyView(TarnStill(place: id)) })
+
+    /// The width the place is painted for; a wider screen shows the same picture larger.
+    static let width: CGFloat = 440
+
+    private static var renderers: [String: TarnRenderer] = [:]
+
+    /// Unpacks the place once, away from the main thread.
+    static func renderer(_ place: String) async -> TarnRenderer? {
+        if let made = renderers[place] { return made }
+        let folder = Bundle.main.bundleURL.appendingPathComponent(place)
+        #if targetEnvironment(simulator)
+        let name = "tarn-sim"
+        #else
+        let name = "tarn-ios"
+        #endif
+        guard let library = Bundle.main.url(forResource: name, withExtension: "metallib") else { return nil }
+        let made = await Task.detached(priority: .userInitiated) { TarnRenderer(folder: folder, library: library) }.value
+        renderers[place] = made
+        return made
+    }
+}
+
+/// The bundled picture for the hour, for a phone that keeps the place still and until the painter is ready.
+private struct TarnStill: View {
+    let place: String
+
+    var body: some View {
+        GeometryReader { geo in
+            if let picture = picture() {
+                Image(uiImage: picture)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                    .clipped()
+            }
+        }
+    }
+
+    private func picture() -> UIImage? {
+        let name = TarnPlace.still(date: Date(), recovery: TarnScene.weather.recovery)
+        return UIImage(contentsOfFile: Bundle.main.bundleURL.appendingPathComponent("\(place)/stills/\(name).heic").path)
+    }
+}
+
+/// The moving place: the still underneath until the first live picture is there.
+private struct TarnView: View {
+    let place: String
+    let paused: Bool
+    @State private var renderer: TarnRenderer?
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            TarnStill(place: place)
+            if let renderer {
+                TarnMetalView(renderer: renderer, paused: paused || !shown)
+            }
+        }
+        .task { renderer = await TarnScene.renderer(place) }
+        .onAppear { shown = true }
+        // A page that is covered or left keeps its picture and stops drawing.
+        .onDisappear { shown = false }
+    }
+}
+
+private struct TarnMetalView: UIViewRepresentable {
+    let renderer: TarnRenderer
+    let paused: Bool
+
+    func makeCoordinator() -> Painter { Painter(renderer) }
+
+    func makeUIView(context: Context) -> MTKView {
+        let view = MTKView(frame: .zero, device: renderer.device)
+        view.colorPixelFormat = TarnRenderer.format
+        view.framebufferOnly = true
+        view.preferredFramesPerSecond = 30
+        view.autoResizeDrawable = false
+        view.isUserInteractionEnabled = false
+        view.isOpaque = false
+        view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        (view.layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+        view.delegate = context.coordinator
+        view.isPaused = paused
+        return view
+    }
+
+    func updateUIView(_ view: MTKView, context: Context) { view.isPaused = paused }
+
+    @MainActor final class Painter: NSObject, MTKViewDelegate {
+        private let renderer: TarnRenderer
+        private var frame = 0
+        private var time = 40.0
+        private var last = CACurrentMediaTime()
+
+        init(_ renderer: TarnRenderer) { self.renderer = renderer }
+
+        func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { frame = 0 }
+
+        func draw(in view: MTKView) {
+            guard view.bounds.width > 1 else { return }
+            let width = min(view.bounds.width, TarnScene.width)
+            let height = (view.bounds.height * width / view.bounds.width).rounded()
+            // Drawn a little under the screen's sharpness: water and air carry no fine edges.
+            let size = CGSize(width: (width * 2.4).rounded(), height: (height * 2.4).rounded())
+            if view.drawableSize != size { view.drawableSize = size; frame = 0 }
+
+            let now = CACurrentMediaTime()
+            time += min(0.1, now - last)
+            last = now
+            guard let drawable = view.currentDrawable, let buffer = renderer.queue.makeCommandBuffer() else { return }
+            let uniforms = renderer.place.moment(date: Date(), recovery: TarnScene.weather.recovery,
+                                                 nightsLearned: TarnScene.weather.nightsLearned,
+                                                 width: Float(width), height: Float(height), scale: 2.4,
+                                                 time: Float(time))
+            // Sky and shore three times a second, the water thirty.
+            renderer.encode(buffer, uniforms: uniforms, to: drawable.texture, keepLand: frame % 10 != 0)
+            frame += 1
+            buffer.present(drawable)
+            buffer.commit()
+        }
+    }
+}

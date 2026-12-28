@@ -346,6 +346,14 @@ val copyExercise3D = tasks.register<Sync>("copyExercise3D") {
     into(exercise3DAssets)
 }
 android.sourceSets.getByName("main").assets.srcDir(exercise3DAssets)
+// The places of the themes that stand on one (`Scenery/<id>`), read where the iPhone's build takes them from.
+val scenery = layout.buildDirectory.dir("generated/scenery")
+val copyScenery = tasks.register<Sync>("copyScenery") {
+    from(rootProject.file("../Scenery/tarn")) { into("tarn"); include("stills/**") }
+    into(scenery)
+}
+android.sourceSets.getByName("main").assets.srcDir(scenery)
+tasks.named("preBuild") { dependsOn(copyScenery) }
 tasks.named("preBuild") { dependsOn(copyExercise3D) }
 if (forkSwiftCore) {
     android.sourceSets.getByName("main").jniLibs.srcDir(forkSwiftCoreLibs)

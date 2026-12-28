@@ -240,8 +240,11 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
     }) {
         // A theme's glow at the top of the page (iOS `ForgePageGlow` in `ForgeBackground`), under no photo; nothing
         // under a theme without one. The tab's own colour comes from the shell ([LocalForgeTab]).
-        if (!image) ForgePageGlow()
+        val place = !image && ThemeBackdropKind.active is ThemeBackdropKind.Scene
+        if (!image && !place) ForgePageGlow()
         when {
+            // A theme that stands on a place draws it over its canvas, as on the iPhone; a photo wins.
+            place -> ThemeBackdrop(Modifier.matchParentSize())
             image -> BackgroundImageBackdrop(Modifier.matchParentSize())
             plain -> if (ForgeDesign.preview && ForgeColorProfile.current.theme.drawsAtmosphere) EmberAtmosphere()
             fullScene -> Box(Modifier.fillMaxWidth().height(SCENE_BEHIND_CARDS_HEIGHT)) {

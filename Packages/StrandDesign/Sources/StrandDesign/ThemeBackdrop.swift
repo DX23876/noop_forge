@@ -98,9 +98,33 @@ struct ThemeSceneRenderer: Sendable {
     let live: @MainActor @Sendable (_ scene: ThemeSceneData, _ paused: Bool) -> AnyView
     let still: @MainActor @Sendable (_ scene: ThemeSceneData) -> AnyView
 
-    static let all: [ThemeSceneRenderer] = [ThemeGlowScene.renderer]
+    static let all: [ThemeSceneRenderer] = [ThemeGlowScene.renderer, ThemeLandscapeScene.renderer]
 
     static func named(_ name: String) -> ThemeSceneRenderer? { all.first { $0.name == name } }
+}
+
+/// A baked landscape with a moving sky and water (`Scenery/<id>`). Its painter needs the platform's graphics library and
+/// the place's maps, which only the phone app carries: it hands the painter over at launch, and everywhere else the
+/// scene draws nothing over the theme's canvas.
+public enum ThemeLandscapeScene {
+    public struct Painter: Sendable {
+        public let live: @MainActor @Sendable (_ id: String, _ paused: Bool) -> AnyView
+        public let still: @MainActor @Sendable (_ id: String) -> AnyView
+        public init(live: @escaping @MainActor @Sendable (String, Bool) -> AnyView,
+                    still: @escaping @MainActor @Sendable (String) -> AnyView) {
+            self.live = live
+            self.still = still
+        }
+    }
+
+    @MainActor public static var painter: Painter?
+
+    static let renderer = ThemeSceneRenderer(
+        name: "landscape",
+        needs: [],
+        isSupported: { true },
+        live: { scene, paused in painter?.live(scene.id, paused) ?? AnyView(EmptyView()) },
+        still: { scene in painter?.still(scene.id) ?? AnyView(EmptyView()) })
 }
 
 /// What a scene shows right now.

@@ -329,20 +329,25 @@ struct ForgeBackground: View {
     var body: some View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
+            // A theme that stands on a place draws it over its canvas, under everything else; a photo wins.
+            if ThemeBackdropKind.active.scene != nil && !photo.isActive {
+                ThemeBackdrop()
+            }
             // A theme with an atmosphere (`ThemeScene.atmosphere`) is not one flat tone: morning light
             // from the top, a deeper sand toward the bottom.
-            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere && !photo.isActive {
+            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere && !photo.isActive && ThemeBackdropKind.active.scene == nil {
                 ForgeEmberAtmosphere()
             }
             // A theme's glow at the top of the page (`ThemePageGlow`); none for a theme without one.
-            if !photo.isActive, let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
+            if !photo.isActive, ThemeBackdropKind.active.scene == nil,
+               let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
                 ForgePageGlow(glow: glow, tab: tab, strength: inSheet ? ForgePageGlow.sheetStrength : 1,
                               onFlatCanvas: !NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere)
             }
             if photo.isActive {
                 // Today's own page keeps the photo clear; every other page veils it for its text.
                 BackgroundImageBackdrop(veil: !showsMotif)
-            } else if sky && showsMotif && behindCards {
+            } else if sky && showsMotif && behindCards && ThemeBackdropKind.active.scene == nil {
                 // Behind every card the scene stays put; at its default height it scrolls with the page
                 // instead (`ForgeScrollingMotif`), so the timeline below the rings sits on the quiet canvas.
                 ForgeTodayMotif()
@@ -478,7 +483,7 @@ struct ForgeScrollingMotif: View {
     @ObservedObject private var photo = BackgroundImageStore.shared
 
     var body: some View {
-        if sky && !behindCards && !photo.isActive {
+        if sky && !behindCards && !photo.isActive && ThemeBackdropKind.active.scene == nil {
             // Scroll content starts under the status bar and `ignoresSafeArea` does not carry a background of
             // it above that, so the picture is raised over the bar itself; without that a black band stood
             // under the clock wherever the scene was not already raised (every hour but the night's).

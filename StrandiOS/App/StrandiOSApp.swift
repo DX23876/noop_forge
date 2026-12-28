@@ -73,6 +73,8 @@ struct StrandiOSApp: App {
         // Units, clock and the like: a change reaches every open page, also one that reads them through a helper.
         AppWideSettings.followEverywhere()
         ThemeFonts.registerBundled()
+        // The painter of the themes that stand on a place; only this app carries its maps and shaders.
+        ThemeLandscapeScene.painter = TarnScene.painter
         // The wearer's imported fonts, then their own themes, before the stored theme is applied below.
         UserThemeStore.registerAll()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
