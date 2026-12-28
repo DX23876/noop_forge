@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 
+import com.noop.ui.Palette
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -605,7 +606,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
         }
         val e = d.exercise
         val main = ForgeTokens.StrandPalette.liquidHeart.resolve()
-        val also = ForgeTokens.StrandPalette.metricAmber.resolve()
+        val also = Palette.metricAmber
         // The downloaded picture, else the body with the exercise's muscles lit, and the way to the pictures.
         val picture: @Composable () -> Unit = { ForgeLocalExerciseMedia(e.id, e.title) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +94,7 @@ internal fun ForgeFitnessAge(viewModel: AppViewModel) {
                         .clickable(role = Role.Button, onClickLabel = StudioText.t("Opens Settings to add your waist measurement")) { settings = true }
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.Air, null, tint = ForgeTokens.StrandPalette.metricCyan.resolve(), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Air, null, tint = Palette.metricCyan, modifier = Modifier.size(18.dp))
                     Text(StudioText.t("Add your waist for a more accurate VO₂max"), style = Forge.type.footnote, color = colors.textSecondary,
                          modifier = Modifier.weight(1f))
                     Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
@@ -139,7 +140,7 @@ private fun ValueCard(f: CoreAgeLess.Fitness, value: String, explained: Boolean,
                 Column(horizontalAlignment = Alignment.End) {
                     Text(StudioText.t("VO₂max"), style = Forge.type.caption, color = colors.textSecondary)
                     Text(ageLessNumber(it, 0), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge),
-                         color = ForgeTokens.StrandPalette.metricCyan.resolve())
+                         color = Palette.metricCyan)
                     Text(StudioText.t("ml/kg/min"), style = Forge.type.footnote, color = colors.textTertiary)
                 }
             }

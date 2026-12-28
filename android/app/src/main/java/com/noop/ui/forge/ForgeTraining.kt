@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -974,7 +975,7 @@ private fun AnalysisRow(title: String, subtitle: String, icon: ImageVector, onCl
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.cardPadding, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(icon, contentDescription = null, tint = ForgeTokens.StrandPalette.metricCyan.resolve(),
+        Icon(icon, contentDescription = null, tint = Palette.metricCyan,
              modifier = Modifier.width(28.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
@@ -1034,7 +1035,7 @@ private fun QuickStartCard(todayTitles: List<String>, onStrength: () -> Unit, on
         for (name in STARTER_SPORTS) if (picked.size < 3) add(name)
         picked.toList()
     }
-    val effort = ForgeTokens.StrandPalette.effortColor.resolve()
+    val effort = Palette.effortColor
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.forge_th_start_workout), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))

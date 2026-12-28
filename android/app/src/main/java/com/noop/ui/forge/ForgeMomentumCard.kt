@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -181,11 +182,11 @@ private val MOMENTUM_KINDS = setOf(
 internal fun momentumMarkTint(tone: String): androidx.compose.ui.graphics.Color {
     val status = ForgeTokens.StrandPalette
     val own = when (tone) {
-        "positive" -> status.statusPositive
-        "caution" -> status.statusWarning
-        "critical" -> status.statusCritical
-        else -> status.metricAmber
-    }.resolve()
+        "positive" -> status.statusPositive.resolve()
+        "caution" -> status.statusWarning.resolve()
+        "critical" -> status.statusCritical.resolve()
+        else -> Palette.metricAmber
+    }
     if (!forgePlainIcons) return own
     return when (tone) {
         "caution" -> forgeWarning(or = own)

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -155,7 +156,7 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
         // The new design's tile, as iOS's ForgeMomentumWidget: the first open message on the card itself with its check
         // mark, and under it how many more there are, which opens the page. With this tile on the board the card under
         // the rings leaves Momentum to it, so every message has one place.
-        val amber = ForgeTokens.StrandPalette.metricAmber.resolve()
+        val amber = Palette.metricAmber
         val day = com.noop.ui.logicalDayNow().toString()
         val doneRaw by MomentumDoneToday.state(context)
         val open = MomentumDoneToday.open(state.messages.orEmpty(), doneRaw, day)

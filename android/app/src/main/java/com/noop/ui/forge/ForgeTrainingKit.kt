@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import com.noop.core.ChartReference
 import com.noop.core.ChartFigure
 import androidx.compose.foundation.BorderStroke
@@ -112,10 +113,10 @@ object TrainingTint {
     val warning @Composable get() = ForgeTokens.StrandPalette.statusWarning.resolve()
     val warningForeground @Composable get() = ForgeTokens.StrandPalette.statusWarningForeground.resolve()
     val critical @Composable get() = ForgeTokens.StrandPalette.statusCritical.resolve()
-    val cyan @Composable get() = ForgeTokens.StrandPalette.metricCyan.resolve()
-    val amber @Composable get() = ForgeTokens.StrandPalette.metricAmber.resolve()
-    val rest @Composable get() = ForgeTokens.StrandPalette.restColor.resolve()
-    val effort @Composable get() = ForgeTokens.StrandPalette.effortColor.resolve()
+    val cyan @Composable get() = Palette.metricCyan
+    val amber @Composable get() = Palette.metricAmber
+    val rest @Composable get() = Palette.restColor
+    val effort @Composable get() = Palette.effortColor
     val onDark @Composable get() = ForgeTokens.StrandPalette.onDarkPrimary.resolve()
 }
 

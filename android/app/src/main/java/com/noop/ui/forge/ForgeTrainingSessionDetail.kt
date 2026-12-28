@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import com.noop.ui.NoopPrefs
 import com.noop.core.StudioText
 import com.noop.core.CoreWorkoutDetail
@@ -288,7 +289,7 @@ private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val low = points.minOf { it.bpm }; val high = points.maxOf { it.bpm }
     val padding = maxOf(5.0, (high - low) * 0.15)
     val lower = low - padding; val upper = high + padding
-    val tint = ForgeTokens.StrandPalette.metricRose.resolve()
+    val tint = Palette.metricRose
     val length = (s.endTs - s.startTs).coerceAtLeast(1)
     val gaps = remember(s) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.PULSE, points.map { it.ts }, spacing = s.bucketSeconds.toLong()).map { it.mark() } }
     val stretches = remember(s, gaps) { ForgeChartReadingMath.stretches(points.map { it.ts.toDouble() }, gaps) }

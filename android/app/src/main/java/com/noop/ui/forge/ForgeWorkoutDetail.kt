@@ -262,7 +262,7 @@ private fun WorkoutFigures(row: WorkoutRow, seconds: Double, curve: List<HrBucke
             distance?.let { WorkoutFigure(StudioText.t(if (showsSpeed(row.sport)) "speed" else "pace"), motion(row, seconds, units)) },
             pulse("avg heart", average),
             if (distance == null) pulse("peak heart", peak) else null,
-            row.strain?.let { WorkoutFigure(StudioText.t("Effort"), effort(it), tint = ForgeTokens.StrandPalette.effortColor.resolve()) },
+            row.strain?.let { WorkoutFigure(StudioText.t("Effort"), effort(it), tint = Palette.effortColor) },
             WorkoutFigure(StudioText.t("kcal"), energy?.text ?: if (energyRead) "–" else "…"),
             steps?.let { WorkoutFigure(StudioText.t("steps"), whole(it)) },
         ))
@@ -366,7 +366,7 @@ private fun HeartCurve(row: WorkoutRow, curve: List<HrBucket>) {
         com.noop.ui.LineChart(
             values = values,
             modifier = Modifier.fillMaxWidth().height(150.dp),
-            color = ForgeTokens.StrandPalette.effortColor.resolve(),
+            color = Palette.effortColor,
             fill = true,
             selectionEnabled = true,
             timestamps = remember(curve) { curve.map { it.bucket } },

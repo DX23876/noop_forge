@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -346,7 +347,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
             contentAlignment = Alignment.Center) {
             Text(setBadge(set, number), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = when {
-                     set.warmup -> ForgeTokens.StrandPalette.metricAmber.resolve()
+                     set.warmup -> Palette.metricAmber
                      set.intensifier != "none" -> Forge.colors.accent
                      else -> Forge.colors.text
                  }, maxLines = 1)

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -104,7 +105,7 @@ internal fun StrengthDoneRow(title: String, action: String, enabled: Boolean = t
 @Composable
 internal fun StrengthNotSaved() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.Warning, contentDescription = null, tint = ForgeTokens.StrandPalette.metricAmber.resolve(),
+        Icon(Icons.Rounded.Warning, contentDescription = null, tint = Palette.metricAmber,
              modifier = Modifier.size(18.dp))
         Text(StudioText.t("That could not be saved. Nothing was changed."), style = Forge.type.subhead, color = Forge.colors.text)
     }

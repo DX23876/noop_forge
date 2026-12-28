@@ -192,6 +192,10 @@ changed an iOS screen without its Android side. So:
 - Follow-ups are debt. A commit closes one with `Android-closes: <sha>`. `--debt --strict` lists the open
   ones since the last release tag and must pass before a release.
 - A new iOS screen gets its map entry in the same commit (`--unmapped` lists files in no group).
+- Every page follows the theme, sub-pages and older pages too. `Tools/check_theme_tokens.py` runs in the commit-msg hook
+  and in `tools-python.yml`: it reads every folder that draws pages, refuses new fixed colours, fonts and radii, and
+  refuses a page in a folder it does not know. `Tools/test_theme_palette_reach.py` holds that Android's older pages take
+  every data colour a theme names on iOS.
 - `Tools/test_android_ios_parity.py` checks the inventory (every iOS screen, section and setting has an
   Android counterpart); the gate checks each change. Both stay.
 

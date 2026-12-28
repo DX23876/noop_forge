@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -243,7 +244,7 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     val load = quarter.load
     val top = (load.values.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
     // One tone in five steps, the calories' amber as on the iPhone.
-    val tone = ForgeTokens.StrandPalette.metricAmber.resolve()
+    val tone = Palette.metricAmber
     val label = stringResource(R.string.forge_wk_cal_label)
     val value = pluralStringResource(R.plurals.forge_wk_cal_value, load.size, load.size)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {

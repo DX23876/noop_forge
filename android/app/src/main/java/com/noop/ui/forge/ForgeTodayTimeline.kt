@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -515,7 +516,7 @@ private fun EntryBody(e: CoreTimeline.Entry, time: String?, host: TimelineHost, 
             val units = UnitPrefs.system(context)
             val goal = rememberWaterGoal(facts.viewModel)
             val total = remember(e.value, units, goal) { com.noop.core.CoreWater.total(e.value ?: 0.0, units, goal?.toDouble()) }
-            FactRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), StudioText.t("Drink"), StudioText.t("Today so far"),
+            FactRow(Icons.Rounded.WaterDrop, Palette.metricCyan, StudioText.t("Drink"), StudioText.t("Today so far"),
                     total.value, total.unit, time)
         }
         "food" -> FactRow(Icons.Rounded.Restaurant, colors.effort, StudioText.t("Food"), "", (e.value ?: 0.0).roundToInt().toString(), "kcal", time)

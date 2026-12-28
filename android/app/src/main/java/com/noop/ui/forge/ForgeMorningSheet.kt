@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -174,7 +175,7 @@ fun ForgeLastNightHeader(onShown: () -> Unit = {}, onSaved: suspend () -> Unit =
 private fun MorningSpan(night: ForgeMorningSheet.Night) {
     val colors = Forge.colors
     val context = LocalContext.current
-    val amber = ForgeTokens.StrandPalette.metricAmber.resolve()
+    val amber = Palette.metricAmber
     fun clock(ts: Long) = DateFormat.getTimeFormat(context).format(Date(ts * 1000L))
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -204,7 +205,7 @@ private fun MorningRatingCard(rating: Int?, saveFailed: Boolean, onPick: (Int) -
             Text(stringResource(R.string.forge_morning_how_slept), style = Forge.type.headline, color = colors.text)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MorningRatingButton(1, stringResource(R.string.forge_morning_poorly), Icons.Rounded.SentimentDissatisfied,
-                                    ForgeTokens.StrandPalette.metricAmber.resolve(), rating == 1, onPick, Modifier.weight(1f))
+                                    Palette.metricAmber, rating == 1, onPick, Modifier.weight(1f))
                 MorningRatingButton(2, stringResource(R.string.forge_morning_okay), Icons.Rounded.SentimentNeutral,
                                     colors.sleepLight, rating == 2, onPick, Modifier.weight(1f))
                 MorningRatingButton(3, stringResource(R.string.forge_morning_rested), Icons.Rounded.SentimentSatisfied,

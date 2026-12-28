@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -221,7 +222,7 @@ private fun PipBar(fraction: Double, tint: Color, segments: Int = 16) {
 
 @Composable
 private fun SkinTempDeviationRow(deviationC: Double) {
-    val amber = ForgeTokens.StrandPalette.metricAmber.resolve()
+    val amber = Palette.metricAmber
     val band = RecoveryDrivers.SKIN_TEMP_TYPICAL_BAND_C
     val word = stringResource(when {
         deviationC > band -> R.string.forge_cb_warmer

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun ForgeCoachNoteCard(onOpenCoach: () -> Unit) {
     val colors = Forge.colors
-    val tint = ForgeTokens.StrandPalette.metricPurple.resolve()
+    val tint = Palette.metricPurple
     val context = LocalContext.current
     // The line and, for a note of an earlier day, which day that was.
     val written by com.noop.core.CoreTimeline.revision.collectAsState()

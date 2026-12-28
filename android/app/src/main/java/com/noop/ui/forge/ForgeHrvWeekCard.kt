@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,8 +66,10 @@ private fun WeekReading(r: CoreHrvWeek.Reading, tint: Color) {
         val high = r.highMs
         if (low != null && high != null) {
             if (r.trail.size > 1) WeekBandChart(r.trail, low, high, tint, r.line)
-            Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically) {
+            // In large type the second key goes under the first instead of being squeezed into a letter's width.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                                       verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Key(StudioText.t("Your usual week")) {
                     Box(Modifier.width(16.dp).height(10.dp).background(usualRange(), RoundedCornerShape(3.dp)))
                 }

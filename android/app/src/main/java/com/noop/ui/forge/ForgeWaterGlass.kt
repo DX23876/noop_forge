@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,7 +44,7 @@ import kotlin.math.sin
  */
 @Composable
 internal fun ForgeWaterGlass(fraction: Float, modifier: Modifier = Modifier) {
-    val water = ForgeTokens.StrandPalette.metricCyan.resolve()
+    val water = Palette.metricCyan
     val deep = ForgeTokens.Color.systemBlue.resolve()
     val still = rememberPoseStill()
     val level by animateFloatAsState(fraction.coerceIn(0f, 1f), if (still) tween(0) else tween(900), label = "water")

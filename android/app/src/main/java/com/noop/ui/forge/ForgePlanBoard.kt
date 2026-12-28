@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -545,7 +546,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
 /** "Tell the coach about you" (K1): the chat opens with a sentence to finish; what the coach hears fills the cards. */
 @Composable
 private fun CoachEntry(t: Map<String, String>, filled: Boolean, onClick: () -> Unit) {
-    val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
+    val purple = Palette.metricPurple
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.xlRadius)).background(purple.copy(alpha = 0.12f))
                 .clickable(role = Role.Button, onClick = onClick).padding(ForgeMetrics.space4),
@@ -566,7 +567,7 @@ private fun CoachEntry(t: Map<String, String>, filled: Boolean, onClick: () -> U
 @Composable
 private fun Critiques(brief: CorePlans.CoachBrief, a: BoardAnswers, t: Map<String, String>,
                       choose: (CorePlans.Critique, Boolean) -> Unit) {
-    val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
+    val purple = Palette.metricPurple
     val accent = Forge.colors.trainingAccent
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
@@ -614,7 +615,7 @@ private fun BoardNotes(notes: List<String>, t: Map<String, String>) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         notes.forEach { note ->
             val tint = if (note == "stopped") ForgeTokens.StrandPalette.statusCritical.resolve()
-                       else ForgeTokens.StrandPalette.metricAmber.resolve()
+                       else Palette.metricAmber
             Row(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(ForgeMetrics.tileRadius)).padding(ForgeMetrics.space4),
                 horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Icon(if (note == "stopped") Icons.Rounded.MonitorHeart else Icons.Rounded.Flag, contentDescription = null,
@@ -742,35 +743,35 @@ private val MINUTE_STEPS = listOf(20, 30, 45, 60, 75, 90, 120)
 @Composable
 private fun planCardTint(card: String): Color = when (card) {
     "goal" -> Forge.colors.trainingAccent
-    "week" -> ForgeTokens.StrandPalette.metricCyan.resolve()
-    "place" -> ForgeTokens.StrandPalette.chargeColor.resolve()
-    "body" -> ForgeTokens.StrandPalette.metricPurple.resolve()
-    "health" -> ForgeTokens.StrandPalette.metricRose.resolve()
-    else -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    "week" -> Palette.metricCyan
+    "place" -> Palette.chargeColor
+    "body" -> Palette.metricPurple
+    "health" -> Palette.metricRose
+    else -> Palette.metricAmber
 }
 
 @Composable
 private fun goalTint(goal: String): Color = when (goal) {
     "stronger" -> Forge.colors.trainingAccent
-    "muscle" -> ForgeTokens.StrandPalette.metricRose.resolve()
-    "healthy" -> ForgeTokens.StrandPalette.chargeColor.resolve()
-    "sport" -> ForgeTokens.StrandPalette.metricCyan.resolve()
-    else -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    "muscle" -> Palette.metricRose
+    "healthy" -> Palette.chargeColor
+    "sport" -> Palette.metricCyan
+    else -> Palette.metricAmber
 }
 
 @Composable
 private fun placeTint(place: String): Color = when (place) {
     "gym" -> Forge.colors.trainingAccent
-    "home" -> ForgeTokens.StrandPalette.metricAmber.resolve()
-    else -> ForgeTokens.StrandPalette.chargeColor.resolve()
+    "home" -> Palette.metricAmber
+    else -> Palette.chargeColor
 }
 
 @Composable
 private fun eatingTint(goal: String): Color = when (goal) {
-    "lose" -> ForgeTokens.StrandPalette.metricCyan.resolve()
-    "maintain" -> ForgeTokens.StrandPalette.chargeColor.resolve()
-    "gain" -> ForgeTokens.StrandPalette.metricAmber.resolve()
-    else -> ForgeTokens.StrandPalette.metricPurple.resolve()
+    "lose" -> Palette.metricCyan
+    "maintain" -> Palette.chargeColor
+    "gain" -> Palette.metricAmber
+    else -> Palette.metricPurple
 }
 
 @Composable
@@ -780,11 +781,11 @@ private fun hurtTint(): Color = ForgeTokens.StrandPalette.statusCritical.resolve
 @Composable
 private fun dayTint(index: Int): Color = when (index % 6) {
     0 -> Forge.colors.trainingAccent
-    1 -> ForgeTokens.StrandPalette.metricCyan.resolve()
-    2 -> ForgeTokens.StrandPalette.metricRose.resolve()
-    3 -> ForgeTokens.StrandPalette.chargeColor.resolve()
-    4 -> ForgeTokens.StrandPalette.metricAmber.resolve()
-    else -> ForgeTokens.StrandPalette.metricPurple.resolve()
+    1 -> Palette.metricCyan
+    2 -> Palette.metricRose
+    3 -> Palette.chargeColor
+    4 -> Palette.metricAmber
+    else -> Palette.metricPurple
 }
 
 @Composable
@@ -922,10 +923,10 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
             // A programme that needs what this place lacks says so here, before the plan is built without it.
             path.templates.firstOrNull { it.id == a.template }?.missing?.takeIf { it.isNotEmpty() }?.let { missing ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Icon(Icons.Rounded.Warning, contentDescription = null, tint = ForgeTokens.StrandPalette.metricAmber.resolve(),
+                    Icon(Icons.Rounded.Warning, contentDescription = null, tint = Palette.metricAmber,
                          modifier = Modifier.size(18.dp))
                     Text(tx("missing_at_place").replace("{0}", missing.joinToString(", ")), style = Forge.type.caption,
-                         color = ForgeTokens.StrandPalette.metricAmber.resolve())
+                         color = Palette.metricAmber)
                 }
             }
         }
@@ -1002,7 +1003,7 @@ private fun GoalCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
             if (g == "template") {
                 ChoiceTile(Icons.Rounded.LibraryBooks, template?.title ?: tx("proven_system"),
                            if (template == null) tx("proven_system_caption") else null, a.template != null,
-                           ForgeTokens.StrandPalette.metricPurple.resolve(), Modifier.weight(1f)) { picking = true }
+                           Palette.metricPurple, Modifier.weight(1f)) { picking = true }
             } else {
                 ChoiceTile(goalIcon(g), tx("goal.$g"), null, a.goal == g && a.template == null, goalTint(g), Modifier.weight(1f)) {
                     change(a.copy(goal = g, template = null,
@@ -1041,7 +1042,7 @@ private fun GoalCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
                         Text(listOfNotNull(tx("days_a_week." + p.daysPerWeek), p.sourceName).joinToString(" · "),
                              style = Forge.type.caption, color = Forge.colors.textTertiary)
                         if (p.missing.isNotEmpty()) Text(tx("needs").replace("{0}", p.missing.joinToString(", ")),
-                                                         style = Forge.type.caption, color = ForgeTokens.StrandPalette.metricAmber.resolve())
+                                                         style = Forge.type.caption, color = Palette.metricAmber)
                     }
                     if (a.template == p.id) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = tint)
                 }
@@ -1455,7 +1456,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                          modifier = Modifier.background(LegibleText.fill(tint, Forge.colors.onAccent), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
                     endurance?.let { key ->
                         Icon(Icons.Rounded.DirectionsRun, contentDescription = if (key) t["key_run"] else t["run"],
-                             tint = if (key) ForgeTokens.StrandPalette.metricAmber.resolve() else Forge.colors.textTertiary,
+                             tint = if (key) Palette.metricAmber else Forge.colors.textTertiary,
                              modifier = Modifier.size(16.dp))
                     }
                 }
@@ -1498,7 +1499,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                         val reasonTint = when {
                             r.startsWith("focus") -> Forge.colors.trainingAccent
                             r.startsWith("spares") -> hurtTint()
-                            else -> ForgeTokens.StrandPalette.metricCyan.resolve()
+                            else -> Palette.metricCyan
                         }
                         ReasonPill(t[key] ?: "", when {
                             r.startsWith("focus") -> Icons.Rounded.ArrowOutward

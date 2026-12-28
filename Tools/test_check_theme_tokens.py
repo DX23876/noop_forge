@@ -14,6 +14,43 @@ IOS = "StrandiOS/Forge/ForgeFixture.swift"
 AND = "android/app/src/main/java/com/noop/ui/forge/ForgeFixture.kt"
 
 
+OLD_IOS = "Strand/Screens/OldSubPage.swift"
+OLD_AND = "android/app/src/main/java/com/noop/ui/OldSubPage.kt"
+
+
+class EveryPage(unittest.TestCase):
+    """A sub-page is on the theme wherever its file lies, today and in a folder made later."""
+
+    def run_on(self, files, baseline=None):
+        t = Tree(files, baseline)
+        self.addCleanup(t.close)
+        return t.run("--check")
+
+    def test_the_older_pages_are_scanned_like_the_forge_pages(self):
+        for rel, line in ((OLD_IOS, "Text(x).foregroundStyle(Color(hex: \"5E5CE6\"))"), (OLD_AND, "Text(x, color = Color(0xFF5E5CE6))")):
+            code, out = self.run_on({rel: line}, {})
+            self.assertEqual(code, 1, rel)
+            self.assertIn(rel, out)
+
+    def test_a_page_in_a_folder_nobody_watches_fails(self):
+        for rel, text in (("StrandNew/Page.swift", "struct Page: View {\n    var body: some View { Text(x) }\n}"),
+                          ("android/app/src/main/java/com/noop/fresh/Page.kt", "@Composable\nfun Page() {}")):
+            code, out = self.run_on({rel: text}, {})
+            self.assertEqual(code, 1, rel)
+            self.assertIn("in no watched folder", out)
+            self.assertIn(rel, out)
+
+    def test_a_file_that_draws_nothing_or_is_left_out_with_a_reason_passes(self):
+        code, _ = self.run_on({"StrandNew/Math.swift": "struct Sum { let a = 1 }",
+                               "StrandiOSWidgets/Tile.swift": "struct Tile: View {}",
+                               "StrandNew/Tests/PageTests.swift": "struct Page: View {}"}, {})
+        self.assertEqual(code, 0)
+        self.assertTrue(all(reason.strip() for reason in gate.LEFT_OUT.values()))
+
+    def test_the_repository_has_no_page_outside(self):
+        self.assertEqual(gate.unwatched(gate.ROOT), [])
+
+
 class Tree:
     def __init__(self, files: dict[str, str], baseline: dict | None = None):
         self.tmp = tempfile.TemporaryDirectory()
@@ -116,7 +153,7 @@ class ScanTests(unittest.TestCase):
                     "android/app/src/main/java/com/noop/ui/forge/ForgeDesign.kt",
                     "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt",
                     "StrandiOS/Forge/Generated/X.swift",
-                    "Strand/Screens/Other.swift"):
+                    "Strand/BLE/Other.txt"):
             self.assertFalse(gate.is_scanned(rel), rel)
         self.assertTrue(gate.is_scanned("Strand/Forge/ForgeToday.swift"))
         self.assertTrue(gate.is_scanned("android/app/src/main/java/com/noop/ui/forge/studio/S.kt"))

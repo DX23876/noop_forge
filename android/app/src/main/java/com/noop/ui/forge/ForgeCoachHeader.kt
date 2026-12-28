@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.rounded.Notifications
 import android.content.Context
@@ -90,7 +91,7 @@ internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
         }
         if (unread > 0) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
-                    .background(forgeWarning(or = ForgeTokens.StrandPalette.metricAmber.resolve()), CircleShape)
+                    .background(forgeWarning(or = Palette.metricAmber), CircleShape)
                     .border(1.5.dp, Forge.colors.canvas, CircleShape))
         }
     }

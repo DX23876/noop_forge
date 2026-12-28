@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import android.content.Context
 import android.graphics.Region
 import androidx.compose.foundation.Canvas
@@ -242,11 +243,11 @@ object ForgeBodyStyle {
     @Composable fun scale(): List<Color> {
         val worked = Forge.colors.trainingAccent
         return if (ForgeDesign.preview) listOf(Forge.colors.border, worked.copy(alpha = 0.45f), worked)
-               else listOf(Forge.colors.border, ForgeTokens.StrandPalette.metricCyan.resolve(),
-                           Forge.colors.accent, ForgeTokens.StrandPalette.effortColor.resolve())
+               else listOf(Forge.colors.border, Palette.metricCyan,
+                           Forge.colors.accent, Palette.effortColor)
     }
     @Composable fun fatigueScale() = listOf(Forge.colors.border, ForgeTokens.StrandPalette.statusWarning.resolve(),
-                                            ForgeTokens.StrandPalette.effortColor.resolve())
+                                            Palette.effortColor)
 }
 
 /**

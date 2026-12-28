@@ -335,7 +335,10 @@ internal fun DetailTrendCaption(title: String, trend: CoreForgeDisplay.DetailTre
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         sentence?.let { Text(it, style = Forge.type.body, color = colors.textSecondary) }
         if (showsBand || trend.mean.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // In large type the second key goes under the first instead of being squeezed into a letter's width.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                                       verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 if (showsBand) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(16.dp).height(10.dp).background(com.noop.ui.forge.forgeChartRange(or = colors.charge).copy(alpha = com.noop.ui.forge.ForgeChart.RANGE),
                                                                          RoundedCornerShape(3.dp)))

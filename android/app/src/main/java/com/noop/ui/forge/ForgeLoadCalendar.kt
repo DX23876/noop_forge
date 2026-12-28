@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import android.icu.text.DateIntervalFormat
 import android.icu.util.DateInterval
 import android.icu.util.TimeZone
@@ -60,7 +61,7 @@ internal fun ForgeLoadCalendar(revision: Int) {
     }
     val colors = Forge.colors
     val strength = forgeStrengthLane(or = Forge.colors.trainingAccent)
-    val cardio = forgeCardioLane(or = ForgeTokens.StrandPalette.metricCyan.resolve())
+    val cardio = forgeCardioLane(or = Palette.metricCyan)
     val laneHeight = ForgeMetrics.space8 + ForgeMetrics.space6
     val dateHeight = ForgeMetrics.space8
     ForgeCard(Modifier.fillMaxWidth()) {

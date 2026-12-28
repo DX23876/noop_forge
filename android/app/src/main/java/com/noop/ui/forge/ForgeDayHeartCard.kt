@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.material.icons.rounded.MonitorHeart
 import android.content.Context
 import android.text.format.DateFormat
@@ -201,7 +202,7 @@ private fun DayHeartNow(viewModel: AppViewModel) {
 private fun DayHeartStressLine(summary: CoreForgeDisplay.DaySummary, onOpen: () -> Unit) {
     val colors = Forge.colors
     val hint = stringResource(R.string.forge_day_opens_stress)
-    val ramp = listOf(colors.accent, ForgeTokens.StrandPalette.metricAmber.resolve(), ForgeTokens.StrandPalette.metricRose.resolve())
+    val ramp = listOf(colors.accent, Palette.metricAmber, Palette.metricRose)
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = hint, onClick = onOpen)
             .padding(vertical = ForgeMetrics.space1),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,8 +77,8 @@ internal data class WorkoutFigure(val label: String, val value: String, val unit
 @Composable
 private fun gradeColours(): (Double) -> Color {
     val level = strengthAccent()
-    val climb = ForgeTokens.StrandPalette.effortColor.resolve()
-    val steep = ForgeTokens.StrandPalette.effortBright.resolve()
+    val climb = Palette.effortColor
+    val steep = Palette.effortBright
     return { grade -> if (grade >= 0.08) steep else if (grade >= 0.03) climb else level }
 }
 

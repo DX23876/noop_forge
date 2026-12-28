@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -112,9 +113,9 @@ private fun Why() {
              StudioText.t("How much you burn in a day cannot be measured directly outside a laboratory. Everything else is an estimate by another route.\n\nForge takes three. A published formula predicts what a body like yours costs. Your strap records what your days actually looked like. And your intake against your weight change says what you must have burned, whatever any device thought.\n\nThey will not agree. The distance between them is the useful part — it tells you how much confidence the plan deserves."))
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            RouteSign(Icons.Rounded.Functions, ForgeTokens.StrandPalette.metricAmber.resolve(), StudioText.t("Formula predicts"))
-            RouteSign(Icons.Rounded.Watch, ForgeTokens.StrandPalette.metricCyan.resolve(), StudioText.t("Your wearable recorded"))
-            RouteSign(Icons.Rounded.MonitorWeight, ForgeTokens.StrandPalette.metricPurple.resolve(), StudioText.t("Intake and weight imply"))
+            RouteSign(Icons.Rounded.Functions, Palette.metricAmber, StudioText.t("Formula predicts"))
+            RouteSign(Icons.Rounded.Watch, Palette.metricCyan, StudioText.t("Your wearable recorded"))
+            RouteSign(Icons.Rounded.MonitorWeight, Palette.metricPurple, StudioText.t("Intake and weight imply"))
         }
     }
 }

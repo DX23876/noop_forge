@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,7 +110,7 @@ private fun MeasuredLine(chart: JSONObject) {
     if (values.size < 2) return
     val high = values.max()
     val low = values.min()
-    val colour = ForgeTokens.StrandPalette.effortColor.resolve()
+    val colour = Palette.effortColor
     val unit = chart.optString("unit")
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(chart.optString("highest"), style = Forge.type.caption, color = Forge.colors.textTertiary)

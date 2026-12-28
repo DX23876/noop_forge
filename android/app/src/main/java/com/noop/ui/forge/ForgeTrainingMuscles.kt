@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
@@ -127,7 +128,7 @@ private fun MuscleLegend(mode: MuscleMode) {
         MuscleMode.Balance -> Triple(t.t("Less work"), t.t("More work"), ForgeBodyStyle.scale())
         MuscleMode.Fatigue -> Triple(t.t("Rested"), t.t("Still tired"), ForgeBodyStyle.fatigueScale())
         MuscleMode.Strength -> Triple(t.t("Weaker"), t.t("Stronger"),
-            listOf(ForgeTokens.StrandPalette.statusCritical.resolve(), ForgeTokens.StrandPalette.metricCyan.resolve(),
+            listOf(ForgeTokens.StrandPalette.statusCritical.resolve(), Palette.metricCyan,
                    ForgeTokens.StrandPalette.recovery100.resolve()))
     }
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
@@ -274,7 +275,7 @@ private fun mapFills(m: CoreTraining.MuscleAnalytics, mode: MuscleMode): Map<Str
     MuscleMode.Strength -> {
         val up = ForgeTokens.StrandPalette.recovery100.resolve()
         val down = ForgeTokens.StrandPalette.statusCritical.resolve()
-        val flat = ForgeTokens.StrandPalette.metricCyan.resolve()
+        val flat = Palette.metricCyan
         // An override colour fills at full opacity in MuscleMap, whatever the intensity.
         strengthSlopesByFigureMuscle(m.strength)
             .mapValues { (_, slope) -> if (slope > 0) up else if (slope < 0) down else flat }

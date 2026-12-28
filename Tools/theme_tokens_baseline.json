@@ -1,8 +1,456 @@
 {
-  "about": "Allowed hardcoded colour/font/radius literals per Forge screen file. Written by Tools/check_theme_tokens.py --update-baseline; it only ratchets down.",
+  "about": "Allowed hardcoded colour/font/radius literals per screen file. Written by Tools/check_theme_tokens.py --update-baseline; it only ratchets down.",
   "files": {
+    "Packages/MuscleMap/Sources/MuscleMap/Extensions/Color+Extensions.swift": {
+      "colour": 6
+    },
+    "Packages/MuscleMap/Sources/MuscleMap/Heatmap/HeatmapColorScale.swift": {
+      "colour": 2
+    },
+    "Packages/MuscleMap/Sources/MuscleMap/Views/BodyViewStyle.swift": {
+      "colour": 10
+    },
+    "Strand/AI/CoachChart.swift": {
+      "radius": 1
+    },
+    "Strand/App/RootView.swift": {
+      "radius": 1
+    },
+    "Strand/Data/AppleDemoSeeder.swift": {
+      "colour": 1
+    },
+    "Strand/Data/DemoDataset.swift": {
+      "colour": 1
+    },
+    "Strand/Data/RollingStepsAverage.swift": {
+      "radius": 1
+    },
     "Strand/Forge/ForgeExplainerDrawings.swift": {
       "radius": 6
+    },
+    "Strand/Liquid/LiquidCore.swift": {
+      "colour": 1
+    },
+    "Strand/Liquid/LiquidSky.swift": {
+      "colour": 60
+    },
+    "Strand/Liquid/LiveSessionView.swift": {
+      "radius": 1
+    },
+    "Strand/Liquid/UpdatesMarkHint.swift": {
+      "colour": 1
+    },
+    "Strand/MenuBar/MenuBarContent.swift": {
+      "radius": 3
+    },
+    "Strand/Onboarding/OnboardingWizard.swift": {
+      "font": 1,
+      "radius": 12
+    },
+    "Strand/Screens/AccuracyView.swift": {
+      "font": 1
+    },
+    "Strand/Screens/AcknowledgementsView.swift": {
+      "font": 1
+    },
+    "Strand/Screens/ActivityStatusSheet+Shared.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/ActivitySuggestionViews.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/AddDeviceWizard.swift": {
+      "radius": 23
+    },
+    "Strand/Screens/AppleHealthView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/AppleWatchAboutView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/AppleWatchSetupView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/AsleepDurationCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/BatteryDetailView.swift": {
+      "font": 1
+    },
+    "Strand/Screens/BodyGraphics.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/CaffeineLogCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/CardioView.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/CoachChatParts.swift": {
+      "colour": 1,
+      "radius": 3
+    },
+    "Strand/Screens/CoachGoalJourneyView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/CoachGoalView.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/CoachLetterView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/CoachMarkdownTheme.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/CoachStreamingText.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/CoachView.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/CompareView.swift": {
+      "colour": 1,
+      "radius": 1
+    },
+    "Strand/Screens/CounterpartSettingsEntries.swift": {
+      "font": 1
+    },
+    "Strand/Screens/CoupledView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/DataSourcesView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/DeleteEverythingView.swift": {
+      "font": 1
+    },
+    "Strand/Screens/DevicesView.swift": {
+      "radius": 6
+    },
+    "Strand/Screens/EcgReadingViews.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/EnergyBurnRateCard.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/EnergyCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/EnergyDetailView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/EnergyPlanView.swift": {
+      "radius": 5
+    },
+    "Strand/Screens/Exercise3DView.swift": {
+      "colour": 1
+    },
+    "Strand/Screens/ForgeUndoBar.swift": {
+      "colour": 1
+    },
+    "Strand/Screens/FullDayChartView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/FusedRecordView.swift": {
+      "colour": 1
+    },
+    "Strand/Screens/Goals/GoalSeriesTiles.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/Goals/GoalShapeBandPosition.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/Goals/GoalWeekColumns.swift": {
+      "radius": 6
+    },
+    "Strand/Screens/Goals/GoalsBoard.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/Goals/GoalsContextCard.swift": {
+      "font": 1,
+      "radius": 1
+    },
+    "Strand/Screens/Goals/LongTermGoalSetupView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/Goals/MissedGoalsBlock.swift": {
+      "font": 2
+    },
+    "Strand/Screens/Goals/MyGoalsComponents.swift": {
+      "font": 2
+    },
+    "Strand/Screens/Goals/PeriodGoalDetailView.swift": {
+      "font": 1,
+      "radius": 2
+    },
+    "Strand/Screens/Goals/PeriodGoalSetupView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/HRVSnapshotView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/HRVWeekCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/HRZoneEditorView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/HealthView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/HealthspanVisuals.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/HydrationView.swift": {
+      "radius": 5
+    },
+    "Strand/Screens/InsightsHubView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/InsightsView.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/Journal/JournalDayCard.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/Journal/JournalSheets.swift": {
+      "radius": 8
+    },
+    "Strand/Screens/Journal/JournalStyle.swift": {
+      "colour": 1,
+      "radius": 2
+    },
+    "Strand/Screens/JournalReminderCard.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/JourneyView.swift": {
+      "font": 1,
+      "radius": 4
+    },
+    "Strand/Screens/LabBookView.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/LearnedAboutYouView.swift": {
+      "font": 1
+    },
+    "Strand/Screens/LiveNotificationSettingsCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/LiveView.swift": {
+      "radius": 12
+    },
+    "Strand/Screens/LiveWorkoutContentView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/ManualWorkoutSheet.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/MarkerEditorView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/MetricExplorerView.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/MomentumCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/MomentumView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/NativeWorkoutLoggerView.swift": {
+      "colour": 1,
+      "radius": 3
+    },
+    "Strand/Screens/NotificationSettingsView.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/OlderStrapRecordsCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/OverviewDashboardView.swift": {
+      "font": 1,
+      "radius": 1
+    },
+    "Strand/Screens/PhotoCaptureView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/RhythmAgeViews.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/RhythmView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/RunTimesCards.swift": {
+      "font": 2,
+      "radius": 1
+    },
+    "Strand/Screens/ScreenScaffold.swift": {
+      "colour": 3,
+      "radius": 1
+    },
+    "Strand/Screens/SessionEchoCardView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/SettingsFreeTab.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/SettingsList.swift": {
+      "font": 4
+    },
+    "Strand/Screens/SettingsPreviews.swift": {
+      "colour": 4,
+      "font": 1,
+      "radius": 7
+    },
+    "Strand/Screens/SettingsThemeEditor.swift": {
+      "colour": 4,
+      "font": 2
+    },
+    "Strand/Screens/SettingsThemePreview.swift": {
+      "colour": 2,
+      "radius": 1
+    },
+    "Strand/Screens/SettingsView+About.swift": {
+      "radius": 6
+    },
+    "Strand/Screens/SettingsView+Appearance.swift": {
+      "colour": 3
+    },
+    "Strand/Screens/SettingsView+Device.swift": {
+      "font": 1,
+      "radius": 2
+    },
+    "Strand/Screens/SettingsView+Profile.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/SettingsView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/SleepDebtLedgerCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/SleepHRChart.swift": {
+      "font": 1,
+      "radius": 1
+    },
+    "Strand/Screens/SleepView.swift": {
+      "colour": 15,
+      "radius": 8
+    },
+    "Strand/Screens/StagesCard.swift": {
+      "radius": 7
+    },
+    "Strand/Screens/StagesVsTypicalCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/StrapChoiceCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/StrapHealthView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/StrapRadioNotice.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/Strength/StrengthAfterSessionCard.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/Strength/StrengthWorkoutPictureSheet.swift": {
+      "font": 6,
+      "radius": 1
+    },
+    "Strand/Screens/StrengthCards.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/StrengthSessionDetailView.swift": {
+      "radius": 4
+    },
+    "Strand/Screens/StrengthView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/StressView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/TodayView.swift": {
+      "font": 3,
+      "radius": 2
+    },
+    "Strand/Screens/TrainingFlagshipViews.swift": {
+      "font": 1
+    },
+    "Strand/Screens/TrainingHistoryView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/TrainingHubView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/TrainingLoadView.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/TrainingPlanBoard.swift": {
+      "font": 8,
+      "radius": 9
+    },
+    "Strand/Screens/TrainingPlanBuilderView.swift": {
+      "font": 4,
+      "radius": 2
+    },
+    "Strand/Screens/TrainingStatusVisuals.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/TrainingWorkoutSummaryView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/TrendsCharts.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/TrendsDashboardView.swift": {
+      "font": 1,
+      "radius": 1
+    },
+    "Strand/Screens/TrendsReportView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/TrendsView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/TrendsWeekByDay.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/WeightTrackerSheets.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/WorkoutDetailView.swift": {
+      "colour": 1,
+      "radius": 3
+    },
+    "Strand/Screens/WorkoutLogger/WorkoutLoggerComponents.swift": {
+      "radius": 9
+    },
+    "Strand/Screens/WorkoutSelectionScreen.swift": {
+      "radius": 3
+    },
+    "Strand/Screens/WorkoutsView.swift": {
+      "radius": 8
+    },
+    "Strand/Screens/XiaomiBandView.swift": {
+      "radius": 1
+    },
+    "Strand/Screens/YearLetterPageView.swift": {
+      "radius": 2
+    },
+    "Strand/Screens/YourDataView.swift": {
+      "font": 2
+    },
+    "Strand/System/MessagePicture.swift": {
+      "radius": 1
+    },
+    "Strand/System/TrendsReportRenderer.swift": {
+      "colour": 1
+    },
+    "StrandiOS/App/RootTabView.swift": {
+      "colour": 2,
+      "radius": 3
     },
     "StrandiOS/Forge/ForgeAgeEmber.swift": {
       "colour": 4
@@ -75,6 +523,158 @@
     },
     "StrandiOS/Forge/Studio/StudioYourWeekCard.swift": {
       "font": 1
+    },
+    "StrandiOS/IntervalsICU/IntervalsICUPlanOutViews.swift": {
+      "font": 3
+    },
+    "StrandiOS/IntervalsICU/IntervalsICUView.swift": {
+      "font": 6
+    },
+    "StrandiOS/Push/SelfHostedPushSettingsView.swift": {
+      "font": 1
+    },
+    "android/app/src/main/java/com/noop/push/SelfHostedPushScreen.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/AddDeviceWizard.kt": {
+      "radius": 25
+    },
+    "android/app/src/main/java/com/noop/ui/BreatheScreen.kt": {
+      "colour": 2
+    },
+    "android/app/src/main/java/com/noop/ui/BreatheSetup.kt": {
+      "colour": 1
+    },
+    "android/app/src/main/java/com/noop/ui/CaffeineLog.kt": {
+      "radius": 2
+    },
+    "android/app/src/main/java/com/noop/ui/Charts.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/CoachChatParts.kt": {
+      "radius": 3
+    },
+    "android/app/src/main/java/com/noop/ui/CoachIdentityEditor.kt": {
+      "radius": 5
+    },
+    "android/app/src/main/java/com/noop/ui/CoachLetterPage.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/CoachMarkdown.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/CoachMemoryPage.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/CoachScreen.kt": {
+      "radius": 15
+    },
+    "android/app/src/main/java/com/noop/ui/CoachSettingsCards.kt": {
+      "radius": 4
+    },
+    "android/app/src/main/java/com/noop/ui/CoachSettingsScreen.kt": {
+      "radius": 4
+    },
+    "android/app/src/main/java/com/noop/ui/Components.kt": {
+      "colour": 1,
+      "font": 3,
+      "radius": 2
+    },
+    "android/app/src/main/java/com/noop/ui/DevicesScreen.kt": {
+      "radius": 4
+    },
+    "android/app/src/main/java/com/noop/ui/FullDayChartScreen.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/HealthVitalInsights.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/InsightsHubScreen.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/InsightsScreen.kt": {
+      "radius": 7
+    },
+    "android/app/src/main/java/com/noop/ui/JournalBook.kt": {
+      "radius": 3
+    },
+    "android/app/src/main/java/com/noop/ui/JournalBookSheets.kt": {
+      "radius": 7
+    },
+    "android/app/src/main/java/com/noop/ui/JournalReminder.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/JournalStyle.kt": {
+      "colour": 1,
+      "radius": 2
+    },
+    "android/app/src/main/java/com/noop/ui/LabBookScreen.kt": {
+      "radius": 5
+    },
+    "android/app/src/main/java/com/noop/ui/LegibleText.kt": {
+      "colour": 11
+    },
+    "android/app/src/main/java/com/noop/ui/LiquidRender.kt": {
+      "colour": 18
+    },
+    "android/app/src/main/java/com/noop/ui/LiquidSky.kt": {
+      "colour": 33
+    },
+    "android/app/src/main/java/com/noop/ui/LiveScreen.kt": {
+      "colour": 2,
+      "radius": 4
+    },
+    "android/app/src/main/java/com/noop/ui/LiveWorkoutScreen.kt": {
+      "radius": 5
+    },
+    "android/app/src/main/java/com/noop/ui/ManualWorkoutDialog.kt": {
+      "radius": 3
+    },
+    "android/app/src/main/java/com/noop/ui/MarkerEditorScreen.kt": {
+      "radius": 2
+    },
+    "android/app/src/main/java/com/noop/ui/OnboardingScreen.kt": {
+      "colour": 3,
+      "radius": 3
+    },
+    "android/app/src/main/java/com/noop/ui/PipBar.kt": {
+      "colour": 1,
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/ProfileAvatar.kt": {
+      "colour": 1
+    },
+    "android/app/src/main/java/com/noop/ui/StressScreen.kt": {
+      "colour": 2,
+      "font": 1,
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/TodayCards.kt": {
+      "font": 1,
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/TrendsExploreScreen.kt": {
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/TrendsReport.kt": {
+      "colour": 20
+    },
+    "android/app/src/main/java/com/noop/ui/UpdatesInboxScreen.kt": {
+      "colour": 1,
+      "radius": 1
+    },
+    "android/app/src/main/java/com/noop/ui/WheelPicker.kt": {
+      "radius": 2
+    },
+    "android/app/src/main/java/com/noop/ui/WorkoutStart.kt": {
+      "radius": 2
+    },
+    "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt": {
+      "colour": 2,
+      "radius": 3
+    },
+    "android/app/src/main/java/com/noop/ui/YearLetterPage.kt": {
+      "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeChargeBreakdown.kt": {
       "radius": 1

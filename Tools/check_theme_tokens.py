@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep Forge screens on theme tokens: no new hardcoded colours, text fonts or corner radii.
+"""Keep every screen on theme tokens: no new hardcoded colours, text fonts or corner radii.
 
 A theme can only restyle what reads its tokens. A `Color(red:)`, a `.font(.system(size:))` on text or a
 `cornerRadius: 12` in a Forge screen stays the same under every theme, so each one is a spot the theme
@@ -13,9 +13,11 @@ while the migration rounds were still moving fonts and radii onto tokens, so it 
 meant to shrink: after a round lowers a file, run `--update-baseline`, which only ever lowers an
 allowance. Raising one needs `--allow-increase` and a reason in the commit; prefer the inline escape.
 
-Scanned: StrandiOS/Forge/**, Strand/Forge/** (Swift) and android/.../ui/forge/** (Kotlin), without the
-token files themselves (ForgeTheme.swift, ForgeTheme.kt, ForgeDesign.kt, ForgeTokens.kt (generated), ThemeCatalog.*,
-ThemeFontCatalog.*, Generated/**).
+Scanned: every folder that draws the app's pages (`APPLE_DIRS`, `ANDROID_DIRS`), without the token files themselves
+(`TOKEN_FILE_NAMES`, ThemeCatalog.*, ThemeFontCatalog.*, Generated/**). Until 2026-12-28 only the Forge folders were
+read, and the older sub-pages went past it. So that a page made later cannot do the same, `--check` also refuses a
+file that draws (a SwiftUI View, a @Composable) in a folder that is neither watched nor named in `LEFT_OUT` with its
+reason.
 
 Kinds:
   colour  Color(hex:/red:/white:), UIColor(, 0xRRGGBB / 0xAARRGGBB, Kotlin Color(0x...), Color.white/.black
@@ -49,13 +51,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = "Tools/theme_tokens_baseline.json"
 
-APPLE_DIRS = ("StrandiOS/Forge/", "Strand/Forge/")
-ANDROID_DIRS = ("android/app/src/main/java/com/noop/ui/forge/",)
+# The Forge folders first, so the report names them on their own.
+APPLE_DIRS = ("StrandiOS/Forge/", "Strand/Forge/", "StrandiOS/", "Strand/", "Packages/MuscleMap/Sources/")
+ANDROID_DIRS = ("android/app/src/main/java/com/noop/ui/forge/", "android/app/src/main/java/com/noop/ui/",
+                "android/app/src/main/java/com/noop/push/", "android/app/src/main/java/com/noop/update/",
+                "android/app/src/main/java/com/noop/MainActivity.kt")
 SCANNED_DIRS = APPLE_DIRS + ANDROID_DIRS
-TOKEN_FILE_NAMES = {"ForgeTheme.swift", "ForgeTheme.kt", "ForgeDesign.kt", "ForgeTokens.kt"}
+TOKEN_FILE_NAMES = {"ForgeTheme.swift", "ForgeTheme.kt", "ForgeDesign.kt", "ForgeTokens.kt",
+                    "Theme.kt", "PaletteTokens.kt", "ChartStyleTable.kt"}
 TOKEN_FILE_STEMS = {"ThemeCatalog", "ThemeFontCatalog"}
 
+#: Folders that draw and are not scanned, each with its reason.
+LEFT_OUT = {
+    "Packages/StrandDesign/": "the design system itself: the tokens and the pieces a theme is read by",
+    "StrandiOSWidgets/": "Home Screen widgets draw in WidgetKit's own process and look",
+    "NOOPWatch/": "the watch app is black under every theme",
+    "NOOPWatchComplications/": "the watch face colours them",
+    "android/app/src/main/java/com/noop/widget/": "Home Screen widgets draw in the launcher and its look",
+}
+
 KINDS = ("colour", "font", "radius")
+
+DRAWS = {".swift": re.compile(r"^[^/\n]*\b(?:struct|class|enum|extension)\s+\w+[^{\n]*:\s*(?:[\w.]+\s*,\s*)*View\b", re.M),
+         ".kt": re.compile(r"^\s*@Composable\b", re.M)}
 
 HINTS = {
     ("apple", "colour"): "use ForgeColor (ForgeColor.text, .secondary, .tertiary, .accent, .onAccent, .card, "
@@ -247,6 +265,35 @@ def tree_files(root: Path) -> dict[str, str]:
     return files
 
 
+def unwatched(root: Path, names: list[str] | None = None) -> list[str]:
+    """Files that draw a page or a part of one in a folder that is neither scanned nor left out with a reason."""
+    if names is None:
+        if (root / ".git").exists():
+            names = git("ls-files", "--cached", "--others", "--exclude-standard", root=root).splitlines()
+        else:
+            names = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
+    found = []
+    for rel in sorted(set(names)):
+        draws = DRAWS.get(Path(rel).suffix)
+        if draws is None or rel.startswith(SCANNED_DIRS) or rel.startswith(tuple(LEFT_OUT)):
+            continue
+        if re.search(r"(?:^|/)(?:\w*Tests?|test|androidTest)/", rel) or not (root / rel).is_file():
+            continue
+        if draws.search((root / rel).read_text(encoding="utf-8", errors="replace")):
+            found.append(rel)
+    return found
+
+
+def report_unwatched(found: list[str]) -> int:
+    if not found:
+        return 0
+    print("\ntheme tokens: these files draw in no watched folder, so no theme check would ever see them:\n  "
+          + "\n  ".join(found)
+          + "\n  Add the folder to APPLE_DIRS or ANDROID_DIRS in Tools/check_theme_tokens.py, or to LEFT_OUT with the\n"
+            "  reason why a theme does not reach it.", file=sys.stderr)
+    return 1
+
+
 def rev_files(rev: str, root: Path) -> dict[str, str]:
     names = git("ls-tree", "-r", "--name-only", rev, "--", *[d.rstrip("/") for d in SCANNED_DIRS], root=root)
     files: dict[str, str] = {}
@@ -284,7 +331,7 @@ def dump_baseline(files: dict[str, dict[str, int]]) -> str:
     clean = {f: {k: files[f][k] for k in KINDS if files[f].get(k)} for f in sorted(files)}
     clean = {f: c for f, c in clean.items() if c}
     doc = {
-        "about": "Allowed hardcoded colour/font/radius literals per Forge screen file. Written by "
+        "about": "Allowed hardcoded colour/font/radius literals per screen file. Written by "
                  "Tools/check_theme_tokens.py --update-baseline; it only ratchets down.",
         "version": 1,
         "files": clean,
@@ -372,7 +419,7 @@ def check(files: dict[str, str], baseline: dict[str, dict[str, int]], old_of, sc
     print(
         "\n  A theme cannot restyle a literal, so new ones go on the tokens named above. A literal that must\n"
         "  stay (white on a photo, a brand mark) carries `// theme-ok: <reason>` on the same line.\n\n"
-        "  Whose problem this is: the scan reads only the Forge screen folders and\n"
+        "  Whose problem this is: the scan reads only the screen folders and\n"
         f"  {BASELINE}, so a count moves only through a commit that touches the file named above.\n"
         "  If your change touched it, the surplus is yours. If it did not, the base moved: that file was\n"
         "  changed after the baseline was written without passing this gate (--no-verify, a clone without\n"
@@ -423,13 +470,15 @@ def main(argv=None, root: Path = ROOT) -> int:
     a = p.parse_args(argv)
 
     if a.staged:
+        added = git("diff", "--cached", "--name-only", "--diff-filter=ACMR", root=root).splitlines()
+        outside = report_unwatched(unwatched(root, added))
         names = staged_files(root)
         if not names:
-            return 0
+            return outside
         files = {f: (git_show(f":{f}", root) or "") for f in names}
         base_text = git_show(f":{BASELINE}", root)
         baseline = load_baseline(root, base_text)
-        return check(files, baseline, lambda f: git_show(f"HEAD:{f}", root), "staged files")
+        return check(files, baseline, lambda f: git_show(f"HEAD:{f}", root), "staged files") or outside
 
     files = rev_files(a.rev, root) if a.rev else tree_files(root)
     if a.report:
@@ -443,8 +492,9 @@ def main(argv=None, root: Path = ROOT) -> int:
             print("  " + line, file=sys.stderr)
         print(f"wrote {BASELINE} ({len([f for f in new if any(new[f].values())])} files)")
         return 0
+    outside = 0 if a.rev else report_unwatched(unwatched(root))
     return check(files, load_baseline(root), lambda f: git_show(f"{a.base}:{f}", root),
-                 a.rev or "working tree")
+                 a.rev or "working tree") or outside
 
 
 if __name__ == "__main__":

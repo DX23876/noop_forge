@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Canvas
@@ -317,10 +318,10 @@ internal fun KeyMetric.tileLabel(): String = when (this) {
 /** The tile's tint as iOS's `ktileFor` gives it: colour on the icon and the bar only. */
 @Composable
 internal fun KeyMetric.tileTint(): Color = when (this) {
-    KeyMetric.HRV, KeyMetric.BLOOD_OXYGEN -> ForgeTokens.StrandPalette.metricCyan.resolve()
-    KeyMetric.RESTING_HR -> ForgeTokens.StrandPalette.metricRose.resolve()
+    KeyMetric.HRV, KeyMetric.BLOOD_OXYGEN -> Palette.metricCyan
+    KeyMetric.RESTING_HR -> Palette.metricRose
     KeyMetric.STEPS -> Forge.colors.charge
-    KeyMetric.WEIGHT -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    KeyMetric.WEIGHT -> Palette.metricAmber
     KeyMetric.CALORIES -> ForgeTokens.StrandPalette.energyHighlight.resolve()
     else -> tint()
 }

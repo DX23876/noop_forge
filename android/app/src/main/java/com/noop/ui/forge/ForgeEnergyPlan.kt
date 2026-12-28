@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -331,9 +332,9 @@ private fun TitleWithInfo(p: CoreEnergyPlan.Plan, title: String, overline: Strin
 
 @Composable
 private fun BandCard(p: CoreEnergyPlan.Plan, calculated: Boolean, onRoute: (Boolean) -> Unit) {
-    val amber = ForgeTokens.StrandPalette.metricAmber.resolve()
-    val cyan = ForgeTokens.StrandPalette.metricCyan.resolve()
-    val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
+    val amber = Palette.metricAmber
+    val cyan = Palette.metricCyan
+    val purple = Palette.metricPurple
     val band = p.measuredMeanKcal ?: p.allDaysMeanKcal
     ForgeTitledCard(title = null, blurb = null) {
         TitleWithInfo(p, stringResource(R.string.forge_energy_burn_title), stringResource(R.string.forge_energy_three_routes), "corridor")

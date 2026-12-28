@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                 com.noop.core.StudioText.t("of %@", amount(goalMl).text) + " · " +
                     NumberFormat.getPercentInstance(Locale.getDefault()).format(it / 100.0)
             }
-            FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
+            FoodFigureRow(Icons.Rounded.WaterDrop, Palette.metricCyan,
                           stringResource(R.string.nav_hydration), goalLine, drunk?.value, amount(0.0).unit, onHydration)
         }
     }

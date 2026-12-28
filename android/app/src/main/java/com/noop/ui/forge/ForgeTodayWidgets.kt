@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1459,9 +1460,9 @@ private fun measureLabel(key: String): String = when (key) {
 internal fun measureTint(key: String): Color = when (CoreTile.tints[key]) {
     "charge" -> Forge.colors.charge
     "effort" -> Forge.colors.effort
-    "cyan" -> ForgeTokens.StrandPalette.metricCyan.resolve()
-    "rose" -> ForgeTokens.StrandPalette.metricRose.resolve()
-    "amber" -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    "cyan" -> Palette.metricCyan
+    "rose" -> Palette.metricRose
+    "amber" -> Palette.metricAmber
     "energy" -> ForgeTokens.StrandPalette.energyHighlight.resolve()
     else -> Forge.colors.rest
 }
@@ -1910,7 +1911,7 @@ private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: B
         }
     }
     val curve = if (!showsCurve) null else (if (samples.size >= 2) samples.toList() else banked).takeIf { it.size >= 2 }
-    val rose = ForgeTokens.StrandPalette.metricRose.resolve()
+    val rose = Palette.metricRose
     ForgeTodayTile(Icons.Rounded.MonitorHeart, rose, stringResource(R.string.forge_live), bpm?.toString(), "bpm",
                    if (bpm == null) stringResource(if (connected) R.string.forge_w_waiting_pulse else R.string.forge_w_strap_not_connected) else null,
                    "", dense, modifier.clickable(role = Role.Button, onClick = onOpen), trend = curve)
@@ -1937,7 +1938,7 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
     val drunk = week.filter { it > 0 }
     val goal = rememberWaterGoal(viewModel)?.toDouble()?.takeIf { it > 0 }
     androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides (total == null)) {
-        ForgeTodayTile(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), stringResource(R.string.forge_w_hydration),
+        ForgeTodayTile(Icons.Rounded.WaterDrop, Palette.metricCyan, stringResource(R.string.forge_w_hydration),
                        total?.let { com.noop.core.CoreWater.total(it, units, goal).value }, amount(0.0).unit,
                        // Over two columns the week's drinks per day, over the days that have any.
                        if (detailed && drunk.isNotEmpty())

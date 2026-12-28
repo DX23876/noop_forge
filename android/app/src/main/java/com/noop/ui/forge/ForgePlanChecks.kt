@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +76,7 @@ internal fun PlanChecksCards(checks: PlanChecks, t: Map<String, String>, onAnswe
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         checks.lighter?.let { lighter ->
-            val tint = ForgeTokens.StrandPalette.metricCyan.resolve()
+            val tint = Palette.metricCyan
             CheckCard(Icons.Rounded.TrendingDown, tint, tx("lighter_title")) {
                 Text(tx("lighter_body").replace("{0}", lighter.names.joinToString(", ")), style = Forge.type.subhead,
                      color = Forge.colors.text)
@@ -90,7 +91,7 @@ internal fun PlanChecksCards(checks: PlanChecks, t: Map<String, String>, onAnswe
             }
         }
         checks.test?.let { test ->
-            val tint = ForgeTokens.StrandPalette.metricAmber.resolve()
+            val tint = Palette.metricAmber
             CheckCard(Icons.Rounded.Scale, tint, tx("test_title")) {
                 Text(tx("test_body"), style = Forge.type.subhead, color = Forge.colors.text)
                 test.suggestions.forEach { s ->

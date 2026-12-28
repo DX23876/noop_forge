@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.Palette
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -462,16 +463,14 @@ internal fun DashboardMetricStrip(cards: List<DashboardCard>, d: DashboardDay, o
 
 /** iOS `TrendsMetricStrip.tint`. */
 @Composable
-internal fun cardTint(card: DashboardCard): Color = with(ForgeTokens.StrandPalette) {
-    when (card) {
-        DashboardCard.HRV -> metricPurple.resolve()
-        DashboardCard.RESTING_HR, DashboardCard.WEIGHT -> metricRose.resolve()
-        DashboardCard.SKIN_TEMP, DashboardCard.CALORIES -> metricAmber.resolve()
-        DashboardCard.SLEEP -> Forge.colors.rest
-        DashboardCard.STRESS -> Forge.colors.effort
-        DashboardCard.FITNESS_AGE, DashboardCard.VO2MAX, DashboardCard.VITALITY -> Forge.colors.charge
-        else -> metricCyan.resolve()
-    }
+internal fun cardTint(card: DashboardCard): Color = when (card) {
+    DashboardCard.HRV -> Palette.metricPurple
+    DashboardCard.RESTING_HR, DashboardCard.WEIGHT -> Palette.metricRose
+    DashboardCard.SKIN_TEMP, DashboardCard.CALORIES -> Palette.metricAmber
+    DashboardCard.SLEEP -> Forge.colors.rest
+    DashboardCard.STRESS -> Forge.colors.effort
+    DashboardCard.FITNESS_AGE, DashboardCard.VO2MAX, DashboardCard.VITALITY -> Forge.colors.charge
+    else -> Palette.metricCyan
 }
 
 /** The card's figure for the shown day, as `TrendsMetricStrip.valueText` and the dashboards' resolver give it. */
