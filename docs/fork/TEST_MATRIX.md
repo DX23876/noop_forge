@@ -96,7 +96,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | File | Count |
 |---|---|
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoachEvidenceDumpTests.swift` | 1 |
-| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 2 |
+| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 3 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreFontInspectTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreReadMeasurementTests.swift` | 2 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreSqlLimitTests.swift` | 1 |

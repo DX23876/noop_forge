@@ -181,8 +181,8 @@ struct LabScan {
         var best = 0.0, most = -1.0
         for step in -40...40 {
             let slope = Double(step) * 0.002
-            var rows: [Int: Double] = [:]
-            for word in words where word.height >= print * 0.6 { rows[Int(((word.y + word.height / 2 - word.x * slope) / (print * 0.4)).rounded()), default: 0] += 1 }
+            var rows: [Double: Double] = [:]
+            for word in words where word.height >= print * 0.6 { rows[((word.y + word.height / 2 - word.x * slope) / (print * 0.4)).rounded(), default: 0] += 1 }
             let score = rows.values.reduce(0) { $0 + $1 * $1 } - abs(slope)
             if score > most { most = score; best = slope }
         }

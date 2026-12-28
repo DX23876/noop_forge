@@ -313,7 +313,7 @@ public enum SpokenText {
             if case .number(let value, let weak, let spelled) = piece.kind, !weak, value == value.rounded() {
                 // "eighty two point five", "zwei Komma zwei fünf".
                 if i + 2 < pieces.count, case .mark(".") = pieces[i + 1].kind, case .number(let first, false, _) = pieces[i + 2].kind,
-                   first == first.rounded() {
+                   first == first.rounded(), first < 1_000_000 {
                     var digits = String(Int(first)), end = i + 2
                     while end + 1 < pieces.count, first < 10, case .number(let next, false, true) = pieces[end + 1].kind, next < 10,
                           next == next.rounded(), digits.count < 3 { digits += String(Int(next)); end += 1 }

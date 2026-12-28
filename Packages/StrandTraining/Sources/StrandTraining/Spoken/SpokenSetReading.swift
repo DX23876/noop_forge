@@ -493,7 +493,7 @@ extension SpokenSet {
             case 1:
                 let value = bare[0]
                 if corrects {
-                    if reps == nil, value == value.rounded(), value <= 50 || loadKnown || !takesWeight { reps = Int(value); likely = likely || value > 30 }
+                    if reps == nil, value == value.rounded(), value < 100_000, value <= 50 || loadKnown || !takesWeight { reps = Int(value); likely = likely || value > 30 }
                     else if !loadKnown, takesWeight { load = (value, context.unit); likely = true }
                     else { throw refuse(.unclearNumber) }
                 } else if reps != nil || left != nil || seconds != nil {

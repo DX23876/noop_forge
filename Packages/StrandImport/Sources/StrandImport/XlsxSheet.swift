@@ -55,9 +55,18 @@ enum XlsxSheet {
         return Sheet(headerKeys: Set(keys.filter { !$0.isEmpty }), rows: out)
     }
 
+    /// Opened from a file of its own, never from memory: ZIPFoundation's in-memory reader traps when a damaged workbook
+    /// points past its end, a file only reads nothing there. The open file needs no name, so it is removed at once.
+    private static func archive(_ data: Data) -> Archive? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sheet-\(UUID().uuidString).xlsx")
+        defer { try? FileManager.default.removeItem(at: url) }
+        guard (try? data.write(to: url)) != nil else { return nil }
+        return try? Archive(url: url, accessMode: .read, pathEncoding: nil)
+    }
+
     /// Every worksheet as a grid of strings, in workbook (tab) order.
     static func grids(from data: Data) throws -> [[[String]]] {
-        guard let archive = try? Archive(data: data, accessMode: .read, pathEncoding: nil) else {
+        guard let archive = Self.archive(data) else {
             throw LiftProgramSheetImporter.ImportError.unreadable
         }
         // Shared strings are optional: a sheet written with inline strings has no such part.
@@ -117,7 +126,7 @@ enum XlsxSheet {
     /// One part's raw bytes, by path. Internal, for tests that need to assert on the XML itself —
     /// the shipped template's sheet protection is not visible through the parsed grid.
     static func rawPart(_ data: Data, path: String) -> Data? {
-        guard let archive = try? Archive(data: data, accessMode: .read, pathEncoding: nil) else { return nil }
+        guard let archive = Self.archive(data) else { return nil }
         return try? entryData(archive, path)
     }
 
