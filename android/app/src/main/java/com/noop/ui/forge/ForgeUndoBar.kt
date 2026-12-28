@@ -196,8 +196,10 @@ fun ForgeUndoBarHost(state: ForgeUndoState, modifier: Modifier = Modifier, commi
                 .padding(start = 16.dp, end = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically) {
-            Text(notice.message, style = Forge.type.subhead, color = colors.text, maxLines = 2,
-                 modifier = Modifier.weight(1f))
+            // A deleted item's name may be long and is cut; what went wrong is read to its end, also in large type.
+            Text(notice.message, style = Forge.type.subhead, color = colors.text,
+                 maxLines = if (notice.canUndo) 2 else Int.MAX_VALUE,
+                 modifier = Modifier.weight(1f).padding(vertical = if (notice.canUndo) 0.dp else 8.dp))
             if (notice.canUndo) {
                 TextButton(onClick = state::undo, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.forge_b_undo), style = Forge.type.subhead, color = colors.accent,

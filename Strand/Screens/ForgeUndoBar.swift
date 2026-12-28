@@ -147,7 +147,9 @@ struct ForgeUndoBar: View {
                 Text(notice.message)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .lineLimit(2)
+                    // A deleted item's name may be long and is cut; what went wrong is read to its end, also in large type.
+                    .lineLimit(notice.canUndo ? 2 : nil)
+                    .padding(.vertical, notice.canUndo ? 0 : 6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if notice.canUndo {
                     Button { queue.undo() } label: {
