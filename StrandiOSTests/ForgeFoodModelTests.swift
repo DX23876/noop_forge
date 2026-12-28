@@ -38,7 +38,8 @@ final class ForgeFoodModelTests: XCTestCase {
 
     func testAFreshModelShowsToday() {
         let model = makeModel()
-        XCTAssertEqual(model.day, Repository.localDayKey(.now))
+        // The day rolls at 04:00, so before that "today" is still the evening before.
+        XCTAssertEqual(model.day, Repository.logicalDayKey(.now))
         XCTAssertTrue(model.isToday)
         XCTAssertFalse(model.loaded)
         XCTAssertTrue(model.week.isEmpty)
