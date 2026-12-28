@@ -79,7 +79,7 @@ enum ThemeDocumentRules {
         ("line", "rating.veryHigh", "", "colors.surface"),
     ]
 
-    static let topKeys: [String] = ["background", "card", "charts", "chrome", "colors", "controls", "fonts", "header", "id", "name", "night", "order", "pageGlow", "palette", "radii", "rating", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "sleepStages", "spacing", "tabBar", "typography", "washes", "widgetSet"]
+    static let topKeys: [String] = ["age", "background", "burn", "card", "charts", "chrome", "colors", "controls", "fonts", "header", "id", "name", "night", "order", "pageGlow", "palette", "pulse", "radii", "rating", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "sleepStages", "spacing", "tabBar", "trail", "typography", "washes", "widgetSet"]
     static let requiredTopKeys: Set<String> = ["card", "colors", "fonts", "id", "name", "radii", "ring", "scheme", "spacing"]
     static let schemes: [String] = ["light", "dark", "system"]
     static let chromeColors: [String] = ["canvas", "surface", "surfaceTop", "surfaceBottom", "inset", "border", "borderHighlight", "divider"]
@@ -146,6 +146,29 @@ enum ThemeDocumentRules {
         ("night", [
             ("top", "choice", .string("standard"), ["standard", "plain", "sky", "scene"], ""),
         ]),
+        ("pulse", [
+            ("calm", "optColour", .null, [], ""),
+            ("hot", "optColour", .null, [], ""),
+            ("peak", "optColour", .null, [], ""),
+        ]),
+        ("burn", [
+            ("resting", "optColour", .null, [], ""),
+            ("everyday", "optColour", .null, [], ""),
+            ("active", "optColour", .null, [], ""),
+            ("movement", "optColour", .null, [], ""),
+            ("training", "optColour", .null, [], ""),
+        ]),
+        ("age", [
+            ("young", "optColour", .null, [], ""),
+            ("youngDeep", "optColour", .null, [], ""),
+            ("old", "optColour", .null, [], ""),
+        ]),
+        ("trail", [
+            ("style", "choice", .string("line"), ["line", "ember", "thread", "strokes"], ""),
+            ("width", "number", .number(8), [], "trailWidth"),
+            ("glow", "number", .number(0), [], "opacity"),
+            ("asleep", "optColour", .null, [], ""),
+        ]),
     ]
     static let sleepStages: [String] = ["awake", "rem", "light", "deep"]
     static let stageMarks: [String] = ["plain", "height", "pattern"]
@@ -155,7 +178,7 @@ enum ThemeDocumentRules {
     static let backgroundDefault = "none"
     static let tabBarDefaults: [(String, ThemeJSON)] = [("fillOpacity", .null), ("strokeOpacity", .null), ("contentFade", .number(0)), ("tint", .string("accent"))]
     static let typographyDefaults: [(String, ThemeJSON)] = [("headerTitleScale", .number(1)), ("unitScale", .null), ("unitWeight", .null), ("unitTone", .null), ("figureWeightStep", .number(1)), ("figureScale", .number(1))]
-    static let limits: [String: ClosedRange<Double>] = ["radius": 0...32, "spacing": 0...40, "tracking": -2...4, "borderWidth": 0...4, "opacity": 0...1, "ringThickness": 0.5...2, "glowHeight": 0.1...1, "contentFade": 0...160, "titleScale": 1...2, "unitScale": 0.3...1, "figureScale": 0.8...1.4, "chartLineWidth": 1...5, "chartGridWidth": 0...2, "chartRangeOpacity": 0.08...0.5, "chartPastOpacity": 0.2...1, "chartBarRadius": 0...12]
+    static let limits: [String: ClosedRange<Double>] = ["radius": 0...32, "spacing": 0...40, "tracking": -2...4, "borderWidth": 0...4, "opacity": 0...1, "ringThickness": 0.5...2, "glowHeight": 0.1...1, "contentFade": 0...160, "titleScale": 1...2, "unitScale": 0.3...1, "figureScale": 0.8...1.4, "chartLineWidth": 1...5, "chartGridWidth": 0...2, "chartRangeOpacity": 0.08...0.5, "chartPastOpacity": 0.2...1, "chartBarRadius": 0...12, "trailWidth": 3...28]
     static let scripts: [String] = ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"]
     /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`).
     static let languageScripts: [String: [String]] = ["az": ["latin-ext"], "be": ["cyrillic"], "bg": ["cyrillic"], "bs": ["latin-ext"], "cs": ["latin-ext"], "cy": ["latin-ext"], "el": ["greek"], "eo": ["latin-ext"], "et": ["latin-ext"], "hr": ["latin-ext"], "hu": ["latin-ext"], "kk": ["cyrillic"], "ky": ["cyrillic"], "lt": ["latin-ext"], "lv": ["latin-ext"], "mk": ["cyrillic"], "mn": ["cyrillic"], "mt": ["latin-ext"], "pl": ["latin-ext"], "ro": ["latin-ext"], "ru": ["cyrillic"], "sk": ["latin-ext"], "sl": ["latin-ext"], "sr": ["cyrillic"], "tg": ["cyrillic"], "tr": ["latin-ext"], "uk": ["cyrillic"], "vi": ["vietnamese"]]

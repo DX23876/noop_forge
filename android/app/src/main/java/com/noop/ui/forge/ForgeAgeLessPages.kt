@@ -311,9 +311,9 @@ private fun AgeLessIllustration() {
     val still = rememberPoseStill()
     val drawn = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(still) { if (still) drawn.snapTo(1f) else drawn.animateTo(1f, tween(1_600, easing = FastOutSlowInEasing)) }
-    val young = ForgeTokens.StrandPalette.agelessYoung.resolve()
-    val deep = ForgeTokens.StrandPalette.agelessYoungDeep.resolve()
-    val warm = ForgeTokens.StrandPalette.agelessOld.resolve()
+    val young = ThemeAge.young.resolve()
+    val deep = ThemeAge.youngDeep.resolve()
+    val warm = ThemeAge.old.resolve()
     Canvas(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(Forge.colors.surface)
                .clearAndSetSemantics { }) {
         val w = size.width

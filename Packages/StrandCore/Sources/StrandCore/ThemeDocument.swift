@@ -617,6 +617,7 @@ private struct Checker {
                 case "bool": return c.bool(value, path)
                 case "number": return c.number(value, path, limit: rule.limit)
                 case "optNumber": return c.optionalNumber(value, path, limit: rule.limit)
+                case "optColour": return value == .null ? .null : c.colour(value, path)
                 case "optChoice": return c.optionalChoice(value, path, rule.options)
                 default: return c.choice(value, path, rule.options)
                 }

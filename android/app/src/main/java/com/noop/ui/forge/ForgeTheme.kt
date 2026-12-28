@@ -420,6 +420,7 @@ data class Theme(
      */
     val charts: ThemeCharts? = null, val sleepStages: ThemeSleepStages? = null, val rating: ThemeRating? = null,
     val header: ThemeHeader? = null, val night: ThemeNight? = null,
+    val pulse: ThemePulse? = null, val burn: ThemeBurn? = null, val age: ThemeAge? = null, val trail: ThemeTrail? = null,
     /** What a page stands on, by name ([ThemeBackdropKind]); null is `none`. */
     val background: String? = null,
     /**

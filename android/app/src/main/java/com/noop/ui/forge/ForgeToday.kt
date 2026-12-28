@@ -994,7 +994,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
                                         s.everyday?.takeIf { it > 0 }?.let { StudioText.t("Everyday") + " " + kcal(it) },
                                         StudioText.t("Active") + " " + kcal(active)).joinToString(" · ")
                       else if (s.total != null) StudioText.t("Burned so far") else null,
-                      ForgeTokens.StrandPalette.forgeEnergyActive.resolve(),
+                      ThemeBurn.active.resolve(),
                       foot = ForgeEnergyParts.of(s)?.let { ForgeTileFoot.Energy(it) }) { open = true }
         if (open) ForgeOverlayPage(onDismiss = { open = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeEnergyDetailPage(onBack = { open = false }) }
@@ -1004,7 +1004,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
     if (ForgeDesign.preview) {
         // The new design's card, as iOS's ForgeEnergyWidget: the total, one bar of its parts against a usual day, and each
         // part with its figure; before anything is measured one quiet line.
-        val activeTint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+        val activeTint = ThemeBurn.active.resolve()
         ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = true }, wash = activeTint) {
             ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
             Spacer(Modifier.height(ForgeMetrics.space3))
@@ -1025,9 +1025,9 @@ internal fun TodayEnergy(compact: TileSize? = null) {
                 }
                 Spacer(Modifier.height(ForgeMetrics.space2))
                 listOfNotNull(
-                    Triple(ForgeTokens.StrandPalette.forgeEnergyResting.resolve(), StudioText.t("Resting"), s.basal),
+                    Triple(ThemeBurn.resting.resolve(), StudioText.t("Resting"), s.basal),
                     s.everyday?.takeIf { it > 0 }?.let {
-                        Triple(ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve(), StudioText.t("Everyday"), it)
+                        Triple(ThemeBurn.everyday.resolve(), StudioText.t("Everyday"), it)
                     },
                     Triple(activeTint, StudioText.t("Active"), s.active),
                 ).forEachIndexed { i, (tint, label, v) ->

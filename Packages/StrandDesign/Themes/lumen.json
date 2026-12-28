@@ -227,5 +227,22 @@
   "scriptFallbacks": {
     "cyrillic": "Onest"
   },
-  "widgetSet": "lumen"
+  "widgetSet": "lumen",
+  "pulse": {
+    "calm": {"light": "#9DBAD6", "dark": "#3C5F86"}, "hot": {"light": "#1F7FD0", "dark": "#5DB4FF"},
+    "peak": {"light": "#0B3F78", "dark": "#EAF6FF"}
+  },
+  "burn": {
+    "resting": {"light": "#1F7FB8", "dark": "#4FB3EA"},
+    "everyday": {"light": "#7FB6D6", "dark": "#A9D8F2"},
+    "active": {"light": "#B97A1E", "dark": "#F2B45C"},
+    "movement": {"light": "#C99A3A", "dark": "#F7CD8F"},
+    "training": {"light": "#A35F12", "dark": "#E89A3C"}
+  },
+  "age": {
+    "young": {"light": "#1B8A9A", "dark": "#5CC6D4"},
+    "youngDeep": {"light": "#5A68B8", "dark": "#8B99D6"},
+    "old": {"light": "#B84A5A", "dark": "#E07A88"}
+  },
+  "trail": {"style": "thread", "width": 20, "glow": 0.55, "asleep": {"light": "#A9A6D8", "dark": "#5A56A0"}}
 }

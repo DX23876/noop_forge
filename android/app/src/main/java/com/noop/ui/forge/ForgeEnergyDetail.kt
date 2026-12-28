@@ -297,11 +297,11 @@ private fun Hero(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail, eaten:
             }
             if (s.total != null || eaten != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Figure(ForgeTokens.StrandPalette.forgeEnergyResting.resolve(), stringResource(R.string.forge_en_resting), s.basal, Modifier.weight(1f))
+                    Figure(ThemeBurn.resting.resolve(), stringResource(R.string.forge_en_resting), s.basal, Modifier.weight(1f))
                     if ((s.everyday ?: 0.0) > 0) {
-                        Figure(ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve(), stringResource(R.string.forge_en_everyday), s.everyday, Modifier.weight(1f))
+                        Figure(ThemeBurn.everyday.resolve(), stringResource(R.string.forge_en_everyday), s.everyday, Modifier.weight(1f))
                     }
-                    Figure(ForgeTokens.StrandPalette.forgeEnergyActive.resolve(), stringResource(R.string.forge_en_active), s.active, Modifier.weight(1f))
+                    Figure(ThemeBurn.active.resolve(), stringResource(R.string.forge_en_active), s.active, Modifier.weight(1f))
                     if (eaten != null) Figure(colors.charge, stringResource(R.string.forge_en_eaten), eaten, Modifier.weight(1f))
                 }
             }
@@ -360,9 +360,9 @@ private fun Figure(color: Color, title: String, value: Double?, modifier: Modifi
 @Composable
 private fun EnergyRing(resting: Double?, everyday: Double?, active: Double?, total: Double?, usual: Double?, modifier: Modifier) {
     val colors = Forge.colors
-    val rest = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
-    val daily = ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve()
-    val act = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+    val rest = ThemeBurn.resting.resolve()
+    val daily = ThemeBurn.everyday.resolve()
+    val act = ThemeBurn.active.resolve()
     val track = act.copy(alpha = 0.16f)
     val scale = maxOf(usual ?: 0.0, total ?: 0.0, 1.0)
     val split = resting != null && active != null && resting + active > 0
@@ -438,7 +438,7 @@ private fun Parts(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail) {
     if (total <= 0) return
     EnergySection(stringResource(R.string.forge_en_where))
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-        PartRow(Icons.Rounded.Hotel, ForgeTokens.StrandPalette.forgeEnergyResting.resolve(), stringResource(R.string.forge_en_basal),
+        PartRow(Icons.Rounded.Hotel, ThemeBurn.resting.resolve(), stringResource(R.string.forge_en_basal),
                 s.basal ?: s.bmr24h, s.basal?.let { it / total })
         HubDivider()
         val everyday = s.everyday
@@ -447,16 +447,16 @@ private fun Parts(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail) {
                 "\n\n" + stringResource(if (s.digestionFromLog) R.string.forge_en_digest_logged else R.string.forge_en_digest_standard,
                                           kotlin.math.round(kcal).toInt())
             } ?: ""
-            PartRow(Icons.Rounded.Weekend, ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve(),
+            PartRow(Icons.Rounded.Weekend, ThemeBurn.everyday.resolve(),
                     stringResource(R.string.forge_en_everyday), everyday, everyday / total,
                     info = { ExplainerInfoButton(R.string.forge_en_everyday,
                                                  stringResource(R.string.forge_en_everyday_explain) + digestion) { ExplainerEverydayBars() } })
             HubDivider()
         }
-        PartRow(Icons.AutoMirrored.Rounded.DirectionsWalk, ForgeTokens.StrandPalette.forgeEnergyMovement.resolve(),
+        PartRow(Icons.AutoMirrored.Rounded.DirectionsWalk, ThemeBurn.movement.resolve(),
                 stringResource(R.string.forge_en_movement), movement, movement / total)
         HubDivider()
-        PartRow(Icons.Rounded.Dumbbell, ForgeTokens.StrandPalette.forgeEnergyTraining.resolve(),
+        PartRow(Icons.Rounded.Dumbbell, ThemeBurn.training.resolve(),
                 stringResource(R.string.forge_en_training), training, training / total)
     }
 }
@@ -503,7 +503,7 @@ private fun PartRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint:
 @Composable
 private fun EmptyCard(isToday: Boolean) {
     val colors = Forge.colors
-    val tint = ForgeArea.ENERGY.accent(or = ForgeTokens.StrandPalette.forgeEnergyActive.resolve())
+    val tint = ForgeArea.ENERGY.accent(or = ThemeBurn.active.resolve())
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
@@ -522,9 +522,9 @@ private fun EmptyCard(isToday: Boolean) {
 @Composable
 private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (String) -> Unit, onDay: (String) -> Unit) {
     val colors = Forge.colors
-    val rest = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
-    val daily = ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve()
-    val act = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+    val rest = ThemeBurn.resting.resolve()
+    val daily = ThemeBurn.everyday.resolve()
+    val act = ThemeBurn.active.resolve()
     // Finished days only: d.today is the logical day (04:00 roll), so the calendar row after midnight is younger still.
     val days = d.summaries.filter { it.day < d.today }.sortedBy { it.day }
     data class Bar(val day: String, val parts: List<Pair<Double, Color>>)
@@ -722,7 +722,7 @@ private fun RateCard(d: CoreEnergyDetail.Detail, isToday: Boolean, comparison: S
             else -> R.string.forge_ed_7d
         }
         Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LineKey(ForgeTokens.StrandPalette.forgeEnergyActive.resolve(), StudioText.t(if (isToday) "Today" else "This day"))
+            LineKey(ThemeBurn.active.resolve(), StudioText.t(if (isToday) "Today" else "This day"))
             if (d.comparisonPoints.isNotEmpty()) LineKey(Forge.colors.textTertiary, stringResource(reference))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -752,9 +752,9 @@ private fun LineKey(color: Color, name: String) {
 @Composable
 private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEnergyDetail.Band>,
                       comparison: List<CoreEnergyDetail.Point>) {
-    val energy = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+    val energy = ThemeBurn.active.resolve()
     val reference = Forge.colors.textTertiary
-    val training = ForgeTokens.StrandPalette.forgeEnergyTraining.resolve()
+    val training = ThemeBurn.training.resolve()
     val bandColor = training.copy(alpha = 0.16f)
     val badge = Forge.colors.inset
     val icons = bands.map { androidx.compose.ui.graphics.vector.rememberVectorPainter(com.noop.ui.sportIcon(it.sport)) }

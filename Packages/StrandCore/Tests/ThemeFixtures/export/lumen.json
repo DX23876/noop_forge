@@ -1,4 +1,40 @@
 {
+  "age": {
+    "old": {
+      "dark": "#E07A88",
+      "light": "#B84A5A"
+    },
+    "young": {
+      "dark": "#5CC6D4",
+      "light": "#1B8A9A"
+    },
+    "youngDeep": {
+      "dark": "#8B99D6",
+      "light": "#5A68B8"
+    }
+  },
+  "burn": {
+    "active": {
+      "dark": "#F2B45C",
+      "light": "#B97A1E"
+    },
+    "everyday": {
+      "dark": "#A9D8F2",
+      "light": "#7FB6D6"
+    },
+    "movement": {
+      "dark": "#F7CD8F",
+      "light": "#C99A3A"
+    },
+    "resting": {
+      "dark": "#4FB3EA",
+      "light": "#1F7FB8"
+    },
+    "training": {
+      "dark": "#E89A3C",
+      "light": "#A35F12"
+    }
+  },
   "card": {
     "borderOpacity": 0.08,
     "borderWidth": 0.75,
@@ -347,6 +383,20 @@
       }
     }
   },
+  "pulse": {
+    "calm": {
+      "dark": "#3C5F86",
+      "light": "#9DBAD6"
+    },
+    "hot": {
+      "dark": "#5DB4FF",
+      "light": "#1F7FD0"
+    },
+    "peak": {
+      "dark": "#EAF6FF",
+      "light": "#0B3F78"
+    }
+  },
   "radii": {
     "button": 16,
     "card": 22,
@@ -431,6 +481,15 @@
     "fillOpacity": 0.94,
     "strokeOpacity": 0.08,
     "tint": "accent"
+  },
+  "trail": {
+    "asleep": {
+      "dark": "#5A56A0",
+      "light": "#A9A6D8"
+    },
+    "glow": 0.55,
+    "style": "thread",
+    "width": 20
   },
   "typography": {
     "figureScale": 1,

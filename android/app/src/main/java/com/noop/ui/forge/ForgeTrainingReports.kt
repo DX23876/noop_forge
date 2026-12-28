@@ -372,8 +372,8 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
             OverlineHeader(stringResource(R.string.forge_report_intensity), stringResource(R.string.forge_report_time_in_zone))
             ForgeCard(Modifier.fillMaxWidth()) {
                 val total = zones.minutes.sum()
-                val colors = listOf(ForgeTokens.StrandPalette.cZone1, ForgeTokens.StrandPalette.cZone2,
-                    ForgeTokens.StrandPalette.cZone3, ForgeTokens.StrandPalette.cZone4, ForgeTokens.StrandPalette.cZone5)
+                val colors = listOf(ThemeZones.of(1), ThemeZones.of(2),
+                    ThemeZones.of(3), ThemeZones.of(4), ThemeZones.of(5))
                 zones.minutes.forEachIndexed { index, value ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -540,10 +540,10 @@ internal fun PaceZonesCard(t: com.noop.core.CoreTrainingReports.RunTimes, units:
             val span = maxOf(1.0, slowest - fastest)
             t.paces.forEach { pace ->
                 val (icon, tint) = when (pace.zone) {
-                    "easy" -> Icons.Rounded.Spa to ForgeTokens.StrandPalette.zone2.resolve()
-                    "marathon" -> Icons.Rounded.DirectionsRun to ForgeTokens.StrandPalette.zone3.resolve()
-                    "threshold" -> Icons.Rounded.LocalFireDepartment to ForgeTokens.StrandPalette.zone4.resolve()
-                    else -> Icons.Rounded.Bolt to ForgeTokens.StrandPalette.zone5.resolve()
+                    "easy" -> Icons.Rounded.Spa to ThemeZones.of(2).resolve()
+                    "marathon" -> Icons.Rounded.DirectionsRun to ThemeZones.of(3).resolve()
+                    "threshold" -> Icons.Rounded.LocalFireDepartment to ThemeZones.of(4).resolve()
+                    else -> Icons.Rounded.Bolt to ThemeZones.of(5).resolve()
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically) {

@@ -148,6 +148,23 @@ final class ThemeRolesTests: XCTestCase {
         XCTAssertEqual(Set(colours).count, 5)
     }
 
+    // MARK: Pulse and trail
+
+    func testAPulseHasTheThemesColoursOnEveryCurveAndTheAppsWithoutAll() {
+        let tone = { ThemeColorPair(light: $0, dark: $0) }
+        let levels = ThemePulse(calm: tone("#000000"), hot: tone("#306090"), peak: tone("#FFFFFF")).levels
+        XCTAssertEqual(levels?.map(\.light), ["#000000", "#102030", "#204060", "#306090", "#98B0C8", "#FFFFFF"])
+        XCTAssertNil(ThemePulse(calm: tone("#000000"), hot: tone("#306090")).levels)
+        XCTAssertNil(ThemeCatalog.colorful.pulse, "the standard look keeps the scale from blue to red")
+    }
+
+    func testEveryBundledThemeWithItsOwnLookDrawsTheTrailInItsOwnMaterial() {
+        let styles = ThemeCatalog.all.filter { $0.id != "colorful" }.map { $0.trail?.style }
+        XCTAssertFalse(styles.contains(nil))
+        XCTAssertEqual(Set(styles).count, styles.count)
+        for theme in ThemeCatalog.all where theme.trail != nil { XCTAssertNotNil(theme.pulse?.levels, theme.id) }
+    }
+
     // MARK: Header and night
 
     func testTheHeaderRoleReachesTheSharedFigures() throws {

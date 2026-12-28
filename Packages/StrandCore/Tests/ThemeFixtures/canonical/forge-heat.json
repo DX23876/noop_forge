@@ -1,4 +1,18 @@
 {
+  "age": {
+    "old": {
+      "dark": "#FF6A3D",
+      "light": "#B03A1C"
+    },
+    "young": {
+      "dark": "#9DB8CC",
+      "light": "#5F7F99"
+    },
+    "youngDeep": {
+      "dark": "#6E93B3",
+      "light": "#3B5A78"
+    }
+  },
   "card": {
     "borderOpacity": 0.2,
     "borderWidth": 0.75,
@@ -352,6 +366,20 @@
       }
     }
   },
+  "pulse": {
+    "calm": {
+      "dark": "#6B2E17",
+      "light": "#E0AE93"
+    },
+    "hot": {
+      "dark": "#FF4D00",
+      "light": "#FF4D00"
+    },
+    "peak": {
+      "dark": "#FFE2B8",
+      "light": "#A82700"
+    }
+  },
   "radii": {
     "button": 16,
     "card": 20,
@@ -455,6 +483,15 @@
     "fillOpacity": 0.94,
     "strokeOpacity": 0.16,
     "tint": "accent"
+  },
+  "trail": {
+    "asleep": {
+      "dark": "#46566B",
+      "light": "#A3B2C3"
+    },
+    "glow": 0.8,
+    "style": "ember",
+    "width": 16
   },
   "typography": {
     "figureScale": 1,

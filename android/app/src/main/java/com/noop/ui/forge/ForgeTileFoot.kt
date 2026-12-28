@@ -92,9 +92,9 @@ internal fun ForgeShareBar(share: Double, tint: Color, height: Dp = 8.dp) {
 internal fun ForgeEnergyBar(parts: ForgeEnergyParts, height: Dp = 10.dp) {
     val track = trackColor()
     val mark = Forge.colors.text
-    val tints = listOf(ForgeTokens.StrandPalette.forgeEnergyResting.resolve(),
-                       ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve(),
-                       ForgeTokens.StrandPalette.forgeEnergyActive.resolve())
+    val tints = listOf(ThemeBurn.resting.resolve(),
+                       ThemeBurn.everyday.resolve(),
+                       ThemeBurn.active.resolve())
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val r = CornerRadius(size.height / 2)
         val scale = maxOf(parts.scale, 1.0)

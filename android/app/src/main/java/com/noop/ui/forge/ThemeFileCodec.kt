@@ -197,6 +197,18 @@ internal object ThemeFileCodec {
                         figureWidth = themeRaw<ThemeFigureWidth>(k.optText("figureWidth")) ?: d.figureWidth)
         }
         val night = o.optJSONObject("night")?.let { ThemeNight(themeRaw<ThemeNightTop>(it.optText("top")) ?: ThemeDefaults.NIGHT_TOP) }
+        fun optTone(k: JSONObject, key: String) = if (k.isNull(key)) null else k.pair(key)
+        val pulse = o.optJSONObject("pulse")?.let { ThemePulse(optTone(it, "calm"), optTone(it, "hot"), optTone(it, "peak")) }
+        val burn = o.optJSONObject("burn")?.let {
+            ThemeBurn(optTone(it, "resting"), optTone(it, "everyday"), optTone(it, "active"), optTone(it, "movement"), optTone(it, "training"))
+        }
+        val age = o.optJSONObject("age")?.let { ThemeAge(optTone(it, "young"), optTone(it, "youngDeep"), optTone(it, "old")) }
+        val trail = o.optJSONObject("trail")?.let { k ->
+            val d = ThemeTrail.STANDARD
+            ThemeTrail(style = themeRaw<ThemeTrailStyle>(k.optText("style")) ?: d.style,
+                       width = k.num("width", d.width).coerceIn(ThemeLimits.trailWidth), glow = k.num("glow", d.glow).coerceIn(ThemeLimits.opacity),
+                       asleep = optTone(k, "asleep"))
+        }
         val standard = ThemeCatalog.colorful.colors
         val dataDefault = colors.charge == standard.charge && colors.effort == standard.effort && colors.rest == standard.rest &&
             colors.chargeInk == standard.chargeInk && colors.effortInk == standard.effortInk && colors.restInk == standard.restInk
@@ -211,7 +223,7 @@ internal object ThemeFileCodec {
             scene = scene, chrome = chrome, pageGlow = pageGlow, tabBar = tabBar, palette = palette, controls = controls,
             sectionLabel = sectionLabel, scriptFallbacks = fallbacks, typography = typography,
             widgetSet = o.optText("widgetSet"), charts = charts, sleepStages = sleepStages, rating = rating, header = header,
-            night = night, background = o.optText("background"), dataColorsAreDefault = dataDefault,
+            night = night, pulse = pulse, burn = burn, age = age, trail = trail, background = o.optText("background"), dataColorsAreDefault = dataDefault,
         )
     }
 
@@ -382,6 +394,19 @@ internal object ThemeFileCodec {
                 .put("figureWeight", k.figureWeight?.let(weightNames::getValue) ?: JSONObject.NULL))
         }
         theme.night?.let { out.put("night", JSONObject().put("top", it.top.raw)) }
+        fun tone(c: ForgeColor?): Any = c?.let(::pair) ?: JSONObject.NULL
+        theme.pulse?.let { out.put("pulse", JSONObject().put("calm", tone(it.calm)).put("hot", tone(it.hot)).put("peak", tone(it.peak))) }
+        theme.burn?.let {
+            out.put("burn", JSONObject().put("resting", tone(it.resting)).put("everyday", tone(it.everyday)).put("active", tone(it.active))
+                .put("movement", tone(it.movement)).put("training", tone(it.training)))
+        }
+        theme.age?.let {
+            out.put("age", JSONObject().put("young", tone(it.young)).put("youngDeep", tone(it.youngDeep)).put("old", tone(it.old)))
+        }
+        theme.trail?.let { k ->
+            out.put("trail", JSONObject().put("style", k.style.raw).put("width", n(k.width)).put("glow", n(k.glow))
+                .put("asleep", tone(k.asleep)))
+        }
         theme.background?.let { out.put("background", it) }
         return out
     }

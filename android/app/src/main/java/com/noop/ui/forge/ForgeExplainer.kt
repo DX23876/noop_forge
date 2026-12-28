@@ -156,8 +156,8 @@ internal fun ExplainerNightStages() {
 @Composable
 internal fun ExplainerEnergyBars() {
     val c = Forge.colors
-    val resting = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
-    val active = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
+    val resting = ThemeBurn.resting.resolve()
+    val active = ThemeBurn.active.resolve()
     ExplainerPanel(active, 150.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EnergyRow(R.string.forge_ex_burned) {

@@ -337,6 +337,90 @@ data class ThemeNight(val top: ThemeNightTop = ThemeDefaults.NIGHT_TOP) {
     }
 }
 
+// The pulse
+
+/** The one scale every pulse is coloured on (iOS `ThemePulse`): the resting pulse, zone 3 and zone 5. */
+@Immutable
+data class ThemePulse(val calm: ForgeColor? = null, val hot: ForgeColor? = null, val peak: ForgeColor? = null) {
+    /** The scale's six steps, level 0 to 5; null without all three colours. */
+    val levels: List<ForgeColor>? get() {
+        val a = calm ?: return null; val b = hot ?: return null; val c = peak ?: return null
+        return listOf(a, mix(a, b, 1.0 / 3), mix(a, b, 2.0 / 3), b, mix(b, c, 0.5), c)
+    }
+
+    companion object {
+        val STANDARD = ThemePulse()
+        val activeLevels: List<ForgeColor>? get() = activeTheme()?.pulse?.levels
+
+        private fun mix(a: ForgeColor, b: ForgeColor, share: Double) = ForgeColor(mix(a.light, b.light, share), mix(a.dark, b.dark, share))
+        private fun mix(a: Long, b: Long, share: Double): Long = listOf(16, 8, 0).fold(0xFFL) { out, shift ->
+            val x = (a shr shift and 0xFF).toDouble(); val y = (b shr shift and 0xFF).toDouble()
+            (out shl 8) or Math.round(x + (y - x) * share)
+        }
+    }
+}
+
+/** The five training zones: the theme's pulse scale, else the app's own (iOS `StrandPalette.zone1` to `zone5`). */
+object ThemeZones {
+    fun of(zone: Int): ForgeColor = ThemePulse.activeLevels?.get(zone.coerceIn(1, 5)) ?: with(ForgeTokens.StrandPalette) {
+        listOf(zone1, zone2, zone3, zone4, zone5)[zone.coerceIn(1, 5) - 1]
+    }
+}
+
+/** The parts of a day's energy, the theme's or the app's own fire tones (iOS `ThemeBurn`). */
+@Immutable
+data class ThemeBurn(
+    val resting: ForgeColor? = null, val everyday: ForgeColor? = null, val active: ForgeColor? = null,
+    val movement: ForgeColor? = null, val training: ForgeColor? = null,
+) {
+    companion object {
+        val STANDARD = ThemeBurn()
+        private val own get() = activeTheme()?.burn ?: STANDARD
+        val resting: ForgeColor get() = own.resting ?: ForgeTokens.StrandPalette.forgeEnergyResting
+        val everyday: ForgeColor get() = own.everyday ?: ForgeTokens.StrandPalette.forgeEnergyEveryday
+        val active: ForgeColor get() = own.active ?: ForgeTokens.StrandPalette.forgeEnergyActive
+        val movement: ForgeColor get() = own.movement ?: ForgeTokens.StrandPalette.forgeEnergyMovement
+        val training: ForgeColor get() = own.training ?: ForgeTokens.StrandPalette.forgeEnergyTraining
+    }
+}
+
+/** Body age, the theme's colours or the app's own (iOS `ThemeAge`). */
+@Immutable
+data class ThemeAge(val young: ForgeColor? = null, val youngDeep: ForgeColor? = null, val old: ForgeColor? = null) {
+    companion object {
+        val STANDARD = ThemeAge()
+        private val own get() = activeTheme()?.age ?: STANDARD
+        val young: ForgeColor get() = own.young ?: ForgeTokens.StrandPalette.agelessYoung
+        val youngDeep: ForgeColor get() = own.youngDeep ?: ForgeTokens.StrandPalette.agelessYoungDeep
+        val old: ForgeColor get() = own.old ?: ForgeTokens.StrandPalette.agelessOld
+    }
+}
+
+// The day page's line
+
+/** The material the day page's line is drawn in (iOS `ThemeTrailStyle`). */
+enum class ThemeTrailStyle(override val raw: String) : ThemeRaw {
+    LINE("line"),
+    /** Glowing ember, wide and bright where the pulse was high. */
+    EMBER("ember"),
+    /** Fine strands of light that open with the pulse. */
+    THREAD("thread"),
+    /** Short strokes across, longer with the pulse. */
+    STROKES("strokes"),
+}
+
+/** The line of the day page, the wearer's pulse from top to bottom (iOS `ThemeTrail`). */
+@Immutable
+data class ThemeTrail(
+    val style: ThemeTrailStyle = ThemeDefaults.TRAIL_STYLE, val width: Float = ThemeDefaults.TRAIL_WIDTH,
+    val glow: Float = ThemeDefaults.TRAIL_GLOW, val asleep: ForgeColor? = null,
+) {
+    companion object {
+        val STANDARD = ThemeTrail()
+        val active: ThemeTrail get() = activeTheme()?.trail ?: STANDARD
+    }
+}
+
 // Corner steps
 
 /**

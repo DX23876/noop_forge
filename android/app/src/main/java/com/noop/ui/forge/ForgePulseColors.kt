@@ -7,12 +7,12 @@ import androidx.compose.ui.graphics.lerp
 
 /**
  * Fork (DX23876): the pulse colours every Forge heart curve is drawn in, the twin of iOS `StrandPalette.pulseColor`
- * and `pulseGradient`. The six steps are design tokens (`pulse0`..`pulse5`); the level of a bpm (0..5) comes from the
+ * and `pulseGradient`. The six steps are the theme's (`ThemePulse`), else design tokens (`pulse0`..`pulse5`); the level of a bpm (0..5) comes from the
  * core (`CoreForgeDisplay.pulseLevels`), or from the night's own range on the Sleep tab. Presentation only.
  */
 object ForgePulseColors {
     @Composable
-    fun steps(): List<Color> = with(ForgeTokens.StrandPalette) {
+    fun steps(): List<Color> = ThemePulse.activeLevels?.map { it.resolve() } ?: with(ForgeTokens.StrandPalette) {
         listOf(pulse0, pulse1, pulse2, pulse3, pulse4, pulse5).map { it.resolve() }
     }
 

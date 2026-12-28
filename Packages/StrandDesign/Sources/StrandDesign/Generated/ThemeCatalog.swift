@@ -180,7 +180,11 @@ public enum ThemeCatalog {
         tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, contentFade: 56, tint: .accent),
         scriptFallbacks: ["cyrillic": "Onest"],
         typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .light, unitTone: .secondary, figureWeightStep: 0, figureScale: 1),
-        widgetSet: "lumen")
+        widgetSet: "lumen",
+        pulse: ThemePulse(calm: .init(light: "#9DBAD6", dark: "#3C5F86"), hot: .init(light: "#1F7FD0", dark: "#5DB4FF"), peak: .init(light: "#0B3F78", dark: "#EAF6FF")),
+        burn: ThemeBurn(resting: .init(light: "#1F7FB8", dark: "#4FB3EA"), everyday: .init(light: "#7FB6D6", dark: "#A9D8F2"), active: .init(light: "#B97A1E", dark: "#F2B45C"), movement: .init(light: "#C99A3A", dark: "#F7CD8F"), training: .init(light: "#A35F12", dark: "#E89A3C")),
+        age: ThemeAge(young: .init(light: "#1B8A9A", dark: "#5CC6D4"), youngDeep: .init(light: "#5A68B8", dark: "#8B99D6"), old: .init(light: "#B84A5A", dark: "#E07A88")),
+        trail: ThemeTrail(style: .thread, width: 20, glow: 0.55, asleep: .init(light: "#A9A6D8", dark: "#5A56A0")))
 
     public static let forgeHeat = Theme(
         id: "forge-heat", name: "Forge", scheme: .system,
@@ -267,7 +271,10 @@ public enum ThemeCatalog {
         tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.16, contentFade: 56, tint: .accent),
         typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .regular, unitTone: .secondary, figureWeightStep: 0, figureScale: 1),
         widgetSet: "forge",
-        sleepStages: ThemeSleepStages(colors: ThemeStageColors(awake: .init(light: "#F2A25C", dark: "#FFE6CC"), rem: .init(light: "#C2602A", dark: "#F2A56B"), light: .init(light: "#8EA2BA", dark: "#7F95B0"), deep: .init(light: "#3F5877", dark: "#5A7396")), mark: .plain))
+        sleepStages: ThemeSleepStages(colors: ThemeStageColors(awake: .init(light: "#F2A25C", dark: "#FFE6CC"), rem: .init(light: "#C2602A", dark: "#F2A56B"), light: .init(light: "#8EA2BA", dark: "#7F95B0"), deep: .init(light: "#3F5877", dark: "#5A7396")), mark: .plain),
+        pulse: ThemePulse(calm: .init(light: "#E0AE93", dark: "#6B2E17"), hot: .init(light: "#FF4D00", dark: "#FF4D00"), peak: .init(light: "#A82700", dark: "#FFE2B8")),
+        age: ThemeAge(young: .init(light: "#5F7F99", dark: "#9DB8CC"), youngDeep: .init(light: "#3B5A78", dark: "#6E93B3"), old: .init(light: "#B03A1C", dark: "#FF6A3D")),
+        trail: ThemeTrail(style: .ember, width: 16, glow: 0.8, asleep: .init(light: "#A3B2C3", dark: "#46566B")))
 
     public static let anvil = Theme(
         id: "anvil", name: "Anvil", scheme: .system,
@@ -356,7 +363,11 @@ public enum ThemeCatalog {
         pageGlow: ThemePageGlow(color: .init(light: "#6FA4F0", dark: "#2C68E8"), height: 0.5, opacity: 0.24, tabs: ThemePageGlowTabs(training: .init(light: "#F2855E", dark: "#D9401A"), health: .init(light: "#EE7F9C", dark: "#C22F5E"), nutrition: .init(light: "#EDB94A", dark: "#C98A1A"))),
         tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.45, contentFade: 48, tint: .areas),
         scriptFallbacks: ["cyrillic": "Oswald"],
-        typography: ThemeTypography(headerTitleScale: 1.6, unitScale: 0.5, unitWeight: .semibold, unitTone: .secondary, figureWeightStep: 0, figureScale: 1.18))
+        typography: ThemeTypography(headerTitleScale: 1.6, unitScale: 0.5, unitWeight: .semibold, unitTone: .secondary, figureWeightStep: 0, figureScale: 1.18),
+        pulse: ThemePulse(calm: .init(light: "#8FA3BD", dark: "#4B6289"), hot: .init(light: "#BC370B", dark: "#FF7A3D"), peak: .init(light: "#7A1F00", dark: "#FFD0B0")),
+        burn: ThemeBurn(resting: .init(light: "#5A7390", dark: "#8FA9C7"), everyday: .init(light: "#93A7BE", dark: "#BDCDDF"), active: .init(light: "#BC370B", dark: "#FF7A3D"), movement: .init(light: "#D08A2C", dark: "#FFC078"), training: .init(light: "#8F2A08", dark: "#E0571F")),
+        age: ThemeAge(young: .init(light: "#3E6FA3", dark: "#7FB0E6"), youngDeep: .init(light: "#2C4A78", dark: "#5A86C4"), old: .init(light: "#BC370B", dark: "#FF7A3D")),
+        trail: ThemeTrail(style: .strokes, width: 24, glow: 0, asleep: .init(light: "#7E93B0", dark: "#3B5078")))
 }
 
 /// The ranges an imported theme's numbers are clamped to.
@@ -377,6 +388,7 @@ public enum ThemeLimits {
     public static let chartRangeOpacity: ClosedRange<Double> = 0.08...0.5
     public static let chartPastOpacity: ClosedRange<Double> = 0.2...1
     public static let chartBarRadius: ClosedRange<Double> = 0...12
+    public static let trailWidth: ClosedRange<Double> = 3...28
 }
 
 /// Every default a theme file may leave out, and the scripts each app language needs. Written once in
@@ -459,6 +471,33 @@ public enum ThemeDefaults {
 
     public enum Night {
         public static let top: ThemeNightTop = .standard
+    }
+
+    public enum Pulse {
+        public static let calm: ThemeColorPair? = nil
+        public static let hot: ThemeColorPair? = nil
+        public static let peak: ThemeColorPair? = nil
+    }
+
+    public enum Burn {
+        public static let resting: ThemeColorPair? = nil
+        public static let everyday: ThemeColorPair? = nil
+        public static let active: ThemeColorPair? = nil
+        public static let movement: ThemeColorPair? = nil
+        public static let training: ThemeColorPair? = nil
+    }
+
+    public enum Age {
+        public static let young: ThemeColorPair? = nil
+        public static let youngDeep: ThemeColorPair? = nil
+        public static let old: ThemeColorPair? = nil
+    }
+
+    public enum Trail {
+        public static let style: ThemeTrailStyle = .line
+        public static let width: Double = 8
+        public static let glow: Double = 0
+        public static let asleep: ThemeColorPair? = nil
     }
 
     /// The second mark of the sleep stages, the five rating steps and the page's background.

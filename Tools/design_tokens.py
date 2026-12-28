@@ -67,7 +67,15 @@ THEMED_WRAP = re.compile(r"^(\s+(?:public\s+)?)static\s+var\s+([A-Za-z_][A-Za-z0
                          r"themedOr\((?:[^,()]+,\s*){1,3}(.*)\)\s*\}\s*$")
 
 
+# The same for a colour a theme's own group may replace (`static var agelessOld: Color { ThemeAge.activeColor(\.old) ??
+# Color(light: ...) }`): the token is the app's own colour behind it.
+GROUP_WRAP = re.compile(r"^(\s+(?:public\s+)?)static\s+var\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*Color\s*\{\s*"
+                        r"Theme[A-Za-z]+\.activeColor\([^()]*\)\s*\?\?\s*(Color\(light:.*\))\s*\}\s*$")
+
+
 def unwrap_themed(line: str) -> str:
+    if own := GROUP_WRAP.match(line):
+        return f"{own.group(1)}static let {own.group(2)} = {own.group(3)}"
     m = THEMED_WRAP.match(line)
     if not m:
         return line

@@ -91,8 +91,8 @@ private fun RhythmCard(content: @Composable () -> Unit) {
 @Composable
 private fun Reading(o: CoreRhythmAge.Output, actualAge: Int) {
     val advance = o.advance ?: 0.0
-    val young = ForgeTokens.StrandPalette.agelessYoungDeep.resolve()
-    val old = ForgeTokens.StrandPalette.agelessOld.resolve()
+    val young = ThemeAge.youngDeep.resolve()
+    val old = ThemeAge.old.resolve()
     RhythmCard {
         Text(stringResource(R.string.forge_rhythm_headline), style = Forge.type.overline, color = Forge.colors.textSecondary)
         Row(verticalAlignment = Alignment.Bottom) {
@@ -125,7 +125,7 @@ private fun Reading(o: CoreRhythmAge.Output, actualAge: Int) {
     }
     o.lever?.let { lever ->
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.cardRadius))
-                   .background(ForgeTokens.StrandPalette.agelessYoung.resolve().copy(alpha = 0.14f)).padding(ForgeMetrics.space4),
+                   .background(ThemeAge.young.resolve().copy(alpha = 0.14f)).padding(ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.forge_rhythm_helps), style = Forge.type.headline, color = young)
             Text(lever, style = Forge.type.body, color = young)
@@ -145,7 +145,7 @@ private fun Reading(o: CoreRhythmAge.Output, actualAge: Int) {
                     val x = w * (i.toFloat() / (o.history.size - 1))
                     val y = 120.dp * ((hi - value) / (hi - lo)).toFloat()
                     Box(Modifier.offset(x = x - 3.dp, y = y - 3.dp).size(6.dp).clip(CircleShape)
-                            .background(ForgeTokens.StrandPalette.agelessYoung.resolve()))
+                            .background(ThemeAge.young.resolve()))
                 }
             }
             Text(stringResource(R.string.forge_rhythm_over_time_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
@@ -164,7 +164,7 @@ private fun HourBars(hourly: List<Double?>, typical: List<Double>) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(((v ?: 0.0) / top).toFloat())
                         .clip(RoundedCornerShape(2.dp))
-                        .background(if (v == null) Forge.colors.inset else ForgeTokens.StrandPalette.agelessYoung.resolve()))
+                        .background(if (v == null) Forge.colors.inset else ThemeAge.young.resolve()))
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxHeight((t / top).toFloat())) {
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(2.dp).background(Forge.colors.textTertiary))
                 }
@@ -183,7 +183,7 @@ private fun Steps(title: String, labels: List<Int>, selected: Int?) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(ForgeMetrics.mRadius))
-                        .background(if (on) ForgeTokens.StrandPalette.agelessYoung.resolve().copy(alpha = 0.25f) else Forge.colors.inset)
+                        .background(if (on) ThemeAge.young.resolve().copy(alpha = 0.25f) else Forge.colors.inset)
                         .padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(label), style = Forge.type.caption,
                          color = if (on) Forge.colors.text else Forge.colors.textTertiary)

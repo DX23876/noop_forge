@@ -175,8 +175,8 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
         s.zoneMinutes?.takeIf { !brief && it.size == 5 && it.sum() > 0 }?.let { zones ->
             OverlineHeader(stringResource(R.string.forge_report_time_in_zone), stringResource(R.string.forge_session_recorded_hr))
             ForgeCard(Modifier.fillMaxWidth()) {
-                val colors = listOf(ForgeTokens.StrandPalette.cZone1, ForgeTokens.StrandPalette.cZone2,
-                    ForgeTokens.StrandPalette.cZone3, ForgeTokens.StrandPalette.cZone4, ForgeTokens.StrandPalette.cZone5)
+                val colors = listOf(ThemeZones.of(1), ThemeZones.of(2),
+                    ThemeZones.of(3), ThemeZones.of(4), ThemeZones.of(5))
                 val total = zones.sum()
                 zones.forEachIndexed { index, value ->
                     ReportFact("Z${index + 1}", sessionDuration(value * 60))

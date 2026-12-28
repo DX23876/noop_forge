@@ -62,11 +62,11 @@ internal object SetEffort {
     @Composable
     fun color(level: Int): Color = when (level) {
         0 -> ForgeTokens.StrandPalette.metricPurple
-        1 -> ForgeTokens.StrandPalette.zone5
-        2 -> ForgeTokens.StrandPalette.zone4
-        3 -> ForgeTokens.StrandPalette.zone3
-        4 -> ForgeTokens.StrandPalette.zone2
-        else -> ForgeTokens.StrandPalette.zone1
+        1 -> ThemeZones.of(5)
+        2 -> ThemeZones.of(4)
+        3 -> ThemeZones.of(3)
+        4 -> ThemeZones.of(2)
+        else -> ThemeZones.of(1)
     }.resolve()
 
     fun format(value: Double): String =

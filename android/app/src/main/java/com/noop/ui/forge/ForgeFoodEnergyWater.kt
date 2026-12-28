@@ -68,7 +68,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
         ).joinToString(" · ")
     }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-        FoodFigureRow(Icons.Rounded.LocalFireDepartment, ForgeTokens.StrandPalette.forgeEnergyActive.resolve(),
+        FoodFigureRow(Icons.Rounded.LocalFireDepartment, ThemeBurn.active.resolve(),
                       stringResource(R.string.food_energy), parts, energy?.total?.let(number), "kcal", onEnergy)
         if (onHydration != null) {
             HorizontalDivider(Modifier.padding(start = 56.dp), color = Forge.colors.divider, thickness = 0.5.dp)

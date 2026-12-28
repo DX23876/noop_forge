@@ -587,6 +587,7 @@ public enum StrandPalette {
     // MARK: HR zones — Titanium cool→warm (no green), Classic grey→green→yellow→orange→red, or
     // Apple Health grey→teal→yellow→orange→red.
     public static var zone1: Color {
+        if let own = ThemePulse.activeLevels { return own[1] }
         switch chartStyle {
         case .classic: return cZone1
         case .health:  return hZone1
@@ -597,6 +598,7 @@ public enum StrandPalette {
         }
     }
     public static var zone2: Color {
+        if let own = ThemePulse.activeLevels { return own[2] }
         switch chartStyle {
         case .classic: return cZone2
         case .health:  return hZone2
@@ -607,6 +609,7 @@ public enum StrandPalette {
         }
     }
     public static var zone3: Color {
+        if let own = ThemePulse.activeLevels { return own[3] }
         switch chartStyle {
         case .classic: return cZone3
         case .health:  return hZone3
@@ -617,6 +620,7 @@ public enum StrandPalette {
         }
     }
     public static var zone4: Color {
+        if let own = ThemePulse.activeLevels { return own[4] }
         switch chartStyle {
         case .classic: return cZone4
         case .health:  return hZone4
@@ -627,6 +631,7 @@ public enum StrandPalette {
         }
     }
     public static var zone5: Color {
+        if let own = ThemePulse.activeLevels { return own[5] }
         switch chartStyle {
         case .classic: return cZone5
         case .health:  return hZone5
@@ -640,9 +645,9 @@ public enum StrandPalette {
     /// HR zones indexed 1...5; index 0 mirrors zone1 for convenience.
     public static var hrZones: [Color] { [zone1, zone1, zone2, zone3, zone4, zone5] }
 
-    // MARK: Pulse curve scale — one cool-to-warm scale for every heart-rate curve, fixed across chart styles
-    // so a pulse reads the same everywhere: blue at the resting pulse, then teal, green, yellow, orange and red
-    // at the lower edge of zones 1 to 5. The bpm of each step comes from `HeartRateColorScale` (StrandAnalytics).
+    // MARK: Pulse curve scale — one cool-to-warm scale for every heart-rate curve, the same everywhere:
+    // the theme's (`ThemePulse`, which colours the zones too), else, under every chart style, blue at the resting pulse,
+    // then teal, green, yellow, orange and red at the lower edge of zones 1 to 5. The bpm of each step comes from `HeartRateColorScale` (StrandAnalytics).
 
     /// Level 0, the resting pulse: blue.
     public static let pulse0 = Color(light: "#3F74D8", dark: "#6E9BF5")
@@ -658,7 +663,7 @@ public enum StrandPalette {
     public static let pulse5 = Color(light: "#CF3434", dark: "#FF5A5A")
 
     /// The six steps, index = level 0 (rest) ... 5 (zone 5).
-    public static var pulseLevels: [Color] { [pulse0, pulse1, pulse2, pulse3, pulse4, pulse5] }
+    public static var pulseLevels: [Color] { ThemePulse.activeLevels ?? [pulse0, pulse1, pulse2, pulse3, pulse4, pulse5] }
 
     /// The colour at a fractional level (0...5) on the pulse scale.
     public static func pulseColor(level: Double) -> Color {
@@ -773,10 +778,10 @@ public enum StrandPalette {
 
     // MARK: AgeLess — its own scale, deliberately not the recovery greens and ambers: cyan for a little
     // younger, deepening to indigo for much younger, coral for older. Fixed across chart styles so the
-    // feature keeps one identity.
-    public static let agelessYoung = Color(light: "#0E9FC2", dark: "#4FD8F5")
-    public static let agelessYoungDeep = Color(light: "#4B4FD6", dark: "#7B7FFF")
-    public static let agelessOld = Color(light: "#D9435A", dark: "#FF6B80")
+    // feature keeps one identity, unless the theme names its own (`ThemeAge`).
+    public static var agelessYoung: Color { ThemeAge.activeColor(\.young) ?? Color(light: "#0E9FC2", dark: "#4FD8F5") }
+    public static var agelessYoungDeep: Color { ThemeAge.activeColor(\.youngDeep) ?? Color(light: "#4B4FD6", dark: "#7B7FFF") }
+    public static var agelessOld: Color { ThemeAge.activeColor(\.old) ?? Color(light: "#D9435A", dark: "#FF6B80") }
 
     // MARK: - Energy
 
@@ -803,13 +808,13 @@ public enum StrandPalette {
     /// green on a green Health wash. Clear, saturated tones, since gold and coral read brown in Light once
     /// before: resting burn as an ember red-orange, active burn amber, and its two halves gold (daily movement)
     /// and a deep orange (training). The Liquid design keeps the colours above.
-    public static let forgeEnergyResting = Color(light: "#E5533D", dark: "#FF6B4A")
-    public static let forgeEnergyActive = Color(light: "#F29100", dark: "#FFB020")
-    public static let forgeEnergyMovement = Color(light: "#E0A800", dark: "#FFD84A")
-    public static let forgeEnergyTraining = Color(light: "#EB6A00", dark: "#FF9433")
+    public static var forgeEnergyResting: Color { ThemeBurn.activeColor(\.resting) ?? Color(light: "#E5533D", dark: "#FF6B4A") }
+    public static var forgeEnergyActive: Color { ThemeBurn.activeColor(\.active) ?? Color(light: "#F29100", dark: "#FFB020") }
+    public static var forgeEnergyMovement: Color { ThemeBurn.activeColor(\.movement) ?? Color(light: "#E0A800", dark: "#FFD84A") }
+    public static var forgeEnergyTraining: Color { ThemeBurn.activeColor(\.training) ?? Color(light: "#EB6A00", dark: "#FF9433") }
     /// Everyday burn (2026-11-27): sitting, standing and small things above resting, a soft coral beside the
     /// resting ember, apart from the amber and gold of activity.
-    public static let forgeEnergyEveryday = Color(light: "#F0846A", dark: "#FFA48C")
+    public static var forgeEnergyEveryday: Color { ThemeBurn.activeColor(\.everyday) ?? Color(light: "#F0846A", dark: "#FFA48C") }
     /// The empty part of the Energy ring in the new design.
     public static var forgeEnergyTrack: Color { forgeEnergyActive.opacity(0.16) }
     /// The dotted "what a normal day looks like" curve. A warm grey (2026-10-02, was a cool blue): it

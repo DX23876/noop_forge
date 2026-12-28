@@ -117,5 +117,15 @@
     "mark": "plain"
   },
   "typography": {"headerTitleScale": 1.35, "unitScale": 0.5, "unitWeight": "regular", "unitTone": "secondary", "figureWeightStep": 0},
-  "widgetSet": "forge"
+  "widgetSet": "forge",
+  "pulse": {
+    "calm": {"light": "#E0AE93", "dark": "#6B2E17"}, "hot": {"light": "#FF4D00", "dark": "#FF4D00"},
+    "peak": {"light": "#A82700", "dark": "#FFE2B8"}
+  },
+  "age": {
+    "young": {"light": "#5F7F99", "dark": "#9DB8CC"},
+    "youngDeep": {"light": "#3B5A78", "dark": "#6E93B3"},
+    "old": {"light": "#B03A1C", "dark": "#FF6A3D"}
+  },
+  "trail": {"style": "ember", "width": 16, "glow": 0.8, "asleep": {"light": "#A3B2C3", "dark": "#46566B"}}
 }

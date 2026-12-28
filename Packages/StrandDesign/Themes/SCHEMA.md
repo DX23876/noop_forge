@@ -33,7 +33,7 @@ instead, more leniently (see Import check).
 | `typography` | object, optional | Figure weights, a figure's unit and the header title's size (see Typography). |
 | `scriptFallbacks` | object, optional | A bundled family per script, drawn when the app language needs a script a role's family lacks (see Script fallback). |
 | `widgetSet` | string, optional | An extra set of Today widgets the theme offers while it is chosen (see Widget set). |
-| `charts`, `sleepStages`, `rating`, `header`, `night` | object, optional | How building blocks are drawn (see Building blocks). |
+| `charts`, `sleepStages`, `rating`, `header`, `night`, `pulse`, `burn`, `age`, `trail` | object, optional | How building blocks are drawn (see Building blocks). |
 | `background` | string, optional | What a page stands on, by a name of a closed list (see Background). |
 
 ## Corner steps
@@ -52,7 +52,7 @@ file without `small` is read exactly as before. The canonical file always carrie
 
 ## Building blocks
 
-Five optional groups, every key in them optional except the colours of a set. A theme that leaves a group or a key out
+Nine optional groups, every key in them optional except the colours of a set. A theme that leaves a group or a key out
 draws exactly what the app drew before the groups. They say how a block is drawn, never where it stands and never
 whether a number shows. They apply in the new design only. Defaults live in the generator (`ROLE_GROUPS`,
 `DEFAULT_RATING`, `DEFAULT_STAGE_MARK`), ranges in `LIMITS`. Types: `ThemeRoles.swift` and `ThemeRoles.kt`, same names.
@@ -73,6 +73,13 @@ whether a number shows. They apply in the new design only. Defaults live in the 
 | `header` | `surface` | `plain` | behind a page's main figure: nothing, the theme's `card`, or a `tint` of the page's colour |
 | `header` | `figureWeight` | null | the main figure's weight; null keeps the figure role's |
 | `header` | `figureWidth` | `standard` | `compressed`, `condensed`, `standard` or `expanded` digits of the system face; a theme's own family keeps its own |
+| `pulse` | `calm`, `hot`, `peak` | null | the one scale every pulse and the five training zones are coloured on: the resting pulse, zone 3 and zone 5, the zones between mixed; without all three the app's own from blue to red |
+| `burn` | `resting`, `everyday`, `active`, `movement`, `training` | null | the parts of a day's energy; each null keeps the app's own fire tone |
+| `age` | `young`, `youngDeep`, `old` | null | body age a little younger, much younger, older; each null keeps the app's own |
+| `trail` | `style` | `line` | the day page's line: a plain `line`, glowing `ember`, a `thread` of fine strands of light, or `strokes` across it |
+| `trail` | `width` | 8 | its widest place, at the highest pulse, 3 to 28 |
+| `trail` | `glow` | 0 | light around it, 0 to 1 |
+| `trail` | `asleep` | null | its colour in sleep; null is the colour of Rest |
 | `night` | `top` | `standard` | the top of the Sleep page: each phone's own drawing, `plain`, `sky`, or the theme's `scene` (the sky when it names none) |
 
 One reader draws each: `ChartLook` and `ForgeChart` the charts, `ThemeStageBlock` a strip's stages,

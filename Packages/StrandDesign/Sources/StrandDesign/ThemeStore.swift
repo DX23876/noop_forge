@@ -30,6 +30,12 @@ public final class ResolvedTheme: @unchecked Sendable {
     public let rating: ThemeRating
     public let header: ThemeHeader
     public let night: ThemeNight
+    public let pulse: ThemePulse
+    /// `pulse` as the six steps of the scale, mixed once; nil keeps the app's own.
+    let pulseLevels: [Color]?
+    public let burn: ThemeBurn
+    public let age: ThemeAge
+    public let trail: ThemeTrail
     public let background: ThemeBackdropKind
     /// One bit per `ThemeFonts.Role` (`Role.bit`) the theme leaves as the code drew it before themes.
     private let defaultRoles: UInt16
@@ -69,6 +75,11 @@ public final class ResolvedTheme: @unchecked Sendable {
         rating = theme.rating ?? ThemeDefaults.rating
         header = theme.header ?? .standard
         night = theme.night ?? .standard
+        pulse = theme.pulse ?? .standard
+        pulseLevels = theme.pulse?.levels.map { $0.map(\.color) }
+        burn = theme.burn ?? .standard
+        age = theme.age ?? .standard
+        trail = theme.trail ?? .standard
         background = ThemeBackdropKind(theme.background)
         defaultRoles = ThemeFonts.Role.allCases.reduce(0) { bits, role in
             ThemeFonts.role(role, in: theme.fonts) == ThemeFonts.defaultRole(role) ? bits | role.bit : bits
