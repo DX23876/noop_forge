@@ -89,10 +89,12 @@ final class CoreReadSharingTests: XCTestCase {
         }
     }
 
+    /// The demo's sessions lie at fixed hours and its heart rate covers the last 48: from the morning on one session more has a
+    /// trace to read than at night. The ceilings are the day's highest.
     static let ceilings = ["food.day": 4, "food.week": 3, "momentum.feed": 105, "goals.snapshot": 75, "today.snapshot": 12,
-                           "today.stateLine": 14, "today.status": 51, "read.tileHistory steps": 22, "read.workouts": 11,
-                           "training.snapshot": 31, "training.week": 52, "training.guidance": 50, "training.load": 55,
-                           "training.history": 52, "training.strength": 39, "training.cardio": 66, "training.instruments": 52]
+                           "today.stateLine": 14, "today.status": 52, "read.tileHistory steps": 22, "read.workouts": 11,
+                           "training.snapshot": 31, "training.week": 52, "training.guidance": 50, "training.load": 56,
+                           "training.history": 53, "training.strength": 39, "training.cardio": 66, "training.instruments": 52]
 
     /// A kilometre's pulse is cut from the trace its session read; the cut is what the store answers for the range.
     func testACutTraceIsWhatTheStoreAnswers() async throws {
