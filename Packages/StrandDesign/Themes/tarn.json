@@ -389,7 +389,8 @@
   },
   "controls": {
     "buttons": "filledPill",
-    "icons": "plain"
+    "icons": "plain",
+    "cards": "open"
   },
   "sectionLabel": {
     "uppercase": false,
@@ -411,5 +412,8 @@
     },
     "height": 0.45,
     "opacity": 0.3
+  },
+  "header": {
+    "scores": "figures"
   }
 }

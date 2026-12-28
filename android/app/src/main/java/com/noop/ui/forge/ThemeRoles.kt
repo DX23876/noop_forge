@@ -232,7 +232,9 @@ enum class ThemeHeaderScores(override val raw: String) : ThemeRaw {
     /** Three bars, each over the wearer's usual range. */
     BARS("bars"),
     /** Last night in a sentence, the three figures under it. */
-    SENTENCE("sentence");
+    SENTENCE("sentence"),
+    /** One very large figure with the other two beside it, each over its usual range, free on the page. */
+    FIGURES("figures");
 
     companion object {
         /** The wearer's own choice, stored under this key on both phones and carried in the backup. */

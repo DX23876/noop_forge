@@ -190,7 +190,7 @@
   },
   "controls": {
     "buttons": "filledPill",
-    "cards": "tinted",
+    "cards": "open",
     "icons": "colored",
     "lines": "measure"
   },

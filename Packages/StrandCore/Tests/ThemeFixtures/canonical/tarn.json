@@ -112,7 +112,7 @@
   },
   "controls": {
     "buttons": "filledPill",
-    "cards": "surface",
+    "cards": "open",
     "icons": "plain",
     "lines": "page"
   },
@@ -149,6 +149,12 @@
       "family": "Albert Sans",
       "weight": "medium"
     }
+  },
+  "header": {
+    "figureWeight": null,
+    "figureWidth": "standard",
+    "scores": "figures",
+    "surface": "plain"
   },
   "id": "tarn",
   "name": "Tarn",

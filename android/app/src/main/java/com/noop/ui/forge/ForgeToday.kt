@@ -539,6 +539,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // Everything that speaks to the wearer, on one card directly at the scores (iOS `ForgeTodayMessages`).
             if (shown == today) {
                 val c = Forge.colors
+                // A theme that stands on a place leaves it room between the scores and what the day asks.
+                if (ThemeBackdropKind.active is ThemeBackdropKind.Scene) Spacer(Modifier.height(130.dp))
                 ForgeTodayMessages(viewModel, today.toString(), ready = scoresRead && state != null, states = state?.messages,
                                    basis = scores?.basisLine, nightMeasured = scores?.ownCharge != null,
                                    rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }))

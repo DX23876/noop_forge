@@ -155,4 +155,5 @@ private val ThemeHeaderScores.label: String get() = when (this) {
     ThemeHeaderScores.LARGE -> "One large"
     ThemeHeaderScores.BARS -> "Bars"
     ThemeHeaderScores.SENTENCE -> "Sentence"
+    ThemeHeaderScores.FIGURES -> "Large figures"
 }

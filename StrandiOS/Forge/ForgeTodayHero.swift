@@ -59,6 +59,7 @@ struct ForgeTodayHero: View {
             case .large: large(faces)
             case .bars: bars(faces)
             case .sentence: sentence(faces)
+            case .figures: figures(faces)
             }
         }
         .frame(maxWidth: .infinity)
@@ -78,7 +79,7 @@ struct ForgeTodayHero: View {
         case .rings, .sentence: spots = [1 / 6, 0.5, 5 / 6]
         // The first is the large one in the middle.
         case .large: spots = [0.5, smallShare / 2, 1 - smallShare / 2]
-        case .bars: return nil
+        case .bars, .figures: return nil
         }
         return Dictionary(uniqueKeysWithValues: zip(order, spots))
     }
@@ -189,6 +190,36 @@ struct ForgeTodayHero: View {
             }
         }
         .padding(.top, 4)
+    }
+
+    /// The first of the wearer's order very large on the left, the other two beside it, each with its usual range.
+    private func figures(_ faces: [Face]) -> some View {
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                               : AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+        return row {
+            link(faces[0]) { figure(faces[0], size: 96) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilitySortPriority(1)
+            VStack(alignment: .leading, spacing: 18) {
+                link(faces[1]) { figure(faces[1], size: 34) }
+                link(faces[2]) { figure(faces[2], size: 34) }
+            }
+            .frame(width: typeSize.isAccessibilitySize ? nil : 130, alignment: .leading)
+        }
+        .padding(.horizontal, 6)
+    }
+
+    private func figure(_ face: Face, size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            name(face)
+            Text(verbatim: face.printed).font(ForgeFont.figure(size)).foregroundStyle(ForgeColor.text)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            ForgeUsualBar(value: face.stored, usual: face.usual, tint: tint(face))
+            if let band = face.band {
+                Text(verbatim: band).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     // MARK: Parts

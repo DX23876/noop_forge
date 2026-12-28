@@ -502,10 +502,11 @@ object ThemeCatalog {
             status = ThemeStatusColors(warning = ForgeColor(0xFFFFC05E, 0xFFFFC05E), alert = ForgeColor(0xFFFF8268, 0xFFFF8268)),
             chartRange = ForgeColor(0xFFA87850, 0xFFA87850),
         ),
-        controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN, lines = ThemeLineColor.PAGE, cards = ThemeCardTint.SURFACE),
+        controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN, lines = ThemeLineColor.PAGE, cards = ThemeCardTint.OPEN),
         sectionLabel = ThemeSectionLabel(uppercase = false, tracking = 0f, style = "title3", role = "section", tone = "primary"),
         pageGlow = ThemePageGlow(color = ForgeColor(0xFF2E5A88, 0xFF2E5A88), height = 0.45f, opacity = 0.3f, tabs = ThemePageGlowTabs()),
         tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.16f, contentFade = 56f, tint = ThemeTabTint.ACCENT),
+        header = ThemeHeader(surface = ThemeHeaderSurface.PLAIN, figureWeight = null, figureWidth = ThemeFigureWidth.STANDARD, scores = ThemeHeaderScores.FIGURES),
         background = "scene:tarn",
         dataColorsAreDefault = false,
     )

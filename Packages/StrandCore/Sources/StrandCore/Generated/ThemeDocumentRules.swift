@@ -114,7 +114,7 @@ enum ThemeDocumentRules {
     static let areaKeys: [String] = ["accent", "ink", "on"]
     static let statusKeys: [String] = ["warning", "alert"]
     static let paletteGroups: [String] = ["areas", "status", "chartRange"]
-    static let controlOptions: [(String, [String])] = [("buttons", ["tinted", "filledPill"]), ("icons", ["tile", "plain", "colored"]), ("lines", ["page", "measure"]), ("cards", ["surface", "tinted"])]
+    static let controlOptions: [(String, [String])] = [("buttons", ["tinted", "filledPill"]), ("icons", ["tile", "plain", "colored"]), ("lines", ["page", "measure"]), ("cards", ["surface", "tinted", "open"])]
     static let controlDefaults: [(String, ThemeJSON)] = [("buttons", .string("tinted")), ("icons", .string("tile")), ("lines", .string("page")), ("cards", .string("surface"))]
     static let textStyles: [String] = ["largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote", "caption", "caption2"]
     static let textTones: [String] = ["primary", "secondary", "tertiary"]
@@ -142,7 +142,7 @@ enum ThemeDocumentRules {
             ("surface", "choice", .string("plain"), ["plain", "card", "tint"], ""),
             ("figureWeight", "optChoice", .null, ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"], ""),
             ("figureWidth", "choice", .string("standard"), ["compressed", "condensed", "standard", "expanded"], ""),
-            ("scores", "choice", .string("rings"), ["rings", "large", "bars", "sentence"], ""),
+            ("scores", "choice", .string("rings"), ["rings", "large", "bars", "sentence", "figures"], ""),
         ]),
         ("night", [
             ("top", "choice", .string("standard"), ["standard", "plain", "sky", "scene"], ""),

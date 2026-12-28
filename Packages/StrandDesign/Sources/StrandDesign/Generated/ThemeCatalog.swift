@@ -446,10 +446,11 @@ public enum ThemeCatalog {
                 health: ThemeAreaColor(accent: .init(light: "#FF4D00", dark: "#FF4D00"), ink: .init(light: "#FF8A54", dark: "#FF8A54"), on: .init(light: "#1C0A00", dark: "#1C0A00"))),
             status: ThemeStatusColors(warning: .init(light: "#FFC05E", dark: "#FFC05E"), alert: .init(light: "#FF8268", dark: "#FF8268")),
             chartRange: .init(light: "#A87850", dark: "#A87850")),
-        controls: ThemeControls(buttons: .filledPill, icons: .plain, lines: .page, cards: .surface),
+        controls: ThemeControls(buttons: .filledPill, icons: .plain, lines: .page, cards: .open),
         sectionLabel: ThemeSectionLabel(uppercase: false, tracking: 0, style: .title3, role: .section, tone: .primary),
         pageGlow: ThemePageGlow(color: .init(light: "#2E5A88", dark: "#2E5A88"), height: 0.45, opacity: 0.3, tabs: ThemePageGlowTabs()),
         tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.16, contentFade: 56, tint: .accent),
+        header: ThemeHeader(surface: .plain, figureWeight: nil, figureWidth: .standard, scores: .figures),
         background: "scene:tarn")
 }
 

@@ -590,6 +590,14 @@ struct ForgeCardModifier: ViewModifier {
         let tint: Color? = ThemeCardTint.isDrawn ? wash ?? ForgeColor.tabTint(tab) : nil
         let light = colorScheme == .light
         let style = ThemeStore.current.card
+        // A theme with open groups (`ThemeCardTint.open`) draws no card: the content stands on the page itself.
+        let open = ThemeControls.active.cards == .open && !reduceTransparency
+        if open {
+            content
+                .padding(.vertical, padding)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -631,6 +639,7 @@ struct ForgeCardModifier: ViewModifier {
                 }
                 .modifier(ForgeCardShadow(drawn: light && style.shadow))
             }
+        }
     }
 }
 

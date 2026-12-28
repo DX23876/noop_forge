@@ -151,7 +151,7 @@ STATUS_KEYS = ("warning", "alert")
 PALETTE_GROUPS = ("areas", "status", "chartRange")
 # How controls and menu symbols are drawn (optional group, every key optional; defaults are the drawing before themes).
 CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain", "colored"), "lines": ("page", "measure"),
-                   "cards": ("surface", "tinted")}
+                   "cards": ("surface", "tinted", "open")}
 DEFAULT_CONTROLS = {"buttons": "tinted", "icons": "tile", "lines": "page", "cards": "surface"}
 # A section's title (optional group, every key optional): the defaults are the bold title3 in primary text.
 TEXT_STYLES = ("largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote",
@@ -198,7 +198,7 @@ ROLE_GROUPS = {
         "figureWeight": ("optChoice", None, WEIGHTS),
         "figureWidth": ("choice", "standard", ("compressed", "condensed", "standard", "expanded")),
         # How Today sets the three scores until the wearer chooses for themselves (`ThemeHeaderScores`).
-        "scores": ("choice", "rings", ("rings", "large", "bars", "sentence")),
+        "scores": ("choice", "rings", ("rings", "large", "bars", "sentence", "figures")),
     },
     # The top of the Sleep page: `standard` is each phone's own drawing from before the key.
     "night": {

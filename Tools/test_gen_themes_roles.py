@@ -65,8 +65,8 @@ class Roles(unittest.TestCase):
                     continue   # the one shipped theme with stage colours of its own
                 if theme["id"] != "colorful" and group in ("pulse", "burn", "age", "intake", "trail"):
                     continue   # the standard look alone keeps the app's own pulse, energy and body age
-                if (theme["id"], group) == ("tarn", "background"):
-                    continue   # the one shipped theme that stands on a place
+                if theme["id"] == "tarn" and group in ("background", "header"):
+                    continue   # the one shipped theme that stands on a place, with its figures free on it
                 self.assertIsNone(theme[group], (theme["id"], group))
 
     def test_the_defaults_are_the_drawing_before_the_groups(self):

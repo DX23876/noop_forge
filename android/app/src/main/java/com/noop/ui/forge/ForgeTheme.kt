@@ -333,7 +333,8 @@ enum class ThemeIconStyle { TILE, PLAIN, COLORED }
 enum class ThemeLineColor { PAGE, MEASURE }
 
 /** What a card with a colour of its own does with it: nothing, or lays it over its surface and rim (iOS `ThemeCardTint`). */
-enum class ThemeCardTint { SURFACE, TINTED }
+/** OPEN: no card, a group stands on the page itself, for a theme whose page is a place (iOS `ThemeCardTint.open`). */
+enum class ThemeCardTint { SURFACE, TINTED, OPEN }
 
 /** How controls and menu symbols are drawn (iOS `ThemeControls`). */
 @Immutable
