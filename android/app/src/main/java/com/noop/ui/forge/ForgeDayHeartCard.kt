@@ -267,12 +267,16 @@ internal fun rememberDayHeart(viewModel: AppViewModel): Pair<DayHeartData?, Bool
     val recentDays by viewModel.recentDays.collectAsStateWithLifecycle()
     val scaleResting = remember(recentDays) { pulseScaleResting(recentDays) }
     val strapId = viewModel.activeStrapId
-    var read by remember { mutableStateOf(false) }
-    val data by produceState<DayHeartData?>(null, coreRevision, dayStart, scaleResting, strapId) {
-        value = withContext(Dispatchers.IO) { runCatching { loadDayHeart(context, viewModel, strapId, dayStart, scaleResting, zone) }.getOrNull() }
-        read = true
+    // The curve as far as it was last drawn stands at once, also after a cold start; the read behind it brings the rest.
+    val cacheKey = "today.dayHeart.$strapId.$dayStart"
+    val last = remember(cacheKey) { if (ForgeTabCache.isRead(cacheKey)) null else DayHeartMemory.last(context, strapId, dayStart) }
+    val data by produceCachedState(cacheKey, last, coreRevision, scaleResting) {
+        withContext(Dispatchers.IO) {
+            val fresh = runCatching { loadDayHeart(context, viewModel, strapId, dayStart, scaleResting, zone) }.getOrNull()
+            fresh?.also { DayHeartMemory.keep(context, strapId, dayStart, it) }
+        }
     }
-    return data to read
+    return data to ForgeTabCache.isRead(cacheKey)
 }
 
 /** What the card draws, all read once over one clock ([now]). */
