@@ -91,6 +91,31 @@ final class ThemeAdjustmentTests: XCTestCase {
         XCTAssertNil(ThemeAdjustment.rebased(file: base, onto: base, knownFontFamilies: Self.fonts))
     }
 
+    /// A value taken out of a group (a tab's own glow, the area colours) is out of the file again after an update, not
+    /// left in it as null, which a reader may take for a value.
+    func testAValueTakenOutOfAGroupStaysOutAfterAnUpdate() throws {
+        var checked = 0
+        for id in ["colorful", "lumen", "forge-heat", "anvil"] {
+            let base = try theme(id)
+            for (group, value) in try object(base) {
+                guard let members = value as? [String: Any], Set(members.keys) != ["light", "dark"] else { continue }
+                for key in members.keys {
+                    let mine = try edited(base) { o in
+                        var g = o[group] as! [String: Any]
+                        g[key] = nil
+                        o[group] = g
+                    }
+                    // A value the check demands cannot be taken out.
+                    guard let file = ThemeAdjustment.file(base: base, edited: mine, knownFontFamilies: Self.fonts) else { continue }
+                    let now = try XCTUnwrap(ThemeAdjustment.rebased(file: file, onto: base, knownFontFamilies: Self.fonts))
+                    XCTAssertEqual(try canonical(now), try canonical(file), "\(id) \(group).\(key)")
+                    checked += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 10)
+    }
+
     // MARK: Two appearances
 
     func testAColourChangedInOneAppearanceLeavesTheOtherAndTheThemeFollowsThePhone() throws {

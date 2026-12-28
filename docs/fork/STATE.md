@@ -7,8 +7,13 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**Newest, 2026-12-28, night (local, nothing pushed), branch `feature/day-trail`.** A tester could neither create nor open a routine on
-Android 13.2.0. Reproduced: while every plan rests, the way to "Plans and routines" was hidden, and a new routine went into a resting
+**Newest, 2026-12-28, night (local, nothing pushed), branch `feature/day-trail`.** Review of `cb0ce6902..HEAD` (the 20 commits
+since the last one): two faults fixed. A single value taken out of a group of an adjusted theme came back as null at the next
+launch (`ThemeAdjustment.rebased`, tested on every value of four themes); water, weight and ECG on the iPhone's day page and
+the night on Android's had no way to their own page (`DayPageEntries` in `Tools/test_page_doors.py` holds both phones to the
+same entries). A tester could neither create nor open a routine on
+Android 13.2.0. In 13.2.0 the way was hidden whenever the followed plan had no routine, so for every new Android user too.
+Reproduced here: while every plan rests, the way to "Plans and routines" was hidden, and a new routine went into a resting
 plan no page listed. Repaired on both phones and tried on the emulator and the simulator; whether the tester's plan was resting is not
 confirmed. `Tools/page_doors.py` now checks at every commit that each page of both apps has a way in and that both phones reach the
 same ones; it cannot judge conditions around a link. Photo rounds take `--pages changed:<ref>`.

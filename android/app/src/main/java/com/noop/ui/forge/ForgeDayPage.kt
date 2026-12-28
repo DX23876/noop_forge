@@ -218,7 +218,7 @@ internal fun ForgeDayPage(viewModel: AppViewModel, day: String, onBack: () -> Un
             ForgeScoreDayBar(ForgeScoreDayControl(scoreDayTitle(current), current, read = null, previousDay = current.minusDays(1).toString(),
                                                   nextDay = current.plusDays(1).toString().takeIf { it <= today }) { shown = minOf(it, today) })
             ForgeDayWeek(shown) { shown = it }
-            ForgeDayTrail(viewModel, shown, undo, onOpen)
+            ForgeDayTrail(viewModel, shown, row, undo, onOpen)
             // The rings stay on Today; here the scores are the first lines of what was measured.
             // A day without a stored row has nothing to list, so nothing seems to load.
             if (row != null || scores?.first != shown) ForgePastDayFacts(shown, row, viewModel, listsWorkouts = false) { score = it }
@@ -272,9 +272,10 @@ private fun ForgeDayWeek(day: String, onPick: (String) -> Unit) {
 
 private val LINE_WIDTH = 52.dp
 
-/** The line of [day] with everything beside it; reads itself and reads again when something it shows changed. */
+/** The line of [day] with everything beside it; reads itself and reads again when something it shows changed. [row] is
+ *  the day's stored figures, for the page behind its night. */
 @Composable
-internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, undo: ForgeUndoState, onOpen: (MoreDest) -> Unit) {
+internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.Day?, undo: ForgeUndoState, onOpen: (MoreDest) -> Unit) {
     val context = LocalContext.current
     val effort = rememberEffortFormat()
     val revision by CoreShadow.dataRevision.collectAsState()
@@ -296,6 +297,7 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, undo: ForgeUndo
     var logging by remember { mutableStateOf<Long?>(null) }
     var opened by remember { mutableStateOf<CoreDayPage.Entry?>(null) }
     var moment by remember { mutableStateOf<CoreMoments.Line?>(null) }
+    var sleep by remember(day) { mutableStateOf<CoreRead.Metric?>(null) }
     val openWorkout = rememberWorkoutOpener(viewModel)
     val read = stored?.takeIf { it.day == day }
     if (read == null) { ForgeLinesLoading(); return }
@@ -308,10 +310,12 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, undo: ForgeUndo
     })
 
     logging?.let { at -> ForgeDayLogSheet(viewModel, at) { logging = null; changes += 1 } }
+    ForgeScorePages(sleep, row, row?.charge, viewModel, day.takeIf { !isToday }, null) { sleep = null }
     moment?.let { MarkedMomentDialog(it, undo) { moment = null; changes += 1 } }
     opened?.let { entry ->
         val page: (() -> Unit)? = when (entry.kind) {
             "workout" -> read.workouts[entry.refs.firstOrNull()]?.let { row -> { openWorkout(row) } }
+            "night", "nap" -> ({ sleep = CoreRead.Metric.Rest })
             "meal" -> ({ onOpen(MoreDest.Food) })
             "planned" -> ({ onOpen(MoreDest.WeekPlan) })
             "drinks" -> ({ onOpen(MoreDest.Hydration) })

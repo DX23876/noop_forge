@@ -121,5 +121,26 @@ class CutLinks(unittest.TestCase):
         self.assertIn("SettingsSubpage.equipment", app.unexplained())
 
 
+class DayPageEntries(unittest.TestCase):
+    """An entry of the day page opens the same kinds of page on both phones (a weigh-in opened its page on one only)."""
+
+    #: Android's sheet names these itself: a marked moment is edited in place, the rest have no page of their own.
+    WITHOUT_PAGE = {"caffeine", "fast", "moment", "bedtime"}
+
+    def test_the_same_entries_open_a_page(self):
+        page = swift("StrandiOS/Forge/ForgeTodayDayPage.swift")
+        route = page[page.index("private func route("):]
+        route = route[:route.index("// MARK:")]
+        ios = {kind for case, answer in re.findall(r"case ([^:]+): return (.+)", route) if answer.strip() != "nil"
+               for kind in re.findall(r"\.(\w+)", case)}
+        source = kotlin("ui/forge/ForgeDayPage.kt")
+        block = source[source.index("val page: (() -> Unit)? = when (entry.kind)"):]
+        block = block[:block.index("else -> null")]
+        android = {kind for case in re.findall(r"^\s*((?:\"\w+\",? ?)+)->", block, re.M) for kind in re.findall(r"\w+", case)}
+        kinds = set(re.search(r"case (night[^\n]+)", swift("Strand/Forge/DayPage.swift")).group(1).split(", "))
+        self.assertEqual(ios, android)
+        self.assertEqual(ios, kinds - self.WITHOUT_PAGE)
+
+
 if __name__ == "__main__":
     unittest.main()

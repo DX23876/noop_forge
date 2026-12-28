@@ -547,7 +547,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             if (shown < today) TodayGroupGap()
             if (shown < today) {
                 // The day along its line, as the iPhone's page of a past day, then what was measured.
-                ForgeDayTrail(viewModel, shown.toString(), undo) { more.push(MoreRoute.Dest(it)) }
+                ForgeDayTrail(viewModel, shown.toString(), heroDay.takeIf { model != null }, undo) { more.push(MoreRoute.Dest(it)) }
                 ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel, listsWorkouts = false)
             }
             if (shown == today) {

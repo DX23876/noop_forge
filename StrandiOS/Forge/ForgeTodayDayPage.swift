@@ -10,13 +10,13 @@ import WhoopStore
 // with its three scores, what was measured and its workouts. Analysis migration required: no (stored values, read only).
 
 private struct ForgeOpenKey: EnvironmentKey {
-    static let defaultValue: ((ForgeRoute) -> Void)? = nil
+    static let defaultValue: ((any Hashable & Codable) -> Void)? = nil
 }
 
 extension EnvironmentValues {
-    /// Pushes a page on the tab's stack, for an action that is not a link (a picked day, a swipe). A closure never
-    /// compares equal, so only small views read it.
-    var forgeOpen: ((ForgeRoute) -> Void)? {
+    /// Pushes a page on the tab's stack (a `ForgeRoute`, `TabRoute` or `MoreDestination`), for an action that is not a
+    /// link (a picked day, a swipe). A closure never compares equal, so only small views read it.
+    var forgeOpen: ((any Hashable & Codable) -> Void)? {
         get { self[ForgeOpenKey.self] }
         set { self[ForgeOpenKey.self] = newValue }
     }
@@ -67,7 +67,7 @@ struct ForgeTodayDate: View {
         // Beside the page's scroll, never instead of it: a drag up that starts on the date still scrolls Today.
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in
             guard !ChartReader.isHeld, drag.translation.width > 40, abs(drag.translation.height) < drag.translation.width else { return }
-            open?(.day(yesterday))
+            open?(ForgeRoute.day(yesterday))
         })
         .task(id: picking) {
             guard picking, firstDay == nil else { return }
@@ -75,7 +75,7 @@ struct ForgeTodayDate: View {
         }
         .sheet(isPresented: $picking) {
             ForgeDayPickerSheet(day: today, firstDay: firstDay ?? "2000-01-01") { day in
-                if day < today { open?(.day(day)) }
+                if day < today { open?(ForgeRoute.day(day)) }
             }
         }
     }
@@ -86,7 +86,7 @@ struct ForgeTimelineTitle: View {
     @Environment(\.forgeOpen) private var open
 
     var body: some View {
-        ForgeSectionTitle(title: "Timeline", action: (label: "Show all", run: { open?(.day(Repository.logicalDayKey(Date()))) }))
+        ForgeSectionTitle(title: "Timeline", action: (label: "Show all", run: { open?(ForgeRoute.day(Repository.logicalDayKey(Date()))) }))
     }
 }
 
@@ -137,7 +137,7 @@ struct ForgeTodayDayPage: View {
                 if !trail.week.isEmpty { ForgeDayWeek(days: trail.week, selected: day) { day = $0 } }
                 if let line = trail.read, line.day == day {
                     ForgeDayTrailView(read: line, hidden: trail.hidden, onEntry: { opened = $0 }, onFree: { logging = LogMoment(at: $0) },
-                                      onPlan: { open?(.weekPlan) })
+                                      onPlan: { open?(ForgeRoute.weekPlan) })
                 } else {
                     LoadingBar(width: 240, height: 12)
                 }
@@ -205,13 +205,16 @@ struct ForgeTodayDayPage: View {
     }
 
     /// Where an entry has a page of its own.
-    private func route(_ entry: DayPage.Entry, in line: ForgeDayTrailModel.Read) -> ForgeRoute? {
+    private func route(_ entry: DayPage.Entry, in line: ForgeDayTrailModel.Read) -> (any Hashable & Codable)? {
         switch entry.kind {
-        case .workout: return entry.refs.first.flatMap { line.workouts[$0] }.map { .workout(startTs: $0.startTs, sport: $0.sport) }
-        case .night, .nap: return .scoreDay(.rest, day: day)
-        case .meal: return .food
-        case .planned: return .weekPlan
-        case .drinks, .caffeine, .weight, .ecg, .fast, .moment, .bedtime: return nil
+        case .workout: return entry.refs.first.flatMap { line.workouts[$0] }.map { ForgeRoute.workout(startTs: $0.startTs, sport: $0.sport) }
+        case .night, .nap: return ForgeRoute.scoreDay(.rest, day: day)
+        case .meal: return ForgeRoute.food
+        case .planned: return ForgeRoute.weekPlan
+        case .drinks: return TabRoute.hydration
+        case .weight: return TabRoute.weight
+        case .ecg: return MoreDestination.ecg
+        case .caffeine, .fast, .moment, .bedtime: return nil
         }
     }
 

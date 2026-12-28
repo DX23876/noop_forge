@@ -26,10 +26,8 @@ public enum ThemeAdjustment {
 
     /// `file`, an adjusted theme as stored, made anew from today's bundled theme `base`. Nil when `file` holds no changes.
     public static func rebased(file: Data, onto base: Data, knownFontFamilies: Set<String>) -> Data? {
-        guard let changes = changes(in: file), let from = canonical(base, knownFontFamilies),
-              case let .object(members) = applying(changes, to: from.value) else { return nil }
-        // A whole group the wearer took away is left out, as the editor writes it.
-        var out = EditableObject(members.filter { $0.1 != .null })
+        guard let changes = changes(in: file), let stored = parsed(file), let from = canonical(base, knownFontFamilies),
+              var out = EditableObject(applying(changes, to: from.value, stored: stored.value)) else { return nil }
         out[key] = changes
         return Data(out.value.canonicalText.utf8)
     }
@@ -82,11 +80,19 @@ public enum ThemeAdjustment {
         return out.isEmpty ? nil : .object(out)
     }
 
-    /// `value` with `changes` laid over it, the way back from `difference`.
-    static func applying(_ changes: ThemeJSON, to value: ThemeJSON) -> ThemeJSON {
+    /// `value` with `changes` laid over it, the way back from `difference`. A change to null is a key that is gone, or
+    /// one a theme writes as null: `stored`, the file the changes came with, has it or not.
+    static func applying(_ changes: ThemeJSON, to value: ThemeJSON, stored: ThemeJSON?) -> ThemeJSON {
         guard !isPair(changes), case let .object(new) = changes else { return changes }
         var out = isPair(value) ? EditableObject() : EditableObject(value) ?? EditableObject()
-        for (key, change) in new { out[key] = out[key].map { applying(change, to: $0) } ?? change }
+        let kept = EditableObject(stored)
+        for (key, change) in new {
+            if change == .null, kept?[key] == nil {
+                out[key] = nil
+            } else {
+                out[key] = out[key].map { applying(change, to: $0, stored: kept?[key]) } ?? change
+            }
+        }
         return out.value
     }
 
