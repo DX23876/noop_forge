@@ -2,13 +2,12 @@ package com.noop.ui.forge
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,17 +31,18 @@ import com.noop.ui.ScoringGuideScreen
 @Composable
 internal fun HowScoresPage(viewModel: AppViewModel, onBack: () -> Unit, title: String) {
     var part by rememberSaveable { mutableIntStateOf(0) }
-    Hosted(title, onBack) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.padding(horizontal = ForgeMetrics.screenPadding, vertical = ForgeMetrics.space2)) {
+    // Under the title and the way back, as on iOS: above them it read as a bar of its own.
+    val switcher: @Composable () -> Unit = remember {
+        {
+            Box(Modifier.padding(vertical = ForgeMetrics.space2)) {
                 Segmented(listOf(0, 1), part,
                           label = { stringResource(if (it == 0) R.string.fsp6_how_explained else R.string.fsp6_how_model) },
                           onSelect = { part = it })
             }
-            Box(Modifier.weight(1f)) {
-                if (part == 0) ScoringGuideScreen(onClose = onBack) else IntelligenceScreen(viewModel)
-            }
         }
+    }
+    Hosted(title, onBack, below = switcher) {
+        if (part == 0) ScoringGuideScreen(onClose = onBack) else IntelligenceScreen(viewModel)
     }
 }
 

@@ -605,6 +605,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
 /** A classic screen under a Forge back bar. Screens that carry their own title get the bar without one. */
 @Composable
 internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null,
+                    below: (@Composable () -> Unit)? = null,
                     content: @Composable () -> Unit) {
     // Every Settings page has one look, as on iOS: the classic screen takes the Forge colours (no beige canvas),
     // draws nothing behind itself so the backdrop runs through, and puts the Forge title at the top of its own
@@ -613,7 +614,7 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
     val ink = Forge.sceneInk
     val tokens = remember(colors) { hostedTokens(colors) }
     val cardStyle = ForgeColorProfile.current.theme.card
-    val chrome = remember(title, onBack, ink, head, colors, cardStyle) {
+    val chrome = remember(title, onBack, ink, head, colors, cardStyle, below) {
         HostedChrome(
             horizontalPadding = ForgeMetrics.screenPadding, maxContentWidth = ForgeMetrics.maxContentWidth,
             rowSpacing = ForgeMetrics.gap, cardRadius = ForgeMetrics.groupedRadius,
@@ -623,6 +624,8 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
         ) { pageTitle, subtitle, trailing ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 PageTitle(title ?: pageTitle, onBack, trailing = trailing)
+                // Before the subtitle: a switch between two pages stays in its place whichever of them has one.
+                below?.invoke()
                 // A Settings page says what it is for in its head, which replaces the classic subtitle.
                 if (head != null) {
                     SettingsPageHead(head)
