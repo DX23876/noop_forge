@@ -483,7 +483,7 @@ private struct ForgeSleepAddRequest: ViewModifier {
 
 /// The open tab and each tab's pushed pages, kept in the scene's storage so they survive the system ending the app in
 /// the background (item 8 of the navigation round; Android keeps both the same way, with `rememberSaveable`). Only
-/// pages whose routes are `Codable` (`TabRoute`, `ForgeRoute`, `MoreDestination`) are kept, and a stack is kept only
+/// pages whose routes are `Codable` (the types `decode` lists) are kept, and a stack is kept only
 /// up to the page before the first route marked `NotKeptAcrossLaunch` (figures of the moment, an add sheet).
 enum ForgeShellMemory {
     /// The tabs whose stacks are kept: the five tab tags. Tag 4 is the "You" sheet's stack, which opens closed.
@@ -518,7 +518,7 @@ enum ForgeShellMemory {
         var out = paths
         for (key, codable) in kept {
             guard let tab = Int(key), keptTabs.contains(tab), out.indices.contains(tab) else { continue }
-            out[tab] = RestoredPath.path(codable, of: [TabRoute.self, ForgeRoute.self, MoreDestination.self])
+            out[tab] = RestoredPath.path(codable, of: [TabRoute.self, ForgeRoute.self, MoreDestination.self, SettingsPage.self])
         }
         return out
     }
