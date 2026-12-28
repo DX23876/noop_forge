@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.analytics.Baselines
+import com.noop.core.StudioText
 import com.noop.core.CoreAnalysisMaintenance
 import com.noop.core.CoreShadow
 import com.noop.ui.AppViewModel
@@ -185,6 +186,13 @@ private fun ProgressLines(progress: CoreAnalysisMaintenance.Status.Progress) {
     Text(progressDetail(progress), style = Forge.type.caption, color = Forge.colors.textSecondary)
     Text(freshness(progress), style = Forge.type.caption,
          color = if (progress.stalled) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.textTertiary)
+    // Why a full pass counts so many days (iOS `AnalysisProgressFormat.reachLine`).
+    if (progress.totalDays > 90) {
+        val month = java.time.LocalDate.now().minusDays(progress.totalDays - 1L)
+            .format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
+        Text(StudioText.t("Your data goes back to %@, so every day since then is counted.", month),
+             style = Forge.type.caption, color = Forge.colors.textSecondary)
+    }
 }
 
 /** The status line and whether it is a warning: a repair that failed names why, else what is running, else when the last one ended.

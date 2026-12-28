@@ -1118957,6 +1118957,64 @@
           }
         }
       }
+    },
+    "Your data goes back to %@, so every day since then is counted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten reichen bis %@ zurück, deshalb zählt jeder Tag seitdem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos se remontan a %@, por eso se cuenta cada día desde entonces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données remontent à %@, chaque jour depuis est donc compté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati risalgono a %@, quindi si conta ogni giorno da allora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane sięgają: %@, dlatego liczy się każdy dzień od tego czasu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados recuam até %@, por isso conta cada dia desde então."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные начинаются с даты: %@, поэтому считается каждый день с тех пор."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据最早到 %@，因此此后的每一天都会计算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料最早到 %@，因此之後的每一天都會計算。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

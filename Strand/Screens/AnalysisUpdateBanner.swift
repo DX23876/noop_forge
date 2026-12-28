@@ -139,6 +139,12 @@ struct AnalysisUpdateBanner: View {
                             }
                             ProgressView(value: progress.fraction)
                                 .tint(StrandPalette.accent)
+                            if let reach = AnalysisProgressFormat.reachLine(progress) {
+                                Text(reach)
+                                    .font(StrandFont.caption)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                 } else if case .failed(let message) = outcome {

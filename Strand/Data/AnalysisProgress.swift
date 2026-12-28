@@ -59,6 +59,16 @@ enum AnalysisProgressFormat {
         }
     }
 
+    /// Why a full pass counts so many days: the month the data begins. Only for long runs, where the number
+    /// looks wrong beside the few weeks a strap has been worn (an imported watch history reaches years back).
+    static func reachLine(_ p: AnalysisProgress) -> String? {
+        guard p.totalDays > 90, let first = Calendar.current.date(byAdding: .day, value: 1 - p.totalDays, to: p.startedAt)
+        else { return nil }
+        let month = first.formatted(.dateTime.month(.wide).year().locale(AppLanguage.activeLocale))
+        return String(format: String(localized: "Your data goes back to %@, so every day since then is counted."),
+                      locale: AppLanguage.activeLocale, month)
+    }
+
     /// The freshness line. Says what was observed — when the last step landed — and nothing more. Once
     /// the gap passes `stallSeconds` the wording changes to name the gap rather than to declare a hang:
     /// the pass may be inside one slow day, and this line cannot tell the difference.
