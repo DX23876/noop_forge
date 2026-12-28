@@ -74,6 +74,26 @@ internal object TodayHeaderPref {
     }
 }
 
+/** The wearer's order of the three scores, kept in one place so Today follows a change at once ([TodayScoreOrder]). */
+internal object TodayScoreOrderPref {
+    private var stored by mutableStateOf<String?>(null)
+    private var loaded = false
+
+    fun order(context: Context): List<String> {
+        if (!loaded) { loaded = true; stored = NoopPrefs.of(context).getString(TodayScoreOrder.KEY, null) }
+        return TodayScoreOrder.resolve(stored)
+    }
+
+    /** Null goes back to the standard order. */
+    fun set(context: Context, order: List<String>?) {
+        loaded = true
+        stored = order?.joinToString(",")
+        NoopPrefs.of(context).edit().apply {
+            if (order == null) remove(TodayScoreOrder.KEY) else putString(TodayScoreOrder.KEY, stored)
+        }.apply()
+    }
+}
+
 /** One score as every kind of the header shows it. [value] is on the stored 0 to 100 axis. */
 internal data class HeroScore(
     val metric: CoreRead.Metric, val ring: OrganicMetric, val labelRes: Int, val value: Double?, val tint: Color,
@@ -86,24 +106,30 @@ private const val LARGE_SHARE = 0.46f
 private const val SMALL_SHARE = 0.27f
 
 /**
- * Where the scores stand across the header, as parts of the row, for a tip that points at one: Charge, Effort, Rest. Null
- * where they do not stand beside each other: a tip there would point at nothing.
+ * Where the scores stand across the header in [order], as parts of the row, for a tip that points at one: Charge, Effort,
+ * Rest. Null where they do not stand beside each other: a tip there would point at nothing.
  */
-internal fun heroPlaces(kind: ThemeHeaderScores): Triple<Float, Float, Float>? = when (kind) {
-    ThemeHeaderScores.RINGS, ThemeHeaderScores.SENTENCE -> Triple(1f / 6, 0.5f, 5f / 6)
-    ThemeHeaderScores.LARGE -> Triple(0.5f, SMALL_SHARE / 2, 1 - SMALL_SHARE / 2)
-    ThemeHeaderScores.BARS -> null
+internal fun heroPlaces(kind: ThemeHeaderScores, order: List<String>): Triple<Float, Float, Float>? {
+    val spots = when (kind) {
+        ThemeHeaderScores.RINGS, ThemeHeaderScores.SENTENCE -> listOf(1f / 6, 0.5f, 5f / 6)
+        // The first is the large one in the middle.
+        ThemeHeaderScores.LARGE -> listOf(0.5f, SMALL_SHARE / 2, 1 - SMALL_SHARE / 2)
+        ThemeHeaderScores.BARS -> return null
+    }
+    return Triple(spots[order.indexOf("charge")], spots[order.indexOf("effort")], spots[order.indexOf("rest")])
 }
 
 /**
  * The three scores at the top of Today in the wearer's way, as iOS's `ForgeTodayHero`: three rings, one large ring
  * between two small ones, bars over the usual range, or last night as a sentence. Every kind shows all three figures and
- * each opens its own page. [scores] are Charge, Effort and Rest.
+ * each opens its own page. [all] are Charge, Effort and Rest, drawn in the wearer's order ([TodayScoreOrderPref]).
  */
 @Composable
-internal fun ForgeTodayHero(kind: ThemeHeaderScores, scores: List<HeroScore>, words: CoreTodayHeader?, loading: Boolean,
+internal fun ForgeTodayHero(kind: ThemeHeaderScores, all: List<HeroScore>, words: CoreTodayHeader?, loading: Boolean,
                             onHold: (() -> Unit)?, onOpen: (CoreRead.Metric) -> Unit) {
-    val (charge, effort, rest) = scores
+    val byName = TodayScoreOrder.standard.zip(all).toMap()
+    val scores = TodayScoreOrderPref.order(LocalContext.current).mapNotNull(byName::get)
+    val (first, second, third) = scores
     when (kind) {
         ThemeHeaderScores.RINGS -> BoxWithConstraints(Modifier.fillMaxWidth()) {
             val diameter = HeroRingLayout.todayDiameter(maxWidth)
@@ -116,10 +142,10 @@ internal fun ForgeTodayHero(kind: ThemeHeaderScores, scores: List<HeroScore>, wo
             val small = (maxWidth * SMALL_SHARE).coerceAtMost(112.dp)
             val side = Modifier.width(maxWidth * SMALL_SHARE)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                HeroRing(effort, small, side, loading, onHold, onOpen)
+                HeroRing(second, small, side, loading, onHold, onOpen)
                 // Read first, though it stands in the middle.
-                HeroRing(charge, big, Modifier.weight(1f).semantics { traversalIndex = -1f }, loading, onHold, onOpen)
-                HeroRing(rest, small, side, loading, onHold, onOpen)
+                HeroRing(first, big, Modifier.weight(1f).semantics { traversalIndex = -1f }, loading, onHold, onOpen)
+                HeroRing(third, small, side, loading, onHold, onOpen)
             }
         }
         ThemeHeaderScores.BARS -> Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp),

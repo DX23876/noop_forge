@@ -240,8 +240,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                         val interaction = Modifier.fillMaxSize().combinedClickable(
                                             role = Role.Button, onClick = tap, onLongClick = onHold, onLongClickLabel = editLabel)
                                         androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !daysRead) {
-                                            if (vital != null) VitalTile(vital, interaction, compact = columns > 2)
-                                            else MeasureTile(viewModel, key, interaction)
+                                            ArrangeHoldTime {
+                                                if (vital != null) VitalTile(vital, interaction, compact = columns > 2)
+                                                else MeasureTile(viewModel, key, interaction)
+                                            }
                                         }
                                         if (editingTiles) {
                                             RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }

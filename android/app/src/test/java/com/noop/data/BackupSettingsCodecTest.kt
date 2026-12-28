@@ -126,18 +126,19 @@ class BackupSettingsCodecTest {
     /** How the wearer arranged the app crosses a backup under the iPhone's keys and kinds. */
     @Test fun theArrangementCrossesABackup() {
         val json = requireNotNull(BackupSettingsCodec.encode(mapOf(
-            "today.header" to "sentence", "tabs.choice" to "coach", "haptics.level" to "subtle",
+            "today.header" to "sentence", "today.scoreOrder" to "effort,charge,rest", "tabs.choice" to "coach", "haptics.level" to "subtle",
             "today.showsTimeline" to false, "today.tilesBelowTimeline" to true,
             "today.widgets" to """[{"id":"a","kind":"goals"}]""",
         )))
         val back = BackupSettingsCodec.decode(json)
         assertEquals("sentence", back["today.header"])
         assertEquals("coach", back["tabs.choice"])
+        assertEquals("effort,charge,rest", back["today.scoreOrder"])
         assertEquals("subtle", back["haptics.level"])
         assertEquals(false, back["today.showsTimeline"])
         assertEquals(true, back["today.tilesBelowTimeline"])
         assertEquals("""[{"id":"a","kind":"goals"}]""", back["today.widgets"])
-        assertTrue(BackupSettingsBridge.PLAIN_STRING_KEYS.containsAll(listOf("today.header", "tabs.choice", "haptics.level")))
+        assertTrue(BackupSettingsBridge.PLAIN_STRING_KEYS.containsAll(listOf("today.header", "today.scoreOrder", "tabs.choice", "haptics.level")))
     }
 
     /** What was turned on under Extras crosses a backup; the lock of those pages never does. */

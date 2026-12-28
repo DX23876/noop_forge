@@ -229,6 +229,7 @@ final class BackupSettingsTests: XCTestCase {
         let source = try freshDefaults()
         source.set("sentence", forKey: "today.header")
         source.set("coach", forKey: "tabs.choice")
+        source.set("effort,charge,rest", forKey: "today.scoreOrder")
         source.set("subtle", forKey: "haptics.level")
         source.set(false, forKey: "forge.today.showsTimeline")
         source.set(true, forKey: "forge.today.tilesBelowTimeline")
@@ -238,6 +239,7 @@ final class BackupSettingsTests: XCTestCase {
         BackupSettings.apply(BackupSettings.decode(encoded), to: destination)
         XCTAssertEqual(destination.string(forKey: "today.header"), "sentence")
         XCTAssertEqual(destination.string(forKey: "tabs.choice"), "coach")
+        XCTAssertEqual(destination.string(forKey: "today.scoreOrder"), "effort,charge,rest")
         XCTAssertEqual(destination.string(forKey: "haptics.level"), "subtle")
         XCTAssertEqual(destination.object(forKey: "forge.today.showsTimeline") as? Bool, false)
         XCTAssertEqual(destination.object(forKey: "forge.today.tilesBelowTimeline") as? Bool, true)
@@ -246,7 +248,7 @@ final class BackupSettingsTests: XCTestCase {
         let untouched = try freshDefaults()
         untouched.set(62.5, forKey: "profile.weightKg")
         let snapshot = BackupSettings.snapshot(from: untouched)
-        for key in ["today.header", "tabs.choice", "haptics.level", "today.showsTimeline", "today.tilesBelowTimeline"] {
+        for key in ["today.header", "today.scoreOrder", "tabs.choice", "haptics.level", "today.showsTimeline", "today.tilesBelowTimeline"] {
             XCTAssertNil(snapshot[key], key)
             XCTAssertNotNil(BackupSettings.whitelist[key], key)
         }

@@ -32,6 +32,7 @@ internal object ArrangementReset {
 
     fun run(context: Context) {
         TodayHeaderPref.set(context, null)
+        TodayScoreOrderPref.set(context, null)
         FreeTab.clear(context)
         TodayWidgets.startOver(context)
         KeyMetricPrefs.clearColumns(context)

@@ -244,6 +244,25 @@ enum class ThemeHeaderScores(override val raw: String) : ThemeRaw {
     }
 }
 
+/**
+ * The order the three scores stand in at the top of Today, the wearer's own (Swift `TodayScoreOrder`, StrandDesign). With
+ * one large ring the first is the large one and the other two stand left and right of it. Presentation only: the header
+ * draws before the core is loaded.
+ */
+internal object TodayScoreOrder {
+    /** Stored under this key on both phones and carried in the backup, as "effort,charge,rest". */
+    const val KEY = "today.scoreOrder"
+    val standard = listOf("charge", "effort", "rest")
+
+    /** Every order there is, the standard one first. */
+    val all: List<List<String>> = standard.flatMap { first ->
+        (standard - first).flatMap { second -> (standard - first - second).map { listOf(first, second, it) } }
+    }
+
+    /** The stored order; anything that does not name each score once leaves the standard one. */
+    fun resolve(stored: String?): List<String> = stored.orEmpty().split(",").takeIf { it in all } ?: standard
+}
+
 /** The main figure at the top of a page. [ForgeType.heroNumber] and [themeHeaderSurface] read it. */
 @Immutable
 data class ThemeHeader(

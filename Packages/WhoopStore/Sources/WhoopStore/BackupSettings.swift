@@ -184,6 +184,8 @@ public enum BackupSettings {
         // ("off", "subtle", "full"), whether Today shows its timeline and whether the cards come after it. Never set,
         // they are not written, and a restore leaves the default.
         "today.header": .string,
+        // The order the three scores stand in ("effort,charge,rest").
+        "today.scoreOrder": .string,
         "tabs.choice": .string,
         "haptics.level": .string,
         "today.showsTimeline": .bool,
@@ -264,6 +266,7 @@ public enum BackupSettings {
         "activity.walks": "noop.activityDetection.walks",
         "activity.level": "noop.activityDetection.level",
         "today.header": "today.header",
+        "today.scoreOrder": "today.scoreOrder",
         "tabs.choice": "tabs.choice",
         "haptics.level": "haptics.level",
         "extras.sober": "extras.sober",

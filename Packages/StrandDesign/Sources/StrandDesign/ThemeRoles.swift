@@ -311,6 +311,30 @@ public enum ThemeHeaderScores: String, Codable, Sendable, CaseIterable {
     }
 }
 
+/// The order the three scores stand in at the top of Today, the wearer's own (tester wish, 2026-12-27). With one large
+/// ring the first is the large one and the other two stand left and right of it. Android: `TodayScoreOrder`;
+/// `Tools/test_free_tab.py` holds the key and the default of the two against each other.
+public enum TodayScoreOrder {
+    /// Stored under this key on both phones and carried in the backup, as "effort,charge,rest".
+    public static let storageKey = "today.scoreOrder"
+    public static let standard: [OrganicScoreMetric] = [.charge, .effort, .rest]
+
+    /// Every order there is, the standard one first.
+    public static let all: [[OrganicScoreMetric]] = standard.flatMap { first in
+        standard.filter { $0 != first }.flatMap { second in
+            standard.filter { $0 != first && $0 != second }.map { [first, second, $0] }
+        }
+    }
+
+    /// The stored order; anything that does not name each score once leaves the standard one.
+    public static func resolve(_ stored: String?) -> [OrganicScoreMetric] {
+        let named = (stored ?? "").split(separator: ",").compactMap { OrganicScoreMetric(rawValue: String($0)) }
+        return all.contains(named) ? named : standard
+    }
+
+    public static func word(_ order: [OrganicScoreMetric]) -> String { order.map(\.rawValue).joined(separator: ",") }
+}
+
 /// The main figure at the top of a page. `StrandFont.heroNumber`, `StrandFont.display` and `themeHeaderSurface` read it.
 public struct ThemeHeader: Hashable, Codable, Sendable {
     public let surface: ThemeHeaderSurface

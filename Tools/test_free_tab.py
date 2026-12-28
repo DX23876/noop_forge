@@ -56,16 +56,18 @@ class FreeTabTest(unittest.TestCase):
 class ArrangementResetTest(unittest.TestCase):
     """The reset takes back the same choices on both phones, and nothing that is not an arrangement."""
 
-    KEYS = ["today.header", "tabs.choice", "today.keyMetricsColumns", "forge.today.showsTimeline",
+    KEYS = ["today.header", "today.scoreOrder", "tabs.choice", "today.keyMetricsColumns", "forge.today.showsTimeline",
             "forge.today.tilesBelowTimeline", "forge.health.vitalColumns", "forge.health.vitalTiles"]
 
     def test_the_iphone_clears_every_key(self):
         reset = read("Strand/Screens/SettingsArrangementReset.swift")
         body = reset[reset.index("static let plainKeys"):reset.index("static func run")]
-        homes = {"ThemeHeaderScores": "Packages/StrandDesign/Sources/StrandDesign/ThemeRoles.swift", "AppTabs": "Strand/Data/AppTabs.swift",
+        homes = {"AppTabs": "Strand/Data/AppTabs.swift",
                  "KeyMetricPrefs": "Strand/Data/KeyMetricPrefs.swift", "ForgeTodayWidgetStore": "StrandiOS/Forge/ForgeTodayWidgets.swift",
                  "ForgeVitalTileStore": "StrandiOS/Forge/ForgeHealthTiles.swift"}
-        found = [re.search(rf'static let {name} = "([\w.]+)"', read(homes[owner])).group(1)
+        roles = read("Packages/StrandDesign/Sources/StrandDesign/ThemeRoles.swift")
+        found = [re.search(rf'enum {owner}\b.*?static let {name} = "([\w.]+)"', roles, re.S).group(1)
+                 if owner in ("ThemeHeaderScores", "TodayScoreOrder") else re.search(rf'static let {name} = "([\w.]+)"', read(homes[owner])).group(1)
                  for owner, name in re.findall(r"(\w+)\.(\w+Key)\b", body)]
         self.assertEqual(sorted(found), sorted(k for k in self.KEYS if k != "forge.health.vitalTiles"))
         self.assertIn("ForgeVitalTileStore.shared.startOver()", reset)
@@ -74,12 +76,27 @@ class ArrangementResetTest(unittest.TestCase):
 
     def test_android_clears_the_same(self):
         reset = (FORGE / "ForgeArrangementReset.kt").read_text(encoding="utf-8")
-        for call in ["TodayHeaderPref.set(context, null)", "FreeTab.clear(context)", "TodayWidgets.startOver(context)",
+        for call in ["TodayHeaderPref.set(context, null)", "TodayScoreOrderPref.set(context, null)", "FreeTab.clear(context)", "TodayWidgets.startOver(context)",
                      "KeyMetricPrefs.clearColumns(context)", "VitalTilePrefs.clear(context)", "clearPageArrange(context, it)"]:
             self.assertIn(call, reset)
         source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "android/app/src/main/java/com/noop").rglob("*.kt"))
         for key in self.KEYS:
             self.assertIn(f'"{key}"', source)
+
+    def test_the_scores_have_one_standard_order(self):
+        swift = read("Packages/StrandDesign/Sources/StrandDesign/ThemeRoles.swift")
+        kotlin = (FORGE / "ThemeRoles.kt").read_text(encoding="utf-8")
+        ios = re.findall(r"\.(\w+)", re.search(r"static let standard: \[OrganicScoreMetric\] = \[(.*?)\]", swift).group(1))
+        android = re.findall(r'"(\w+)"', re.search(r"val standard = listOf\((.*?)\)", kotlin).group(1))
+        self.assertEqual(ios, ["charge", "effort", "rest"])
+        self.assertEqual(ios, android)
+
+    def test_a_page_is_held_equally_long_on_both_phones(self):
+        swift = read("StrandiOS/Forge/ForgePageArrange.swift")
+        kotlin = (FORGE / "ForgePageArrange.kt").read_text(encoding="utf-8")
+        seconds = float(re.search(r"static let seconds = ([\d.]+)", swift).group(1))
+        millis = int(re.search(r"ARRANGE_HOLD_MS = ([\d_]+)L", kotlin).group(1).replace("_", ""))
+        self.assertEqual(round(seconds * 1000), millis)
 
 
 if __name__ == "__main__":

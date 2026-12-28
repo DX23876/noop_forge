@@ -80,12 +80,19 @@ struct ForgePageSection {
     }
 }
 
+/// How long a tile, a ring or a section is held until its page can be arranged, one time for all of them. Half a second
+/// opened the editor under a finger that only rested while reading (tester report, 2026-12-27); the row under the tiles
+/// says the same in words. Android: `ARRANGE_HOLD_MS`.
+enum ForgeArrangeHold {
+    static let seconds = 1.2
+}
+
 extension View {
-    /// Holding this section for half a second starts arranging its page. Taps and scrolling go on working; the hold
+    /// Holding this section for `ForgeArrangeHold.seconds` starts arranging its page. Taps and scrolling go on working; the hold
     /// takes the touch, so the link or button under the finger does not fire on the lift (as Today's widget hold).
     /// VoiceOver gets the same as an action.
     func forgeArrangeHold(_ store: ForgePageLayoutStore) -> some View {
-        highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in store.start() })
+        highPriorityGesture(LongPressGesture(minimumDuration: ForgeArrangeHold.seconds).onEnded { _ in store.start() })
             .accessibilityAction(named: Text("Arrange page")) { store.start() }
     }
 }

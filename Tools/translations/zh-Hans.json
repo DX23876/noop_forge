@@ -10506,5 +10506,7 @@
   "Your strap is not connected.": "你的手环未连接。",
   "With every one of these steps you would reach an AgeLess age of %.1f in one week at the earliest. It lasts as long as you keep them up.": "做到以上所有步骤，你最早一周后能达到 %.1f 的 AgeLess 年龄。只要坚持，就能保持。",
   "With every one of these steps you would reach an AgeLess age of %.1f in %lld weeks at the earliest. It lasts as long as you keep them up.": "做到以上所有步骤，你最早 %2$lld 周后能达到 %1$.1f 的 AgeLess 年龄。只要坚持，就能保持。",
-  "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.": "你的跑步记录没有爬升数据，因此缓慢的上坡看起来像慢跑。请在户外用本机记录。"
+  "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.": "你的跑步记录没有爬升数据，因此缓慢的上坡看起来像慢跑。请在户外用本机记录。",
+  "Order of the scores": "分数的顺序",
+  "With one large ring, the first score is the large one.": "使用一个大圆环时，第一个分数显示为大圆环。"
 }

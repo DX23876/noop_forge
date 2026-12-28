@@ -671,7 +671,7 @@ private val PINNED_BAR_FADE = 20.dp
  *  rings stand [HeroRingLayout.horizontalPadding] inside theirs. */
 @Composable
 private fun messageRings(kind: ThemeHeaderScores, charge: Color?, effort: Color?, rest: Color?): ForgeMessageRings {
-    val places = heroPlaces(kind) ?: return ForgeMessageRings()
+    val places = heroPlaces(kind, TodayScoreOrderPref.order(LocalContext.current)) ?: return ForgeMessageRings()
     val screen = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val inset = HeroRingLayout.horizontalPadding / (screen - ForgeMetrics.gutterToday * 2)
     fun ring(tint: Color?, place: Float) = tint?.let { ForgeMessageRings.Ring(inset + (1 - 2 * inset) * place, it) }
@@ -744,7 +744,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         Column(Modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
                                                 vertical = HeroRingLayout.verticalPadding)) {
-                ForgeTodayHero(headerKind, listOf(
+                ArrangeHoldTime { ForgeTodayHero(headerKind, listOf(
                     HeroScore(CoreRead.Metric.Charge, OrganicMetric.Charge, R.string.forge_charge, day?.charge,
                               day?.charge?.let { colors.chargeRing(it) } ?: colors.charge, band = chargeBand,
                               night = scores?.chargeCaption, usual = headerWords?.charge),
@@ -752,7 +752,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
                               format = rememberEffortFormat(), band = effortBand, usual = headerWords?.effort),
                     HeroScore(CoreRead.Metric.Rest, OrganicMetric.Rest, R.string.forge_rest, day?.rest, colors.rest,
                               band = restBand, night = scores?.restCaption, usual = headerWords?.rest)),
-                    headerWords, loading, onHold) { open = it }
+                    headerWords, loading, onHold) { open = it } }
             }
             if (stateLine != null) {
                 Text(stateLine, style = Forge.type.caption, color = colors.textSecondary,

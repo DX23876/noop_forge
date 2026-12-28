@@ -408,7 +408,7 @@ extension ForgeHealthView {
         } else {
             // Held, a tile starts the editor, as on Today; a plain tap still opens its page.
             content
-                .highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in
+                .highPriorityGesture(LongPressGesture(minimumDuration: ForgeArrangeHold.seconds).onEnded { _ in
                     withAnimation(.snappy) { editingTiles = true }
                 })
                 .accessibilityAction(named: Text("Edit Vitals")) { editingTiles = true }

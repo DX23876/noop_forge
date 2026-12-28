@@ -690,7 +690,7 @@ struct ForgeTodayWidgetArea: View {
         } else {
             // Held, a tile starts the editor; a plain tap still opens its page.
             content
-                .highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in
+                .highPriorityGesture(LongPressGesture(minimumDuration: ForgeArrangeHold.seconds).onEnded { _ in
                     withAnimation(.snappy) { editing = true }
                 })
                 .accessibilityAction(named: Text("Customize Today")) { editing = true }
