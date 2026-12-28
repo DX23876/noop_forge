@@ -16,6 +16,11 @@ Follow-ups are debt. A later commit settles one with `Android-closes: <sha of th
 `--debt` lists the open ones since the last release tag; `--debt --strict` fails while any is open, and a
 release is cut only when it passes.
 
+A commit that was made without its line and cannot be changed any more (others build on it) is answered by a later
+commit of the same range, by name and with the reason; it answers for that one commit and never for itself:
+
+    Android-for: <sha, at least 7 characters> <why there is nothing to do on Android>
+
 `--claims` lists every "Android:" line since the last release tag with the iOS files of its commit, to be read
 before a release. Such a line is somebody's judgement and nothing checks it here: a text missing on Android is a
 question, not an answer, so look at what Android shows in that state. `check_screen_texts.py` compares the texts
@@ -53,7 +58,7 @@ IOS_SCREEN_ROOTS = ("StrandiOS/Forge/", "Strand/Screens/")
 #: Commits of the fork itself; everybody else's come in through a merged pull request (AGENT_RULES, Commit identity).
 OWN_EMAIL = "176692557+DX23876@users.noreply.github.com"
 
-TRAILER_RE = re.compile(r"^\s*(android|android-follow-up|android-closes)\s*:\s*(\S.*)$", re.IGNORECASE)
+TRAILER_RE = re.compile(r"^\s*(android|android-follow-up|android-closes|android-for)\s*:\s*(\S.*)$", re.IGNORECASE)
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -94,7 +99,7 @@ def groups_touched(files, screen_map: dict, side: str) -> set[str]:
 
 
 def trailers(message: str) -> dict[str, list[str]]:
-    found: dict[str, list[str]] = {"android": [], "android-follow-up": [], "android-closes": []}
+    found: dict[str, list[str]] = {"android": [], "android-follow-up": [], "android-closes": [], "android-for": []}
     for line in message.splitlines():
         if line.startswith("#"):
             continue
@@ -175,12 +180,25 @@ def merge_answering(sha: str, tip: str) -> str:
     return ""
 
 
+def late_answers(shas: list[str]) -> dict[str, str]:
+    """What later commits say about earlier ones (`Android-for: <sha> <why>`): short sha -> reason."""
+    found = {}
+    for sha in shas:
+        for text in trailers(git("log", "-1", "--format=%B", sha))["android-for"]:
+            name, _, why = text.partition(" ")
+            if re.fullmatch(r"[0-9a-f]{7,40}", name.lower()) and why.strip():
+                found[name.lower()] = why.strip()
+    return found
+
+
 def check_range(rev_range: str, screen_map: dict) -> int:
     since = _enforced_from(screen_map).timestamp()
     bad = 0
     checked = 0
     tip = rev_range.rpartition("..")[2] or "HEAD"
-    for sha, when, parents in commits_in(rev_range):
+    commits = commits_in(rev_range)
+    late = late_answers([sha for sha, _when, _parents in commits])
+    for sha, when, parents in commits:
         if parents > 1 or when < since:
             continue
         checked += 1
@@ -189,6 +207,8 @@ def check_range(rev_range: str, screen_map: dict) -> int:
         missing = evaluate(files, message, screen_map)
         if missing:
             missing = evaluate(files, merge_answering(sha, tip), screen_map)
+        if missing and any(sha.startswith(name) for name in late):
+            missing = []
         if missing:
             bad += 1
             print(failure_text(missing, screen_map, f"commit {sha[:10]}"), file=sys.stderr)
@@ -238,7 +258,10 @@ def claims(rev_range: str, screen_map: dict) -> list[tuple[str, str, str, list[s
     result = []
     for sha, _when, parents in commits_in(rev_range):
         message = git("log", "-1", "--format=%B", sha)
-        lines = trailers(message)["android"]
+        t = trailers(message)
+        # A late answer is a claim too, about the commit it names.
+        result.extend((sha, message.splitlines()[0], f"for {line}", []) for line in t["android-for"])
+        lines = t["android"]
         if parents > 1 or not lines:
             continue
         changed = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines()

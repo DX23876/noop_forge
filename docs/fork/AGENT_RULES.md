@@ -187,7 +187,8 @@ changed an iOS screen without its Android side. So:
 - `docs/fork/android/screen-map.json` groups each iOS screen with its Android files.
   `Tools/check_platform_parity.py` runs in `.githooks/commit-msg` and in `tools-python.yml`: a commit that
   changes a mapped iOS screen changes its Android side too, or carries `Android: <why nothing>` or
-  `Android-follow-up: <what is missing>`.
+  `Android-follow-up: <what is missing>`. A commit that already stands without its line is answered by a later
+  one, `Android-for: <sha> <why nothing>`, after reading what Android has; history is not rewritten for it.
 - Follow-ups are debt. A commit closes one with `Android-closes: <sha>`. `--debt --strict` lists the open
   ones since the last release tag and must pass before a release.
 - A new iOS screen gets its map entry in the same commit (`--unmapped` lists files in no group).

@@ -155,6 +155,28 @@ class GitRangeTests(unittest.TestCase):
     def test_a_merge_does_not_answer_for_a_commit_of_our_own(self):
         self.assertEqual(self._merge_a_branch(cpp.OWN_EMAIL, "merge: x\n\nAndroid: nothing, SwiftUI only"), 1)
 
+    def test_a_later_commit_answers_for_an_earlier_one_by_name(self):
+        sha = self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
+        self._commit({"docs/x.md": "1"}, f"docs: late\n\nAndroid-for: {sha[:10]} the core draws it for both")
+        self.assertEqual(cpp.check_range(f"{self.base}..HEAD", self.map), 0)
+
+    def test_a_late_answer_is_listed_among_the_claims(self):
+        sha = self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
+        self._commit({"docs/x.md": "1"}, f"docs: late\n\nAndroid-for: {sha[:10]} the core draws it")
+        self.assertEqual([c[2] for c in cpp.claims(f"{self.base}..HEAD", self.map)], [f"for {sha[:10]} the core draws it"])
+
+    def test_a_late_answer_needs_a_reason_and_the_right_commit(self):
+        sha = self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
+        self._commit({"docs/x.md": "1"}, f"docs: late\n\nAndroid-for: {sha[:10]}")       # no reason
+        self._commit({"docs/x.md": "2"}, f"docs: late\n\nAndroid-for: {sha[:4]} too short a name")
+        self._commit({"docs/x.md": "3"}, f"docs: late\n\nAndroid-for: {self.base[:10]} another commit")
+        self.assertEqual(cpp.check_range(f"{self.base}..HEAD", self.map), 1)
+
+    def test_a_late_answer_does_not_excuse_its_own_commit(self):
+        sha = self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
+        self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "b"}, f"feat: more\n\nAndroid-for: {sha[:10]} core")
+        self.assertEqual(cpp.check_range(f"{self.base}..HEAD", self.map), 1)
+
     def test_commits_before_enforcement_are_skipped(self):
         self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
         self.map["enforced_from"] = "2999-01-01T00:00:00Z"
