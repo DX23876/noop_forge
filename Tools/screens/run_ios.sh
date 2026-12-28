@@ -6,7 +6,7 @@
 # (NOOPiOSUITests/ScreenCaptureTests) once per appearance with the simulator switched to it, then turns the
 # result into artifacts/screens/<run>/ios/<lang>/<page folder>/texts.json and refreshes manifest.json.
 #
-# Usage: Tools/screens/run_ios.sh [--run NAME] [--tier core|extended|all | --pages "tab:today goals ..."]
+# Usage: Tools/screens/run_ios.sh [--run NAME] [--tier core|extended|all | --pages "tab:today goals ..." | --pages changed:origin/main]
 #          [--langs "de ru" | all] [--pseudo] [--appearance light|dark|both] [--shots "en de" | all | none]
 #          [--simulator "iPhone 17 Pro"] [--derived DIR] [--attach] [--skip-build] [--max-viewports N]
 #          [--theme colorful|lumen|anvil] [--text normal|largest] [--units metric|imperial] [--state NAME]

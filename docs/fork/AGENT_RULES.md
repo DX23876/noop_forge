@@ -165,6 +165,9 @@ gives the commands.
   shut down afterwards; build for one named simulator, never a generic destination; at least 15 GB free
   before a build, otherwise delete your own build folders first. DerivedData never on an external drive
   (the test runner hangs there).
+- **Photo rounds after a change take only what changed:** `--pages changed:origin/main` (or any commit) with
+  `Tools/screens/capture_android.py` and `Tools/screens/run_ios.sh`, in one language. A round over every page and language
+  takes about an hour and is for a release. Whether a page can be reached needs no photo (`Tools/page_doors.py`).
 - **Photo rounds:** every page is photographed on iOS and Android side by side before it counts as done;
   one difference list, fixed in one pass, one APK, then one more round.
 
@@ -196,6 +199,13 @@ changed an iOS screen without its Android side. So:
   and in `tools-python.yml`: it reads every folder that draws pages, refuses new fixed colours, fonts and radii, and
   refuses a page in a folder it does not know. `Tools/test_theme_palette_reach.py` holds that Android's older pages take
   every data colour a theme names on iOS.
+- **Every page keeps a way in, on both phones** (2026-12-28). In 13.2.0 Android's routines could not be opened while every
+  plan rested: the pages existed, compiled and were in every photo round, but nothing led to them.
+  `Tools/page_doors.py` walks both apps' source from the start screen and fails on a page no link leads to, and on a page
+  reachable on one phone only. It runs in `.githooks/commit-msg` and in `tools-python.yml`. An exception needs its reason
+  in that file.
+- It cannot judge a condition around a link. So whoever changes a page also looks at it **empty** (nothing saved, every
+  plan resting, a fresh account): what stands behind an "if there is any" must stay reachable when there is none.
 - `Tools/test_android_ios_parity.py` checks the inventory (every iOS screen, section and setting has an
   Android counterpart); the gate checks each change. Both stay.
 

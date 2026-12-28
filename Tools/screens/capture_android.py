@@ -292,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run", default=_dt.datetime.now().strftime("%Y%m%d-%H%M%S"), help="run name (folder)")
     ap.add_argument("--out", type=Path, default=layout.ARTIFACTS, help="artifacts root (default artifacts/screens)")
     ap.add_argument("--tier", choices=registry.TIERS + ("all",), default="core")
-    ap.add_argument("--pages", default="", help="space-separated page ids (overrides --tier)")
+    ap.add_argument("--pages", default="", help="space-separated page ids, or changed:<ref> for the pages changed since (overrides --tier)")
     ap.add_argument("--langs", default="all", help="'all' or tags, e.g. 'en de ru'")
     ap.add_argument("--pseudo", action="store_true", help="add the en-XA pseudo-locale run")
     ap.add_argument("--pseudo-method", choices=("app", "system"), default="app",

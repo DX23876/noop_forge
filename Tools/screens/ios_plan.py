@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--appearance", choices=("light", "dark"), default="light",
                     help="the label the captures get; the simulator's appearance is set outside (simctl ui)")
     ap.add_argument("--tier", choices=registry.TIERS + ("all",), default="core")
-    ap.add_argument("--pages", default="", help="space-separated page ids (overrides --tier)")
+    ap.add_argument("--pages", default="", help="space-separated page ids, or changed:<ref> for the pages changed since (overrides --tier)")
     ap.add_argument("--langs", default="all")
     ap.add_argument("--pseudo", action="store_true", help="add the en-pseudo run (doubled, accented strings)")
     ap.add_argument("--shots", default=DEFAULT_SHOTS, help="languages that get screenshots: tags, 'all' or 'none'")

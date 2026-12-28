@@ -7,8 +7,11 @@ registry entry fails here, and so does an entry whose route was renamed, instead
 the wrong page. The generalised successor of the name checks in test_parity_shots.py.
 """
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
+from check_platform_parity import load_map
 from screens import registry, routes
 
 
@@ -168,6 +171,28 @@ class RegistryFileTests(unittest.TestCase):
         data = json.loads(text)
         self.assertGreater(len(data["pages"]), 100)
         self.assertIn("_about", data)
+
+
+class ChangedPages(unittest.TestCase):
+    """`--pages changed:<ref>`: a photo round over what changed instead of over everything."""
+
+    REG = {"pages": [{"id": "food", "group": "food"}, {"id": "sleep", "group": "sleep"}, {"id": "loose", "group": None}]}
+    SCREENS = {"groups": {"food": {"ios": ["A/Food*.swift"], "android": ["k/Food*.kt"]},
+                      "sleep": {"ios": ["A/Sleep.swift"], "android": ["k/Sleep.kt"]},
+                      "blocks": {"ios": ["A/Card.swift"], "android": ["k/Card.kt"]}}}
+
+    def setUp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "map.json"
+            path.write_text(json.dumps(self.SCREENS), encoding="utf-8")
+            self.MAP = load_map(path)
+
+    def test_only_the_changed_screens_pages(self):
+        self.assertEqual(registry.changed_ids(self.REG, ["A/FoodRow.swift", "README.md"], "ios", self.MAP), (["food"], []))
+        self.assertEqual(registry.changed_ids(self.REG, ["A/FoodRow.swift"], "android", self.MAP), ([], []))
+
+    def test_a_block_many_pages_share_is_named(self):
+        self.assertEqual(registry.changed_ids(self.REG, ["k/Card.kt", "k/Sleep.kt"], "android", self.MAP), (["sleep"], ["k/Card.kt"]))
 
 
 if __name__ == "__main__":

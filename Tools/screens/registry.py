@@ -3,6 +3,7 @@ whether it does.
 
     python3 -m screens.registry --check                      # what Tools/test_screen_registry.py asserts
     python3 -m screens.registry --list --platform android --tier core
+    python3 -m screens.registry --list --ids changed:origin/main   # only the pages whose screens changed
     python3 -m screens.registry --suggest                    # skeleton entries for unregistered launch items
     python3 -m screens.registry --items --ids "tab:today goals"   # launch items for parity_shots.sh
 
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -167,8 +169,12 @@ def unregistered(reg: dict, platform: str, parsed: dict[str, str]) -> list[str]:
 def select(reg: dict, platform: str, tier: str | None = None, ids: list[str] | None = None,
            include_unopened: bool = False) -> list[dict]:
     """The pages a capture on `platform` visits, in registry order. `tier="core"` keeps the core set; `ids` keeps
-    exactly those pages (and fails on an unknown id)."""
+    exactly those pages (and fails on an unknown id); `changed:<ref>` among them stands for the pages changed since."""
     known = by_id(reg)
+    if ids and any(i.startswith(CHANGED) for i in ids):
+        ids = _resolve_changed(reg, platform, ids)
+        if not ids:
+            return []
     if ids:
         unknown = [i for i in ids if i not in known]
         if unknown:
@@ -179,6 +185,40 @@ def select(reg: dict, platform: str, tier: str | None = None, ids: list[str] | N
     if include_unopened:
         return chosen
     return [p for p in chosen if p[platform]["status"] == "opens"]
+
+
+CHANGED = "changed:"
+
+
+def changed_ids(reg: dict, files: list[str], platform: str, screen_map: dict) -> tuple[list[str], list[str]]:
+    """The pages whose own screen files are among `files`, and the changed screen files that belong to no page: building
+    blocks many pages share, after which only a full round shows everything."""
+    from check_platform_parity import groups_touched
+    touched = groups_touched(files, screen_map, platform)
+    with_pages = {p["group"] for p in reg["pages"] if p.get("group")}
+    shared = [f for f in files if (g := groups_touched([f], screen_map, platform)) and not g & with_pages]
+    return [p["id"] for p in reg["pages"] if p.get("group") in touched], shared
+
+
+def _resolve_changed(reg: dict, platform: str, ids: list[str]) -> list[str]:
+    """`changed:<ref>` in a page list stands for the pages touched since that commit, uncommitted work included. A round
+    over all pages takes long because each is a cold start; most rounds follow a change to a few of them."""
+    from check_platform_parity import load_map
+    out: list[str] = []
+    for page_id in ids:
+        if not page_id.startswith(CHANGED):
+            out.append(page_id)
+            continue
+        ref = page_id[len(CHANGED):] or "origin/main"
+        run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split("\n")
+        files = sorted({f for f in run("diff", "--name-only", ref) + run("ls-files", "--others", "--exclude-standard") if f})
+        found, shared = changed_ids(reg, files, platform, load_map())
+        out += [i for i in found if i not in out]
+        print(f"{len(found)} pages changed since {ref}", file=sys.stderr)
+        if shared:
+            names = ", ".join(Path(f).name for f in shared[:8]) + (f" and {len(shared) - 8} more" if len(shared) > 8 else "")
+            print(f"changed, but on no page of their own, so a full round may be due: {names}", file=sys.stderr)
+    return out
 
 
 def dedupe_by_destination(chosen: list[dict], platform: str, parsed: dict[str, str]) -> tuple[list[dict], dict[str, str]]:
