@@ -61,8 +61,34 @@ final class Whoop5VariantTests: XCTestCase {
             Whoop5Variant.from(serial: "MGB0779473", hardwareRevision: "WS50_r03", modelNumber: "MG"), .mg)
     }
 
+    /// A second field capture, resolved as its DIS strings land: unknown on the serial and on the
+    /// "WS50_r00" hardware revision, and MG only once the model number arrives.
+    func testMGResolvesOnceTheModelNumberLands() {
+        XCTAssertEqual(Whoop5Variant.from(serial: "MGB0000000"), .unknown)
+        XCTAssertEqual(Whoop5Variant.from(serial: "MGB0000000", hardwareRevision: "WS50_r00"), .unknown)
+        let resolved = Whoop5Variant.from(
+            serial: "MGB0000000", hardwareRevision: "WS50_r00", modelNumber: "MG")
+        XCTAssertEqual(resolved, .mg)
+        XCTAssertTrue(resolved.isMG)
+    }
+
     func testModelNumberIsTrimmedAndCaseInsensitive() {
+        XCTAssertEqual(Whoop5Variant.from(serial: nil, modelNumber: "MG"), .mg)
+        XCTAssertEqual(Whoop5Variant.from(serial: nil, modelNumber: "mg"), .mg)
         XCTAssertEqual(Whoop5Variant.from(serial: nil, modelNumber: "  mg  "), .mg)
+    }
+
+    /// A missing or blank model number is no evidence: every other verdict stays what it was without one.
+    func testAMissingModelNumberChangesNoVerdict() {
+        for blank in [nil, "", "   "] as [String?] {
+            XCTAssertEqual(Whoop5Variant.from(serial: nil, modelNumber: blank), .unknown)
+            XCTAssertEqual(
+                Whoop5Variant.from(serial: "5AG12345678", hardwareRevision: "WG50_r52", modelNumber: blank),
+                .fiveZero)
+            XCTAssertEqual(
+                Whoop5Variant.from(serial: "5AM12345678", hardwareRevision: "WG50_r52", modelNumber: blank),
+                .unknown)
+        }
     }
 
     /// Only MG is claimed. No 5.0 has been observed reporting a model number, so an unrecognised one must
