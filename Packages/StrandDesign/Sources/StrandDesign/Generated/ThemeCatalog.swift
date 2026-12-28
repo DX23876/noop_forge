@@ -184,7 +184,8 @@ public enum ThemeCatalog {
         pulse: ThemePulse(calm: .init(light: "#9DBAD6", dark: "#3C5F86"), hot: .init(light: "#1F7FD0", dark: "#5DB4FF"), peak: .init(light: "#0B3F78", dark: "#EAF6FF")),
         burn: ThemeBurn(resting: .init(light: "#1F7FB8", dark: "#4FB3EA"), everyday: .init(light: "#7FB6D6", dark: "#A9D8F2"), active: .init(light: "#B97A1E", dark: "#F2B45C"), movement: .init(light: "#C99A3A", dark: "#F7CD8F"), training: .init(light: "#A35F12", dark: "#E89A3C")),
         age: ThemeAge(young: .init(light: "#1B8A9A", dark: "#5CC6D4"), youngDeep: .init(light: "#5A68B8", dark: "#8B99D6"), old: .init(light: "#B84A5A", dark: "#E07A88")),
-        trail: ThemeTrail(style: .thread, width: 20, glow: 0.55, asleep: .init(light: "#A9A6D8", dark: "#5A56A0")))
+        intake: ThemeIntake(food: .init(light: "#2E9BD6", dark: "#5DB4FF"), protein: .init(light: "#6D79C4", dark: "#8B99D6"), carbs: .init(light: "#2C9C9F", dark: "#38CCD1"), fat: .init(light: "#B98A2E", dark: "#F2B45C")),
+        trail: ThemeTrail(style: .thread, width: 26, glow: 0.55, asleep: .init(light: "#A9A6D8", dark: "#5A56A0")))
 
     public static let forgeHeat = Theme(
         id: "forge-heat", name: "Forge", scheme: .system,
@@ -274,7 +275,8 @@ public enum ThemeCatalog {
         sleepStages: ThemeSleepStages(colors: ThemeStageColors(awake: .init(light: "#F2A25C", dark: "#FFE6CC"), rem: .init(light: "#C2602A", dark: "#F2A56B"), light: .init(light: "#8EA2BA", dark: "#7F95B0"), deep: .init(light: "#3F5877", dark: "#5A7396")), mark: .plain),
         pulse: ThemePulse(calm: .init(light: "#E0AE93", dark: "#6B2E17"), hot: .init(light: "#FF4D00", dark: "#FF4D00"), peak: .init(light: "#A82700", dark: "#FFE2B8")),
         age: ThemeAge(young: .init(light: "#5F7F99", dark: "#9DB8CC"), youngDeep: .init(light: "#3B5A78", dark: "#6E93B3"), old: .init(light: "#B03A1C", dark: "#FF6A3D")),
-        trail: ThemeTrail(style: .ember, width: 16, glow: 0.8, asleep: .init(light: "#A3B2C3", dark: "#46566B")))
+        intake: ThemeIntake(food: .init(light: "#D24000", dark: "#FF5A14"), protein: .init(light: "#5F7084", dark: "#B3BFCE"), carbs: .init(light: "#B97A00", dark: "#FFC05E"), fat: .init(light: "#8A4B2A", dark: "#D89A72")),
+        trail: ThemeTrail(style: .ember, width: 24, glow: 0.8, asleep: .init(light: "#A3B2C3", dark: "#46566B")))
 
     public static let anvil = Theme(
         id: "anvil", name: "Anvil", scheme: .system,
@@ -367,6 +369,7 @@ public enum ThemeCatalog {
         pulse: ThemePulse(calm: .init(light: "#8FA3BD", dark: "#4B6289"), hot: .init(light: "#BC370B", dark: "#FF7A3D"), peak: .init(light: "#7A1F00", dark: "#FFD0B0")),
         burn: ThemeBurn(resting: .init(light: "#5A7390", dark: "#8FA9C7"), everyday: .init(light: "#93A7BE", dark: "#BDCDDF"), active: .init(light: "#BC370B", dark: "#FF7A3D"), movement: .init(light: "#D08A2C", dark: "#FFC078"), training: .init(light: "#8F2A08", dark: "#E0571F")),
         age: ThemeAge(young: .init(light: "#3E6FA3", dark: "#7FB0E6"), youngDeep: .init(light: "#2C4A78", dark: "#5A86C4"), old: .init(light: "#BC370B", dark: "#FF7A3D")),
+        intake: ThemeIntake(food: .init(light: "#BC370B", dark: "#FF7A3D"), protein: .init(light: "#3E5E8C", dark: "#8FB4E0"), carbs: .init(light: "#4F7F86", dark: "#86C2C9"), fat: .init(light: "#A87A1E", dark: "#FFC078")),
         trail: ThemeTrail(style: .strokes, width: 24, glow: 0, asleep: .init(light: "#7E93B0", dark: "#3B5078")))
 }
 
@@ -467,6 +470,7 @@ public enum ThemeDefaults {
         public static let surface: ThemeHeaderSurface = .plain
         public static let figureWeight: ThemeFontWeight? = nil
         public static let figureWidth: ThemeFigureWidth = .standard
+        public static let scores: ThemeHeaderScores = .rings
     }
 
     public enum Night {
@@ -493,9 +497,16 @@ public enum ThemeDefaults {
         public static let old: ThemeColorPair? = nil
     }
 
+    public enum Intake {
+        public static let food: ThemeColorPair? = nil
+        public static let protein: ThemeColorPair? = nil
+        public static let carbs: ThemeColorPair? = nil
+        public static let fat: ThemeColorPair? = nil
+    }
+
     public enum Trail {
         public static let style: ThemeTrailStyle = .line
-        public static let width: Double = 8
+        public static let width: Double = 14
         public static let glow: Double = 0
         public static let asleep: ThemeColorPair? = nil
     }

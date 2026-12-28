@@ -292,6 +292,7 @@ struct RootTabView: View {
                     "labbook": (1, { $0.append(MoreDestination.labBook) }), "breathe": (1, { $0.append(MoreDestination.breathe) }), "explore": (1, { $0.append(MoreDestination.explore) }),
                     "compare": (1, { $0.append(MoreDestination.compare) }), "trends": (1, { $0.append(TabRoute.trends) }), "metric-hrv": (1, { $0.append(TabRoute.metric("hrv")) }),
                     "vitalbands": (1, { $0.append(ForgeRoute.vitalBands) }), "inbox": (0, { $0.append(ForgeRoute.inbox) }),
+                    "day": (0, { $0.append(ForgeRoute.day(Repository.logicalDayKey(Date()))) }), "yesterday": (0, { $0.append(ForgeRoute.day(ForgeDayStep.shifted(Repository.logicalDayKey(Date()), by: -1))) }),
                     "fullday": (1, { $0.append(TabRoute.fullDayChart) }), "food": (1, { $0.append(ForgeRoute.food) }),
                     "alarms": (3, { $0.append(MoreDestination.alarms) }), "devices": (0, { $0.append(MoreDestination.devices) }), "backup": (0, { $0.append(MoreDestination.backupSync) }),
                     "datasources": (0, { $0.append(MoreDestination.dataSources) }), "intervalsicu": (0, { $0.append(MoreDestination.intervalsICU) }), "automations": (0, { $0.append(MoreDestination.automations) }),

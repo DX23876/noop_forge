@@ -6,7 +6,7 @@ import StrandCore
 import StrandDesign
 
 /// Settings › Appearance › Themes: every bundled theme and the wearer's own, each with its preview. A theme is chosen
-/// by a tap; any theme can be exported or copied into the editor; own themes are edited, renamed and deleted here, and
+/// by a tap; any theme can be exported or copied into the editor; a bundled one can be adjusted in place and put back; own themes are edited, renamed and deleted here, and
 /// a theme file from Files is checked and imported.
 struct SettingsThemeLibrary: View {
     @ObservedObject private var store = UserThemeStore.shared
@@ -18,6 +18,7 @@ struct SettingsThemeLibrary: View {
     @State private var renaming: Theme?
     @State private var renameText = ""
     @State private var deleting: Theme?
+    @State private var resetting: Theme?
     @State private var problem: String?
     @State private var isReading = false
     /// Shows "Saved" while what is left of the store's save notice runs (`UserThemeStore.saveNotice`).
@@ -27,7 +28,7 @@ struct SettingsThemeLibrary: View {
         ScreenScaffold(title: "Themes", subtitle: "Choose a theme, or make your own from any of them.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 SettingsListGroup(title: "Built in") {
-                    ForEach(ThemeCatalog.all) { theme in row(theme, own: false) }
+                    ForEach(ThemeCatalog.all) { theme in row(ThemeStore.theme(id: theme.id) ?? theme, own: false) }
                 }
                 SettingsListGroup(title: "Your themes",
                                   note: store.themes.isEmpty
@@ -106,6 +107,15 @@ struct SettingsThemeLibrary: View {
         } message: {
             Text("The theme is removed from this phone. Export it first if you want to keep a copy.")
         }
+        .confirmationDialog("Reset to the original?", isPresented: Binding(get: { resetting != nil }, set: { if !$0 { resetting = nil } }),
+                            titleVisibility: .visible) {
+            Button("Reset", role: .destructive) {
+                if let theme = resetting { store.resetAdjustment(theme.id) }
+                resetting = nil
+            }
+        } message: {
+            Text("Your changes to this theme are removed.")
+        }
         .alert("Something went wrong", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) { problem = nil }
         } message: {
@@ -162,6 +172,13 @@ struct SettingsThemeLibrary: View {
         Menu {
             if own {
                 Button { edit(theme) } label: { Label("Edit", systemImage: "slider.horizontal.3") }
+            } else {
+                Button { edit(theme) } label: { Label("Adjust", systemImage: "slider.horizontal.3") }
+                if store.adjusted[theme.id] != nil {
+                    Button(role: .destructive) { resetting = theme } label: {
+                        Label("Reset to original", systemImage: "arrow.counterclockwise")
+                    }
+                }
             }
             Button { duplicate(theme) } label: { Label("Duplicate and edit", systemImage: "plus.square.on.square") }
             if own {

@@ -30,6 +30,16 @@ extension CoreCall {
         case "read.chartGaps":
             // A chart's gaps with why nothing was measured (`ChartGapRead`).
             return await CoreCharts.gapsWithReasons(args, reader: reader)
+        case "day.page":
+            // One day along its line (`CoreDayPage`).
+            guard let page = await CoreDayPage.run(args, reader: reader) else { return nil }
+            return CoreRead.json(page)
+        case "day.moment":
+            // The time a place in an empty stretch stands for.
+            return CoreRead.json(["ts": DayTrail.moment(from: int("from", 0), to: int("to", 0), at: double("at", 0))])
+        case "day.week":
+            guard let week = await CoreDayPage.week(args, reader: reader) else { return nil }
+            return CoreRead.json(week)
         case "forge.pulseLevels":
             // Pulse colours (`HeartRateColorScale`): the level 0 to 5 of each bpm, from the zone edges and rest.
             return CoreRead.json(CoreForgeDisplay.pulseLevels(

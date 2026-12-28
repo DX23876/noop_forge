@@ -37,7 +37,21 @@ internal data class ThemeDraft(
     val chartGrid: Boolean = ThemeCharts.STANDARD.gridWidth > 0f,
     /** What tells the sleep stages apart beside their colour. */
     val stageMark: ThemeStageMark = ThemeSleepStages.STANDARD.mark,
+    /** The rings' own colours, null while they take the scores' ([ringsAreOwn]): all three or none. */
+    val ringCharge: String? = null, val ringEffort: String? = null, val ringRest: String? = null,
 ) {
+    val ringsAreOwn: Boolean get() = ringCharge != null
+
+    /** These values with rings of their own colours, starting from the scores', or with the scores' again. */
+    fun withOwnRings(on: Boolean): ThemeDraft = copy(
+        ringCharge = charge.takeIf { on }, ringEffort = effort.takeIf { on }, ringRest = rest.takeIf { on })
+
+    /**
+     * These colours with everything that belongs to no appearance taken from [other], the theme's other one: name,
+     * fonts, shapes, the kind of rings and charts (iOS `takeShared`).
+     */
+    fun withShared(other: ThemeDraft): ThemeDraft = other.withColours(this).copy(dark = dark)
+
     companion object {
         fun of(theme: Theme, prefersDark: Boolean): ThemeDraft {
             val dark = when (theme.scheme) {
@@ -49,11 +63,17 @@ internal data class ThemeDraft(
             val c = theme.colors
             val accent = c.accent?.let(::pick)
             val charts = theme.charts ?: ThemeCharts.STANDARD
+            val charge = pick(theme.palette?.chargeLine ?: c.charge)
+            val effort = pick(theme.palette?.effortLine ?: c.effort)
+            val rest = pick(theme.palette?.restLine ?: c.rest)
+            val rings = Triple(theme.palette?.chargePrimed?.let(::pick) ?: charge, theme.palette?.ringEffort?.let(::pick) ?: effort,
+                               theme.palette?.ringRest?.let(::pick) ?: rest)
+            val own = ownRings(listOf(rings.first to charge, rings.second to effort, rings.third to rest))
             return ThemeDraft(
                 name = theme.name, dark = dark, accent = accent, canvas = pick(c.canvas), surface = pick(c.surface),
                 primaryText = pick(c.primaryText), secondaryText = pick(c.secondaryText), tertiaryText = pick(c.tertiaryText),
-                charge = pick(theme.palette?.chargeLine ?: c.charge), effort = pick(theme.palette?.effortLine ?: c.effort),
-                rest = pick(theme.palette?.restLine ?: c.rest),
+                charge = charge, effort = effort, rest = rest,
+                ringCharge = rings.first.takeIf { own }, ringEffort = rings.second.takeIf { own }, ringRest = rings.third.takeIf { own },
                 titleFamily = theme.fonts.title.family, figureFamily = theme.fonts.figure.family, textFamily = theme.fonts.body.family,
                 cornerRadius = theme.radii.card, pageMargin = theme.spacing.gutter,
                 uppercaseLabels = (theme.sectionLabel ?: ThemeSectionLabel.STANDARD).uppercase,
@@ -63,6 +83,32 @@ internal data class ThemeDraft(
                 chartLine = charts.line, chartLineWidth = charts.lineWidth, chartDot = charts.endPoint, chartGrid = charts.gridWidth > 0f,
                 stageMark = (theme.sleepStages ?: ThemeSleepStages.STANDARD).mark,
             )
+        }
+
+        /** Whether the rings have colours of their own, by the core's `ThemeDraftRules.ringsAreOwn`. */
+        private fun ownRings(pairs: List<Pair<String, String>>): Boolean {
+            if (!SwiftCore.available || pairs.all { it.first == it.second }) return false
+            val list = org.json.JSONArray(pairs.map { org.json.JSONArray(listOf(it.first, it.second)) })
+            return SwiftCore.call("theme.rings.own", JSONObject().put("pairs", list).toString())
+                ?.let { runCatching { JSONObject(it) }.getOrNull() }?.optBoolean("own") == true
+        }
+
+        /**
+         * Writes both appearances of a theme that follows the phone into [json], each into its own side (the core's
+         * `ThemeDraftRules.applySides`); each pair is a draft and what it was.
+         */
+        fun applySides(json: JSONObject, sides: List<Pair<ThemeDraft, ThemeDraft>>) {
+            val list = org.json.JSONArray(sides.map { JSONObject().put("draft", it.first.wire()).put("original", it.second.wire()) })
+            rewrite(json, JSONObject().put("sides", list))
+        }
+
+        private fun rewrite(json: JSONObject, args: JSONObject) {
+            if (!SwiftCore.available) return
+            val answer = SwiftCore.call("theme.draft.apply", args.put("json", json.toString()).toString())
+                ?.let { runCatching { JSONObject(it) }.getOrNull() }
+            val out = (answer?.opt("json") as? String)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
+            json.keys().asSequence().toList().forEach { json.remove(it) }
+            out.keys().forEach { json.put(it, out.get(it)) }
         }
 
         /** The card presets the editor offers, in the core's order (`ThemeCardPreset`). */
@@ -82,12 +128,13 @@ internal data class ThemeDraft(
     /**
      * These values with every colour taken from [original], the editor's reset (the core's
      * `ThemeDraftValues.withColours`, field for field): accent, canvas, card, the three text colours, the three score
-     * colours and the glow's colour. Nothing else changes.
+     * colours, the rings' own and the glow's colour. Nothing else changes.
      */
     fun withColours(original: ThemeDraft): ThemeDraft = copy(
         accent = original.accent, canvas = original.canvas, surface = original.surface, primaryText = original.primaryText,
         secondaryText = original.secondaryText, tertiaryText = original.tertiaryText, charge = original.charge,
         effort = original.effort, rest = original.rest, glowColor = original.glowColor,
+        ringCharge = original.ringCharge, ringEffort = original.ringEffort, ringRest = original.ringRest,
     )
 
     /** Whether any colour differs from [original]'s, so the reset has something to do. */
@@ -96,16 +143,11 @@ internal data class ThemeDraft(
     /**
      * Writes every value that differs from [original] into [json], a theme file's object, and leaves the rest (the
      * core's `ThemeDraftRules`). Leaves [json] as it was when the core cannot be reached; the save then fails in the
-     * core's check (`UserThemeStore.check`) and says so, so nothing is written half-done.
+     * core's check (`UserThemeStore.check`) and says so, so nothing is written half-done. [fixesAppearance] holds a
+     * theme that followed the phone in this draft's appearance.
      */
-    fun apply(json: JSONObject, original: ThemeDraft) {
-        if (!SwiftCore.available) return
-        val args = JSONObject().put("json", json.toString()).put("draft", wire()).put("original", original.wire())
-        val answer = SwiftCore.call("theme.draft.apply", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() }
-        val out = (answer?.opt("json") as? String)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
-        json.keys().asSequence().toList().forEach { json.remove(it) }
-        out.keys().forEach { json.put(it, out.get(it)) }
-    }
+    fun apply(json: JSONObject, original: ThemeDraft, fixesAppearance: Boolean = false) =
+        rewrite(json, JSONObject().put("draft", wire().put("fixesAppearance", fixesAppearance)).put("original", original.wire()))
 
     /** These values as the core reads them (`ThemeDraftValues`). */
     internal fun wire(): JSONObject = JSONObject()
@@ -123,6 +165,8 @@ internal data class ThemeDraft(
         .put("ringThickness", ringThickness.toString().toDouble())
         .put("chartLine", chartLine.raw).put("chartLineWidth", chartLineWidth.toString().toDouble())
         .put("chartDot", chartDot).put("chartGrid", chartGrid).put("stageMark", stageMark.raw)
+        .put("ringCharge", ringCharge ?: JSONObject.NULL).put("ringEffort", ringEffort ?: JSONObject.NULL)
+        .put("ringRest", ringRest ?: JSONObject.NULL)
 }
 
 /**

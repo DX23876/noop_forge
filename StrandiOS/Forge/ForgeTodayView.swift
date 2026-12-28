@@ -539,10 +539,15 @@ struct ForgeTodayView: View {
     private var dayList: some View {
         VStack(alignment: .leading, spacing: ForgeSpacing.cardGap) {
             if showsTimeline {
-                ForgeSectionTitle(title: "Timeline", action: (label: dayOpen ? "Show less" : "Show all", run: {
-                    withAnimation(.snappy) { dayOpen.toggle() }
-                }))
+                ForgeTimelineTitle()
                 timeline
+                // The whole day is its own page; the coach's older notes and yesterday still open here.
+                Button { withAnimation(.snappy) { dayOpen.toggle() } } label: {
+                    Text(dayOpen ? "Show less" : "Earlier entries").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
+                        .frame(maxWidth: .infinity, minHeight: NoopButtonMetrics.minHitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             if tilesBelowTimeline && showsTimeline && !editingWidgets {
                 ForgeTodayWidgetArea(editing: $editingWidgets, onEdit: startEditingWidgets)
@@ -2176,8 +2181,9 @@ enum ForgeRecentSleep {
         var runs: [StageRunSmoothing.Run] = []
     }
 
-    static func load(repo: Repository, days: Int) async -> (nights: [Night], naps: [ForgeTimeline.Nap]) {
-        let sessions = await repo.allSleepSessions(days: days)
+    /// `ending`: only sleeps that end inside it, for a page about one past day.
+    static func load(repo: Repository, days: Int, ending: ClosedRange<Int>? = nil) async -> (nights: [Night], naps: [ForgeTimeline.Nap]) {
+        let sessions = await repo.allSleepSessions(days: days).filter { ending?.contains($0.endTs) ?? true }
         let habitual = await repo.habitualMidsleepSec()
         var nights: [Night] = []
         var naps: [ForgeTimeline.Nap] = []

@@ -89,19 +89,35 @@ import org.json.JSONObject
 private enum class FontRole { Titles, Numbers, Text }
 
 /**
- * The editor for one of the wearer's own themes (iOS `SettingsThemeEditor`): name, light or dark, the colours (and one
+ * The editor for one of the wearer's own themes, or for a bundled one changed in place (iOS `SettingsThemeEditor`): name, light or dark, the colours (and one
  * reset back to the theme's own), the score rings' kind, colours and thickness, three fonts, corners, page margin, the
  * card style, section labels, how charts and sleep stages are drawn and the page glow, under a live preview of the theme being edited ([ThemeDraftPreview],
  * Today, Sleep or Training). The preview draws the draft by itself, so the app keeps its theme while the editor is
- * open; Cancel throws the draft away. Save has the core check the theme, stores it and chooses it.
+ * open; Cancel throws the draft away. A theme that follows the phone is edited in both appearances, each with its own
+ * colours, and goes on following it. Save has the core check the theme, stores it and chooses it.
  */
 @Composable
 internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, onSaved: () -> Unit) {
     val context = LocalContext.current
     val focus = LocalFocusManager.current
     val prefersDark = Forge.colors.dark
-    val original = remember(session) { ThemeDraft.of(session.theme, prefersDark) }
-    var draft by remember(session) { mutableStateOf(original) }
+    // The appearance first shown and, for a theme that follows the phone, the other one, as the editor opened.
+    val opened = remember(session) {
+        val shown = ThemeDraft.of(session.theme, prefersDark)
+        val twin = if (session.theme.scheme == ThemeScheme.SYSTEM) ThemeDraft.of(session.theme, !prefersDark) else null
+        // The rings have their own colours in both appearances or in none.
+        if (twin == null || twin.ringsAreOwn == shown.ringsAreOwn) shown to twin
+        else if (twin.ringsAreOwn) shown.withOwnRings(true) to twin else shown to twin.withOwnRings(true)
+    }
+    var draft by remember(session) { mutableStateOf(opened.first) }
+    /** The appearance not shown, as it is now; null for a theme that is always light or dark. */
+    var other by remember(session) { mutableStateOf(opened.second) }
+    var followsPhone by remember(session) { mutableStateOf(opened.second != null) }
+    var confirmsReset by remember { mutableStateOf(false) }
+    val isBuiltIn = ThemeRegistry.isBundled(session.theme.id)
+    fun openedOf(dark: Boolean) = opened.second?.takeIf { it.dark == dark } ?: opened.first
+    /** The shown appearance as the editor opened with it. */
+    val original = openedOf(draft.dark)
     var pendingCheck by remember { mutableStateOf<ThemeCheck?>(null) }
     var confirmsDiscard by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
@@ -111,13 +127,27 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
     // Held above the font list, so Back from it returns to the same place in the editor, as a pushed page does on iOS.
     val scroll = rememberScrollState()
 
-    fun edited(): JSONObject = JSONObject(session.source.toString()).also { draft.apply(it, original) }
-    val preview = remember(draft, UserFontStore.revision) { ThemeFileCodec.decode(edited()) ?: session.theme }
-    val hasChanges = session.isNew || draft != original
+    fun edited(): JSONObject = JSONObject(session.source.toString()).also {
+        val twin = other
+        if (followsPhone && twin != null) ThemeDraft.applySides(it, listOf(draft to original, twin to openedOf(twin.dark)))
+        else draft.apply(it, original, fixesAppearance = opened.second != null)
+    }
+    /** Shows the other appearance of a theme that follows the phone; what belongs to neither goes along. */
+    fun show(dark: Boolean) {
+        if (dark == draft.dark) return
+        val next = other
+        if (next == null) { draft = draft.copy(dark = dark); return }
+        val shown = draft
+        draft = next.withShared(shown)
+        other = shown
+    }
+    val preview = remember(draft, followsPhone, UserFontStore.revision) { ThemeFileCodec.decode(edited()) ?: session.theme }
+    val isEdited = draft != original || (opened.second != null && (!followsPhone || other?.let { it.coloursDiffer(openedOf(it.dark)) } == true))
+    val hasChanges = session.isNew || isEdited
 
     fun cancel() {
         focus.clearFocus()
-        if (draft != original) confirmsDiscard = true else onClose()
+        if (isEdited) confirmsDiscard = true else onClose()
     }
 
     fun commit(check: ThemeCheck): String? {
@@ -176,7 +206,7 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = ::cancel) { Text(stringResource(R.string.tl_cancel), color = colors.accent) }
-            Text(stringResource(if (session.isNew) R.string.tl_new_theme else R.string.tl_edit_theme),
+            Text(if (isBuiltIn) StudioText.t("Adjust theme") else stringResource(if (session.isNew) R.string.tl_new_theme else R.string.tl_edit_theme),
                  style = Forge.type.headline, color = Forge.sceneInk.text, textAlign = TextAlign.Center,
                  maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             val canSave = hasChanges && draft.name.isNotBlank()
@@ -197,19 +227,36 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = ForgeMetrics.gutterDetail)
                    .widthIn(max = ForgeMetrics.maxContentWidth).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapDetail(ForgeMetrics.gap))) {
-            val note = if (draft.sourceScheme != ThemeScheme.SYSTEM) null
-                       else stringResource(if (draft.dark) R.string.tl_note_dark else R.string.tl_note_light)
+            val note = if (!followsPhone) null
+                       else if (draft.dark) StudioText.t("You are editing the colours of the dark version. The light one keeps its own.")
+                       else StudioText.t("You are editing the colours of the light version. The dark one keeps its own.")
             SettingsCard(title = stringResource(R.string.tl_group_theme), blurb = note) {
                 SettingRow(stringResource(R.string.forge_library_name)) {
-                    OutlinedTextField(draft.name, { draft = draft.copy(name = it.take(40)) }, singleLine = true,
+                    if (isBuiltIn) Text(shippedThemeName(context, session.theme), style = Forge.type.body, color = colors.textSecondary)
+                    else OutlinedTextField(draft.name, { draft = draft.copy(name = it.take(40)) }, singleLine = true,
                                       textStyle = Forge.type.body.copy(textAlign = TextAlign.End), colors = forgeFieldColors(),
                                       modifier = Modifier.widthIn(max = 220.dp))
                 }
                 RowDivider()
-                SettingRow(stringResource(R.string.tl_light_or_dark)) {
+                if (opened.second != null) {
+                    ToggleRow(StudioText.t("Changes with your phone"),
+                              StudioText.t("Off, the theme always stays in the version you are editing."), followsPhone) { followsPhone = it }
+                    RowDivider()
+                }
+                SettingRow(if (followsPhone) StudioText.t("Version to edit") else stringResource(R.string.tl_light_or_dark)) {
                     Segmented(listOf(false, true), draft.dark,
                               label = { stringResource(if (it) R.string.tl_dark else R.string.tl_light) },
-                              onSelect = { draft = draft.copy(dark = it) })
+                              onSelect = ::show)
+                }
+                if (isBuiltIn && ThemeRegistry.isAdjusted(session.theme.id)) {
+                    RowDivider()
+                    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                            .clickable(role = Role.Button) { focus.clearFocus(); confirmsReset = true },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        Icon(Icons.Rounded.Replay, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+                        Text(StudioText.t("Reset to original"), style = Forge.type.body, color = colors.accent)
+                    }
                 }
             }
 
@@ -245,7 +292,8 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                 }
             }
             // The score rings: their kind, their colours and their thickness.
-            SettingsCard(title = stringResource(R.string.forge_ap_score_rings), blurb = null) {
+            SettingsCard(title = stringResource(R.string.forge_ap_score_rings),
+                         blurb = StudioText.t("A low Recovery keeps its warning colour, so you still notice it.")) {
                 RingKindTiles(draft, preview.ring) { focus.clearFocus(); draft = draft.copy(ringStyle = it) }
                 RowDivider()
                 ColourRow("charge", stringResource(R.string.tl_charge), draft.charge, openWell, ::toggleWell) { draft = draft.copy(charge = it) }
@@ -253,6 +301,21 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                 ColourRow("effort", stringResource(R.string.tl_effort), draft.effort, openWell, ::toggleWell) { draft = draft.copy(effort = it) }
                 RowDivider()
                 ColourRow("rest", stringResource(R.string.tl_rest), draft.rest, openWell, ::toggleWell) { draft = draft.copy(rest = it) }
+                RowDivider()
+                ToggleRow(StudioText.t("Own ring colours"), StudioText.t("Off, each ring has the colour of its value. On, only the rings change."),
+                          draft.ringsAreOwn) { on -> draft = draft.withOwnRings(on); other = other?.withOwnRings(on) }
+                draft.ringCharge?.let { c ->
+                    RowDivider()
+                    ColourRow("ringCharge", StudioText.t("Recovery ring"), c, openWell, ::toggleWell) { draft = draft.copy(ringCharge = it) }
+                }
+                draft.ringEffort?.let { c ->
+                    RowDivider()
+                    ColourRow("ringEffort", StudioText.t("Strain ring"), c, openWell, ::toggleWell) { draft = draft.copy(ringEffort = it) }
+                }
+                draft.ringRest?.let { c ->
+                    RowDivider()
+                    ColourRow("ringRest", StudioText.t("Sleep ring"), c, openWell, ::toggleWell) { draft = draft.copy(ringRest = it) }
+                }
                 // Only for a kind drawn as a line: the one picked, else the wearer's own, which such a theme leaves standing.
                 if (ScoreRingStyle.resolve(draft.ringStyle ?: ScoreRingStyle.choice, null).hasThickness) {
                     RowDivider()
@@ -312,8 +375,11 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                               onSelect = { draft = draft.copy(cardStyle = it) })
                 }
                 RowDivider()
-                ToggleRow(stringResource(R.string.tl_caps_labels), null, draft.uppercaseLabels) { draft = draft.copy(uppercaseLabels = it) }
-                RowDivider()
+                // A theme that ships never writes its titles in capitals ([ForgeTheme.sectionLabel]).
+                if (!isBuiltIn) {
+                    ToggleRow(stringResource(R.string.tl_caps_labels), null, draft.uppercaseLabels) { draft = draft.copy(uppercaseLabels = it) }
+                    RowDivider()
+                }
                 ToggleRow(stringResource(R.string.tl_page_glow), stringResource(R.string.tl_page_glow_info), draft.glowOn) { draft = draft.copy(glowOn = it) }
                 if (draft.glowOn) {
                     RowDivider()
@@ -334,6 +400,13 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
             },
             dismissButton = { TextButton(onClick = { confirmsDiscard = false }) { Text(stringResource(R.string.tl_keep_editing)) } },
         )
+    }
+    if (confirmsReset) {
+        ThemeResetDialog(onDismiss = { confirmsReset = false }) {
+            confirmsReset = false
+            onClose()
+            UserThemeStore.resetAdjustment(context, session.theme.id)
+        }
     }
     pendingCheck?.let { check ->
         ThemeIssuesSheet(stringResource(R.string.tl_save_theme), check, stringResource(R.string.tl_save_anyway),
@@ -365,7 +438,7 @@ internal val EDITOR_RING_KINDS: List<ScoreRingStyle?> = listOf<ScoreRingStyle?>(
 /** The ring kinds, each pictured by the real ring in the draft's Charge colour, ends and thickness ([rings]). */
 @Composable
 private fun RingKindTiles(draft: ThemeDraft, rings: ThemeRingStyle, onSelect: (ScoreRingStyle?) -> Unit) {
-    val tint = hexColor(draft.charge, Forge.colors.charge)
+    val tint = hexColor(draft.ringCharge ?: draft.charge, Forge.colors.charge)
     Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Text(stringResource(R.string.tl_ring_style), style = Forge.type.body, color = Forge.colors.text)
         PictureTiles(EDITOR_RING_KINDS, selected = { it == draft.ringStyle }, tint = Forge.colors.accent,

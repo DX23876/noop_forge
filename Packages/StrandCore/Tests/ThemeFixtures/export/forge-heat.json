@@ -164,6 +164,24 @@
     }
   },
   "id": "forge-heat",
+  "intake": {
+    "carbs": {
+      "dark": "#FFC05E",
+      "light": "#B97A00"
+    },
+    "fat": {
+      "dark": "#D89A72",
+      "light": "#8A4B2A"
+    },
+    "food": {
+      "dark": "#FF5A14",
+      "light": "#D24000"
+    },
+    "protein": {
+      "dark": "#B3BFCE",
+      "light": "#5F7084"
+    }
+  },
   "name": "Forge",
   "pageGlow": {
     "color": {
@@ -488,7 +506,7 @@
     },
     "glow": 0.8,
     "style": "ember",
-    "width": 16
+    "width": 24
   },
   "typography": {
     "figureScale": 1,

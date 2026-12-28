@@ -19,6 +19,7 @@ final class ThemeRegistryTests: XCTestCase {
 
     override func tearDown() {
         for theme in ThemeStore.all where !ThemeStore.isBundled(theme.id) { ThemeStore.unregister(id: theme.id) }
+        for theme in ThemeCatalog.all { ThemeStore.reset(theme.id) }
         ThemeStore.select(savedSelection)
         NoopVisualStyle.skin = savedSkin
         super.tearDown()
@@ -42,6 +43,23 @@ final class ThemeRegistryTests: XCTestCase {
         object["tabBar"] = ["tint": "areas"]
         let data = try! JSONSerialization.data(withJSONObject: object)
         return try! JSONDecoder().decode(Theme.self, from: data)
+    }
+
+    func testABundledThemeIsDrawnAsTheWearerChangedItUntilItIsReset() {
+        let shipped = ThemeCatalog.lumen
+        ThemeStore.select("lumen")
+        XCTAssertFalse(ThemeStore.adjust(imported()), "only a theme that ships is adjusted")
+        XCTAssertTrue(ThemeStore.adjust(imported(id: "lumen")))
+        XCTAssertTrue(ThemeStore.isAdjusted("lumen"))
+        XCTAssertEqual(ThemeStore.theme(id: "lumen")?.radii.card, 20)
+        XCTAssertEqual(ThemeStore.current.radii.card, 20)
+        XCTAssertEqual(ThemeStore.all.map(\.id), ThemeCatalog.all.map(\.id), "it is no second theme")
+        XCTAssertEqual(ThemeStore.shipped("lumen"), shipped)
+
+        ThemeStore.reset("lumen")
+        XCTAssertFalse(ThemeStore.isAdjusted("lumen"))
+        XCTAssertEqual(ThemeStore.selectedId, "lumen", "it stays chosen")
+        XCTAssertEqual(ThemeStore.current.radii.card, shipped.radii.card)
     }
 
     func testARegisteredThemeResolvesItsColoursCornersAndFonts() {

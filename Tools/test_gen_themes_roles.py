@@ -63,7 +63,7 @@ class Roles(unittest.TestCase):
             for group in (*g.ROLE_GROUPS, "sleepStages", "rating", "background"):
                 if (theme["id"], group) == ("forge-heat", "sleepStages"):
                     continue   # the one shipped theme with stage colours of its own
-                if theme["id"] != "colorful" and group in ("pulse", "burn", "age", "trail"):
+                if theme["id"] != "colorful" and group in ("pulse", "burn", "age", "intake", "trail"):
                     continue   # the standard look alone keeps the app's own pulse, energy and body age
                 self.assertIsNone(theme[group], (theme["id"], group))
 
@@ -72,7 +72,7 @@ class Roles(unittest.TestCase):
         self.assertEqual(charts, {"line": "data", "lineWidth": 2.5, "endPoint": True, "gridWidth": 0.5,
                                   "rangeOpacity": 0.16, "pastOpacity": 0.4, "barRadius": None, "estimated": "dashed"})
         self.assertEqual({k: d for k, (_, d, _) in g.ROLE_GROUPS["header"].items()},
-                         {"surface": "plain", "figureWeight": None, "figureWidth": "standard"})
+                         {"surface": "plain", "figureWeight": None, "figureWidth": "standard", "scores": "rings"})
         self.assertEqual(g.ROLE_GROUPS["night"]["top"][1], "standard")
         self.assertEqual((g.DEFAULT_STAGE_MARK, g.DEFAULT_BACKGROUND), ("plain", "none"))
 

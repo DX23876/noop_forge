@@ -501,5 +501,11 @@
     "youngDeep": {"light": "#2C4A78", "dark": "#5A86C4"},
     "old": {"light": "#BC370B", "dark": "#FF7A3D"}
   },
+  "intake": {
+    "food": {"light": "#BC370B", "dark": "#FF7A3D"},
+    "protein": {"light": "#3E5E8C", "dark": "#8FB4E0"},
+    "carbs": {"light": "#4F7F86", "dark": "#86C2C9"},
+    "fat": {"light": "#A87A1E", "dark": "#FFC078"}
+  },
   "trail": {"style": "strokes", "width": 24, "glow": 0, "asleep": {"light": "#7E93B0", "dark": "#3B5078"}}
 }

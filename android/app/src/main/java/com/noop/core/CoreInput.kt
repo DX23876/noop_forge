@@ -41,8 +41,10 @@ object CoreInput {
     /** One line for anything. */
     suspend fun line(context: Context, text: String, pounds: Boolean): CoreAnswer = CoreAsk.ask(context, "input.line", args("text" to text, "pounds" to pounds))
 
-    /** The line as cards (`QuickLineSheet`): `items` to keep, `cards` to draw and `leftover`, in the same order. */
-    suspend fun cards(context: Context, text: String): CoreAnswer = CoreAsk.ask(context, "input.cards", args("text" to text))
+    /** The line as cards (`QuickLineSheet`): `items` to keep, `cards` to draw and `leftover`, in the same order. [at]: the
+     *  moment for whatever says no time itself. [language]: of the words, where the app wrote them and not the wearer. */
+    suspend fun cards(context: Context, text: String, at: Long? = null, language: String? = null): CoreAnswer =
+        CoreAsk.ask(context, "input.cards", args("text" to text).apply { at?.let { put("at", it) }; language?.let { put("lineLanguage", it) } })
     /** What the wearer chose or typed for one card: the new `item` and `card`, or a `refusal`. */
     suspend fun fill(context: Context, item: JSONObject, field: String, value: String): CoreAnswer =
         CoreAsk.ask(context, "input.fill", args("item" to item, "field" to field, "value" to value))

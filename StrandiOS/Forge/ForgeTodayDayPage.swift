@@ -81,22 +81,44 @@ struct ForgeTodayDate: View {
     }
 }
 
-/// One past day: its three scores, what was measured and its workouts. The arrows turn it in place; the arrow past
-/// yesterday goes back to Today.
+/// The title over Today's timeline; "Show all" opens the whole day. Its own view, since `forgeOpen` never compares equal.
+struct ForgeTimelineTitle: View {
+    @Environment(\.forgeOpen) private var open
+
+    var body: some View {
+        ForgeSectionTitle(title: "Timeline", action: (label: "Show all", run: { open?(.day(Repository.logicalDayKey(Date()))) }))
+    }
+}
+
+/// One day, today included: the week to turn it, then the day along its line (`ForgeDayTrailView`), then its three scores
+/// and what was measured. The rings stay on Today; the arrows, the week and a swipe turn the page in place.
 struct ForgeTodayDayPage: View {
     @EnvironmentObject private var repo: Repository
-    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var profile: ProfileStore
+    @Environment(\.forgeOpen) private var open
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
+    @StateObject private var trail = ForgeDayTrailModel()
+    @StateObject private var undo = ForgeUndoQueue()
+    @ObservedObject private var moments = MarkedMomentsModel.shared
+    @ObservedObject private var plans = CoachPlanStore.shared
     @State private var day: String
     @State private var read: DayRead?
     @State private var firstDay: String?
     @State private var scrolledPast = false
+    @State private var logging: LogMoment?
+    @State private var opened: DayPage.Entry?
+    /// Counts what was changed here, so the page reads again.
+    @State private var changes = 0
+
+    private struct LogMoment: Identifiable {
+        let at: Date
+        var id: Date { at }
+    }
 
     private struct DayRead {
         let day: String
         let scores: [ScoreDay.Kind: ScoreDay]
         let steps: Double?
-        let workouts: [WorkoutRow]
     }
 
     init(day: String) { _day = State(initialValue: day) }
@@ -108,26 +130,55 @@ struct ForgeTodayDayPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Your day"), scrolledPast: $scrolledPast)
-                rings
+                // The date is the page's headline; its name stands in the bar.
+                ForgeScoreDayBar(control: control)
+                    .frame(maxWidth: .infinity)
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { scrolledPast = $0 }
+                if !trail.week.isEmpty { ForgeDayWeek(days: trail.week, selected: day) { day = $0 } }
+                if let line = trail.read, line.day == day {
+                    ForgeDayTrailView(read: line, hidden: trail.hidden, onEntry: { opened = $0 }, onFree: { logging = LogMoment(at: $0) },
+                                      onPlan: { open?(.weekPlan) })
+                } else {
+                    LoadingBar(width: 240, height: 12)
+                }
                 if let shown {
                     let rows = measured(shown)
                     if !rows.isEmpty { card(rows) }
-                    if !shown.workouts.isEmpty { workouts(shown.workouts) }
-                    if rows.isEmpty, shown.workouts.isEmpty, shown.scores.values.allSatisfy({ $0.score == nil }) {
-                        Text("Nothing was recorded on this day.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    }
-                } else {
-                    LoadingBar(width: 240, height: 12)
                 }
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
+        .forgeDemoScrollAnchor()
         .background(ForgeBackground(tab: .today))
-        .forgeDetailBar(title: ForgeScoreDayBar.title(day), showsTitle: scrolledPast)
-        .environment(\.forgeScoreDay, control)
+        .forgeDetailBar(title: scrolledPast ? ForgeScoreDayBar.title(day) : String(localized: "Your day"), showsTitle: true)
+        .forgeUndoBar(undo)
         .task(id: "\(day)|\(repo.refreshSeq)") { await load(day) }
+        .task(id: "\(day)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(moments.revision)|\(plans.proposals.count)|\(changes)") {
+            await trail.load(day, repo: repo, profile: profile, scale: scale)
+            // Now moves on while the page is open.
+            while day == Repository.logicalDayKey(Date()), !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(120))
+                guard !Task.isCancelled else { return }
+                await trail.load(day, repo: repo, profile: profile, scale: scale)
+            }
+        }
+        .task(id: "\(day)|\(repo.refreshSeq)") { await trail.loadWeek(day, repo: repo, profile: profile) }
+        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
+            // Not from the edge, where the same movement goes back.
+            guard drag.startLocation.x > 40, abs(drag.translation.width) > 70, abs(drag.translation.height) < abs(drag.translation.width) / 2 else { return }
+            let next = ForgeDayStep.shifted(day, by: drag.translation.width > 0 ? -1 : 1)
+            if next <= Repository.logicalDayKey(Date()) { day = next }
+        })
+        .sheet(item: $logging, onDismiss: { changes += 1 }) { moment in
+            ForgeDayLogSheet(at: moment.at, earliest: Date(timeIntervalSince1970: TimeInterval(trail.read?.from ?? 0)))
+        }
+        .sheet(item: $opened) { entry in
+            if let line = trail.read {
+                ForgeDayEntrySheet(entry: entry, read: line, model: trail, undo: undo, onChanged: { changes += 1 },
+                                   onOpen: route(entry, in: line).map { route in { open?(route) } })
+            }
+        }
         .strandHaptic(.selection, trigger: day)
     }
 
@@ -140,7 +191,7 @@ struct ForgeTodayDayPage: View {
                                                 .filter { key in firstDay.map { key >= $0 } ?? true },
                                             firstDay: firstDay)
         return ForgeScoreDayControl(title: ForgeScoreDayBar.title(day), day: day, navigation: navigation) { picked in
-            if picked >= today { dismiss() } else { day = picked }
+            day = min(picked, today)
         }
     }
 
@@ -148,34 +199,20 @@ struct ForgeTodayDayPage: View {
         var scores: [ScoreDay.Kind: ScoreDay] = [:]
         for kind in ScoreDay.Kind.allCases { scores[kind] = await repo.scoreDay(kind, day: day) }
         let steps = await repo.steps(on: day)
-        let workouts = await repo.workouts(on: day)
         if firstDay == nil { firstDay = await repo.scoreDayNavigation(.charge, day: day)?.firstDay }
         guard !Task.isCancelled else { return }
-        read = DayRead(day: day, scores: scores, steps: steps, workouts: workouts)
+        read = DayRead(day: day, scores: scores, steps: steps)
     }
 
-    // MARK: The three scores
-
-    private var rings: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ForEach([ScoreDay.Kind.charge, .effort, .rest], id: \.self) { kind in
-                NavigationLink(value: ForgeRoute.scoreDay(kind, day: day)) {
-                    VStack(spacing: 8) {
-                        OrganicScoreHeroClock(dataReady: shown != nil) { frame in
-                            ForgeDayRing(kind: kind, score: shown?.scores[kind]?.score, scale: scale, frame: frame,
-                                         diameter: 96)
-                                .frame(width: 96, height: 96)
-                        }
-                        Text(verbatim: ForgeDayRing.name(kind)).font(ForgeFont.text(.footnote, .semibold))
-                            .foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
+    /// Where an entry has a page of its own.
+    private func route(_ entry: DayPage.Entry, in line: ForgeDayTrailModel.Read) -> ForgeRoute? {
+        switch entry.kind {
+        case .workout: return entry.refs.first.flatMap { line.workouts[$0] }.map { .workout(startTs: $0.startTs, sport: $0.sport) }
+        case .night, .nap: return .scoreDay(.rest, day: day)
+        case .meal: return .food
+        case .planned: return .weekPlan
+        case .drinks, .caffeine, .weight, .ecg, .fast, .moment, .bedtime: return nil
         }
-        .legibleOnPhoto()
     }
 
     // MARK: What was measured
@@ -184,6 +221,8 @@ struct ForgeTodayDayPage: View {
         let label: String
         let value: String
         var detail: String?
+        /// The page behind it.
+        var route: ForgeRoute?
     }
 
     private func measured(_ read: DayRead) -> [Reading] {
@@ -191,8 +230,13 @@ struct ForgeTodayDayPage: View {
         func number(_ v: Double, _ digits: Int) -> String {
             v.formatted(.number.precision(.fractionLength(digits)).locale(AppLanguage.activeLocale))
         }
-        var rows: [Reading] = []
-        if let night = read.scores[.rest]?.night {
+        var rows: [Reading] = [ScoreDay.Kind.charge, .effort, .rest].compactMap { kind in
+            guard let score = read.scores[kind]?.score else { return nil }
+            let text = kind == .effort ? number(UnitFormatter.effortValue(score, scale: scale), scale == .whoop ? 1 : 0) : number(score, 0)
+            return Reading(label: ForgeDayRing.name(kind), value: text, route: .scoreDay(kind, day: read.day))
+        }
+        // The line above says how long the night was; here only when no score stands for it.
+        if read.scores[.rest]?.score == nil, let night = read.scores[.rest]?.night {
             func clock(_ ts: Int) -> String {
                 Date(timeIntervalSince1970: TimeInterval(ts)).formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
             }
@@ -213,39 +257,35 @@ struct ForgeTodayDayPage: View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 if index > 0 { hairline }
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(verbatim: row.label).font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.secondary)
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(verbatim: row.value).font(ForgeFont.figure(17)).foregroundStyle(ForgeColor.text)
-                        if let detail = row.detail {
-                            Text(verbatim: detail).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
-                        }
-                    }
-                    .multilineTextAlignment(.trailing)
+                if let route = row.route {
+                    NavigationLink(value: route) { line(row) }.buttonStyle(.plain)
+                } else {
+                    line(row)
                 }
-                .padding(.vertical, 11)
-                .accessibilityElement(children: .combine)
             }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
-    private func workouts(_ rows: [WorkoutRow]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Workouts").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                    if index > 0 { hairline }
-                    NavigationLink(value: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) {
-                        ForgeDayWorkoutRow(row: row, scale: scale)
-                    }
-                    .buttonStyle(.plain)
+    private func line(_ row: Reading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: row.label).font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.secondary)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(verbatim: row.value).font(ForgeFont.figure(17)).foregroundStyle(ForgeColor.text)
+                if let detail = row.detail {
+                    Text(verbatim: detail).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                 }
             }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .multilineTextAlignment(.trailing)
+            if row.route != nil {
+                Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
+                    .accessibilityHidden(true)
+            }
         }
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private var hairline: some View { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }

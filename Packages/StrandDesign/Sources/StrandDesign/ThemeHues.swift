@@ -43,3 +43,23 @@ public struct ThemeAge: Hashable, Codable, Sendable {
         NoopVisualStyle.skin == .forge ? ThemeStore.current.age[keyPath: part]?.color : nil
     }
 }
+
+/// Food and its three macronutrients (`Themes/SCHEMA.md`, `intake`).
+public struct ThemeIntake: Hashable, Codable, Sendable {
+    public let food, protein, carbs, fat: ThemeColorPair?
+
+    public init(food: ThemeColorPair? = nil, protein: ThemeColorPair? = nil, carbs: ThemeColorPair? = nil,
+                fat: ThemeColorPair? = nil) {
+        self.food = food
+        self.protein = protein
+        self.carbs = carbs
+        self.fat = fat
+    }
+
+    public static let standard = ThemeIntake()
+
+    /// The active theme's colour for one part; nil keeps the app's own.
+    public static func activeColor(_ part: KeyPath<ThemeIntake, ThemeColorPair?>) -> Color? {
+        NoopVisualStyle.skin == .forge ? ThemeStore.current.intake[keyPath: part]?.color : nil
+    }
+}

@@ -45,6 +45,7 @@ class ThemeParityTest {
             "sleepStages" to (theme.sleepStages ?: ThemeSleepStages.STANDARD), "rating" to (theme.rating ?: ThemeDefaults.RATING),
             "header" to (theme.header ?: ThemeHeader.STANDARD), "night" to (theme.night ?: ThemeNight.STANDARD),
             "burn" to (theme.burn ?: ThemeBurn.STANDARD), "age" to (theme.age ?: ThemeAge.STANDARD),
+            "intake" to (theme.intake ?: ThemeIntake.STANDARD),
             "pulse" to (theme.pulse ?: ThemePulse.STANDARD), "trail" to (theme.trail ?: ThemeTrail.STANDARD),
             "background" to (theme.background ?: ThemeDefaults.BACKGROUND),
         )

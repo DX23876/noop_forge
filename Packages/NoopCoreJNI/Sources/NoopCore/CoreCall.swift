@@ -265,7 +265,7 @@ public enum CoreCall {
         if op == "about.icons", let answer = CoreAppIcons.run(op) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("theme.font."), let answer = CoreFontInspect.run(op, args) { return answer }
-        if op == "theme.validate" || op == "theme.draft.apply" || op == "theme.card.preset", let answer = CoreThemeDocument.run(op, args) { return answer }
+        if op == "theme.validate" || op.hasPrefix("theme.adjust.") || op == "theme.rings.own" || op == "theme.draft.apply" || op == "theme.card.preset", let answer = CoreThemeDocument.run(op, args) { return answer }
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }

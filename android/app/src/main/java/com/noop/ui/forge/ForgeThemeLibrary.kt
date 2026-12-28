@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -106,7 +108,8 @@ internal fun previewIsDark(theme: Theme, appDark: Boolean): Boolean = when (them
 
 /**
  * Settings › Appearance › Your themes (iOS `SettingsThemeLibrary`): every bundled theme and the wearer's own, each with
- * its preview. A theme is chosen by a tap; any theme can be exported or copied into the editor; own themes are edited,
+ * its preview. A theme is chosen by a tap; any theme can be exported or copied into the editor; a bundled one can be
+ * adjusted in place and put back; own themes are edited,
  * renamed and deleted here, and a theme file picked through the system's file picker is checked and imported. The
  * editor and its font list open in place of the list, so Back and a save come back to it.
  */
@@ -120,6 +123,7 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
     var renaming by remember { mutableStateOf<Theme?>(null) }
     var renameText by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<Theme?>(null) }
+    var resetting by remember { mutableStateOf<Theme?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
     var savedCount by remember { mutableIntStateOf(0) }
@@ -172,10 +176,14 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
             Text(stringResource(R.string.tl_subtitle), style = Forge.type.subhead, color = Forge.colors.textSecondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
             SettingsCard(title = stringResource(R.string.tl_built_in), blurb = null) {
-                ThemeCatalog.all.forEachIndexed { i, theme ->
+                ThemeCatalog.all.forEachIndexed { i, shipped ->
                     if (i > 0) RowDivider()
-                    ThemeRow(theme, ThemeCatalog.all.indexOf(theme), own = false,
-                             onEdit = {}, onDuplicate = { duplicate(context, theme)?.let { editing = it } ?: run { problem = context.getString(R.string.tl_not_copied) } },
+                    val adjusted = UserThemeStore.adjusted[shipped.id]?.first
+                    val theme = adjusted ?: shipped
+                    ThemeRow(theme, i, own = false,
+                             onEdit = { editing = ThemeEditorSession(UserThemeStore.fileObject(theme), theme, isNew = false) },
+                             onReset = adjusted?.let { { resetting = it } },
+                             onDuplicate = { duplicate(context, theme)?.let { editing = it } ?: run { problem = context.getString(R.string.tl_not_copied) } },
                              onRename = {}, onExport = { export(context, theme)?.let { pendingExport = it.second; exporter.launch(it.first) } ?: run { problem = context.getString(R.string.tl_not_exported) } },
                              onDelete = {})
                 }
@@ -251,6 +259,9 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.tl_cancel)) } },
         )
     }
+    resetting?.let { theme ->
+        ThemeResetDialog(onDismiss = { resetting = null }) { UserThemeStore.resetAdjustment(context, theme.id); resetting = null }
+    }
     problem?.let { text ->
         AlertDialog(
             onDismissRequest = { problem = null },
@@ -261,10 +272,24 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
     }
 }
 
+/** Asks before a bundled theme is put back to the one that ships. */
+@Composable
+internal fun ThemeResetDialog(onDismiss: () -> Unit, onReset: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(StudioText.t("Reset to the original?")) },
+        text = { Text(StudioText.t("Your changes to this theme are removed.")) },
+        confirmButton = {
+            TextButton(onClick = onReset) { Text(StudioText.t("Reset"), color = ForgeTokens.Color.systemRed.resolve()) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.tl_cancel)) } },
+    )
+}
+
 /** A theme's row: its preview, name and appearance, a check when chosen, and its menu. */
 @Composable
 private fun ThemeRow(theme: Theme, place: Int, own: Boolean, onEdit: () -> Unit, onDuplicate: () -> Unit, onRename: () -> Unit,
-                     onExport: () -> Unit, onDelete: () -> Unit) {
+                     onExport: () -> Unit, onDelete: () -> Unit, onReset: (() -> Unit)? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
     val selected = ForgeColorProfile.selectedId == theme.id
@@ -291,17 +316,18 @@ private fun ThemeRow(theme: Theme, place: Int, own: Boolean, onEdit: () -> Unit,
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 @Composable
-                fun item(label: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, destructive: Boolean = false, action: () -> Unit) {
+                fun item(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, destructive: Boolean = false, action: () -> Unit) {
                     val tint = if (destructive) ForgeTokens.Color.systemRed.resolve() else colors.text
-                    DropdownMenuItem(text = { Text(stringResource(label), color = tint) },
+                    DropdownMenuItem(text = { Text(label, color = tint) },
                                      leadingIcon = { Icon(icon, null, tint = tint) },
                                      onClick = { menu = false; action() })
                 }
-                if (own) item(R.string.tl_edit, Icons.Rounded.Tune, action = onEdit)
-                item(R.string.tl_duplicate, Icons.Rounded.ContentCopy, action = onDuplicate)
-                if (own) item(R.string.tl_rename, Icons.Rounded.Edit, action = onRename)
-                item(R.string.tl_export, Icons.Rounded.IosShare, action = onExport)
-                if (own) item(R.string.tl_delete, Icons.Rounded.Delete, destructive = true, action = onDelete)
+                item(if (own) stringResource(R.string.tl_edit) else StudioText.t("Adjust"), Icons.Rounded.Tune, action = onEdit)
+                onReset?.let { item(StudioText.t("Reset to original"), Icons.Rounded.Replay, destructive = true, action = it) }
+                item(stringResource(R.string.tl_duplicate), Icons.Rounded.ContentCopy, action = onDuplicate)
+                if (own) item(stringResource(R.string.tl_rename), Icons.Rounded.Edit, action = onRename)
+                item(stringResource(R.string.tl_export), Icons.Rounded.IosShare, action = onExport)
+                if (own) item(stringResource(R.string.tl_delete), Icons.Rounded.Delete, destructive = true, action = onDelete)
             }
         }
     }
@@ -310,7 +336,7 @@ private fun ThemeRow(theme: Theme, place: Int, own: Boolean, onEdit: () -> Unit,
 /** A theme's name for the wearer: a bundled one translated, an own one as its file writes it (iOS `themeName`). */
 @Composable
 internal fun themeDisplayName(theme: Theme): String =
-    if (ThemeRegistry.isBundled(theme.id)) ForgeColorProfile.resolve(theme.id).settingsLabel() else theme.name
+    themeName(LocalContext.current, theme)
 
 /** A choice of [options] as named pictures, [columns] to a row; the chosen one is outlined and washed in [tint]. */
 @Composable
@@ -359,10 +385,8 @@ private fun duplicate(context: Context, theme: Theme): ThemeEditorSession? {
 
 /** The file name and text a theme is exported as; null when it does not pass the check. */
 private fun export(context: Context, theme: Theme): Pair<String, String>? {
-    val text = UserThemeStore.exportText(theme) ?: return null
-    val name = if (ThemeRegistry.isBundled(theme.id)) {
-        ForgeColorProfile.resolve(theme.id).settingsLabelRes?.let(context::getString) ?: theme.name
-    } else theme.name
+    val name = themeName(context, theme)
+    val text = UserThemeStore.exportText(theme, name) ?: return null
     return UserThemeStore.exportFileName(context, name) to text
 }
 

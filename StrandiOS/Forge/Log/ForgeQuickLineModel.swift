@@ -44,15 +44,20 @@ final class ForgeQuickLineModel: ObservableObject {
         .init(body: UnitPrefs.bodySystem, distance: UnitPrefs.resolveDistance(system: UnitPrefs.bodySystem, override: UserDefaults.standard.string(forKey: UnitPrefs.distanceSystemKey) ?? ""))
     }
 
-    func read(_ text: String, repo: Repository) async {
+    /// `at`: the moment for whatever says no time itself (the day page's tap on an empty hour). `language`: of the words,
+    /// where the app wrote them and not the wearer.
+    func read(_ text: String, repo: Repository, at: Date? = nil, language: String? = nil) async {
         let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !line.isEmpty else { return clear() }
         reading = true
         defer { reading = false }
         let store = await repo.storeHandle()
-        let read = await QuickLineSheet.read(line, store: store, language: JournalLanguage.tag, units: Self.units)
+        let read = await QuickLineSheet.read(line, store: store, language: language ?? JournalLanguage.tag, units: Self.units)
         // What was logged keeps its line, so its undo does not go with the next thing that is typed.
         entries = entries.filter { if case .stored = $0.phase { true } else { false } } + zip(read.items, read.cards).map { Entry(item: $0, card: $1) }
+        if let at {
+            for entry in entries where entry.item.guessedTime { fill(entry.id, field: QuickLineSheet.timeField, value: String(Int(at.timeIntervalSince1970))) }
+        }
         leftover = read.leftover
         nothing = read.items.isEmpty && read.leftover.isEmpty
     }

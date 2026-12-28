@@ -100,9 +100,9 @@ object HydrationStore {
         change(context, repo, dayKey(), "update") { put("id", id).put("ml", ml) }
     }
 
-    /** Take one of today's drinks back. */
-    suspend fun delete(context: Context, repo: WhoopRepository, id: String) {
-        change(context, repo, dayKey(), "remove") { put("id", id) }
+    /** Take one drink of [day] back, today's unless another is named. */
+    suspend fun delete(context: Context, repo: WhoopRepository, id: String, day: String = dayKey()) {
+        change(context, repo, day, "remove") { put("id", id) }
     }
 
     /** Take back everything logged by hand today. Imported water stays: it belongs to the app that logged it (#949). */
@@ -120,6 +120,9 @@ object HydrationStore {
         val list = JSONObject(com.noop.core.SwiftCore.call("input.drinks", args.toString()) ?: return).optString("entries")
         if (list.isNotEmpty()) prefs.edit().putString(key, list).apply()
     }
+
+    /** The single drinks of [day] as they are stored; empty for a day that only has its total. */
+    suspend fun drinksOn(context: Context, repo: WhoopRepository, day: String): List<Drink> = change(context, repo, day, null)
 
     /** When the last drink of each of the last [days] days was logged (unix seconds), for the timeline. Blocking. */
     fun lastDrinks(context: Context, days: Int): Map<String, Long> {

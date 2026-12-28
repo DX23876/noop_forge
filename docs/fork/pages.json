@@ -1085,6 +1085,24 @@
       "android": {"status": "missing", "reason": "no Android page yet (Training › Fitness & progress, design round 2026-12-02)"}
     },
     {
+      "id": "day",
+      "title": "Your day",
+      "group": "today",
+      "tier": "core",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:day"},
+      "android": {"status": "opens", "launch": "route:day"}
+    },
+    {
+      "id": "yesterday",
+      "title": "Your day, the day before",
+      "group": "today",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:yesterday"},
+      "android": {"status": "opens", "launch": "route:yesterday"}
+    },
+    {
       "id": "weekplan",
       "title": "Week plan",
       "group": "training",

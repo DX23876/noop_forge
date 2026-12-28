@@ -913,6 +913,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let pulse: ThemePulse?
     public let burn: ThemeBurn?
     public let age: ThemeAge?
+    public let intake: ThemeIntake?
     public let trail: ThemeTrail?
     /// What a page stands on, by name (`ThemeBackdropKind`); nil is `none`.
     public let background: String?
@@ -924,7 +925,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                 pageGlow: ThemePageGlow? = nil, tabBar: ThemeTabBar? = nil, scriptFallbacks: [String: String]? = nil,
                 typography: ThemeTypography? = nil, widgetSet: String? = nil,
                 charts: ThemeCharts? = nil, sleepStages: ThemeSleepStages? = nil, rating: ThemeRating? = nil,
-                header: ThemeHeader? = nil, night: ThemeNight? = nil, pulse: ThemePulse? = nil, burn: ThemeBurn? = nil, age: ThemeAge? = nil, trail: ThemeTrail? = nil, background: String? = nil) {
+                header: ThemeHeader? = nil, night: ThemeNight? = nil, pulse: ThemePulse? = nil, burn: ThemeBurn? = nil, age: ThemeAge? = nil, intake: ThemeIntake? = nil, trail: ThemeTrail? = nil, background: String? = nil) {
         self.charts = charts
         self.sleepStages = sleepStages
         self.rating = rating
@@ -933,6 +934,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
         self.pulse = pulse
         self.burn = burn
         self.age = age
+        self.intake = intake
         self.trail = trail
         self.background = background
         self.widgetSet = widgetSet
@@ -1017,7 +1019,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
             },
             pageGlow: pageGlow?.clamped(), tabBar: tabBar?.clamped(), scriptFallbacks: scriptFallbacks,
             typography: typography?.clamped(), widgetSet: widgetSet, charts: charts?.clamped(),
-            sleepStages: sleepStages, rating: rating, header: header, night: night, pulse: pulse, burn: burn, age: age, trail: trail?.clamped(), background: background)
+            sleepStages: sleepStages, rating: rating, header: header, night: night, pulse: pulse, burn: burn, age: age, intake: intake, trail: trail?.clamped(), background: background)
     }
 
     /// The family this theme draws `script` in when a role's own family lacks it; nil when it names none.

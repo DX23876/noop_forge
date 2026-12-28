@@ -9,8 +9,6 @@
   {"text": "Reset", "file": "EnergyCalculationView.swift", "why": "iphone: part of the comparison with an Apple Watch"},
   {"text": "Learning", "file": "EnergyCalculationView.swift", "why": "iphone: part of the comparison with an Apple Watch"},
   {"text": "Forecast range: {} kcal", "file": "EnergyCard.swift", "why": "unshown: the classic design's energy page and card, which the new design does not open"},
-  {"text": "Basal / day", "file": "EnergyCard.swift", "why": "unshown: the classic design's energy page and card, which the new design does not open"},
-  {"text": "Partly estimated", "file": "EnergyCard.swift", "why": "unshown: the classic design's energy page and card, which the new design does not open"},
   {"text": "Updating today's energy…", "file": "EnergyDetailView.swift", "why": "unshown: the classic design's energy page and card, which the new design does not open"},
   {"text": "Daily energy burn", "file": "EnergyDetailView.swift", "why": "unshown: the classic design's energy page and card, which the new design does not open"},
   {"text": "Sitting, standing, digesting", "file": "EnergyDetailView.swift", "why": "unshown: the classic design's energy page and card, which the new design does not open"},

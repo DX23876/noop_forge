@@ -420,7 +420,7 @@ data class Theme(
      */
     val charts: ThemeCharts? = null, val sleepStages: ThemeSleepStages? = null, val rating: ThemeRating? = null,
     val header: ThemeHeader? = null, val night: ThemeNight? = null,
-    val pulse: ThemePulse? = null, val burn: ThemeBurn? = null, val age: ThemeAge? = null, val trail: ThemeTrail? = null,
+    val pulse: ThemePulse? = null, val burn: ThemeBurn? = null, val age: ThemeAge? = null, val intake: ThemeIntake? = null, val trail: ThemeTrail? = null,
     /** What a page stands on, by name ([ThemeBackdropKind]); null is `none`. */
     val background: String? = null,
     /**
@@ -469,12 +469,14 @@ data class Theme(
 
 /**
  * The themes the app can draw, by id (iOS `ThemeStore`): the bundled ones ([ThemeCatalog.all]) and any registered at
- * runtime (an import, an editor draft). A bundled id cannot be registered; an unknown id resolves to the fallback.
+ * runtime (an import, an editor draft). A bundled id cannot be registered, only [adjust]ed: the theme is then drawn as
+ * the wearer changed it until [reset]. An unknown id resolves to the fallback.
  * Every change bumps [version], a Compose state, so a screen that read a theme redraws when a registered one changes.
  */
 object ThemeRegistry {
     private val bundled: Map<String, Theme> = ThemeCatalog.all.associateBy { it.id }
     private val registered = java.util.concurrent.ConcurrentHashMap<String, Theme>()
+    private val adjusted = java.util.concurrent.ConcurrentHashMap<String, Theme>()
     private val order = java.util.concurrent.CopyOnWriteArrayList<String>()
     private val idPattern = Regex("^[a-z][a-z0-9-]{1,31}$")
 
@@ -483,9 +485,30 @@ object ThemeRegistry {
         private set
 
     /** Every theme in picker order: the bundled ones, then the registered ones in the order first registered. */
-    val all: List<Theme> get() = ThemeCatalog.all + order.mapNotNull { registered[it] }
+    val all: List<Theme> get() = ThemeCatalog.all.map { adjusted[it.id] ?: it } + order.mapNotNull { registered[it] }
 
-    fun byId(id: String?): Theme? = id?.let { bundled[it] ?: registered[it] }
+    fun byId(id: String?): Theme? = id?.let { adjusted[it] ?: bundled[it] ?: registered[it] }
+
+    /** The bundled theme as it ships, whatever the wearer changed on it. */
+    fun shipped(id: String): Theme? = bundled[id]
+
+    /** Whether the wearer changed the bundled theme [id] in place. */
+    fun isAdjusted(id: String): Boolean {
+        version
+        return adjusted.containsKey(id)
+    }
+
+    /** Draws the bundled theme of this id as the wearer changed it, until [reset]; false for any other id. */
+    fun adjust(theme: Theme): Boolean {
+        if (!isBundled(theme.id)) return false
+        if (adjusted.put(theme.id, theme) != theme) version++
+        return true
+    }
+
+    /** Puts the bundled theme [id] back to the one that ships; it stays chosen if it was. */
+    fun reset(id: String) {
+        if (adjusted.remove(id) != null) version++
+    }
 
     fun isBundled(id: String): Boolean = bundled.containsKey(id)
 
@@ -700,8 +723,8 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     sleepRem = ownStages?.rem?.pick(dark) ?: styleRamp(dark).sleepREM,
     sleepAwake = ownStages?.awake?.pick(dark) ?: styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
-    food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
-    fat = FoodInk.fat.pick(dark),
+    food = ThemeIntake.food.pick(dark), protein = ThemeIntake.protein.pick(dark), carbs = ThemeIntake.carbs.pick(dark),
+    fat = ThemeIntake.fat.pick(dark),
     nutritionAccent = area(areas?.nutrition?.accent, FoodInk.actionSand),
     onNutritionAccent = area(areas?.nutrition?.on, FoodInk.onActionSand),
     nutritionInk = area(areas?.nutrition?.ink ?: areas?.nutrition?.accent, FoodInk.sandInk),
@@ -749,7 +772,7 @@ private object CycleInk {
 }
 
 /** The food log's hues (iOS `ForgeTheme.swift`, decision 2026-11-08); hand-set there too, not design-system tokens. */
-private object FoodInk {
+internal object FoodInk {
     val food = ForgeColor(light = 0xFFD42A1C, dark = 0xFFFF4B33)
     val protein = ForgeColor(light = 0xFF7C3AED, dark = 0xFFB173FF)
     val carbs = ForgeColor(light = 0xFF0A6FD1, dark = 0xFF3DB8FF)
@@ -780,10 +803,10 @@ private object FoodInk {
  * vitamins).
  */
 internal fun nutrientTint(key: String, dark: Boolean): Color = when (key) {
-    "energy_kcal" -> FoodInk.food
-    "protein_g" -> FoodInk.protein
-    "carbs_g" -> FoodInk.carbs
-    "fat_g", "sat_fat_g" -> FoodInk.fat
+    "energy_kcal" -> ThemeIntake.food
+    "protein_g" -> ThemeIntake.protein
+    "carbs_g" -> ThemeIntake.carbs
+    "fat_g", "sat_fat_g" -> ThemeIntake.fat
     "fiber_g", "magnesium_mg", "vitamin_k_ug" -> FoodInk.leaf
     "sugar_g" -> FoodInk.rose
     "mono_fat_g", "vitamin_e_mg" -> FoodInk.olive

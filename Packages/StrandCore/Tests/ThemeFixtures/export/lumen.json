@@ -182,6 +182,24 @@
     }
   },
   "id": "lumen",
+  "intake": {
+    "carbs": {
+      "dark": "#38CCD1",
+      "light": "#2C9C9F"
+    },
+    "fat": {
+      "dark": "#F2B45C",
+      "light": "#B98A2E"
+    },
+    "food": {
+      "dark": "#5DB4FF",
+      "light": "#2E9BD6"
+    },
+    "protein": {
+      "dark": "#8B99D6",
+      "light": "#6D79C4"
+    }
+  },
   "name": "Lumen",
   "pageGlow": {
     "color": {
@@ -489,7 +507,7 @@
     },
     "glow": 0.55,
     "style": "thread",
-    "width": 20
+    "width": 26
   },
   "typography": {
     "figureScale": 1,

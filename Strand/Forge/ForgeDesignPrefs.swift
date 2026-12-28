@@ -86,9 +86,15 @@ enum ForgeDesignPrefs {
         ThemeStore.select(defaults.string(forKey: key))
     }
 
-    /// A theme's name for the wearer: the bundled ones translated (their names are catalogue keys), any other as its
-    /// file writes it.
+    /// A theme's name for the wearer: the bundled ones translated (their names are catalogue keys), with "adjusted" after
+    /// it once they were changed in place, any other as its file writes it.
     static func themeName(_ theme: Theme) -> String {
+        let name = shippedName(theme)
+        return ThemeStore.isAdjusted(theme.id) ? String(localized: "\(name), adjusted") : name
+    }
+
+    /// The name without the word for a changed one.
+    static func shippedName(_ theme: Theme) -> String {
         switch theme.id {
         case "colorful": return String(localized: "Colorful")
         case "lumen": return String(localized: "Lumen")

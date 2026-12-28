@@ -341,32 +341,33 @@ public struct ThemeHeader: Hashable, Codable, Sendable {
     /// The main figure's weight; nil keeps the figure role's.
     public let figureWeight: ThemeFontWeight?
     public let figureWidth: ThemeFigureWidth
+    /// How the theme proposes to set Today's scores, until the wearer chooses (`ThemeHeaderScores.resolve`).
+    public let scores: ThemeHeaderScores
 
     public init(surface: ThemeHeaderSurface = ThemeDefaults.Header.surface,
                 figureWeight: ThemeFontWeight? = ThemeDefaults.Header.figureWeight,
-                figureWidth: ThemeFigureWidth = ThemeDefaults.Header.figureWidth) {
+                figureWidth: ThemeFigureWidth = ThemeDefaults.Header.figureWidth,
+                scores: ThemeHeaderScores = ThemeDefaults.Header.scores) {
         self.surface = surface
         self.figureWeight = figureWeight
         self.figureWidth = figureWidth
+        self.scores = scores
     }
 
-    private enum CodingKeys: String, CodingKey { case surface, figureWeight, figureWidth }
+    private enum CodingKeys: String, CodingKey { case surface, figureWeight, figureWidth, scores }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = ThemeDefaults.Header.self
         self.init(surface: try c.decodeIfPresent(ThemeHeaderSurface.self, forKey: .surface) ?? d.surface,
                   figureWeight: try c.decodeIfPresent(ThemeFontWeight.self, forKey: .figureWeight) ?? d.figureWeight,
-                  figureWidth: try c.decodeIfPresent(ThemeFigureWidth.self, forKey: .figureWidth) ?? d.figureWidth)
+                  figureWidth: try c.decodeIfPresent(ThemeFigureWidth.self, forKey: .figureWidth) ?? d.figureWidth,
+                  scores: try c.decodeIfPresent(ThemeHeaderScores.self, forKey: .scores) ?? d.scores)
     }
 
     public static let standard = ThemeHeader()
 
     public static var active: ThemeHeader { NoopVisualStyle.skin == .forge ? ThemeStore.current.header : .standard }
-
-    /// How the theme proposes to set Today's scores. No theme file names one yet, so every theme proposes the rings; a
-    /// `header.scores` key of the theme file would be read here.
-    public var scores: ThemeHeaderScores { .rings }
 
     /// `font`, a main figure's, at the theme's weight and width; exactly `font` while the theme sets neither.
     public func figure(_ font: Font) -> Font {

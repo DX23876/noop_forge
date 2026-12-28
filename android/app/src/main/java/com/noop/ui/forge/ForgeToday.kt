@@ -192,6 +192,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         derivedStateOf { inbox.unreadCount }
     }
     var dayPicker by remember { mutableStateOf(false) }
+    // The whole day along its line (`ForgeDayPage`), from the timeline's "Show all".
+    var dayOpen by rememberSaveable { mutableStateOf(false) }
     var editingWidgets by remember { mutableStateOf(false) }
     val more = rememberMoreNavigator()
     // A weight widget's tap opens the weight page here, once (`WeightNavigation`).
@@ -311,6 +313,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     }
     if (settingsOpen) {
         ForgeOverlayPage(onDismiss = { settingsOpen = false }) { ForgeSettings(viewModel, onClose = { settingsOpen = false }) }
+    }
+    if (dayOpen) ForgeOverlayPage(onDismiss = { dayOpen = false }) {
+        ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+            ForgeDayPage(viewModel, today.toString(), onBack = { dayOpen = false }) { more.push(MoreRoute.Dest(it)) }
+        }
     }
     if (dayPicker) ForgeDayPicker(shown, onPick = { date = it.toEpochDay() }, onDismiss = { dayPicker = false })
     if (updatesOpen) {
@@ -538,7 +545,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             }
             // The goals line follows the message card at a card's distance, as on the iPhone; a past day's figures are a group.
             if (shown < today) TodayGroupGap()
-            if (shown < today) ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel)
+            if (shown < today) {
+                // The day along its line, as the iPhone's page of a past day, then what was measured.
+                ForgeDayTrail(viewModel, shown.toString(), undo) { more.push(MoreRoute.Dest(it)) }
+                ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel, listsWorkouts = false)
+            }
             if (shown == today) {
                 ForgeActivityPrompt()
                 // One quiet goals line (decision 2 of 2026-12-17), as iOS's `goalsLine`.
@@ -553,7 +564,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeTodayTimeline(viewModel, undo, ready = scoresRead, charge = heroDay.charge,
                                    ownCharge = if (scores != null) scores?.ownCharge else heroDay.charge, effort = heroDay.effort,
                                    nightPending = state?.messages.hasKind("state.nightPending"), onSleep = { selectTab(ForgeTab.Sleep) },
-                                   onOpen = { more.push(MoreRoute.Dest(it)) })
+                                   onOpen = { more.push(MoreRoute.Dest(it)) }, onAll = { dayOpen = true })
             }
             if (shown == today && timelineFirst) timeline()
             if (shown == today && !timelineFirst) TodayGroupGap()
@@ -715,7 +726,7 @@ private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onPr
 }
 
 @Composable
-private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = null, viewModel: AppViewModel? = null,
+internal fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = null, viewModel: AppViewModel? = null,
                  modifier: Modifier = Modifier, scores: com.noop.ui.TodayScores.Scores? = null, loading: Boolean = false,
                  stateLine: String? = null,
                  /** The past day on screen, so its rings open that day's pages and not today's; null on today. */
@@ -765,40 +776,47 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
     // Opening a score is the tour's first step.
     val tourScope = rememberCoroutineScope()
     LaunchedEffect(open) { if (open != null) ForgeTour.mark(tourScope, "rings") }
+    ForgeScorePages(open, day, ownCharge, viewModel, pastDay, scores?.restCaption) { open = null }
+}
+
+/** The page behind a score, from a ring of Today or a line of the day page. */
+@Composable
+internal fun ForgeScorePages(open: CoreRead.Metric?, day: CoreRead.Day?, ownCharge: Double?, viewModel: AppViewModel?, pastDay: String?,
+                             restCaption: String?, onClose: () -> Unit) {
     // The new design opens each score's own page, as iOS's rings push `ForgeRoute.charge`, `.effort` and `.rest`; the
     // trend stays behind each page's History. The shipped design keeps opening the trend.
     var history by remember { mutableStateOf<CoreRead.Metric?>(null) }
     if (ForgeDesign.preview && viewModel != null) when (open) {
         // The new design opens Charge as a page of its own, as iOS's `ForgeChargeDetailView`; the shipped design keeps
         // its breakdown sheet.
-        CoreRead.Metric.Charge -> if (ForgeDesign.preview) ForgeOverlayPage(onDismiss = { open = null }) {
+        CoreRead.Metric.Charge -> if (ForgeDesign.preview) ForgeOverlayPage(onDismiss = onClose) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                androidx.activity.compose.BackHandler { open = null }
-                ForgeScoreDayHost(CoreScoreDay.Kind.Charge, viewModel, onBack = { open = null }, day = pastDay) {
-                    ForgeChargePage(viewModel, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Charge })
+                androidx.activity.compose.BackHandler { onClose() }
+                ForgeScoreDayHost(CoreScoreDay.Kind.Charge, viewModel, onBack = onClose, day = pastDay) {
+                    ForgeChargePage(viewModel, onBack = onClose, onHistory = { history = CoreRead.Metric.Charge })
                 }
             }
-        } else ChargeBreakdownHost(viewModel, onDismiss = { open = null })
-        CoreRead.Metric.Effort -> ForgeOverlayPage(onDismiss = { open = null }) {
+        } else ChargeBreakdownHost(viewModel, onDismiss = onClose)
+        CoreRead.Metric.Effort -> ForgeOverlayPage(onDismiss = onClose) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                androidx.activity.compose.BackHandler { open = null }
-                ForgeScoreDayHost(CoreScoreDay.Kind.Effort, viewModel, onBack = { open = null }, day = pastDay) {
-                    ForgeEffortPage(viewModel, day?.effort, ownCharge, onBack = { open = null },
+                androidx.activity.compose.BackHandler { onClose() }
+                ForgeScoreDayHost(CoreScoreDay.Kind.Effort, viewModel, onBack = onClose, day = pastDay) {
+                    ForgeEffortPage(viewModel, day?.effort, ownCharge, onBack = onClose,
                                     onHistory = { history = CoreRead.Metric.Effort })
                 }
             }
         }
-        CoreRead.Metric.Rest -> ForgeOverlayPage(onDismiss = { open = null }) {
+        CoreRead.Metric.Rest -> ForgeOverlayPage(onDismiss = onClose) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                androidx.activity.compose.BackHandler { open = null }
-                ForgeScoreDayHost(CoreScoreDay.Kind.Rest, viewModel, onBack = { open = null }, day = pastDay) {
-                    ForgeRestPage(viewModel, day?.rest, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Rest },
-                                  carriedCaption = scores?.restCaption)
+                androidx.activity.compose.BackHandler { onClose() }
+                ForgeScoreDayHost(CoreScoreDay.Kind.Rest, viewModel, onBack = onClose, day = pastDay) {
+                    ForgeRestPage(viewModel, day?.rest, onBack = onClose, onHistory = { history = CoreRead.Metric.Rest },
+                                  carriedCaption = restCaption)
                 }
             }
         }
         else -> Unit
-    } else if (viewModel != null) ForgeMetricDetail(open, viewModel) { open = null }
+    } else if (viewModel != null) ForgeMetricDetail(open, viewModel, onDismiss = onClose)
     if (viewModel != null) ForgeMetricDetail(history, viewModel) { history = null }
 }
 

@@ -77,6 +77,9 @@ private data class QuickLineEntry(val item: JSONObject, val card: JSONObject, va
     val at: Long? get() = if (card.isNull("at") || !card.has("at")) null else card.optLong("at")
 }
 
+/** One tap for a common thing: what the chip says and the [line] it logs, in the reader's English. */
+internal data class QuickLineShortcut(val title: String, val line: String)
+
 /** How one stored card is taken back. */
 private sealed interface QuickLineUndo {
     data class Core(val receipt: JSONObject) : QuickLineUndo
@@ -99,8 +102,10 @@ private sealed interface QuickLineOutcome {
  *
  * Analysis migration required: no. Presentation only.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ForgeQuickLineField(viewModel: AppViewModel, coachOn: Boolean, onPick: (ForgeLogChoice) -> Unit) {
+internal fun ForgeQuickLineField(viewModel: AppViewModel, coachOn: Boolean, at: Long? = null, shortcuts: List<QuickLineShortcut> = emptyList(),
+                                 onPick: (ForgeLogChoice) -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -114,11 +119,11 @@ internal fun ForgeQuickLineField(viewModel: AppViewModel, coachOn: Boolean, onPi
     fun change(id: String, to: (QuickLineEntry) -> QuickLineEntry) { val i = entries.indexOfFirst { it.id == id }; if (i >= 0) entries[i] = to(entries[i]) }
     // What was logged keeps its line, so its undo does not go with the next thing that is typed.
     fun clear() { entries.removeAll { !it.stored }; leftover = emptyList(); nothing = false }
-    suspend fun read(line: String) {
+    suspend fun read(line: String, language: String? = null) {
         clear()
         if (line.isBlank()) return
         reading = true
-        val json = CoreInput.cards(app, line).json
+        val json = CoreInput.cards(app, line, at, language).json
         reading = false
         if (json == null) return
         val cards = json.optJSONArray("cards").jsonItems()
@@ -198,6 +203,14 @@ internal fun ForgeQuickLineField(viewModel: AppViewModel, coachOn: Boolean, onPi
                 }
                 ForgeTextAction(words.optString("read"), onClick = go)
                 Box(Modifier.size(ForgeMetrics.space2))
+            }
+        }
+        if (shortcuts.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            shortcuts.forEach { shortcut ->
+                PrivateChip(shortcut.title, false) {
+                    // Read like typed words, with the yes said for the wearer; its undo stands under it.
+                    if (!reading) scope.launch { read(shortcut.line, "en"); entries.toList().filter { it.ready && !it.stored }.forEach { save(it.id) } }
+                }
             }
         }
         if (reading) ForgeStateLine(ForgeShown.Loading(2))

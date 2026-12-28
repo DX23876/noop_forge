@@ -70,6 +70,21 @@ final class DayTrailTests: XCTestCase {
         XCTAssertLessThanOrEqual(height("tour"), DayTrail.tallest)
     }
 
+    func testANightDoesNotPushTheDayOffTheScreen() {
+        let made = rows([.init(id: "night", start: at(0), end: at(7.5))], from: 0, now: 24)
+        XCTAssertLessThanOrEqual(made[0].minHeight, 140)
+        XCTAssertLessThanOrEqual(made[1].minHeight, 100, "nor does an empty stretch")
+    }
+
+    func testASmallThingIsAQuietLineAndStillATarget() {
+        let made = rows([.init(id: "water", start: at(9), end: nil, quiet: true), .init(id: "lunch", start: at(12), end: nil)], now: 24)
+        func row(_ id: String) -> DayTrail.Row { made.first { $0.itemId == id }! }
+        XCTAssertTrue(row("water").quiet)
+        XCTAssertFalse(row("lunch").quiet)
+        XCTAssertLessThan(row("water").minHeight, row("lunch").minHeight)
+        XCTAssertGreaterThanOrEqual(row("water").minHeight, 44)
+    }
+
     func testNowStandsBetweenWhatWasAndWhatComes() {
         let made = rows([.init(id: "bed", start: at(22.5), end: nil)], now: 15)
         XCTAssertEqual(made.map(\.kind), [.free, .now, .free, .item("bed"), .free])
@@ -108,5 +123,25 @@ final class DayTrailTests: XCTestCase {
         XCTAssertEqual(moment.after, 90)
         XCTAssertNil(DayTrail.around(start: at(15), end: nil, samples: samples, now: at(15.25)).after, "the half hour after is not over")
         XCTAssertNil(DayTrail.around(start: at(20), end: nil, samples: samples, now: at(22)).before)
+    }
+
+    // MARK: The week and a moment between two points
+
+    func testAWholeDayInHoursLeavesUnmeasuredHoursOpen() {
+        let anchors = [50.0, 100, 120, 140, 160, 180]
+        let samples = [(ts: at(3), bpm: 50.0), (ts: at(3.5), bpm: 100.0), (ts: at(18), bpm: 180.0), (ts: at(25), bpm: 180.0)]
+        let hours = DayTrail.hours(samples: samples, midnight: midnight, nextMidnight: midnight + 86_400, anchors: anchors)
+        XCTAssertEqual(hours.count, 24)
+        XCTAssertEqual(hours[3] ?? -1, 0.5, accuracy: 0.001)
+        XCTAssertEqual(hours[18], 5)
+        XCTAssertNil(hours[1], "the next day's readings are not this day's")
+    }
+
+    func testALevelBetweenTwoPointsIsBetweenTheirLevels() {
+        let points = [DayTrail.Point(ts: 0, level: 1, state: .awake), .init(ts: 300, level: 3, state: .awake), .init(ts: 600, level: nil, state: .ahead)]
+        XCTAssertEqual(DayTrail.level(at: 150, in: points), 2)
+        XCTAssertEqual(DayTrail.level(at: 400, in: points), 3)
+        XCTAssertNil(DayTrail.level(at: 700, in: points))
+        XCTAssertNil(DayTrail.level(at: 0, in: []))
     }
 }

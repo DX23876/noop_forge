@@ -195,6 +195,24 @@
     }
   },
   "id": "anvil",
+  "intake": {
+    "carbs": {
+      "dark": "#86C2C9",
+      "light": "#4F7F86"
+    },
+    "fat": {
+      "dark": "#FFC078",
+      "light": "#A87A1E"
+    },
+    "food": {
+      "dark": "#FF7A3D",
+      "light": "#BC370B"
+    },
+    "protein": {
+      "dark": "#8FB4E0",
+      "light": "#3E5E8C"
+    }
+  },
   "name": "Anvil",
   "order": 4,
   "pageGlow": {

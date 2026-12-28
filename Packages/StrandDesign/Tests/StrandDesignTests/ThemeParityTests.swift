@@ -41,7 +41,7 @@ final class ThemeParityTests: XCTestCase {
         let drawn: [String: Any] = [
             "washes": r.resolvedWashes, "scene": r.resolvedScene, "chrome": r.resolvedChrome, "tabBar": r.resolvedTabBar,
             "controls": r.controls, "sectionLabel": r.sectionLabel, "typography": r.typography, "charts": r.charts,
-            "sleepStages": r.sleepStages, "rating": r.rating, "header": r.header, "night": r.night, "pulse": r.pulse, "burn": r.burn, "age": r.age, "trail": r.trail,
+            "sleepStages": r.sleepStages, "rating": r.rating, "header": r.header, "night": r.night, "pulse": r.pulse, "burn": r.burn, "age": r.age, "intake": r.intake, "trail": r.trail,
             "background": theme.background ?? ThemeDefaults.background, "scriptFallbacks": theme.scriptFallbacks ?? [:],
         ]
         var out: [String: String] = [:]

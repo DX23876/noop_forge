@@ -211,7 +211,8 @@ object ThemeCatalog {
         pulse = ThemePulse(calm = ForgeColor(0xFF9DBAD6, 0xFF3C5F86), hot = ForgeColor(0xFF1F7FD0, 0xFF5DB4FF), peak = ForgeColor(0xFF0B3F78, 0xFFEAF6FF)),
         burn = ThemeBurn(resting = ForgeColor(0xFF1F7FB8, 0xFF4FB3EA), everyday = ForgeColor(0xFF7FB6D6, 0xFFA9D8F2), active = ForgeColor(0xFFB97A1E, 0xFFF2B45C), movement = ForgeColor(0xFFC99A3A, 0xFFF7CD8F), training = ForgeColor(0xFFA35F12, 0xFFE89A3C)),
         age = ThemeAge(young = ForgeColor(0xFF1B8A9A, 0xFF5CC6D4), youngDeep = ForgeColor(0xFF5A68B8, 0xFF8B99D6), old = ForgeColor(0xFFB84A5A, 0xFFE07A88)),
-        trail = ThemeTrail(style = ThemeTrailStyle.THREAD, width = 20f, glow = 0.55f, asleep = ForgeColor(0xFFA9A6D8, 0xFF5A56A0)),
+        intake = ThemeIntake(food = ForgeColor(0xFF2E9BD6, 0xFF5DB4FF), protein = ForgeColor(0xFF6D79C4, 0xFF8B99D6), carbs = ForgeColor(0xFF2C9C9F, 0xFF38CCD1), fat = ForgeColor(0xFFB98A2E, 0xFFF2B45C)),
+        trail = ThemeTrail(style = ThemeTrailStyle.THREAD, width = 26f, glow = 0.55f, asleep = ForgeColor(0xFFA9A6D8, 0xFF5A56A0)),
         dataColorsAreDefault = false,
     )
 
@@ -310,7 +311,8 @@ object ThemeCatalog {
         widgetSet = "forge",
         pulse = ThemePulse(calm = ForgeColor(0xFFE0AE93, 0xFF6B2E17), hot = ForgeColor(0xFFFF4D00, 0xFFFF4D00), peak = ForgeColor(0xFFA82700, 0xFFFFE2B8)),
         age = ThemeAge(young = ForgeColor(0xFF5F7F99, 0xFF9DB8CC), youngDeep = ForgeColor(0xFF3B5A78, 0xFF6E93B3), old = ForgeColor(0xFFB03A1C, 0xFFFF6A3D)),
-        trail = ThemeTrail(style = ThemeTrailStyle.EMBER, width = 16f, glow = 0.8f, asleep = ForgeColor(0xFFA3B2C3, 0xFF46566B)),
+        intake = ThemeIntake(food = ForgeColor(0xFFD24000, 0xFFFF5A14), protein = ForgeColor(0xFF5F7084, 0xFFB3BFCE), carbs = ForgeColor(0xFFB97A00, 0xFFFFC05E), fat = ForgeColor(0xFF8A4B2A, 0xFFD89A72)),
+        trail = ThemeTrail(style = ThemeTrailStyle.EMBER, width = 24f, glow = 0.8f, asleep = ForgeColor(0xFFA3B2C3, 0xFF46566B)),
         sleepStages = ThemeSleepStages(colors = ThemeStageColors(awake = ForgeColor(0xFFF2A25C, 0xFFFFE6CC), rem = ForgeColor(0xFFC2602A, 0xFFF2A56B), light = ForgeColor(0xFF8EA2BA, 0xFF7F95B0), deep = ForgeColor(0xFF3F5877, 0xFF5A7396)), mark = ThemeStageMark.PLAIN),
         dataColorsAreDefault = false,
     )
@@ -414,6 +416,7 @@ object ThemeCatalog {
         pulse = ThemePulse(calm = ForgeColor(0xFF8FA3BD, 0xFF4B6289), hot = ForgeColor(0xFFBC370B, 0xFFFF7A3D), peak = ForgeColor(0xFF7A1F00, 0xFFFFD0B0)),
         burn = ThemeBurn(resting = ForgeColor(0xFF5A7390, 0xFF8FA9C7), everyday = ForgeColor(0xFF93A7BE, 0xFFBDCDDF), active = ForgeColor(0xFFBC370B, 0xFFFF7A3D), movement = ForgeColor(0xFFD08A2C, 0xFFFFC078), training = ForgeColor(0xFF8F2A08, 0xFFE0571F)),
         age = ThemeAge(young = ForgeColor(0xFF3E6FA3, 0xFF7FB0E6), youngDeep = ForgeColor(0xFF2C4A78, 0xFF5A86C4), old = ForgeColor(0xFFBC370B, 0xFFFF7A3D)),
+        intake = ThemeIntake(food = ForgeColor(0xFFBC370B, 0xFFFF7A3D), protein = ForgeColor(0xFF3E5E8C, 0xFF8FB4E0), carbs = ForgeColor(0xFF4F7F86, 0xFF86C2C9), fat = ForgeColor(0xFFA87A1E, 0xFFFFC078)),
         trail = ThemeTrail(style = ThemeTrailStyle.STROKES, width = 24f, glow = 0f, asleep = ForgeColor(0xFF7E93B0, 0xFF3B5078)),
         dataColorsAreDefault = false,
     )
@@ -494,6 +497,7 @@ object ThemeDefaults {
     val HEADER_SURFACE: ThemeHeaderSurface = ThemeHeaderSurface.PLAIN
     val HEADER_FIGURE_WEIGHT: ThemeFontWeight? = null
     val HEADER_FIGURE_WIDTH: ThemeFigureWidth = ThemeFigureWidth.STANDARD
+    val HEADER_SCORES: ThemeHeaderScores = ThemeHeaderScores.RINGS
     val NIGHT_TOP: ThemeNightTop = ThemeNightTop.STANDARD
     val PULSE_CALM: ForgeColor? = null
     val PULSE_HOT: ForgeColor? = null
@@ -506,8 +510,12 @@ object ThemeDefaults {
     val AGE_YOUNG: ForgeColor? = null
     val AGE_YOUNG_DEEP: ForgeColor? = null
     val AGE_OLD: ForgeColor? = null
+    val INTAKE_FOOD: ForgeColor? = null
+    val INTAKE_PROTEIN: ForgeColor? = null
+    val INTAKE_CARBS: ForgeColor? = null
+    val INTAKE_FAT: ForgeColor? = null
     val TRAIL_STYLE: ThemeTrailStyle = ThemeTrailStyle.LINE
-    val TRAIL_WIDTH: Float = 8f
+    val TRAIL_WIDTH: Float = 14f
     val TRAIL_GLOW: Float = 0f
     val TRAIL_ASLEEP: ForgeColor? = null
     val STAGE_MARK = ThemeStageMark.PLAIN

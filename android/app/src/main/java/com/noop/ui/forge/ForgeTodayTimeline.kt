@@ -188,7 +188,9 @@ private class TimelineFacts(val read: TimelineRead, val workouts: Map<String, Wo
  */
 @Composable
 internal fun ForgeTodayTimeline(viewModel: AppViewModel, undo: ForgeUndoState, ready: Boolean, charge: Double?, ownCharge: Double?,
-                                effort: Double?, nightPending: Boolean, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {}) {
+                                effort: Double?, nightPending: Boolean, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {},
+                                /** The whole day on its own page. */
+                                onAll: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val openWorkout = rememberWorkoutOpener(viewModel)
@@ -236,9 +238,8 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, undo: ForgeUndoState, r
             // (white over the picture) all but vanished on the light canvas.
             ForgeSectionLabel(stringResource(R.string.forge_timeline_title), style = Forge.type.title2,
                               color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Text(stringResource(if (open) R.string.forge_hint_show_less else R.string.forge_tl_show_all),
-                 style = Forge.type.subhead, color = Forge.colors.accent,
-                 modifier = Modifier.clickable(role = Role.Button) { open = !open }.padding(4.dp))
+            Text(stringResource(R.string.forge_tl_show_all), style = Forge.type.subhead, color = Forge.colors.accent,
+                 modifier = Modifier.clickable(role = Role.Button, onClick = onAll).padding(4.dp))
         }
         val r = read
         // An empty day says why, but not while the calm line already speaks for it.
@@ -261,6 +262,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, undo: ForgeUndoState, r
             }
         }
     }
+    if (read != null) ForgeTextAction(if (open) stringResource(R.string.forge_hint_show_less) else StudioText.t("Earlier entries")) { open = !open }
     host.why?.let { CoachWhySheet(it) { host.why = null } }
     host.moment?.let { MarkedMomentDialog(it, undo) { host.moment = null } }
 }

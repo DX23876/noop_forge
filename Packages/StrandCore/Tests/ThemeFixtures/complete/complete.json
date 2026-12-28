@@ -231,9 +231,28 @@
   "header": {
     "figureWeight": "heavy",
     "figureWidth": "condensed",
+    "scores": "bars",
     "surface": "tint"
   },
   "id": "complete",
+  "intake": {
+    "carbs": {
+      "dark": "#CA29C9",
+      "light": "#4A29C8"
+    },
+    "fat": {
+      "dark": "#CAC800",
+      "light": "#4AC7FF"
+    },
+    "food": {
+      "dark": "#C8ED5B",
+      "light": "#48ED5A"
+    },
+    "protein": {
+      "dark": "#C98B92",
+      "light": "#498B91"
+    }
+  },
   "name": "Complete",
   "night": {
     "top": "scene"
@@ -626,8 +645,8 @@
   },
   "trail": {
     "asleep": {
-      "dark": "#C8ED5B",
-      "light": "#48ED5A"
+      "dark": "#CB6637",
+      "light": "#4B6636"
     },
     "glow": 0.45,
     "style": "strokes",

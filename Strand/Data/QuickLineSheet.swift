@@ -103,6 +103,10 @@ enum QuickLineSheet {
     /// The field of `fill` that takes the moment, in unix seconds, and the unit the caffeine curve counts in.
     static let timeField = "time", caffeineUnit = "mg"
 
+    /// What a one-tap shortcut hands to the reader, in the reader's English; never shown.
+    static func typed(water ml: Int) -> String { "\(ml) ml water" }
+    static let typedCoffee = "1 coffee"
+
     /// Milligrams of a coffee or a cola whose number is known, or the ones that were said, for the caffeine curve.
     static func milligrams(_ item: Item) -> Double? {
         item.entry.kind == .journal ? item.entry.amount : preset(item.entry.id, of: "caffeine").flatMap { each in item.entry.count.map { each * $0 } }

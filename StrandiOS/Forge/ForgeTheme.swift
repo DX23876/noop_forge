@@ -91,10 +91,15 @@ enum ForgeColor {
 
     /// Food: calories in ember red, the three macronutrients in their own luminous hues (magenta, azure, yellow), so
     /// the four rings of the Food page never blur into each other and a ring is never mistaken for a score. Android's `ForgePalette` carries the same values.
-    static let food = dyn(0xD42A1C, 0xFF4B33)
-    static let protein = dyn(0x7C3AED, 0xB173FF)
-    static let carbs = dyn(0x0A6FD1, 0x3DB8FF)
-    static let fat = dyn(0xB58900, 0xFFD60A)
+    /// A theme may name its own four (`ThemeIntake`).
+    static var food: Color { ThemeIntake.activeColor(\.food) ?? foodOwn }
+    private static let foodOwn = dyn(0xD42A1C, 0xFF4B33)
+    static var protein: Color { ThemeIntake.activeColor(\.protein) ?? proteinOwn }
+    private static let proteinOwn = dyn(0x7C3AED, 0xB173FF)
+    static var carbs: Color { ThemeIntake.activeColor(\.carbs) ?? carbsOwn }
+    private static let carbsOwn = dyn(0x0A6FD1, 0x3DB8FF)
+    static var fat: Color { ThemeIntake.activeColor(\.fat) ?? fatOwn }
+    private static let fatOwn = dyn(0xB58900, 0xFFD60A)
 
     /// Nutrient marks: each nutrient its own hue, chosen by what it is found in or known for (fish in sea
     /// blue, iron in red, vitamin D in sun yellow), so a long list can be read by colour. Android's

@@ -48,7 +48,8 @@ enum UserThemeFiles {
     /// A theme from theme file bytes.
     static func decode(_ data: Data) -> Theme? { ThemeFile.decode(data) }
 
-    /// Registers every theme on disk with the store and removes the registered themes whose file is gone. Reads the
+    /// Registers every theme on disk with the store and removes the registered themes whose file is gone. A file under a
+    /// bundled theme's id is that theme as the wearer changed it (`ThemeAdjustment` in StrandCore). Reads the
     /// folder again only when a file in it changed, so the widget extension can call it for every entry it draws.
     static func registerAll() {
         let signature = folderSignature()
@@ -60,8 +61,9 @@ enum UserThemeFiles {
         let loaded = loadAll().map(\.theme)
         let onDisk = Set(loaded.map(\.id))
         for theme in loaded where ThemeStore.theme(id: theme.id) != theme.clamped() {
-            ThemeStore.register(theme)
+            if ThemeStore.isBundled(theme.id) { ThemeStore.adjust(theme) } else { ThemeStore.register(theme) }
         }
+        for theme in ThemeCatalog.all where !onDisk.contains(theme.id) { ThemeStore.reset(theme.id) }
         for theme in ThemeStore.all where !ThemeStore.isBundled(theme.id) && !onDisk.contains(theme.id) {
             ThemeStore.unregister(id: theme.id)
         }

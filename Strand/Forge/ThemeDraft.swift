@@ -12,6 +12,8 @@ import StrandDesign
 /// one appearance writes one hex for both, as the bundled files do.
 ///
 /// Analysis migration required: no. Themes change how the app looks, never a stored value.
+/// A theme that follows the phone is edited as two drafts, one per appearance; `takeShared` carries what belongs to
+/// neither from one to the other.
 struct ThemeDraft: Equatable {
     var name: String
     /// The appearance the theme forces: dark or light.
@@ -26,6 +28,10 @@ struct ThemeDraft: Equatable {
     var charge: String
     var effort: String
     var rest: String
+    /// The rings' own colours, nil while they take the scores' (`ringsAreOwn`): all three or none.
+    var ringCharge: String?
+    var ringEffort: String?
+    var ringRest: String?
     /// The title role's family (with the section titles).
     var titleFamily: String
     /// The figure role's family.
@@ -76,6 +82,14 @@ struct ThemeDraft: Equatable {
         charge = pick(theme.palette?.chargeLine ?? c.charge)
         effort = pick(theme.palette?.effortLine ?? c.effort)
         rest = pick(theme.palette?.restLine ?? c.rest)
+        let ring = (charge: theme.palette?.chargePrimed.map(pick), effort: theme.palette?.ringEffort.map(pick),
+                    rest: theme.palette?.ringRest.map(pick))
+        if ThemeDraftRules.ringsAreOwn([(ring.charge ?? charge, charge), (ring.effort ?? effort, effort),
+                                        (ring.rest ?? rest, rest)]) {
+            ringCharge = ring.charge ?? charge
+            ringEffort = ring.effort ?? effort
+            ringRest = ring.rest ?? rest
+        }
         titleFamily = theme.fonts.title.family
         figureFamily = theme.fonts.figure.family
         textFamily = theme.fonts.body.family
@@ -99,6 +113,36 @@ struct ThemeDraft: Equatable {
         stageMark = (theme.sleepStages ?? .standard).mark
     }
 
+    var ringsAreOwn: Bool { ringCharge != nil }
+
+    /// Gives the rings colours of their own, starting from the scores', or takes them back.
+    mutating func setOwnRings(_ on: Bool) {
+        ringCharge = on ? charge : nil
+        ringEffort = on ? effort : nil
+        ringRest = on ? rest : nil
+    }
+
+    /// Takes from `other`, the theme's other appearance, everything that belongs to neither: name, fonts, shapes, the
+    /// kind of rings and charts. The colours stay.
+    mutating func takeShared(from other: ThemeDraft) {
+        name = other.name
+        titleFamily = other.titleFamily
+        figureFamily = other.figureFamily
+        textFamily = other.textFamily
+        cornerRadius = other.cornerRadius
+        pageMargin = other.pageMargin
+        uppercaseLabels = other.uppercaseLabels
+        glowOn = other.glowOn
+        cardStyle = other.cardStyle
+        ringStyle = other.ringStyle
+        ringThickness = other.ringThickness
+        chartLine = other.chartLine
+        chartLineWidth = other.chartLineWidth
+        chartDot = other.chartDot
+        chartGrid = other.chartGrid
+        stageMark = other.stageMark
+    }
+
     /// Whether any colour differs from `original`'s, so the editor's colour reset has something to do (the core's
     /// `ThemeDraftValues.coloursDiffer`).
     func coloursDiffer(from original: ThemeDraft) -> Bool { values.coloursDiffer(from: original.values) }
@@ -116,6 +160,9 @@ struct ThemeDraft: Equatable {
         effort = v.effort
         rest = v.rest
         glowColor = v.glowColor
+        ringCharge = v.ringCharge
+        ringEffort = v.ringEffort
+        ringRest = v.ringRest
     }
 
     /// These values as the core's write-back rules read them.
@@ -128,15 +175,28 @@ struct ThemeDraft: Equatable {
                          glowColor: glowColor, sourceScheme: sourceScheme.rawValue, cardStyle: cardStyle?.rawValue,
                          ringStyle: ringStyle?.rawValue, ringThickness: ringThickness,
                          chartLine: chartLine.rawValue, chartLineWidth: chartLineWidth, chartDot: chartDot,
-                         chartGrid: chartGrid, stageMark: stageMark.rawValue)
+                         chartGrid: chartGrid, stageMark: stageMark.rawValue, ringCharge: ringCharge,
+                         ringEffort: ringEffort, ringRest: ringRest)
     }
 
     /// Writes every value that differs from `original` into `json`, a theme file's object, and leaves every other key
     /// as it is: the core's rules (`ThemeDraftRules.apply`), the same ones Android runs. `json` stays as it was when
     /// it cannot be written out as a theme file, which the check then refuses.
-    func apply(to json: inout [String: Any], from original: ThemeDraft) {
+    /// `fixesAppearance` holds a theme that followed the phone in this draft's appearance.
+    func apply(to json: inout [String: Any], from original: ThemeDraft, fixesAppearance: Bool = false) {
+        var values = values
+        values.fixesAppearance = fixesAppearance ? true : nil
+        Self.rewrite(&json) { ThemeDraftRules.apply(values, from: original.values, to: $0) }
+    }
+
+    /// Writes both appearances of a theme that follows the phone, each into its own side (`ThemeDraftRules.applySides`).
+    static func apply(_ sides: [(draft: ThemeDraft, original: ThemeDraft)], to json: inout [String: Any]) {
+        rewrite(&json) { ThemeDraftRules.applySides(sides.map { ($0.draft.values, $0.original.values) }, to: $0) }
+    }
+
+    private static func rewrite(_ json: inout [String: Any], _ rules: (Data) -> Data?) {
         guard JSONSerialization.isValidJSONObject(json), let data = try? JSONSerialization.data(withJSONObject: json),
-              let out = ThemeDraftRules.apply(values, from: original.values, to: data),
+              let out = rules(data),
               let object = (try? JSONSerialization.jsonObject(with: out)) as? [String: Any] else { return }
         json = object
     }

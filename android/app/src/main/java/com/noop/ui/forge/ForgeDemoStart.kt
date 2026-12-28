@@ -99,6 +99,8 @@ object ForgeDemoStart {
         object Cycle : Target
         object WeeklyReport : Target
         object WeekPlan : Target
+        /** The day page, today or the day before. */
+        data class Day(val back: Long) : Target
         /** The strap's battery page (iOS `TabRoute.battery`, `--demo-route battery` on Android). */
         object Battery : Target
         /** The You page behind the profile photo, which the shell opens itself. */
@@ -228,6 +230,8 @@ object ForgeDemoStart {
             key == "forgecycle" -> Target.Cycle
             key == "weekly" -> Target.WeeklyReport
             key == "weekplan" -> Target.WeekPlan
+            key == "day" -> Target.Day(0)
+            key == "yesterday" -> Target.Day(1)
             key == "battery" -> Target.Battery
             key == "jetlag" -> Target.JetLag
             key == "yearletter" -> Target.YearLetter
@@ -250,7 +254,7 @@ object ForgeDemoStart {
 
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
-        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery",
+        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "day", "yesterday", "battery",
               "jetlag", "yearletter", "strengthchanges", "endurancestrength", "log", "search", "fullday", "charge", "forge-effort",
               "forge-rest", "sub-themeeditor", "sub-fontpicker", "metric-hrv", "metric-recovery", "metric-steps")
 
@@ -362,6 +366,11 @@ object ForgeDemoStart {
             }
             Target.WeekPlan -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeekPlanPage(viewModel, onBack = close, onSchedule = {}, onAsk = null) }
+            }
+            is Target.Day -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    ForgeOverlayHost { ForgeDayPage(viewModel, com.noop.ui.logicalDayNow().minusDays(t.back).toString(), onBack = close) {} }
+                }
             }
             Target.Battery -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) {

@@ -199,7 +199,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
                     "quickLog" -> ForgeQuickLogCard()
                 }
             }
-            ForgeQuickLineField(viewModel, coachOn, onPick)
+            ForgeQuickLineField(viewModel, coachOn, onPick = onPick)
             if (fastNoteOnTop) fastNote?.let { NoteLine(it) }
             sheet?.due?.forEach { (name, line) ->
                 // A line above each due part says why it stands first; the parts keep their full look below.

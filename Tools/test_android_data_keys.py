@@ -16,6 +16,7 @@ ALLOWED = {
     "ForgeCycle.kt": 1,
     "ForgeDataKey.kt": 1,
     "ForgeDayHeartCard.kt": 1,
+    "ForgeDayPage.kt": 2,
     "ForgeDietProgress.kt": 1,
     "ForgeFasting.kt": 1,
     "ForgeFood.kt": 1,

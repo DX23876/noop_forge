@@ -4,12 +4,13 @@ import UIKit
 import StrandCore
 import StrandDesign
 
-/// The editor for one of the wearer's own themes: name, light or dark, the colours (and one reset back to the theme's
+/// The editor for one of the wearer's own themes, or for a bundled one changed in place: name, light or dark, the colours (and one reset back to the theme's
 /// own), the score rings' kind, colours and thickness, how charts and sleep stages are drawn, three fonts, corners, page margin, the
 /// card style, section labels and the page glow, under a live preview of
 /// the theme being edited (`ThemeDraftPreview`, Today, Sleep or Training). The preview draws the draft by itself, so
 /// the app keeps its theme while the editor is open; Cancel throws the draft away and
-/// leaves everything as it was. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
+/// leaves everything as it was. A theme that follows the phone is edited in both appearances, each with its own colours
+/// (`other` holds the one not shown), and goes on following it. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
 struct SettingsThemeEditor: View {
     let session: ThemeEditorSession
     /// Called once the theme was stored and chosen, just before the editor closes, so the page under it can
@@ -20,6 +21,13 @@ struct SettingsThemeEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ThemeDraft
     @State private var original: ThemeDraft
+    /// The appearance not shown, as it is now and as it was, for a theme that follows the phone; nil for one that is
+    /// always light or dark.
+    @State private var other: ThemeDraft?
+    private let otherOriginal: ThemeDraft?
+    /// Whether a theme that followed the phone still does. Off, it stays in the appearance shown.
+    @State private var followsPhone: Bool
+    @State private var confirmsReset = false
     @State private var pendingCheck: ThemeCheck?
     @State private var confirmsDiscard = false
     /// What went wrong on a save without the issues sheet, shown in the editor.
@@ -41,20 +49,61 @@ struct SettingsThemeEditor: View {
         self.session = session
         self.onSaved = onSaved
         let prefersDark = UITraitCollection.current.userInterfaceStyle == .dark
-        let start = ThemeDraft(theme: session.theme, prefersDark: prefersDark)
+        var start = ThemeDraft(theme: session.theme, prefersDark: prefersDark)
+        var twin = session.theme.scheme == .system ? ThemeDraft(theme: session.theme, prefersDark: !prefersDark) : nil
+        // The rings have their own colours in both appearances or in none.
+        if let pair = twin, pair.ringsAreOwn != start.ringsAreOwn {
+            if pair.ringsAreOwn { start.setOwnRings(true) } else { twin?.setOwnRings(true) }
+        }
         _draft = State(initialValue: start)
         _original = State(initialValue: start)
+        _other = State(initialValue: twin)
+        otherOriginal = twin
+        _followsPhone = State(initialValue: twin != nil)
         _previewTheme = State(initialValue: session.theme.clamped())
     }
 
     /// The file as it would be saved now.
     private var editedObject: [String: Any] {
         var object = session.source
-        draft.apply(to: &object, from: original)
+        if followsPhone, let other, let twin = other.dark == original.dark ? original : otherOriginal,
+           let own = draft.dark == original.dark ? original : otherOriginal {
+            ThemeDraft.apply([(draft, own), (other, twin)], to: &object)
+        } else {
+            let own = draft.dark == original.dark ? original : otherOriginal ?? original
+            draft.apply(to: &object, from: own, fixesAppearance: otherOriginal != nil)
+        }
         return object
     }
 
-    private var hasChanges: Bool { session.isNew || draft != original }
+    /// The shown appearance as the editor opened with it.
+    private var shownOriginal: ThemeDraft { draft.dark == original.dark ? original : otherOriginal ?? original }
+
+    private var isEdited: Bool {
+        if let otherOriginal {
+            if !followsPhone { return true }
+            guard let other else { return false }
+            return draft != shownOriginal || other.coloursDiffer(from: other.dark == original.dark ? original : otherOriginal)
+        }
+        return draft != original
+    }
+
+    private var hasChanges: Bool { session.isNew || isEdited }
+
+    /// Whether a theme that ships is changed in place: it keeps its name and can be put back.
+    private var isBuiltIn: Bool { ThemeStore.isBundled(session.theme.id) }
+
+    /// Shows the other appearance of a theme that follows the phone; what belongs to neither goes along.
+    private func show(dark: Bool) {
+        guard dark != draft.dark else { return }
+        guard var next = other else {
+            draft.dark = dark
+            return
+        }
+        next.takeShared(from: draft)
+        other = draft
+        draft = next
+    }
 
     var body: some View {
         NavigationStack {
@@ -85,16 +134,16 @@ struct SettingsThemeEditor: View {
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .dismissesKeyboardOnTap($focused)
             .background(NoopVisualStyle.canvas.ignoresSafeArea())
-            .onChange(of: draft) { _, _ in
-                previewTheme = (UserThemeFiles.decode(editedObject) ?? session.theme).clamped()
-            }
-            .navigationTitle(Text(session.isNew ? LocalizedStringKey("New theme") : LocalizedStringKey("Edit theme")))
+            .onChange(of: draft) { _, _ in redrawPreview() }
+            .onChange(of: followsPhone) { _, _ in redrawPreview() }
+            .navigationTitle(Text(session.isNew ? LocalizedStringKey("New theme")
+                                      : isBuiltIn ? LocalizedStringKey("Adjust theme") : LocalizedStringKey("Edit theme")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         focused = nil
-                        if draft != original { confirmsDiscard = true } else { dismiss() }
+                        if isEdited { confirmsDiscard = true } else { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -109,6 +158,15 @@ struct SettingsThemeEditor: View {
                 Button("Discard changes", role: .destructive) { dismiss() }
                 Button("Keep editing", role: .cancel) {}
             }
+            .confirmationDialog("Reset to the original?", isPresented: $confirmsReset, titleVisibility: .visible) {
+                Button("Reset", role: .destructive) {
+                    dismiss()
+                    store.resetAdjustment(session.theme.id)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your changes to this theme are removed.")
+            }
             .sheet(isPresented: Binding(get: { pendingCheck != nil }, set: { if !$0 { pendingCheck = nil } })) {
                 if let check = pendingCheck {
                     ThemeIssuesSheet(title: "Save theme", check: check, confirm: "Save anyway") { commit(check) }
@@ -121,7 +179,11 @@ struct SettingsThemeEditor: View {
                 Text(verbatim: saveError ?? "")
             }
         }
-        .interactiveDismissDisabled(draft != original)
+        .interactiveDismissDisabled(isEdited)
+    }
+
+    private func redrawPreview() {
+        previewTheme = (UserThemeFiles.decode(editedObject) ?? session.theme).clamped()
     }
 
     // MARK: Preview
@@ -149,28 +211,26 @@ struct SettingsThemeEditor: View {
 
     private var nameGroup: some View {
         SettingsListGroup(title: "Theme", note: appearanceNote) {
-            HStack(spacing: NoopMetrics.space4) {
-                SettingsRowLabel(title: Text("Name"))
-                    .fixedSize()
-                TextField("Name", text: $draft.name)
-                    .font(.system(.body))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .multilineTextAlignment(.trailing)
-                    .textInputAutocapitalization(.words)
-                    .submitLabel(.done)
-                    .focused($focused, equals: .name)
-                    .onSubmit { focused = nil }
-                    .frame(maxWidth: .infinity)
-                    .onChange(of: draft.name) { _, name in
-                        if name.count > 40 { draft.name = String(name.prefix(40)) }
-                    }
+            if isBuiltIn {
+                LabeledContent {
+                    Text(verbatim: ForgeDesignPrefs.shippedName(session.theme)).foregroundStyle(StrandPalette.textSecondary)
+                } label: {
+                    SettingsRowLabel(title: Text("Name"))
+                }
+                .frame(minHeight: SettingsRowFont.rowHeight)
+            } else {
+                nameField
             }
-            .frame(minHeight: SettingsRowFont.rowHeight)
-            SettingsChoiceRow(icon: SettingsIcon("circle.lefthalf.filled"), title: "Light or dark",
+            if otherOriginal != nil {
+                SettingsToggleRow(title: "Changes with your phone",
+                                  info: Text("Off, the theme always stays in the version you are editing."),
+                                  isOn: $followsPhone)
+            }
+            SettingsChoiceRow(icon: SettingsIcon("circle.lefthalf.filled"), title: appearanceTitle,
                               options: [(false, Text("appearance.light")), (true, Text("Dark"))],
-                              selection: $draft.dark) {
-                FormRow(label: "Light or dark") {
-                    Picker("Light or dark", selection: $draft.dark) {
+                              selection: appearance) {
+                FormRow(label: appearanceTitle) {
+                    Picker(appearanceTitle, selection: appearance) {
                         Text("appearance.light").tag(false)
                         Text("Dark").tag(true)
                     }
@@ -178,17 +238,47 @@ struct SettingsThemeEditor: View {
                     .pickerStyle(.segmented)
                 }
             }
+            if isBuiltIn, ThemeStore.isAdjusted(session.theme.id) {
+                Button { confirmsReset = true } label: {
+                    Label("Reset to original", systemImage: "arrow.counterclockwise")
+                        .font(StrandFont.text(.body))
+                        .frame(maxWidth: .infinity, minHeight: SettingsRowFont.rowHeight, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .themeControlTint()
+            }
         }
     }
 
-    /// Which version of a theme that follows the phone is being edited, and that a changed colour (or this choice)
-    /// keeps the theme in that appearance, so it no longer follows the phone (`ThemeDraft.apply`); nil for a theme that
-    /// is always light or dark.
+    private var appearanceTitle: LocalizedStringKey { followsPhone ? "Version to edit" : "Light or dark" }
+    private var appearance: Binding<Bool> { Binding(get: { draft.dark }, set: { show(dark: $0) }) }
+
+    private var nameField: some View {
+        HStack(spacing: NoopMetrics.space4) {
+            SettingsRowLabel(title: Text("Name"))
+                .fixedSize()
+            TextField("Name", text: $draft.name)
+                .font(StrandFont.text(.body))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .multilineTextAlignment(.trailing)
+                .textInputAutocapitalization(.words)
+                .submitLabel(.done)
+                .focused($focused, equals: .name)
+                .onSubmit { focused = nil }
+                .frame(maxWidth: .infinity)
+                .onChange(of: draft.name) { _, name in
+                    if name.count > 40 { draft.name = String(name.prefix(40)) }
+                }
+        }
+        .frame(minHeight: SettingsRowFont.rowHeight)
+    }
+
+    /// Which version of a theme that follows the phone is being edited; nil for one that is always light or dark.
     private var appearanceNote: Text? {
-        guard draft.sourceScheme == .system else { return nil }
-        return draft.dark
-            ? Text("This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark and no longer follows your phone.")
-            : Text("This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light and no longer follows your phone.")
+        guard otherOriginal != nil, followsPhone else { return nil }
+        return draft.dark ? Text("You are editing the colours of the dark version. The light one keeps its own.")
+            : Text("You are editing the colours of the light version. The dark one keeps its own.")
     }
 
     private var colourGroup: some View {
@@ -196,7 +286,7 @@ struct SettingsThemeEditor: View {
             SettingsToggleRow(title: "Own accent colour",
                               info: Text("Off, the theme uses the accent you chose under Appearance."),
                               isOn: Binding(get: { draft.accent != nil },
-                                            set: { draft.accent = $0 ? (original.accent ?? "#17A2E6") : nil }))
+                                            set: { draft.accent = $0 ? (shownOriginal.accent ?? "#17A2E6") : nil }))
             if draft.accent != nil {
                 colourRow("Accent", hex: Binding(get: { draft.accent ?? "#17A2E6" }, set: { draft.accent = $0 }))
             }
@@ -207,16 +297,16 @@ struct SettingsThemeEditor: View {
             textColourRow("Quiet text", hex: $draft.tertiaryText)
             // Every colour back to the theme's the editor opened with (the scores and the glow's too); nothing else.
             Button {
-                draft.resetColours(to: original)
+                draft.resetColours(to: shownOriginal)
             } label: {
                 Label("Reset colours", systemImage: "arrow.uturn.backward")
-                    .font(.system(.body))
+                    .font(StrandFont.text(.body))
                     .frame(maxWidth: .infinity, minHeight: SettingsRowFont.rowHeight, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .themeControlTint()
-            .disabled(!draft.coloursDiffer(from: original))
+            .disabled(!draft.coloursDiffer(from: shownOriginal))
         }
     }
 
@@ -232,22 +322,38 @@ struct SettingsThemeEditor: View {
 
     /// The score rings: their kind, their colours and their thickness.
     private var dataGroup: some View {
-        SettingsListGroup(title: "Score rings") {
+        SettingsListGroup(title: "Score rings",
+                          note: Text("A low Recovery keeps its warning colour, so you still notice it.")) {
             // The pictures are the real rings in the draft's colour, ends and thickness.
             SettingsPreviewTiles(title: "Ring style", options: Self.ringKinds.map { ($0, $0?.label ?? Text("Your choice")) },
                                  selection: $draft.ringStyle, columns: 3, height: 64) { kind in
                 RingStylePreview(style: kind ?? ScoreRingStyle(rawValue: ringSetting) ?? .defaultStyle,
-                                 tint: Color(hex: draft.charge), diameter: 62)
+                                 tint: Color(hex: draft.ringCharge ?? draft.charge), diameter: 62)
                     .environment(\.picturedRings, previewTheme.ring)
             }
             colourRow("Charge", hex: $draft.charge)
             colourRow("Effort", hex: $draft.effort)
             colourRow("Rest", hex: $draft.rest)
+            SettingsToggleRow(title: "Own ring colours",
+                              info: Text("Off, each ring has the colour of its value. On, only the rings change."),
+                              isOn: Binding(get: { draft.ringsAreOwn }, set: {
+                                  draft.setOwnRings($0)
+                                  other?.setOwnRings($0)
+                              }))
+            if draft.ringsAreOwn {
+                colourRow("Recovery ring", hex: ringColour(\.ringCharge))
+                colourRow("Strain ring", hex: ringColour(\.ringEffort))
+                colourRow("Sleep ring", hex: ringColour(\.ringRest))
+            }
             if drawnRingKind.hasThickness {
                 sliderRow("Ring thickness", value: $draft.ringThickness, range: ThemeLimits.ringThickness, step: 0.1,
                           low: "Thin", high: "Thick")
             }
         }
+    }
+
+    private func ringColour(_ key: WritableKeyPath<ThemeDraft, String?>) -> Binding<String> {
+        Binding(get: { draft[keyPath: key] ?? "#000000" }, set: { draft[keyPath: key] = $0 })
     }
 
     /// How every chart draws its line; each picture shows the whole choice, so the thickness, the dot and the grid are
@@ -303,7 +409,8 @@ struct SettingsThemeEditor: View {
                     .pickerStyle(.segmented)
                 }
             }
-            SettingsToggleRow(title: "Section labels in capitals", isOn: $draft.uppercaseLabels)
+            // A theme that ships never writes its titles in capitals (`ThemeSectionLabel.active`).
+            if !isBuiltIn { SettingsToggleRow(title: "Section labels in capitals", isOn: $draft.uppercaseLabels) }
             SettingsToggleRow(title: "Page glow", info: Text("A soft colour at the top of each page."),
                               isOn: $draft.glowOn)
             if draft.glowOn {

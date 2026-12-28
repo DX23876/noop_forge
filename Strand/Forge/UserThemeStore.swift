@@ -34,8 +34,9 @@ struct ThemeCheck {
 }
 
 /// The wearer's own themes: kept as theme files in the App Group, or in Application Support without it
-/// (`UserThemeFiles`), registered with the theme store at launch, and saved, duplicated, renamed, imported and deleted here. Bundled themes are never written; editing one
-/// starts from a copy.
+/// (`UserThemeFiles`), registered with the theme store at launch, and saved, duplicated, renamed, imported and deleted
+/// here. A bundled theme can be copied, or changed in place: its file then holds the changed theme and what was changed
+/// (`ThemeAdjustment`), and `resetAdjustment` deletes it, so the theme is the one that ships again.
 ///
 /// Analysis migration required: no. Themes change how the app looks, never a stored value.
 @MainActor
@@ -43,6 +44,8 @@ final class UserThemeStore: ObservableObject {
     static let shared = UserThemeStore()
 
     @Published private(set) var themes: [UserTheme] = []
+    /// The bundled themes the wearer changed in place, by id.
+    @Published private(set) var adjusted: [String: UserTheme] = [:]
     /// The last save the wearer is told about ("Saved"): counted, so a second save starts the notice again, and timed,
     /// so a page built later (the shell is built again for a changed theme) shows only what is left of it. Kept here,
     /// above the shell, because a page's own state does not live through that rebuild.
@@ -62,12 +65,27 @@ final class UserThemeStore: ObservableObject {
     /// at launch before the stored theme is applied.
     nonisolated static func registerAll() {
         UserFontStore.registerAll()
+        rebaseAdjusted()
         UserThemeFiles.registerAll()
+    }
+
+    /// Lays the wearer's changes onto today's version of each bundled theme they changed, so an app update reaches it.
+    /// Writes only a file that comes out different.
+    nonisolated private static func rebaseAdjusted() {
+        for (data, theme) in UserThemeFiles.loadAll() {
+            guard let shipped = ThemeStore.shipped(theme.id), let url = UserThemeFiles.fileURL(id: theme.id),
+                  let now = ThemeAdjustment.rebased(file: data, onto: fileData(encodedObject(shipped)),
+                                                    knownFontFamilies: knownFontFamilies),
+                  now != data, UserThemeFiles.decode(now) != nil else { continue }
+            try? now.write(to: url, options: .atomic)
+        }
     }
 
     /// Reads the folder again.
     func reload() {
-        themes = UserThemeFiles.loadAll().map { UserTheme(theme: $0.theme, data: $0.data) }
+        let all = UserThemeFiles.loadAll().map { UserTheme(theme: $0.theme, data: $0.data) }
+        adjusted = Dictionary(all.filter { ThemeStore.isBundled($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        themes = all.filter { !ThemeStore.isBundled($0.id) }
             .sorted { ($0.theme.name.localizedLowercase, $0.id) < ($1.theme.name.localizedLowercase, $1.id) }
     }
 
@@ -96,10 +114,14 @@ final class UserThemeStore: ObservableObject {
     // MARK: Files
 
     /// A theme as a theme file's object: an own theme as its file holds it (with any part this app does not know), a
-    /// bundled one written out in full.
+    /// bundled one written out in full, as the wearer changed it.
     func fileObject(for theme: Theme) -> [String: Any] {
         if let own = themes.first(where: { $0.id == theme.id }),
            let object = (try? JSONSerialization.jsonObject(with: own.data)) as? [String: Any] {
+            return object
+        }
+        if let file = adjusted[theme.id].flatMap({ ThemeAdjustment.plain($0.data) }),
+           let object = (try? JSONSerialization.jsonObject(with: file)) as? [String: Any] {
             return object
         }
         return Self.encodedObject(theme)
@@ -108,7 +130,9 @@ final class UserThemeStore: ObservableObject {
     /// The bytes a theme is exported as: the checked file in its canonical form, with the parts of an own theme this
     /// app does not know kept. Throws when the theme does not pass the check, so nothing broken is written out.
     func exportData(for theme: Theme) throws -> Data {
-        let source = themes.first(where: { $0.id == theme.id })?.data ?? Self.fileData(Self.encodedObject(theme))
+        var object = fileObject(for: theme)
+        if adjusted[theme.id] != nil { object["name"] = String(ForgeDesignPrefs.themeName(theme).prefix(40)) }
+        let source = themes.first(where: { $0.id == theme.id })?.data ?? Self.fileData(object)
         let validation = ThemeDocument.validate(source, knownFontFamilies: Self.knownFontFamilies, reservedIds: [])
         guard let canonical = validation.json else { throw ThemeExportError() }
         return ThemeDocument.carryingUnknownKeys(from: source, into: canonical) ?? canonical
@@ -116,7 +140,7 @@ final class UserThemeStore: ObservableObject {
 
     /// A theme written out as a theme file: every key the model holds, the schema and picker order, the keys a file
     /// must write even when empty (`null`), and one hex for a colour that is the same in both appearances.
-    static func encodedObject(_ theme: Theme) -> [String: Any] {
+    nonisolated static func encodedObject(_ theme: Theme) -> [String: Any] {
         guard let data = try? JSONEncoder().encode(theme),
               var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return [:] }
         object["schema"] = 1
@@ -134,7 +158,7 @@ final class UserThemeStore: ObservableObject {
     }
 
     /// A theme file's bytes, readable and in a stable key order.
-    static func fileData(_ object: [String: Any]) -> Data {
+    nonisolated static func fileData(_ object: [String: Any]) -> Data {
         let folded = ThemeFile.foldColours(object)
         return (try? JSONSerialization.data(withJSONObject: folded,
                                             options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])) ?? Data()
@@ -151,7 +175,7 @@ final class UserThemeStore: ObservableObject {
     }
 
     /// The font families a theme may name on this phone: the system faces, the bundled and the imported ones.
-    static var knownFontFamilies: Set<String> {
+    nonisolated static var knownFontFamilies: Set<String> {
         Set([ThemeFonts.systemFamily, ThemeFonts.systemRoundedFamily, ThemeFonts.systemSerifFamily])
             .union(ThemeFonts.catalog.map(\.family))
             .union(UserFontStore.families)
@@ -249,6 +273,7 @@ final class UserThemeStore: ObservableObject {
         guard checked.canStore, let data = checked.data, let theme = checked.theme else {
             return String(localized: "The theme could not be saved.")
         }
+        if ThemeStore.isBundled(theme.id) { return adjust(theme.id, to: data) }
         guard let url = UserThemeFiles.fileURL(id: theme.id) else {
             return String(localized: "The theme could not be saved because the app has no folder for themes on this phone.")
         }
@@ -264,6 +289,40 @@ final class UserThemeStore: ObservableObject {
         reload()
         if selectedId == theme.id { reloadWidgets() }
         return nil
+    }
+
+    /// Keeps `edited`, a checked file, as the wearer's version of the bundled theme `id`; one that no longer differs
+    /// from the theme that ships is that theme again.
+    private func adjust(_ id: String, to edited: Data) -> String? {
+        guard let shipped = ThemeStore.shipped(id), let url = UserThemeFiles.fileURL(id: id) else {
+            return String(localized: "The theme could not be saved because the app has no folder for themes on this phone.")
+        }
+        guard let file = ThemeAdjustment.file(base: Self.fileData(Self.encodedObject(shipped)), edited: edited,
+                                              knownFontFamilies: Self.knownFontFamilies) else {
+            resetAdjustment(id)
+            return nil
+        }
+        guard let theme = UserThemeFiles.decode(file), (try? file.write(to: url, options: .atomic)) != nil else {
+            return String(localized: "The theme could not be saved.")
+        }
+        ThemeStore.adjust(theme)
+        UserThemeFiles.invalidate()
+        reload()
+        if selectedId == id { reloadWidgets() }
+        return nil
+    }
+
+    /// Puts the bundled theme `id` back to the one that ships. It stays chosen, with the day sky it brings.
+    func resetAdjustment(_ id: String) {
+        guard ThemeStore.isBundled(id), let url = UserThemeFiles.fileURL(id: id) else { return }
+        try? FileManager.default.removeItem(at: url)
+        ThemeStore.reset(id)
+        UserThemeFiles.invalidate()
+        reload()
+        if selectedId == id {
+            select(id)
+            reloadWidgets()
+        }
     }
 
     /// Tells the wearer a theme was saved: one haptic and one announcement now, and "Saved" on the page for

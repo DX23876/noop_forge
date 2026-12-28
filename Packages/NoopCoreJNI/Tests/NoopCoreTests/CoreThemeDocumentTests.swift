@@ -75,6 +75,33 @@ final class CoreThemeDocumentTests: XCTestCase {
         XCTAssertEqual(((carded["card"] as? [String: Any])?["borderWidth"] as? NSNumber)?.doubleValue, 1)
     }
 
+    func testABundledThemeIsAdjustedRebasedAndPutBackToAnOrdinaryFile() async throws {
+        let base = String(decoding: try Data(contentsOf: lumen), as: UTF8.self)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(base.utf8)) as? [String: Any])
+        var colors = try XCTUnwrap(object["colors"] as? [String: Any])
+        colors["canvas"] = "#101418"
+        object["colors"] = colors
+        let edited = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+        let fonts = ["Onest", "Unbounded"]
+        let made = try await answer(["base": base, "edited": edited, "knownFonts": fonts], op: "theme.adjust.file")
+        let file = try XCTUnwrap(made["json"] as? String)
+        let same = try await answer(["base": base, "edited": base, "knownFonts": fonts], op: "theme.adjust.file")
+        XCTAssertTrue(same["json"] is NSNull, "nothing changed, no file")
+        let now = try await answer(["file": file, "base": base, "knownFonts": fonts], op: "theme.adjust.rebase")
+        XCTAssertEqual(now["json"] as? String, file)
+        let plain = try await answer(["file": file], op: "theme.adjust.plain")
+        XCTAssertFalse(try XCTUnwrap(plain["json"] as? String).contains("\"adjusted\""))
+        let bad = try await answer(["base": base], op: "theme.adjust.file")
+        XCTAssertEqual(bad["error"] as? String, "badArgs")
+    }
+
+    func testRingsAreToldApartFromTheirScores() async throws {
+        let near = try await answer(["pairs": [["#66788D", "#5F7084"]]], op: "theme.rings.own")
+        XCTAssertEqual(near["own"] as? Bool, false)
+        let own = try await answer(["pairs": [["#3366FF", "#FF4D00"]]], op: "theme.rings.own")
+        XCTAssertEqual(own["own"] as? Bool, true)
+    }
+
     func testACardAnswersItsPreset() async throws {
         let flat = try await answer(["borderWidth": 0, "borderOpacity": 0, "shadow": false, "topHighlight": false,
                                      "glass": NSNull()], op: "theme.card.preset")

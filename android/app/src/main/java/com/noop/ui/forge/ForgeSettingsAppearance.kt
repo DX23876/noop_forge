@@ -199,7 +199,17 @@ internal val ForgeColorProfile.settingsLabelRes: Int?
 
 /** The profile's name for the wearer (iOS `ForgeDesignPrefs.themeName`). */
 @Composable
-internal fun ForgeColorProfile.settingsLabel(): String = settingsLabelRes?.let { stringResource(it) } ?: theme.name
+internal fun ForgeColorProfile.settingsLabel(): String = themeName(LocalContext.current, theme)
+
+/** A theme's name for the wearer: a bundled one translated, with "adjusted" after it once it was changed in place. */
+internal fun themeName(context: Context, theme: Theme): String {
+    val name = shippedThemeName(context, theme)
+    return if (ThemeRegistry.isAdjusted(theme.id)) StudioText.t("%@, adjusted", name) else name
+}
+
+/** The name without the word for a changed one (iOS `shippedName`). */
+internal fun shippedThemeName(context: Context, theme: Theme): String =
+    ForgeColorProfile.resolve(theme.id).takeIf { it.raw == theme.id }?.settingsLabelRes?.let(context::getString) ?: theme.name
 
 @Composable
 internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit) {

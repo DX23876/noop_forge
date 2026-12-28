@@ -79,7 +79,7 @@ enum ThemeDocumentRules {
         ("line", "rating.veryHigh", "", "colors.surface"),
     ]
 
-    static let topKeys: [String] = ["age", "background", "burn", "card", "charts", "chrome", "colors", "controls", "fonts", "header", "id", "name", "night", "order", "pageGlow", "palette", "pulse", "radii", "rating", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "sleepStages", "spacing", "tabBar", "trail", "typography", "washes", "widgetSet"]
+    static let topKeys: [String] = ["age", "background", "burn", "card", "charts", "chrome", "colors", "controls", "fonts", "header", "id", "intake", "name", "night", "order", "pageGlow", "palette", "pulse", "radii", "rating", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "sleepStages", "spacing", "tabBar", "trail", "typography", "washes", "widgetSet"]
     static let requiredTopKeys: Set<String> = ["card", "colors", "fonts", "id", "name", "radii", "ring", "scheme", "spacing"]
     static let schemes: [String] = ["light", "dark", "system"]
     static let chromeColors: [String] = ["canvas", "surface", "surfaceTop", "surfaceBottom", "inset", "border", "borderHighlight", "divider"]
@@ -142,6 +142,7 @@ enum ThemeDocumentRules {
             ("surface", "choice", .string("plain"), ["plain", "card", "tint"], ""),
             ("figureWeight", "optChoice", .null, ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"], ""),
             ("figureWidth", "choice", .string("standard"), ["compressed", "condensed", "standard", "expanded"], ""),
+            ("scores", "choice", .string("rings"), ["rings", "large", "bars", "sentence"], ""),
         ]),
         ("night", [
             ("top", "choice", .string("standard"), ["standard", "plain", "sky", "scene"], ""),
@@ -163,9 +164,15 @@ enum ThemeDocumentRules {
             ("youngDeep", "optColour", .null, [], ""),
             ("old", "optColour", .null, [], ""),
         ]),
+        ("intake", [
+            ("food", "optColour", .null, [], ""),
+            ("protein", "optColour", .null, [], ""),
+            ("carbs", "optColour", .null, [], ""),
+            ("fat", "optColour", .null, [], ""),
+        ]),
         ("trail", [
             ("style", "choice", .string("line"), ["line", "ember", "thread", "strokes"], ""),
-            ("width", "number", .number(8), [], "trailWidth"),
+            ("width", "number", .number(14), [], "trailWidth"),
             ("glow", "number", .number(0), [], "opacity"),
             ("asleep", "optColour", .null, [], ""),
         ]),

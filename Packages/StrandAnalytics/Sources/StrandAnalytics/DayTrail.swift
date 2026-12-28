@@ -52,6 +52,28 @@ public enum DayTrail {
         }
     }
 
+    /// A whole day small: the level of each hour from `midnight`, nil where nothing was measured, for the week above the
+    /// page. `samples` may hold other days too.
+    public static func hours(samples: [(ts: Int, bpm: Double)], midnight: Int, nextMidnight: Int, anchors: [Double]) -> [Double?] {
+        guard nextMidnight > midnight else { return [] }
+        var sums = [(Double, Double)](repeating: (0, 0), count: (nextMidnight - midnight + 3599) / 3600)
+        for s in samples where s.ts >= midnight && s.ts < nextMidnight && s.bpm > 0 {
+            let slot = (s.ts - midnight) / 3600
+            sums[slot] = (sums[slot].0 + s.bpm, sums[slot].1 + 1)
+        }
+        return sums.map { $0.1 > 0 ? HeartRateColorScale.level(bpm: $0.0 / $0.1, anchors: anchors) : nil }
+    }
+
+    /// The level at a moment between two points, so a row can start anywhere on the line.
+    public static func level(at ts: Int, in points: [Point]) -> Double? {
+        guard let first = points.first else { return nil }
+        let index = min(points.count - 1, max(0, (ts - first.ts) / step))
+        guard let here = points[index].level else { return nil }
+        guard index + 1 < points.count, let next = points[index + 1].level else { return here }
+        let share = min(1, max(0, Double(ts - points[index].ts) / Double(step)))
+        return here + (next - here) * share
+    }
+
     // MARK: The rows
 
     public struct Item: Equatable, Sendable {
@@ -59,7 +81,9 @@ public enum DayTrail {
         public let start: Int
         /// Nil for a moment.
         public let end: Int?
-        public init(id: String, start: Int, end: Int?) { self.id = id; self.start = start; self.end = end }
+        /// A small thing (a glass of water, a coffee, a weigh-in): one plain line, not a card.
+        public let quiet: Bool
+        public init(id: String, start: Int, end: Int?, quiet: Bool = false) { self.id = id; self.start = start; self.end = end; self.quiet = quiet }
     }
 
     public enum Kind: Equatable, Sendable {
@@ -77,6 +101,8 @@ public enum DayTrail {
         public let ahead: Bool
         /// At least this tall, in points; a row with more to say grows.
         public let minHeight: Double
+        /// One plain line, not a card (`Item.quiet`).
+        public var quiet = false
 
         public var itemId: String? { if case .item(let id) = kind { return id }; return nil }
         public var id: String {
@@ -94,8 +120,8 @@ public enum DayTrail {
     static let momentSpan = 15 * 60
     /// The height of an hour something lasts, and of an empty one.
     static let hourHeight = 64.0, freeHourHeight = 26.0
-    static let shortest = 52.0, shortestFreeHeight = 40.0
-    static let tallest = 240.0, tallestFree = 180.0
+    static let shortest = 52.0, shortestQuiet = 44.0, shortestFreeHeight = 40.0
+    static let tallest = 104.0, tallestFree = 96.0
 
     public static func rows(items: [Item], from: Int, to: Int, now: Int) -> [Row] {
         guard to > from else { return [] }
@@ -121,13 +147,15 @@ public enum DayTrail {
         for (index, entry) in marks.enumerated() {
             let next = index + 1 < marks.count ? marks[index + 1].at : to
             let kind: Kind, spoken: Int, height: Double
+            var quiet = false
             switch entry.mark {
             case .now:
                 kind = .now; spoken = entry.at; height = 0
             case .item(let item):
                 kind = .item(item.id)
                 spoken = item.end ?? item.start + momentSpan
-                height = min(tallest, max(shortest, Double((item.end ?? item.start) - item.start) / 3600 * hourHeight))
+                quiet = item.quiet
+                height = min(tallest, max(quiet ? shortestQuiet : shortest, Double((item.end ?? item.start) - item.start) / 3600 * hourHeight))
             }
             reached = max(reached, spoken)
             // Now has no length of its own, so whatever follows it stands on its own row.
@@ -135,17 +163,19 @@ public enum DayTrail {
             let end = min(next, isNow ? entry.at : max(entry.at, reached))
             let gap = next - end
             let absorbs = gap > 0 && gap < shortestFree && !isNow
-            rows.append(Row(kind: kind, from: entry.at, to: absorbs ? next : end, ahead: !isNow && entry.at > now, minHeight: height))
+            rows.append(Row(kind: kind, from: entry.at, to: absorbs ? next : end, ahead: !isNow && entry.at > now, minHeight: height, quiet: quiet))
             if gap > 0, !absorbs { free(end, next) }
         }
         return rows
     }
 
     /// The quarter hour a tap at `share` (0 top, 1 bottom) of an empty row means.
-    public static func moment(in row: Row, at share: Double) -> Int {
+    public static func moment(in row: Row, at share: Double) -> Int { moment(from: row.from, to: row.to, at: share) }
+
+    public static func moment(from: Int, to: Int, at share: Double) -> Int {
         let quarter = 900.0
-        let raw = Double(row.from) + min(1, max(0, share)) * Double(row.to - row.from)
-        return min(row.to, max(row.from, Int((raw / quarter).rounded() * quarter)))
+        let raw = Double(from) + min(1, max(0, share)) * Double(to - from)
+        return min(to, max(from, Int((raw / quarter).rounded() * quarter)))
     }
 
     // MARK: The window

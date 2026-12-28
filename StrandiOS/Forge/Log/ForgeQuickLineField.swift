@@ -11,6 +11,10 @@ struct ForgeQuickLineField: View {
     /// The coach is on, so it can be asked about what was not understood.
     let coachOn: Bool
     let onPick: (ForgeLogChoice) -> Void
+    /// The moment for what says no time itself; nil is now.
+    var at: Date?
+    /// One tap for the most common things, logged at `at`.
+    var shortcuts: [Shortcut] = []
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
@@ -23,6 +27,9 @@ struct ForgeQuickLineField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             field
+            if !shortcuts.isEmpty { FlowRows(spacing: 8) { ForEach(shortcuts) { shortcut in
+                ForgeChip(title: shortcut.title, systemImage: shortcut.symbol) { log(shortcut) }
+            } } }
             if model.reading { ForgeStateLine(.loading(lines: 2)) }
             ForEach(model.entries) { entry in
                 if case .stored(let undo) = entry.phase { stored(entry, undo) } else { card(entry) }
@@ -65,7 +72,25 @@ struct ForgeQuickLineField: View {
 
     private func read() {
         focused = false
-        Task { await model.read(text, repo: repo) }
+        Task { await model.read(text, repo: repo, at: at) }
+    }
+
+    /// What a tap logs at once, written the way the reader understands it in English.
+    struct Shortcut: Identifiable {
+        let title: String, symbol: String, line: String
+        var id: String { line }
+    }
+
+    /// Reads the shortcut's words like typed ones and says yes for the wearer; its undo stands under it.
+    private func log(_ shortcut: Shortcut) {
+        focused = false
+        guard !model.reading else { return }
+        Task {
+            await model.read(shortcut.line, repo: repo, at: at, language: "en")
+            for entry in model.entries where entry.card.ready {
+                if case .open = entry.phase { await model.save(entry.id, repo: repo, profile: profile) }
+            }
+        }
     }
 
     @ViewBuilder private func card(_ entry: ForgeQuickLineModel.Entry) -> some View {

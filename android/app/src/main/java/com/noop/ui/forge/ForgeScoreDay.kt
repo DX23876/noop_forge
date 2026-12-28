@@ -84,6 +84,8 @@ internal data class ForgeScoreDayTarget(val kind: CoreScoreDay.Kind, val day: St
 
 /** What the day bar under a score page's title shows and does. */
 internal data class ForgeScoreDayControl(val title: String, val day: LocalDate, val read: CoreScoreDay.Read?,
+                                         /** Where the arrows lead: the scored days, or every day on the day page. */
+                                         val previousDay: String? = read?.previousDay, val nextDay: String? = read?.nextDay,
                                          val open: (String) -> Unit)
 
 internal val LocalForgeScoreDay = compositionLocalOf<ForgeScoreDayControl?> { null }
@@ -174,7 +176,7 @@ internal fun ForgeScoreDayBar(control: ForgeScoreDayControl) {
     var picking by remember { mutableStateOf(false) }
     val pick = StudioText.t("Choose a day")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        DayArrow(back = true, StudioText.t("Previous day"), control.read?.previousDay, control.open)
+        DayArrow(back = true, StudioText.t("Previous day"), control.previousDay, control.open)
         Row(Modifier.clip(CircleShape).background(Forge.colors.surfaceTop)
                 .clickable(role = Role.Button, onClickLabel = pick) { picking = true }
                 .heightIn(min = 40.dp).padding(horizontal = 14.dp),
@@ -184,7 +186,7 @@ internal fun ForgeScoreDayBar(control: ForgeScoreDayControl) {
             Spacer(Modifier.width(ForgeMetrics.space2))
             Icon(Icons.Rounded.EventAvailable, null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
         }
-        DayArrow(back = false, StudioText.t("Next day"), control.read?.nextDay, control.open)
+        DayArrow(back = false, StudioText.t("Next day"), control.nextDay, control.open)
     }
     if (picking) ForgeDayPicker(control.day, { control.open(it.toString()) },
                                 control.read?.firstDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }) { picking = false }
@@ -384,7 +386,11 @@ private fun driver(d: CoreScoreDay.Driver): ChargeDriver? = DRIVERS[d.label]?.le
  * workouts, as iOS's `ForgeTodayDayPage`. Nothing is worked out here; [row] is the day the rings stand on.
  */
 @Composable
-internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppViewModel) {
+internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppViewModel,
+                               /** False where the day's line above already shows them. */
+                               listsWorkouts: Boolean = true,
+                               /** Set where no rings stand above: the three scores come first and open their pages. */
+                               onScore: ((CoreRead.Metric) -> Unit)? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
     val revision = rememberDataKey("daily", "series", "sleep", "workouts")
@@ -405,7 +411,8 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     fun at(ts: Long) = Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(clock)
     fun number(v: Double, digits: Int) = String.format(java.util.Locale.getDefault(), "%,.${digits}f", v)
     val rows = listOfNotNull(
-        night?.let {
+        // With the scores listed the line above says how long the night was.
+        night?.takeIf { onScore == null || row.rest == null }?.let {
             Triple(StudioText.t("Sleep"), durationWords(it.asleepMin),
                    StudioText.t("%@ to %@", at(it.onsetTs), at(it.wakeTs)))
         },
@@ -414,7 +421,22 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
         row.respRate?.let { Triple(StudioText.t("Breathing rate"), "${number(it, 1)} ${StudioText.t("breaths/min")}", null) },
         row.steps?.let { Triple(StudioText.t("Steps"), number(it.toDouble(), 0), null) },
     )
-    if (rows.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
+    val effort = rememberEffortFormat()
+    val scores = if (onScore == null) emptyList() else listOfNotNull(
+        row.charge?.let { Triple(CoreRead.Metric.Charge, R.string.forge_charge, number(it, 0)) },
+        row.effort?.let { Triple(CoreRead.Metric.Effort, R.string.forge_effort, effort(it)) },
+        row.rest?.let { Triple(CoreRead.Metric.Rest, R.string.forge_rest, number(it, 0)) })
+    if (rows.isNotEmpty() || scores.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
+        scores.forEachIndexed { i, (metric, name, value) ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onScore?.invoke(metric) }.heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(name), style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.weight(1f))
+                Text(value, style = Forge.type.headline, color = colors.text)
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            }
+        }
+        if (scores.isNotEmpty() && rows.isNotEmpty()) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
         rows.forEachIndexed { i, (label, value, detail) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
@@ -429,7 +451,7 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     }
     var open by remember { mutableStateOf<WorkoutRow?>(null) }
     open?.let { ForgeWorkoutDetail(vm = viewModel, row = it, onDismiss = { open = null }) }
-    if (workouts.isNotEmpty()) {
+    if (listsWorkouts && workouts.isNotEmpty()) {
         ForgeSectionLabel(StudioText.t("Workouts"), style = Forge.type.title2, color = Forge.sceneInk.text)
         ForgeDayWorkouts(workouts, rememberEffortFormat()) { open = it }
     }

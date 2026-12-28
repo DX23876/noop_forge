@@ -35,6 +35,7 @@ public final class ResolvedTheme: @unchecked Sendable {
     let pulseLevels: [Color]?
     public let burn: ThemeBurn
     public let age: ThemeAge
+    public let intake: ThemeIntake
     public let trail: ThemeTrail
     public let background: ThemeBackdropKind
     /// One bit per `ThemeFonts.Role` (`Role.bit`) the theme leaves as the code drew it before themes.
@@ -79,6 +80,7 @@ public final class ResolvedTheme: @unchecked Sendable {
         pulseLevels = theme.pulse?.levels.map { $0.map(\.color) }
         burn = theme.burn ?? .standard
         age = theme.age ?? .standard
+        intake = theme.intake ?? .standard
         trail = theme.trail ?? .standard
         background = ThemeBackdropKind(theme.background)
         defaultRoles = ThemeFonts.Role.allCases.reduce(0) { bits, role in
@@ -138,13 +140,41 @@ public enum ThemeStore {
     /// were first registered.
     public static var all: [Theme] {
         let registered = state.withLockUnchecked { s in s.registeredOrder.compactMap { s.registered[$0] } }
-        return ThemeCatalog.all + registered
+        return ThemeCatalog.all.map { theme(id: $0.id) ?? $0 } + registered
     }
 
-    /// The theme of `id`, bundled or registered; nil for any other id.
+    /// The theme of `id`, bundled (as the wearer adjusted it) or registered; nil for any other id.
     public static func theme(id: String) -> Theme? {
-        if let bundled = bundledById[id] { return bundled }
-        return state.withLockUnchecked { $0.registered[id] }
+        state.withLockUnchecked { $0.adjusted[id] ?? $0.registered[id] } ?? bundledById[id]
+    }
+
+    /// The bundled theme of `id` as it ships, whatever the wearer changed on it.
+    public static func shipped(_ id: String) -> Theme? { bundledById[id] }
+
+    /// Whether the wearer changed the bundled theme `id` in place (`adjust`).
+    public static func isAdjusted(_ id: String) -> Bool { state.withLockUnchecked { $0.adjusted[id] != nil } }
+
+    /// Draws the bundled theme of this id as the wearer changed it, until `reset`. False for any other id.
+    @discardableResult
+    public static func adjust(_ theme: Theme) -> Bool {
+        guard isBundled(theme.id) else { return false }
+        setAdjusted(theme.clamped(), id: theme.id)
+        return true
+    }
+
+    /// Puts the bundled theme `id` back to the one that ships; it stays chosen if it was.
+    public static func reset(_ id: String) {
+        guard isAdjusted(id) else { return }
+        setAdjusted(nil, id: id)
+    }
+
+    private static func setAdjusted(_ theme: Theme?, id: String) {
+        update { s in
+            s.adjusted[id] = theme
+            guard s.selectedId == id else { return false }
+            s.revision += 1
+            return s.rebuild()
+        }
     }
 
     /// Whether `id` is a theme that ships with the app (such an id cannot be registered).
@@ -270,6 +300,8 @@ public enum ThemeStore {
         var skin: NoopVisualStyle.ChromeSkin = .standard
         var registered: [String: Theme] = [:]
         var registeredOrder: [String] = []
+        /// The bundled themes the wearer changed in place, by id.
+        var adjusted: [String: Theme] = [:]
         var current: ResolvedTheme = ResolvedTheme(ThemeStore.fallback)
         var revision = 0
 
@@ -277,7 +309,7 @@ public enum ThemeStore {
         func knows(_ id: String) -> Bool { ThemeStore.bundledById[id] != nil || registered[id] != nil }
 
         /// The theme the selection names now.
-        var selectedTheme: Theme { ThemeStore.bundledById[selectedId] ?? registered[selectedId] ?? ThemeStore.fallback }
+        var selectedTheme: Theme { adjusted[selectedId] ?? ThemeStore.bundledById[selectedId] ?? registered[selectedId] ?? ThemeStore.fallback }
 
         /// A new reference when the selection now resolves to another theme; true when it did.
         mutating func rebuildIfNeeded() -> Bool {

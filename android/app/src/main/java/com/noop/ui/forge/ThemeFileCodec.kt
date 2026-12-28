@@ -194,7 +194,8 @@ internal object ThemeFileCodec {
             val d = ThemeHeader.STANDARD
             ThemeHeader(surface = themeRaw<ThemeHeaderSurface>(k.optText("surface")) ?: d.surface,
                         figureWeight = k.optText("figureWeight")?.let { weights[it] ?: error("weight") },
-                        figureWidth = themeRaw<ThemeFigureWidth>(k.optText("figureWidth")) ?: d.figureWidth)
+                        figureWidth = themeRaw<ThemeFigureWidth>(k.optText("figureWidth")) ?: d.figureWidth,
+                        scores = themeRaw<ThemeHeaderScores>(k.optText("scores")) ?: d.scores)
         }
         val night = o.optJSONObject("night")?.let { ThemeNight(themeRaw<ThemeNightTop>(it.optText("top")) ?: ThemeDefaults.NIGHT_TOP) }
         fun optTone(k: JSONObject, key: String) = if (k.isNull(key)) null else k.pair(key)
@@ -203,6 +204,7 @@ internal object ThemeFileCodec {
             ThemeBurn(optTone(it, "resting"), optTone(it, "everyday"), optTone(it, "active"), optTone(it, "movement"), optTone(it, "training"))
         }
         val age = o.optJSONObject("age")?.let { ThemeAge(optTone(it, "young"), optTone(it, "youngDeep"), optTone(it, "old")) }
+        val intake = o.optJSONObject("intake")?.let { ThemeIntake(optTone(it, "food"), optTone(it, "protein"), optTone(it, "carbs"), optTone(it, "fat")) }
         val trail = o.optJSONObject("trail")?.let { k ->
             val d = ThemeTrail.STANDARD
             ThemeTrail(style = themeRaw<ThemeTrailStyle>(k.optText("style")) ?: d.style,
@@ -223,7 +225,7 @@ internal object ThemeFileCodec {
             scene = scene, chrome = chrome, pageGlow = pageGlow, tabBar = tabBar, palette = palette, controls = controls,
             sectionLabel = sectionLabel, scriptFallbacks = fallbacks, typography = typography,
             widgetSet = o.optText("widgetSet"), charts = charts, sleepStages = sleepStages, rating = rating, header = header,
-            night = night, pulse = pulse, burn = burn, age = age, trail = trail, background = o.optText("background"), dataColorsAreDefault = dataDefault,
+            night = night, pulse = pulse, burn = burn, age = age, intake = intake, trail = trail, background = o.optText("background"), dataColorsAreDefault = dataDefault,
         )
     }
 
@@ -390,7 +392,7 @@ internal object ThemeFileCodec {
                 .put("high", pair(k.high)).put("veryHigh", pair(k.veryHigh)))
         }
         theme.header?.let { k ->
-            out.put("header", JSONObject().put("surface", k.surface.raw).put("figureWidth", k.figureWidth.raw)
+            out.put("header", JSONObject().put("surface", k.surface.raw).put("figureWidth", k.figureWidth.raw).put("scores", k.scores.raw)
                 .put("figureWeight", k.figureWeight?.let(weightNames::getValue) ?: JSONObject.NULL))
         }
         theme.night?.let { out.put("night", JSONObject().put("top", it.top.raw)) }
@@ -402,6 +404,9 @@ internal object ThemeFileCodec {
         }
         theme.age?.let {
             out.put("age", JSONObject().put("young", tone(it.young)).put("youngDeep", tone(it.youngDeep)).put("old", tone(it.old)))
+        }
+        theme.intake?.let {
+            out.put("intake", JSONObject().put("food", tone(it.food)).put("protein", tone(it.protein)).put("carbs", tone(it.carbs)).put("fat", tone(it.fat)))
         }
         theme.trail?.let { k ->
             out.put("trail", JSONObject().put("style", k.style.raw).put("width", n(k.width)).put("glow", n(k.glow))

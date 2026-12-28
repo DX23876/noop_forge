@@ -25,8 +25,9 @@ internal data class ThemeCheck(val json: String?, val theme: Theme?, val errors:
  * The wearer's own themes (iOS `UserThemeStore` and `UserThemeFiles`): theme files in the app's own `Themes` folder,
  * registered with [ThemeRegistry] at launch, and saved, duplicated, renamed, imported, exported and deleted here.
  * Every file is checked by the core (`theme.validate`, StrandCore's `ThemeDocument`) before it is stored or exported,
- * so both phones refuse, clamp and warn by the same rules. Bundled themes are never written; editing one starts from a
- * copy.
+ * so both phones refuse, clamp and warn by the same rules. A bundled theme can be copied, or changed in place: its file
+ * then holds the changed theme and what was changed (the core's `ThemeAdjustment`), and [resetAdjustment] deletes it, so
+ * the theme is the one that ships again.
  *
  * Two small helpers stand in here for core functions the bridge does not offer yet (`ThemeDocument.newID` and
  * `uniqueName`): [newId] and [uniqueName] follow them rule for rule and go once the core answers them.
@@ -43,6 +44,10 @@ internal object UserThemeStore {
     var themes by mutableStateOf<List<Pair<Theme, String>>>(emptyList())
         private set
 
+    /** The bundled themes the wearer changed in place, with the text of their file, by id. */
+    var adjusted by mutableStateOf<Map<String, Pair<Theme, String>>>(emptyMap())
+        private set
+
     @Volatile private var root: File? = null
 
     private val folder: File? get() = root?.let { File(it, "Themes").apply { mkdirs() } }
@@ -54,6 +59,42 @@ internal object UserThemeStore {
         root = context.applicationContext.filesDir
         UserFontStore.init(context)
         reload()
+        if (adjusted.isNotEmpty()) rebaseAdjusted()
+    }
+
+    /**
+     * Lays the wearer's changes onto today's version of each bundled theme they changed, so an app update reaches it.
+     * Writes only a file that comes out different.
+     */
+    private fun rebaseAdjusted() {
+        var changed = false
+        adjusted.forEach { (id, entry) ->
+            val shipped = ThemeRegistry.shipped(id) ?: return@forEach
+            val now = adjustCall("theme.adjust.rebase", "file" to entry.second, "base" to shippedText(shipped)) ?: return@forEach
+            if (now != entry.second && ThemeFileCodec.decode(now) != null && write(id, now)) changed = true
+        }
+        if (changed) reload()
+    }
+
+    private fun shippedText(theme: Theme): String =
+        ThemeFileCodec.encode(theme, ThemeCatalog.all.indexOfFirst { it.id == theme.id } + 1).toString()
+
+    /** One of the core's `theme.adjust.*` ops: the file it answers, null for none or while the core cannot be reached. */
+    private fun adjustCall(op: String, vararg files: Pair<String, String>): String? {
+        if (!com.noop.core.SwiftCore.available) return null
+        val args = JSONObject().put("knownFonts", JSONArray(knownFontFamilies.toList()))
+        files.forEach { (key, text) -> args.put(key, text) }
+        return com.noop.core.SwiftCore.call(op, args.toString())
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }?.opt("json") as? String
+    }
+
+    private fun write(id: String, json: String): Boolean {
+        val file = fileOf(id) ?: return false
+        return runCatching {
+            val tmp = File(file.parentFile, "$id.json.tmp")
+            tmp.writeText(json)
+            if (!tmp.renameTo(file)) error("rename")
+        }.isSuccess
     }
 
     private fun reload() {
@@ -61,9 +102,14 @@ internal object UserThemeStore {
             runCatching { f.readText() }.getOrNull()?.let { text -> ThemeFileCodec.decode(text)?.let { it to text } }
         }.orEmpty().sortedWith(compareBy<Pair<Theme, String>>({ it.first.name.lowercase() }, { it.first.id }))
         val onDisk = loaded.map { it.first.id }.toSet()
-        loaded.forEach { (theme, _) -> if (ThemeRegistry.byId(theme.id) != theme) ThemeRegistry.register(theme) }
+        loaded.forEach { (theme, _) ->
+            if (ThemeRegistry.isBundled(theme.id)) ThemeRegistry.adjust(theme)
+            else if (ThemeRegistry.byId(theme.id) != theme) ThemeRegistry.register(theme)
+        }
+        ThemeCatalog.all.filter { it.id !in onDisk }.forEach { ThemeRegistry.reset(it.id) }
         ThemeRegistry.all.filter { !ThemeRegistry.isBundled(it.id) && it.id !in onDisk }.forEach { ThemeRegistry.unregister(it.id) }
-        themes = loaded
+        adjusted = loaded.filter { ThemeRegistry.isBundled(it.first.id) }.associateBy { it.first.id }
+        themes = loaded.filterNot { ThemeRegistry.isBundled(it.first.id) }
     }
 
     fun isOwn(id: String): Boolean = themes.any { it.first.id == id }
@@ -83,17 +129,19 @@ internal object UserThemeStore {
 
     // MARK: Files
 
-    /** A theme as a theme file's object: an own theme as its file holds it, a bundled one written out in full. */
+    /** A theme as a theme file's object: an own theme as its file holds it, a bundled one written out in full, as adjusted. */
     fun fileObject(theme: Theme): JSONObject =
         themes.firstOrNull { it.first.id == theme.id }?.let { runCatching { JSONObject(it.second) }.getOrNull() }
+            ?: adjusted[theme.id]?.let { runCatching { JSONObject(it.second).apply { remove("adjusted") } }.getOrNull() }
             ?: ThemeFileCodec.encode(theme, ThemeCatalog.all.indexOfFirst { it.id == theme.id }.let { if (it >= 0) it + 1 else 100 })
 
     /**
      * The text a theme is exported as: the checked file in its canonical form, with the parts of an own theme this app
      * does not know kept (iOS `exportData`); null when it does not pass the check.
      */
-    fun exportText(theme: Theme): String? {
-        val source = themes.firstOrNull { it.first.id == theme.id }?.second ?: fileObject(theme).toString()
+    fun exportText(theme: Theme, name: String): String? {
+        val source = themes.firstOrNull { it.first.id == theme.id }?.second
+            ?: fileObject(theme).apply { if (adjusted[theme.id] != null) put("name", name.take(NAME_MAX)) }.toString()
         return validate(source, emptySet())?.let { (it.opt("kept") as? String) ?: (it.opt("json") as? String) }
     }
 
@@ -199,16 +247,36 @@ internal object UserThemeStore {
         val json = checked.json
         val theme = checked.theme
         if (!checked.canStore || json == null || theme == null) return context.getString(R.string.tl_not_saved)
-        val file = fileOf(theme.id) ?: return context.getString(R.string.tl_no_folder)
-        val written = runCatching {
-            val tmp = File(file.parentFile, "${theme.id}.json.tmp")
-            tmp.writeText(json)
-            if (!tmp.renameTo(file)) error("rename")
-        }.isSuccess
-        if (!written) return context.getString(R.string.tl_not_saved)
+        if (fileOf(theme.id) == null) return context.getString(R.string.tl_no_folder)
+        ThemeRegistry.shipped(theme.id)?.let { return adjust(context, it, json) }
+        if (!write(theme.id, json)) return context.getString(R.string.tl_not_saved)
         ThemeRegistry.register(theme)
         reload()
         return null
+    }
+
+    /**
+     * Keeps [edited], a checked file, as the wearer's version of the bundled theme [shipped]; one that no longer differs
+     * from it is that theme again.
+     */
+    private fun adjust(context: Context, shipped: Theme, edited: String): String? {
+        if (!com.noop.core.SwiftCore.available) return context.getString(R.string.tl_not_saved)
+        val file = adjustCall("theme.adjust.file", "base" to shippedText(shipped), "edited" to edited)
+        if (file == null) {
+            resetAdjustment(context, shipped.id)
+            return null
+        }
+        if (ThemeFileCodec.decode(file) == null || !write(shipped.id, file)) return context.getString(R.string.tl_not_saved)
+        reload()
+        return null
+    }
+
+    /** Puts the bundled theme [id] back to the one that ships. It stays chosen, with the day sky it brings. */
+    fun resetAdjustment(context: Context, id: String) {
+        if (!ThemeRegistry.isBundled(id)) return
+        fileOf(id)?.delete()
+        reload()
+        if (ForgeColorProfile.selectedId == id) select(context, id)
     }
 
     /** Renames an own theme; its id stays. Null when it was renamed (or the name was empty), else what went wrong. */
@@ -226,7 +294,7 @@ internal object UserThemeStore {
     /** The file object of a copy of [theme] under a fresh id and name, not yet stored (the editor stores it on save). */
     fun duplicate(context: Context, theme: Theme): JSONObject {
         val obj = fileObject(theme)
-        val label = ForgeColorProfile.resolve(theme.id).takeIf { it.theme.id == theme.id }?.settingsLabelRes?.let(context::getString) ?: theme.name
+        val label = themeName(context, theme)
         // A second copy of the same theme takes the next free number, as an import does, so no two rows read alike.
         val name = uniqueName(context.getString(R.string.tl_copy_name, label).take(NAME_MAX), takenNames(context))
         return obj.put("name", name).put("id", newId(name)).put("order", 100 + themes.size)

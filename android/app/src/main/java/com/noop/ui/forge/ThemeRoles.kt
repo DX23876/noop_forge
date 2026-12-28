@@ -270,11 +270,9 @@ data class ThemeHeader(
     /** The main figure's weight; null keeps the figure role's. */
     val figureWeight: ThemeFontWeight? = ThemeDefaults.HEADER_FIGURE_WEIGHT,
     val figureWidth: ThemeFigureWidth = ThemeDefaults.HEADER_FIGURE_WIDTH,
+    /** How the theme proposes to set Today's scores, until the wearer chooses ([ThemeHeaderScores.resolve]). */
+    val scores: ThemeHeaderScores = ThemeDefaults.HEADER_SCORES,
 ) {
-    /** How the theme proposes to set Today's scores. No theme file names one yet, so every theme proposes the rings; a
-     *  `header.scores` key of the theme file would be read here. */
-    val scores: ThemeHeaderScores get() = ThemeHeaderScores.RINGS
-
     /** [style], a main figure's, at the theme's weight and width; exactly [style] while the theme sets neither. */
     internal fun figure(style: TextStyle, family: String): TextStyle {
         val system = family == ThemeCatalog.FAMILY_SYSTEM || family == ThemeCatalog.FAMILY_SYSTEM_ROUNDED ||
@@ -393,6 +391,19 @@ data class ThemeAge(val young: ForgeColor? = null, val youngDeep: ForgeColor? = 
         val young: ForgeColor get() = own.young ?: ForgeTokens.StrandPalette.agelessYoung
         val youngDeep: ForgeColor get() = own.youngDeep ?: ForgeTokens.StrandPalette.agelessYoungDeep
         val old: ForgeColor get() = own.old ?: ForgeTokens.StrandPalette.agelessOld
+    }
+}
+
+/** Food and its three macronutrients, the theme's colours or the app's own (iOS `ThemeIntake`). */
+@Immutable
+data class ThemeIntake(val food: ForgeColor? = null, val protein: ForgeColor? = null, val carbs: ForgeColor? = null, val fat: ForgeColor? = null) {
+    companion object {
+        val STANDARD = ThemeIntake()
+        private val own get() = activeTheme()?.intake ?: STANDARD
+        val food: ForgeColor get() = own.food ?: FoodInk.food
+        val protein: ForgeColor get() = own.protein ?: FoodInk.protein
+        val carbs: ForgeColor get() = own.carbs ?: FoodInk.carbs
+        val fat: ForgeColor get() = own.fat ?: FoodInk.fat
     }
 }
 

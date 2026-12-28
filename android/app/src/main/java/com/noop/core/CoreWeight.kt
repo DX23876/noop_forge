@@ -84,6 +84,10 @@ object CoreWeight {
         written(context, SwiftCore.call("weight.updateWeight", JSONObject().put("id", id).put("kg", kg).put("takenAt", at.epochSecond)
             .put("note", note ?: "").apply { waterMark?.let { put("waterMark", it) } }.toString()))
 
+    /** Another time for a weigh-in; its note and mark stay as they are. */
+    fun moveWeight(context: Context, id: String, kg: Double, at: Instant): Boolean =
+        written(context, SwiftCore.call("weight.updateWeight", JSONObject().put("id", id).put("kg", kg).put("takenAt", at.epochSecond).toString()))
+
     fun deleteWeight(context: Context, id: String): Boolean =
         written(context, SwiftCore.call("body.deleteWeight", JSONObject().put("id", id).toString()))
 

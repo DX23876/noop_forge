@@ -85,15 +85,17 @@ enum CoreWeight {
             guard let id = args["id"] as? String, !id.isEmpty, let kg = (args["kg"] as? NSNumber)?.doubleValue,
                   GoalMeasure.isPlausible(kg, cfg: GoalMeasure.weightTrend) else { return #"{"ok":false}"# }
             let at = Date(timeIntervalSince1970: (args["takenAt"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970)
-            let note = (args["note"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            // Without a `note` key only the figure or the time changes; the note and the scale's mark stay.
+            let keeps = args["note"] == nil
+            let typed = (args["note"] as? String).flatMap { $0.isEmpty ? nil : $0 }
             // As Apple's `updateWeight`: the row keeps its source (a coach weigh-in stays the coach's), and it is
             // replaced in one transaction (`replaceBodyWeight`), because the natural key carries the instant: the
             // day being left behind is re-projected, and a write that fails keeps the old weigh-in.
             guard let existing = (try? await store.bodyWeights(deviceId: WhoopStore.noopWeightSourceId))?
                 .first(where: { $0.id == id }) else { return #"{"ok":false}"# }
             let row = BodyWeightRow(id: id, deviceId: WhoopStore.noopWeightSourceId, day: StoreReader.localDayKey(at),
-                                    takenAt: Int(at.timeIntervalSince1970), weightKg: kg, source: existing.source, note: note,
-                                    waterMark: (args["waterMark"] as? String).flatMap(BodyWeightRow.WaterMark.init(rawValue:)))
+                                    takenAt: Int(at.timeIntervalSince1970), weightKg: kg, source: existing.source, note: keeps ? existing.note : typed,
+                                    waterMark: keeps ? existing.waterMark : (args["waterMark"] as? String).flatMap(BodyWeightRow.WaterMark.init(rawValue:)))
             guard (try? await store.replaceBodyWeight(id: id, with: row)) != nil else { return #"{"ok":false}"# }
             // The days from the earlier of the two instants on were priced with the weight before the edit.
             return CoreBody.written(repriceFrom: min(existing.takenAt, row.takenAt))

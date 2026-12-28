@@ -51,6 +51,13 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
     public var chartGrid: Bool?
     /// The second mark of the sleep stages (`sleepStages.mark`: `plain`, `height` or `pattern`).
     public var stageMark: String?
+    /// The three rings' own colours, apart from the colours their scores have everywhere else; nil while the rings take
+    /// those.
+    public var ringCharge: String?
+    public var ringEffort: String?
+    public var ringRest: String?
+    /// Holds a theme that follows the phone in the draft's appearance, also when no colour changed.
+    public var fixesAppearance: Bool?
 
     public init(name: String, dark: Bool, accent: String?, canvas: String, surface: String, primaryText: String,
                 secondaryText: String, tertiaryText: String, charge: String, effort: String, rest: String,
@@ -58,7 +65,8 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
                 pageMargin: Double, uppercaseLabels: Bool, glowOn: Bool, glowColor: String, sourceScheme: String,
                 cardStyle: String? = nil, ringStyle: String? = nil, ringThickness: Double? = nil,
                 chartLine: String? = nil, chartLineWidth: Double? = nil, chartDot: Bool? = nil, chartGrid: Bool? = nil,
-                stageMark: String? = nil) {
+                stageMark: String? = nil, ringCharge: String? = nil, ringEffort: String? = nil,
+                ringRest: String? = nil, fixesAppearance: Bool? = nil) {
         self.name = name
         self.dark = dark
         self.accent = accent
@@ -87,10 +95,14 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         self.chartDot = chartDot
         self.chartGrid = chartGrid
         self.stageMark = stageMark
+        self.ringCharge = ringCharge
+        self.ringEffort = ringEffort
+        self.ringRest = ringRest
+        self.fixesAppearance = fixesAppearance
     }
 
     /// These values with every colour taken from `original` (the editor's reset): accent, canvas, surface, the three
-    /// text colours, the three score colours and the page glow's colour. Nothing else changes.
+    /// text colours, the three score colours, the rings' own and the page glow's colour. Nothing else changes.
     public func withColours(of original: ThemeDraftValues) -> ThemeDraftValues {
         var out = self
         out.accent = original.accent
@@ -103,6 +115,9 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         out.effort = original.effort
         out.rest = original.rest
         out.glowColor = original.glowColor
+        out.ringCharge = original.ringCharge
+        out.ringEffort = original.ringEffort
+        out.ringRest = original.ringRest
         return out
     }
 
@@ -132,6 +147,58 @@ public enum ThemeDraftRules {
         return Data(json.value.canonicalText.utf8)
     }
 
+    /// `file`, a theme that follows the phone, with what the wearer changed in its light version, its dark version or
+    /// both written into that side alone, so the theme goes on following the phone. Each draft holds one appearance and
+    /// came from the file as it was. What belongs to no appearance (name, fonts, shapes) is written once, from the first
+    /// draft. Nil as `apply` is, or for a draft that changed its own appearance.
+    public static func applySides(_ sides: [(draft: ThemeDraftValues, original: ThemeDraftValues)], to file: Data) -> Data? {
+        guard file.count <= ThemeDocument.maxBytes, sides.allSatisfy({ $0.draft.dark == $0.original.dark }),
+              var root = try? ThemeJSON.parse(file, maxDepth: ThemeDocumentRules.maxDepth),
+              EditableObject(root) != nil else { return nil }
+        for (index, pair) in sides.enumerated() {
+            var (draft, original) = pair
+            if index > 0 {
+                // Only the colours of a second draft: a corner or margin written twice would move twice.
+                let glowOn = sides[0].draft.glowOn
+                draft = original.withColours(of: draft)
+                draft.glowOn = glowOn
+            }
+            let side = ThemeSide(dark: draft.dark), before = side.projected(root)
+            guard var json = EditableObject(before) else { return nil }
+            // One side read as a theme of that appearance alone, so the ordinary rules write it.
+            draft.sourceScheme = draft.dark ? "dark" : "light"
+            original.sourceScheme = draft.sourceScheme
+            draft.fixesAppearance = nil
+            write(draft, from: original, into: &json)
+            root = side.merged(json.value, projectedFrom: before, into: root, other: otherSide(of: root, dark: !draft.dark))
+        }
+        return Data(root.canonicalText.utf8)
+    }
+
+    /// The colours the side that was not edited takes for a key the edit added: that side's own ring and band colours.
+    private static func otherSide(of file: ThemeJSON, dark: Bool) -> [String: String] {
+        let colors = EditableObject(EditableObject(ThemeSide(dark: dark).projected(file))?["colors"])
+        func colour(_ key: String) -> String? { if case let .string(s)? = colors?[key] { return s }; return nil }
+        var out: [String: String] = [:]
+        out["ringEffort"] = colour("effort")
+        out["ringRest"] = colour("rest")
+        if let charge = colour("charge") { for (key, value) in freshChargeBands(for: charge) { out[key] = value } }
+        return out
+    }
+
+    /// Whether a theme's rings have colours of their own. `pairs` are the rings' colours in the file, each with its
+    /// score's. The themes that ship tune a ring a little against its score (deeper or brighter on the page), so a near
+    /// shade still counts as the score's colour.
+    public static func ringsAreOwn(_ pairs: [(ring: String, score: String)]) -> Bool {
+        pairs.contains { ring, score in
+            let a = Contrast.rgba(ring), b = Contrast.rgba(score)
+            return max(abs(a.0 - b.0), abs(a.1 - b.1), abs(a.2 - b.2)) > ringShade
+        }
+    }
+
+    /// The widest step of one colour channel (0 to 1) at which a ring still counts as its score's colour.
+    static let ringShade = 0.16
+
     static func write(_ d: ThemeDraftValues, from o: ThemeDraftValues, into json: inout EditableObject) {
         if d.name != o.name { json["name"] = .string(d.name.trimmingCharacters(in: .whitespacesAndNewlines)) }
 
@@ -140,7 +207,7 @@ public enum ThemeDraftRules {
             || d.tertiaryText != o.tertiaryText || d.charge != o.charge || d.effort != o.effort || d.rest != o.rest
         // A theme that followed the system takes one appearance once its colours are set for one; a changed
         // appearance writes every colour, so the theme draws what the editor showed.
-        let schemeWritten = d.dark != o.dark || (d.sourceScheme == "system" && coloursChanged)
+        let schemeWritten = d.dark != o.dark || (d.sourceScheme == "system" && (coloursChanged || d.fixesAppearance == true))
         if schemeWritten { json["scheme"] = .string(d.dark ? "dark" : "light") }
         if d.dark != o.dark { dropAppearanceGroups(from: &json) }
         func changed(_ new: String, _ old: String) -> Bool { schemeWritten || new != old }
@@ -176,6 +243,8 @@ public enum ThemeDraftRules {
         if changed(d.tertiaryText, o.tertiaryText) { colors["tertiaryText"] = .string(d.tertiaryText) }
 
         var palette = EditableObject(json["palette"])
+        // Rings with colours of their own stay as they are while the scores' colours change.
+        let ringsAreOwn = d.ringCharge != nil || d.ringEffort != nil || d.ringRest != nil
         /// `ring` names the palette key the score's ring draws in; `picked` is a colour the wearer chose, which the
         /// ring takes even where the theme left it to the chart style.
         func writeData(_ value: String, colour: String, ink: String, paletteKey: String, ring: String?, picked: Bool) {
@@ -183,7 +252,7 @@ public enum ThemeDraftRules {
             // Words in the data colour on a card: the colour moved toward the text, so it stays readable.
             colors[ink] = .string(ThemeColours.mix(value, toward: d.dark ? "#FFFFFF" : "#000000", amount: 0.3))
             if palette?[paletteKey] != nil { palette?[paletteKey] = .string(value) }
-            if let ring, picked || palette?[ring] != nil {
+            if let ring, !ringsAreOwn, picked || palette?[ring] != nil {
                 if palette == nil { palette = EditableObject() }
                 palette?[ring] = .string(value)
             }
@@ -193,7 +262,7 @@ public enum ThemeDraftRules {
             // The Charge ring draws from the bands, not from `charge`: bands drawn as shades of the old colour keep
             // their steps on the new one, any others (a traffic light, or none) become shades of it. The two lowest
             // bands carry the warning and stay.
-            if d.charge != o.charge {
+            if d.charge != o.charge, !ringsAreOwn {
                 let bands = shadedChargeBands(in: palette ?? EditableObject(), from: o.charge, to: d.charge)
                     ?? freshChargeBands(for: d.charge)
                 if palette == nil { palette = EditableObject() }
@@ -208,6 +277,14 @@ public enum ThemeDraftRules {
             writeData(d.rest, colour: "rest", ink: "restInk", paletteKey: "restLine", ring: "ringRest",
                       picked: d.rest != o.rest)
         }
+        func setPalette(_ members: [(String, String)]) {
+            if palette == nil { palette = EditableObject() }
+            for (key, value) in members { palette?[key] = .string(value) }
+        }
+        // Back to nil, a ring takes its score's colour again.
+        if d.ringCharge != o.ringCharge { setPalette(freshChargeBands(for: d.ringCharge ?? d.charge)) }
+        if d.ringEffort != o.ringEffort { setPalette([("ringEffort", d.ringEffort ?? d.effort)]) }
+        if d.ringRest != o.ringRest { setPalette([("ringRest", d.ringRest ?? d.rest)]) }
         json["colors"] = colors.value
         if let palette { json["palette"] = palette.value }
 
@@ -402,6 +479,49 @@ public enum ThemeDraftRules {
 
     /// A number as a theme file writes it: whole points stay whole, others keep two places.
     static func rounded(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+}
+
+/// One appearance of a theme file that has two.
+struct ThemeSide {
+    let dark: Bool
+    private var key: String { dark ? "dark" : "light" }
+    private var otherKey: String { dark ? "light" : "dark" }
+
+    /// `value` with every colour of two sides replaced by this one's.
+    func projected(_ value: ThemeJSON) -> ThemeJSON {
+        switch value {
+        case let .object(members):
+            if ThemeAdjustment.isPair(value), let own = members.first(where: { $0.0 == key }) { return own.1 }
+            return .object(members.map { ($0.0, projected($0.1)) })
+        case let .array(items): return .array(items.map(projected))
+        default: return value
+        }
+    }
+
+    /// `edited`, this side after an edit, written back into `file`; `before` is this side as it was. A colour that
+    /// changed keeps the file's other side. `other` holds that side's colour for a key the file did not have.
+    func merged(_ edited: ThemeJSON, projectedFrom before: ThemeJSON?, into file: ThemeJSON?, other: [String: String],
+                key name: String = "") -> ThemeJSON {
+        if let before, let file, edited == before { return file }
+        switch edited {
+        case let .object(members):
+            let was = EditableObject(before), full = file.flatMap { ThemeAdjustment.isPair($0) ? nil : EditableObject($0) }
+            return .object(members.map { key, value in
+                (key, merged(value, projectedFrom: was?[key], into: full?[key], other: other, key: key))
+            })
+        case let .array(items):
+            guard case let .array(was)? = before, case let .array(full)? = file, was.count == items.count, full.count == items.count
+            else { return edited }
+            return .array(items.indices.map { merged(items[$0], projectedFrom: was[$0], into: full[$0], other: other) })
+        case let .string(new) where ThemeColours.isColour(new):
+            var rest = other[name].map(ThemeJSON.string)
+            if case let .object(pair)? = file, let side = pair.first(where: { $0.0 == otherKey }) { rest = side.1 }
+            if case let .string(old)? = file, ThemeColours.isColour(old) { rest = .string(old) }
+            guard let rest, rest != edited else { return edited }
+            return .object([(key, edited), (otherKey, rest)])
+        default: return edited
+        }
+    }
 }
 
 /// The theme editor's three ready card looks, each a whole `card` group. A theme whose card is none of them keeps its
