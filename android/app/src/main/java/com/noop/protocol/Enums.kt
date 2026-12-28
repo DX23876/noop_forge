@@ -133,7 +133,9 @@ enum class EventNumber(val rawValue: Int) {
     HIGH_FREQ_SYNC_PROMPT(96),
     HIGH_FREQ_SYNC_ENABLED(97),
     HIGH_FREQ_SYNC_DISABLED(98),
-    HAPTICS_TERMINATED(100);
+    HAPTICS_TERMINATED(100),
+    CAPSENSE_AUTO_TUNE(102),
+    CAPSENSE_WRIST_REPORT(103);
 
     companion object {
         private val byRaw = entries.associateBy { it.rawValue }
