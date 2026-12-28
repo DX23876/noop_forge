@@ -133,10 +133,7 @@ enum CoreFoodNotes {
         let today = string("today")
         let day = args["day"] as? String ?? today
         let all = (try? await store.foodLogEntries(from: "2000-01-01", to: today)) ?? []
-        var facts: [String: FoodScore.FoodFacts] = [:]
-        for id in Set(all.compactMap(\.foodId)) where !id.hasPrefix("bls:") {
-            if let item = await FoodLibrary.item(store: store, id: id) { facts[id] = item.scoreFacts }
-        }
+        let facts = await FoodLibrary.scoreFacts(store: store, ids: Set(all.compactMap(\.foodId)))
         let sex = string("sex").lowercased()
         let male: Bool? = sex == "male" ? true : sex == "female" ? false : nil
         let options = FoodScore.Options.forDiet(DietForm(rawValue: string("dietForm")))
@@ -186,25 +183,16 @@ enum CoreFoodNotes {
             break
         }
 
-        let usual = FoodQuality.usualKcal(entries: all, before: day) ?? goals?.kcal
-        let dayResult = FoodQuality.day(day, entries: all, facts: facts, male: male, options: options, usualKcal: usual, today: today)
+        let notes = await FoodPageNotes.read(all, day: day, facts: facts, male: male, options: options,
+                                             usualFallbackKcal: goals?.kcal, today: today)
         var dayNote: FoodQuality.Note?, nothing = false, logged: Double?, needed: Double?
-        switch dayResult {
+        switch notes.day {
         case .success(let note): dayNote = note
         case .failure(let error):
             switch error.reason {
             case .nothing: nothing = true
             case .tooLittle(let l, let n): logged = l; needed = n
             }
-        }
-        let week = FoodQuality.period(span: FoodQuality.weekSpan, lastDay: day, entries: all, facts: facts, male: male,
-                                      options: options, today: today)
-        let month = FoodQuality.period(span: FoodQuality.monthSpan, lastDay: day, entries: all, facts: facts, male: male,
-                                       options: options, today: today)
-        let trend = (0..<8).reversed().compactMap { back -> FoodQuality.Note? in
-            guard let last = FoodQuality.shifted(day, by: -7 * back, calendar: .current) else { return nil }
-            return FoodQuality.period(span: FoodQuality.weekSpan, lastDay: last, entries: all, facts: facts, male: male,
-                                      options: options, today: today)
         }
         var goalWire: GoalWire?
         let eaten = all.filter { $0.day == day }
@@ -215,12 +203,10 @@ enum CoreFoodNotes {
             goalWire = GoalWire(energy: state.energy.rawValue, ratio: state.energyRatio, proteinMet: state.proteinMet,
                                 carbsWithinCap: state.carbsWithinCap)
         }
-        let badges = FoodBadges.summary(entries: all, facts: facts, male: male, options: options,
-                                        usualFallbackKcal: goals?.kcal, today: today)
         return CoreRead.json(QualityWire(day: dayNote, missingLogged: logged, missingNeeded: needed, nothing: nothing,
-                                         week: week, month: month, trend: trend, goal: goalWire,
-                                         earned: badges.earned.map { EarnedWire(key: key($0.badge), day: $0.day) },
-                                         streak: badges.streakDays))
+                                         week: notes.week, month: notes.month, trend: notes.trend, goal: goalWire,
+                                         earned: notes.badges.earned.map { EarnedWire(key: key($0.badge), day: $0.day) },
+                                         streak: notes.badges.streakDays))
     }
 
     struct QualityWire: Encodable {

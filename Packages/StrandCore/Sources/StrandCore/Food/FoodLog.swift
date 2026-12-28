@@ -528,6 +528,28 @@ public enum FoodLibrary {
         return await catalog.item(id: id)
     }
 
+    /// What the notes read of each food in `ids`, the wearer's own foods and recipes loaded once for all of them. A
+    /// BLS food says it all through its id and is left out.
+    public static func scoreFacts(store: WhoopStore, catalog: FoodCatalog = .shared,
+                                  ids: Set<String>) async -> [String: FoodScore.FoodFacts] {
+        let wanted = ids.filter { !$0.hasPrefix("bls:") }
+        guard !wanted.isEmpty else { return [:] }
+        let own = (try? await store.customFoods()) ?? []
+        let byId = Dictionary(own.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let bySource = keptBySource(own)
+        let recipes = wanted.contains { $0.hasPrefix("recipe:") } ? (try? await store.foodRecipes(includingHidden: true)) ?? [] : []
+        let dishes = Dictionary(recipes.map { ("recipe:\($0.id)", $0) }, uniquingKeysWith: { a, _ in a })
+        var out: [String: FoodScore.FoodFacts] = [:]
+        for id in wanted {
+            let found: FoodItem?
+            if let food = byId[id] ?? bySource[id] { found = item(for: food) }
+            else if id.hasPrefix("recipe:") { found = dishes[id].flatMap(FoodLog.item(for:)) }
+            else { found = await catalog.item(id: id) }
+            if let found { out[id] = found.scoreFacts }
+        }
+        return out
+    }
+
     /// The wearer's own food saved from catalogue or online row `id`, newest first.
     public static func keptVersion(store: WhoopStore, of id: String) async -> FoodItem? {
         ((try? await store.customFoods()) ?? []).filter { $0.sourceId == id }.max { $0.updatedAt < $1.updatedAt }

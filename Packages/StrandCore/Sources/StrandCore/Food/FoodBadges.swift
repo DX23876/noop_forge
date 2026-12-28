@@ -104,31 +104,35 @@ public enum FoodBadges {
     public static func summary(entries: [FoodLogEntry], facts: [String: FoodScore.FoodFacts] = [:], male: Bool?,
                                options: FoodScore.Options = .init(), usualFallbackKcal: Double?, today: String,
                                calendar: Calendar = isoCalendar) -> Summary {
-        let byDay = Dictionary(grouping: entries, by: \.day)
-        let days = byDay.keys.sorted()
+        summary(log: FoodDayIndex(entries), facts: facts, male: male, options: options, usualFallbackKcal: usualFallbackKcal,
+                today: today, calendar: calendar)
+    }
+
+    /// The same from a log already arranged by day, as the Food page has it.
+    public static func summary(log: FoodDayIndex, facts: [String: FoodScore.FoodFacts] = [:], male: Bool?,
+                               options: FoodScore.Options = .init(), usualFallbackKcal: Double?, today: String,
+                               calendar: Calendar = isoCalendar) -> Summary {
         var counted: [String] = []
-        for day in days where day <= today {
-            guard let first = FoodQuality.shifted(day, by: -(FoodQuality.weekSpan - 1), calendar: calendar) else { continue }
-            let window = entries.filter { $0.day >= first && $0.day <= day }
-            let usual = FoodQuality.usualKcal(entries: entries, before: day) ?? usualFallbackKcal
-            if case .success(let note) = FoodQuality.day(day, entries: window, facts: facts, male: male, options: options,
-                                                         usualKcal: usual, today: today, calendar: calendar),
+        for day in log.days where day <= today {
+            let usual = log.usualKcal(before: day) ?? usualFallbackKcal
+            if case .success(let note) = log.day(day, facts: facts, male: male, options: options, usualKcal: usual,
+                                                 today: today, calendar: calendar),
                !note.uncertain {
                 counted.append(day)
             }
         }
         var weekNotes: [String: FoodQuality.Note] = [:]
         var monthNotes: [String: FoodQuality.Note] = [:]
-        if let first = days.first, let start = WeightSeries.date(forDay: first), let end = WeightSeries.date(forDay: today) {
+        if let first = log.days.first, let start = WeightSeries.date(forDay: first), let end = WeightSeries.date(forDay: today) {
             var date = calendar.dateInterval(of: .weekOfYear, for: start).flatMap {
                 calendar.date(byAdding: .day, value: 6, to: $0.start)
             } ?? start
             while date <= end {
                 let sunday = StoreReader.localDayKey(date)
-                weekNotes[sunday] = FoodQuality.period(span: FoodQuality.weekSpan, lastDay: sunday, entries: entries,
-                                                       facts: facts, male: male, options: options, today: today, calendar: calendar)
-                monthNotes[sunday] = FoodQuality.period(span: FoodQuality.monthSpan, lastDay: sunday, entries: entries,
-                                                        facts: facts, male: male, options: options, today: today, calendar: calendar)
+                weekNotes[sunday] = log.period(span: FoodQuality.weekSpan, lastDay: sunday, facts: facts, male: male,
+                                               options: options, today: today, calendar: calendar)
+                monthNotes[sunday] = log.period(span: FoodQuality.monthSpan, lastDay: sunday, facts: facts, male: male,
+                                                options: options, today: today, calendar: calendar)
                 guard let next = calendar.date(byAdding: .day, value: 7, to: date) else { break }
                 date = next
             }
