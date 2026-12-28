@@ -209,7 +209,7 @@ internal object DayTrailLine {
 @Composable
 internal fun ForgeDayNowPoint(level: Double, modifier: Modifier = Modifier) {
     val ink = DayTrailLine.rememberInk()
-    val breath = if (com.noop.ui.rememberReduceMotion()) null
+    val breath = if (com.noop.ui.rememberPoseStill()) null
         else rememberInfiniteTransition(label = "now").animateFloat(0.55f, 0.95f, infiniteRepeatable(tween(1_800, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
     val color = ink.pulse(level.coerceAtLeast(2.5))
     Canvas(modifier.size(36.dp)) {

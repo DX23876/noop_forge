@@ -230,6 +230,7 @@ struct ForgeDayTrailLine: View {
 struct ForgeDayNowPoint: View {
     let level: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     @State private var breathes = false
 
     var body: some View {
@@ -241,7 +242,7 @@ struct ForgeDayNowPoint: View {
             Circle().fill(.white).frame(width: 6, height: 6)
         }
         .onAppear {
-            guard !reduceMotion else { return }
+            guard !motion.poseStill(reduceMotion) else { return }
             withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { breathes = true }
         }
         .accessibilityHidden(true)
