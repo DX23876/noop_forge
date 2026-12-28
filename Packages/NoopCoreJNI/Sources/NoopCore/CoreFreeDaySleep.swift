@@ -14,6 +14,9 @@ enum CoreFreeDaySleep {
         let basis: String
         let measured: String
         let waiting: String?
+        /// The person's own middle of the night in words, its time at `fromSlot`, and that time in minutes.
+        let own: String?
+        let ownMiddleMin: Int
         let bars: [Bar]
         let axisFromMin: Int
         let axisToMin: Int
@@ -50,6 +53,7 @@ enum CoreFreeDaySleep {
         return Card(shown: FreeDaySleepText.isShown(s, stored: stored), title: FreeDaySleepText.title,
                     headline: c.map(FreeDaySleepText.headline), basis: FreeDaySleepText.basis(s),
                     measured: FreeDaySleepText.measured, waiting: c == nil ? FreeDaySleepText.waiting(s) : nil,
+                    own: c.map { FreeDaySleepText.ownMiddle($0, time: fromSlot) }, ownMiddleMin: c?.ownMiddleMin ?? 0,
                     bars: c.map { [bar(FreeDaySleepText.freeDays, $0.free), bar(FreeDaySleepText.workDays, $0.work)] } ?? [],
                     axisFromMin: c?.axisFromMin ?? 0, axisToMin: c?.axisToMin ?? 0, ticks: c?.ticks ?? [],
                     editTitle: FreeDaySleepText.editTitle, editNote: FreeDaySleepText.editNote,

@@ -75,6 +75,7 @@ internal object CoreFreeDaySleep {
     data class Bar(val label: String, val onsetMin: Int, val wakeMin: Int, val range: String)
     data class Card(
         val shown: Boolean, val title: String, val headline: String?, val basis: String, val measured: String, val waiting: String?,
+        val own: String?, val ownMiddleMin: Int,
         val bars: List<Bar>, val axisFromMin: Int, val axisToMin: Int, val ticks: List<Int>,
         val editTitle: String, val editNote: String, val weekdays: List<Int>, val stored: String,
     )
@@ -91,6 +92,7 @@ internal object CoreFreeDaySleep {
         fun text(key: String): String? = if (!o.has(key) || o.isNull(key)) null else o.optString(key)
         return Card(
             o.optBoolean("shown"), o.optString("title"), text("headline"), o.optString("basis"), o.optString("measured"), text("waiting"),
+            text("own"), o.optInt("ownMiddleMin"),
             (0 until bars.length()).map { bars.getJSONObject(it) }
                 .map { Bar(it.optString("label"), it.optInt("onsetMin"), it.optInt("wakeMin"), it.optString("range")) },
             o.optInt("axisFromMin"), o.optInt("axisToMin"), (0 until ticks.length()).map { ticks.getInt(it) },
@@ -124,6 +126,11 @@ internal fun ForgeFreeDaySleepCard(placed: Boolean = false) {
             if (c.headline != null) {
                 Text(c.headline, style = Forge.type.body, color = Forge.colors.text)
                 FreeDayBars(c)
+                c.own?.let { own ->
+                    val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault())
+                    val at = LocalTime.of(c.ownMiddleMin / 60 % 24, c.ownMiddleMin % 60)
+                    Text(own.replace(FROM_SLOT, at.format(clock)), style = Forge.type.body, color = Forge.colors.text)
+                }
                 Text(c.measured + " " + c.basis, style = Forge.type.caption, color = Forge.colors.textSecondary)
             } else {
                 Text(c.waiting.orEmpty(), style = Forge.type.body, color = Forge.colors.textSecondary)

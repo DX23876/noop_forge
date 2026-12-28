@@ -31,6 +31,9 @@ final class FreeDaySleepCoreTests: XCTestCase {
         XCTAssertEqual(weekend["shown"] as? Bool, true)
         XCTAssertEqual(weekend["headline"] as? String, "On free days you sleep 1 h 20 min later.")
         XCTAssertEqual(weekend["weekdays"] as? [Int], [1, 7])
+        // Equal nights, 00:30 to 08:30 on free days: nothing to take out, the middle stays at 04:30.
+        XCTAssertEqual(weekend["ownMiddleMin"] as? Int, 270)
+        XCTAssertEqual(weekend["own"] as? String, "Your own rhythm: the middle of your night is about \u{1}.")
         XCTAssertEqual((weekend["bars"] as? [[String: Any]])?.count, 2)
         XCTAssertTrue((weekend["basis"] as? String ?? "").contains("12 before free days"), "\(weekend)")
 

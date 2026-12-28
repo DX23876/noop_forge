@@ -10557,5 +10557,7 @@
   "With every one of these steps you would reach an AgeLess age of %.1f in %lld weeks at the earliest. It lasts as long as you keep them up.": "做到以上所有步驟，你最早 %2$lld 週後能達到 %1$.1f 的 AgeLess 年齡。只要堅持，就能保持。",
   "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.": "你的跑步記錄沒有爬升資料，因此緩慢的上坡看起來像慢跑。請在戶外用本機記錄。",
   "Order of the scores": "分數的順序",
-  "With one large ring, the first score is the large one.": "使用一個大圓環時，第一個分數顯示為大圓環。"
+  "With one large ring, the first score is the large one.": "使用一個大圓環時，第一個分數顯示為大圓環。",
+  "Your own rhythm: the middle of your night is about %@, not counting the sleep you catch up on free days.": "你自己的節律：夜間睡眠的中點大約在 %@，不計入休息日補的覺。",
+  "Your own rhythm: the middle of your night is about %@.": "你自己的節律：夜間睡眠的中點大約在 %@。"
 }

@@ -1119189,6 +1119189,124 @@
           }
         }
       }
+    },
+    "Your own rhythm: the middle of your night is about %@, not counting the sleep you catch up on free days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein eigener Rhythmus: Die Mitte deiner Nacht liegt etwa bei %@, ohne den Schlaf, den du an freien Tagen nachholst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propio ritmo: la mitad de tu noche está hacia las %@, sin contar el sueño que recuperas en los días libres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton propre rythme : le milieu de ta nuit se situe vers %@, sans compter le sommeil rattrapé les jours libres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo ritmo: la metà della tua notte è verso le %@, senza contare il sonno che recuperi nei giorni liberi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój własny rytm: środek nocy wypada około %@, nie licząc snu odsypianego w dni wolne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu próprio ritmo: o meio da tua noite é por volta das %@, sem contar o sono que recuperas nos dias livres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой собственный ритм: середина ночи примерно в %@, без учёта сна, который ты навёрстываешь в свободные дни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的节律：夜间睡眠的中点大约在 %@，不计入休息日补的觉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的節律：夜間睡眠的中點大約在 %@，不計入休息日補的覺。"
+          }
+        }
+      }
+    },
+    "Your own rhythm: the middle of your night is about %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein eigener Rhythmus: Die Mitte deiner Nacht liegt etwa bei %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propio ritmo: la mitad de tu noche está hacia las %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton propre rythme : le milieu de ta nuit se situe vers %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo ritmo: la metà della tua notte è verso le %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój własny rytm: środek nocy wypada około %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu próprio ritmo: o meio da tua noite é por volta das %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой собственный ритм: середина ночи примерно в %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的节律：夜间睡眠的中点大约在 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的節律：夜間睡眠的中點大約在 %@。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

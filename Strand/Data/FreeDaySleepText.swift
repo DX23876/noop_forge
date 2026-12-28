@@ -18,6 +18,13 @@ enum FreeDaySleepText {
                               : String(localized: "On free days you sleep \(time) earlier.")
     }
 
+    /// When this person would sleep left to themselves (`Comparison.ownMiddleMin`), `time` in the reader's own clock.
+    static func ownMiddle(_ c: FreeDaySleep.Comparison, time: String) -> String {
+        c.takesCatchUpOut
+            ? String(localized: "Your own rhythm: the middle of your night is about \(time), not counting the sleep you catch up on free days.")
+            : String(localized: "Your own rhythm: the middle of your night is about \(time).")
+    }
+
     static func basis(_ s: FreeDaySleep.Summary) -> String {
         String(localized: "Nights in the last 12 weeks: \(s.freeNights) before free days, \(s.workNights) before work days.")
     }

@@ -117,6 +117,29 @@ final class FreeDaySleepTests: XCTestCase {
         XCTAssertEqual(FreeDaySleep.toggled(2, in: [1, 7]), [1, 2, 7])
     }
 
+    /// Roenneberg's corrected middle of the free night (MSFsc): half the sleep a free night has over the weekly mean
+    /// comes off it. Free 00:10 to 09:50 is 9 h 40 (middle 05:00), work 7 h 40, so the week averages 494 min and
+    /// 43 min come off: 04:17, stated as 04:15.
+    func testTheOwnMiddleOfTheNightTakesTheCaughtUpSleepOut() throws {
+        let c = try XCTUnwrap(summary(nights { [1, 7].contains($0) ? (10, 590) : (-70, 390) }).comparison)
+        XCTAssertEqual(c.ownMiddleMin, 255)
+        XCTAssertTrue(c.takesCatchUpOut)
+    }
+
+    /// The weekly mean counts the free days the wearer chose, not always two.
+    func testTheOwnMiddleCountsTheChosenFreeDays() throws {
+        let n = nights { [1, 6, 7].contains($0) ? (10, 590) : (-70, 390) }
+        // (4 x 460 + 3 x 580) / 7 = 511.4, so 34.3 come off 300.
+        XCTAssertEqual(try XCTUnwrap(summary(n, free: [1, 6, 7]).comparison).ownMiddleMin, 265)
+    }
+
+    /// Free nights that are not longer have nothing to take out: the middle stays where it is.
+    func testShorterFreeNightsAreNotCorrected() throws {
+        let c = try XCTUnwrap(summary(nights { [1, 7].contains($0) ? (60, 420) : (-70, 390) }).comparison)
+        XCTAssertEqual(c.ownMiddleMin, 240)
+        XCTAssertFalse(c.takesCatchUpOut)
+    }
+
     func testASmallDifferenceReadsAsTheSameTime() throws {
         let s = summary(nights { [1, 7].contains($0) ? (-50, 410) : (-60, 400) })
         let c = try XCTUnwrap(s.comparison)

@@ -44,6 +44,9 @@ struct ForgeFreeDaySleepCard: View {
                 Text(FreeDaySleepText.headline(c)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 ForgeFreeDayBars(comparison: c)
+                Text(FreeDaySleepText.ownMiddle(c, time: ForgeFreeDayBars.clock(c.ownMiddleMin)))
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(FreeDaySleepText.measured + " " + FreeDaySleepText.basis(s))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +181,7 @@ private struct ForgeFreeDayBars: View {
         return Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: day) ?? day
     }
 
-    private static func clock(_ minute: Int) -> String {
+    static func clock(_ minute: Int) -> String {
         date(minute).formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
     }
 

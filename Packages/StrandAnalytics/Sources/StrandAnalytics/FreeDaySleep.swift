@@ -11,8 +11,11 @@ import WhoopStore
 // between work and free days. The middle of the night on free days as the marker of a person's own timing goes back to
 // Roenneberg T, Wirz-Justice A, Merrow M (2003), "Life between clocks: daily temporal patterns of human chronotypes",
 // Journal of Biological Rhythms 18(1):80-90, which also reports that late types gather a sleep debt in the working week
-// and make it up on free days. Later work therefore corrects the free-day figure for that extra sleep; this one is
-// NOT corrected, because it says when the wearer sleeps, not what their type is. Both were read as abstracts only.
+// and make it up on free days. Both were read as abstracts only. The difference is NOT corrected for that extra sleep,
+// because it says when the wearer sleeps. What their own timing is stands beside it as `ownMiddleMin`, the corrected
+// middle of the free night (MSFsc) of Roenneberg T et al. (2004), "A marker for the end of adolescence", Current Biology
+// 14(24):R1038-R1039, supplement: half of what a free night has over the weekly mean comes off it, and nothing when free
+// nights are not the longer ones. It assumes the wearer wakes by themselves on free days, which the choice asks for.
 //
 // People on shifts have no fixed weekend and their own questionnaire (Juda M, Vetter C, Roenneberg T (2013), Journal of
 // Biological Rhythms 28(2):130-140), so the free weekdays are the wearer's to choose. A rota that changes from week to
@@ -60,6 +63,11 @@ public enum FreeDaySleep {
         /// Minutes the middle of a free night lies after the middle of a work night, in steps of five; negative
         /// earlier.
         public let shiftMin: Int
+        /// The middle of a free night without the sleep caught up on (MSFsc), minutes after midnight in steps of five,
+        /// 0 ..< 1440.
+        public let ownMiddleMin: Int
+        /// Whether anything was taken out, so the words can say so.
+        public let takesCatchUpOut: Bool
         /// The clock axis both bars sit on, on even hours, with a mark every `tickMin`.
         public let axisFromMin: Int
         public let axisToMin: Int
@@ -104,10 +112,11 @@ public enum FreeDaySleep {
             let clock = (onset: minuteOfDay(n.onsetTs), wake: minuteOfDay(n.wakeTs))
             if freeWeekdays.contains(weekday) { free.append(clock) } else { work.append(clock) }
         }
-        return Summary(freeNights: free.count, workNights: work.count, comparison: comparison(free: free, work: work))
+        return Summary(freeNights: free.count, workNights: work.count, comparison: comparison(free: free, work: work, freeDays: freeWeekdays.count))
     }
 
-    private static func comparison(free: [(onset: Int, wake: Int)], work: [(onset: Int, wake: Int)]) -> Comparison? {
+    private static func comparison(free: [(onset: Int, wake: Int)], work: [(onset: Int, wake: Int)],
+                                   freeDays: Int) -> Comparison? {
         guard let f = usual(free), let w = usual(work) else { return nil }
         // Both bars on one line: the free night is placed the short way round from the work night.
         let exact = circular(f.middle - w.middle)
@@ -116,10 +125,15 @@ public enum FreeDaySleep {
         }
         let workNight = onAxis(w, w.middle, work.count)
         let freeNight = onAxis(f, w.middle + exact, free.count)
+        // Half the sleep a free night has over the mean of the week, in minutes; `half` is half a night already.
+        let weekHalf = (f.half * Double(freeDays) + w.half * Double(7 - freeDays)) / 7
+        let caughtUp = max(0, f.half - weekHalf)
+        let own = Int(((f.middle - caughtUp) / Double(roundingMin)).rounded()) * roundingMin
         let from = Int((Double(min(workNight.onsetMin, freeNight.onsetMin)) / 120).rounded(.down)) * 120
         let to = Int((Double(max(workNight.wakeMin, freeNight.wakeMin)) / 120).rounded(.up)) * 120
         return Comparison(free: freeNight, work: workNight,
                           shiftMin: Int((exact / Double(roundingMin)).rounded()) * roundingMin,
+                          ownMiddleMin: (own % 1_440 + 1_440) % 1_440, takesCatchUpOut: caughtUp >= Double(roundingMin),
                           axisFromMin: from, axisToMin: to, tickMin: to - from > 720 ? 240 : 120)
     }
 

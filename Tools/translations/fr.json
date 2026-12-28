@@ -10417,5 +10417,7 @@
   "With every one of these steps you would reach an AgeLess age of %.1f in %lld weeks at the earliest. It lasts as long as you keep them up.": "Avec toutes ces étapes, tu atteindrais un âge AgeLess de %1$.1f au plus tôt dans %2$lld semaines. Cela dure tant que tu les maintiens.",
   "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.": "Tes courses n'indiquent pas le dénivelé, une montée lente ressemble donc à une course lente. Enregistre-les dehors avec ce téléphone.",
   "Order of the scores": "Ordre des scores",
-  "With one large ring, the first score is the large one.": "Avec un grand anneau, le premier score est le grand."
+  "With one large ring, the first score is the large one.": "Avec un grand anneau, le premier score est le grand.",
+  "Your own rhythm: the middle of your night is about %@, not counting the sleep you catch up on free days.": "Ton propre rythme : le milieu de ta nuit se situe vers %@, sans compter le sommeil rattrapé les jours libres.",
+  "Your own rhythm: the middle of your night is about %@.": "Ton propre rythme : le milieu de ta nuit se situe vers %@."
 }
