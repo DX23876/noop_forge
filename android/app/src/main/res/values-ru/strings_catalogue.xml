@@ -3659,7 +3659,7 @@
     <string name="forge_plan_ready_made">Готовые планы</string>
     <string name="forge_plan_replaces">%1$s снова отдыхает.</string>
     <string name="forge_plan_resting">регулярное восстановление</string>
-    <string name="forge_plan_resting_detail">Отдыхает. Из этого плана ничего нельзя начать, пока вы его не возьмёте.</string>
+    <string name="forge_plan_resting_detail">Отдыхает. Этого плана нет в вашей неделе. Его распорядки всё равно можно начать.</string>
     <string name="forge_plan_routines">Распорядки</string>
     <string name="forge_plan_run_for_weeks">Идти заданное число недель</string>
     <string name="forge_plan_save">Сохранить</string>

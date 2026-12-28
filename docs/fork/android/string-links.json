@@ -3546,7 +3546,7 @@
   "forge_plan_ready_made": "Ready-made plans",
   "forge_plan_replaces": {"key": "%@ goes back to resting.", "args": ["1$s"]},
   "forge_plan_resting": "Resting",
-  "forge_plan_resting_detail": "Resting. Nothing from this plan can be started until you take it up.",
+  "forge_plan_resting_detail": "Resting. This plan is out of your week. Its routines can still be started.",
   "forge_plan_routines": "Routines",
   "forge_plan_run_for_weeks": "Run for a set number of weeks",
   "forge_plan_save": "Save",

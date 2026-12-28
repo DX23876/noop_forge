@@ -3659,7 +3659,7 @@
     <string name="forge_plan_ready_made">Gotowe plany</string>
     <string name="forge_plan_replaces">%1$s znów odpoczywa.</string>
     <string name="forge_plan_resting">Odpoczynek.</string>
-    <string name="forge_plan_resting_detail">Odpoczywa. Z tego planu nie da się nic zacząć, dopóki go nie podejmiesz.</string>
+    <string name="forge_plan_resting_detail">Odpoczywa. Tego planu nie ma w twoim tygodniu. Jego rutyny nadal możesz zacząć.</string>
     <string name="forge_plan_routines">Rutyny</string>
     <string name="forge_plan_run_for_weeks">Trwać ustaloną liczbę tygodni</string>
     <string name="forge_plan_save">Zapisz</string>

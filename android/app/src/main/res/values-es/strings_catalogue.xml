@@ -3637,7 +3637,7 @@
     <string name="forge_plan_ready_made">Planes listos</string>
     <string name="forge_plan_replaces">%1$s vuelve a descansar.</string>
     <string name="forge_plan_resting">Descanso</string>
-    <string name="forge_plan_resting_detail">Descansando. De este plan no se puede empezar nada hasta que lo retomes.</string>
+    <string name="forge_plan_resting_detail">Descansando. Este plan no está en tu semana. Aun así puedes empezar sus rutinas.</string>
     <string name="forge_plan_routines">Rutinas</string>
     <string name="forge_plan_run_for_weeks">Durar un número fijo de semanas</string>
     <string name="forge_plan_save">Guardar</string>

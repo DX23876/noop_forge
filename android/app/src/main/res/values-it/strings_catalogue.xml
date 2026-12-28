@@ -3637,7 +3637,7 @@
     <string name="forge_plan_ready_made">Piani pronti</string>
     <string name="forge_plan_replaces">%1$s torna a riposo.</string>
     <string name="forge_plan_resting">Riposo</string>
-    <string name="forge_plan_resting_detail">A riposo. Da questo piano non si può avviare nulla finché non lo riprendi.</string>
+    <string name="forge_plan_resting_detail">A riposo. Questo piano non è nella tua settimana. Puoi comunque avviare le sue routine.</string>
     <string name="forge_plan_routines">Routine</string>
     <string name="forge_plan_run_for_weeks">Durare un numero fisso di settimane</string>
     <string name="forge_plan_save">Salva</string>

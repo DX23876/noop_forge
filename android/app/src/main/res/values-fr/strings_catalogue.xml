@@ -3637,7 +3637,7 @@
     <string name="forge_plan_ready_made">Plans tout prêts</string>
     <string name="forge_plan_replaces">%1$s se remet au repos.</string>
     <string name="forge_plan_resting">Repos.</string>
-    <string name="forge_plan_resting_detail">Au repos. Rien de ce plan ne peut démarrer avant que tu le reprennes.</string>
+    <string name="forge_plan_resting_detail">Au repos. Ce plan ne figure pas dans ta semaine. Tu peux quand même lancer ses routines.</string>
     <string name="forge_plan_routines">Routines</string>
     <string name="forge_plan_run_for_weeks">Durer un nombre fixé de semaines</string>
     <string name="forge_plan_save">Enregistrer</string>

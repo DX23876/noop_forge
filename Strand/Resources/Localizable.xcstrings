@@ -689202,66 +689202,66 @@
         }
       }
     },
-    "Resting. Nothing from this plan can be started until you take it up." : {
+    "Resting. This plan is out of your week. Its routines can still be started." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruht. Aus diesem Plan lässt sich nichts starten, bis du ihn aufnimmst."
+            "value" : "Ruht. Dieser Plan steht nicht in deiner Woche. Seine Routinen kannst du trotzdem starten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resting. Nothing from this plan can be started until you take it up."
+            "value" : "Resting. This plan is out of your week. Its routines can still be started."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descansando. De este plan no se puede empezar nada hasta que lo retomes."
+            "value" : "Descansando. Este plan no está en tu semana. Aun así puedes empezar sus rutinas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au repos. Rien de ce plan ne peut démarrer avant que tu le reprennes."
+            "value" : "Au repos. Ce plan ne figure pas dans ta semaine. Tu peux quand même lancer ses routines."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A riposo. Da questo piano non si può avviare nulla finché non lo riprendi."
+            "value" : "A riposo. Questo piano non è nella tua settimana. Puoi comunque avviare le sue routine."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpoczywa. Z tego planu nie da się nic zacząć, dopóki go nie podejmiesz."
+            "value" : "Odpoczywa. Tego planu nie ma w twoim tygodniu. Jego rutyny nadal możesz zacząć."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A descansar. Nada deste plano pode começar até que o retomes."
+            "value" : "A descansar. Este plano não está na tua semana. Mesmo assim podes começar as suas rotinas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отдыхает. Из этого плана ничего нельзя начать, пока вы его не возьмёте."
+            "value" : "Отдыхает. Этого плана нет в вашей неделе. Его распорядки всё равно можно начать."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休眠中。在你开始执行之前，此计划中的任何内容都无法启动。"
+            "value" : "休眠中。此计划不在你的本周安排中，但其中的例程仍可开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休眠中。在你開始執行之前，此計畫中的任何內容都無法啟動。"
+            "value" : "休眠中。此計畫不在你的本週安排中，但其中的例程仍可開始。"
           }
         }
       }

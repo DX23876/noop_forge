@@ -7,6 +7,12 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**Newest, 2026-12-28, night (local, nothing pushed), branch `feature/day-trail`.** A tester could neither create nor open a routine on
+Android 13.2.0. Reproduced: while every plan rests, the way to "Plans and routines" was hidden, and a new routine went into a resting
+plan no page listed. Repaired on both phones and tried on the emulator and the simulator; whether the tester's plan was resting is not
+confirmed. `Tools/page_doors.py` now checks at every commit that each page of both apps has a way in and that both phones reach the
+same ones; it cannot judge conditions around a link. Photo rounds take `--pages changed:<ref>`.
+
 **State on 2026-12-28, evening (local, nothing pushed), branch `feature/day-trail`.** On top of the paragraph below: the Forge theme
 (`forge-heat`); the **day page** on both phones ("Show all" in Today's timeline, a past day), which draws the day along the wearer's
 pulse in the theme's own material (`trail` in the theme files, `DayTrail` and `DayPage` in the core): log at a time, move, delete with

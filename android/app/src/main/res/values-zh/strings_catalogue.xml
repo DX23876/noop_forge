@@ -3593,7 +3593,7 @@
     <string name="forge_plan_ready_made">现成计划</string>
     <string name="forge_plan_replaces">%1$s 重新休眠。</string>
     <string name="forge_plan_resting">休息</string>
-    <string name="forge_plan_resting_detail">休眠中。在你开始执行之前，此计划中的任何内容都无法启动。</string>
+    <string name="forge_plan_resting_detail">休眠中。此计划不在你的本周安排中，但其中的例程仍可开始。</string>
     <string name="forge_plan_routines">例程</string>
     <string name="forge_plan_run_for_weeks">按设定的周数进行</string>
     <string name="forge_plan_save">保存</string>

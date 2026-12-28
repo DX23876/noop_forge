@@ -3615,7 +3615,7 @@
     <string name="forge_plan_ready_made">Fertige Pläne</string>
     <string name="forge_plan_replaces">%1$s ruht wieder.</string>
     <string name="forge_plan_resting">Ruhend</string>
-    <string name="forge_plan_resting_detail">Ruht. Aus diesem Plan lässt sich nichts starten, bis du ihn aufnimmst.</string>
+    <string name="forge_plan_resting_detail">Ruht. Dieser Plan steht nicht in deiner Woche. Seine Routinen kannst du trotzdem starten.</string>
     <string name="forge_plan_routines">Routinen</string>
     <string name="forge_plan_run_for_weeks">Über eine festgelegte Zahl Wochen laufen</string>
     <string name="forge_plan_save">Sichern</string>

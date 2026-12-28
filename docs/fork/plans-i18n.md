@@ -51,7 +51,7 @@ Platzhalter (`%lld` für Ganzzahlen, `%@` für Strings) — **Reihenfolge und An
 | `Follow this plan` | `Diesem Plan folgen` |
 | `Let this plan rest` | `Plan ruhen lassen` |
 | `This plan is in your week, on Today and in the quick start.` | `Dieser Plan steht in deiner Woche, auf Heute und im Schnellstart.` |
-| `Resting. Nothing from this plan can be started until you take it up.` | `Ruht. Aus diesem Plan lässt sich nichts starten, solange du ihn nicht aktivierst.` |
+| `Resting. This plan is out of your week. Its routines can still be started.` | `Ruht. Dieser Plan steht nicht in deiner Woche. Seine Routinen kannst du trotzdem starten.` |
 | `\(replaced.title) goes back to resting.` | `\(replaced.title) ruht dann wieder.` |
 | `One strength plan is followed at a time, and one plan of another kind can run beside it.` | `Es läuft ein Kraftplan zur Zeit, daneben kann ein Plan anderer Art laufen.` |
 | `Kind` | `Art` |

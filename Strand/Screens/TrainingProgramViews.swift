@@ -398,7 +398,7 @@ struct TrainingProgramDetailView: View {
                 }
                 Text(current.isActive
                      ? String(localized: "This plan is in your week, on Today and in the quick start.")
-                     : String(localized: "Resting. Nothing from this plan can be started until you take it up."))
+                     : String(localized: "Resting. This plan is out of your week. Its routines can still be started."))
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                 if current.isActive {
                     Button("Let this plan rest") {
