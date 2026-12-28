@@ -28,7 +28,8 @@
       "58": "APP_DRIVEN_ALARM_EXECUTED", "59": "STRAP_DRIVEN_ALARM_DISABLED",
       "60": "HAPTICS_FIRED", "63": "EXTENDED_BATTERY_INFORMATION",
       "96": "HIGH_FREQ_SYNC_PROMPT", "97": "HIGH_FREQ_SYNC_ENABLED", "98": "HIGH_FREQ_SYNC_DISABLED",
-      "100": "HAPTICS_TERMINATED"},
+      "100": "HAPTICS_TERMINATED",
+      "102": "CAPSENSE_AUTO_TUNE", "103": "CAPSENSE_WRIST_REPORT"},
     "CommandNumber": {"1": "LINK_VALID", "2": "GET_MAX_PROTOCOL_VERSION", "3": "TOGGLE_REALTIME_HR",
       "7": "REPORT_VERSION_INFO", "10": "SET_CLOCK", "11": "GET_CLOCK",
       "14": "TOGGLE_GENERIC_HR_PROFILE", "16": "TOGGLE_R7_DATA_COLLECTION",
@@ -97,8 +98,8 @@
           "accel_unit": "g",
           "gyro_scale": 0.06103515625,
           "gyro_unit": "deg/s",
-          "tail_from": 1292,
-          "note": "Gen4-VERIFIED (motion_capture.jsonl + gyro_calib 720deg rotations): 100 samples/axis @~100Hz (1 pkt/s), signed int16 LITTLE-endian. ACCEL scale 1/4096 LSB/g (sphere-fit |g|=0.99, residual 0.0%). GYRO scale 2000/32768 = 0.06104 deg/s/LSB = full-scale +/-2000 dps (16.4 LSB per deg/s); verified via controlled 720deg rotation (rotA = exact 16.4 LSB/dps; +/-~10% from turn-count precision). openwhoop's div-15 (0.0667) is within tolerance. Gaps [24:82],[682:685] + tail [1292:1917] (~36%) still unmapped."
+          "tail_from": 1292, "slot_from": 1495, "slot_desc_len": 25, "lane_offs": [25, 225], "ppg_samples": 50, "ppg_stride": 4,
+          "note": "Gen4-VERIFIED (motion_capture.jsonl + gyro_calib 720deg rotations): 100 samples/axis @~100Hz (1 pkt/s), signed int16 LITTLE-endian. ACCEL scale 1/4096 LSB/g (sphere-fit |g|=0.99, residual 0.0%). GYRO scale 2000/32768 = 0.06104 deg/s/LSB = full-scale +/-2000 dps (16.4 LSB per deg/s); verified via controlled 720deg rotation (rotA = exact 16.4 LSB/dps; +/-~10% from turn-count precision). openwhoop's div-15 (0.0667) is within tolerance. Record subtype 10 at @5: @1495 is a 25-byte descriptor (LEDs off), then two LED-off lanes of 50 signed samples at @1520 and @1720 (#87, one strap, 41.17.6.0). Gaps [24:82],[682:685] and [1292:1495] still unmapped."
         },
         "1921": {
           "kind": "optical",

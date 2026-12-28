@@ -242,6 +242,14 @@ func registerPostHooks() {
             if u8(frame, 7, limit) == 0, u16(frame, 14, limit) == 28, limit >= 44 {
                 for (key, value) in whoop4GaugeFields(frame, at: 16, limit) { fb.parsed[key] = .int(value) }
             }
+        } else if evName == "CAPSENSE_WRIST_REPORT" {
+            // Event 103 on a WHOOP 4.0 (#87): what the capacitive sensor says about the wrist, body byte 1 = 1 on, 0 off
+            // (219 of 219 against the strap's own console). The optical wear detector overrules it, so it never sets
+            // `wrist_on`. u16@14 declares the body length; a body that ends early or holds another value names nothing.
+            if u8(frame, 7, limit) == 0, let declared = u16(frame, 14, limit), declared >= 2, limit >= 16 + declared,
+               let on = u8(frame, 17, limit), on <= 1 {
+                fb.parsed["cap_wrist_on"] = .int(on)
+            }
         }
     }
 
@@ -274,6 +282,8 @@ func registerPostHooks() {
         case "GET_CLOCK" where pay.count >= 6:
             let v = UInt32(pay[2]) | (UInt32(pay[3]) << 8) | (UInt32(pay[4]) << 16) | (UInt32(pay[5]) << 24)
             fb.parsed["clock"] = .int(Int(v))
+            // The sub-second behind it, in 1/32768 s (#87: below 32,768 in all 17 replies). Any other value is not one.
+            if let sub = u32(frame, 13, payEnd), sub < 32_768 { fb.parsed["clock_subsec"] = .int(Int(sub)) }
         case "GET_EXTENDED_BATTERY_INFO" where pay.count >= 9:
             let v = Int(pay[7]) | (Int(pay[8]) << 8)
             fb.parsed["battery_mV"] = .int(v)
@@ -317,6 +327,10 @@ func registerPostHooks() {
                     utcRangeFormatter.string(from: Date(timeIntervalSince1970: TimeInterval(lo))))
                 fb.parsed["history_newest"] = .string(
                     utcRangeFormatter.string(from: Date(timeIntervalSince1970: TimeInterval(hi))))
+            }
+            if let records = DataRange.recordCounts(from: frame, cmdOff: 6) {
+                fb.parsed["used_records"] = .int(records.used)
+                fb.parsed["free_records"] = .int(records.free)
             }
         default:
             break
@@ -371,7 +385,28 @@ func registerPostHooks() {
                     }
                 }
             }
-            fb.region(tailFrom, length, "tail (optical? - not parsed by app)", "unknown")
+            // WHOOP 4.0 R10 (#87): behind the motion samples a 25-byte descriptor in the R11 format with both LEDs at
+            // drive 0, then two lanes of 50 samples taken in that state: light that reaches the photodiodes from
+            // outside. Measured on one strap (firmware 41.17.6.0, record subtype 10 at @5). Lane B ends on the last
+            // payload byte.
+            if u8(frame, 5, limit) == 10, let slot = variant.slotFrom, let descLen = variant.slotDescLen,
+               let samples = variant.ppgSamples, let stride = variant.ppgStride,
+               let lastLane = variant.laneOffs.last, slot + lastLane + samples * stride <= limit {
+                fb.region(tailFrom, slot, "tail (not decoded)", "unknown")
+                let desc = frame[slot..<(slot + descLen)].map { String(format: "%02x", $0) }.joined()
+                fb.add(slot, descLen, "r10_ledoff_desc", "unknown", value: .string(desc), note: "descriptor, not decoded")
+                fb.parsed["r10_ledoff_desc"] = .string(desc)
+                for (lane, off) in zip(["a", "b"], variant.laneOffs) {
+                    let vals = (0..<samples).compactMap { s24(frame, slot + off + $0 * stride, limit) }
+                    guard vals.count == samples else { continue }
+                    let mean = round1(Double(vals.reduce(0, +)) / Double(vals.count))
+                    fb.add(slot + off, samples * stride, "r10_ledoff_\(lane)", "ppg",
+                           value: .string("mean=\(formatMean(mean)) (\(vals.count)xs24)"))
+                    fb.parsed["r10_ledoff_\(lane)_mean"] = mean == mean.rounded() ? .int(Int(mean)) : .double(mean)
+                }
+            } else {
+                fb.region(tailFrom, length, "tail (optical? - not parsed by app)", "unknown")
+            }
         } else if variant.kind == "optical" {
             // WHOOP 4.0 R11 (#87): four slots, each a descriptor and two lanes of s24 samples (see the schema note).
             // A lane is read only when the frame holds all of it; a slot whose lanes are all zero is inactive.

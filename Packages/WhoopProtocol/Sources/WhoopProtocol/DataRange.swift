@@ -106,6 +106,19 @@ public enum DataRange {
         return behind
     }
 
+    /// The records a WHOOP 4.0 says it still holds and has room for (#87, 20 of 20 replies on one strap), at
+    /// `cmdOff + 28/32`. `used` counts the waiting v24 records and one more; `free` is nominal, ten records per free page,
+    /// which is also the check that the reply has this layout. Diagnostic only; WHOOP 5 counts otherwise and gets nil.
+    public static func recordCounts(from frame: [UInt8], cmdOff: Int) -> (used: Int, free: Int)? {
+        guard let behind = pagesBehind(from: frame, cmdOff: cmdOff), cmdOff + 36 <= frame.count else { return nil }
+        func u32(_ o: Int) -> Int {
+            Int(frame[o]) | Int(frame[o + 1]) << 8 | Int(frame[o + 2]) << 16 | Int(frame[o + 3]) << 24
+        }
+        let used = u32(cmdOff + 28), free = u32(cmdOff + 32), pages = u32(cmdOff + 24)
+        guard free == 10 * (pages - behind), used <= 0x7FFF_FFFF else { return nil }
+        return (used, free)
+    }
+
     /// The BLE seam's decision on a GET_DATA_RANGE COMMAND_RESPONSE: is this a reply to `opcode`, and
     /// may it move state? A reply is accepted only on the verifier's FULL verdict.
     ///

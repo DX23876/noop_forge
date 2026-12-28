@@ -93,7 +93,7 @@ not enough.
 
 | Payload length | Validation | Established layout | Unmapped region |
 |---:|---|---|---|
-| 1,917 | **Documented for this version; observed in device captures.** Declared length is 1,924. | HR at 21, R-R count at 22, four R-R values at 23–30; accelerometer X/Y/Z spans 89–688 as 100 × 3 × `i16le` from 89/289/489; gyroscope spans 692–1291 from 692/892/1092; tail 1292–1923 | 31–88 and 689–691 remain unresolved; tail semantics are not yet named |
+| 1,917 | **Documented for this version; observed in device captures.** Declared length is 1,924. | HR at 21, R-R count at 22, four R-R values at 23–30; accelerometer X/Y/Z spans 89–688 as 100 × 3 × `i16le` from 89/289/489; gyroscope spans 692–1291 from 692/892/1092; tail 1292–1923 | 31–88, 689–691 and 1292–1494 remain unresolved. With record subtype 10 at 5, one strap (41.17.6.0) carries a 25-byte descriptor at 1495–1519 with both LEDs off, then two 50-sample signed lanes at 1520 and 1720 measured in that state |
 | 1,921 | **Documented for this version; observed in device captures.** Declared length is 1,928. | Common time fields remain at 15–20; an additional optical header occupies 21–41; one signed 24-bit little-endian AC-coupled optical waveform starts at 42 with stride 4, up to 419 samples | fourth stride byte, auxiliary bytes and tail semantics |
 
 **Observed in device captures:** the 1,917 layout produced about 100 samples per axis per
