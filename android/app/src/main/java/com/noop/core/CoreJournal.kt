@@ -44,6 +44,28 @@ object CoreJournal {
         val mostlySame: List<Row>, val answered: Int, val asked: Int, val entries: List<Entry>,
     ) {
         val byId: Map<String, Entry> by lazy { entries.associateBy { it.id } }
+
+        /** The page as it reads with [tapped] answers the store has not taken yet, by entry id (iOS `DayPage.showing`). */
+        fun showing(tapped: Map<String, TappedAnswer>): Page {
+            if (tapped.isEmpty()) return this
+            fun rows(list: List<Row>) = list.map { row -> tapped[row.id]?.on(row) ?: row }
+            val check = rows(dayCheck)
+            val grouped = groups.map { it.copy(rows = rows(it.rows)) }
+            val mostly = rows(mostlySame)
+            return copy(dayCheck = check, groups = grouped, mostlySame = mostly,
+                answered = (check + grouped.flatMap { it.rows } + mostly).count { it.state == "answered" })
+        }
+    }
+
+    /** An answer the wearer just tapped, shown until the store has it; without yes, no or a step it was taken back. */
+    data class TappedAnswer(val answer: Boolean? = null, val amount: Double? = null, val unit: String? = null,
+                            val minuteOfDay: Int? = null, val durationMinutes: Double? = null, val scale: Int? = null) {
+        fun on(row: Row): Row {
+            val open = answer == null && scale == null
+            val yes = answer == true && scale == null
+            return Row(row.id, if (open) "open" else "answered", if (scale == null) answer else null, amount, unit ?: row.unit,
+                minuteOfDay, durationMinutes, scale, if (yes) 1 else 0, if (open) null else "new", emptyList(), askStillTrue = false)
+        }
     }
     data class StackItem(val behaviourId: String, val amount: Double?, val unit: String?)
     data class Stack(val id: String, val name: String, val items: List<StackItem>, val sortIndex: Int, val updatedTs: Long)

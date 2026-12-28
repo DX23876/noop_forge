@@ -96,7 +96,7 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun JournalSheetFrame(title: String, onDismiss: () -> Unit, showsTitle: Boolean = true,
-                               onDone: (suspend () -> Unit)? = null, content: @Composable () -> Unit) {
+                               onDone: (suspend () -> Boolean)? = null, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Palette.surfaceBase) {
@@ -104,7 +104,7 @@ internal fun JournalSheetFrame(title: String, onDismiss: () -> Unit, showsTitle:
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (showsTitle) title else "", style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                 TextButton(onClick = {
-                    if (onDone != null) scope.launch { onDone(); onDismiss() } else onDismiss()
+                    if (onDone != null) scope.launch { if (onDone()) onDismiss() } else onDismiss()
                 }) { Text(stringResource(R.string.jb_done), color = Palette.accent, fontWeight = FontWeight.SemiBold) }
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp),
@@ -253,20 +253,18 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
     val minuteOfDay = if (hasTime) minute else null
     val duration = minutes.takeIf { it > 0 }
 
-    suspend fun saveIntake(target: JournalFocus) {
-        when (target) {
-            is JournalFocus.Intake -> state.updateIntakeNow(target.id, parsed, entry?.unit, minuteOfDay, duration)
-            else -> state.addIntakeNow(row.id, parsed, entry?.unit, minuteOfDay, duration)
-        }
+    suspend fun saveIntake(target: JournalFocus): Boolean = when (target) {
+        is JournalFocus.Intake -> state.updateIntakeNow(target.id, parsed, entry?.unit, minuteOfDay, duration)
+        else -> state.addIntakeNow(row.id, parsed, entry?.unit, minuteOfDay, duration)
     }
-    suspend fun saveAnswer() {
+    suspend fun saveAnswer(): Boolean =
         state.answerNow(row.id, yes, if (yes) parsed else null, entry?.unit, if (yes) minuteOfDay else null,
             if (yes) duration else null, if (row.state == "suggested") "edited" else "new")
-    }
-    /** Done keeps what the form holds when it was changed and not saved: the same write as Save. */
-    suspend fun saveOpenEdit() {
-        if (!dirty || state.page?.canEdit != true || entry?.isFeeling == true) return
-        if (hasIntakes) selected?.takeIf { it != JournalFocus.Entry }?.let { saveIntake(it) } else saveAnswer()
+    /** Done keeps what the form holds when it was changed and not saved: the same write as Save. False when it could not
+     *  be stored; the sheet then stays with what was typed. */
+    suspend fun saveOpenEdit(): Boolean {
+        if (!dirty || state.page?.canEdit != true || entry?.isFeeling == true) return true
+        return if (hasIntakes) selected?.takeIf { it != JournalFocus.Entry }?.let { saveIntake(it) } ?: true else saveAnswer()
     }
     val edited: () -> Unit = { dirty = true }
 
@@ -332,7 +330,7 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
                 if (target != null && target != JournalFocus.Entry) {
                     details()
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        JournalPrimaryButton(stringResource(R.string.jb_save)) { scope.launch { saveIntake(target); onDismiss() } }
+                        JournalPrimaryButton(stringResource(R.string.jb_save)) { scope.launch { if (saveIntake(target)) onDismiss() } }
                         if (target is JournalFocus.Intake) {
                             Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
                                     // Through the shared undo bar (decision 7, 2026-12-17): the intake leaves at once.
@@ -349,8 +347,6 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
                         }
                     }
                 }
-                // The bar shows in the sheet while it stays open; closing it leaves the bar to the journal page below.
-                com.noop.ui.forge.ForgeUndoBarHost(state.undo, commitsOnLeave = false)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(true, false).forEach { value ->
@@ -372,8 +368,10 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
                     }
                 }
                 if (yes) details()
-                JournalPrimaryButton(stringResource(R.string.jb_save)) { scope.launch { saveAnswer(); onDismiss() } }
+                JournalPrimaryButton(stringResource(R.string.jb_save)) { scope.launch { if (saveAnswer()) onDismiss() } }
             }
+            // The bar shows in the sheet while it stays open; closing it leaves the bar to the journal page below.
+            com.noop.ui.forge.ForgeUndoBarHost(state.undo, commitsOnLeave = false)
         }
 
         // The last eight weeks as a calendar of dots.

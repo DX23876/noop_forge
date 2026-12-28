@@ -40,6 +40,15 @@ final class JournalBookModel: ObservableObject {
     @Published private(set) var revision = 0
 
     private(set) var day = ""
+    /// The page as stored; `page` is it with `tapped` on top.
+    private var storedPage: JournalBook.DayPage?
+    /// Answers of the shown day that are tapped and not stored yet, each with the number of its tap: they show at once,
+    /// since a busy database can hold a write back for seconds (issue 196).
+    private var tapped: [String: (tap: Int, answer: JournalBook.TappedAnswer)] = [:]
+    private var taps = 0
+    /// One write at a time and in the order of the taps, so of two quick ones the last is the one stored.
+    private var writing = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
     private var repo: Repository?
 
     /// The page's entries by id, built once per load. This used to be a computed property, so every row, scale and
@@ -53,6 +62,7 @@ final class JournalBookModel: ObservableObject {
     /// history (effects, hints, wordings, the week), which a day switch reuses while nothing was written.
     func load(repo: Repository, day: String) async {
         self.repo = repo
+        if self.day != day { tapped = [:] }
         self.day = day
         guard await loadDay() else { return }
         let key = HistoryKey(today: Self.today, revision: revision, refreshSeq: repo.refreshSeq)
@@ -155,10 +165,11 @@ final class JournalBookModel: ObservableObject {
     /// Publishes only what changed: a refresh that brings the same page back (most data refreshes) does not
     /// re-render every row of it.
     private func applyDay(_ loaded: LoadedDay) {
-        if page != loaded.page {
+        if storedPage?.entries != loaded.page.entries {
             entries = Dictionary(loaded.page.entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-            page = loaded.page
         }
+        storedPage = loaded.page
+        publishPage()
         storedIntakes = loaded.intakes
         publishIntakes()
         if stacks != loaded.stacks { stacks = loaded.stacks }
@@ -188,20 +199,58 @@ final class JournalBookModel: ObservableObject {
         await load(repo: repo, day: day)
     }
 
-    /// Runs one write against the store, then re-reads the page. Answers whether the write went through.
+    private func publishPage() {
+        let shown = storedPage?.showing(tapped.mapValues(\.answer))
+        if page != shown { page = shown }
+    }
+
+    /// Runs one write against the store, then re-reads the page. Answers whether the write went through; `failure` is
+    /// said on the journal's bar when it did not. `settled` runs once the write is over, before the page is read again.
     @discardableResult
-    func write(_ body: (WhoopStore) async throws -> Void) async -> Bool {
-        guard let repo, let store = await repo.storeHandle() else { return false }
-        busy = true
-        let written: Bool
-        do { try await body(store); written = true } catch { written = false }
-        repo.journalWritten(day: day)
-        revision += 1
-        await loadDay()
+    func write(failure: String? = nil, settled: () -> Void = {},
+               _ body: (WhoopStore) async throws -> Void) async -> Bool {
+        let day = day
+        await takeTurn()
+        defer { endTurn() }
+        var written = false
+        if let repo, let store = await repo.storeHandle() {
+            busy = true
+            do { try await body(store); written = true } catch {}
+            // Only a stored answer counts as today's, or the evening's reminder stays away for nothing.
+            if written { repo.journalWritten(day: day) }
+            revision += 1
+        }
+        settled()
+        if !(await loadDay()) { publishPage() }
         busy = false
         scheduleHistory()
+        if !written, let failure { undo.say(failure) }
         return written
     }
+
+    private func takeTurn() async {
+        guard writing else { writing = true; return }
+        await withCheckedContinuation { waiting.append($0) }
+    }
+
+    private func endTurn() {
+        if waiting.isEmpty { writing = false } else { waiting.removeFirst().resume() }
+    }
+
+    /// Runs the write of a tap on one entry with its answer already on the page. A later tap on the same entry keeps
+    /// showing when this one is stored; a refused one goes back to what is stored and says so.
+    private func tap(_ id: String, _ answer: JournalBook.TappedAnswer,
+                     _ body: (WhoopStore) async throws -> Void) async {
+        taps += 1
+        let tap = taps
+        tapped[id] = (tap, answer)
+        publishPage()
+        await write(failure: Self.answerNotSaved,
+                    settled: { if tapped[id]?.tap == tap { tapped[id] = nil } }, body)
+    }
+
+    private static var answerNotSaved: String { String(localized: "Not saved. Your answer is as it was, tap again to try once more.") }
+    private static var entryNotSaved: String { String(localized: "Not saved. Your entry is still here, try again.") }
 
     private func publishIntakes() {
         let shown = hiddenIntakes.isEmpty ? storedIntakes
@@ -214,20 +263,33 @@ final class JournalBookModel: ObservableObject {
     func answer(_ id: String, yes: Bool, amount: Double? = nil, unit: String? = nil, minute: Int? = nil,
                 duration: Double? = nil, scale: Int? = nil, origin: JournalEvent.Origin = .new) async {
         let day = day
-        await write { try await JournalBook.answer(store: $0, day: day, id: id, answer: yes, amount: amount, unit: unit,
-                                                   minuteOfDay: minute, durationMinutes: duration, scale: scale,
-                                                   origin: origin) }
+        await tap(id, .init(answer: yes, amount: amount, unit: unit, minuteOfDay: minute, durationMinutes: duration, scale: scale)) {
+            try await JournalBook.answer(store: $0, day: day, id: id, answer: yes, amount: amount, unit: unit,
+                                         minuteOfDay: minute, durationMinutes: duration, scale: scale, origin: origin)
+        }
+    }
+
+    /// The sheet's save: true when it was stored, so the sheet closes only then and keeps what was typed otherwise.
+    func saveAnswer(_ id: String, yes: Bool, amount: Double?, unit: String?, minute: Int?, duration: Double?,
+                    origin: JournalEvent.Origin) async -> Bool {
+        let day = day
+        return await write(failure: Self.entryNotSaved) {
+            try await JournalBook.answer(store: $0, day: day, id: id, answer: yes, amount: amount, unit: unit,
+                                         minuteOfDay: minute, durationMinutes: duration, origin: origin)
+        }
     }
 
     /// Another intake on the same day, at `minute` (now when today).
-    func addIntake(_ id: String, amount: Double?, unit: String?, minute: Int?, duration: Double? = nil) async {
+    @discardableResult
+    func addIntake(_ id: String, amount: Double?, unit: String?, minute: Int?, duration: Double? = nil) async -> Bool {
         let day = day
-        await write { try await JournalBook.add(store: $0, day: day, id: id, amount: amount, unit: unit, minuteOfDay: minute,
+        return await write(failure: Self.entryNotSaved) { try await JournalBook.add(store: $0, day: day, id: id, amount: amount, unit: unit, minuteOfDay: minute,
                                                 durationMinutes: duration) }
     }
 
-    func updateIntake(_ id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?) async {
-        await write { try await JournalBook.updateIntake(store: $0, id: id, amount: amount, unit: unit, minuteOfDay: minute,
+    @discardableResult
+    func updateIntake(_ id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?) async -> Bool {
+        await write(failure: Self.entryNotSaved) { try await JournalBook.updateIntake(store: $0, id: id, amount: amount, unit: unit, minuteOfDay: minute,
                                                          durationMinutes: duration) }
     }
 
@@ -266,23 +328,23 @@ final class JournalBookModel: ObservableObject {
 
     func clear(_ id: String) async {
         let day = day
-        await write { try await JournalBook.clear(store: $0, day: day, named: id) }
+        await tap(id, .init()) { try await JournalBook.clear(store: $0, day: day, named: id) }
     }
 
     func confirmAll() async {
         guard let page else { return }
-        await write { _ = try await JournalBook.confirmSuggestions(store: $0, page: page) }
+        await write(failure: Self.answerNotSaved) { _ = try await JournalBook.confirmSuggestions(store: $0, page: page) }
     }
 
     func restNo() async {
         guard let page else { return }
-        await write { _ = try await JournalBook.restNo(store: $0, page: page) }
+        await write(failure: Self.answerNotSaved) { _ = try await JournalBook.restNo(store: $0, page: page) }
     }
 
     func apply(_ stack: JournalStack) async {
         let day = day
         let minute = day == Self.today ? Self.minuteNow() : nil
-        await write { try await JournalBook.apply(stack: stack, store: $0, day: day, minuteOfDay: minute) }
+        await write(failure: Self.answerNotSaved) { try await JournalBook.apply(stack: stack, store: $0, day: day, minuteOfDay: minute) }
     }
 
     func save(_ stack: JournalStack) async { await write { try await $0.upsertJournalStack(stack) } }

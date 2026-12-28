@@ -14,7 +14,7 @@ struct JournalSheetFrame<Content: View>: View {
     /// Off when the sheet draws its own large header.
     var showsTitle = true
     /// Runs before the sheet closes on Done, so an edit left open is kept rather than lost.
-    var onDone: (() async -> Void)?
+    var onDone: (() async -> Bool)?
     @Environment(\.dismiss) private var dismiss
     @ViewBuilder let content: () -> Content
 
@@ -32,7 +32,7 @@ struct JournalSheetFrame<Content: View>: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         if let onDone {
-                            Task { await onDone(); dismiss() }
+                            Task { if await onDone() { dismiss() } }
                         } else {
                             dismiss()
                         }
@@ -224,23 +224,30 @@ struct JournalEntryEditor: View {
 
     private func markDirty() { if !filling { dirty = true } }
 
-    /// Done keeps what the form holds when it was changed and not saved: the same write as Save.
-    private func saveOpenEdit() async {
-        guard dirty, model.page?.canEdit == true, !(entry?.isFeeling ?? false) else { return }
-        let duration = minutes > 0 ? minutes : nil
+    /// Done keeps what the form holds when it was changed and not saved: the same write as Save. False when it could not
+    /// be stored; the sheet then stays with what was typed.
+    private func saveOpenEdit() async -> Bool {
+        guard dirty, model.page?.canEdit == true, !(entry?.isFeeling ?? false) else { return true }
         if hasIntakes {
-            switch selected {
-            case .intake(let id)?:
-                await model.updateIntake(id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
-            case .new?:
-                await model.addIntake(row.id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
-            default: break
-            }
+            guard let selected, selected != .entry else { return true }
+            return await saveIntake(selected)
         } else {
-            await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
+            return await saveAnswer()
+        }
+    }
+
+    private func saveAnswer() async -> Bool {
+        await model.saveAnswer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
                                minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
                                origin: row.state == "suggested" ? .edited : .new)
+    }
+
+    private func saveIntake(_ target: JournalEditTarget.Focus) async -> Bool {
+        let duration = minutes > 0 ? minutes : nil
+        if case .intake(let id) = target {
+            return await model.updateIntake(id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
         }
+        return await model.addIntake(row.id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
     }
 
     private func fill(amount: Double?, minute: Int?, duration: Double?) {
@@ -375,16 +382,7 @@ struct JournalEntryEditor: View {
             detailBlocks
             VStack(spacing: 8) {
                 Button {
-                    Task {
-                        let duration = minutes > 0 ? minutes : nil
-                        switch target {
-                        case .intake(let id):
-                            await model.updateIntake(id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
-                        default:
-                            await model.addIntake(row.id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
-                        }
-                        dismiss()
-                    }
+                    Task { if await saveIntake(target) { dismiss() } }
                 } label: {
                     Text("Save")
                         .font(StrandFont.headline)
@@ -428,12 +426,7 @@ struct JournalEntryEditor: View {
             }
             if yes { detailBlocks }
             Button {
-                Task {
-                    await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
-                                       minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
-                                       origin: row.state == "suggested" ? .edited : .new)
-                    dismiss()
-                }
+                Task { if await saveAnswer() { dismiss() } }
             } label: {
                 Text("Save")
                     .font(StrandFont.headline)

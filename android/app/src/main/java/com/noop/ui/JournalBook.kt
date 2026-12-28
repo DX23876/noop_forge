@@ -171,6 +171,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 // The journal on Android (journal plan 2026-12-07): the day page, what it went with, and the morning sheet, as the
@@ -220,6 +222,27 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
 
     val entries: Map<String, CoreJournal.Entry> get() = page?.byId ?: emptyMap()
 
+    /** The page as stored; [page] is it with [tapped] on top. */
+    private var storedPage: CoreJournal.Page? = null
+    /** Answers of the shown day that are tapped and not stored yet, each with the number of its tap: they show at once,
+     *  since a busy database can hold a write back for seconds (issue 196). */
+    private var tapped: Map<String, Pair<Int, CoreJournal.TappedAnswer>> = emptyMap()
+    private var taps = 0
+    /** One write at a time and in the order of the taps, so of two quick ones the last is the one stored. */
+    private val writing = Mutex()
+
+    private fun publishPage() { page = storedPage?.showing(tapped.mapValues { it.value.second }) }
+
+    /** Shows [answer] at once and returns the tap's number for [settle]. */
+    private fun show(id: String, answer: CoreJournal.TappedAnswer): Int {
+        tapped = tapped + (id to (++taps to answer))
+        publishPage()
+        return taps
+    }
+
+    /** The write of that tap is over; a later tap on the same entry keeps showing. */
+    private fun settle(id: String, tap: Int) { if (tapped[id]?.first == tap) tapped = tapped - id }
+
     private class LoadedHistory(
         val hints: List<CoreJournal.Hint>, val progress: List<CoreJournal.Progress>,
         val unsorted: List<CoreJournal.Unsorted>, val effects: List<CoreJournal.Effect>, val body: CoreJournal.Cards?,
@@ -238,6 +261,7 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
      * (effects, hints, wordings, the week), as on the iPhone.
      */
     suspend fun load(day: String) {
+        if (this.day != day) tapped = emptyMap()
         this.day = day
         if (!loadDay()) return
         val key = HistoryKey(journalToday(), revision)
@@ -254,7 +278,8 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
             Triple(CoreJournal.page(c, d), CoreJournal.stacks(c), CoreJournal.intakes(c, d))
         }
         if (this.day != d) return false
-        this.page = page; this.stacks = stacks; this.storedIntakes = intakes
+        this.storedPage = page; this.stacks = stacks; this.storedIntakes = intakes
+        publishPage()
         publishIntakes()
         val active = page?.entries?.filter { it.active }?.map { it.id }?.toSet() ?: emptySet()
         suggestions = storedSuggestions().filter { it.behaviourId !in active }
@@ -296,44 +321,59 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
         load(day)
     }
 
-    /** Runs one write against the store and re-reads the day; the rest follows in the background. */
-    suspend fun writeNow(body: (Context) -> Unit) {
-        busy = true
+    /**
+     * Runs one write against the store and re-reads the day; the rest follows in the background. Answers whether it went
+     * through ([body] says no with false, null or an exception); [failure] is said on the journal's bar when it did not.
+     */
+    private suspend fun writeNow(failure: Int? = null, settled: () -> Unit = {}, body: (Context) -> Any?): Boolean {
         val d = day
-        withContext(Dispatchers.IO) { runCatching { body(context) } }
-        com.noop.notif.JournalReminder.noteLogged(context, d)
-        revision++
-        loadDay()
-        busy = false
-        scheduleHistory()
+        return writing.withLock {
+            busy = true
+            val result = withContext(Dispatchers.IO) { runCatching { body(context) }.getOrNull() }
+            val written = result != null && result != false
+            if (written) com.noop.notif.JournalReminder.noteLogged(context, d)
+            revision++
+            settled()
+            if (!loadDay()) publishPage()
+            busy = false
+            scheduleHistory()
+            if (!written && failure != null) undo.say(context.getString(failure))
+            written
+        }
     }
 
     /** Runs one write against the store, then re-reads the page. */
-    fun write(after: () -> Unit = {}, body: (Context) -> Unit) {
-        scope.launch { writeNow(body); after() }
+    fun write(failure: Int? = null, after: () -> Unit = {}, body: (Context) -> Any?) {
+        scope.launch { writeNow(failure, body = body); after() }
     }
 
     fun answer(id: String, yes: Boolean, amount: Double? = null, unit: String? = null, minute: Int? = null,
                duration: Double? = null, scale: Int? = null, origin: String = "new") {
         val d = day
-        write { CoreJournal.answer(it, d, id, yes, amount, unit, minute, duration, scale, origin) }
+        val tap = show(id, CoreJournal.TappedAnswer(yes, amount, unit, minute, duration, scale))
+        scope.launch {
+            writeNow(R.string.forge_b_rating_not_saved, settled = { settle(id, tap) }) {
+                CoreJournal.answer(it, d, id, yes, amount, unit, minute, duration, scale, origin)
+            }
+        }
     }
 
+    /** The sheet's save: true when it was stored, so the sheet closes only then and keeps what was typed otherwise. */
     suspend fun answerNow(id: String, yes: Boolean, amount: Double?, unit: String?, minute: Int?, duration: Double?,
-                          origin: String) {
+                          origin: String): Boolean {
         val d = day
-        writeNow { CoreJournal.answer(it, d, id, yes, amount, unit, minute, duration, null, origin) }
+        return writeNow(R.string.forge_b_quick_not_saved) {
+            CoreJournal.answer(it, d, id, yes, amount, unit, minute, duration, null, origin)
+        }
     }
 
-    suspend fun addIntakeNow(id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?) {
+    suspend fun addIntakeNow(id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?): Boolean {
         val d = day
-        writeNow { CoreJournal.addIntake(it, d, id, amount, unit, minute, duration) }
+        return writeNow(R.string.forge_b_quick_not_saved) { CoreJournal.addIntake(it, d, id, amount, unit, minute, duration) }
     }
 
-    suspend fun updateIntakeNow(id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?) =
-        writeNow { CoreJournal.updateIntake(it, id, amount, unit, minute, duration) }
-
-    suspend fun removeIntakeNow(id: String) = writeNow { CoreJournal.removeIntake(it, id) }
+    suspend fun updateIntakeNow(id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?): Boolean =
+        writeNow(R.string.forge_b_quick_not_saved) { CoreJournal.updateIntake(it, id, amount, unit, minute, duration) }
 
     private fun publishIntakes() {
         intakes = if (hiddenIntakes.isEmpty()) storedIntakes
@@ -353,21 +393,27 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
                    undo = { hiddenIntakes = hiddenIntakes - id; publishIntakes() },
                    commit = {
                        var removed = false
-                       writeNow { removed = CoreJournal.removeIntake(it, id) }
+                       writeNow { c -> CoreJournal.removeIntake(c, id).also { removed = it } }
                        hiddenIntakes = hiddenIntakes - id
                        publishIntakes()
                        removed
                    })
     }
 
-    fun clear(id: String) { val d = day; write { CoreJournal.clear(it, d, id) } }
-    fun confirmAll() { val d = day; write { CoreJournal.confirmAll(it, d) } }
-    fun restNo() { val d = day; write { CoreJournal.restNo(it, d) } }
+    fun clear(id: String) {
+        val d = day
+        val tap = show(id, CoreJournal.TappedAnswer())
+        scope.launch {
+            writeNow(R.string.forge_b_rating_not_saved, settled = { settle(id, tap) }) { CoreJournal.clear(it, d, id) }
+        }
+    }
+    fun confirmAll() { val d = day; write(R.string.forge_b_rating_not_saved) { CoreJournal.confirmAll(it, d) } }
+    fun restNo() { val d = day; write(R.string.forge_b_rating_not_saved) { CoreJournal.restNo(it, d) } }
 
     fun apply(stack: CoreJournal.Stack) {
         val d = day
         val minute = if (d == journalToday()) minuteNow() else null
-        write { CoreJournal.applyStack(it, stack.id, d, minute) }
+        write(R.string.forge_b_rating_not_saved) { CoreJournal.applyStack(it, stack.id, d, minute) }
     }
 
     fun save(stack: CoreJournal.Stack) = write { CoreJournal.saveStack(it, stack) }
@@ -380,7 +426,7 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
 
     fun create(own: CoreJournal.OwnEntry, onCreated: (String) -> Unit = {}) {
         var id: String? = null
-        write(after = { id?.let(onCreated) }) { id = CoreJournal.create(it, own) }
+        write(after = { id?.let(onCreated) }) { c -> CoreJournal.create(c, own).also { id = it } }
     }
 
     fun decide(wording: String, behaviourId: String?, qualifier: String? = null) =

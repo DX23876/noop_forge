@@ -70,6 +70,11 @@ final class ForgeUndoQueue: ObservableObject {
              for: UndoDelete.duration(screenReader: Self.screenReader), commitsOnExpiry: true)
     }
 
+    /// Says `message` on the bar for a moment, without an undo: a write that did not go through.
+    func say(_ message: String) {
+        show(Notice(id: UUID(), message: message, canUndo: false), for: UndoDelete.failureSeconds, commitsOnExpiry: false)
+    }
+
     /// Takes the waiting delete back.
     func undo() {
         guard let pending else { return }

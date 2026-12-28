@@ -103,6 +103,11 @@ class ForgeUndoState internal constructor(private val context: Context) {
         show(next)
     }
 
+    /** Says [message] on the bar for a moment, without an undo: a write that did not go through. */
+    fun say(message: String) = show(Notice(++counter, message, canUndo = false), commitsOnExpiry = false) {
+        CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY).failureSeconds
+    }
+
     /** Takes the waiting delete back. */
     fun undo() {
         val waiting = pending ?: return

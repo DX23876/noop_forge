@@ -7,6 +7,11 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**State on 2026-12-28, after midday (local, nothing pushed).** Every open issue was read against this state. Issue 196: a tap in the
+journal shows at once and a refused one says so, both phones (`JournalBook.DayPage.showing`, `CoreJournal.Page.showing`); why the
+reporter's taps were lost is not proven, a strap log is missing. Outside pull requests 197 and 198 are merged with their authors'
+commits. Issues 189 and 192 are repaired here and wait for the release. The branch also holds `feature/big-round-b` up to 64bfa175f.
+
 **State on 2026-12-28, midday (local, nothing pushed). Newer than the paragraph below.** The recalculation goes on from the days
 already derived when the app was closed in between (migration v144; a test compares every table with an uninterrupted run). The code
 review is finished (sober counter, heat, Forgecore, outside pull requests) without a finding; the body scan is a placeholder and
