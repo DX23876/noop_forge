@@ -9646,6 +9646,7 @@
   "Eating something": "吃点东西",
   "%lld weeks within your limit": "%lld 周在你的上限内",
   "One year": "一年",
+  "Noted. The counter goes on from here.": "已记下。计数器从这里继续。",
   "Noted. Your %lld days without it stay yours, and the counter goes on from here.": "已记下。你已坚持的 %lld 天依然算数，计数器从这里继续。",
   "This needs %lld nights before the start and %lld after it.": "这需要开始前 %lld 晚和开始后 %lld 晚的数据。",
   "Longer nights followed: %@ before, %@ after.": "之后睡得更久了：之前 %@，之后 %@。",

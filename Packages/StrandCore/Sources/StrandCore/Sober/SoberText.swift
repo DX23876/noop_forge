@@ -147,7 +147,9 @@ public enum SoberText {
 
     /// Said after a relapse was logged. No blame, and the time before it still counts.
     public static func afterRelapse(_ status: SoberCounter.Status) -> CatalogPhrase {
-        CatalogPhrase("sober.relapse", "Noted. Your %lld days without it stay yours, and the counter goes on from here.",
+        // On the first day there are no days yet to keep.
+        guard status.totalDays > 0 else { return CatalogPhrase("sober.relapse.firstDay", "Noted. The counter goes on from here.") }
+        return CatalogPhrase("sober.relapse", "Noted. Your %lld days without it stay yours, and the counter goes on from here.",
                       [.int(status.totalDays)])
     }
 

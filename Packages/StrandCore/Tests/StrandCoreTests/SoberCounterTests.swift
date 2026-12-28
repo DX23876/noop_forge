@@ -115,6 +115,15 @@ final class SoberCounterTests: XCTestCase {
         XCTAssertEqual(undone, r)
     }
 
+    func testARelapseOnTheFirstDayDoesNotSpeakOfZeroDays() throws {
+        let start = ts("2026-01-01 08:00"), slip = ts("2026-01-01 12:00"), now = ts("2026-01-01 12:05")
+        let r = try started(.init(kind: .nicotine, since: start), at: start)
+        let after = apply(try SoberCounter.relapse(r, at: slip, now: now, tzOffsetSeconds: 3600).get(), to: r)
+        let s = SoberCounter.status(after, now: now, timeZone: berlin)
+        XCTAssertEqual(s.totalDays, 0)
+        XCTAssertEqual(SoberText.afterRelapse(s).english, "Noted. The counter goes on from here.")
+    }
+
     func testARelapseHasToLieInTheRunningStretch() throws {
         let r = try started(.init(kind: .sugar), at: 1_000)
         XCTAssertEqual(refusal(SoberCounter.relapse(r, at: 1_000, now: 5_000, tzOffsetSeconds: 0)), .time)
