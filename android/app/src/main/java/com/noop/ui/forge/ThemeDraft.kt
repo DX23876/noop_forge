@@ -147,10 +147,10 @@ internal data class ThemeDraft(
      * theme that followed the phone in this draft's appearance.
      */
     fun apply(json: JSONObject, original: ThemeDraft, fixesAppearance: Boolean = false) =
-        rewrite(json, JSONObject().put("draft", wire().put("fixesAppearance", fixesAppearance)).put("original", original.wire()))
+        rewrite(json, JSONObject().put("draft", wire(fixesAppearance)).put("original", original.wire()))
 
     /** These values as the core reads them (`ThemeDraftValues`). */
-    internal fun wire(): JSONObject = JSONObject()
+    internal fun wire(fixesAppearance: Boolean = false): JSONObject = JSONObject()
         .put("name", name).put("dark", dark).put("accent", accent ?: JSONObject.NULL)
         .put("canvas", canvas).put("surface", surface).put("primaryText", primaryText)
         .put("secondaryText", secondaryText).put("tertiaryText", tertiaryText)
@@ -166,7 +166,7 @@ internal data class ThemeDraft(
         .put("chartLine", chartLine.raw).put("chartLineWidth", chartLineWidth.toString().toDouble())
         .put("chartDot", chartDot).put("chartGrid", chartGrid).put("stageMark", stageMark.raw)
         .put("ringCharge", ringCharge ?: JSONObject.NULL).put("ringEffort", ringEffort ?: JSONObject.NULL)
-        .put("ringRest", ringRest ?: JSONObject.NULL)
+        .put("ringRest", ringRest ?: JSONObject.NULL).put("fixesAppearance", fixesAppearance)
 }
 
 /**
