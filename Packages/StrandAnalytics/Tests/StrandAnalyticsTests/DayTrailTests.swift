@@ -144,4 +144,30 @@ final class DayTrailTests: XCTestCase {
         XCTAssertNil(DayTrail.level(at: 700, in: points))
         XCTAssertNil(DayTrail.level(at: 0, in: []))
     }
+
+    /// Five minutes without a reading between two readings are a gap; its neighbours never fill it with a pulse.
+    func testAGapBesideReadingsStaysAGap() {
+        let points = DayTrail.points(samples: [(ts: 0, bpm: 60), (ts: 600, bpm: 60)], asleep: [], from: 0, to: 900, now: 900,
+                                     anchors: [50, 100, 120, 140, 160, 180])
+        XCTAssertEqual(points.map(\.state), [.awake, .silent, .awake])
+        XCTAssertNil(points[1].level)
+    }
+
+    /// Now stands for a moment: what is close after it does not stretch it, the time between stays its own row.
+    func testAShortStretchAfterNowIsItsOwnRow() {
+        let rows = DayTrail.rows(items: [.init(id: "run", start: 11_200, end: 14_800)], from: 0, to: 20_000, now: 10_000)
+        let now = rows.first { $0.kind == .now }
+        XCTAssertEqual(now?.from, 10_000)
+        XCTAssertEqual(now?.to, 10_000)
+        XCTAssertTrue(rows.contains { $0.kind == .free && $0.from == 10_000 && $0.to == 11_200 && $0.ahead })
+    }
+
+    /// An average of the half hour needs at least half of it measured: three readings of five minutes, not two.
+    func testAroundNeedsHalfOfTheHalfHour() {
+        func around(_ count: Int) -> DayTrail.Around {
+            DayTrail.around(start: 1_800, end: nil, samples: (0..<count).map { (ts: $0 * 300, bpm: 60) }, now: 10_000)
+        }
+        XCTAssertNil(around(2).before)
+        XCTAssertEqual(around(3).before, 60)
+    }
 }

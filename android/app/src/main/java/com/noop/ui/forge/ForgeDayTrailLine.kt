@@ -62,7 +62,7 @@ internal object DayTrailLine {
         return remember(trail, steps, asleep, colors) { Ink(trail, steps, asleep, colors.textTertiary, colors.dark) }
     }
 
-    /** Full width in dp at a level: a calm pulse is a quarter of the theme's width, zone 5 all of it. */
+    /** Full width in dp at a level: a calm pulse is a good third of the theme's width, zone 5 all of it. */
     fun width(level: Double, trail: ThemeTrail): Float =
         trail.width * (0.36 + 0.64 * (level / TOP_LEVEL).coerceIn(0.0, 1.0).pow(0.75)).toFloat()
 
