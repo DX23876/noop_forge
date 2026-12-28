@@ -7,7 +7,16 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**State on 2026-12-28, after midday (local, nothing pushed).** Every open issue was read against this state. Issue 196: a tap in the
+**State on 2026-12-28, afternoon (local, nothing pushed).** The remaining open issues have code: 87 (4.0 fields of the raw stream,
+clock, data range), 119 (seventeen Android pages reload on their own data), 127 (a log line for beats that do not fit the Polar
+heart rate), 140 (own sleep midpoint, regular sleep times in Vitality), 141 (no beat difference across a recording hole), 142 (a log
+line that measures the HRV scale; the scale itself stays). 87 and 127 need a real strap, 142 real nights: they are not proven. 140
+and 141 ride on AI-43, so a phone that already ran AI-43 keeps its old days until the next bump or a reanalysis by hand. The
+journal (196) was tried on both phones' screens with a held database: a tap shows at once, a refused one goes back and says so.
+Found on the way: in the light look and in Lumen the first tab opened after a start stayed empty (since the fade above the tab bar,
+never released). The fade no longer measures the bar; `ForgeTabBarFadeTests` holds it.
+
+**State on 2026-12-28, after midday, older (local, nothing pushed).** Every open issue was read against this state. Issue 196: a tap in the
 journal shows at once and a refused one says so, both phones (`JournalBook.DayPage.showing`, `CoreJournal.Page.showing`); why the
 reporter's taps were lost is not proven, a strap log is missing. Outside pull requests 197 and 198 are merged with their authors'
 commits. Issues 189 and 192 are repaired here and wait for the release. The branch also holds `feature/big-round-b` up to 64bfa175f.

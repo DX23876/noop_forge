@@ -15,47 +15,36 @@ struct ForgeTabBarFade: View {
     /// fade does not lie over that bar's buttons.
     var underFootBar = false
     @Environment(\.colorScheme) private var colorScheme
-    /// How much of the page the canvas covers behind the light bar, and over how many points below its top edge it
-    /// comes in: a trace of colour still moves under the glass, words do not.
+    /// How much of the page the canvas covers behind the light bar, and over which share of the bar's strip (about 16 of
+    /// its points) it comes in: a trace of colour still moves under the glass, words do not.
     private static let lightCover: Double = 0.9
-    private static let lightRise: CGFloat = 16
-    /// A page without the tab bar has only the home indicator's inset below it and gets nothing.
-    private static let barInset: CGFloat = 48
+    private static let lightRise: Double = 0.2
 
+    // Never measured here: a reader of the safe area over a `NavigationStack` kept SwiftUI from putting the page into a
+    // tab opened for the first time, and the tab stayed empty (iOS 27, `ForgeTabBarFadeTests`). A background that ignores
+    // the bottom safe area fills the bar's strip by itself.
     var body: some View {
         let fade = forge ? CGFloat(NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.resolvedTabBar.contentFade) : 0
         if fade > 0 {
-            // The reader keeps to the safe area, so it is told the bar's height (a reader that itself ignores the
-            // safe area reads none, which left the fade behind the bar). The fade is then drawn taller than the
-            // reader by that height: it ends where the bar begins and the canvas fills the bar's own strip.
-            GeometryReader { proxy in
-                let bar = proxy.safeAreaInsets.bottom
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    if !underFootBar { ForgeFootFade() }
-                    ForgeColor.canvas.frame(height: bar)
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height + bar, alignment: .bottom)
+            VStack(spacing: 0) {
+                if !underFootBar { ForgeFootFade() }
+                strip(ForgeColor.canvas)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         } else if forge, colorScheme == .light {
-            GeometryReader { proxy in
-                let bar = proxy.safeAreaInsets.bottom
-                if bar > Self.barInset {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [ForgeColor.canvas.opacity(0), ForgeColor.canvas.opacity(Self.lightCover)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: Self.lightRise)
-                        ForgeColor.canvas.opacity(Self.lightCover)
-                    }
-                    .frame(width: proxy.size.width, height: bar)
-                    .offset(y: proxy.size.height)
-                }
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            strip(LinearGradient(stops: [.init(color: ForgeColor.canvas.opacity(0), location: 0),
+                                         .init(color: ForgeColor.canvas.opacity(Self.lightCover), location: Self.lightRise),
+                                         .init(color: ForgeColor.canvas.opacity(Self.lightCover), location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
+    }
+
+    /// The strip behind the tab bar, from the page's foot to the edge of the screen.
+    private func strip(_ style: some ShapeStyle) -> some View {
+        Color.clear.frame(maxWidth: .infinity).frame(height: 0).background(style, ignoresSafeAreaEdges: .bottom)
     }
 }
 
@@ -87,7 +76,7 @@ struct ForgeTabBarFadeHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.footBars, bars)
-            .overlay { ForgeTabBarFade(forge: forge, underFootBar: !bars.isEmpty) }
+            .overlay(alignment: .bottom) { ForgeTabBarFade(forge: forge, underFootBar: !bars.isEmpty) }
     }
 }
 
