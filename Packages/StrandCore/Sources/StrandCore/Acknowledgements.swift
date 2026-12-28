@@ -27,8 +27,8 @@ public enum Acknowledgements {
     }
 
     /// A library, model or ported code whose licence asks for its text to travel with every copy. `resource` names
-    /// the verbatim text (`<resource>.txt`) shipped with the app. `appleOnly` marks what only the Apple apps contain,
-    /// so Android never claims a dependency it does not have.
+    /// the verbatim text (`<resource>.txt`) shipped with the app. `appleOnly` and `androidOnly` mark what only one side
+    /// contains, so neither claims a dependency it does not have.
     public struct BundledLicense: Equatable, Sendable {
         public let title: String
         public let detail: String
@@ -36,10 +36,11 @@ public enum Acknowledgements {
         public let licenseName: String
         public let resource: String
         public let appleOnly: Bool
+        public let androidOnly: Bool
         public init(title: String, detail: String, link: String, licenseName: String, resource: String,
-                    appleOnly: Bool = false) {
+                    appleOnly: Bool = false, androidOnly: Bool = false) {
             self.title = title; self.detail = detail; self.link = link
-            self.licenseName = licenseName; self.resource = resource; self.appleOnly = appleOnly
+            self.licenseName = licenseName; self.resource = resource; self.appleOnly = appleOnly; self.androidOnly = androidOnly
         }
         /// "MIT · GRDB-LICENSE.txt": the licence and the bundled file, never translated.
         public var fileLabel: String { licenseName + " · " + resource + ".txt" }
@@ -83,7 +84,7 @@ public enum Acknowledgements {
     ]
 
     /// The turnable 3D figure of the exercises, credited here once instead of under every figure. The licences ask for the
-    /// names, the links and that it was changed. Only the iPhone app contains it so far.
+    /// names, the links and that it was changed. The iPhone app and Android contain it, the Mac does not.
     public static let figureEntry = Entry(
         title: "3D exercise figure",
         // i18n: ignore licence credit, names and licence titles as the licences ask for them
@@ -167,5 +168,12 @@ public enum Acknowledgements {
                        link: "https://github.com/OpenStrap/edge", licenseName: "MIT", resource: "OpenStrap-LICENSE"),
         BundledLicense(title: "Domestique", detail: "Indoor ride structures of the Training Studio, chosen and rewritten. Copyright 2026 Domestique Contributors.",  // i18n: ignore licence rows are not translated
                        link: "https://github.com/platypus45/domestique", licenseName: "Apache 2.0", resource: "Domestique-LICENSE"),
+        BundledLicense(title: "three.js", detail: "Draws the turnable exercise figure. Copyright 2010-2024 Three.js Authors.",  // i18n: ignore licence rows are not translated
+                       link: "https://github.com/mrdoob/three.js", licenseName: "MIT", resource: "three.js-LICENSE"),
+        BundledLicense(title: "pythermalcomfort", detail: "The formulas of the heat reading. Copyright (c) 2019 Federico Tartarini.",  // i18n: ignore licence rows are not translated
+                       link: "https://github.com/pythermalcomfort/pythermalcomfort", licenseName: "MIT", resource: "pythermalcomfort-LICENSE"),
+        BundledLicense(title: "Tesseract", detail: "Reads labels, plans and lab reports from a photo, with its language files.",  // i18n: ignore licence rows are not translated
+                       link: "https://github.com/tesseract-ocr/tesseract", licenseName: "Apache 2.0", resource: "Tesseract-LICENSE",
+                       androidOnly: true),
     ]
 }

@@ -24,12 +24,12 @@ enum CoreAcknowledgements {
     }
 
     /// `appleOnly` licences (the Markdown renderer and the memory-index model) are left out for Android: the list
-    /// never names a dependency the Android build does not contain.
+    /// never names a dependency the Android build does not contain. The turnable figure is in both apps.
     static func wire(android: Bool = true) -> Wire {
         func entry(_ e: Acknowledgements.Entry) -> Wire.Entry { .init(title: e.title, detail: e.detail, link: e.link) }
         return Wire(
-            content: Acknowledgements.contentEntries.map(entry),
-            licenses: Acknowledgements.bundledLicenses.filter { !(android && $0.appleOnly) }.map {
+            content: (Acknowledgements.contentEntries + [Acknowledgements.figureEntry]).map(entry),
+            licenses: Acknowledgements.bundledLicenses.filter { android ? !$0.appleOnly : !$0.androidOnly }.map {
                 .init(title: $0.title, detail: $0.detail, link: $0.link, licenseName: $0.licenseName,
                       resource: $0.resource, fileLabel: $0.fileLabel)
             },

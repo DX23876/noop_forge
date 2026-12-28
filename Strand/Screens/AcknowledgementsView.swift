@@ -70,7 +70,7 @@ struct AcknowledgementsView: View {
     /// Libraries, models and ported code inside the app whose licence asks for its text to travel with every
     /// copy (`Acknowledgements.bundledLicenses` in StrandCore). Each text ships verbatim in
     /// `Strand/Resources/ThirdParty/` and opens from its row.
-    static let bundledLicenses: [BundledLicense] = Acknowledgements.bundledLicenses.map {
+    static let bundledLicenses: [BundledLicense] = Acknowledgements.bundledLicenses.filter { !$0.androidOnly }.map {
         BundledLicense(title: $0.title, detail: $0.detail, link: $0.link, licenseName: $0.licenseName, resource: $0.resource)
     }
 

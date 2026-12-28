@@ -9,8 +9,8 @@ final class CoreAcknowledgementsTests: XCTestCase {
         let json = await CoreCall.run("about.acknowledgements", "{}")
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
         XCTAssertEqual((object["contributors"] as? [[String: Any]])?.count, Acknowledgements.contributors.count)
-        XCTAssertEqual((object["licenses"] as? [[String: Any]])?.count, 5)
-        XCTAssertEqual((object["content"] as? [[String: Any]])?.count, 3)
+        XCTAssertEqual((object["licenses"] as? [[String: Any]])?.count, 8)
+        XCTAssertEqual((object["content"] as? [[String: Any]])?.count, 4)
         XCTAssertEqual(object["attributionUrl"] as? String, Acknowledgements.attributionURL)
         let themes = try XCTUnwrap(object["themes"] as? [[String: Any]])
         XCTAssertEqual(themes.count, Acknowledgements.themeCredits.count)
@@ -44,10 +44,29 @@ final class CoreAcknowledgementsTests: XCTestCase {
 
     func testAndroidNeverNamesAnAppleOnlyDependency() {
         let titles = CoreAcknowledgements.wire(android: true).licenses.map(\.title)
-        XCTAssertEqual(titles, ["GRDB.swift", "ZIPFoundation", "Swift Crypto", "OpenStrap", "Domestique"])
+        XCTAssertEqual(titles, ["GRDB.swift", "ZIPFoundation", "Swift Crypto", "OpenStrap", "Domestique", "three.js", "pythermalcomfort", "Tesseract"])
         XCTAssertFalse(titles.contains("llama.cpp"))
         XCTAssertFalse(titles.contains("MarkdownUI"))
-        XCTAssertEqual(CoreAcknowledgements.wire(android: false).licenses.count, Acknowledgements.bundledLicenses.count)
+        XCTAssertEqual(CoreAcknowledgements.wire(android: false).licenses.count, Acknowledgements.bundledLicenses.count - 1)
+        XCTAssertFalse(CoreAcknowledgements.wire(android: false).licenses.map(\.title).contains("Tesseract"))
+    }
+
+    /// The figure came to Android on 2026-12-27 and its credit did not: CC BY-SA asks for it wherever the figure is.
+    func testTheTurnableFigureIsCreditedOnAndroidToo() {
+        let entry = CoreAcknowledgements.wire().content.first { $0.title == Acknowledgements.figureEntry.title }
+        XCTAssertEqual(entry?.link, Acknowledgements.figureEntry.link)
+        XCTAssertTrue(entry?.detail.contains("CC BY-SA 4.0") == true)
+    }
+
+    func testEveryLicenceTextShipsWithTheApps() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let folder = root.appendingPathComponent("Strand/Resources/ThirdParty")
+        guard FileManager.default.fileExists(atPath: folder.path) else { throw XCTSkip("the app's resources are not in this checkout") }
+        for license in Acknowledgements.bundledLicenses {
+            let text = try String(contentsOf: folder.appendingPathComponent(license.resource + ".txt"), encoding: .utf8)
+            XCTAssertTrue(text.contains(license.licenseName == "MIT" ? "Permission is hereby granted" : "Apache License"), license.title)
+        }
     }
 
     func testEveryLicenceNamesItsFileAndEveryContentEntryHasALink() {
