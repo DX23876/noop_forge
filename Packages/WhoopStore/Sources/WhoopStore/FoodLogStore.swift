@@ -358,6 +358,16 @@ extension WhoopStore {
         }
     }
 
+    /// The Health record ids of several entries, in one write.
+    public func setFoodLogHealthIds(_ ids: [String: String]) async throws {
+        guard !ids.isEmpty else { return }
+        try syncWrite { db in
+            for (entryId, healthId) in ids {
+                try db.execute(sql: "UPDATE foodLogEntry SET healthId = ? WHERE id = ?", arguments: [healthId, entryId])
+            }
+        }
+    }
+
     /// Entries on days in [from, to], in eating order.
     public nonisolated func foodLogEntries(from: String, to: String) async throws -> [FoodLogEntry] {
         try await sharedRange("foodLogEntries", from: from, to: to, position: \.day) { db in
