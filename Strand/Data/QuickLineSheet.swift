@@ -133,6 +133,24 @@ enum QuickLineSheet {
         return Read(items: items, cards: cards, leftover: found.answer.leftover)
     }
 
+    /// Moves what names no time of its own to `at`, the moment tapped on the day's line (both phones). A time that was said stays.
+    static func place(_ read: inout Read, at moment: Int, units: Units, language: String, now: Date = Date()) {
+        for (index, item) in read.items.enumerated() where index < read.cards.count && (item.guessedTime || item.entry.when.precision == .notSaid) {
+            // Something kept by the day alone moves its day; everything else gets the moment.
+            if item.at == nil {
+                read.items[index].entry.when.day = LogicalDay.key(Date(timeIntervalSince1970: TimeInterval(moment)))
+                read.cards[index].day = read.items[index].entry.when.day
+                continue
+            }
+            guard case .item(let next) = fill(item, field: timeField, value: String(moment), units: units, language: language, now: now) else { continue }
+            read.items[index] = next
+            let refusal = read.cards[index].refusal
+            read.cards[index] = card(next, units: units, language: language)
+            // What only the store knew still stands.
+            if read.cards[index].refusal == nil { read.cards[index].refusal = refusal }
+        }
+    }
+
     /// The hour a part of the day is proposed as. Only ever shown, never stored without the wearer seeing it.
     private static let hours: [QuickLine.Part: Int] = [.morning: 8, .noon: 12, .afternoon: 15, .evening: 19, .night: 22]
 

@@ -9,6 +9,7 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 /**
  * HydrationStore — the logging + read seam for the Hydration tracker (MVP, opt-in, local-only).
@@ -88,10 +89,10 @@ object HydrationStore {
     /**
      * Log [amountMl] of fluid for the local day containing [ts] (defaults to now): the core adds it to the day's
      * hand-logged water and to its list of drinks. A non-positive amount is a no-op. Returns the new day total (ml).
-     * Each tap is an additive log, matching the WHOOP-style quick-add buttons.
+     * Each tap is an additive log, matching the WHOOP-style quick-add buttons. [id] names the drink for an undo.
      */
-    suspend fun log(context: Context, repo: WhoopRepository, amountMl: Int, ts: Long = now()): Double {
-        if (amountMl > 0) change(context, repo, dayKey(ts), "add") { put("ml", amountMl).put("at", ts) }
+    suspend fun log(context: Context, repo: WhoopRepository, amountMl: Int, ts: Long = now(), id: String? = null): Double {
+        if (amountMl > 0) change(context, repo, dayKey(ts), "add") { put("ml", amountMl).put("at", ts).putOpt("id", id) }
         return total(repo, ts)
     }
 
@@ -119,6 +120,24 @@ object HydrationStore {
         val args = JSONObject().put("day", dayKey()).put("entries", prefs.getString(key, "") ?: "").put("action", "demo")
         val list = JSONObject(com.noop.core.SwiftCore.call("input.drinks", args.toString()) ?: return).optString("entries")
         if (list.isNotEmpty()) prefs.edit().putString(key, list).apply()
+    }
+
+    /**
+     * A drink a tap outside the app has counted into [day] already (`CoreQuickLog.log`): it joins the day's list of single
+     * drinks, so the water page and the day page show it (iOS `Repository.storeHydration`). Blocking.
+     */
+    fun listed(context: Context, id: String, ml: Double, at: Long, day: String) {
+        kotlinx.coroutines.runBlocking {
+            lists.withLock {
+                val prefs = NoopPrefs.of(context)
+                val key = ENTRIES_PREFIX + day
+                val args = JSONObject().put("day", day).put("entries", prefs.getString(key, "") ?: "").put("action", "list")
+                    .put("id", id).put("ml", ml.roundToInt()).put("at", at)
+                val out = runCatching { JSONObject(com.noop.core.SwiftCore.call("input.drinks", args.toString())!!).optString("entries") }.getOrNull()
+                if (!out.isNullOrEmpty()) prefs.edit().putString(key, out).apply()
+            }
+        }
+        mutationSeq.value += 1
     }
 
     /** The single drinks of [day] as they are stored; empty for a day that only has its total. */

@@ -13,14 +13,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -95,6 +98,9 @@ internal fun ForgePageGlow(modifier: Modifier = Modifier, tab: ForgeTab = LocalF
     }
 }
 
+/** The height of Material's drag handle with its spacing. */
+private val SHEET_HANDLE = 48.dp
+
 /**
  * A sheet's backdrop glow (iOS `ForgeSheetBackdrop`): the theme's glow at half strength behind the sheet's content,
  * drawn on the sheet's own canvas. A theme without a glow, and the shipped design, draw nothing.
@@ -104,8 +110,14 @@ internal fun Modifier.forgeSheetGlow(tab: ForgeTab = LocalForgeTab.current): Mod
     val glow = ForgeMetrics.pageGlow ?: return this
     val dark = Forge.colors.dark
     val heightPx = with(LocalDensity.current) { (LocalConfiguration.current.screenHeightDp.dp * glow.height).toPx() }
-    return this.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawBehind { drawPageGlow(glow, tab, dark, heightPx, SHEET_GLOW_STRENGTH) }
+    // From the sheet's own top edge: its content starts under the drag handle, where the glow would begin with a hard line.
+    // The sheet's shape clips what lies above it.
+    val handle = with(LocalDensity.current) { SHEET_HANDLE.toPx() }
+    return this.drawBehind {
+        drawContext.canvas.saveLayer(Rect(0f, -handle, size.width, heightPx - handle), Paint())
+        translate(top = -handle) { drawPageGlow(glow, tab, dark, heightPx, SHEET_GLOW_STRENGTH) }
+        drawContext.canvas.restore()
+    }
 }
 
 /**

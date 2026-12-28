@@ -52,12 +52,10 @@ final class ForgeQuickLineModel: ObservableObject {
         reading = true
         defer { reading = false }
         let store = await repo.storeHandle()
-        let read = await QuickLineSheet.read(line, store: store, language: language ?? JournalLanguage.tag, units: Self.units)
+        var read = await QuickLineSheet.read(line, store: store, language: language ?? JournalLanguage.tag, units: Self.units)
+        if let at { QuickLineSheet.place(&read, at: Int(at.timeIntervalSince1970), units: Self.units, language: JournalLanguage.tag) }
         // What was logged keeps its line, so its undo does not go with the next thing that is typed.
         entries = entries.filter { if case .stored = $0.phase { true } else { false } } + zip(read.items, read.cards).map { Entry(item: $0, card: $1) }
-        if let at {
-            for entry in entries where entry.item.guessedTime { fill(entry.id, field: QuickLineSheet.timeField, value: String(Int(at.timeIntervalSince1970))) }
-        }
         leftover = read.leftover
         nothing = read.items.isEmpty && read.leftover.isEmpty
     }

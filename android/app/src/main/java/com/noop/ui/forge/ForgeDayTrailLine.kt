@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreDayPage
@@ -149,10 +150,22 @@ internal object DayTrailLine {
 
     private fun DrawScope.ember(run: List<Spot>, x: Float, ink: Ink) {
         fun heat(s: Spot) = if (s.state == State.ASLEEP) 0f else (0.2 + s.level / 3.5).coerceIn(0.0, 1.0).toFloat()
-        // The glow as bands of falling width, since a blur is not drawn on every phone this runs on.
-        if (ink.trail.glow > 0) for (step in GLOW) {
-            val alpha = ink.trail.glow * (if (ink.dark) 0.15f else 0.1f)
-            drawPath(band(run, x) { _, s, _ -> half(s, ink) * (1f + step * (0.4f + heat(s))) }, shade(run) { ink.of(it).copy(alpha = alpha * heat(it)) })
+        if (ink.trail.glow > 0) {
+            // Light swells and fades: the heat around a point is the mean of its neighbours, so a glow has no corners.
+            val warmth = run.indices.map { i -> (i - SWELL..i + SWELL).map { heat(run[it.coerceIn(run.indices)]) }.average().toFloat() }
+            val reach = width(TOP_LEVEL, ink.trail).dp.toPx() * 1.7f
+            // Soft round lights closely behind each other, since a blur is not drawn on every phone this runs on.
+            var last = Float.NEGATIVE_INFINITY
+            run.forEachIndexed { i, s ->
+                val radius = half(s, ink) + reach * warmth[i]
+                val step = radius / 5
+                if (warmth[i] <= 0f || s.y - last < step) return@forEachIndexed
+                last = s.y
+                val light = ink.of(s).copy(alpha = ink.trail.glow * warmth[i] * (if (ink.dark) 0.16f else 0.1f))
+                val center = Offset(x, s.y)
+                drawCircle(Brush.radialGradient(0f to light, 0.45f to light.copy(alpha = light.alpha * 0.45f), 1f to light.copy(alpha = 0f),
+                                                center = center, radius = radius), radius, center)
+            }
         }
         drawPath(band(run, x) { i, s, side -> half(s, ink) * (0.86f + 0.28f * noise(i, if (side > 0) 1 else 2)) }, shade(run) { ink.of(it) })
         // The heart of the ember, hotter than its rim.
@@ -200,7 +213,8 @@ internal object DayTrailLine {
                  if (ahead) PathEffect.dashPathEffect(floatArrayOf(0.5.dp.toPx(), 6.dp.toPx())) else null)
     }
 
-    private val GLOW = listOf(2.2f, 1.6f, 1.1f, 0.7f, 0.35f)
+    /** Points to each side over which the glow swells. */
+    private const val SWELL = 4
     private val HEART = listOf(0.44f, 0.24f)
     private val STRAND_GLOW = listOf(7f, 4.5f, 2.5f)
 }
@@ -212,7 +226,8 @@ internal fun ForgeDayNowPoint(level: Double, modifier: Modifier = Modifier) {
     val breath = if (com.noop.ui.rememberPoseStill()) null
         else rememberInfiniteTransition(label = "now").animateFloat(0.55f, 0.95f, infiniteRepeatable(tween(1_800, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
     val color = ink.pulse(level.coerceAtLeast(2.5))
-    Canvas(modifier.size(36.dp)) {
+    // A layer of its own: its breath redraws this point and not the line of the day under it.
+    Canvas(modifier.size(36.dp).graphicsLayer {}) {
         val glow = (breath?.value ?: 0.55f) * ink.trail.glow.coerceAtLeast(0.35f)
         drawCircle(Brush.radialGradient(listOf(color.copy(alpha = glow), color.copy(alpha = 0f))), 18.dp.toPx())
         drawCircle(color, 7.dp.toPx())

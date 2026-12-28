@@ -82,7 +82,7 @@ object CoreQuickLog {
         }) ?: return null
         val receipt = Receipt(o.optBoolean("logged"), o.optString("day"), o.optLong("at"), o.optJSONObject("change") ?: JSONObject())
         if (receipt.logged) when (id) {
-            WATER -> com.noop.analytics.HydrationStore.mutationSeq.value += 1
+            WATER -> com.noop.analytics.HydrationStore.listed(context, token, amount ?: 0.0, receipt.at, receipt.day)
             COFFEE -> com.noop.ui.addCaffeineIntake(context, receipt.at, amount?.toString(), id = token)
             // A mood fills in the day; one medication does not, so the evening reminder still comes.
             MOOD -> com.noop.notif.JournalReminder.noteLogged(context, receipt.day)

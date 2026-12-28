@@ -80,7 +80,7 @@ enum CoreUserInputs {
         let drinks: [Drink]
     }
 
-    /// The day's single drinks (`HydrationEntries`) and one change to them: `add`, `update`, `remove` or `clear`. The
+    /// The day's single drinks (`HydrationEntries`) and one change to them: `add`, `list`, `update`, `remove` or `clear`. The
     /// store takes the change first, so a failed write leaves the app's list as it was; without an action it is read.
     private static func drinks(_ args: [String: Any], day: String, store: WhoopStore) async throws -> Drinks {
         let old = HydrationEntries.decoded(Data((args["entries"] as? String ?? "").utf8))
@@ -92,6 +92,11 @@ enum CoreUserInputs {
         case "add":
             let at = (args["at"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } ?? Date()
             new = HydrationEntries.adding(old, amountMl: ml, at: at, id: id ?? UUID())
+        case "list":
+            // A widget's tap (`QuickLog.log`) has counted this drink into the day already; only the list still lacks it.
+            guard let id else { throw InputError.missingArgument }
+            let at = (args["at"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } ?? Date()
+            new = HydrationEntries.adding(old, amountMl: ml, at: at, id: id)
         case "update":
             guard let id else { throw InputError.missingArgument }
             new = HydrationEntries.updating(old, id: id, amountMl: ml)
@@ -107,7 +112,7 @@ enum CoreUserInputs {
             if old.isEmpty { new = DemoDataset.drinks(today: Date()).map { HydrationEntry(amountMl: $0.ml, loggedAt: $0.at) } }
         default: throw InputError.missingArgument
         }
-        if new != old, !["clear", "demo"].contains(args["action"] as? String) {
+        if new != old, !["clear", "demo", "list"].contains(args["action"] as? String) {
             try await store.adjustMetricSeries(by: HydrationEntries.change(from: old, to: new), day: day, key: "hydration",
                                                deviceId: "hydration")
         }

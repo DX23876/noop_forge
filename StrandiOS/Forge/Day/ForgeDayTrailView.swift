@@ -152,21 +152,21 @@ struct ForgeDayEntryCard: View {
     var quiet = false
     /// As tall as it lasted; nil is as tall as its words.
     var height: CGFloat?
+    /// Beside a name in large type a value leaves no room for a whole word: it stands under it.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let card = HStack(alignment: .firstTextBaseline, spacing: 10) {
             symbol.frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                if typeSize.isAccessibilitySize { value }
                 if let detail = entry.detail, !detail.isEmpty {
                     Text(verbatim: detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture).lineLimit(2)
                 }
             }
             Spacer(minLength: 4)
-            if let value = entry.value {
-                Text(verbatim: value).font(ForgeFont.figure(16)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
-            }
+            if !typeSize.isAccessibilitySize { value.layoutPriority(1) }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, minHeight: height.map { max(0, $0 - 24) }, alignment: .topLeading)
@@ -179,6 +179,13 @@ struct ForgeDayEntryCard: View {
                 .contentShape(Rectangle())
         } else {
             card.forgeCard(radius: ForgeRadius.inner, padding: 12)
+        }
+    }
+
+    @ViewBuilder private var value: some View {
+        if let value = entry.value {
+            Text(verbatim: value).font(ForgeFont.figure(16)).foregroundStyle(ForgeColor.text)
+                .lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.noop.BuildConfig
 import com.noop.NoopApplication
+import com.noop.analytics.HydrationStore
 import com.noop.core.CoreFasting
 import com.noop.core.CoreFood
 import com.noop.core.CoreInput
@@ -84,6 +85,7 @@ internal data class QuickLineShortcut(val title: String, val line: String)
 private sealed interface QuickLineUndo {
     data class Core(val receipt: JSONObject) : QuickLineUndo
     data class Caffeine(val id: String) : QuickLineUndo
+    data class Water(val id: String, val day: String) : QuickLineUndo
     data class Weight(val id: String) : QuickLineUndo
     data class Food(val ids: List<String>) : QuickLineUndo
     data class Workout(val row: WorkoutRow) : QuickLineUndo
@@ -322,6 +324,15 @@ private suspend fun store(app: Context, viewModel: AppViewModel, entry: QuickLin
     val said = entry.item.optJSONObject("entry") ?: return QuickLineOutcome.Failed
     val at = entry.at ?: (System.currentTimeMillis() / 1000)
     when (entry.card.str("route")) {
+        "water" -> {
+            // The day's list of single drinks is the app's (iOS `Repository.storeHydration`); the day page and the water page read it.
+            val ml = said.number("amount")?.roundToInt() ?: return QuickLineOutcome.Failed
+            return try {
+                HydrationStore.log(app, viewModel.repo, ml, at, entry.id)
+                CoreShadow.noteDataChanged()
+                QuickLineOutcome.Stored(QuickLineUndo.Water(entry.id, HydrationStore.dayKey(at)))
+            } catch (_: java.io.IOException) { QuickLineOutcome.Failed }
+        }
         "weight" -> {
             val kg = said.number("amount") ?: return QuickLineOutcome.Failed
             val id = CoreWeight.logWeighIn(app, kg, Instant.ofEpochSecond(at), null) ?: return QuickLineOutcome.Failed
@@ -372,6 +383,11 @@ private suspend fun store(app: Context, viewModel: AppViewModel, entry: QuickLin
 }
 
 private suspend fun takeBack(app: Context, viewModel: AppViewModel, undo: QuickLineUndo): Boolean = when (undo) {
+    is QuickLineUndo.Water -> try {
+        HydrationStore.delete(app, viewModel.repo, undo.id, undo.day)
+        CoreShadow.noteDataChanged()
+        true
+    } catch (_: java.io.IOException) { false }
     is QuickLineUndo.Caffeine -> { com.noop.ui.removeCaffeineIntake(app, undo.id); true }
     is QuickLineUndo.Weight -> CoreWeight.deleteWeight(app, undo.id).also { if (it) BodyMeasurementReminder.refresh(app) }
     is QuickLineUndo.Food -> CoreFood.delete(undo.ids).let { gone -> FoodHealthConnect.removed(app, gone); CoreShadow.noteDataChanged(); gone.isNotEmpty() }
@@ -381,7 +397,7 @@ private suspend fun takeBack(app: Context, viewModel: AppViewModel, undo: QuickL
 
 /** What follows a change of the core's store here: the water ring, the running fast's notification, the pages. */
 private fun changed(app: Context, receipt: JSONObject) {
-    if (!receipt.isNull("water") && receipt.has("water")) com.noop.analytics.HydrationStore.mutationSeq.value += 1
+    if (!receipt.isNull("water") && receipt.has("water")) HydrationStore.mutationSeq.value += 1
     if (receipt.str("started") != null || receipt.optJSONObject("stopped") != null) FastingNotification.follow(app, CoreFasting.state(app)?.running)
     CoreShadow.noteDataChanged()
 }

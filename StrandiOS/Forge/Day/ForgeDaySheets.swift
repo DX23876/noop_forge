@@ -74,6 +74,17 @@ struct ForgeDayEntrySheet: View {
         _note = State(initialValue: entry.detail ?? "")
     }
 
+    /// What the entry's figure is; the title above already names the entry.
+    private var valueName: String {
+        switch entry.kind {
+        case .workout: ForgeDayRing.name(.effort)
+        case .meal: String(localized: "Energy")
+        case .drinks, .caffeine: String(localized: "Amount")
+        case .night, .nap: String(localized: "Duration")
+        default: entry.title
+        }
+    }
+
     private var moves: Bool { ForgeDayTrailModel.canMove(entry, in: read) }
 
     var body: some View {
@@ -86,7 +97,7 @@ struct ForgeDayEntrySheet: View {
                     } else {
                         LabeledContent("Time") { Text(verbatim: times) }
                     }
-                    if let value = entry.value { LabeledContent { Text(verbatim: value) } label: { Text(verbatim: entry.title) } }
+                    if let value = entry.value { LabeledContent { Text(verbatim: value) } label: { Text(verbatim: valueName) } }
                     if entry.kind != .moment, let detail = entry.detail, !detail.isEmpty { Text(verbatim: detail).foregroundStyle(ForgeColor.secondary) }
                 }
                 if !entry.ahead, !around.isEmpty {

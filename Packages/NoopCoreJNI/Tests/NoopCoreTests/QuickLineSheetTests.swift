@@ -78,6 +78,25 @@ final class QuickLineSheetTests: XCTestCase {
         guard case .refused = QuickLineSheet.fill(item, field: "time", value: "\(Int(now.timeIntervalSince1970) + 7_200)", units: units, language: "en", now: now) else { return XCTFail() }
     }
 
+    /// A tap on an empty stretch of a day logs there: a line that names no time takes that moment, one that names a time keeps its own.
+    func testALineWithoutATimeTakesTheTappedMoment() async throws {
+        let store = try await WhoopStore.inMemory()
+        let tapped = Int(now.timeIntervalSince1970) - 2 * 86_400
+        for text in ["250 ml water", "1 coffee", "two large beers", "weighed 81.4 kg"] {
+            var read = await read(text, store)
+            QuickLineSheet.place(&read, at: tapped, units: units, language: "en", now: now)
+            let item = try XCTUnwrap(read.items.first)
+            XCTAssertEqual(item.at, tapped, text)
+            XCTAssertEqual(item.entry.when.day, LogicalDay.key(Date(timeIntervalSince1970: TimeInterval(tapped))), text)
+            XCTAssertEqual(read.cards.first?.at, tapped, text)
+            XCTAssertEqual(read.cards.first?.now, false, text)
+        }
+        var said = await read("250 ml water at 8 am", store)
+        let own = said.items.first?.at
+        QuickLineSheet.place(&said, at: tapped, units: units, language: "en", now: now)
+        XCTAssertEqual(said.items.first?.at, own)
+    }
+
     func testBeerIsStoredOnceAndTakenBack() async throws {
         let store = try await WhoopStore.inMemory()
         let read = await read("two large beers", store)

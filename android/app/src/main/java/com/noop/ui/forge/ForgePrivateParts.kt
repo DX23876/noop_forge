@@ -87,6 +87,7 @@ internal fun CoreAnswer.problem(): String? =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PrivateSheet(title: String, onDismiss: () -> Unit, act: String? = StudioText.t("Save"), enabled: Boolean = true, onSave: suspend () -> String? = { null },
+                          leave: String = StudioText.t("Cancel"),
                           content: @Composable ColumnScope.() -> Unit) {
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
@@ -100,7 +101,7 @@ internal fun PrivateSheet(title: String, onDismiss: () -> Unit, act: String? = S
                 content()
             }
             Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onDismiss) { Text(StudioText.t("Cancel"), color = Forge.colors.textSecondary) }
+                TextButton(onClick = onDismiss) { Text(leave, color = Forge.colors.textSecondary) }
                 if (saving) CircularProgressIndicator(Modifier.padding(horizontal = ForgeMetrics.space4).size(20.dp), color = Forge.colors.accent, strokeWidth = 2.dp)
                 else if (act != null) TextButton(enabled = enabled, onClick = {
                     saving = true

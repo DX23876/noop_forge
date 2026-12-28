@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -61,6 +62,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -192,11 +194,11 @@ internal fun ForgeDayPage(viewModel: AppViewModel, day: String, onBack: () -> Un
     val today = logicalDayNow().toString()
     val turn: (Long) -> Unit = { by -> LocalDate.parse(shown).plusDays(by).toString().let { if (it <= logicalDayNow().toString()) shown = it } }
     val revision = rememberDataKey("daily", "series", "sleep", "workouts")
-    val scores by produceState<Pair<String, CoreRead.Day>?>(null, shown, revision) {
+    val scores by produceState<Pair<String, CoreRead.Day?>?>(null, shown, revision) {
         val key = shown
         value = withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            val row = CoreRead.day(key) ?: return@withContext null
+            val row = CoreRead.day(key) ?: return@withContext key to null
             key to (TodayScores.resolve(context, LocalDate.parse(key))?.let { row.copy(charge = it.charge, rest = it.rest, effort = it.effort) } ?: row)
         }
     }
@@ -218,7 +220,8 @@ internal fun ForgeDayPage(viewModel: AppViewModel, day: String, onBack: () -> Un
             ForgeDayWeek(shown) { shown = it }
             ForgeDayTrail(viewModel, shown, undo, onOpen)
             // The rings stay on Today; here the scores are the first lines of what was measured.
-            ForgePastDayFacts(shown, row, viewModel, listsWorkouts = false) { score = it }
+            // A day without a stored row has nothing to list, so nothing seems to load.
+            if (row != null || scores?.first != shown) ForgePastDayFacts(shown, row, viewModel, listsWorkouts = false) { score = it }
         }
         ForgeScorePages(score, row, row?.charge, viewModel, shown.takeIf { it < today }, null) { score = null }
         ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
@@ -346,10 +349,10 @@ private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (
         page.rows.mapNotNull { row -> byId[row.entry]?.takeIf { it.id !in hidden }?.let { row.id to it.start / 60 } }
             .zipWithNext().filter { (a, b) -> a.second == b.second }.map { it.second.first }.toSet()
     }
-    Column(Modifier.fillMaxWidth().drawBehind {
+    Column(Modifier.fillMaxWidth().drawWithCache {
         val segments = page.rows.mapNotNull { row -> places[row.id]?.let { (top, bottom) -> DayTrailLine.Segment(row.from, row.to, top, bottom) } }
         val runs = DayTrailLine.runs(page, segments, 3.dp.toPx())
-        with(DayTrailLine) { drawDayTrail(runs, (timeWidth + LINE_WIDTH / 2).toPx(), ink) }
+        onDrawBehind { with(DayTrailLine) { drawDayTrail(runs, (timeWidth + LINE_WIDTH / 2).toPx(), ink) } }
     }) {
         page.rows.forEach { row ->
             val place = Modifier.fillMaxWidth().onGloballyPositioned { places[row.id] = it.positionInParent().y to it.positionInParent().y + it.size.height }
@@ -413,11 +416,15 @@ private fun ForgeDayEntryCard(entry: CoreDayPage.Entry, modifier: Modifier, quie
             .padding(horizontal = 12.dp, vertical = if (quiet) 8.dp else 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        // Beside a name in large type a value leaves no room for a whole word: it stands under it.
+        val under = LocalDensity.current.fontScale >= LARGE_TEXT
+        val value: @Composable () -> Unit = { entry.value?.let { Text(it, style = Forge.type.bodyNumber, color = ink.first, maxLines = 1) } }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(entry.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = ink.first)
+            if (under) value()
             entry.detail?.let { Text(it, style = Forge.type.footnote, color = ink.second, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
-        entry.value?.let { Text(it, style = Forge.type.bodyNumber, color = ink.first, maxLines = 1) }
+        if (!under) value()
     }
 }
 
@@ -446,7 +453,7 @@ private fun ForgeDayLogSheet(viewModel: AppViewModel, start: Long, onDone: () ->
     var at by remember { mutableStateOf(start) }
     val units = UnitPrefs.system(context)
     val cup = CoreWater.quick(units).cupMl
-    PrivateSheet(StudioText.t("Log"), onDismiss = onDone, act = null) {
+    PrivateSheet(StudioText.t("Log"), onDismiss = onDone, act = null, leave = StudioText.t("Done")) {
         PrivateMoment(StudioText.t("Time"), at) { at = it }
         ForgeQuickLineField(viewModel, coachOn = false, at = at, shortcuts = listOf(
             QuickLineShortcut("${StudioText.t("Water")} · ${CoreWater.drink(cup.toDouble(), units).let { "${it.value} ${it.unit}" }}", "$cup ml water"),
@@ -468,11 +475,19 @@ private fun ForgeDayEntrySheet(entry: CoreDayPage.Entry, around: CoreDayPage.Aro
     val clock = rememberClockFormatter()
     fun words(ts: Long) = Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(clock)
     val moves = canChange && entry.kind != "fast"
-    PrivateSheet(entry.title, onDismiss = onDismiss, act = StudioText.t("Save").takeIf { moves },
+    PrivateSheet(entry.title, onDismiss = onDismiss, act = StudioText.t("Save").takeIf { moves }, leave = if (moves) StudioText.t("Cancel") else StudioText.t("Done"),
                  onSave = { if (onMove(at)) null else StudioText.t("Not saved. Try again.") }) {
         if (moves) PrivateMoment(StudioText.t("Time"), at) { at = it }
         else Fact(StudioText.t("Time"), entry.end?.let { StudioText.t("%@ to %@", words(entry.start), words(it)) } ?: words(entry.start))
-        entry.value?.let { Fact(entry.title, it) }
+        entry.value?.let {
+            Fact(when (entry.kind) {
+                "workout" -> stringResource(R.string.forge_effort)
+                "meal" -> StudioText.t("Energy")
+                "drinks", "caffeine" -> StudioText.t("Amount")
+                "night", "nap" -> StudioText.t("Duration")
+                else -> entry.title
+            }, it)
+        }
         entry.detail?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
         if (around != null) {
             PrivateHeading(StudioText.t("Heart rate"))

@@ -7,7 +7,15 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**State on 2026-12-28, afternoon (local, nothing pushed).** The remaining open issues have code: 87 (4.0 fields of the raw stream,
+**State on 2026-12-28, evening (local, nothing pushed), branch `feature/day-trail`.** On top of the paragraph below: the Forge theme
+(`forge-heat`); the **day page** on both phones ("Show all" in Today's timeline, a past day), which draws the day along the wearer's
+pulse in the theme's own material (`trail` in the theme files, `DayTrail` and `DayPage` in the core): log at a time, move, delete with
+undo, the week above, planned training and bedtime as outlines. **Built-in themes are adjusted in place** (`ThemeAdjustment`: only the
+changes are stored, light and dark apart), shown as "Forge, adjusted" and reset; the rings can have colours of their own. Food and
+drink take their colour from the theme. Not part of it yet: free planning with a reminder or a repeat, an evening outlook. Not on the
+day page: coach notes, caffeine older than 48 hours, weigh-ins without a time, planned training without a time.
+
+**State on 2026-12-28, afternoon, older (local, nothing pushed).** The remaining open issues have code: 87 (4.0 fields of the raw stream,
 clock, data range), 119 (seventeen Android pages reload on their own data), 127 (a log line for beats that do not fit the Polar
 heart rate), 140 (own sleep midpoint, regular sleep times in Vitality), 141 (no beat difference across a recording hole), 142 (a log
 line that measures the HRV scale; the scale itself stays). 87 and 127 need a real strap, 142 real nights: they are not proven. 140

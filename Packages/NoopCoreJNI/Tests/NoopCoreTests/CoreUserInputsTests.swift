@@ -63,6 +63,14 @@ final class CoreUserInputsTests: XCTestCase {
         _ = try await run(["action": "clear"], "")
         sum = try await total()
         XCTAssertEqual(sum, 0)
+        // A widget's drink is counted already: it joins the list once and the day does not move.
+        let tapped = UUID().uuidString
+        let listed = try await run(["action": "list", "id": tapped, "ml": 250, "at": 1_793_000_000], "")
+        XCTAssertEqual(listed.drinks.first?["id"] as? String, tapped)
+        let twice = try await run(["action": "list", "id": tapped, "ml": 250, "at": 1_793_000_000], listed.entries)
+        XCTAssertEqual(twice.drinks.count, 1)
+        sum = try await total()
+        XCTAssertEqual(sum, 0)
         // The demo account's drinks: a list for the water it wrote itself, so the day does not move, and only once.
         let demo = try await run(["action": "demo"], "")
         XCTAssertGreaterThan(demo.drinks.count, 1)

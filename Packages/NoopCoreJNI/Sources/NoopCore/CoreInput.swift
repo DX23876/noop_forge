@@ -187,13 +187,7 @@ enum CoreInput {
             // {text, at?}: `at` is the moment for whatever says no time itself (the day page's tap on an empty hour).
             guard let text = args["text"] as? String else { return failed("no text in the request") }
             var read = await QuickLineSheet.read(text, store: store, language: args["lineLanguage"] as? String ?? language, units: units, now: now)
-            if let at = (args["at"] as? NSNumber)?.intValue {
-                for (index, item) in read.items.enumerated() where item.guessedTime && index < read.cards.count {
-                    guard case .item(let next) = QuickLineSheet.fill(item, field: QuickLineSheet.timeField, value: String(at), units: units, language: language, now: now) else { continue }
-                    read.items[index] = next
-                    read.cards[index] = QuickLineSheet.card(next, units: units, language: language)
-                }
-            }
+            if let at = (args["at"] as? NSNumber)?.intValue { QuickLineSheet.place(&read, at: at, units: units, language: language, now: now) }
             return CoreRead.json(read)
         }
         if op == "input.undo" {
