@@ -528,7 +528,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     Text(stringResource(R.string.forge_th_browse_starters), style = Forge.type.subhead,
                          color = Forge.colors.accent,
                          modifier = Modifier.background(Forge.colors.accent.copy(alpha = 0.15f), RoundedCornerShape(ForgeMetrics.mRadius))
-                             .clickable { page = TrainingPage.Starters }.padding(horizontal = 12.dp, vertical = 7.dp))
+                             .clickable(role = Role.Button) { page = TrainingPage.Starters }.padding(horizontal = 12.dp, vertical = 7.dp))
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -958,7 +958,7 @@ private fun StartChip(label: String, icon: ImageVector, modifier: Modifier = Mod
 /** A text button in the app tint (iOS tints the tab bar and plain buttons with the Charge colour). */
 @Composable
 private fun TintButton(label: String, icon: ImageVector? = null, onClick: () -> Unit) {
-    Row(Modifier.heightIn(min = ForgeMetrics.minHitTarget).clickable(onClick = onClick).padding(horizontal = ForgeMetrics.space1),
+    Row(Modifier.heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space1),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(20.dp))
@@ -971,7 +971,7 @@ private fun TintButton(label: String, icon: ImageVector? = null, onClick: () -> 
 /** One analysis destination (`analysisRow`): a cyan glyph, its title and what it covers, a chevron. */
 @Composable
 private fun AnalysisRow(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick)
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.cardPadding, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(icon, contentDescription = null, tint = ForgeTokens.StrandPalette.metricCyan.resolve(),
@@ -992,7 +992,7 @@ internal fun PanelButton(label: String, icon: ImageVector, onClick: () -> Unit) 
             .background(Forge.colors.surfaceTop, RoundedCornerShape(ForgeTokens.NoopButtonMetrics.cornerRadius.dp))
             .border(BorderStroke(ForgeMetrics.hairline, Forge.colors.divider.copy(alpha = 0.4f)),
                     RoundedCornerShape(ForgeTokens.NoopButtonMetrics.cornerRadius.dp))
-            .clickable(onClick = onClick).padding(horizontal = ForgeTokens.NoopButtonMetrics.hPadding.dp),
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeTokens.NoopButtonMetrics.hPadding.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(ForgeTokens.NoopButtonMetrics.iconSpacing.dp))
@@ -1006,7 +1006,7 @@ private fun InProgressCard(subtitle: String?, onResume: () -> Unit) {
         Text(stringResource(R.string.forge_th_in_progress), style = Forge.type.headline, color = Forge.colors.text)
         if (subtitle != null) Text(subtitle, style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Row(Modifier.fillMaxWidth().background(Forge.colors.trainingFill, RoundedCornerShape(ForgeMetrics.buttonRadius)).clickable(onClick = onResume)
+        Row(Modifier.fillMaxWidth().background(Forge.colors.trainingFill, RoundedCornerShape(ForgeMetrics.buttonRadius)).clickable(role = Role.Button, onClick = onResume)
                 .padding(vertical = ForgeMetrics.space3),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onTrainingAccent)
@@ -1058,7 +1058,7 @@ private fun QuickStartCard(todayTitles: List<String>, onStrength: () -> Unit, on
             }
             QuickStartDivider()
         }
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onAll).padding(vertical = ForgeMetrics.space2),
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onAll).padding(vertical = ForgeMetrics.space2),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(ICON_SIZE).background(Forge.colors.surface, CircleShape)
                     .border(BorderStroke(ForgeMetrics.hairline, Forge.colors.divider.copy(alpha = 0.35f)), CircleShape),
@@ -1094,7 +1094,7 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
                           icon: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).clickable(onClick = onStart), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).clickable(role = Role.Button, onClick = onStart), verticalAlignment = Alignment.CenterVertically) {
             icon()
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
@@ -1107,12 +1107,12 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
             }
         }
         if (onSettings != null) {
-            Box(Modifier.size(44.dp).clickable(onClick = onSettings), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Tune, stringResource(R.string.forge_th_workout_settings),
                      tint = Forge.colors.textSecondary, modifier = Modifier.size(20.dp))
             }
         }
-        Box(Modifier.size(44.dp).clickable(onClick = onStart), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onStart), contentAlignment = Alignment.Center) {
             Box(Modifier.size(32.dp).background(Forge.colors.accentFill, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onAccentFixed, modifier = Modifier.size(18.dp))
             }
@@ -1131,7 +1131,7 @@ private fun WeekStrip(week: List<CoreTraining.PlannedDay>, onDay: () -> Unit) {
                     Modifier.weight(1f)
                         .background(if (d.isToday) Forge.colors.accent.copy(alpha = 0.10f) else Color.Transparent,
                                     RoundedCornerShape(12.dp))
-                        .clickable(onClick = onDay).padding(vertical = 8.dp),
+                        .clickable(role = Role.Button, onClick = onDay).padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -1169,13 +1169,13 @@ private fun RoutineCard(routine: CoreTraining.Routine, onStart: () -> Unit, onEd
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
             Box(Modifier.height(34.dp).width(44.dp).background(Forge.colors.accentFill, RoundedCornerShape(17.dp))
-                    .clickable(onClick = onStart), contentAlignment = Alignment.Center) {
+                    .clickable(role = Role.Button, onClick = onStart), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PlayArrow, stringResource(R.string.forge_training_start_routine, routine.title),
                      tint = Forge.colors.onAccentFixed, modifier = Modifier.size(18.dp))
             }
             Box {
                 Box(Modifier.size(28.dp).border(BorderStroke(1.5.dp, Forge.colors.textSecondary), CircleShape)
-                        .clickable { menu = true }, contentAlignment = Alignment.Center) {
+                        .clickable(role = Role.Button) { menu = true }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_th_routine_options),
                          tint = Forge.colors.textSecondary, modifier = Modifier.size(16.dp))
                 }
@@ -1195,7 +1195,7 @@ private fun RoutineCard(routine: CoreTraining.Routine, onStart: () -> Unit, onEd
 
 @Composable
 private fun SessionRow(session: CoreTraining.Session, onOpen: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(session.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
                  maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1301,7 +1301,7 @@ private fun StarterPlans(onClose: () -> Unit) {
         PageTitle(stringResource(R.string.forge_th_starter_plans), onClose)
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
             starters.forEachIndexed { i, starter ->
-                Column(Modifier.fillMaxWidth().clickable {
+                Column(Modifier.fillMaxWidth().clickable(role = Role.Button) {
                     scope.launch { core(context) { CoreTraining.addStarter(starter.index) }; onClose() }
                 }.padding(horizontal = ForgeMetrics.cardPadding, vertical = 10.dp),
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1948,7 +1948,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).heightIn(min = 48.dp)
                             .background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.groupedRadius))
-                            .clickable { change { CoreTraining.addSet(exercise.id) } },
+                            .clickable(role = Role.Button) { change { CoreTraining.addSet(exercise.id) } },
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Add, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -2020,7 +2020,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 if (guides) guidedStep?.let { Guided(d, it) }
                 LoggerHeaderCard(figures, massUnits) { change { CoreTraining.togglePause() } }
                 strapNotice?.let { notice ->
-                    ForgeCard(Modifier.fillMaxWidth().clickable { strapNotice = null }, radius = ForgeMetrics.groupedRadius) {
+                    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { strapNotice = null }, radius = ForgeMetrics.groupedRadius) {
                         Text(notice, style = Forge.type.subhead, color = Forge.colors.text)
                     }
                 }
@@ -2286,7 +2286,7 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
                 ForgeModeSettings(detailMode) { onChanged() }
                 // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.
                 ForgeCard {
-                    Row(Modifier.fillMaxWidth().clickable { templatesOpen = true }.padding(vertical = 6.dp),
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { templatesOpen = true }.padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(templatesTitle, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
                         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textSecondary)

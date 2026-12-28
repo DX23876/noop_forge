@@ -1299,7 +1299,7 @@ internal enum class TileSize { Small, Medium }
 internal fun ForgeCardTile(icon: ImageVector, label: String, value: String?, unit: String, caption: String?,
                            tint: Color, foot: ForgeTileFoot? = null, trailing: String? = null, onOpen: () -> Unit) {
     ForgeTodayTile(icon, tint, label, value, unit, caption, stringResource(R.string.forge_no_data),
-                   dense = false, modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen), delta = trailing, trend = null,
+                   dense = false, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), delta = trailing, trend = null,
                    foot = foot)
 }
 
@@ -1913,7 +1913,7 @@ private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: B
     val rose = ForgeTokens.StrandPalette.metricRose.resolve()
     ForgeTodayTile(Icons.Rounded.MonitorHeart, rose, stringResource(R.string.forge_live), bpm?.toString(), "bpm",
                    if (bpm == null) stringResource(if (connected) R.string.forge_w_waiting_pulse else R.string.forge_w_strap_not_connected) else null,
-                   "", dense, modifier.clickable(onClick = onOpen), trend = curve)
+                   "", dense, modifier.clickable(role = Role.Button, onClick = onOpen), trend = curve)
 }
 
 /** iOS's `ForgeWaterWidget`: water today against the day's goal, in the wearer's unit, the week as the trend. */
@@ -1942,7 +1942,7 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
                        // Over two columns the week's drinks per day, over the days that have any.
                        if (detailed && drunk.isNotEmpty())
                            com.noop.core.StudioText.t("%@ a day", amount(drunk.average()).text) else null, "", dense,
-                       modifier.clickable(onClick = onOpen), trend = week.takeIf { it.size > 1 },
+                       modifier.clickable(role = Role.Button, onClick = onOpen), trend = week.takeIf { it.size > 1 },
                        foot = if (detailed && week.size > 1) ForgeTileFoot.Days(week, goal)
                               else goal?.let { ForgeTileFoot.Share((total ?: 0.0) / it) },
                        goalText = goal?.let { amount(it).value })
@@ -1959,7 +1959,7 @@ private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, 
     ForgeTodayTile(Icons.Rounded.HourglassBottom, tint, stringResource(R.string.forge_ageless_title), week?.let { years(it.age) },
                    stringResource(R.string.forge_w_years), week?.let { stringResource(R.string.forge_w_age_n, years(it.actualAge)) },
                    if (output != null) stringResource(R.string.forge_no_data) else "",
-                   dense, modifier.clickable(onClick = onOpen),
+                   dense, modifier.clickable(role = Role.Button, onClick = onOpen),
                    delta = if (detailed) week?.let { agelessGap(it.age - it.actualAge) } else null,
                    deltaTone = week?.let { if (it.age <= it.actualAge) "good" else "large" })
 }

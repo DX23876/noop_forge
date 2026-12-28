@@ -35,6 +35,7 @@ struct ForgeTodayView: View {
     @EnvironmentObject private var router: NavRouter
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     /// The ring style, so the pinned bar's dots take the coloured rings' colours when those are drawn.
     @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
@@ -340,10 +341,10 @@ struct ForgeTodayView: View {
                 ForgeTodayPinned(passed: ringsPassed, bar: pinnedBar)
             }
             .onChange(of: scrollToTopSignal) { _, _ in
-                withAnimation(.smooth) { proxy.scrollTo("forge-today-top", anchor: .top) }
+                withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-today-top", anchor: .top) }
             }
             .onChange(of: backToTop) { _, _ in
-                withAnimation(.smooth) { proxy.scrollTo("forge-today-top", anchor: .top) }
+                withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-today-top", anchor: .top) }
             }
         }
         .background(ForgeBackground(tab: .today, showsMotif: true))

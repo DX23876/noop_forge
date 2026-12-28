@@ -311,7 +311,7 @@ private fun TrendsShareMenu(canShareWeek: Boolean, onShareWeek: () -> Unit, onRe
 @Composable
 private fun TrendsMoreRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
@@ -427,7 +427,7 @@ private fun JumpRow(earliest: LocalDate, today: LocalDate, jumpDay: String?, onJ
     val colors = Forge.colors
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).clickable { open = true }.padding(horizontal = 4.dp, vertical = 6.dp),
+        Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).clickable(role = Role.Button) { open = true }.padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.EventAvailable, null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))

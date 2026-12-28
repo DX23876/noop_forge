@@ -186,7 +186,7 @@ struct ForgeTrainingView: View {
             }
             .onAppear { ForgePagerScroll.trainingPage = Self.index(of: page) }
             .onChange(of: scrollToTopSignal) { _, _ in
-                withAnimation(.smooth) { proxy.scrollTo("forge-training-top", anchor: .top) }
+                withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-training-top", anchor: .top) }
             }
         }
         .background(ForgeBackground(tab: .training))

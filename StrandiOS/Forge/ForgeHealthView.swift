@@ -20,6 +20,7 @@ struct ForgeHealthView: View {
     @WatchedRepository(.refresh, .data(.series), .data(.daily), .data(.body), .data(.profile)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Not read here: they redraw the tab when the wearer changes units, which re-keys the vitals snapshot.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
@@ -117,7 +118,7 @@ struct ForgeHealthView: View {
             .scrollIndicators(.hidden)
             .forgeDemoScrollAnchor()
             .onChange(of: scrollToTopSignal) { _, _ in
-                withAnimation(.smooth) { proxy.scrollTo("forge-health-top", anchor: .top) }
+                withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-health-top", anchor: .top) }
             }
         }
         .background(ForgeBackground(tab: .health))

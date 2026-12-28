@@ -901,7 +901,7 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
         }
     }
     val opens = StudioText.t("Opens the full-day heart rate timeline")
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClickLabel = opens) { open = true }.semantics(mergeDescendants = true) { }, wash = colors.heart) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = opens) { open = true }.semantics(mergeDescendants = true) { }, wash = colors.heart) {
         ForgeTileHeader(stringResource(R.string.forge_heart_rate), Icons.Rounded.Favorite, colors.heart)
         Spacer(Modifier.height(ForgeMetrics.space2))
         Column {
@@ -1005,7 +1005,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
         // The new design's card, as iOS's ForgeEnergyWidget: the total, one bar of its parts against a usual day, and each
         // part with its figure; before anything is measured one quiet line.
         val activeTint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
-        ForgeCard(Modifier.fillMaxWidth().clickable { open = true }, wash = activeTint) {
+        ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = true }, wash = activeTint) {
             ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (s.total == null) {
@@ -1046,7 +1046,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
         }
         return
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = true }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_ed_title), style = Forge.type.overline, color = Forge.colors.textSecondary,
                  modifier = Modifier.weight(1f))

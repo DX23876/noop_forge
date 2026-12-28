@@ -173,7 +173,7 @@ struct ForgeSleepView: View {
             .scrollIndicators(.hidden)
             .forgeDemoScrollAnchor()
             .onChange(of: scrollToTopSignal) { _, _ in
-                withAnimation(.smooth) { proxy.scrollTo("forge-sleep-top", anchor: .top) }
+                withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-sleep-top", anchor: .top) }
             }
         }
         .background(ForgeBackground(tab: .sleep))
@@ -317,6 +317,7 @@ struct ForgeSleepView: View {
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(ForgeColor.text)
+            .frame(minHeight: NoopButtonMetrics.minHitTarget)
             .contentShape(Rectangle())
             .onTapGesture { pickingNight = true }
             .accessibilityElement(children: .combine)
