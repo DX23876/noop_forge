@@ -41,6 +41,7 @@ struct ForgeTodayHero: View {
     var ringStyle: ScoreRingStyle?
 
     @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
+    @AppStorage(TodayScoreOrder.storageKey) private var orderRaw = ""
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// How much of the shared ring layout's size Today draws (owner, 2026-12-18).
@@ -71,12 +72,15 @@ struct ForgeTodayHero: View {
 
     /// Where the scores stand across the header, as parts of the row, for a tip that points at one. Nil where they do
     /// not stand beside each other: a tip there would point at nothing.
-    static func places(_ kind: ThemeHeaderScores) -> (charge: CGFloat, effort: CGFloat, rest: CGFloat)? {
+    static func places(_ kind: ThemeHeaderScores, order: [OrganicScoreMetric]) -> [OrganicScoreMetric: CGFloat]? {
+        let spots: [CGFloat]
         switch kind {
-        case .rings, .sentence: return (1 / 6, 0.5, 5 / 6)
-        case .large: return (0.5, smallShare / 2, 1 - smallShare / 2)
+        case .rings, .sentence: spots = [1 / 6, 0.5, 5 / 6]
+        // The first is the large one in the middle.
+        case .large: spots = [0.5, smallShare / 2, 1 - smallShare / 2]
         case .bars: return nil
         }
+        return Dictionary(uniqueKeysWithValues: zip(order, spots))
     }
 
     /// The usual ranges and the sentence over what Today already read.
@@ -89,30 +93,31 @@ struct ForgeTodayHero: View {
 
     // MARK: The kinds
 
-    private func rings(_ faces: Faces) -> some View {
+    private func rings(_ faces: [Face]) -> some View {
         // A little smaller than the shared layout (owner, 2026-12-18): the rings lead, but leave the page room.
         let diameter = LiquidHeroRingLayout.diameter(rowWidth: rowWidth) * Self.ringScale
         let hit = LiquidHeroRingLayout.hitDiameter(rowWidth: rowWidth) * Self.ringScale
         return clock { frame in
             HStack(alignment: .top, spacing: 0) {
-                ForEach(faces.all) { face in
+                ForEach(faces) { face in
                     ringCell(face, frame: frame, diameter: diameter, hit: hit).frame(maxWidth: .infinity)
                 }
             }
         }
     }
 
-    private func large(_ faces: Faces) -> some View {
+    /// The first of the wearer's order is the large one, the other two stand left and right of it.
+    private func large(_ faces: [Face]) -> some View {
         let width = rowWidth > 0 ? rowWidth : 340
         let big = min(200, width * Self.largeShare)
         let small = min(112, width * Self.smallShare)
         return clock { frame in
             HStack(alignment: .bottom, spacing: 0) {
-                ringCell(faces.effort, frame: frame, diameter: small, hit: small).frame(width: width * Self.smallShare)
-                ringCell(faces.charge, frame: frame, diameter: big, hit: big)
+                ringCell(faces[1], frame: frame, diameter: small, hit: small).frame(width: width * Self.smallShare)
+                ringCell(faces[0], frame: frame, diameter: big, hit: big)
                     .frame(maxWidth: .infinity)
                     .accessibilitySortPriority(1)
-                ringCell(faces.rest, frame: frame, diameter: small, hit: small).frame(width: width * Self.smallShare)
+                ringCell(faces[2], frame: frame, diameter: small, hit: small).frame(width: width * Self.smallShare)
             }
         }
     }
@@ -125,9 +130,9 @@ struct ForgeTodayHero: View {
         }
     }
 
-    private func bars(_ faces: Faces) -> some View {
+    private func bars(_ faces: [Face]) -> some View {
         VStack(spacing: 14) {
-            ForEach(faces.all) { face in link(face) { bar(face) } }
+            ForEach(faces) { face in link(face) { bar(face) } }
         }
         .padding(.horizontal, 10)
     }
@@ -151,7 +156,7 @@ struct ForgeTodayHero: View {
         .contentShape(Rectangle())
     }
 
-    private func sentence(_ faces: Faces) -> some View {
+    private func sentence(_ faces: [Face]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             sleepLink {
                 Text(verbatim: facts.words?.sentences.joined(separator: " ") ?? "")
@@ -168,7 +173,7 @@ struct ForgeTodayHero: View {
             let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                                                    : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
             row {
-                ForEach(faces.all) { face in
+                ForEach(faces) { face in
                     link(face) {
                         VStack(spacing: 2) {
                             HStack(spacing: 6) {
@@ -260,13 +265,6 @@ struct ForgeTodayHero: View {
 
     // MARK: The figures
 
-    private struct Faces {
-        let charge: Face
-        let effort: Face
-        let rest: Face
-        var all: [Face] { [charge, effort, rest] }
-    }
-
     /// One score as every kind shows it, apart from the frame a ring is drawn at.
     private struct Face: Identifiable {
         let metric: OrganicScoreMetric
@@ -287,22 +285,29 @@ struct ForgeTodayHero: View {
         var id: String { label }
     }
 
-    private var faces: Faces {
+    /// The three scores in the wearer's order.
+    private var faces: [Face] { TodayScoreOrder.resolve(orderRaw).map(face) }
+
+    private func face(_ metric: OrganicScoreMetric) -> Face {
         let whoop = facts.effortScale == .whoop
         // Charge takes the colour of its band, as Liquid Today and the widgets draw it: the colour says how recovered,
         // not only which score.
-        return Faces(
-            charge: face(.charge, label: DomainTheme.charge.productName, score: facts.charge, stored: facts.charge,
-                         band: facts.charge.map { ChargeBand.of(score: $0).word.lowercased(with: AppLanguage.activeLocale) },
-                         night: facts.chargeNight, usual: facts.words?.charge),
-            effort: face(.effort, label: DomainTheme.effort.productName, score: facts.effort, stored: facts.effortStored,
-                         maxValue: whoop ? 21 : 100, decimals: whoop ? 1 : 0,
-                         band: facts.effortTarget.flatMap { target in
-                             facts.effortStored.map { ForgeToday.effortWord($0, target: target) }
-                         }, usual: facts.words?.effort),
-            rest: face(.rest, label: DomainTheme.rest.productName, score: facts.rest, stored: facts.rest,
-                       band: facts.rest.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) },
-                       night: facts.restNight, usual: facts.words?.rest))
+        switch metric {
+        case .charge:
+            return face(.charge, label: DomainTheme.charge.productName, score: facts.charge, stored: facts.charge,
+                        band: facts.charge.map { ChargeBand.of(score: $0).word.lowercased(with: AppLanguage.activeLocale) },
+                        night: facts.chargeNight, usual: facts.words?.charge)
+        case .effort:
+            return face(.effort, label: DomainTheme.effort.productName, score: facts.effort, stored: facts.effortStored,
+                        maxValue: whoop ? 21 : 100, decimals: whoop ? 1 : 0,
+                        band: facts.effortTarget.flatMap { target in
+                            facts.effortStored.map { ForgeToday.effortWord($0, target: target) }
+                        }, usual: facts.words?.effort)
+        case .rest:
+            return face(.rest, label: DomainTheme.rest.productName, score: facts.rest, stored: facts.rest,
+                        band: facts.rest.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) },
+                        night: facts.restNight, usual: facts.words?.rest)
+        }
     }
 
     private func face(_ metric: OrganicScoreMetric, label: String, score: Double?, stored: Double?, maxValue: Double = 100,

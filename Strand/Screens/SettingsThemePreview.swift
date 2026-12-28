@@ -94,6 +94,7 @@ struct TodayPreviewTile: View {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage(ThemeHeaderScores.storageKey) private var headerRaw = ""
     @AppStorage(ScoreRingStyle.storageKey) private var ringRaw = ScoreRingStyle.followsTheme
+    @AppStorage(TodayScoreOrder.storageKey) private var orderRaw = ""
     @State private var picture: UIImage?
 
     private struct Input: Hashable {
@@ -101,6 +102,7 @@ struct TodayPreviewTile: View {
         let dark: Bool
         let header: ThemeHeaderScores
         let ring: String
+        let order: String
         let facts: String
         let size: String
     }
@@ -113,7 +115,7 @@ struct TodayPreviewTile: View {
         let isDark = dark ?? { switch theme.scheme { case .dark: true; case .light: false; case .system: colorScheme == .dark } }()
         let kind = header ?? ThemeHeaderScores.resolve(headerRaw, proposed: (theme.header ?? .standard).scores)
         let shrink = height / pageHeight
-        let input = Input(theme: theme, dark: isDark, header: kind, ring: ringRaw,
+        let input = Input(theme: theme, dark: isDark, header: kind, ring: ringRaw, order: orderRaw,
                           facts: String(describing: facts), size: "\(pageHeight)|\(height)|\(displayScale)")
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         ZStack {

@@ -209,8 +209,8 @@ extension AICoachEngine {
 }
 
 extension AICoachEngine {
-    /// The coach's part in logging a cart (`FoodCartLog`), the same on iOS and in the Android core: missing
-    /// vitamins and minerals before the save when the wearer asked for that, what each product is made of after it.
+    /// The coach's part in logging a cart (`FoodCartLog.complete`), the same on iOS and in the Android core, after the
+    /// save: missing vitamins and minerals when the wearer asked for that, then what each product is made of.
     func foodCartLogCoach(store: WhoopStore, fillGaps: Bool) -> FoodCartLog.Coach {
         let coach = self
         var gaps: (@Sendable ([FoodItem]) async -> [FoodItem])?

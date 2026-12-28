@@ -318,7 +318,7 @@ private suspend fun store(app: Context, viewModel: AppViewModel, entry: QuickLin
         "food" -> {
             val line = entry.item.optJSONObject("line") ?: return QuickLineOutcome.Failed
             val food = line.optJSONObject("item")?.let(CoreFood::item) ?: return QuickLineOutcome.Failed
-            val logged = CoreFood.logCart(listOf(CoreFood.CartLine(food, line.optDouble("grams"), line.str("portionLabel"))), at, null)
+            val logged = CoreFood.logCart(listOf(CoreFood.CartLine(food, line.optDouble("grams"), line.str("portionLabel"))), at, null).entries
             if (logged.isEmpty()) return QuickLineOutcome.Failed
             if (entry.swapped) CoreFood.choose(line.optString("word"), food.id, "meal")
             FoodHealthConnect.wrote(app, logged)

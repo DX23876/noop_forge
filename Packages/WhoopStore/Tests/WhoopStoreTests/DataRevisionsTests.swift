@@ -1,5 +1,6 @@
 import XCTest
 import GRDB
+import StrandTraining
 @testable import WhoopStore
 
 final class DataRevisionsTests: XCTestCase {
@@ -65,6 +66,41 @@ final class DataRevisionsTests: XCTestCase {
         XCTAssertEqual(DataRevisions.kind(ofTable: "dailyMetric"), .daily)
         XCTAssertNil(DataRevisions.kind(ofTable: "rrInterval"))
         XCTAssertNil(DataRevisions.kind(ofTable: "cursors"))
+    }
+
+    /// Typing a set saves the running workout again and again; the training pages must not reload for it.
+    func testEditingTheRunningWorkoutCountsOnlyItsStartAndEnd() async throws {
+        let store = try await WhoopStore.inMemory()
+        let before = store.dataRevisions.strength
+        var draft = WorkoutDraft(title: "Push", startedAt: 1_000, plannedDay: "2026-12-28")
+        try await store.saveWorkoutDraft(draft)
+        XCTAssertEqual(store.dataRevisions.strength, before + 1, "a session started")
+        for second in 1...5 {
+            draft.updatedAt += second
+            try await store.saveWorkoutDraft(draft)
+        }
+        XCTAssertEqual(store.dataRevisions.strength, before + 1, "its edits are nobody else's news")
+        let stored = try await store.workoutDraft()
+        XCTAssertEqual(stored?.updatedAt, draft.updatedAt, "and they are still saved")
+        try await store.deleteWorkoutDraft(id: draft.id)
+        XCTAssertEqual(store.dataRevisions.strength, before + 2, "the session is gone")
+    }
+
+    func testTheHealthRecordOfAFoodEntryIsNoNewFood() async throws {
+        let store = try await WhoopStore.inMemory()
+        let totals: FoodNutrientValues = ["energy_kcal": 100]
+        let entries = ["a", "b"].map {
+            FoodLogEntry(id: $0, loggedAt: 1_000, day: "2026-12-28", foodId: "bls:X", name: $0, grams: 100, per100g: totals,
+                         totals: totals, origin: .search, createdAt: 0, updatedAt: 0)
+        }
+        _ = try await store.saveFoodLogEntries(entries)
+        let shown = store.dataRevisions.food
+        _ = try await store.foodLogEntries(from: "2026-12-28", to: "2026-12-28")
+        try await store.setFoodLogHealthIds(["a": "h1", "b": "h2"])
+        try await store.setFoodLogHealthId(entryId: "b", healthId: "h3")
+        XCTAssertEqual(store.dataRevisions.food, shown)
+        let stored = try await store.foodLogEntries(from: "2026-12-28", to: "2026-12-28")
+        XCTAssertEqual(stored.map(\.healthId), ["h1", "h3"], "a later read still sees the ids")
     }
 
     func testTheStoreCountsItsOwnWrites() async throws {

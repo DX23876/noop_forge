@@ -145,6 +145,8 @@ object BackupSettingsCodec {
         // How the wearer arranged the app (2026-12-27): Today's header, the page on the free place of the tab bar, the
         // strength of the phone's vibration, the timeline and the cards on Today. Never set, they are not written.
         "today.header" to Kind.STRING,
+        // The order the three scores stand in ("effort,charge,rest").
+        "today.scoreOrder" to Kind.STRING,
         "tabs.choice" to Kind.STRING,
         "haptics.level" to Kind.STRING,
         "today.showsTimeline" to Kind.BOOL,
@@ -231,7 +233,7 @@ object BackupSettingsBridge {
                                             "fitness.selfTests", "training.equipmentProfiles",
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers",
                                             "sleep.freeDays", "training.favoriteExerciseIds",
-                                            "today.header", "tabs.choice", "haptics.level",
+                                            "today.header", "today.scoreOrder", "tabs.choice", "haptics.level",
                                             "food.goal.nutrients", "food.charts")
     /** Whitelisted switches and where `noop_prefs` keeps them. */
     internal val BOOL_KEYS = mapOf("today.showsTimeline" to "forge.today.showsTimeline",

@@ -9,7 +9,7 @@ import org.junit.Test
 class CoreRevisionsTest {
     /** Every operation that writes food, whichever page calls it, has the counters read again. */
     @Test fun `a write of food is followed by a look at the counters`() {
-        val writes = listOf("food.logCart", "coach.foodLogCart", "coach.foodClassifyKept", "food.quick", "food.edit", "food.delete",
+        val writes = listOf("food.logCart", "coach.foodCartComplete", "coach.foodClassifyKept", "food.quick", "food.edit", "food.delete",
             "food.copy", "food.repeatDays", "food.saveOwn", "food.deleteOwn", "food.correct", "food.makeRecipe", "food.deleteRecipe",
             "food.setFavourite", "food.saveMeal", "food.deleteMeal", "food.logMeal", "food.blockLog", "food.potKeepDish",
             "food.potLog", "food.portionDelete", "food.potRefill", "food.potSplit", "food.potChange", "food.potDelete",

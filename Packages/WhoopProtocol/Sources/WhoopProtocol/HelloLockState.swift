@@ -12,8 +12,8 @@ import Foundation
 /// read 2026-12-19), not from any vendor code. In its body numbering the revision is at 0, the error byte at
 /// 103 and the counter (u32, little endian) at 107; NOOP's `pay` starts two bytes earlier (`resp_seq` and
 /// `result`), which the serial at `pay[16]` (body 14) and the version at `pay[93]` (body 91) confirm.
-/// Unvalidated on a NOOP capture until a strap log shows it: until then the state is logged and shown, and
-/// nothing gates on it.
+/// Not validated on a NOOP capture: a strap that handed over its night has reported the locked bit (2026-12-28).
+/// So nothing may call a strap locked from this alone; `StrapHistoryAccess` weighs it against what arrived.
 public struct HelloLockState: Equatable, Sendable {
     public enum State: String, Sendable {
         case locked, unlocked

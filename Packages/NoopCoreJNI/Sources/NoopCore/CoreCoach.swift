@@ -31,7 +31,7 @@ enum CoreCoach {
         "coach.send", "coach.sendPhoto", "coach.brief", "coach.regenerate", "coach.deeper", "coach.card",
         "coach.morning", "coach.morning.set", "coach.morning.confirmWake", "coach.morning.decide",
         "coach.plan.compare", "coach.messages.compose", "coach.notes.run", "coach.notes.speaks", "coach.note.answer", "coach.note.rewrite",
-        "coach.explain", "coach.foodLogCart", "coach.foodAheadEat", "coach.foodClassifyKept", "coach.foodCart",
+        "coach.explain", "coach.foodCart",
     ]
 
     /// The engine for this store and strap, made on first use and kept for the process, so the transcript and a
@@ -104,26 +104,15 @@ enum CoreCoach {
         if op == "coach.today" { return CoreRead.json(await TodayCoachCard(reader: reader)) }
         if op == "coach.checkin" { return CoreRead.json(await CheckInState(reader: reader, fixedMinutes: args["fixedMinutes"] as? Int ?? 480)) }
         let coach = await engine(reader: reader, settings: hostSettings(args), fresh: freshDataOps.contains(op))
-        if op == "coach.foodLogCart" {
-            // A cart logged with the coach on: the one sequence iOS runs too (`FoodCartLog`), with the coach's
-            // gap filling before the save when the wearer asked for it (`fillGaps`) and its classification after
-            // the save, which runs on and is read on the page's next load.
-            guard let lines = CoreFood.cartLines(args) else { return #"{"error":"invalid"}"# }
-            let at = Date(timeIntervalSince1970: (args["at"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970)
-            let meal = (args["meal"] as? String).flatMap(FoodLog.MealKind.init(rawValue:))
+        if op == "coach.foodCartComplete" {
+            // The coach's part in a cart `food.logCart` or `food.aheadEat` has saved (`FoodCartLog.complete`): Kotlin asks
+            // for it in the background, once the page shows the meal. Answers the restated entries beside the ones they
+            // replaced, for Health Connect.
             let store = reader.store
-            guard let logged = await FoodCartLog.log(lines, at: at, meal: meal, store: store,
-                                                     coach: coach.foodCartLogCoach(store: store,
-                                                                                   fillGaps: args["fillGaps"] as? Bool ?? false))
-            else { return #"{"error":"invalid"}"# }
-            return CoreRead.json(["entries": logged.entries.map(CoreFood.EntryWire.init)])
-        }
-        if op == "coach.foodAheadEat" {
-            // Planned foods confirmed as eaten, with the coach's part as for a cart.
-            let store = reader.store
-            return await CoreFoodMore.eatAhead(args["ids"] as? [String] ?? [],
-                                               coach: coach.foodCartLogCoach(store: store, fillGaps: args["fillGaps"] as? Bool ?? false),
-                                               store: store)
+            guard let logged = await CoreFoodCarts.shared.take(args["cart"] as? String ?? "") else { return #"{"error":"notFound"}"# }
+            let done = await FoodCartLog.complete(logged, store: store, coach: coach.foodCartLogCoach(
+                store: store, fillGaps: args["fillGaps"] as? Bool ?? false))
+            return CoreRead.json(CoreFoodCarts.CompletedWire(done))
         }
         if op == "coach.foodClassifyKept" {
             // The wearer's own foods kept before the coach classified products, once each, a few per call

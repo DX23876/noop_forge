@@ -66,7 +66,12 @@ final class ActiveSessionController: ObservableObject {
     @Published private(set) var routinesRevision = 0
     /// Offered when a strength session is requested without a plan chosen yet.
     @Published var isChoosingStrengthStart = false
-    @Published private(set) var context = TrainingStartContext()
+    @Published private(set) var context = TrainingStartContext() {
+        didSet { exercisesById = context.exerciseById }
+    }
+    /// The context's exercises by id. The logger names every exercise and set on each redraw; walking the library's
+    /// 1,300 entries for each of them made typing a number slow.
+    private(set) var exercisesById: [String: TrainingExercise] = [:]
     @Published private(set) var contextLoaded = false
     @Published var errorMessage: String?
     /// Shown once when a live cardio session could not run as a system workout because Health does not
@@ -200,6 +205,9 @@ final class ActiveSessionController: ObservableObject {
         present()
     }
     func minimize() { isPresented = false }
+
+    /// The strap's pulse now, for a screen that asks for it without being redrawn by everything the app model announces.
+    var strapBpm: Int? { app.bpm }
 
     // MARK: - Context
 

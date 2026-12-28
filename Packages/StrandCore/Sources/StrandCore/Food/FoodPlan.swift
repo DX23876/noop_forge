@@ -131,7 +131,7 @@ public enum FoodPlan {
 
     /// Logs planned foods of one meal as eaten and removes their plan: with that meal when it is logged already, else
     /// now or at its usual hour (`FoodAddSlot`). Nil, and the plan stays, when nothing was stored.
-    public static func eat(store: WhoopStore, ids: [String], coach: FoodCartLog.Coach? = nil, now: Date = Date()) async -> FoodCartLog.Logged? {
+    public static func eat(store: WhoopStore, ids: [String], now: Date = Date()) async -> FoodCartLog.Logged? {
         let items = (try? await store.takeFoodPlan(ids: ids)) ?? []
         guard let first = items.first else { return nil }
         guard let kind = FoodLog.MealKind(rawValue: first.meal), canEat(first.day, now: now),
@@ -142,11 +142,12 @@ public enum FoodPlan {
         let logged = FoodLog.meals((try? await store.foodLogEntries(from: first.day, to: first.day)) ?? [])
         let slot = logged.last { $0.kind == kind }.map(FoodAddSlot.joining) ?? .empty(kind, day: first.day, now: now)
         let lines = items.map { FoodCartLog.Line(item: food(for: $0), grams: $0.grams, portionLabel: $0.portionLabel) }
+        guard let done = await FoodCartLog.log(lines, at: slot.at, meal: slot.mark, store: store, now: now) else {
+            _ = try? await store.saveFoodPlan(items)
+            return nil
+        }
         // A food without an id is no product the coach could keep anything about.
-        let done = await FoodCartLog.log(lines, at: slot.at, meal: slot.mark, store: store,
-                                         coach: items.contains { $0.foodId == nil } ? nil : coach, now: now)
-        if done == nil { _ = try? await store.saveFoodPlan(items) }
-        return done
+        return items.contains { $0.foodId == nil } ? .init(entries: done.entries, kept: [], originals: []) : done
     }
 
     static func food(for item: FoodPlanItem) -> FoodItem {

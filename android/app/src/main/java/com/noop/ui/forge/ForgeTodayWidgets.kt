@@ -805,7 +805,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                             // Held, a tile starts the editor, as on iOS; a plain tap still opens its page.
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                val held = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                val held = withTimeoutOrNull(ARRANGE_HOLD_MS) {
                                     while (true) {
                                         val e = awaitPointerEvent(PointerEventPass.Initial)
                                         val c = e.changes.firstOrNull { it.id == down.id } ?: break

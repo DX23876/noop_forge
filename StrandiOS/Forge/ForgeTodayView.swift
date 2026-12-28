@@ -41,6 +41,8 @@ struct ForgeTodayView: View {
     @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
     /// The wearer's way to see the scores at the top; empty follows the theme.
     @AppStorage(ThemeHeaderScores.storageKey) private var headerRaw = ""
+    /// The order the scores stand in, for the tips that point at one.
+    @AppStorage(TodayScoreOrder.storageKey) private var orderRaw = ""
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
@@ -270,7 +272,7 @@ struct ForgeTodayView: View {
                             VStack(spacing: 8) {
                                 hero
                                     // Holding the rings starts the tile editor too, for a page with no tile to hold.
-                                    .highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in startEditingWidgets() })
+                                    .highPriorityGesture(LongPressGesture(minimumDuration: ForgeArrangeHold.seconds).onEnded { _ in startEditingWidgets() })
                                     .onGeometryChange(for: Bool.self) { $0.frame(in: .named("forge-today")).maxY < 40 } action: { hidden in
                                         withAnimation(.easeOut(duration: 0.2)) { ringsPassed.gone = hidden }
                                     }
@@ -1153,9 +1155,11 @@ struct ForgeTodayView: View {
             let middle = rowWidth > 0 ? (8 + rowWidth * place) / (rowWidth + 16) : place
             return .init(place: middle, tint: ringDotTint(metric, score: score))
         }
-        guard let places = ForgeTodayHero.places(headerKind) else { return .init() }
-        return .init(charge: ring(.charge, chargeScore, places.charge), effort: ring(.effort, effortScore, places.effort),
-                     rest: ring(.rest, restScore, places.rest))
+        guard let places = ForgeTodayHero.places(headerKind, order: TodayScoreOrder.resolve(orderRaw)) else { return .init() }
+        func at(_ metric: OrganicScoreMetric, _ score: Double?) -> ForgeMessageRings.Ring? {
+            places[metric].flatMap { ring(metric, score, $0) }
+        }
+        return .init(charge: at(.charge, chargeScore), effort: at(.effort, effortScore), rest: at(.rest, restScore))
     }
 
     /// A tap on the card. What the inbox knows a place for opens as it does there; the rest has a page

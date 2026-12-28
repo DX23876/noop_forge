@@ -665,26 +665,31 @@ final class AppModel: ObservableObject {
         // we just stop re-doing it dozens of times mid-download. removeDuplicates() still drops a slice that
         // stamped an identical second; the trailing refresh after a real change is never dropped.
         // A locked strap is said once, loudly, in the message list (`AppMessageKind.strapLocked`), and taken back
-        // only when the strap itself says it is unlocked and history arrives; a dropped link proves nothing.
-        live.$strapLockState.combineLatest(live.$historySyncExperimental)
+        // when its history arrives after all or the strap says it is unlocked; a dropped link proves nothing.
+        live.$strapLockState.combineLatest(live.$historySyncExperimental, live.$historyArrivedAt, live.$historyAsked)
             .removeDuplicates { $0 == $1 }
-            .sink { [weak self] lock, empty in
+            .sink { [weak self] lock, empty, arrived, asked in
                 guard let self else { return }
                 let access = StrapHistoryAccess.assess(isWhoop5: self.ble.isWhoop5,
                                                        lockState: lock, historyEmpty: empty,
-                                                       firmware: self.live.strapFirmware)
+                                                       firmware: self.live.strapFirmware, arrivedAt: arrived, asked: asked,
+                                                       now: Int(Date().timeIntervalSince1970))
                 // Only the strap's own word: an empty offload has other causes (`StrapHistoryAccess.heldBack`).
                 if access == .locked {
                     AppMessageNotifier.raise(.strapLocked, words: AppMessageText.strapLocked(), id: AppMessageKind.strapLocked.rawValue)
-                } else if lock == "unlocked", !empty {
+                } else if lock != nil, access == .open {
                     AppMessageNotifier.withdraw(.strapLocked)
                 }
             }
             .store(in: &hrCancellables)
         // The moment a 5/MG is found to hold its history back, score from the live data at once rather
         // than at the next idle tick.
-        live.$historySyncExperimental.combineLatest(live.$strapLockState)
-            .map { empty, lock in empty || lock == "locked" }
+        live.$historySyncExperimental.combineLatest(live.$strapLockState, live.$historyArrivedAt, live.$historyAsked)
+            .map { [weak self] empty, lock, arrived, asked in
+                empty || StrapHistoryAccess.assess(isWhoop5: self?.ble.isWhoop5 ?? false, lockState: lock, historyEmpty: empty,
+                                                   firmware: nil, arrivedAt: arrived, asked: asked,
+                                                   now: Int(Date().timeIntervalSince1970)) == .locked
+            }
             .removeDuplicates()
             .filter { $0 }
             .sink { [weak self] _ in Task { [weak self] in await self?.runAnalysisWithoutSyncIfDue() } }
@@ -1207,7 +1212,7 @@ final class AppModel: ObservableObject {
         let heldKey = "analysis.withoutSync.heldBackAt"
         let now = Date().timeIntervalSince1970
         let last = UserDefaults.standard.object(forKey: key) as? Double
-        let heldBack = live.historySyncExperimental || live.strapLockState == "locked"
+        let heldBack = live.historySyncExperimental || StrapHistoryAccess.current(live, isWhoop5: ble.isWhoop5) == .locked
         // Remembered past the link, which resets the flag on every disconnect.
         if heldBack { UserDefaults.standard.set(now, forKey: heldKey) }
         guard AnalysisWithoutSync.isDue(now: now, historyEmpty: heldBack, lastSyncedAt: live.lastSyncedAt,

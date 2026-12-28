@@ -6,8 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,14 +20,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.noop.R
 import com.noop.core.CoreTodayHeader
 import com.noop.core.StudioText
 import com.noop.data.DailyMetric
@@ -114,7 +120,32 @@ internal fun TodayHeaderChoice() {
                          columns = 2) { kind ->
                 TodayPreviewTile(kind.ordinal, header = kind, height = 146.dp, pageHeight = 400.dp, facts = facts)
             }
+            Text(StudioText.t("Order of the scores"), style = Forge.type.body, color = Forge.colors.text)
+            Text(StudioText.t("With one large ring, the first score is the large one."), style = Forge.type.caption,
+                 color = Forge.colors.textSecondary)
+            val names = mapOf("charge" to stringResource(R.string.forge_charge), "effort" to stringResource(R.string.forge_effort),
+                              "rest" to stringResource(R.string.forge_rest))
+            PictureTiles(TodayScoreOrder.all, selected = { it == TodayScoreOrderPref.order(context) }, tint = Forge.colors.accent,
+                         label = { order -> order.mapNotNull(names::get).joinToString(", ") },
+                         onSelect = { TodayScoreOrderPref.set(context, it) }, height = 40.dp, columns = 2) { order ->
+                TodayScoreOrderPicture(order, TodayHeaderPref.kind(context), facts.charge)
+            }
         }
+    }
+}
+
+/** The three scores as small rings where they will stand (iOS `TodayScoreOrderPicture`). */
+@Composable
+private fun TodayScoreOrderPicture(order: List<String>, kind: ThemeHeaderScores, charge: Double?) {
+    val colors = Forge.colors
+    @Composable fun ring(score: String, size: Dp) {
+        val tint = when (score) { "charge" -> charge?.let { colors.chargeRing(it) } ?: colors.charge; "effort" -> colors.effort; else -> colors.rest }
+        Box(Modifier.size(size).border(4.dp, tint, CircleShape))
+    }
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (kind == ThemeHeaderScores.LARGE) { ring(order[1], 18.dp); ring(order[0], 32.dp); ring(order[2], 18.dp) }
+        else order.forEach { ring(it, 24.dp) }
     }
 }
 

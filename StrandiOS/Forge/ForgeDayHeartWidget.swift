@@ -20,6 +20,8 @@ struct ForgeDayHeartReading {
     /// From last night's onset, else midnight, to the clock of the read.
     let window: ClosedRange<Date>
     let summary: DayHeartSummary?
+    /// Where nothing was measured, and why.
+    var gaps: [ChartGapMark] = []
 
     /// Same reads and selection as the Deep Timeline's annotations (`FullDayChartView.reloadAnnotations`):
     /// on-device and imported sleeps, the longest one overlapping today as the night, never a nap; the
@@ -49,13 +51,23 @@ struct ForgeDayHeartReading {
             .result.timeline ?? []
         let resting = repo.days.last { $0.day == Repository.localDayKey(now) }?.restingHr.map(Double.init)
         let samples = fetched.map { (ts: $0.ts, bpm: $0.bpm) }
-        return ForgeDayHeartReading(
+        var reading = ForgeDayHeartReading(
             samples: samples, night: night,
             workouts: OverviewHRChart.workouts(workouts, overlapping: window), window: window,
             summary: DayHeartSummary.make(
                 samples: samples,
                 sleep: night.map { Int($0.start.timeIntervalSince1970)...Int($0.end.timeIntervalSince1970) },
                 restingBpm: resting, stress: stress, now: Int(now.timeIntervalSince1970)))
+        let facts = await repo.chartGapFacts(from: window.lowerBound, to: window.upperBound)
+        reading.gaps = ChartGaps.marks(reading.trendPoints, kind: .pulse, window: window, spacing: 300, facts: facts)
+        // A read cut short by the next one may have found nothing: only a finished one is kept.
+        if !Task.isCancelled { ForgeDayHeartMemory.keep(reading, strap: repo.deviceId, now: now) }
+        return reading
+    }
+
+    /// The banked averages as a chart draws them.
+    var trendPoints: [TrendPoint] {
+        samples.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
     }
 
     private static func hoursMinutes(_ seconds: Int) -> String {
@@ -235,17 +247,22 @@ struct ForgeDayHeartWidget: View {
 
     private static func whole(_ v: Double?) -> String { v.map { String(Int($0.rounded())) } ?? "–" }
 
+    /// The curve as far as it was last drawn stands at once, the read behind it brings the rest.
     private func reload() async {
+        if window == nil, let last = ForgeDayHeartMemory.last(strap: repo.deviceId) { show(last) }
         let day = await ForgeDayHeartReading.load(repo: repo)
         guard !Task.isCancelled else { return }
-        points = day.samples.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
+        show(day)
+        await companions.load([.hrv, .breathing, .movement, .stress], repo: repo, from: day.window.lowerBound, to: day.window.upperBound)
+    }
+
+    private func show(_ day: ForgeDayHeartReading) {
+        points = day.trendPoints
         sleepSpan = day.night
         workoutSpans = day.workouts
         window = day.window
         summary = day.summary
-        let facts = await repo.chartGapFacts(from: day.window.lowerBound, to: day.window.upperBound)
-        gaps = ChartGaps.marks(points, kind: .pulse, window: day.window, spacing: 300, facts: facts)
-        await companions.load([.hrv, .breathing, .movement, .stress], repo: repo, from: day.window.lowerBound, to: day.window.upperBound)
+        gaps = day.gaps
     }
 
     /// Whole tens around the day's range, so a resting day and a race day both fill the card.

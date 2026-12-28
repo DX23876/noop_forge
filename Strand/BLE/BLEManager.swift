@@ -3300,6 +3300,16 @@ public final class BLEManager: NSObject, ObservableObject {
         // never a fresh `backfiller.sessionRowsPersisted` re-read that a re-kicked session / trailing frames
         // could have mutated across the offload boundary.
         let persistedSensorRows = (backfiller?.sessionRowsPersisted ?? 0) > 0
+        // Whatever ended the session: rows that landed prove the strap hands over its history (`StrapHistoryAccess`). A full
+        // night often ends on the idle timeout, so the per-strap stamp is written here too and not only on a completion.
+        if persistedSensorRows {
+            let landed = Date().timeIntervalSince1970
+            if let key = LastSyncAttribution.writeHealthPrefKey(peripheralId: peripheral?.identifier.uuidString, kind: "lastWriteOkAt") {
+                UserDefaults.standard.set(landed, forKey: key)
+            }
+            state.historyArrivedAt = Int(landed)
+        }
+        if reason == "HISTORY_COMPLETE" || reason == "timeout" { state.historyAsked = true }
         if persistedSensorRows { consecutiveEmptyOffloads = 0 }
         else if consecutiveAutoContinues == 0 { consecutiveEmptyOffloads += 1 }
         if reason == "HISTORY_COMPLETE" {
@@ -7243,6 +7253,10 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // registry device (it observes this and calls registry.setPeripheralId). Additive observation
         // only — BLEManager stays decoupled from the store and the connect flow below is unchanged.
         connectedPeripheralUUID = peripheral.identifier.uuidString
+        // Before the hello can say "locked": what this strap already handed over decides whether that is believed.
+        state.historyArrivedAt = LastSyncAttribution
+            .writeHealthPrefKey(peripheralId: peripheral.identifier.uuidString, kind: "lastWriteOkAt")
+            .flatMap { UserDefaults.standard.object(forKey: $0) as? Double }.map { Int($0) }
         // Remembered across launches for `connectCore`'s background path: a process iOS launched off-screen
         // (the Sync Strap shortcut, a state-restoration relaunch) reconnects by identifier, not by scan.
         UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: Self.lastConnectedPeripheralKey)
@@ -7617,6 +7631,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         state.batteryMv = nil         // #592: a stale pack voltage must not outlive the link
         state.strapFirmware = nil     // a stale firmware version must not outlive the link
         state.strapLockState = nil
+        state.historyAsked = false
         state.extendedBatteryProbe = nil  // #592: drop a stale probe result on disconnect
         state.bodyLocationProbe = nil     // #690: drop a stale probe result on disconnect
         state.featureFlagProbe = nil      // #761: drop a stale probe result on disconnect

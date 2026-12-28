@@ -141,7 +141,7 @@ fun DevicesScreen(
     val live by viewModel.live.collectAsStateWithLifecycle()
     // Whether the active strap gives its history (`strap.historyAccess`), read off the main thread: it is a core call.
     val historyAccess by androidx.compose.runtime.produceState<String?>(null, live.strapLockState,
-        live.historySyncExperimental, live.strapFirmware, live.connected) {
+        live.historySyncExperimental, live.strapFirmware, live.connected, live.historyArrivedAt, live.historyAsked) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { viewModel.ble.historyAccess() }
     }
     // #2075: a ring reports its OWN charge and does not funnel into live.batteryPct.

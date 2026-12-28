@@ -33,40 +33,28 @@ extension ForgeFoodModel {
 
     func loadQuality(store: WhoopStore) async {
         let today = Repository.logicalDayKey(.now)
+        let shown = day
         let all = (try? await store.foodLogEntries(from: "2000-01-01", to: today)) ?? []
         allEntries = all
-        for id in Set(all.compactMap(\.foodId)) where !id.hasPrefix("bls:") && factsById[id] == nil {
-            if let item = await FoodLibrary.item(store: store, id: id) { factsById[id] = item.scoreFacts }
-        }
-        let options = scoreOptions
-        let usual = FoodQuality.usualKcal(entries: all, before: day) ?? calories?.kcal
-        dayNote = FoodQuality.day(day, entries: all, facts: factsById, male: male, options: options, usualKcal: usual,
-                                  today: today)
-        weekNote = FoodQuality.period(span: FoodQuality.weekSpan, lastDay: day, entries: all, facts: factsById,
-                                      male: male, options: options, today: today)
-        monthNote = FoodQuality.period(span: FoodQuality.monthSpan, lastDay: day, entries: all, facts: factsById,
-                                       male: male, options: options, today: today)
-        weekTrend = (0..<8).reversed().compactMap { back -> FoodQuality.Note? in
-            guard let last = FoodQuality.shifted(day, by: -7 * back, calendar: .current) else { return nil }
-            return FoodQuality.period(span: FoodQuality.weekSpan, lastDay: last, entries: all, facts: factsById,
-                                      male: male, options: options, today: today)
-        }
+        let unread = Set(all.compactMap(\.foodId)).filter { factsById[$0] == nil }
+        factsById.merge(await FoodLibrary.scoreFacts(store: store, ids: unread)) { _, new in new }
+        // The whole log is weighed for the badges and the trend, so the core does it away from the main thread.
+        let notes = await FoodPageNotes.read(all, day: shown, facts: factsById, male: male, options: scoreOptions,
+                                             usualFallbackKcal: calories?.kcal, today: today)
+        // Another day was opened meanwhile; its own load brings its notes.
+        guard shown == day else { return }
+        dayNote = notes.day
+        weekNote = notes.week
+        monthNote = notes.month
+        weekTrend = notes.trend
         if let goals = goals(for: day), let totals = summary?.totals, !(summary?.entries.isEmpty ?? true) {
             goalDay = FoodGoalState.day(kcal: totals[.energyKcal] ?? 0, proteinG: totals[.proteinG] ?? 0,
                                         carbsG: totals[.carbsG] ?? 0, goals: goals)
         } else {
             goalDay = nil
         }
-        let weekDays = Dictionary(grouping: all.filter { entry in
-            guard let first = FoodQuality.shifted(day, by: -6, calendar: .current) else { return false }
-            return entry.day >= first && entry.day <= day && entry.day < today
-        }, by: \.day)
-        goalWeek = goals(for: day).flatMap { goals in
-            FoodGoalState.week(dailyKcal: weekDays.values.map { $0.reduce(0) { $0 + ($1.totals["energy_kcal"] ?? 0) } },
-                               goals: goals)?.energy
-        }
-        badges = FoodBadges.summary(entries: all, facts: factsById, male: male, options: options,
-                                    usualFallbackKcal: calories?.kcal, today: today)
+        goalWeek = goals(for: day).flatMap { FoodGoalState.week(dailyKcal: notes.finishedWeekKcal, goals: $0)?.energy }
+        badges = notes.badges
         // The reminders carry their words, so they are planned again from the log as it now stands.
         FoodReminders.refresh(model: self)
     }

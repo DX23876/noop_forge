@@ -132,7 +132,26 @@ private fun startArranging(context: android.content.Context, state: PageArrangeS
 }
 
 /**
- * Holding this section for half a second starts arranging its page, as iOS's `forgeArrangeHold`. The hold is watched
+ * How long a tile, a ring or a section is held until its page can be arranged, one time for all of them (iOS
+ * `ForgeArrangeHold`). The system's own long press opened the editor under a finger that only rested while reading
+ * (tester report, 2026-12-27); the row under the tiles says the same in words.
+ */
+internal const val ARRANGE_HOLD_MS = 1_200L
+
+/** [content] whose long presses take [ARRANGE_HOLD_MS]: for what claims its own tap and hold in one click. */
+@Composable
+internal fun ArrangeHoldTime(content: @Composable () -> Unit) {
+    val system = androidx.compose.ui.platform.LocalViewConfiguration.current
+    val slow = remember(system) {
+        object : androidx.compose.ui.platform.ViewConfiguration by system {
+            override val longPressTimeoutMillis: Long get() = ARRANGE_HOLD_MS
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides slow, content = content)
+}
+
+/**
+ * Holding this section for [ARRANGE_HOLD_MS] starts arranging its page, as iOS's `forgeArrangeHold`. The hold is watched
  * without taking the touch, so taps, scrolling and the section's own buttons go on working; TalkBack gets the same as
  * an action.
  */
@@ -147,7 +166,7 @@ internal fun Modifier.arrangeHold(state: PageArrangeState): Modifier = composed 
         .pointerInput(state) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val held = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                val held = withTimeoutOrNull(ARRANGE_HOLD_MS) {
                     while (true) {
                         val e = awaitPointerEvent(PointerEventPass.Initial)
                         val c = e.changes.firstOrNull { it.id == down.id } ?: break

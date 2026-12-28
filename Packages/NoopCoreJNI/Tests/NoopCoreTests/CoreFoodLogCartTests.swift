@@ -4,7 +4,7 @@ import StrandCore
 import WhoopStore
 @testable import NoopCore
 
-/// Android logs a cart through `food.logCart` (and `coach.foodLogCart` with the coach on), iOS through
+/// Android logs a cart through `food.logCart`, iOS through
 /// `FoodCartLog.log` directly. Both must store the same entry for the same cart: before 2026-12-08 Android stored a
 /// recipe cart as `search` and dropped the meal photo (code-health 2026-12-08, item 7).
 @MainActor
@@ -113,19 +113,24 @@ final class CoreFoodLogCartTests: XCTestCase {
         XCTAssertEqual(comparable(android), comparable(ios))
     }
 
-    /// With the coach on, Android's door is `coach.foodLogCart`: the same function, with the coach's part.
-    func testTheCoachDoorStoresTheSameEntries() async throws {
+    /// The coach's part follows the save, by the name the save answered, and once.
+    func testTheCoachsPartIsAskedForByTheCartsName() async throws {
         CoreCoach.resetForTesting()
         defer { CoreCoach.resetForTesting() }
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
-        let answer = await CoreCoach.run("coach.foodLogCart", args: [
-            "items": [try wire(porridge, grams: 300, photoId: "p1")], "at": at.timeIntervalSince1970,
-            "meal": "dinner", "fillGaps": false], reader: reader)
-        let wired = try entries(answer)
-        XCTAssertEqual(wired.map { $0["origin"] as? String }, ["recipe"])
-        XCTAssertEqual(wired.map { $0["photoId"] as? String }, ["p1"])
-        let stored = try await store.foodLogEntries(from: "0000-00-00", to: "9999-99-99")
-        XCTAssertEqual(stored.map(\.meal), ["dinner"])
+        let answer = await CoreFood.run("food.logCart", args: [
+            "items": [try wire(porridge, grams: 300)], "at": at.timeIntervalSince1970, "meal": "dinner"], store: store)
+        let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any])
+        let cart = try XCTUnwrap(object["cart"] as? String)
+        let before = try await store.foodLogEntries(from: "0000-00-00", to: "9999-99-99")
+        let done = await CoreCoach.run("coach.foodCartComplete", args: ["cart": cart, "fillGaps": true], reader: reader)
+        let wired = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(done.utf8)) as? [String: Any], done)
+        XCTAssertEqual((wired["restated"] as? [Any])?.count, 0, "a recipe has no gaps to fill")
+        XCTAssertEqual(wired["classified"] as? Int, 0)
+        let after = try await store.foodLogEntries(from: "0000-00-00", to: "9999-99-99")
+        XCTAssertEqual(after, before)
+        let again = await CoreCoach.run("coach.foodCartComplete", args: ["cart": cart], reader: reader)
+        XCTAssertEqual(again, #"{"error":"notFound"}"#)
     }
 }

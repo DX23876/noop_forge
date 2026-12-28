@@ -8,7 +8,7 @@ import StrandCore
 /// (theme, colours, rings, vibration). Android's twin is `ArrangementReset`; `Tools/test_free_tab.py` holds the stored
 /// keys of the two against each other.
 @MainActor enum ArrangementReset {
-    static let plainKeys = [ThemeHeaderScores.storageKey, AppTabs.storageKey, KeyMetricPrefs.columnsKey,
+    static let plainKeys = [ThemeHeaderScores.storageKey, TodayScoreOrder.storageKey, AppTabs.storageKey, KeyMetricPrefs.columnsKey,
                             ForgeTodayWidgetStore.showsTimelineKey, ForgeTodayWidgetStore.belowTimelineKey,
                             ForgeVitalTileStore.columnsKey]
 

@@ -233,7 +233,8 @@ enum StrapHealthText {
         let detail = reading.strap.lastHistoryTs.map { String(localized: "Newest stored data: \(when($0))") }
             ?? reading.strap.lastContactTs.map { String(localized: "Last contact: \(when($0))") }
         let tone: StrapHealthPage.Tone
-        if case .sync = reading.finding { tone = lead } else { tone = reading.facts.connected ? .good : .neutral }
+        // "Connected" is never the fault, so it never takes the finding's red; the headline says what is wrong.
+        if case .sync = reading.finding, !reading.facts.connected { tone = lead } else { tone = reading.facts.connected ? .good : .neutral }
         return .init(id: "connection", title: String(localized: "Connection"),
                      value: reading.facts.connected ? String(localized: "Connected") : String(localized: "Not connected"),
                      detail: detail, tone: tone)

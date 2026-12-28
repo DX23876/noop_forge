@@ -128,10 +128,20 @@ final class DataRevisionObserver: TransactionObserver, @unchecked Sendable {
     }
 
     func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
-        kind(of: eventKind.tableName) != nil
+        if case .update(let table, let columns) = eventKind, Self.isBookkeeping(table: table, columns: columns) { return false }
+        return kind(of: eventKind.tableName) != nil
+    }
+
+    /// An update no screen shows. The Health record id of a food entry: it lands after the meal was shown, and counting
+    /// it made the Nutrition page read everything again for every food on the plate.
+    static func isBookkeeping(table: String, columns: Set<String>) -> Bool {
+        table == "foodLogEntry" && columns == ["healthId"]
     }
 
     func databaseDidChange(with event: DatabaseEvent) {
+        // The running workout's own edits: it is saved after every pause in typing, and each save made the training
+        // pages behind the logger read their whole history again. A session that starts or ends still counts.
+        if event.tableName == "trainingWorkoutDraft", event.kind == .update { return }
         if let kind = kind(of: event.tableName) { pending.insert(kind) }
     }
 

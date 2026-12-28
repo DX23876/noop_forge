@@ -569,18 +569,21 @@ struct LumenDayCard: View {
         .padding(.top, 2)
     }
 
-    /// The day-heart card's own read, so the two cards can never tell different days.
+    /// The day-heart card's own read, so the two cards can never tell different days; what it last drew stands at once.
     private func reload() async {
+        if window == nil, let last = ForgeDayHeartMemory.last(strap: repo.deviceId) { show(last) }
         let day = await ForgeDayHeartReading.load(repo: repo)
         guard !Task.isCancelled else { return }
+        show(day)
+    }
+
+    private func show(_ day: ForgeDayHeartReading) {
         points = day.samples.map { (time: Date(timeIntervalSince1970: TimeInterval($0.ts)), bpm: $0.bpm) }
         sleep = day.night.map { ($0.start, $0.end) }
         sessions = day.workouts.map { ($0.start, $0.end, $0.symbol) }
         window = day.window
         summary = day.summary
-        let facts = await repo.chartGapFacts(from: day.window.lowerBound, to: day.window.upperBound)
-        gaps = ChartGaps.marks(day.samples.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) },
-                               kind: .pulse, window: day.window, spacing: 300, facts: facts)
+        gaps = day.gaps
     }
 }
 #endif

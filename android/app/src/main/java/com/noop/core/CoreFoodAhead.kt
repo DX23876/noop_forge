@@ -119,10 +119,8 @@ object CoreFoodAhead {
     fun change(id: String, day: String, grams: Double) { call("food.aheadChange", JSONObject().put("id", id).put("day", day).put("grams", grams)) }
     fun remove(ids: List<String>) { call("food.aheadRemove", JSONObject().put("ids", JSONArray(ids))) }
 
-    /** Planned foods logged as eaten; the entries come back for Health Connect. */
-    fun eat(ids: List<String>, coach: Boolean, fillGaps: Boolean): List<CoreFood.Entry> =
-        call(if (coach) "coach.foodAheadEat" else "food.aheadEat", JSONObject().put("ids", JSONArray(ids)).put("fillGaps", fillGaps))
-            ?.let { CoreFood.entriesOf(it) } ?: emptyList()
+    /** Planned foods logged as eaten, answered as a saved cart. */
+    fun eat(ids: List<String>): CoreFood.Logged = CoreFood.logged(call("food.aheadEat", JSONObject().put("ids", JSONArray(ids))))
 
     // Usual foods
 

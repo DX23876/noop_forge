@@ -10396,5 +10396,7 @@
   "Your strap is not connected.": "Браслет не подключён.",
   "With every one of these steps you would reach an AgeLess age of %.1f in one week at the earliest. It lasts as long as you keep them up.": "Со всеми этими шагами вместе возраст AgeLess %.1f достижим не раньше чем через неделю. Он держится, пока ты их соблюдаешь.",
   "With every one of these steps you would reach an AgeLess age of %.1f in %lld weeks at the earliest. It lasts as long as you keep them up.": "Со всеми этими шагами вместе возраст AgeLess %1$.1f достижим не раньше чем через %2$lld нед. Он держится, пока ты их соблюдаешь.",
-  "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.": "В твоих пробежках не указано, сколько было подъёма, поэтому медленный подъём выглядит как медленный бег. Записывай их на улице этим телефоном."
+  "Your runs do not say how much they went uphill, so a slow hill looks like a slow run. Record them outside with this phone.": "В твоих пробежках не указано, сколько было подъёма, поэтому медленный подъём выглядит как медленный бег. Записывай их на улице этим телефоном.",
+  "Order of the scores": "Порядок показателей",
+  "With one large ring, the first score is the large one.": "Если кольцо одно большое, большим будет первый показатель."
 }

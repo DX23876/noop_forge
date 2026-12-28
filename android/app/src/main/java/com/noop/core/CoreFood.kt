@@ -220,14 +220,27 @@ object CoreFood {
 
     /**
      * Logs a cart in one save through the core's one sequence (`FoodCartLog`, as iOS `ForgeFoodModel.log`): an
-     * online result kept as the wearer's own food, the origin, the meal photo. With [coach] on it goes through the
-     * coach (`coach.foodLogCart`), which fills missing nutrients first when [fillGaps] is set and classifies the
-     * products after the save, so logging never waits for the model. Returns the stored entries for Health Connect.
+     * online result kept as the wearer's own food, the origin, the meal photo. The coach's part comes after the save
+     * ([completeCart]), so logging never waits for the model.
      */
-    fun logCart(lines: List<CartLine>, atEpoch: Long, meal: String?, coach: Boolean = false, fillGaps: Boolean = false): List<Entry> {
-        val args = JSONObject().put("items", cartJson(lines)).put("at", atEpoch).put("fillGaps", fillGaps)
+    fun logCart(lines: List<CartLine>, atEpoch: Long, meal: String?): Logged {
+        val args = JSONObject().put("items", cartJson(lines)).put("at", atEpoch)
         if (meal != null) args.put("meal", meal)
-        return entries(call(if (coach) "coach.foodLogCart" else "food.logCart", args))
+        return logged(call("food.logCart", args))
+    }
+
+    /** A saved cart: its [entries] for Health Connect, and its name for [completeCart]. */
+    data class Logged(val entries: List<Entry>, val cart: String?)
+
+    internal fun logged(json: JSONObject?) = Logged(entries(json), json?.text("cart"))
+
+    /** The coach's part in a saved cart (core `FoodCartLog.complete`): missing nutrients when [fillGaps] is set, then what
+     *  each product is made of. Waits for the model. The entries it restated, each with the one it replaced. */
+    fun completeCart(cart: String, fillGaps: Boolean): List<Pair<Entry, Entry>> {
+        val pairs = call("coach.foodCartComplete", JSONObject().put("cart", cart).put("fillGaps", fillGaps))
+            ?.optJSONArray("restated") ?: return emptyList()
+        return (0 until pairs.length()).map { pairs.getJSONObject(it) }
+            .map { entry(it.getJSONObject("entry")) to entry(it.getJSONObject("previous")) }
     }
 
     /** A cart as the core reads it (`CoreFood.cartLines`). */

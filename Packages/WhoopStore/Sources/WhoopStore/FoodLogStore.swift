@@ -290,6 +290,21 @@ extension WhoopStore {
         return true
     }
 
+    /// Rewrites the entries among `ids` that still exist, each from its row as it is now, in one transaction, so a change
+    /// the wearer made meanwhile is never overwritten. `change` answers nil to leave an entry as it is.
+    public func restateFoodLogEntries(ids: [String], _ change: @Sendable (FoodLogEntry) -> FoodLogEntry?) async throws
+        -> [(new: FoodLogEntry, old: FoodLogEntry)] {
+        guard !ids.isEmpty else { return [] }
+        return try syncWrite { db in
+            let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
+            let rows = try Row.fetchAll(db, sql: "SELECT * FROM foodLogEntry WHERE id IN (\(placeholders)) ORDER BY loggedAt, createdAt, id",
+                                        arguments: StatementArguments(ids)).compactMap(Self.decodeEntry)
+            let pairs = rows.compactMap { old in change(old).map { (new: $0, old: old) } }.filter { Self.isValid($0.new) }
+            if !pairs.isEmpty { try Self.writeFoodLogEntries(pairs.map(\.new), in: db) }
+            return pairs
+        }
+    }
+
     /// Writes entries and re-banks the days they touch, inside the caller's transaction.
     static func writeFoodLogEntries(_ entries: [FoodLogEntry], in db: Database) throws {
         var days = Set(entries.map(\.day))
@@ -355,6 +370,16 @@ extension WhoopStore {
     public func setFoodLogHealthId(entryId: String, healthId: String?) async throws {
         try syncWrite { db in
             try db.execute(sql: "UPDATE foodLogEntry SET healthId = ? WHERE id = ?", arguments: [healthId, entryId])
+        }
+    }
+
+    /// The Health record ids of several entries, in one write.
+    public func setFoodLogHealthIds(_ ids: [String: String]) async throws {
+        guard !ids.isEmpty else { return }
+        try syncWrite { db in
+            for (entryId, healthId) in ids {
+                try db.execute(sql: "UPDATE foodLogEntry SET healthId = ? WHERE id = ?", arguments: [healthId, entryId])
+            }
         }
     }
 
