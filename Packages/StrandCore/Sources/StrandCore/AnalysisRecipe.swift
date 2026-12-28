@@ -455,6 +455,10 @@ public enum AnalysisRecipe {
     // AI-43 (2026-12-27): a food with a trace of alcohol (a banana, bread, juice, alcohol-free beer) no longer answers
     // "Alcohol: yes" for its day (`JournalSources.drunkAlcohol`). The rebuild's `journalFood` step writes the food
     // log's answers over the whole history again, and `journalEffects` compares the days anew.
+    // Also on AI-43 (DX23876/noop_forge#140): Vitality and Body Age read how regular the sleep times are
+    // (`SleepTimingConsistency`) instead of how alike the nights are in length. `weeklyScores` writes every week again.
+    // And (DX23876/noop_forge#141): a beat-to-beat difference is no longer taken across missing recording time
+    // (`HRVAnalyzer.recordingHoles`), so HRV of nights and hours with dropouts moves, and Charge and stress with it.
     public static let currentVersion = 43
 
     /// The first recipe whose migration is the full rebuild. Repairs of stored inputs (`LegacyRepair`) are owed by

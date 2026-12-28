@@ -143,12 +143,12 @@ enum ShortcutHealthExport {
 
         // HRV — rolling RMSSD per window via the shared analyzer (Task Force RMSSD over Malik-cleaned
         // NN intervals). nil rmssd (< 20 clean beats in the window) leaves the field empty.
-        var rrByWindow: [Int: [Double]] = [:]
+        var rrByWindow: [Int: [RRInterval]] = [:]
         for s in rr.sorted(by: { $0.ts < $1.ts }) where s.ts < end {
-            rrByWindow[windowStart(s.ts), default: []].append(Double(s.rrMs))
+            rrByWindow[windowStart(s.ts), default: []].append(s)
         }
         for (start, values) in rrByWindow {
-            if let rmssd = HRVAnalyzer.analyze(rawRR: values).rmssd {
+            if let rmssd = HRVAnalyzer.analyze(values).rmssd {
                 update(start) { $0.hrvMs = rmssd }
             }
         }

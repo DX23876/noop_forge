@@ -456,7 +456,7 @@ public final class DailyAnalysis {
     // active strap's live data at read time.
 
     /// Median of a list (0 when empty) , used to denoise the 7-day resting-HR for Fitness Age.
-    public static func medianOf(_ xs: [Double]) -> Double {
+    public nonisolated static func medianOf(_ xs: [Double]) -> Double {
         guard !xs.isEmpty else { return 0 }
         let s = xs.sorted(); let n = s.count
         return n % 2 == 1 ? s[n / 2] : (s[n / 2 - 1] + s[n / 2]) / 2
@@ -730,22 +730,30 @@ public final class DailyAnalysis {
 
     /// The weekly Vitality and Body Age points for `satKey` from the last seven computed days, empty when
     /// fewer than three inputs are present (`VitalityEngine`). Shared by the daily pass and the rebuild.
-    public static func vitalityRows(last7: [DailyMetric], age: Int, satKey: String) -> [MetricPoint] {
+    /// `timing` is each night's timing score by day (`sleepTimingScores`).
+    public nonisolated static func vitalityRows(last7: [DailyMetric], age: Int, satKey: String, timing: [String: Double]) -> [MetricPoint] {
+        guard let result = VitalityEngine.compute(vitalityInputs(last7: last7, age: age, timing: timing)) else { return [] }
+        return [MetricPoint(day: satKey, key: "vitality", value: result.vitality),
+                MetricPoint(day: satKey, key: "body_age", value: result.bodyAge)]
+    }
+
+    /// What Vitality is made of in one week, for the score and for the Health page's "what drives it". Regularity is
+    /// the mean timing score of the week's nights, the scale its hazard figures are stated on. With fewer than three
+    /// scored nights it is left out: the spread of the nights' lengths, which stood here before, is another scale.
+    public nonisolated static func vitalityInputs(last7: [DailyMetric], age: Int, timing: [String: Double]) -> VitalityEngine.Inputs {
         let rhrs = last7.compactMap { $0.restingHr }.map(Double.init)
         let nights = last7.compactMap { $0.totalSleepMin }.map { Double($0) / 60.0 }.filter { $0 > 0 }
         let hrvs = last7.compactMap { $0.avgHrv }
         let steps = last7.compactMap { $0.steps }.map(Double.init)
-        let inputs = VitalityEngine.Inputs(
+        let regular = last7.compactMap { timing[$0.day] }
+        return VitalityEngine.Inputs(
             chronoAge: Double(age),
             restingHR: rhrs.isEmpty ? nil : medianOf(rhrs),
             sleepHours: nights.isEmpty ? nil : nights.reduce(0, +) / Double(nights.count),
-            sleepConsistency: VitalityEngine.sleepConsistency(nightlyHours: nights),
+            sleepConsistency: regular.count < 3 ? nil : regular.reduce(0, +) / Double(regular.count) / 100,
             rmssd: hrvs.isEmpty ? nil : medianOf(hrvs),
             rmssdNorm: VitalityEngine.rmssdNorm(forAge: Double(age)),
             steps: steps.isEmpty ? nil : steps.reduce(0, +) / Double(steps.count))
-        guard let result = VitalityEngine.compute(inputs) else { return [] }
-        return [MetricPoint(day: satKey, key: "vitality", value: result.vitality),
-                MetricPoint(day: satKey, key: "body_age", value: result.bodyAge)]
     }
 
     /// Estimator provenance captured with a newly computed VO₂max point.
@@ -1150,6 +1158,8 @@ public final class DailyAnalysis {
         for row in await repo.dailyMetrics(fromDay: readFrom, toDay: today) { gateByDay[row.day] = row }
         for row in computed { gateByDay[row.day] = row }
         let gate = gateByDay.values.sorted { $0.day < $1.day }
+        let timing = try await Self.sleepTimingScores(store: store, computedId: computedId, from: readFrom, to: today,
+                                                      tzOffset: TimeZone.current.secondsFromGMT())
         var saturday = Self.saturdayKey(onOrBefore: firstDay)
         let lastSaturday = Self.saturdayKey(onOrBefore: today)
         while saturday <= lastSaturday {
@@ -1166,7 +1176,7 @@ public final class DailyAnalysis {
                     deviceId: computedId)
             }
             let vitality = Self.vitalityRows(last7: Array(computed.filter { $0.day <= through }.suffix(7)),
-                                             age: profile.age, satKey: saturday)
+                                             age: profile.age, satKey: saturday, timing: timing)
             if !vitality.isEmpty { _ = try await store.upsertMetricSeries(vitality, deviceId: computedId) }
             saturday = WeeklyDigestEngine.addDays(saturday, 7)
         }
@@ -3044,7 +3054,7 @@ public final class DailyAnalysis {
                         hrvDiag = nil
                     }
                 } else {
-                    let h = HRVAnalyzer.analyze(rawRR: sleepRr)
+                    let h = HRVAnalyzer.analyze(sleepRrRows)
                     func ms(_ v: Double?) -> String { v.map { String(format: "%.0f", $0) } ?? "nil" }
                     let rej = h.nInput > 0 ? String(format: "%.0f", 100 * (1 - Double(h.nClean) / Double(h.nInput))) : "0"
                     // #257: coverage (sum of NN ÷ wall-clock span; > 1.0 is impossible without double-counted
@@ -3108,7 +3118,8 @@ public final class DailyAnalysis {
                     // beats can move it as well, so it says nothing on its own about where the variation comes
                     // from. Same cleaned series and adjacency as the RMSSD. A line of its own so the
                     // `hrv diag` fields stay as they are.
-                    let acfSeries = HRVAnalyzer.cleanRRGapAware(sleepRr)
+                    let acfSeries = HRVAnalyzer.cleanRRGapAware(
+                        sleepRr, holeBefore: HRVAnalyzer.recordingHoles(tsSec: sleepRrRows.map(\.ts), rrMs: sleepRr))
                     let dAcf1 = HRVAnalyzer.successiveDiffAcf1(acfSeries.nn, acfSeries.contiguous)
                     diagLine += "\nhrv dacf1 day=\(res.daily.day) dAcf1="
                         + (dAcf1.map { String(format: "%.3f", $0) } ?? "nil")
@@ -3813,6 +3824,10 @@ public final class DailyAnalysis {
         // via `recoveryTrace`, which returns the SAME score `recomputeRecovery` computes (it reuses
         // RecoveryScorer.recovery verbatim), so the headline Charge number is unaffected.
         let recoveryTraceActive = settings.traces(.recovery)
+        // Which scale the wearer's own nights fit for Charge's HRV term, said once per pass (DX23876/noop_forge#142).
+        if recoveryTraceActive, let line = HRVScaleCheck.logLine(chargeBaselines(forDay: newestDay).hrv.values) {
+            host.diagnostic(line, domain: .recovery)
+        }
         // CAPTURE-B (#814/#799): the universal dayOwner line rides every export, so its gate is "ANY mode
         // active" (TestCentre.active(.universal) == anyActive). Read once here, like the other gates.
         let universalTraceActive = settings.traces(.universal)
@@ -4317,8 +4332,13 @@ public final class DailyAnalysis {
         // Vitality (0–100) + Body Age. VitalityEngine gates on ≥3 inputs, so a sparse week writes nothing.
         // (VO₂max is omitted here , fitness is already its own Fitness Age headline; Vitality leans on
         // resting HR, sleep duration + regularity, HRV-vs-age-norm, and steps.)
-        let vitalityPts = Self.vitalityRows(last7: Array(fa7), age: profile.age,
-                                            satKey: DailyAnalysis.saturdayKey(onOrBefore: newestDay))
+        // Without the nights' timing the week's row stays as it is rather than losing a factor to a failed read.
+        let vitalityTiming = try? await Self.sleepTimingScores(store: store, computedId: computedId,
+                                                               from: fa7.first?.day ?? newestDay, to: newestDay, tzOffset: tzOffset)
+        let vitalityPts = vitalityTiming.map {
+            Self.vitalityRows(last7: Array(fa7), age: profile.age,
+                              satKey: DailyAnalysis.saturdayKey(onOrBefore: newestDay), timing: $0)
+        } ?? []
         if !vitalityPts.isEmpty {
             _ = try? await store.upsertMetricSeries(vitalityPts, deviceId: computedId)
         }

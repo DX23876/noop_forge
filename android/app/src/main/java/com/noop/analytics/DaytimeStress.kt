@@ -339,10 +339,10 @@ object DaytimeStress {
                 .add(s.bpm.toDouble())
             return m
         }
-        fun rrBuckets(phase: Long): HashMap<Long, MutableList<Double>> {
-            val m = HashMap<Long, MutableList<Double>>()
+        fun rrBuckets(phase: Long): HashMap<Long, MutableList<RrInterval>> {
+            val m = HashMap<Long, MutableList<RrInterval>>()
             for (s in rr) m.getOrPut(bucketOf(s.ts + tzOffsetSeconds, phase)) { ArrayList() }
-                .add(s.rrMs.toDouble())
+                .add(s)
             return m
         }
         val hrByBucket = hrBuckets(0L)
@@ -354,14 +354,14 @@ object DaytimeStress {
         data class HourAgg(val bucket: Long, val meanHr: Double?, val rmssd: Double?)
         fun aggregate(
             hrGrid: Map<Long, MutableList<Double>>,
-            rrGrid: Map<Long, MutableList<Double>>,
+            rrGrid: Map<Long, MutableList<RrInterval>>,
         ): List<HourAgg> {
             val ordered = hrGrid.keys.sorted()
             val out = ArrayList<HourAgg>(ordered.size)
             for (b in ordered) {
                 val hrs = hrGrid[b] ?: emptyList<Double>()
                 val mHr = if (hrs.size >= minHourHrSamples) mean(hrs) else null
-                val rrRes = HrvAnalyzer.analyzeRaw(rrGrid[b] ?: emptyList())
+                val rrRes = HrvAnalyzer.analyzeBeats(rrGrid[b] ?: emptyList())
                 out.add(HourAgg(b, mHr, rrRes.rmssd))
             }
             return out

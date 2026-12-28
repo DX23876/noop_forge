@@ -1255,26 +1255,13 @@ private struct VitalitySection: View {
     @State private var bodyAge: Double?
     @State private var loaded = false
 
+    /// Each night's timing score by day, read with the figures.
+    @State private var timing: [String: Double] = [:]
+
+    /// The very inputs the stored figure was made from (`DailyAnalysis.vitalityInputs`), so the "why" explains it.
     private var contributions: [VitalityEngine.Contribution] {
-        let last7 = repo.days.suffix(7)
-        let nights = last7.compactMap { $0.totalSleepMin }.map { Double($0) / 60.0 }.filter { $0 > 0 }
-        let hrvs = last7.compactMap { $0.avgHrv }
-        let rhrs = last7.compactMap { $0.restingHr }.map(Double.init)
-        let steps = last7.compactMap { $0.steps }.map(Double.init)
-        func mean(_ a: [Double]) -> Double? { a.isEmpty ? nil : a.reduce(0, +) / Double(a.count) }
-        // Aggregate EXACTLY as the stored headline does (IntelligenceEngine), so this "what's driving it"
-        // breakdown reconciles with the Vitality / Body Age number it explains rather than being recomputed
-        // on different statistics: resting HR + HRV are MEDIANED (robust to one outlier night), sleep +
-        // steps are MEANED. Using the mean for all four let a single bad RHR/HRV reading drift the breakdown
-        // out of step with the median-based headline (code review).
-        return VitalityEngine.contributions(.init(
-            chronoAge: Double(profile.age),
-            restingHR: rhrs.isEmpty ? nil : IntelligenceEngine.medianOf(rhrs),
-            sleepHours: mean(nights),
-            sleepConsistency: VitalityEngine.sleepConsistency(nightlyHours: nights),
-            rmssd: hrvs.isEmpty ? nil : IntelligenceEngine.medianOf(hrvs),
-            rmssdNorm: VitalityEngine.rmssdNorm(forAge: Double(profile.age)),
-            steps: mean(steps)))
+        VitalityEngine.contributions(DailyAnalysis.vitalityInputs(last7: Array(repo.days.suffix(7)), age: profile.age,
+                                                                  timing: timing))
     }
 
     var body: some View {
@@ -1371,6 +1358,10 @@ private struct VitalitySection: View {
     private func load() async {
         vitality = (await repo.exploreSeries(key: "vitality", source: "my-whoop")).last?.value
         bodyAge = (await repo.exploreSeries(key: "body_age", source: "my-whoop")).last?.value
+        if let first = repo.days.suffix(7).first?.day, let last = repo.days.last?.day, let store = await repo.storeHandle() {
+            timing = (try? await DailyAnalysis.sleepTimingScores(store: store, computedId: repo.deviceId + "-noop", from: first,
+                                                                 to: last, tzOffset: TimeZone.current.secondsFromGMT())) ?? [:]
+        }
         loaded = true
     }
 }

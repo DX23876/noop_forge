@@ -4188,3 +4188,31 @@ Agreed with the owner after the round above; details in
 Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+## 2026-12-28 — Formulas after the issue round: regular sleep times, holes in the recording, the HRV rule and its scale
+
+Refs DX23876/noop_forge#140, #141, #142.
+
+- **Vitality and Body Age read regular sleep times** (`SleepTimingConsistency`, the score AgeLess uses), as the mean of the
+  week's nights. Before, "regularity" was how alike the nights were in length, a different quantity from the one the engine's
+  hazard figures are stated on. With fewer than three scored nights the factor is left out; the old measure does not stand in,
+  because a week that switched scales would move the figure by itself.
+- **Staged wake stays asleep in the timing score.** The published index counts it as awake, but NOOP's score was compared
+  with 668 nights in its present form, and that agreement would be given up without new nights to replace it.
+- **Off-wrist minutes are not masked in it.** A night is scored only when all four days before it have a recorded night, so
+  unobserved minutes lie in the waking day, where "awake" is the right reading.
+- **No beat-to-beat difference across a hole in the recording** (`HRVAnalyzer.recordingHoles`): where more time passed between
+  two stamps than the beats explain, plus two seconds for whole-second stamps, the two beats were never neighbours. Beats
+  sharing a stamp are one record and count together, so banked records are not full of holes. Without holes nothing changes.
+- **The 20 % rule for odd beats stays.** Compared with Lipponen and Tarvainen's classifier on 417 lab segments (68 nights,
+  wrist optical) with errors put in, and on 300 made-up series. Median RMSSD error, clean / 5 % / 12 % mixed errors: today's
+  rule 0 / +6.5 / +17 %, the classifier alone −6 / −2 / +37 %, both in turn at 5 and 12 % −5 / −2 %. The classifier alone
+  fails on bad stretches; both in turn hold up best there but read clean nights about 6 % lower, which would move every
+  wearer's level. The lab set has no ECG for its beats, and its clean segments were picked with today's rule, which favours
+  that rule. Worth opening again with ECG-checked beats.
+- **Charge's HRV term stays on the measured scale, and the log now says which scale fits.** On made-up log-normal nights
+  the logarithm follows the true deviation better (r 0.98 against 0.96 at a night-to-night spread of 20 %) and moves Charge by
+  2 to 3 points, but that result is built into the assumption. With the Recovery trace on, `charge hrvScale` states the skew of
+  the wearer's own nights on both scales. Several wearers' lines nearer 0 on the logarithm would be the reason to switch.
+
+Analysis migration required: yes, on AI-43, which has not shipped.

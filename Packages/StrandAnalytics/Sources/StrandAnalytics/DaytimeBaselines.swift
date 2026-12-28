@@ -61,7 +61,7 @@ public extension DaytimeStress {
     ///     hour's mean HR is gated at `minHourHRSamples` exactly like the scorer (a sparse/imported day
     ///     whose hours never clear the gate yields `nil` — it contributes no daytime-HR floor, honestly).
     ///   - `rmssd`: the `daytimeRMSSDAggregatePercentile` (P50) of the day's WAKING-hour RMSSDs, each run
-    ///     through the same `HRVAnalyzer.analyze(rawRR:)` cleaner the scorer uses (so ectopic beats can't
+    ///     through the same `HRVAnalyzer.analyze(_:)` cleaner the scorer uses (so ectopic beats can't
     ///     fabricate variability); `nil` when no waking hour had enough clean R-R (e.g. an HR-only day).
     /// Either field is `nil` independently. Bucketing keys off the HR buckets (like the scorer), so an
     /// hour with R-R but no HR contributes neither.
@@ -76,11 +76,11 @@ public extension DaytimeStress {
             let bucket = floorDiv(local, bucketSeconds) * bucketSeconds
             hrByBucket[bucket, default: []].append(Double(s.bpm))
         }
-        var rrByBucket: [Int: [Double]] = [:]
+        var rrByBucket: [Int: [RRInterval]] = [:]
         for s in rr {
             let local = s.ts + tzOffsetSeconds
             let bucket = floorDiv(local, bucketSeconds) * bucketSeconds
-            rrByBucket[bucket, default: []].append(Double(s.rrMs))
+            rrByBucket[bucket, default: []].append(s)
         }
 
         // Per WAKING hour: the gated mean HR + the cleaned RMSSD, mirroring the scorer's step 2 + waking
@@ -89,7 +89,7 @@ public extension DaytimeStress {
         var wakingRMSSDs: [Double] = []
         for (bucket, hrs) in hrByBucket where isWakingHour(bucket) {
             if hrs.count >= minHourHRSamples, let m = mean(hrs) { wakingMeanHRs.append(m) }
-            if let rmssd = HRVAnalyzer.analyze(rawRR: rrByBucket[bucket] ?? []).rmssd {
+            if let rmssd = HRVAnalyzer.analyze(rrByBucket[bucket] ?? []).rmssd {
                 wakingRMSSDs.append(rmssd)
             }
         }

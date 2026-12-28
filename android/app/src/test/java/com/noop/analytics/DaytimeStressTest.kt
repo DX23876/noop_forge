@@ -26,7 +26,7 @@ class DaytimeStressTest {
     private fun hourRrVariable(hour: Int, rrMs: Int, jitter: Int, n: Int = 60): List<RrInterval> {
         val base = hour.toLong() * 3_600L
         return (0 until n).map {
-            RrInterval(deviceId = "t", ts = base + it * 50L, rrMs = rrMs + if (it % 2 == 0) jitter else -jitter)
+            RrInterval(deviceId = "t", ts = base + it.toLong() * rrMs / 1_000, rrMs = rrMs + if (it % 2 == 0) jitter else -jitter)
         }
     }
 

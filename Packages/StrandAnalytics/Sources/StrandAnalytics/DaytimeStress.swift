@@ -448,9 +448,9 @@ public enum DaytimeStress {
             for s in hr { m[bucketOf(s.ts + tzOffsetSeconds, phase: phase), default: []].append(Double(s.bpm)) }
             return m
         }
-        func rrBuckets(_ phase: Int) -> [Int: [Double]] {
-            var m: [Int: [Double]] = [:]
-            for s in rr { m[bucketOf(s.ts + tzOffsetSeconds, phase: phase), default: []].append(Double(s.rrMs)) }
+        func rrBuckets(_ phase: Int) -> [Int: [RRInterval]] {
+            var m: [Int: [RRInterval]] = [:]
+            for s in rr { m[bucketOf(s.ts + tzOffsetSeconds, phase: phase), default: []].append(s) }
             return m
         }
         // A watch hour's readings must spread over the hour, so a few seconds of readings cannot stand for it.
@@ -471,7 +471,7 @@ public enum DaytimeStress {
         //    beats can't fabricate variability). An hour with < minHourHRSamples HR is
         //    left unscored (noData) — never invented.
         struct HourAgg { let bucket: Int; let meanHR: Double?; let rmssd: Double?; let nHR: Int }
-        func aggregate(_ hrGrid: [Int: [Double]], _ rrGrid: [Int: [Double]],
+        func aggregate(_ hrGrid: [Int: [Double]], _ rrGrid: [Int: [RRInterval]],
                        _ spans: [Int: (lo: Int, hi: Int)]) -> [HourAgg] {
             let ordered = hrGrid.keys.sorted()
             var out: [HourAgg] = []
@@ -482,7 +482,7 @@ public enum DaytimeStress {
                     || (movement != nil && hrs.count >= minSparseHourReadings
                         && (spans[b].map { $0.hi - $0.lo } ?? 0) >= minSparseHourSpanSeconds)
                 let mHR = covered ? mean(hrs) : nil
-                let rrRes = HRVAnalyzer.analyze(rawRR: rrGrid[b] ?? [])
+                let rrRes = HRVAnalyzer.analyze(rrGrid[b] ?? [])
                 out.append(HourAgg(bucket: b, meanHR: mHR, rmssd: rrRes.rmssd, nHR: hrs.count))
             }
             return out

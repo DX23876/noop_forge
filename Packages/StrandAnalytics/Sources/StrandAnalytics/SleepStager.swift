@@ -3369,11 +3369,13 @@ public enum SleepStager {
         // the prefilter and then dropped. A zero-length session is that single closed window.
         let bucketCount = max(1, (max(0, end - start) + windowS - 1) / windowS)
         var buckets = Array(repeating: [Double](), count: bucketCount)
+        var stamps = Array(repeating: [Int](), count: bucketCount)
         var hasSessionRow = false
         for row in rr where row.ts >= start && row.ts <= end {
             hasSessionRow = true
             let bucket = min(max(0, (row.ts - start) / windowS), bucketCount - 1)
             buckets[bucket].append(Double(row.rrMs))
+            stamps[bucket].append(row.ts)
         }
         guard hasSessionRow else { return [] }
         var out: [HrvWindow] = []
@@ -3388,7 +3390,7 @@ public enum SleepStager {
             // jitter spike inflates the session HRV. Ectopic rejection drops those (#262/#235).
             // #204/#195: gap-aware — a successive difference straddling a dropped beat is skipped so a
             // removed out-of-range/ectopic beat can't splice its neighbours into a spurious delta.
-            let cleaned = HRVAnalyzer.cleanRRGapAware(bucket)
+            let cleaned = HRVAnalyzer.cleanRRGapAware(bucket, holeBefore: HRVAnalyzer.recordingHoles(tsSec: stamps[index], rrMs: bucket))
             // The same `minBeats` floor the spot reading and the SDNN index apply. The night is a plain mean
             // over windows, so without it a window left with a handful of clean beats (a dropout, a
             // movement-shredded stretch, a short final window) weighed as much as a full five minutes.

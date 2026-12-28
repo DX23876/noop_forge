@@ -11,6 +11,11 @@ import Foundation
 // monthly averages, bias about +2. The export has no in-sleep wake periods, which plausibly explains most
 // of the bias. A plain linear recalibration did not reduce the error on held-out years, so none is applied.
 //
+// Two refinements were weighed and left out (DX23876/noop_forge#140, docs/fork/decisions.md). Staged wake inside a night
+// counts as asleep: the published index counts it as awake, but the figures above were reached against nights without it.
+// Minutes off the wrist are not masked: `scoresByDay` asks for a recorded night on every day compared, so such minutes lie
+// in the waking day, where "awake" is the right reading; leaving them out would only give the night more weight.
+//
 // Clock time is taken as absolute 24 h steps, so a DST change shifts the comparison by an hour on two days.
 public enum SleepTimingConsistency {
 

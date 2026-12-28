@@ -40,7 +40,7 @@ class DaytimeBaselinesTest {
     private fun hourRr(dayIndex: Int, hour: Int, rrMs: Int, jitter: Int, n: Int = 120): List<RrInterval> {
         val base = dayIndex.toLong() * 86_400L + hour.toLong() * 3_600L
         return (0 until n).map {
-            RrInterval(deviceId = "t", ts = base + it * 30L, rrMs = rrMs + if (it % 2 == 0) jitter else -jitter)
+            RrInterval(deviceId = "t", ts = base + it.toLong() * rrMs / 1_000, rrMs = rrMs + if (it % 2 == 0) jitter else -jitter)
         }
     }
 

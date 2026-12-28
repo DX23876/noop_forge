@@ -30,7 +30,8 @@ final class DaytimeBaselinesTests: XCTestCase {
     /// R-R for one local hour with a controllable beat-to-beat jitter (drives RMSSD).
     private func hourRR(_ dayIndex: Int, hour: Int, rrMs: Int, jitter: Int, n: Int = 120) -> [RRInterval] {
         let base = dayIndex * 86_400 + hour * 3_600
-        return (0..<n).map { RRInterval(ts: base + $0 * 30, rrMs: rrMs + ($0 % 2 == 0 ? jitter : -jitter)) }
+        // Beats that follow one another, not single beats far apart.
+        return (0..<n).map { RRInterval(ts: base + $0 * rrMs / 1_000, rrMs: rrMs + ($0 % 2 == 0 ? jitter : -jitter)) }
     }
 
     private func flatDayRR(_ dayIndex: Int, rrMs: Int, jitter: Int) -> [RRInterval] {

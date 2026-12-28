@@ -227,11 +227,34 @@ public enum HRVAnalyzer {
         public let originalIndices: [Int]
     }
 
+    /// Seconds a stamp may lie beyond what the beats explain before time counts as missing: stamps are whole seconds,
+    /// so each of the two compared can be off by up to one.
+    static let holeToleranceS: Double = 2
+
+    /// Which beats follow a hole in the recording: true where more time passed since the beat before than the beats
+    /// themselves take. Beats sharing one stamp are one record, stamped at its start or its end, so the time between two
+    /// stamps may hold the whole of either record. `tsSec` is in time order; index 0 is false.
+    public static func recordingHoles(tsSec: [Int], rrMs: [Double]) -> [Bool] {
+        precondition(tsSec.count == rrMs.count, "tsSec and rrMs must be the same length")
+        var out = [Bool](repeating: false, count: tsSec.count)
+        var i = 0, before = 0.0
+        while i < tsSec.count {
+            var end = i, seconds = 0.0
+            while end < tsSec.count, tsSec[end] == tsSec[i] { seconds += max(0, rrMs[end]) / 1_000; end += 1 }
+            if i > 0 { out[i] = Double(tsSec[i] - tsSec[i - 1]) > max(before, seconds) + holeToleranceS }
+            before = seconds
+            i = end
+        }
+        return out
+    }
+
     /// Clean the RR series (range filter then Malik ectopic rejection, exactly like `cleanRR`) while
     /// tracking which original beats were dropped, so a downstream successive-difference metric can skip
     /// the difference across a removed beat. `CleanSeries.nn` equals `cleanRR` value for value. Kotlin twin
     /// of `HrvAnalyzer.cleanRRGapAware`.
-    public static func cleanRRGapAware(_ rr: [Double]) -> CleanSeries {
+    /// `holeBefore` (`recordingHoles`) marks beats that follow missing time; they are not contiguous either.
+    public static func cleanRRGapAware(_ rr: [Double], holeBefore: [Bool] = []) -> CleanSeries {
+        precondition(holeBefore.isEmpty || holeBefore.count == rr.count, "holeBefore must match rr")
         // Pass 1: range filter, keeping each survivor's index in the ORIGINAL series.
         var rangedIdx: [Int] = []; rangedIdx.reserveCapacity(rr.count)
         var rangedVal: [Double] = []; rangedVal.reserveCapacity(rr.count)
@@ -267,7 +290,9 @@ public enum HRVAnalyzer {
         }
         // A survivor is contiguous with its predecessor only when their ORIGINAL indices are adjacent.
         var contiguous: [Bool] = []; contiguous.reserveCapacity(keptVal.count)
-        for i in 0..<keptVal.count { contiguous.append(i > 0 && keptOrig[i] == keptOrig[i - 1] + 1) }
+        for i in 0..<keptVal.count { 
+            contiguous.append(i > 0 && keptOrig[i] == keptOrig[i - 1] + 1 && (holeBefore.isEmpty || !holeBefore[keptOrig[i]]))
+        }
         return CleanSeries(nn: keptVal, contiguous: contiguous, originalIndices: keptOrig)
     }
 
@@ -382,7 +407,7 @@ public enum HRVAnalyzer {
             return true
         }
         let raw = inWindow.map { Double($0.rrMs) }
-        return analyze(rawRR: raw)
+        return analyze(rawRR: raw, holeBefore: recordingHoles(tsSec: inWindow.map(\.ts), rrMs: raw))
     }
 
     /// Compute HRV from raw RR-interval values (ms), applying the full cleaning
@@ -393,9 +418,9 @@ public enum HRVAnalyzer {
     ///   even when `minBeats` clean intervals survive — because a short live capture that threw away most
     ///   of its beats is too noisy to trust. nil (the default, and what the NIGHTLY windowed path passes)
     ///   skips the gate entirely, so the nightly RMSSD is byte-identical to before this parameter existed.
-    public static func analyze(rawRR: [Double], maxRejectedFraction: Double? = nil) -> HRVResult {
+    public static func analyze(rawRR: [Double], maxRejectedFraction: Double? = nil, holeBefore: [Bool] = []) -> HRVResult {
         let nInput = rawRR.count
-        let cleaned = cleanRRGapAware(rawRR)
+        let cleaned = cleanRRGapAware(rawRR, holeBefore: holeBefore)
         let clean = cleaned.nn
         guard clean.count >= minBeats else {
             return .empty(nInput: nInput)
@@ -517,6 +542,7 @@ public enum HRVAnalyzer {
         guard windowSec > 0, rr.count >= minBeatsPerWindow else { return [] }
         // Stable: preserves the store's #823 emission order for same-second beats, which RMSSD needs.
         let sorted = rr.sortedByTsStable()
+        let holes = recordingHoles(tsSec: sorted.map(\.ts), rrMs: sorted.map { Double($0.rrMs) })
         var out: [RollingRmssdPoint] = []
         var lastEmitTs: Int? = nil
         var left = 0   // index of the oldest interval still inside the trailing window
@@ -537,7 +563,7 @@ public enum HRVAnalyzer {
             // only windows that actually lost a beat move. A window whose survivors share NO adjacent
             // pair now emits nothing rather than a number built entirely from splices.
             let windowRaw = sorted[left...right].map { Double($0.rrMs) }
-            let cleaned = cleanRRGapAware(windowRaw)
+            let cleaned = cleanRRGapAware(windowRaw, holeBefore: Array(holes[left...right]))
             guard cleaned.nn.count >= minBeatsPerWindow,
                   let r = rmssdGapAware(cleaned.nn, cleaned.contiguous) else { continue }
             out.append(RollingRmssdPoint(ts: edgeTs, rmssd: r))

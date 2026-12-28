@@ -265,14 +265,7 @@ extension DailyAnalysis {
         for (day, v) in try await series(healthspanZone13Key) { edit(day) { $0.zone13Min = v } }
         for (day, v) in try await series(healthspanZone45Key) { edit(day) { $0.zone45Min = v } }
 
-        // Consistency for each night: the day's main-night group is the main sleep; naps count too.
-        let sessions = try await store.sleepSessions(deviceId: computedId, from: fromTs - 5 * 86_400,
-                                                     to: toTs, limit: 100_000)
-            .map { SleepTimingConsistency.Interval(start: $0.effectiveStartTs, end: $0.endTs) }
-        let consistency = SleepTimingConsistency.scoresByDay(sessions: sessions, from: fromTs, to: toTs,
-                                                                 offsetSec: tzOffset) {
-            AnalyticsEngine.dayString($0, offsetSec: tzOffset)
-        }
+        let consistency = try await sleepTimingScores(store: store, computedId: computedId, from: from, to: to, tzOffset: tzOffset)
         for (day, c) in consistency { edit(day) { $0.sleepConsistencyPct = c } }
 
         // Strength minutes and sessions by local start day; overlapping rows from several sources count once.
@@ -289,6 +282,22 @@ extension DailyAnalysis {
             edit(day) { $0.strengthMin = strengthByDay[day] ?? 0; $0.strengthSessions = sessionsByDay[day] ?? 0 }
         }
         return byDay.values.sorted { $0.day < $1.day }
+    }
+
+    /// The timing score of each night that ends on a day of `from ... to`: the day's main-night group is the main sleep;
+    /// naps count too. A night is scored against the four before it, so the read starts that much earlier. The one read
+    /// behind AgeLess and Vitality.
+    public nonisolated static func sleepTimingScores(store: WhoopStore, computedId: String, from: String, to: String,
+                                                     tzOffset: Int) async throws -> [String: Double] {
+        guard let fromTs = midnightForDayKey(from, offsetSec: tzOffset),
+              let toTs = midnightForDayKey(to, offsetSec: tzOffset).map({ $0 + 86_400 }) else { return [:] }
+        let leadTs = fromTs - SleepTimingConsistency.priorDays * 86_400
+        let sessions = try await store.sleepSessions(deviceId: computedId, from: leadTs - 5 * 86_400,
+                                                     to: toTs, limit: 100_000)
+            .map { SleepTimingConsistency.Interval(start: $0.effectiveStartTs, end: $0.endTs) }
+        return SleepTimingConsistency.scoresByDay(sessions: sessions, from: leadTs, to: toTs, offsetSec: tzOffset) {
+            AnalyticsEngine.dayString($0, offsetSec: tzOffset)
+        }.filter { $0.key >= from }
     }
 
     /// Weekly rows for `--demo-seed`: habits improving week by week, run through the real engine so the card
