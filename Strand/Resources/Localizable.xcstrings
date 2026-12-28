@@ -858070,13 +858070,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Basado en %lld noche, con la Charge de %@."
+                  "value" : "Basado en %lld noche, con la Recovery de %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Basado en %lld noches, con la Charge de %@."
+                  "value" : "Basado en %lld noches, con la Recovery de %@."
                 }
               }
             }
@@ -858088,13 +858088,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Basé sur %lld nuit, avec la Charge reprise de %@."
+                  "value" : "Basé sur %lld nuit, avec la Recovery reprise de %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Basé sur %lld nuits, avec la Charge reprise de %@."
+                  "value" : "Basé sur %lld nuits, avec la Recovery reprise de %@."
                 }
               }
             }
@@ -858154,13 +858154,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Basato su %lld notte, con la Charge ripresa da %@."
+                  "value" : "Basato su %lld notte, con la Recovery ripresa da %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Basato su %lld notti, con la Charge ripresa da %@."
+                  "value" : "Basato su %lld notti, con la Recovery ripresa da %@."
                 }
               }
             }
@@ -858202,7 +858202,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "依据 %lld 晚，Charge 沿用自%@。"
+                  "value" : "依据 %lld 晚，Recovery 沿用自%@。"
                 }
               }
             }
@@ -858214,7 +858214,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "依據 %lld 晚，Charge 沿用自%@。"
+                  "value" : "依據 %lld 晚，Recovery 沿用自%@。"
                 }
               }
             }
@@ -859323,7 +859323,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, two weeks"
+            "value" : "Recovery, two weeks"
           }
         },
         "de" : {
@@ -859335,13 +859335,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, dos semanas"
+            "value" : "Recovery, dos semanas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, deux semaines"
+            "value" : "Recovery, deux semaines"
           }
         },
         "pt-PT" : {
@@ -859359,7 +859359,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, due settimane"
+            "value" : "Recovery, due settimane"
           }
         },
         "ru" : {
@@ -859371,13 +859371,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge，两周"
+            "value" : "Recovery，两周"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge，兩週"
+            "value" : "Recovery，兩週"
           }
         }
       }
@@ -903491,13 +903491,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That's why a watch-only Charge starts out “Calibrating”. Forge needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's."
+            "value" : "That's why a watch-only Recovery starts out “Calibrating”. Forge needs about four nights of your HRV before it states a first Recovery, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Recovery appears with its confidence, on the same 0-100 scale as a strap's."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Darum beginnt eine Charge nur mit der Uhr als „Kalibriert noch“. Forge braucht etwa vier Nächte deiner HRV für eine erste Charge und etwa zwei Wochen, bis die Basis als stabil gilt. Solange die vier Nächte fehlen, hält Forge den Wert zurück, statt zu raten. Danach erscheint deine Charge mit ihrer Zuverlässigkeit, auf derselben Skala von 0 bis 100 wie bei einem Strap."
+            "value" : "Darum beginnt eine Recovery nur mit der Uhr als „Kalibriert noch“. Forge braucht etwa vier Nächte deiner HRV für eine erste Recovery und etwa zwei Wochen, bis die Basis als stabil gilt. Solange die vier Nächte fehlen, hält Forge den Wert zurück, statt zu raten. Danach erscheint deine Recovery mit ihrer Zuverlässigkeit, auf derselben Skala von 0 bis 100 wie bei einem Strap."
           }
         },
         "es" : {
@@ -903509,7 +903509,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C'est pourquoi une Charge calculée avec la seule montre démarre en « Calibrage ». Forge a besoin d'environ quatre nuits de ta VFC pour donner une première Charge et d'environ deux semaines pour considérer la base comme solide. Tant qu'il n'a pas les quatre, il retient le score plutôt que de deviner. Ensuite ta Charge apparaît avec sa confiance, sur la même échelle de 0 à 100 que celle d'un Strap."
+            "value" : "C'est pourquoi une Recovery calculée avec la seule montre démarre en « Calibrage ». Forge a besoin d'environ quatre nuits de ta VFC pour donner une première Recovery et d'environ deux semaines pour considérer la base comme solide. Tant qu'il n'a pas les quatre, il retient le score plutôt que de deviner. Ensuite ta Recovery apparaît avec sa confiance, sur la même échelle de 0 à 100 que celle d'un Strap."
           }
         },
         "pt-PT" : {
@@ -981321,7 +981321,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Small · this morning's Charge"
+            "value" : "Small · this morning's Recovery"
           }
         },
         "de" : {
@@ -1041255,49 +1041255,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que te queda para hoy, de 0 a 100, calculado a partir de tu sueño, Charge, pulso y estrés. Es una estimación que aún se está comprobando. No cuenta en ninguna puntuación. Su página está en Todo, dentro de Hoy."
+            "value" : "Lo que te queda para hoy, de 0 a 100, calculado a partir de tu sueño, Recovery, pulso y estrés. Es una estimación que aún se está comprobando. No cuenta en ninguna puntuación. Su página está en Todo, dentro de Hoy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qu'il te reste pour aujourd'hui, de 0 à 100, calculé à partir de ton sommeil, de ton Charge, de ton pouls et de ton stress. C'est une estimation encore en cours de vérification. Elle ne compte dans aucun score. Sa page se trouve sous Tout, dans Aujourd'hui."
+            "value" : "Ce qu'il te reste pour aujourd'hui, de 0 à 100, calculé à partir de ton sommeil, de ton Recovery, de ton pouls et de ton stress. C'est une estimation encore en cours de vérification. Elle ne compte dans aucun score. Sa page se trouve sous Tout, dans Aujourd'hui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quello che ti resta per oggi, da 0 a 100, calcolato da sonno, Charge, battito e stress. È una stima ancora in fase di verifica. Non conta in nessun punteggio. La sua pagina si trova sotto Tutto, in Oggi."
+            "value" : "Quello che ti resta per oggi, da 0 a 100, calcolato da sonno, Recovery, battito e stress. È una stima ancora in fase di verifica. Non conta in nessun punteggio. La sua pagina si trova sotto Tutto, in Oggi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To, co ci zostało na dziś, w skali od 0 do 100, obliczone ze snu, Charge, tętna i stresu. To szacunek, który jest jeszcze sprawdzany. Nie wlicza się do żadnego wyniku. Jego strona jest w sekcji Wszystko w Dziś."
+            "value" : "To, co ci zostało na dziś, w skali od 0 do 100, obliczone ze snu, Recovery, tętna i stresu. To szacunek, który jest jeszcze sprawdzany. Nie wlicza się do żadnego wyniku. Jego strona jest w sekcji Wszystko w Dziś."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que te resta para hoje, de 0 a 100, calculado a partir do teu sono, Charge, pulso e stress. É uma estimativa que ainda está a ser verificada. Não conta em nenhuma pontuação. A página fica em Tudo, dentro de Hoje."
+            "value" : "O que te resta para hoje, de 0 a 100, calculado a partir do teu sono, Recovery, pulso e stress. É uma estimativa que ainda está a ser verificada. Não conta em nenhuma pontuação. A página fica em Tudo, dentro de Hoje."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сколько у тебя осталось на сегодня, от 0 до 100, по данным сна, Charge, пульса и стресса. Это оценка, которая ещё проверяется. Она не входит ни в один показатель. Её страница находится в разделе «Все» на экране «Сегодня»."
+            "value" : "Сколько у тебя осталось на сегодня, от 0 до 100, по данным сна, Recovery, пульса и стресса. Это оценка, которая ещё проверяется. Она не входит ни в один показатель. Её страница находится в разделе «Все» на экране «Сегодня»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你今天还剩多少，范围 0 到 100，根据睡眠、Charge、脉搏和压力计算。这是仍在验证中的估算值，不计入任何评分。它的页面在“今天”里的“全部”下。"
+            "value" : "你今天还剩多少，范围 0 到 100，根据睡眠、Recovery、脉搏和压力计算。这是仍在验证中的估算值，不计入任何评分。它的页面在“今天”里的“全部”下。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你今天還剩多少，範圍 0 到 100，根據睡眠、Charge、脈搏和壓力計算。這是仍在驗證中的估算值，不計入任何評分。它的頁面在「今天」裡的「全部」下。"
+            "value" : "你今天還剩多少，範圍 0 到 100，根據睡眠、Recovery、脈搏和壓力計算。這是仍在驗證中的估算值，不計入任何評分。它的頁面在「今天」裡的「全部」下。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you have left for today, from 0 to 100, worked out from your sleep, Recovery, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today."
           }
         }
       }
@@ -1060769,55 +1060775,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Schätzung aus deinem Schlaf, Charge, Puls und Stress. Sie misst nicht, wie du dich fühlst."
+            "value" : "Eine Schätzung aus deinem Schlaf, Recovery, Puls und Stress. Sie misst nicht, wie du dich fühlst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una estimación a partir de tu sueño, Charge, pulso y estrés. No mide cómo te sientes."
+            "value" : "Una estimación a partir de tu sueño, Recovery, pulso y estrés. No mide cómo te sientes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une estimation d'après ton sommeil, Charge, ton pouls et ton stress. Elle ne mesure pas comment tu te sens."
+            "value" : "Une estimation d'après ton sommeil, Recovery, ton pouls et ton stress. Elle ne mesure pas comment tu te sens."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una stima basata su sonno, Charge, battito e stress. Non misura come ti senti."
+            "value" : "Una stima basata su sonno, Recovery, battito e stress. Non misura come ti senti."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacunek na podstawie snu, Charge, tętna i stresu. Nie mierzy tego, jak się czujesz."
+            "value" : "Szacunek na podstawie snu, Recovery, tętna i stresu. Nie mierzy tego, jak się czujesz."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma estimativa a partir do teu sono, Charge, pulsação e stress. Não mede como te sentes."
+            "value" : "Uma estimativa a partir do teu sono, Recovery, pulsação e stress. Não mede como te sentes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оценка по твоему сну, Charge, пульсу и стрессу. Она не измеряет, как ты себя чувствуешь."
+            "value" : "Оценка по твоему сну, Recovery, пульсу и стрессу. Она не измеряет, как ты себя чувствуешь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根据你的睡眠、Charge、心率和压力得出的估算。它并不衡量你的感受。"
+            "value" : "根据你的睡眠、Recovery、心率和压力得出的估算。它并不衡量你的感受。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根據你的睡眠、Charge、心率和壓力得出的估算。它並不衡量你的感受。"
+            "value" : "根據你的睡眠、Recovery、心率和壓力得出的估算。它並不衡量你的感受。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An estimate from your sleep, Recovery, pulse and stress. It does not measure how you feel."
           }
         }
       }
@@ -1061233,55 +1061245,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge sagt, dass sich dein Körper gut erholt hat. Dieser Wert zählt auch deinen Schlaf, und der war in den letzten Nächten kurz."
+            "value" : "Recovery sagt, dass sich dein Körper gut erholt hat. Dieser Wert zählt auch deinen Schlaf, und der war in den letzten Nächten kurz."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge dice que tu cuerpo se ha recuperado bien. Este valor también cuenta tu sueño, y en las últimas noches ha sido poco."
+            "value" : "Recovery dice que tu cuerpo se ha recuperado bien. Este valor también cuenta tu sueño, y en las últimas noches ha sido poco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge indique que ton corps a bien récupéré. Cette valeur compte aussi ton sommeil, et il a été court ces dernières nuits."
+            "value" : "Recovery indique que ton corps a bien récupéré. Cette valeur compte aussi ton sommeil, et il a été court ces dernières nuits."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge dice che il tuo corpo si è ripreso bene. Questo valore conta anche il tuo sonno, che nelle ultime notti è stato poco."
+            "value" : "Recovery dice che il tuo corpo si è ripreso bene. Questo valore conta anche il tuo sonno, che nelle ultime notti è stato poco."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge pokazuje, że twoje ciało dobrze się zregenerowało. Ta wartość uwzględnia też twój sen, a w ostatnich nocach było go mało."
+            "value" : "Recovery pokazuje, że twoje ciało dobrze się zregenerowało. Ta wartość uwzględnia też twój sen, a w ostatnich nocach było go mało."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Charge diz que o teu corpo recuperou bem. Este valor também conta o teu sono, e nas últimas noites foi pouco."
+            "value" : "O Recovery diz que o teu corpo recuperou bem. Este valor também conta o teu sono, e nas últimas noites foi pouco."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge говорит, что твоё тело хорошо восстановилось. Это значение учитывает и твой сон, а в последние ночи его было мало."
+            "value" : "Recovery говорит, что твоё тело хорошо восстановилось. Это значение учитывает и твой сон, а в последние ночи его было мало."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge 显示你的身体恢复得不错。这个数值也计入你的睡眠，而最近几晚睡得很少。"
+            "value" : "Recovery 显示你的身体恢复得不错。这个数值也计入你的睡眠，而最近几晚睡得很少。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge 顯示你的身體恢復得不錯。這個數值也計入你的睡眠，而最近幾晚睡得很少。"
+            "value" : "Recovery 顯示你的身體恢復得不錯。這個數值也計入你的睡眠，而最近幾晚睡得很少。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery says your body recovered well. This value also counts your sleep, and there was little of it in the last nights."
           }
         }
       }
@@ -1061291,55 +1061309,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge ist niedrig, aber du hast geschlafen. Dieser Wert zählt beides und startet deshalb höher als Charge."
+            "value" : "Recovery ist niedrig, aber du hast geschlafen. Dieser Wert zählt beides und startet deshalb höher als Recovery."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge es bajo, pero has dormido. Este valor cuenta ambas cosas, así que parte más alto que Charge."
+            "value" : "Recovery es bajo, pero has dormido. Este valor cuenta ambas cosas, así que parte más alto que Recovery."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge est bas, mais tu as dormi. Cette valeur compte les deux, donc elle part plus haut que Charge."
+            "value" : "Recovery est bas, mais tu as dormi. Cette valeur compte les deux, donc elle part plus haut que Recovery."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge è basso, ma hai dormito. Questo valore conta entrambi, quindi parte più alto di Charge."
+            "value" : "Recovery è basso, ma hai dormito. Questo valore conta entrambi, quindi parte più alto di Recovery."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge jest niski, choć udało ci się pospać. Ta wartość uwzględnia jedno i drugie, więc startuje wyżej niż Charge."
+            "value" : "Recovery jest niski, choć udało ci się pospać. Ta wartość uwzględnia jedno i drugie, więc startuje wyżej niż Recovery."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Charge está baixo, mas dormiste. Este valor conta ambos, por isso começa mais alto do que o Charge."
+            "value" : "O Recovery está baixo, mas dormiste. Este valor conta ambos, por isso começa mais alto do que o Recovery."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge низкий, но сон был. Это значение учитывает и то, и другое, поэтому начинается выше, чем Charge."
+            "value" : "Recovery низкий, но сон был. Это значение учитывает и то, и другое, поэтому начинается выше, чем Recovery."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge 偏低，但你睡过觉。这个数值两者都计入，所以起点比 Charge 高。"
+            "value" : "Recovery 偏低，但你睡过觉。这个数值两者都计入，所以起点比 Recovery 高。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge 偏低，但你有睡覺。這個數值兩者都計入，所以起點比 Charge 高。"
+            "value" : "Recovery 偏低，但你有睡覺。這個數值兩者都計入，所以起點比 Recovery 高。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery is low, but you have slept. This value counts both, so it starts higher than Recovery."
           }
         }
       }
@@ -1061639,55 +1061663,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für die letzte Nacht gibt es noch kein Charge."
+            "value" : "Für die letzte Nacht gibt es noch kein Recovery."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La última noche aún no tiene Charge."
+            "value" : "La última noche aún no tiene Recovery."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La nuit dernière n'a pas encore de Charge."
+            "value" : "La nuit dernière n'a pas encore de Recovery."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La scorsa notte non ha ancora un Charge."
+            "value" : "La scorsa notte non ha ancora un Recovery."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ostatnią noc nie ma jeszcze Charge."
+            "value" : "Za ostatnią noc nie ma jeszcze Recovery."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A noite passada ainda não tem Charge."
+            "value" : "A noite passada ainda não tem Recovery."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За прошлую ночь Charge ещё нет."
+            "value" : "За прошлую ночь Recovery ещё нет."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "昨晚还没有 Charge。"
+            "value" : "昨晚还没有 Recovery。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "昨晚還沒有 Charge。"
+            "value" : "昨晚還沒有 Recovery。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last night has no Recovery yet."
           }
         }
       }

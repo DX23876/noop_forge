@@ -243,4 +243,13 @@ final class CoreLocalizationTests: XCTestCase {
         }
         XCTAssertGreaterThan(checked, 400, "the catalogues were read")
     }
+
+    /// The Android photos of 28.12. showed "AgeLess age is 27.798140": the precision stands right after the "%".
+    func testANumberKeepsTheDecimalsItsFormatAsksFor() {
+        XCTAssertEqual(CoreLocalization.format("%.1f years", [.double(27.79814)]), "27.8 years")
+        XCTAssertEqual(CoreLocalization.format("%.0f km", [.double(19.6)]), "20 km")
+        XCTAssertEqual(CoreLocalization.format("%2$.2f, %1$@", [.text("a"), .double(6.5)]), "6.50, a")
+        XCTAssertEqual(CoreLocalization.format("%lf", [.double(1.5)]), "1.500000")
+    }
+
 }

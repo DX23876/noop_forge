@@ -180,7 +180,8 @@ public struct AndroidLocalizedString: ExpressibleByStringInterpolation {
             case .uint(let v): return String(v)
             case .double(let v):
                 // A catalog format with a precision ("%.1f") keeps it; a bare "%lf" prints as Apple does.
-                let precision = spec.split(separator: ".").dropFirst().first.flatMap { Int($0.filter(\.isNumber)) }
+                let precision = spec.split(separator: ".", omittingEmptySubsequences: false)
+                    .dropFirst().first.flatMap { Int($0.filter(\.isNumber)) }
                 return precision.map { String(format: "%.\($0)f", v) } ?? String(format: "%f", v)
             case .text(let s): return s
             }
