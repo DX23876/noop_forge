@@ -32,9 +32,12 @@ struct ForgeWorkoutsView: View {
         var load: [Date: Double] = [:]
     }
 
+    /// The day the page counts as today, as the Training tab's week does (`LogicalDay.trainingHead`).
+    private var headDay: Date { LogicalDay.trainingHead(Date(), lastStart: rows.map(\.startTs).max(), calendar: calendar) }
+
     private var grouped: Memo {
         let cal = calendar
-        let key = "\(cal.firstWeekday)|\(Repository.localDayKey(Date()))|\(cal.timeZone.identifier)"
+        let key = "\(cal.firstWeekday)|\(Repository.localDayKey(headDay))|\(cal.timeZone.identifier)"
         if memo.key == key { return memo }
         let byWeek = Dictionary(grouping: rows) { cal.dateInterval(of: .weekOfYear, for: Date(timeIntervalSince1970: TimeInterval($0.startTs)))?.start ?? .distantPast }
         memo.weeks = byWeek.keys.sorted(by: >).map { Week(start: $0, rows: byWeek[$0] ?? []) }
@@ -78,7 +81,7 @@ struct ForgeWorkoutsView: View {
                 ForgeWorkoutHeartRecovery()
                 ForEach(weeks, id: \.start) { week in
                     // `weekTitle` is translated already, so it is looked up again only in vain.
-                    ForgeSectionTitle(title: LocalizedStringKey(Self.weekTitle(week.start, calendar: calendar)))
+                    ForgeSectionTitle(title: LocalizedStringKey(Self.weekTitle(week.start, today: headDay, calendar: calendar)))
                         .padding(.top, 4)
                     ForgeGroup {
                         ForEach(Array(week.rows.enumerated()), id: \.offset) { index, row in
@@ -176,7 +179,7 @@ struct ForgeWorkoutsView: View {
     /// Active energy (or Effort when energy is missing) per day for the last 13 weeks, one column per week.
     private var calendarCard: some View {
         let cal = calendar
-        let today = cal.startOfDay(for: Date())
+        let today = headDay
         let thisWeek = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
         let first = cal.date(byAdding: .weekOfYear, value: -12, to: thisWeek) ?? thisWeek
         let load = grouped.load
@@ -234,7 +237,7 @@ struct ForgeWorkoutsView: View {
     // MARK: This week
 
     private var weekNumbers: some View {
-        let start = calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let start = calendar.dateInterval(of: .weekOfYear, for: headDay)?.start ?? headDay
         let week = rows.filter { Date(timeIntervalSince1970: TimeInterval($0.startTs)) >= start }
         let minutes = week.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
         // The hardest session's Strain. The scores run on a curve up to 100, so a sum of them ("269") is no figure.
@@ -269,8 +272,8 @@ struct ForgeWorkoutsView: View {
 
     private var weeks: [Week] { grouped.weeks }
 
-    static func weekTitle(_ start: Date, calendar: Calendar) -> String {
-        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: Date())?.start else { return "" }
+    static func weekTitle(_ start: Date, today: Date, calendar: Calendar) -> String {
+        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return "" }
         if calendar.isDate(start, inSameDayAs: thisWeek) { return String(localized: "This week") }
         if let last = calendar.date(byAdding: .weekOfYear, value: -1, to: thisWeek), calendar.isDate(start, inSameDayAs: last) {
             return String(localized: "Last week")

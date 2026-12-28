@@ -247,7 +247,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
     val firstDay = if (com.noop.ui.NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday")
         java.time.DayOfWeek.SUNDAY else java.time.DayOfWeek.MONDAY
     val weekStartOf = { day: java.time.LocalDate -> day.with(java.time.temporal.TemporalAdjusters.previousOrSame(firstDay)) }
-    val thisWeek = weekStartOf(java.time.LocalDate.now(zone))
+    val thisWeek = weekStartOf(rememberTrainingToday(workouts))
     val shortDay = java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
     rows.groupBy { weekStartOf(java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate()) }
         .toSortedMap(compareByDescending<java.time.LocalDate> { it })

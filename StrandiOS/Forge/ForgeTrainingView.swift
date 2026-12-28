@@ -84,11 +84,14 @@ struct ForgeTrainingView: View {
 
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
 
+    /// The day the week's head marks: the header's, until a session after midnight (`LogicalDay.trainingHead`).
+    private var headDay: Date { LogicalDay.trainingHead(Date(), lastStart: recent.map(\.startTs).max()) }
+
     /// The days of the current training week, first day first.
     private var weekDays: [Date] {
         var cal = Calendar.current
         cal.firstWeekday = weekStart == .monday ? 2 : 1
-        let today = cal.startOfDay(for: Date())
+        let today = headDay
         let start = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
         return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
     }
@@ -295,7 +298,7 @@ struct ForgeTrainingView: View {
     }
 
     private func weekBar(_ day: Date, rows: [WorkoutRow], share: Double) -> some View {
-        let isToday = Calendar.current.isDateInToday(day)
+        let isToday = Calendar.current.isDate(day, inSameDayAs: headDay)
         let plannedOpen = rows.isEmpty && isPlanned(day)
         let bar = Capsule(style: .continuous)
         return VStack(spacing: 6) {
@@ -601,7 +604,7 @@ struct ForgeTrainingView: View {
     private func weekTitle(_ start: Date) -> String {
         var cal = Calendar.current
         cal.firstWeekday = weekStart == .sunday ? 1 : 2
-        let thisWeek = cal.dateInterval(of: .weekOfYear, for: Date())?.start
+        let thisWeek = cal.dateInterval(of: .weekOfYear, for: headDay)?.start
         if start == thisWeek { return String(localized: "This week") }
         if let thisWeek, let last = cal.date(byAdding: .weekOfYear, value: -1, to: thisWeek), start == last {
             return String(localized: "Last week")

@@ -118,8 +118,7 @@ public enum CoreTraining {
     /// `skippedToday`: the routines the wearer marked "not today" (`PlanSkipping`), no longer offered as still to do.
     static func week(plan: TrainingPlan, workouts: [NativeWorkout] = [], skippedToday: Set<UUID> = [],
                      now: Date = Date()) -> [PlannedDay] {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        let calendar = weekCalendar
         let today = calendar.startOfDay(for: now)
         let isoWeekday = (calendar.component(.weekday, from: today) + 5) % 7 + 1   // Monday 1 … Sunday 7
         let back = plan.weekStartsOn == .sunday ? isoWeekday % 7 : isoWeekday - 1
@@ -134,6 +133,19 @@ public enum CoreTraining {
             return PlannedDay(day: key, weekday: iso, isToday: date == today, routineIds: ids.map(\.uuidString),
                               openRoutineIds: open.map(\.uuidString))
         }
+    }
+
+    private static var weekCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+
+    /// The week the head of the Training tab shows and the day it marks (`LogicalDay.trainingHead`). `lastStart`: when
+    /// the newest session began. What is planned for today stays with `week`, which goes by the calendar.
+    static func headWeek(store: WhoopStore, weekStartsOn: TrainingWeekStart, lastStart: Int?, now: Date = Date()) async -> [PlannedDay] {
+        let plan = (try? await store.trainingPlan(weekStartsOn: weekStartsOn)) ?? .init(weekStartsOn: weekStartsOn)
+        return week(plan: plan, now: LogicalDay.trainingHead(now, lastStart: lastStart, calendar: weekCalendar))
     }
 
     /// One resolved strength session as the history and the week card list it.

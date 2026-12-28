@@ -66,4 +66,13 @@ final class LogicalDayTests: XCTestCase {
         XCTAssertEqual(slot.at, at(11, 1))
         XCTAssertEqual(FoodLog.day(of: slot.at), "2026-11-10")
     }
+
+    func testTheTrainingWeekTurnsWithTheHeaderUnlessTrainedAfterMidnight() {
+        // The day before is still today until four, for the week's head as for the page's header.
+        XCTAssertEqual(LogicalDay.trainingHead(at(11, 1), lastStart: nil), at(10, 0))
+        XCTAssertEqual(LogicalDay.trainingHead(at(11, 1), lastStart: Int(at(10, 23).timeIntervalSince1970)), at(10, 0))
+        // A session started at half past midnight is on its own day at once.
+        XCTAssertEqual(LogicalDay.trainingHead(at(11, 1), lastStart: Int(at(11, 0, 30).timeIntervalSince1970)), at(11, 0))
+        XCTAssertEqual(LogicalDay.trainingHead(at(11, 4), lastStart: nil), at(11, 0))
+    }
 }

@@ -94,6 +94,16 @@ object CoreTraining {
             o.keys().asSequence().associateWith { day -> o.getJSONArray(day).let { a -> List(a.length()) { a.getString(it) } } }
         }.orEmpty()
 
+    /**
+     * The week the head of Training shows and the day it marks (core `LogicalDay.trainingHead`): until four it is still
+     * the day before, unless a session was started after midnight. [lastStart]: when the newest session began.
+     */
+    fun headWeek(lastStart: Long?, nowSec: Long, weekStartsOn: String): List<PlannedDay>? {
+        val args = JSONObject().put("now", nowSec).put("weekStartsOn", weekStartsOn)
+        lastStart?.let { args.put("lastStart", it) }
+        return call("training.headWeek", args)?.let { JSONObject(it).optJSONArray("days") }?.plannedDays()
+    }
+
     /** [days] bounds the sessions and history read; the routines and the week come whole either way. */
     fun snapshot(dismissedWorkouts: List<String> = emptyList(), days: Int = 4_000, weekStartsOn: String = "monday"): Snapshot? =
         call("training.snapshot", JSONObject().put("days", days).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
@@ -377,6 +387,12 @@ object CoreTraining {
         }
     }.getOrDefault(Finish.NO_CORE)
 
+    private fun JSONArray?.plannedDays() = objects().map {
+        PlannedDay(it.getString("day"), it.getInt("weekday"), it.getBoolean("isToday"),
+                   it.optJSONArray("routineIds").strings(),
+                   (it.optJSONArray("openRoutineIds") ?: it.optJSONArray("routineIds")).strings())
+    }
+
     internal fun parseSnapshot(json: String): Snapshot? {
         if (json == "null" || json.contains("\"error\"")) return null
         val o = JSONObject(json)
@@ -394,11 +410,7 @@ object CoreTraining {
                     routineMuscles?.optJSONObject(id).doubles(),
                     routineWeekdays?.optJSONArray(id).ints())
         }
-        val week = o.optJSONArray("week").objects().map {
-            PlannedDay(it.getString("day"), it.getInt("weekday"), it.getBoolean("isToday"),
-                       it.optJSONArray("routineIds").strings(),
-                       (it.optJSONArray("openRoutineIds") ?: it.optJSONArray("routineIds")).strings())
-        }
+        val week = o.optJSONArray("week").plannedDays()
         val sessions = o.optJSONArray("strength").objects().map {
             Session(it.getString("id"), it.getString("title"), it.getLong("startTs"), it.getDouble("durationS"),
                     it.getInt("workingSets"), it.getDouble("volumeKg"), it.optInt("exerciseCount"),

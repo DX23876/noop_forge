@@ -56,6 +56,11 @@ extension CoreCall {
             let dismissed = args["dismissedWorkouts"] as? [String] ?? []
             return CoreRead.json(await CoreTraining.snapshot(reader: reader, days: int("days", 4_000),
                                                              weekStartsOn: start, dismissedWorkoutSpans: dismissed))
+        case "training.headWeek":
+            return CoreRead.json(["days": await CoreTraining.headWeek(
+                store: store, weekStartsOn: TrainingWeekStart(rawValue: string("weekStartsOn")) ?? .monday,
+                lastStart: (args["lastStart"] as? NSNumber)?.intValue,
+                now: Date(timeIntervalSince1970: (args["now"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970))])
         case "training.saveRoutine": return ok(await CoreTraining.saveRoutine(store: store, json: string("routine")))
         case "training.createRoutine":
             return ok(await CoreTraining.createRoutine(store: store, id: args["id"] as? String, title: string("title"),

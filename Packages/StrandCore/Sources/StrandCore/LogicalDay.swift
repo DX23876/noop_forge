@@ -25,6 +25,15 @@ public enum LogicalDay {
         return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: logicalStart) ?? logicalStart
     }
 
+    /// The day the head of the training week stands on: the logical day, so the week does not turn over under a header
+    /// that still names the day before. Once a session was started after midnight it is that session's date: what the
+    /// wearer just did is never hidden until four. Start of that day in `calendar`'s zone.
+    public static func trainingHead(_ now: Date, lastStart: Int?, calendar: Calendar = .current) -> Date {
+        let midnight = calendar.startOfDay(for: now)
+        if let lastStart, TimeInterval(lastStart) >= midnight.timeIntervalSince1970 { return midnight }
+        return calendar.startOfDay(for: date(now, calendar: calendar))
+    }
+
     /// `yyyy-MM-dd` key for the logical day of `now`. Also the day a logged moment belongs to: a drink at 01:30
     /// counts to the evening before, one at 04:30 to the new day.
     public static func key(_ now: Date, rolloverHour: Int = rolloverHour) -> String {

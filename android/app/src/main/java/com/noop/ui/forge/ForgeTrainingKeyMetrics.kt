@@ -184,6 +184,30 @@ private fun MiniBars(values: List<Double>, tint: Color) {
     }
 }
 
+/** The core's week for the head of Training ([CoreTraining.headWeek]), read again each minute; null before the first answer. */
+@Composable
+internal fun rememberHeadWeek(workouts: List<com.noop.data.WorkoutRow>, key: Any? = null): List<CoreTraining.PlannedDay>? {
+    val context = LocalContext.current
+    val ticks = remember { localMoments() }
+    val now by ticks.collectAsStateWithLifecycle(initialValue = remember { LocalMoment.now() })
+    var week by remember { mutableStateOf<List<CoreTraining.PlannedDay>?>(null) }
+    LaunchedEffect(workouts, now, key) {
+        val start = if (WeekStartPrefs.sundayFirst(context)) "sunday" else "monday"
+        week = withContext(Dispatchers.IO) {
+            CoreRead.open(context)
+            CoreTraining.headWeek(workouts.maxOfOrNull { it.startTs }, now.epochSec, start)
+        } ?: week
+    }
+    return week
+}
+
+/** The day the training pages count as today, of [rememberHeadWeek]. */
+@Composable
+internal fun rememberTrainingToday(workouts: List<com.noop.data.WorkoutRow>): LocalDate {
+    val head = rememberHeadWeek(workouts)
+    return remember(head) { head?.firstOrNull { it.isToday }?.let { LocalDate.parse(it.day) } } ?: LocalDate.now()
+}
+
 /**
  * The head of Training in the new design, as iOS's `weekHead`: how long the wearer trained this week, large, and a bar
  * per day. Only today wears the tab's full colour, the days before it a quiet step of the same tone; a day the plan names
@@ -191,10 +215,11 @@ private fun MiniBars(values: List<Double>, tint: Color) {
  * starts where the schedule's does.
  */
 @Composable
-internal fun TrainingWeekHead(week: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
+internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
     val colors = Forge.colors
     val zone = java.time.ZoneId.systemDefault()
     val workouts by viewModel.workouts.collectAsState()
+    val week = rememberHeadWeek(workouts, planned)?.takeIf { it.isNotEmpty() } ?: planned
     val days = remember(week) { week.map { LocalDate.parse(it.day) } }
     val read by viewModel.workoutsRead.collectAsState()
     val byDay = remember(workouts, days) {
@@ -232,7 +257,7 @@ internal fun TrainingWeekHead(week: List<CoreTraining.PlannedDay>, viewModel: Ap
                 verticalAlignment = Alignment.Bottom) {
                 days.forEachIndexed { i, day ->
                     val rows = byDay[i]
-                    val isToday = day == com.noop.ui.logicalDayNow()
+                    val isToday = week[i].isToday
                     val plannedOpen = rows.isEmpty() && day in planned
                     val name = day.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
                     Column(Modifier.weight(1f).clearAndSetSemantics {

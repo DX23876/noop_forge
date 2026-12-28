@@ -13,6 +13,25 @@ final class CoreTrainingWeekTests: XCTestCase {
         StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
     }
 
+    /// The head of Training names the day before until four, so its week must not turn over at midnight; a session
+    /// started after midnight is shown at once.
+    func testTheHeadsWeekTurnsWithTheHeader() async throws {
+        let store = try await WhoopStore.inMemory()
+        let calendar = Calendar(identifier: .gregorian)
+        func at(_ day: Int, _ hour: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)) ?? .distantPast
+        }
+        // 28 December 2026 is a Monday.
+        let night = await CoreTraining.headWeek(store: store, weekStartsOn: .monday, lastStart: Int(at(27, 18).timeIntervalSince1970), now: at(28, 1))
+        XCTAssertEqual(night.first?.day, "2026-12-21")
+        XCTAssertEqual(night.first(where: \.isToday)?.day, "2026-12-27")
+        let trained = await CoreTraining.headWeek(store: store, weekStartsOn: .monday, lastStart: Int(at(28, 0).timeIntervalSince1970), now: at(28, 1))
+        XCTAssertEqual(trained.first(where: \.isToday)?.day, "2026-12-28")
+        XCTAssertEqual(trained.first?.day, "2026-12-28")
+        let morning = await CoreTraining.headWeek(store: store, weekStartsOn: .monday, lastStart: nil, now: at(28, 4))
+        XCTAssertEqual(morning.first?.day, "2026-12-28")
+    }
+
     func testPlanWeekHonoursTheWeekStartAndNamesThePrimary() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertPlannedDays([

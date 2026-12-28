@@ -102,7 +102,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     var hidden by remember { mutableStateOf(emptySet<String>()) }
     val all = remember(loaded, hidden) { if (hidden.isEmpty()) loaded else loaded.filter { workoutKey(it) !in hidden } }
     val zone = ZoneId.systemDefault()
-    val today = LocalDate.now(zone)
+    val today = rememberTrainingToday(all)
     val sundayFirst = WeekStartPrefs.sundayFirst(context)
     val firstDay = if (sundayFirst) DayOfWeek.SUNDAY else DayOfWeek.MONDAY
     // Worked out once per change of the list, the day or the first weekday, as iOS's `Memo`: the page draws again on
