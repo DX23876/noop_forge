@@ -7,11 +7,12 @@ Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c,
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**State on 2026-12-28, 01:15 (local, nothing pushed).** Rounds A and B are one state, `feature/big-round-b`. iPhone and Android were
-photographed and most findings repaired; the owner's iPhone runs f5725527b (recalculation AI-43 finished there). Open: the Android list
-(My goals stays loading, one English message, large text), the owner's iPhone list, the full `Tools/local-tests.sh`, then the owner's
-yes for push and release. Not checked on real hardware: restart reconnect, strap alarm, WHOOP 4.0 history. Details: handover in
-`backlog/plans/UEBERGABE.md` of the main folder.
+**State on 2026-12-28, 03:15 (local, nothing pushed).** Rounds A and B are one state, `feature/big-round-b`. Full
+`Tools/local-tests.sh` passed on 4a161bbdc (02:53); after it came the Android large text repairs, so it runs again. iPhone and
+Android were photographed and the findings repaired; the owner's iPhone runs f5725527b (recalculation AI-43 finished there).
+Open: the recalculation starts again from the first day after an interruption, a code review, the owner's decision on the
+badges, then the owner's yes for push and release. Not checked on real hardware: restart reconnect, strap alarm, WHOOP 4.0
+history. Details: `backlog/plans/UEBERGABE.md` in the main folder.
 
 **State on 2026-12-27, 19:00 (local, nothing pushed). This paragraph replaces what stands below where they differ.**
 Both rounds are one state, `feature/big-round-b`; there is no separate end of the first round. The meal plan and the recipes are paused
