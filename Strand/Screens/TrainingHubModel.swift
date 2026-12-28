@@ -34,6 +34,8 @@ final class TrainingHubModel: ObservableObject {
     /// Every plan the wearer holds, resting ones included. `plan` above is what is being FOLLOWED,
     /// and stays the one answer to what to train today.
     @Published private(set) var programs: [TrainingProgram] = []
+    /// The routines of the plans that rest, which `plan` leaves out.
+    @Published private(set) var resting: [RestingRoutine] = []
     @Published private(set) var workouts: [NativeWorkout] = []
     private var muscleFeedback: [MuscleSessionFeedback] = []
     @Published private(set) var resolvedHistory = ResolvedStrengthHistory(
@@ -66,6 +68,7 @@ final class TrainingHubModel: ObservableObject {
         self.exercises = await exercises
         self.plan = await plan
         self.programs = await programs
+        self.resting = await repo.restingTrainingRoutines()
         self.workouts = await workouts
         self.muscleFeedback = await feedback
         self.trackers = await trackers
@@ -142,6 +145,7 @@ final class TrainingHubModel: ObservableObject {
         async let programs = repo.nativeTrainingPrograms()
         self.plan = await plan
         self.programs = await programs
+        self.resting = await repo.restingTrainingRoutines()
         await closeFinishedBlocks(repo: repo)
     }
 
@@ -341,9 +345,11 @@ final class TrainingHubModel: ObservableObject {
     func saveRoutine(_ routine: TrainingRoutine, weekdays: Set<TrainingWeekday>, repo: Repository) async {
         do {
             var placed = routine
-            let owner = routine.programId ?? activeStrengthProgram?.id
-            placed.programId = owner
+            placed.programId = routine.programId ?? activeStrengthProgram?.id
             try await repo.saveNativeTrainingRoutine(placed)
+            // With no plan followed the store takes one up for it; its days go into that one.
+            if placed.programId == nil { await refreshPlans(repo: repo) }
+            let owner = placed.programId ?? activeStrengthProgram?.id
             if let owner, let program = programs.first(where: { $0.id == owner }) {
                 let schedule = RoutineEditing.schedule(program.schedule, assigning: routine.id,
                                                        to: weekdays)

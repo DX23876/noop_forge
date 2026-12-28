@@ -216,7 +216,7 @@ struct ForgeTrainingView: View {
         let visible = layoutStore.layout.visible
         if visible.contains("plans") { above.insert(.weekPlan) }
         if visible.contains("week") { above.insert(.goals) }
-        if visible.contains("library"), hub.loaded, !hub.plan.routines.isEmpty { above.insert(.routines) }
+        if visible.contains("library") { above.insert(.routines) }
         return above
     }
 
@@ -517,7 +517,8 @@ struct ForgeTrainingView: View {
     /// The library of routines, one quiet row under the plans: the strip of cards repeated what the plan card already
     /// shows for today (design round 2026-12-05).
     @ViewBuilder private var routines: some View {
-        if hub.loaded, !hub.plan.routines.isEmpty {
+        // Also while the followed plan holds none: this is the way to a first routine and to what rests in other plans.
+        if hub.loaded {
             ForgeGroup {
                 NavigationLink(value: MoreDestination.training) {
                     ForgeRow(systemImage: "list.bullet", tint: ForgeColor.trainingData, title: String(localized: "Plans and routines"),

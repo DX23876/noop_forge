@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,10 +70,23 @@ internal fun ForgeRoutineEditorPage(routineId: String?, planId: String?, onClose
     var openExercise by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
-    // The name as typed, readable from the picker's callback, which runs outside the page's own body.
-    var pendingTitle by remember { mutableStateOf("") }
+    var failed by remember { mutableStateOf(false) }
+    // The name and the notes as typed. They live above the picker and the exercise page, which take this page's place
+    // while they are open: kept in its body, a typed name was gone on the way back.
+    var title by rememberSaveable { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var filledFrom by rememberSaveable { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(id, reload) { detail = id?.let { key -> core(context) { CorePlans.routine(key) } } }
+    LaunchedEffect(id, reload) {
+        val read = id?.let { key -> core(context) { CorePlans.routine(key) } }
+        // The stored texts fill the fields once; after that they are the wearer's until saved.
+        if (read != null && filledFrom != read.id) {
+            if (title.isBlank()) title = read.title
+            if (notes.isBlank()) notes = read.notes.orEmpty()
+            filledFrom = read.id
+        }
+        detail = read
+    }
 
     fun edit(op: String, args: JSONObject = JSONObject(), after: () -> Unit = {}) {
         val key = id ?: return
@@ -92,8 +106,9 @@ internal fun ForgeRoutineEditorPage(routineId: String?, planId: String?, onClose
                 // has been typed, so exercises can be added while writing it rather than only after
                 // saving and reopening.
                 val key = id ?: core(context) {
-                    CorePlans.createRoutine(pendingTitle.trim(), planId)
+                    CorePlans.createRoutine(title.trim(), planId)
                 }?.also { id = it }
+                failed = key == null
                 if (key != null) {
                     core(context) {
                         ids.forEach {
@@ -118,9 +133,6 @@ internal fun ForgeRoutineEditorPage(routineId: String?, planId: String?, onClose
 
     BackHandler { onClose() }
     val current = detail
-    var title by remember(current?.id) { mutableStateOf(current?.title.orEmpty()) }
-    var notes by remember(current?.id) { mutableStateOf(current?.notes.orEmpty()) }
-    pendingTitle = title
 
     SettingsColumn {
         PageTitle(if (id == null) stringResource(R.string.forge_training_new_routine)
@@ -130,11 +142,12 @@ internal fun ForgeRoutineEditorPage(routineId: String?, planId: String?, onClose
                     val key = id
                     if (key == null) {
                         // A routine that does not exist yet is created in the plan it was opened from.
-                        core(context) {
+                        // A routine the store refused keeps its page and says so; closing it read as saved.
+                        failed = !core(context) {
                             CorePlans.editRoutine("create", null, JSONObject().put("title", title.trim())
                                 .apply { if (planId != null) put("planId", planId) })
                         }
-                        onClose()
+                        if (!failed) onClose()
                     } else {
                         core(context) {
                             CorePlans.editRoutine("title", key, JSONObject().put("value", title.trim()))
@@ -154,6 +167,10 @@ internal fun ForgeRoutineEditorPage(routineId: String?, planId: String?, onClose
             OutlinedTextField(value = notes, onValueChange = { notes = it },
                               label = { Text(stringResource(R.string.forge_plan_notes)) },
                               colors = fieldColors(), modifier = Modifier.fillMaxWidth())
+        }
+        if (failed) {
+            Text(com.noop.core.StudioText.t("The routine couldn't be saved. Nothing was changed; try again."),
+                 style = Forge.type.subhead, color = ForgeTokens.Color.systemRed.resolve())
         }
         current?.planTitle?.let {
             Text(stringResource(R.string.forge_routine_goes_into, it), style = Forge.type.caption,

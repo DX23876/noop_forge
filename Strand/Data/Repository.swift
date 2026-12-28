@@ -1214,6 +1214,12 @@ final class Repository: ObservableObject {
                                                 now: Int(now.timeIntervalSince1970))
     }
 
+    /// The routines of the plans the wearer holds and is not following.
+    func restingTrainingRoutines() async -> [RestingRoutine] {
+        guard let store = await storeHandle() else { return [] }
+        return await RestingRoutine.read(store: store)
+    }
+
     func deactivateNativeTrainingProgram(_ id: UUID, now: Date = Date()) async throws {
         guard let store = await ensureStore() else { throw RepositoryTrainingError.storeUnavailable }
         try await store.deactivateTrainingProgram(id: id, day: Repository.localDayKey(now),

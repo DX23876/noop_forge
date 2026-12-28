@@ -12,8 +12,9 @@ import org.json.JSONObject
 object CoreTraining {
     data class Exercise(val id: String, val title: String, val primaryMuscle: String?,
                         val mode: String = "weight_reps", val unilateral: Boolean = false)
+    /** [planTitle]: set for a routine of a plan that rests, empty when that plan has no name (core `RestingRoutine`). */
     data class Routine(val id: String, val title: String, val exerciseIds: List<String>,
-                       val muscles: Map<String, Double>, val weekdays: List<Int>) {
+                       val muscles: Map<String, Double>, val weekdays: List<Int>, val planTitle: String? = null) {
         val exerciseCount get() = exerciseIds.size
     }
     /** [openRoutineIds]: the planned routines no workout of that day was run from yet (core `PlannedToday`). */
@@ -45,7 +46,9 @@ object CoreTraining {
                         /** The first day of the oldest and of the newest week in [weeklyTonnes], in seconds. */
                         val weeklyTonnesEnds: List<Long> = emptyList(),
                         /** The next planned session after today, for a day without one of its own (core `TrainingPlan.nextRoutine`). */
-                        val next: NextRoutine? = null)
+                        val next: NextRoutine? = null,
+                        /** The routines of the plans the wearer holds and is not following. */
+                        val resting: List<Routine>)
     data class NextRoutine(val day: String, val routineId: String)
     data class Starter(val index: Int, val title: String, val exercises: List<String>)
 
@@ -403,13 +406,15 @@ object CoreTraining {
         val plan = o.getJSONObject("plan")
         val routineMuscles = o.optJSONObject("routineMuscles")
         val routineWeekdays = o.optJSONObject("routineWeekdays")
-        val routines = plan.optJSONArray("routines").objects().map {
+        fun routine(it: JSONObject, planTitle: String? = null): Routine {
             val id = it.getString("id")
-            Routine(id, it.getString("title"),
+            return Routine(id, it.getString("title"),
                     it.optJSONArray("exercises").objects().map { e -> e.getString("exerciseId") },
                     routineMuscles?.optJSONObject(id).doubles(),
-                    routineWeekdays?.optJSONArray(id).ints())
+                    routineWeekdays?.optJSONArray(id).ints(), planTitle)
         }
+        val routines = plan.optJSONArray("routines").objects().map { routine(it) }
+        val resting = o.optJSONArray("resting").objects().map { routine(it.getJSONObject("routine"), it.optString("planTitle")) }
         val week = o.optJSONArray("week").plannedDays()
         val sessions = o.optJSONArray("strength").objects().map {
             Session(it.getString("id"), it.getString("title"), it.getLong("startTs"), it.getDouble("durationS"),
@@ -452,7 +457,8 @@ object CoreTraining {
         return Snapshot(exercises, routines, week, sessions, o.has("draft") && !o.isNull("draft"), activity, muscles,
                         tonnes, change,
                         o.optJSONArray("weeklyTonnesEnds")?.let { a -> (0 until a.length()).map(a::getLong) }.orEmpty(),
-                        o.optJSONObject("next")?.let { NextRoutine(it.getString("day"), it.getString("routineId")) })
+                        o.optJSONObject("next")?.let { NextRoutine(it.getString("day"), it.getString("routineId")) },
+                        resting)
     }
 
     internal fun parseDraft(json: String): Draft? {

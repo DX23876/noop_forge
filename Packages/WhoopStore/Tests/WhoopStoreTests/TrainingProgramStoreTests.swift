@@ -63,6 +63,48 @@ final class TrainingProgramStoreTests: XCTestCase {
         XCTAssertEqual(stored[0].programId, active.id)
     }
 
+    /// With every plan resting, a new routine was filed in the oldest of them, which no list shows: it was saved and
+    /// gone from sight. It stays where the wearer looks for it, and the resting plan stays as it was.
+    func testARoutineMadeWhileEveryPlanRestsCanBeSeen() async throws {
+        let store = try await WhoopStore.inMemory()
+        var set = try await store.trainingPrograms()[0]
+        set.title = "My old plan"
+        try await store.upsertTrainingProgram(set)
+        let old = TrainingRoutine(title: "Old push", programId: set.id)
+        try await store.upsertTrainingRoutine(old)
+        try await store.replaceTrainingSchedule([.monday: [old.id]], programId: set.id)
+        _ = try await store.deactivateTrainingProgram(id: set.id, day: "2026-12-28", now: 100)
+
+        try await store.upsertTrainingRoutine(TrainingRoutine(title: "Pull"))
+        try await store.upsertTrainingRoutine(TrainingRoutine(title: "Legs"))
+
+        let plan = try await store.trainingPlan()
+        XCTAssertEqual(Set(plan.routines.map(\.title)), ["Pull", "Legs"])
+        XCTAssertTrue(plan.schedule.isEmpty)
+        let programs = try await store.trainingPrograms()
+        XCTAssertEqual(programs.count, 2)
+        let resting = try XCTUnwrap(programs.first { $0.id == set.id })
+        XCTAssertFalse(resting.isActive)
+        XCTAssertEqual(resting.schedule[.monday], [old.id])
+        let kept = try await store.trainingRoutines(programId: set.id)
+        XCTAssertEqual(kept.map(\.title), ["Old push"])
+    }
+
+    /// The unnamed holder that was let rest is taken up again instead of a second one being made.
+    func testTheUnnamedHolderIsTakenUpAgainForANewRoutine() async throws {
+        let store = try await WhoopStore.inMemory()
+        let holder = try await store.trainingPrograms()[0]
+        try await store.upsertTrainingRoutine(TrainingRoutine(title: "Push"))
+        _ = try await store.deactivateTrainingProgram(id: holder.id, day: "2026-12-28", now: 100)
+
+        try await store.upsertTrainingRoutine(TrainingRoutine(title: "Pull"))
+
+        let plan = try await store.trainingPlan()
+        XCTAssertEqual(Set(plan.routines.map(\.title)), ["Push", "Pull"])
+        let programs = try await store.trainingPrograms()
+        XCTAssertEqual(programs.map(\.id), [holder.id])
+    }
+
     /// A plan the wearer has prepared but not taken up must not reach Today, the week or the quick
     /// start. They all read `trainingPlan`, so filtering here is what makes that true everywhere.
     func testOnlyActivePlansReachTheResolvedPlan() async throws {

@@ -132,8 +132,18 @@ extension WhoopStore {
             SELECT id FROM trainingProgram WHERE isActive = 1 AND kind = 'strength'
             ORDER BY updatedAtTs DESC LIMIT 1
             """) { return active }
-        if let oldest = try String.fetchOne(db, sql:
-            "SELECT id FROM trainingProgram ORDER BY createdAtTs LIMIT 1") { return oldest }
+        // Nothing is followed. A resting plan is no place for it: no list shows its routines, and a Studio plan's holder
+        // clears out what is not its own. The wearer's unnamed plan is taken up again, as nothing else is being followed
+        // that it could displace; one with a week of its own stays at rest, so no old days come back with it.
+        if var holder = try Self.readPrograms(db).first(where: {
+            $0.kind == .strength && $0.origin == .own && $0.block == nil && $0.schedule.values.allSatisfy(\.isEmpty)
+                && $0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }) {
+            holder.isActive = true
+            holder.updatedAt = Int(Date().timeIntervalSince1970)
+            try Self.writeProgram(holder, in: db)
+            return holder.id.uuidString
+        }
         // Unnamed, for the reason the v90 migration gives: the store has no language to name it in.
         let program = TrainingProgram(title: "", isActive: true)
         try Self.writeProgram(program, in: db)

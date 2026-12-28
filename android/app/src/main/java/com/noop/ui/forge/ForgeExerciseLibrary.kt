@@ -132,6 +132,10 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
         if (multiple) picked = ArrayList(picked.toMutableList().also { if (!it.remove(id)) it.add(id) })
         else onPicked?.invoke(listOf(id))
     }
+    // "Add" has added it, as on the iPhone: going back takes the picked exercises along instead of dropping them.
+    fun leave() {
+        if (multiple && picked.isNotEmpty()) onPicked?.invoke(picked.toList()) else onClose()
+    }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             importing = true
@@ -155,7 +159,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             if (count == null) importFailed = true else { importResult = count; revision++ }
         }
     }
-    BackHandler { when { creating -> creating = false; selected != null -> selected = null; musclePicker -> musclePicker = false; else -> onClose() } }
+    BackHandler { when { creating -> creating = false; selected != null -> selected = null; musclePicker -> musclePicker = false; else -> leave() } }
     if (providerPage) { ForgeExerciseProviderPage(onClose = { providerPage = false }, onImported = { providerPage = false; revision++ }); return }
     if (mediaSettings) { ForgeExerciseMediaSettings { mediaSettings = false; revision++ }; return }
     if (creating) {
@@ -214,7 +218,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             .statusBarsPadding().navigationBarsPadding().imePadding(), contentPadding = PaddingValues(ForgeMetrics.screenPadding)) {
         section {
             // The title with the filter and "More" menus where iOS has them, in the navigation bar.
-            PageTitle(stringResource(R.string.forge_library_title), onClose) {
+            PageTitle(stringResource(R.string.forge_library_title), ::leave) {
                 if (multiple && picked.isNotEmpty()) {
                     TextButton(onClick = { onPicked?.invoke(picked.toList()) }) {
                         Text(stringResource(R.string.forge_training_selected, picked.size), color = Forge.colors.accent)

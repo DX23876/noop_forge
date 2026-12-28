@@ -325,11 +325,11 @@ internal fun TrainingGroupRow(icon: ImageVector, tint: Color, title: String, sub
  * button, "All" on History and the tiles on Analysis always; the week's plan, the goals and the routines while their
  * section shows. A section the wearer hid takes its door with it, so that page comes back as a row (iOS `pagesAbove`).
  */
-internal fun trainingPagesAbove(visible: List<String>, hasRoutines: Boolean): Set<String> = buildSet {
+internal fun trainingPagesAbove(visible: List<String>): Set<String> = buildSet {
     addAll(listOf("exercises", "workouts", "strength", "endurance", "trainingLoad", "fitness"))
     if (com.noop.core.CorePageLayout.PLANS in visible) add("weekPlan")
     if (com.noop.core.CorePageLayout.WEEK in visible) add("goals")
-    if (com.noop.core.CorePageLayout.LIBRARY in visible && hasRoutines) add("routines")
+    if (com.noop.core.CorePageLayout.LIBRARY in visible) add("routines")
 }
 
 /** The analysis tiles, two by two with iOS's captions (`ForgeTrainingView.analysis`). */

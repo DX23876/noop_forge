@@ -140,6 +140,7 @@ struct TrainingHubView: View {
                         weekCard
                         plansCard
                         routinesCard
+                        restingCard
                         recentCard
                         TrainingActivityHeatmap(days: model.activityDays)
                         // Under the new design the muscle map lives on its own page (Strength › Muscles), reached
@@ -513,10 +514,27 @@ struct TrainingHubView: View {
         }
     }
 
+    /// What was saved in a plan that rests: out of the week, never out of reach (Android: `PlanAndLibrary`).
+    @ViewBuilder private var restingCard: some View {
+        if !model.resting.isEmpty {
+            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                SectionHeader("Resting", overline: "Routines")
+                NoopCard {
+                    VStack(spacing: NoopMetrics.space2) {
+                        ForEach(Array(model.resting.enumerated()), id: \.element.id) { index, entry in
+                            if index > 0 { Divider().overlay(StrandPalette.hairline) }
+                            forgeRoutineRow(entry.routine, plan: entry.planTitle)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private var forgeHubSkin: Bool { NoopVisualStyle.skin == .forge }
 
     /// New design: a routine as a line. The name opens its options, the play button starts it.
-    private func forgeRoutineRow(_ routine: TrainingRoutine) -> some View {
+    private func forgeRoutineRow(_ routine: TrainingRoutine, plan: String = "") -> some View {
         HStack(spacing: NoopMetrics.space2) {
             Button { routineActionsFor = routine } label: {
                 HStack(spacing: NoopMetrics.space3) {
@@ -528,6 +546,9 @@ struct TrainingHubView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(routine.title).font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
+                        if !plan.isEmpty {
+                            Text(verbatim: plan).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        }
                         Text("\(routine.exercises.count) exercises")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     }

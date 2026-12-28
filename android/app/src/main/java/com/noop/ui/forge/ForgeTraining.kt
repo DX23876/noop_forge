@@ -166,7 +166,6 @@ private val SessionPageSaver = androidx.compose.runtime.saveable.Saver<TrainingP
 
 /** What the Training tab has open over itself; one page at a time, as the Forge overlay host holds one. */
 private sealed interface TrainingPage {
-    data object RatingPreferences : TrainingPage
     data object Session : TrainingPage
     data class Routine(val routine: CoreTraining.Routine?) : TrainingPage
     data object Schedule : TrainingPage
@@ -185,7 +184,6 @@ private sealed interface TrainingPage {
     data object HevyRoutines : TrainingPage
     data object Import : TrainingPage
     data object Library : TrainingPage
-    data object Breathe : TrainingPage
     /** The new design's "Plan and library", as iOS's training page behind Tools: plan, routines, library, past sessions. */
     data object PlanLibrary : TrainingPage
     /** The plans the wearer holds, and one plan's own page. */
@@ -446,8 +444,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             val plansHidden = com.noop.core.CorePageLayout.PLANS !in layout.visible
             // A section with nothing to show today leaves no gap behind its hold.
             // The advice card shows here only with a plan to move (`ForgeAdviceCard`, showAdvice false).
-            arrange.shown.filterNot { (it == com.noop.core.CorePageLayout.ADVICE && guidance?.movablePlan == null) ||
-                                       (it == com.noop.core.CorePageLayout.LIBRARY && s.routines.isEmpty()) }.forEach { section ->
+            arrange.shown.filterNot { (it == com.noop.core.CorePageLayout.ADVICE && guidance?.movablePlan == null) }.forEach { section ->
                 androidx.compose.foundation.layout.Box(Modifier.arrangeHold(arrange)) {
                 when (section) {
                     // As iOS's `TrainingAdviceCard(showYesterday: false)`: yesterday's check is asked on Today, not here.
@@ -456,11 +453,10 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     }
                     com.noop.core.CorePageLayout.PLANS -> flagship(true, false, true)
                     // "Plan and library" as one row, as iOS: the routines, plans and library sit on that page.
-                    com.noop.core.CorePageLayout.LIBRARY -> if (s.routines.isNotEmpty()) {
-                        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                            TrainingGroupRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.effort,
-                                             stringResource(R.string.forge_tr_plan_library), "", false) { page = TrainingPage.PlanLibrary }
-                        }
+                    // Always, also with no routine in a followed plan: it is the way to the resting plans and to a first one.
+                    com.noop.core.CorePageLayout.LIBRARY -> ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                        TrainingGroupRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.effort,
+                                         stringResource(R.string.forge_tr_plan_library), "", false) { page = TrainingPage.PlanLibrary }
                     }
                     // The muscles' state as one card, opening on the load each muscle took (owner 2026-12-09), as iOS.
                     com.noop.core.CorePageLayout.MUSCLES -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -621,7 +617,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS).
         // Every page of the tab has one door: what a card, a heading's link, Analysis or History opens is no row here.
         if (showW && ForgeDesign.preview) ForgeAllInFooter(AllInTab.training,
-                without = trainingPagesAbove(arrange.layout.visible, hasRoutines = s.routines.isNotEmpty())) { dest ->
+                without = trainingPagesAbove(arrange.layout.visible)) { dest ->
             when (dest) {
                 MoreDest.WeekPlan -> page = TrainingPage.WeekPlan
                 MoreDest.Routines -> page = TrainingPage.PlanLibrary
@@ -651,7 +647,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         ForgeOverlayPage(onDismiss = close) {
             ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
                 when (open) {
-                    TrainingPage.RatingPreferences -> ForgeSessionRatingPreferences(close)
                     TrainingPage.WeekPlan -> {
                         androidx.activity.compose.BackHandler { page = null; reload() }
                         val select = LocalForgeTabSelect.current
@@ -735,9 +730,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.Import -> ForgeLiftingImport(onClose = close)
                     TrainingPage.History -> ForgeTrainingHistoryPage(onClose = close)
                     TrainingPage.Workouts -> ForgeWorkoutsPage(viewModel, onBack = close)
-                    TrainingPage.Breathe -> Hosted(stringResource(R.string.nav_breathe), close) {
-                        com.noop.ui.BreatheScreen(viewModel)
-                    }
                     TrainingPage.Library -> ForgeExerciseLibrary(onClose = close, onAdded = {
                         scope.launch {
                             val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
@@ -1166,7 +1158,8 @@ private fun RoutineCard(routine: CoreTraining.Routine, onStart: () -> Unit, onEd
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(routine.title, style = Forge.type.headline, color = Forge.colors.text, maxLines = 2,
                      overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.forge_training_exercises_count, routine.exerciseCount),
+                Text(listOfNotNull(routine.planTitle?.ifEmpty { null },
+                                   androidx.compose.ui.res.pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseCount, routine.exerciseCount)).joinToString(" · "),
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
             Box(Modifier.height(34.dp).width(44.dp).background(Forge.colors.accentFill, RoundedCornerShape(17.dp))
@@ -2240,7 +2233,17 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
             Section(stringResource(R.string.forge_th_routines), null,
                     trailing = { TintButton(stringResource(R.string.forge_th_add), Icons.Rounded.Add) { onOpen(TrainingPage.Routine(null)) } }) {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    if (s.routines.isEmpty()) NoRoutinesCard(onBuild = { onOpen(TrainingPage.PlanBuilder) }) { onOpen(TrainingPage.Routine(null)) }
                     s.routines.forEach { routine ->
+                        RoutineCard(routine, onStart = { onStart(routine) }, onEdit = { onOpen(TrainingPage.Routine(routine)) },
+                                    onDuplicate = { title -> onDuplicate(routine, title) }, onDelete = { onDelete(routine) })
+                    }
+                }
+            }
+            // What was saved in a plan that rests: out of the week, never out of reach (as on the iPhone).
+            if (s.resting.isNotEmpty()) Section(stringResource(R.string.forge_plan_resting), null) {
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    s.resting.forEach { routine ->
                         RoutineCard(routine, onStart = { onStart(routine) }, onEdit = { onOpen(TrainingPage.Routine(routine)) },
                                     onDuplicate = { title -> onDuplicate(routine, title) }, onDelete = { onDelete(routine) })
                     }
@@ -2248,8 +2251,9 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
             }
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            // Six rows on tiles: one hue each (the menu-colour rule, ForgeMenuHues), not six times the effort orange.
-            TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", false) { onOpen(TrainingPage.Starters) }
+            // One hue each (the menu-colour rule, ForgeMenuHues), not the effort orange on every row.
+            TrainingGroupRow(Icons.Rounded.CalendarMonth, MenuHue.indigo.color(), stringResource(R.string.forge_plan_plans), "", false) { onOpen(TrainingPage.Plans) }
+            TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", true) { onOpen(TrainingPage.Starters) }
             TrainingGroupRow(Icons.Rounded.Dumbbell, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
             // no topic of its own; a free hue
             TrainingGroupRow(Icons.Rounded.Search, MenuHue.blue.color(), stringResource(R.string.forge_library_title),
@@ -2262,6 +2266,21 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
             TrainingGroupRow(Icons.Rounded.Add, MenuHue.cyan.color(), stringResource(R.string.forge_lifting_title),
                              stringResource(R.string.forge_lifting_detail), true) { onOpen(TrainingPage.Import) }
         }
+    }
+}
+
+/** No routine in a followed plan: what one is for, and the two ways to one, as the iPhone's page says it. */
+@Composable
+private fun NoRoutinesCard(onBuild: () -> Unit, onNew: () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.forge_th_build_plan), style = Forge.type.headline, color = Forge.colors.text)
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        Text(com.noop.core.StudioText.t("Start from scratch or from a template, then change exercises, sets, rest and progression to fit you."),
+             style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        PanelButton(stringResource(R.string.forge_training_new_routine), Icons.Rounded.Add, onNew)
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        PanelButton(com.noop.core.StudioText.t("Build a plan"), Icons.Rounded.Dumbbell, onBuild)
     }
 }
 

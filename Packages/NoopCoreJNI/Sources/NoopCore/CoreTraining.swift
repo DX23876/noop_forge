@@ -41,6 +41,8 @@ public enum CoreTraining {
         public var muscles: MuscleAnalytics
         /// The weekdays (ISO, Monday 1) each routine is scheduled on, keyed by routine id.
         public var routineWeekdays: [String: [Int]]
+        /// The routines of the plans the wearer holds and is not following (`RestingRoutine`).
+        public var resting: [RestingRoutine]
     }
 
     public struct NextRoutine: Encodable { public var day: String, routineId: String }
@@ -224,7 +226,8 @@ public enum CoreTraining {
         }
         let byId = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var routineMuscles: [String: [String: Double]] = [:]
-        for routine in plan.routines {
+        let resting = await RestingRoutine.read(store: store)
+        for routine in plan.routines + resting.map(\.routine) {
             routineMuscles[routine.id.uuidString] = TrainingMuscleProjection.routine(routine, exercises: byId)
         }
         let observations = MuscleAnalyticsSnapshot.observations((try? await store.muscleRecoveryFeedback()) ?? [])
@@ -251,7 +254,8 @@ public enum CoreTraining {
                         routineWeekdays: Dictionary(plan.routines.map { routine in
                             (routine.id.uuidString,
                              RoutineEditing.weekdays(of: routine.id, in: plan.schedule).map(\.rawValue).sorted())
-                        }, uniquingKeysWith: { first, _ in first }))
+                        } + resting.map { ($0.routine.id.uuidString, $0.weekdays) }, uniquingKeysWith: { first, _ in first }),
+                        resting: resting)
     }
 
     /// An exercise as the screens show it: its name in the app's language. Only for what is encoded for Kotlin, which
@@ -310,7 +314,7 @@ public enum CoreTraining {
     /// Saves a copy of a routine under `title` (Apple: `TrainingHubModel.duplicateRoutine`).
     public static func duplicateRoutine(store: WhoopStore, id: String, title: String) async -> Bool {
         guard let uuid = UUID(uuidString: id),
-              let routine = (try? await store.trainingPlan(weekStartsOn: .monday))?.routines.first(where: { $0.id == uuid })
+              let routine = (try? await store.trainingRoutines())?.first(where: { $0.id == uuid })
         else { return false }
         let copy = RoutineEditing.duplicate(routine, title: title, now: Int(Date().timeIntervalSince1970))
         return (try? await store.upsertTrainingRoutine(copy)) != nil
