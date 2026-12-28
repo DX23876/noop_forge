@@ -86,7 +86,6 @@ struct NativeWorkoutLoggerView: View {
     @StateObject private var liveEffort = StrengthLiveEffort()
     /// The gym coach's ready cue between sets (W2-1).
     @StateObject private var restReadiness = GymRestReadiness()
-    @EnvironmentObject private var app: AppModel
     @AppStorage("training.activeWorkout.layout") private var layoutRaw = ActiveWorkoutLayout.list.rawValue
     /// How much this page shows (`WorkoutDetail`); empty until the wearer chose, which shows everything.
     @AppStorage(WorkoutDetail.key) private var detailRaw = ""
@@ -393,11 +392,11 @@ struct NativeWorkoutLoggerView: View {
         }
         let watch = session.watchHeartRate
         restReadiness.start(
-            bpm: { [model, app] in
+            bpm: { [model, session] in
                 switch model.draft.physiologyProvider ?? .none {
                 case .none: return nil
                 case .appleWatch: return watch.bpm
-                default: return app.bpm
+                default: return session.strapBpm
                 }
             },
             timer: { [model] in model.activeTimer },
@@ -606,7 +605,7 @@ struct NativeWorkoutLoggerView: View {
     /// One exercise as a line: its picture, name and sets, and whether it is done. A tap opens it.
     private func forgeExerciseRow(_ index: Int, prefix: LocalizedStringKey? = nil, action: @escaping () -> Void) -> some View {
         let exercise = model.draft.exercises[index]
-        let definition = exercises.first { $0.id == exercise.exerciseId }
+        let definition = exerciseDefinition(of: exercise)
         let title = definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId
         let done = !exercise.sets.isEmpty && exercise.sets.allSatisfy(\.isCompleted)
         let started = exercise.sets.contains(where: \.isCompleted)
@@ -845,14 +844,14 @@ struct NativeWorkoutLoggerView: View {
     }
 
     private func exerciseTitle(_ exercise: NativeWorkoutExercise) -> String {
-        exercises.first { $0.id == exercise.exerciseId }.map { ExerciseNameText.title($0) } ?? exercise.exerciseId
+        exerciseDefinition(of: exercise).map { ExerciseNameText.title($0) } ?? exercise.exerciseId
     }
 
     /// What one round asks of a station: its next open set, else its last.
     private func stationDetail(_ exercise: NativeWorkoutExercise) -> String {
         let work = exercise.sets.filter { $0.phase == .work }
         guard let set = work.first(where: { !$0.isCompleted }) ?? work.last else { return "" }
-        let definition = exercises.first { $0.id == exercise.exerciseId }
+        let definition = exerciseDefinition(of: exercise)
         return TrainingSetText.summary(.init(set), mode: definition?.mode ?? .weightReps,
                                        unilateral: definition?.isUnilateral == true, unit: weightUnit)
     }
@@ -877,7 +876,7 @@ struct NativeWorkoutLoggerView: View {
     }
 
     private func exerciseSetsCard(_ exerciseIndex: Int, _ exercise: NativeWorkoutExercise) -> some View {
-        let definition = exercises.first { $0.id == exercise.exerciseId }
+        let definition = exerciseDefinition(of: exercise)
         let mediaOpen = isMediaOpen(exercise)
         return NoopCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -1028,7 +1027,7 @@ struct NativeWorkoutLoggerView: View {
     }
 
     private func compactExerciseCard(_ exerciseIndex: Int, _ exercise: NativeWorkoutExercise) -> some View {
-        let definition = exercises.first { $0.id == exercise.exerciseId }
+        let definition = exerciseDefinition(of: exercise)
         let pending = exercise.sets.enumerated().filter { !$0.element.isCompleted }
         return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
@@ -1285,7 +1284,7 @@ struct NativeWorkoutLoggerView: View {
     private func setRow(_ exerciseIndex: Int, _ setIndex: Int, _ set: NativeWorkoutSet,
                         mode: TrainingMeasurementMode, unilateral: Bool,
                         stacked: Bool = false) -> some View {
-        let isNextSet = model.nextSetReadout?.setId == set.id
+        let isNextSet = model.nextOpenSet?.setId == set.id
         return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Group {
                 if stacked {
@@ -1575,7 +1574,7 @@ struct NativeWorkoutLoggerView: View {
         }
         let entry = model.draft.exercises[exerciseIndex]
         return TrainingPreferences.weightStep(for: GymCoachReads.equipmentIds(
-            entry, definition: exercises.first { $0.id == entry.exerciseId }))
+            entry, definition: exerciseDefinition(of: entry)))
     }
 
     /// While the field has focus it shows exactly what was typed, so "12." stays on the screen on the way
@@ -1853,9 +1852,10 @@ struct NativeWorkoutLoggerView: View {
     }
 
     /// The exercise holding the next open set, which the list scrolls to when it changes.
-    private var nextExerciseId: UUID? {
-        guard let setId = model.nextSetReadout?.setId else { return nil }
-        return model.draft.exercises.first { $0.sets.contains { $0.id == setId } }?.id
+    private var nextExerciseId: UUID? { model.nextOpenSet?.exerciseId }
+
+    private func exerciseDefinition(of exercise: NativeWorkoutExercise) -> TrainingExercise? {
+        session.exercisesById[exercise.exerciseId]
     }
 
     /// The end of a rest or timed set that is counting down; nil while none runs or it is paused.
@@ -1952,7 +1952,7 @@ struct NativeWorkoutLoggerView: View {
     @ViewBuilder private var guidedContent: some View {
         if let step = GuidedLogStep(model.draft) {
             let exercise = model.draft.exercises[step.exerciseIndex]
-            let definition = exercises.first { $0.id == exercise.exerciseId }
+            let definition = exerciseDefinition(of: exercise)
             VStack(spacing: 14) {
                 GuidedProgress(text: WorkoutDetailText.progress(step), done: step.done, total: step.total,
                                undo: guidedUndo == nil ? nil : { undoGuidedSet() })

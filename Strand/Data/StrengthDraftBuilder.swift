@@ -18,7 +18,7 @@ struct TrainingStartContext {
     var muscleFeedback: [MuscleSessionFeedback] = []
 
     var exerciseById: [String: TrainingExercise] {
-        Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
+        Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     func program(of routine: TrainingRoutine) -> TrainingProgram? {

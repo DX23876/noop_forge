@@ -40,6 +40,20 @@ final class TrainingPerformanceHistoryTests: XCTestCase {
         XCTAssertEqual(latest.workingSets.first?.effort?.scale, .rpe)
     }
 
+    func testEntriesAreOldestFirstWhicheverOrderTheSessionsCameIn() throws {
+        let anatomy = try XCTUnwrap(TrainingMuscleProjection.anatomy(for: bench))
+        let native = try [3_000, 1_000].map { try nativeWorkout(start: $0, weight: 80) }
+        let imported = [4_000, 2_000].map { session(id: "hevy-\($0)", start: $0, source: .hevyAPI, weight: 90, anatomy: anatomy) }
+
+        func starts(_ native: [NativeWorkout], _ imported: [ResolvedStrengthSession]) -> [Int] {
+            TrainingPerformanceHistory(native: native, resolved: resolved(imported), exercises: [bench])
+                .entries(for: bench.id).map(\.startTs)
+        }
+        XCTAssertEqual(starts(native, []), [1_000, 3_000])
+        XCTAssertEqual(starts([], imported), [2_000, 4_000])
+        XCTAssertEqual(starts(native, imported), [1_000, 2_000, 3_000, 4_000])
+    }
+
     func testNativeProjectionAndUnmappedImportsNeverAddEntries() throws {
         let anatomy = try XCTUnwrap(TrainingMuscleProjection.anatomy(for: bench))
         let native = try nativeWorkout(start: 1_000, weight: 80)

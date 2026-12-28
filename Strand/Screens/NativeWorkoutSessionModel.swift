@@ -146,6 +146,13 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
 
     var activeTimer: WorkoutTimerState? { draft.timer }
 
+    /// Which set comes next, without the words and the weight `nextSetReadout` formats for it: every set row asks.
+    var nextOpenSet: (exerciseId: UUID, setId: UUID)? {
+        guard let next = NativeWorkoutEngine.nextOpenSet(in: draft) else { return nil }
+        let exercise = draft.exercises[next.exercise]
+        return (exercise.id, exercise.sets[next.set].id)
+    }
+
     var nextSetReadout: StrengthNextSet? {
         StrengthNextSet.resolve(in: draft, titles: exerciseTitles, modes: exerciseModes,
                                 unit: TrainingPreferences.weightUnit)

@@ -78,9 +78,10 @@ struct TrainingPerformanceHistory: Sendable {
         for exercise in exercises {
             if let id = TrainingMuscleProjection.anatomy(for: exercise)?.id { anatomy[exercise.id] = id }
         }
-        nativeByIdentity = nativeEntries
+        // Oldest first from here on: the logger asks for an exercise's history once per set row and redraw.
+        nativeByIdentity = nativeEntries.mapValues { $0.sorted { $0.startTs < $1.startTs } }
         identityByExercise = identity
-        importedByAnatomy = imported
+        importedByAnatomy = imported.mapValues { $0.sorted { $0.startTs < $1.startTs } }
         anatomyByExercise = anatomy
     }
 
@@ -88,6 +89,8 @@ struct TrainingPerformanceHistory: Sendable {
     func entries(for exerciseId: String) -> [Entry] {
         let native = nativeByIdentity[identityByExercise[exerciseId] ?? exerciseId] ?? []
         let imported = anatomyByExercise[exerciseId].flatMap { importedByAnatomy[$0] } ?? []
+        if imported.isEmpty { return native }
+        if native.isEmpty { return imported }
         return (native + imported).sorted { $0.startTs < $1.startTs }
     }
 
