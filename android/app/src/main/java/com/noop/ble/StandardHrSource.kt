@@ -24,6 +24,7 @@ import com.noop.data.InsertCounts
 import com.noop.data.RrRow
 import com.noop.data.StandardHrMapping
 import com.noop.data.StreamBatch
+import com.noop.polar.BeatPlausibility
 import com.noop.polar.PolarModel
 import com.noop.protocol.StandardHrContact
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -158,6 +159,8 @@ class StandardHrSource(
     /** #polar-debug: guards the one-per-connection Polar identity line (reset on disconnect, like
      *  [loggedFirstHr]). */
     private var loggedPolarIdentity = false
+    /** Looks for beats that do not fit the strap's own heart rate, since these straps send no skin contact flag. */
+    private var beatPlausibility = BeatPlausibility()
 
     /** Derives instantaneous speed/cadence from successive CSC/CPS cumulative counters. Per-source so a
      *  reconnect starts fresh (reset on stop/disconnect). Pure value type. */
@@ -446,6 +449,7 @@ class StandardHrSource(
                     log("HR-strap: disconnected (status=$status)")
                     loggedFirstHr = false   // a reconnect should log its first sample again
                     loggedPolarIdentity = false
+                    beatPlausibility = BeatPlausibility()
                     loggedFirstSensor = false
                     _batteryPct.value = null // a stale charge must not outlive the link
                     flush(StandardHrFlushReason.DISCONNECT)
@@ -653,6 +657,9 @@ class StandardHrSource(
         if (!loggedFirstHr) {
             loggedFirstHr = true
             log("HR-strap: receiving data — first sample ${parsed.hr} bpm (rr beats: ${parsed.rr.size})")
+        }
+        if (loggedPolarIdentity && parsed.contact == StandardHrContact.UNSUPPORTED) {
+            beatPlausibility.packet(parsed.hr, parsed.rr)?.let { log("HR-strap: $it") }
         }
         // Surface live HR on the main looper (the UI's StateFlow expects main-thread updates).
         handler.post { guardedCallback("live-sink") { liveSink(parsed.hr, parsed.rr) } }

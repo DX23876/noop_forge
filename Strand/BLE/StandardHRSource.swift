@@ -115,6 +115,8 @@ public final class StandardHRSource: NSObject, ObservableObject {
     /// #polar-debug: guards the one-per-connection Polar identity line (reset on stop/disconnect, like
     /// `loggedFirstHR`).
     private var loggedPolarIdentity = false
+    /// Looks for beats that do not fit the strap's own heart rate, since these straps send no skin contact flag.
+    private var beatPlausibility = BeatPlausibility()
 
     // MARK: - CoreBluetooth state (OWN central, separate from WHOOP)
 
@@ -395,6 +397,7 @@ extension StandardHRSource: @preconcurrency CBCentralManagerDelegate {
         }
         loggedFirstHR = false   // a reconnect should log its first sample again
         loggedPolarIdentity = false
+        beatPlausibility = BeatPlausibility()
         loggedFirstSensor = false
         batteryPct = nil        // a stale charge must not outlive the link
         flush()
@@ -522,6 +525,10 @@ extension StandardHRSource: @preconcurrency CBPeripheralDelegate {
         if !loggedFirstHR {
             loggedFirstHR = true
             log("HR-strap: receiving data — first sample \(parsed.hr) bpm (rr beats: \(parsed.rr.count))")
+        }
+        if loggedPolarIdentity, parsed.contact == .unsupported,
+           let line = beatPlausibility.packet(bpm: parsed.hr, rrMs: parsed.rr) {
+            log("HR-strap: \(line)")
         }
         live.heartRate = parsed.hr
         live.setRRIntervals(parsed.rr)
