@@ -30,7 +30,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.by_id = {t["id"]: t for t in self.themes}
 
     def test_the_bundled_themes_load_in_picker_order(self):
-        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "anvil"])
+        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "forge-heat", "anvil"])
 
     def test_every_theme_clears_the_contrast_floors(self):
         for t in self.themes:
@@ -91,7 +91,7 @@ class ThemeFilesTest(unittest.TestCase):
         for tid, t in self.by_id.items():
             if tid not in OLDER:
                 self.assertIsNotNone(t["pageGlow"], tid)
-                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] == "lumen" else "areas")
+                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] in ("lumen", "forge-heat") else "areas")
             elif tid == "colorful":
                 self.assertIsNone(t["pageGlow"], tid)
                 self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "tint": "areas"})
@@ -188,8 +188,9 @@ class ThemeFilesTest(unittest.TestCase):
         del raw["scriptFallbacks"]
         self.assertIsNone(g.normalise(raw)["scriptFallbacks"])
 
-    def test_only_lumen_offers_a_widget_set_and_only_a_known_one(self):
+    def test_lumen_and_forge_offer_the_widget_set_and_only_a_known_one(self):
         self.assertEqual(self.by_id["lumen"]["widgetSet"], "lumen")
+        self.assertEqual(self.by_id["forge-heat"]["widgetSet"], "forge")
         for tid in OLDER + ("anvil",):
             self.assertIsNone(self.by_id[tid]["widgetSet"], tid)
         for bad in ("aurora", 3, True, ""):
@@ -218,7 +219,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertEqual({k: v for k, v in kinds.items() if v}, {})
 
     def test_the_older_looks_keep_one_line_colour_and_plain_cards(self):
-        for tid in OLDER + ("lumen",):
+        for tid in OLDER + ("lumen", "forge-heat"):
             controls = self.by_id[tid]["controls"] or g.DEFAULT_CONTROLS
             self.assertEqual((controls["lines"], controls["cards"]), ("page", "surface"), tid)
         for tid in ("anvil",):
@@ -244,6 +245,25 @@ class ThemeFilesTest(unittest.TestCase):
                 for group in ("fonts", "radii", "card", "ring", "scriptFallbacks"):
                     self.assertNotEqual(anvil[group], other[group], f"{tid}/{group}")
         self.assertEqual(anvil["fonts"]["figure"]["family"], "Big Shoulders Display")
+
+    def test_forge_is_orange_on_warm_white_and_on_black(self):
+        """Lumen's build in the forge's own light: both appearances, an orange accent, its scores by heat."""
+        import colorsys
+        t = self.by_id["forge-heat"]
+        self.assertEqual((t["name"], t["scheme"]), ("Forge", "system"))
+        hsv = {}
+        for scheme in ("light", "dark"):
+            rgb = [int(t["colors"]["accent"][scheme][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            hsv[scheme] = colorsys.rgb_to_hsv(*rgb)
+            self.assertTrue(10 <= hsv[scheme][0] * 360 <= 32, f"{scheme}: {hsv[scheme][0] * 360:.0f} degrees is no orange")
+            self.assertGreater(hsv[scheme][1], 0.8, scheme)
+        self.assertGreater(g.contrast_ratio(t["colors"]["canvas"]["light"], "#000000"), 17, "white by day")
+        self.assertLess(g.contrast_ratio(t["colors"]["canvas"]["dark"], "#000000"), 1.15, "black by night")
+        # Charge, Effort and Rest stay apart without their names, also for eyes that see no red and green.
+        for scheme in ("light", "dark"):
+            trio = [t["colors"][k][scheme] for k in ("charge", "effort", "rest")]
+            self.assertEqual(len(set(trio)), 3)
+            self.assertGreaterEqual(g.contrast_ratio(trio[0], trio[1]), 1.3, scheme)
 
     def test_washes_are_optional(self):
         raw = _plain()

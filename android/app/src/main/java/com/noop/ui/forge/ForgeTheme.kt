@@ -533,6 +533,7 @@ class ForgeColorProfile private constructor(val raw: String, private val pinned:
 
         val Colorful = ForgeColorProfile("colorful")
         val Lumen = ForgeColorProfile("lumen")
+        val ForgeHeat = ForgeColorProfile("forge-heat")
         val Anvil = ForgeColorProfile("anvil")
 
         /** Every theme the picker offers, in its order ([ThemeRegistry.all]). */

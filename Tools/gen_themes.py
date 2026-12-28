@@ -317,7 +317,7 @@ OPTIONAL_TOP_KEYS = {"typography", "washes", "scene", "chrome", "palette", "cont
                      "scriptFallbacks", "widgetSet", "charts", "sleepStages", "rating", "header", "night", "background"}
 # The extra Today widget sets a theme can offer (`widgetSet`): a theme that names one makes that set's widgets
 # available on Today while it is chosen. Placed widgets of a set stay stored under any other theme.
-WIDGET_SETS = ("lumen",)
+WIDGET_SETS = ("lumen", "forge")
 # The scripts a bundled font covers, as `manifest.json` names them (`ThemeFontScript` in Swift). `scriptFallbacks`
 # (optional) maps one of them to the bundled family a role draws in when the app language needs that script and the
 # role's own family lacks it (Lumen: Cyrillic in Onest).

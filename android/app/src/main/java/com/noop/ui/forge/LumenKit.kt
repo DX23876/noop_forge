@@ -93,7 +93,7 @@ internal fun lumenGrouped(value: Double): String =
 @Composable
 internal fun Modifier.lumenCard(radius: Dp): Modifier {
     val shape = RoundedCornerShape(radius)
-    return background(forgeCardSurface(), shape).border(0.5.dp, LumenPalette.white.copy(alpha = 0.06f), shape)
+    return background(forgeCardSurface(), shape).border(0.5.dp, LumenPalette.stroke.copy(alpha = 0.06f), shape)
 }
 
 // MARK: - The beat
@@ -204,11 +204,11 @@ private fun LumenRing(value: Double, band: Pair<Double, Double>?, color: Color) 
         val inset = 1.5.dp.toPx()
         val arcSize = Size(size.width - 2 * inset, size.height - 2 * inset)
         val topLeft = Offset(inset, inset)
-        drawCircle(LumenPalette.white.copy(alpha = 0.1f), radius = arcSize.width / 2, style = Stroke(stroke))
+        drawCircle(LumenPalette.stroke.copy(alpha = 0.1f), radius = arcSize.width / 2, style = Stroke(stroke))
         if (band != null) {
             val lo = band.first.coerceIn(0.0, 1.0).toFloat()
             val hi = band.second.coerceIn(0.0, 1.0).toFloat()
-            if (hi > lo) drawArc(LumenPalette.white.copy(alpha = 0.22f), -90f + 360f * lo, 360f * (hi - lo), false,
+            if (hi > lo) drawArc(LumenPalette.stroke.copy(alpha = 0.22f), -90f + 360f * lo, 360f * (hi - lo), false,
                                  topLeft, arcSize, style = Stroke(stroke))
         }
         drawArc(color, -90f, 360f * shown, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
@@ -217,7 +217,7 @@ private fun LumenRing(value: Double, band: Pair<Double, Double>?, color: Color) 
             rotate(360f * mid) {
                 val w = 1.6.dp.toPx()
                 val h = 3.dp.toPx()
-                drawRoundRect(LumenPalette.white, Offset(center.x - w / 2, center.y - 8.5.dp.toPx() - h / 2), Size(w, h),
+                drawRoundRect(LumenPalette.stroke, Offset(center.x - w / 2, center.y - 8.5.dp.toPx() - h / 2), Size(w, h),
                               CornerRadius(w / 2))
             }
         }

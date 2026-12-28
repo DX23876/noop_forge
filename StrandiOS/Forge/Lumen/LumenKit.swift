@@ -11,10 +11,15 @@ import StrandDesign
 /// The set as a theme names it.
 enum LumenSet {
     static let id = "lumen"
+    /// The same pieces in the Forge theme's own colours (`LumenTones.forge`).
+    static let forgeID = "forge"
 
     /// Whether the chosen theme offers the set. The tab shell rebuilds the page on a theme change, so a body that
     /// reads this follows the theme.
-    static var isOffered: Bool { ThemeStore.current.theme.widgetSet == id }
+    static var isOffered: Bool { ThemeStore.current.theme.widgetSet == id || isForge }
+
+    /// Whether the chosen theme draws the set in Forge's colours.
+    static var isForge: Bool { ThemeStore.current.theme.widgetSet == forgeID }
 }
 
 extension ForgeTodayWidget.Kind {
@@ -421,7 +426,7 @@ struct LumenSlotTile: View {
             EmptyView()
         case .progress(let value):
             ZStack {
-                Circle().inset(by: 1.5).stroke(LumenPalette.white.opacity(0.1), lineWidth: 3)
+                Circle().inset(by: 1.5).stroke(LumenPalette.stroke.opacity(0.1), lineWidth: 3)
                 Circle().inset(by: 1.5).trim(from: 0, to: max(0.001, min(1, value * fill)))
                     .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
@@ -430,14 +435,14 @@ struct LumenSlotTile: View {
             .animation(.smooth(duration: 0.6), value: value)
         case .target(let value, let band):
             ZStack {
-                Circle().inset(by: 1.5).stroke(LumenPalette.white.opacity(0.1), lineWidth: 3)
+                Circle().inset(by: 1.5).stroke(LumenPalette.stroke.opacity(0.1), lineWidth: 3)
                 Circle().inset(by: 1.5).trim(from: band.lowerBound, to: band.upperBound)
-                    .stroke(LumenPalette.white.opacity(0.22), lineWidth: 3)
+                    .stroke(LumenPalette.stroke.opacity(0.22), lineWidth: 3)
                     .rotationEffect(.degrees(-90))
                 Circle().inset(by: 1.5).trim(from: 0, to: max(0.001, min(1, value * fill)))
                     .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                Capsule().fill(LumenPalette.white).frame(width: 1.6, height: 3)
+                Capsule().fill(LumenPalette.stroke).frame(width: 1.6, height: 3)
                     .offset(y: -8.5)
                     .rotationEffect(.degrees(360 * (band.lowerBound + band.upperBound) / 2))
             }

@@ -122,7 +122,7 @@ enum ThemeDocumentRules {
     static let glowTabs: [String] = ["today", "training", "sleep", "health", "nutrition"]
     static let glowKeys: [String] = ["color", "height", "opacity", "tabs"]
     static let tabTints: [String] = ["accent", "areas"]
-    static let widgetSets: [String] = ["lumen"]
+    static let widgetSets: [String] = ["lumen", "forge"]
     static let radiusShortKey = "small"
     /// The four named corner steps and the older keys each stands for (`RADIUS_STEPS`).
     static let radiusSteps: [(String, [String])] = [("small", ["xs", "s", "m"]), ("control", ["control", "inner", "button"]), ("card", ["card", "panel", "l", "tile"]), ("sheet", ["sheet", "xl", "feature", "xxl"])]

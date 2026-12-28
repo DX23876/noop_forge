@@ -336,6 +336,10 @@ Analysis migration required: no.
   looks write Colorful with their own motif. Circuit, Basalt, Sorbet, Gallery, Arena, Pool, Metro, Racing Green, Bordeaux and
   Porcelain were sketched or built and rejected by the owner, Titan (machined dark metal) as well. Lumen is the bar. No new
   theme is drawn until the owner names an app or a picture to go by; work goes into Lumen, Colorful and Anvil.
+- Forge theme (2026-12-28, asked for by the owner): `forge-heat`, name "Forge", built on Lumen's structure in the owner's
+  orange `#FF4D00`, warm white by day and warm black by night. It draws Lumen's Today set in its own colours
+  (`widgetSet: "forge"`, `LumenTones.forge`), colours the scores by heat and is the first shipped theme with sleep stage
+  colours of its own. Small orange text in the light look is a little darker, for contrast.
 - Review round (2026-12-24 evening): a review of the theme package found 15 points, all handled (figure size and the rings'
   card on Android, the editor's ring pictures and "Your choice", the day sky after a removed theme, system fonts at the
   theme's figure size). 28 Lumen pages were looked at on the iPhone; Nutrition's button, All sessions, My goals and Live

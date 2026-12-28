@@ -284,8 +284,8 @@ cached per theme and language.
 
 ## Widget set
 
-`widgetSet` names one extra set of Today widgets: `lumen` is the only value (`WIDGET_SETS` in the generator, written
-into `ThemeDocumentRules.widgetSets`; `gen_themes.py` and `ThemeDocument` refuse any other). Lumen writes `"lumen"`;
+`widgetSet` names one extra set of Today widgets: `lumen`, or `forge` for the same pieces in the Forge theme's own
+colours, by day and by night (`LumenTones`; `WIDGET_SETS` in the generator, written into `ThemeDocumentRules.widgetSets`; `gen_themes.py` and `ThemeDocument` refuse any other). Lumen writes `"lumen"`, Forge `"forge"`;
 the other themes leave the key out. While a theme that names a set is chosen, Today's add sheet offers that set's
 widgets in their own section (iOS `StrandiOS/Forge/Lumen/`). Under a theme without it, placed widgets of the set are
 not drawn and edit mode does not show them, but they stay in the stored layout and return with a theme that names the

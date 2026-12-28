@@ -45,7 +45,8 @@ final class ThemeRolesTests: XCTestCase {
             let theme = try JSONDecoder().decode(Theme.self, from: data)
             XCTAssertEqual(theme, bundled)
             XCTAssertNil(theme.charts)
-            XCTAssertNil(theme.sleepStages)
+            // Forge is the one shipped theme with stage colours of its own.
+            XCTAssertEqual(theme.sleepStages != nil, bundled.id == "forge-heat")
             XCTAssertNil(theme.rating)
             XCTAssertNil(theme.header)
             XCTAssertNil(theme.night)
@@ -61,7 +62,7 @@ final class ThemeRolesTests: XCTestCase {
             XCTAssertEqual(ChartLook.range, 0.16)
             XCTAssertEqual(ChartLook.barRadius(or: 2), 2)
             XCTAssertEqual(ChartLook.lineTone(.red), .red)
-            for stage in SleepStage.allCases { XCTAssertNil(ThemeSleepStages.activeColor(stage)) }
+            for stage in SleepStage.allCases { XCTAssertEqual(ThemeSleepStages.activeColor(stage) != nil, bundled.id == "forge-heat") }
             XCTAssertEqual(ThemeSleepStages.active.mark, .plain)
             XCTAssertEqual(ThemeHeader.active.surface, .plain)
             XCTAssertEqual(ThemeHeader.active.figure(.largeTitle), .largeTitle)

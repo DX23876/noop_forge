@@ -59,7 +59,7 @@ object Palette {
     val isClassic: Boolean get() = ChartStylePrefs.style == ChartStyle.CLASSIC
     /** The chosen chart style's data colours in this appearance, generated from the Swift palette (2026-11-30), so
      *  every style colours the data exactly as iOS does. */
-    private val ramp: ChartStyleRamp get() = ChartStyleTable.of(ChartStylePrefs.style, isLight)
+    private val ramp: ChartStyleRamp get() = com.noop.ui.forge.ThemedRamp.of(ChartStyleTable.of(ChartStylePrefs.style, isLight), dark = !isLight)
 
     // Surfaces.
     val surfaceBase get() = active.surfaceBase

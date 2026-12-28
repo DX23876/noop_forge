@@ -61,6 +61,8 @@ class Roles(unittest.TestCase):
     def test_a_file_without_the_groups_has_none(self):
         for theme in g.load_themes():
             for group in (*g.ROLE_GROUPS, "sleepStages", "rating", "background"):
+                if (theme["id"], group) == ("forge-heat", "sleepStages"):
+                    continue   # the one shipped theme with stage colours of its own
                 self.assertIsNone(theme[group], (theme["id"], group))
 
     def test_the_defaults_are_the_drawing_before_the_groups(self):

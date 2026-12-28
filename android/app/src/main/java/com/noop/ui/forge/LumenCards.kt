@@ -181,7 +181,9 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
             else -> stringResource(R.string.lumen_need_short, lead, span, lumenDuration(-g.toDouble()))
         }
     }
-    Row(Modifier.fillMaxWidth().background(colors.rest.copy(alpha = 0.09f), shape)
+    // On white paper the tint alone goes grey; Forge lays it on the card's own surface (iOS).
+    val base = if (forgeSetOffered()) Modifier.background(colors.surface, shape) else Modifier
+    Row(Modifier.fillMaxWidth().then(base).background(colors.rest.copy(alpha = 0.09f), shape)
             .border(0.5.dp, colors.rest.copy(alpha = 0.2f), shape).clickable(role = Role.Button) { open = true }
             .semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -282,7 +284,7 @@ internal fun LumenEnergyCard() {
     val (summary, loaded) = rememberLumenEnergy()
     var open by remember { mutableStateOf(false) }
     val basalTone = colors.accent
-    val activeTone = LumenPalette.blueLight
+    val activeTone = LumenPalette.activeEnergy
     val total = summary?.total
     Column(Modifier.fillMaxWidth().lumenCard(LumenMetrics.panelRadius).clickable(role = Role.Button) { open = true }
                .padding(start = LumenMetrics.cardPadding, end = LumenMetrics.cardPadding, top = 16.dp, bottom = 14.dp),
@@ -484,7 +486,7 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
             fun py(bpm: Double) = (top + ph * (1 - ((bpm - lo) / (hi - lo)).coerceIn(0.0, 1.0))).toFloat()
             // The grid at the bpm ticks.
             yTicks.forEach { v ->
-                drawLine(LumenPalette.white.copy(alpha = 0.05f), Offset(0f, py(v)), Offset(pw, py(v)), 0.5.dp.toPx())
+                drawLine(LumenPalette.stroke.copy(alpha = 0.05f), Offset(0f, py(v)), Offset(pw, py(v)), 0.5.dp.toPx())
             }
             fun band(from: Double, to: Double, tint: Color) {
                 val a = px(from); val b = px(to)
@@ -496,7 +498,7 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
             if (sleep != null) band(sleep.first.toDouble(), min(sleep.last.toDouble(), x1), restTone)
             spans.forEach { band(it.start.toDouble(), max(it.end, it.start + 600).toDouble(), effortTone) }
             summary?.restingBpm?.takeIf { it.isFinite() }?.let { r ->
-                drawLine(LumenPalette.white.copy(alpha = 0.22f), Offset(0f, py(r)), Offset(pw, py(r)), 1.dp.toPx(),
+                drawLine(LumenPalette.stroke.copy(alpha = 0.22f), Offset(0f, py(r)), Offset(pw, py(r)), 1.dp.toPx(),
                          pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
             }
             val beats = d.heart.filter { it.bpm.isFinite() }
@@ -578,7 +580,7 @@ private fun LumenDayStats(summary: com.noop.core.CoreForgeDisplay.DaySummary?) {
                 }
             }
             if (i < items.size - 1) {
-                Box(Modifier.padding(end = 10.dp).width(0.5.dp).height(28.dp).background(LumenPalette.white.copy(alpha = 0.06f)))
+                Box(Modifier.padding(end = 10.dp).width(0.5.dp).height(28.dp).background(LumenPalette.stroke.copy(alpha = 0.06f)))
             }
         }
     }

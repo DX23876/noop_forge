@@ -6,7 +6,7 @@ import Foundation
 public enum ThemeCatalog {
     /// The theme an unknown or missing stored id resolves to.
     public static let fallbackId = "colorful"
-    public static let all: [Theme] = [colorful, lumen, anvil]
+    public static let all: [Theme] = [colorful, lumen, forgeHeat, anvil]
 
     /// The fonts the code drew before themes existed. A role equal to its default keeps each call site's
     /// own weight; a changed role sets family and weight for every use of it.
@@ -181,6 +181,93 @@ public enum ThemeCatalog {
         scriptFallbacks: ["cyrillic": "Onest"],
         typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .light, unitTone: .secondary, figureWeightStep: 0, figureScale: 1),
         widgetSet: "lumen")
+
+    public static let forgeHeat = Theme(
+        id: "forge-heat", name: "Forge", scheme: .system,
+        colors: ThemeColors(
+                canvas: .init(light: "#FAF6F2", dark: "#0A0807"),
+                surface: .init(light: "#FFFFFF", dark: "#161210"),
+                surfaceTop: .init(light: "#FFFFFF", dark: "#1A1512"),
+                surfaceBottom: .init(light: "#FFFDFB", dark: "#130F0D"),
+                inset: .init(light: "#F4EDE6", dark: "#211B17"),
+                border: .init(light: "#C6B4A4", dark: "#4D423A"),
+                borderHighlight: .init(light: "#FFFFFF", dark: "#6B5546"),
+                divider: .init(light: "#E2D6CB", dark: "#40362F"),
+                accent: .init(light: "#D24000", dark: "#FF4D00"),
+                onAccent: .init(light: "#FFFFFF", dark: "#1C0A00"),
+                primaryText: .init(light: "#1E1510", dark: "#F7F1EC"),
+                secondaryText: .init(light: "#1E1510CC", dark: "#F7F1ECC2"),
+                tertiaryText: .init(light: "#1E1510B0", dark: "#F7F1EC9E"),
+                charge: .init(light: "#9A6400", dark: "#FFC878"),
+                effort: .init(light: "#FF4D00", dark: "#FF4D00"),
+                rest: .init(light: "#5F7084", dark: "#B3BFCE"),
+                chargeInk: .init(light: "#8A5600", dark: "#FFD9A0"),
+                effortInk: .init(light: "#C43B00", dark: "#FF8A54"),
+                restInk: .init(light: "#4C5C70", dark: "#CBD4DF")),
+        fonts: ThemeFontSet(
+                figure: .init(family: "Manrope", weight: .light),
+                title: .init(family: "Manrope", weight: .medium),
+                section: .init(family: "Manrope", weight: .medium),
+                headline: .init(family: "Manrope", weight: .semibold),
+                body: .init(family: "Manrope", weight: .regular),
+                label: .init(family: "Manrope", weight: .medium),
+                caption: .init(family: "Manrope", weight: .medium),
+                editorial: .init(family: "Manrope", weight: .regular)),
+        radii: ThemeRadii(card: 20, inner: 12, control: 12, button: 16, panel: 20, xs: 4, s: 6, m: 8, l: 16, tile: 20, sheet: 26, xl: 22, feature: 24, xxl: 26),
+        spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12, gutterToday: 20, gutterDetail: 20, cardGapTab: 12, cardGapDetail: 12),
+        card: ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.2, shadow: false, topHighlight: false, glass: .init(top: 0.05, bottom: 0)),
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1.1),
+        washes: ThemeWashes(
+            today: .init(light: "#FBE3D2", dark: "#2A140A"),
+            training: .init(light: "#FFD9C8", dark: "#300F02"),
+            sleep: .init(light: "#E3E8EE", dark: "#151A21"),
+            health: .init(light: "#FBE6CF", dark: "#281A0B"),
+            nutrition: .init(light: "#F8EBCB", dark: "#251C0B"),
+            energy: .init(light: "#FBE6CF", dark: "#281A0B")),
+        scene: ThemeScene(
+            sky: [
+                ThemeSkyKeyframe(hour: 0, top: .init(light: "#FAF6F2", dark: "#0A0807"), middle: .init(light: "#FAF6F2", dark: "#0A0807"), horizon: .init(light: "#FAF6F2", dark: "#0A0807")),
+                ThemeSkyKeyframe(hour: 24, top: .init(light: "#FAF6F2", dark: "#0A0807"), middle: .init(light: "#FAF6F2", dark: "#0A0807"), horizon: .init(light: "#FAF6F2", dark: "#0A0807"))],
+            settle: .init(light: "#FAF6F2", dark: "#0A0807")),
+        chrome: ThemeChrome(
+            cardHighlight: .init(light: "#A8623A", dark: "#FFB184"),
+            tabBarBorder: .init(light: "#7A4A2C", dark: "#FFB184"),
+            tileGloss: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
+            ringHighlight: .init(light: "#FFFFFF00", dark: "#FFE9D680"),
+            onAccentFixed: .init(light: "#FFFFFF", dark: "#1C0A00")),
+        palette: ThemePalette(
+            chargeLine: .init(light: "#9A6400", dark: "#FFC878"),
+            effortLine: .init(light: "#FF4D00", dark: "#FF4D00"),
+            restLine: .init(light: "#5F7084", dark: "#B3BFCE"),
+            ringEffort: .init(light: "#FF4D00", dark: "#FF4D00"),
+            ringRest: .init(light: "#66788D", dark: "#94A4B8"),
+            chargeDepleted: .init(light: "#8E2F2A", dark: "#B5554C"),
+            chargeLow: .init(light: "#A5503C", dark: "#D88470"),
+            chargeModerate: .init(light: "#B5701A", dark: "#F0A560"),
+            chargePrimed: .init(light: "#B07A0C", dark: "#FFC878"),
+            chargePeak: .init(light: "#A98200", dark: "#FFE9C2"),
+            metricCyan: .init(light: "#547385", dark: "#A9C6D6"),
+            metricPurple: .init(light: "#64708A", dark: "#B0BAD0"),
+            metricAmber: .init(light: "#9A6400", dark: "#FFC05E"),
+            metricRose: .init(light: "#C23B32", dark: "#FF8268"),
+            areas: ThemeAreas(
+                weight: ThemeAreaColor(accent: .init(light: "#7A6350", dark: "#D8C2AE"), ink: .init(light: "#6B5543", dark: "#E3D2C2"), on: .init(light: "#FFFFFF", dark: "#1C0A00")),
+                training: ThemeAreaColor(accent: .init(light: "#FF4D00", dark: "#FF4D00"), ink: .init(light: "#C43B00", dark: "#FF8A54"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                nutrition: ThemeAreaColor(accent: .init(light: "#8F5C00", dark: "#FFC05E"), ink: .init(light: "#8A5600", dark: "#FFD08A"), on: .init(light: "#FFFFFF", dark: "#1C0A00")),
+                stress: ThemeAreaColor(accent: .init(light: "#5F7084", dark: "#B3BFCE"), ink: .init(light: "#4C5C70", dark: "#CBD4DF"), on: .init(light: "#FFFFFF", dark: "#1C0A00")),
+                energy: ThemeAreaColor(accent: .init(light: "#B4500A", dark: "#FF9A4D"), ink: .init(light: "#A34607", dark: "#FFB780"), on: .init(light: "#FFFFFF", dark: "#1C0A00")),
+                insights: ThemeAreaColor(accent: .init(light: "#8F5C00", dark: "#FFC878"), ink: .init(light: "#8A5600", dark: "#FFD9A0"), on: .init(light: "#FFFFFF", dark: "#1C0A00")),
+                cycle: ThemeAreaColor(accent: .init(light: "#B03A4E", dark: "#FF93A0"), ink: .init(light: "#A5344A", dark: "#FFB0B9"), on: .init(light: "#FFFFFF", dark: "#1C0A00")),
+                health: ThemeAreaColor(accent: .init(light: "#D24000", dark: "#FF4D00"), ink: .init(light: "#C43B00", dark: "#FF8A54"), on: .init(light: "#FFFFFF", dark: "#1C0A00"))),
+            status: ThemeStatusColors(warning: .init(light: "#8A5600", dark: "#FFC05E"), alert: .init(light: "#B3261E", dark: "#FF8268")),
+            chartRange: .init(light: "#C98F5A", dark: "#A87850")),
+        controls: ThemeControls(buttons: .filledPill, icons: .plain, lines: .page, cards: .surface),
+        sectionLabel: ThemeSectionLabel(uppercase: false, tracking: 0, style: .title3, role: .section, tone: .primary),
+        pageGlow: ThemePageGlow(color: .init(light: "#FF8A52", dark: "#E04400"), height: 0.5, opacity: 0.4, tabs: ThemePageGlowTabs(sleep: .init(light: "#A9BBD0", dark: "#3E5470"))),
+        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.16, contentFade: 56, tint: .accent),
+        typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .regular, unitTone: .secondary, figureWeightStep: 0, figureScale: 1),
+        widgetSet: "forge",
+        sleepStages: ThemeSleepStages(colors: ThemeStageColors(awake: .init(light: "#F2A25C", dark: "#FFE6CC"), rem: .init(light: "#C2602A", dark: "#F2A56B"), light: .init(light: "#8EA2BA", dark: "#7F95B0"), deep: .init(light: "#3F5877", dark: "#5A7396")), mark: .plain))
 
     public static let anvil = Theme(
         id: "anvil", name: "Anvil", scheme: .system,

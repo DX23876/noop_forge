@@ -48,7 +48,7 @@ extension View {
     func lumenCard(radius: CGFloat) -> some View {
         background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(ForgeColor.card))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(LumenPalette.white.opacity(0.06), lineWidth: 0.5))
+                .strokeBorder(LumenPalette.stroke.opacity(0.06), lineWidth: 0.5))
     }
 }
 
@@ -133,7 +133,9 @@ struct LumenLastNightLine: View {
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: LumenMetrics.rowRadius, style: .continuous)
-                .fill(ForgeColor.rest.opacity(0.09)))
+                .fill(ForgeColor.rest.opacity(0.09))
+                // On white paper the tint alone goes grey; Forge lays it on the card's own surface.
+                .background(LumenSet.isForge ? ForgeColor.card : .clear, in: .rect(cornerRadius: LumenMetrics.rowRadius, style: .continuous)))
             .overlay(RoundedRectangle(cornerRadius: LumenMetrics.rowRadius, style: .continuous)
                 .strokeBorder(ForgeColor.rest.opacity(0.2), lineWidth: 0.5))
             .accessibilityElement(children: .combine)
@@ -278,7 +280,7 @@ struct LumenEnergyCard: View {
     @State private var loaded = false
 
     private static let basal = ForgeColor.accent
-    private static let active = LumenPalette.blueLight
+    private static let active = LumenPalette.activeEnergy
 
     var body: some View {
         LumenOpening(open: .piece(.energy)) {
@@ -437,7 +439,7 @@ struct LumenDayCard: View {
             }
             if let resting = summary?.restingBpm {
                 RuleMark(y: .value("Resting", resting))
-                    .foregroundStyle(LumenPalette.white.opacity(0.22))
+                    .foregroundStyle(LumenPalette.stroke.opacity(0.22))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                     .annotation(position: .bottom, alignment: .trailing, spacing: 1) {
                         Text("resting \(Int(resting.rounded()))").font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
@@ -478,7 +480,7 @@ struct LumenDayCard: View {
         .chartYScale(domain: domain)
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(LumenPalette.white.opacity(0.08))
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(LumenPalette.stroke.opacity(0.08))
                 AxisValueLabel().font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
             }
         }
@@ -539,7 +541,7 @@ struct LumenDayCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if i < items.count - 1 {
-                    Rectangle().fill(LumenPalette.white.opacity(0.06)).frame(width: 0.5, height: 28).padding(.trailing, 10)
+                    Rectangle().fill(LumenPalette.stroke.opacity(0.06)).frame(width: 0.5, height: 28).padding(.trailing, 10)
                 }
             }
         }

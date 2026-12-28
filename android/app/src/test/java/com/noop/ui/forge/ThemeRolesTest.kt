@@ -37,9 +37,32 @@ class ThemeRolesTest {
         assertEquals("none", ThemeDefaults.BACKGROUND)
     }
 
-    @Test fun noBundledThemeNamesAGroupYet() {
+    /** iOS's `StrandPalette` asks the theme before the chart style; the older Android pages did not ask at all. */
+    @Test fun theOlderPagesWearTheThemesDataColours() {
+        for (dark in listOf(false, true)) {
+            val style = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStyle.HEALTH, light = !dark)
+            fun color(c: ForgeColor) = androidx.compose.ui.graphics.Color(if (dark) c.dark else c.light)
+            val forge = ThemeCatalog.all.first { it.id == "forge-heat" }
+            val worn = style.wearing(forge, dark)
+            assertEquals(color(forge.palette!!.chargeLine!!), worn.chargeColor)
+            assertEquals(color(forge.palette!!.effortLine!!), worn.effortColor)
+            assertEquals(color(forge.palette!!.metricPurple!!), worn.metricPurple)
+            assertEquals(color(forge.palette!!.chargeLow!!), worn.chargeBands[1])
+            assertEquals(color(forge.sleepStages!!.colors!!.rem), worn.sleepREM)
+            // What a theme does not name keeps the chart style's own colour.
+            assertEquals(style.zone3, worn.zone3)
+            assertTrue(style.wearing(ThemeCatalog.colorful.copy(palette = null), dark) === style)
+        }
+        // iOS mixes 22 % black and 28 % white into the line for the gradient's ends.
+        val dark = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStyle.HEALTH, light = false)
+            .wearing(ThemeCatalog.all.first { it.id == "forge-heat" }, dark = true)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFC73C00), dark.effortDeep)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFF7F47), dark.effortBright)
+    }
+
+    @Test fun onlyForgeNamesAGroupItsSleepStages() {
         for (t in ThemeCatalog.all) {
-            assertNull(t.id, t.charts); assertNull(t.id, t.sleepStages); assertNull(t.id, t.rating)
+            assertNull(t.id, t.charts); assertEquals(t.id, t.id == "forge-heat", t.sleepStages != null); assertNull(t.id, t.rating)
             assertNull(t.id, t.header); assertNull(t.id, t.night); assertNull(t.id, t.background)
         }
     }

@@ -109,7 +109,7 @@ private struct LumenBigHeartFace: View {
                 .font(LumenType.sans(LumenMetrics.eyebrow, weight: .semibold))
                 .foregroundStyle(live != nil ? tone : LumenPalette.copy)
                 .padding(.horizontal, 9).padding(.vertical, 4)
-                .background(Capsule().fill((live != nil ? tone : LumenPalette.white).opacity(0.16)))
+                .background(Capsule().fill((live != nil ? tone : LumenPalette.stroke).opacity(0.16)))
         }
     }
 
@@ -276,7 +276,7 @@ struct LumenStressCard: View {
 
     private func color(_ point: DaytimeStress.HourPoint) -> Color {
         guard let level = point.level else {
-            return LumenPalette.white.opacity(point.maskedForActivity ? 0.14 : 0.07)
+            return LumenPalette.stroke.opacity(point.maskedForActivity ? 0.14 : 0.07)
         }
         return LumenStress.color(level)
     }
@@ -317,7 +317,7 @@ struct LumenOrbCard: View {
 
     private func frame(phase: Double, rotation: Double, label: String, bpm: Int?) -> some View {
         ZStack {
-            Circle().stroke(LumenPalette.blueLight.opacity(0.5), lineWidth: 1)
+            Circle().stroke(LumenPalette.orbRim.opacity(0.5), lineWidth: 1)
                 .frame(width: 224, height: 224)
                 .scaleEffect(0.8 + 0.52 * phase)
                 .opacity(0.55 - 0.43 * phase)

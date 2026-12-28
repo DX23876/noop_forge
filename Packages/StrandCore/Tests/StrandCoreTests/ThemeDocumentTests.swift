@@ -48,7 +48,7 @@ final class ThemeDocumentTests: XCTestCase {
 
     func testEveryBundledThemeValidatesCleanAndMatchesTheGeneratorsCanonicalForm() throws {
         let files = try Self.bundledFiles()
-        XCTAssertEqual(files.count, 3)
+        XCTAssertEqual(files.count, 4)
         for file in files {
             let id = file.deletingPathExtension().lastPathComponent
             let v = validate(try Data(contentsOf: file))

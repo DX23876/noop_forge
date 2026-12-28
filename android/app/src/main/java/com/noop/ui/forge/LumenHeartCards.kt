@@ -141,7 +141,7 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
             }
             Text(chip, style = lumenSans(LumenMetrics.eyebrow, FontWeight.SemiBold),
                  color = if (bpm != null) tone else LumenPalette.copy,
-                 modifier = Modifier.background((if (bpm != null) tone else LumenPalette.white).copy(alpha = 0.16f), CircleShape)
+                 modifier = Modifier.background((if (bpm != null) tone else LumenPalette.stroke).copy(alpha = 0.16f), CircleShape)
                      .padding(horizontal = 9.dp, vertical = 4.dp))
         }
         if (figure != null) {
@@ -270,7 +270,7 @@ internal fun LumenStressCard(nav: LumenNav) {
                     read.timeline.forEach { point ->
                         val level = point.level
                         val color = if (level != null) lumenStressColor(level)
-                                    else LumenPalette.white.copy(alpha = if (point.maskedForActivity) 0.14f else 0.07f)
+                                    else LumenPalette.stroke.copy(alpha = if (point.maskedForActivity) 0.14f else 0.07f)
                         val height = if (level != null) 6 + min(3.0, level) / 3 * 34 else 4.0
                         Box(Modifier.weight(1f).height(height.dp).background(color, RoundedCornerShape(LumenMetrics.swatchRadius)))
                     }
@@ -359,7 +359,7 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
         Box(Modifier.size(224.dp).graphicsLayer {
                     scaleX = 0.8f + 0.52f * p(); scaleY = scaleX; alpha = (0.55f - 0.43f * p()).coerceIn(0f, 1f)
                 }
-                .border(1.dp, LumenPalette.blueLight.copy(alpha = 0.5f), CircleShape))
+                .border(1.dp, LumenPalette.orbRim.copy(alpha = 0.5f), CircleShape))
         LumenOrbBall({ if (still) 0f else ((t % 24.0) / 24.0 * 360).toFloat() },
                      Modifier.size(176.dp).graphicsLayer { scaleX = 0.82f + 0.34f * p(); scaleY = scaleX })
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {

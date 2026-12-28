@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,6 +18,25 @@ class LumenSetTest {
         // A key this build does not know is drawn nowhere, and holds no tile slot.
         assertEquals(TodayWidget.Size.Wide, tile("c", "tile.future").size)
         assertFalse(tile("a").resizable)
+    }
+
+    @Test fun forgeDrawsTheSamePiecesInItsOwnColours() {
+        val forge = ThemeCatalog.forgeHeat
+        assertEquals(FORGE_SET_ID, forge.widgetSet)
+        // Every mark reads on the theme's card, by day and by night (3:1, as the theme's own lines), its words at 4.5:1.
+        for ((tones, fill) in listOf(LumenTones.forgeLight to forge.colors.surface.light, LumenTones.forgeDark to forge.colors.surface.dark)) {
+            val card = Color(fill)
+            fun ratio(c: Color): Float {
+                val a = c.luminance(); val b = card.luminance()
+                return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
+            }
+            val marks = listOf(tones.heart, tones.effort, tones.steps, tones.calories, tones.stress, tones.bedtime, tones.debt,
+                               tones.workout, tones.weight, tones.cycle, tones.breathe, tones.charge, tones.sleep, tones.food,
+                               tones.foodOver, tones.rhythm, tones.stressLow, tones.stressMedium, tones.stressHigh,
+                               tones.activeEnergy, tones.red) + tones.stressSteps + tones.zones + tones.dayLine
+            marks.forEachIndexed { i, c -> assertTrue("mark $i: ${ratio(c)}", ratio(c) >= 3f) }
+            for (c in listOf(tones.copy, tones.inkSoft, tones.faint)) assertTrue("${ratio(c)}", ratio(c) >= 4.5f)
+        }
     }
 
     @Test fun setTilesGoTwoToARowOfTheirOwn() {

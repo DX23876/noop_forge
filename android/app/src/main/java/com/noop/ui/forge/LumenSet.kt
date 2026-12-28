@@ -44,11 +44,17 @@ import com.noop.ui.AppViewModel
 /** The id a theme names its Today set by (`Theme.widgetSet`). */
 internal const val LUMEN_SET_ID = "lumen"
 
+/** The same pieces in the Forge theme's own colours ([LumenTones.forgeLight], [LumenTones.forgeDark]). */
+internal const val FORGE_SET_ID = "forge"
+
 /**
  * Whether the chosen theme offers the Lumen set (iOS `LumenSet.isOffered`). The theme is snapshot state, so a body that
  * reads this follows a theme change. Only the new design draws the set.
  */
-internal fun lumenSetOffered(): Boolean = ForgeDesign.preview && ForgeColorProfile.current.theme.widgetSet == LUMEN_SET_ID
+internal fun lumenSetOffered(): Boolean = ForgeDesign.preview && ForgeColorProfile.current.theme.widgetSet in setOf(LUMEN_SET_ID, FORGE_SET_ID)
+
+/** Whether the chosen theme draws the set in Forge's colours (iOS `LumenSet.isForge`). */
+internal fun forgeSetOffered(): Boolean = ForgeDesign.preview && ForgeColorProfile.current.theme.widgetSet == FORGE_SET_ID
 
 /**
  * One piece of the Lumen set, the `key` of a [TodayWidget.Kind.Lumen] widget (iOS `LumenPiece`, same raw keys and
