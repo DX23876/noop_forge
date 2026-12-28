@@ -73,6 +73,7 @@ fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Mo
                    onSelect: (Int) -> Unit) {
     val colors = Forge.colors
     val tinted = forgeSelection
+    ForgeControlTextSize {
     Row(modifier.selectableGroup().height(32.dp).background(colors.inset, RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.dp)) {
         options.forEachIndexed { i, label ->
             val chosen = i == selected
@@ -90,6 +91,7 @@ fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Mo
                      color = if (chosen && tinted != null) tinted.ink else colors.text, maxLines = 1)
             }
         }
+    }
     }
 }
 

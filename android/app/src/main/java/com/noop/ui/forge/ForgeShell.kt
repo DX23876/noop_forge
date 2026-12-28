@@ -328,11 +328,21 @@ private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClic
 private fun TabLabel(label: String, tint: Color) {
     // A tab bar's labels do not grow with the text size, as iOS's do not: five tabs have no room for it, and
     // "Gesundheit" read "Ges…".
+    ForgeControlTextSize(1f) { TabLabelText(label, tint) }
+}
+
+/**
+ * A control's text grows with the system text size only up to [max]: a row of fixed height and equal parts has no
+ * room for more. iOS's tab bar and segmented controls do not grow with Dynamic Type either.
+ */
+@Composable
+internal fun ForgeControlTextSize(max: Float = 1.15f, content: @Composable () -> Unit) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides
-            androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1f)),
-    ) { TabLabelText(label, tint) }
+            androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(max)),
+        content = content,
+    )
 }
 
 @Composable

@@ -115,12 +115,14 @@ internal fun MetricSpanSwitch(span: String, modifier: Modifier = Modifier, hasDa
             Row(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = StudioText.t("More spans")) { open = true }
                     .padding(start = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
+                ForgeControlTextSize {
                 Row(Modifier.height(32.dp)
                         .then(if (lit) Modifier.background(tinted?.fill ?: Forge.colors.inset, RoundedCornerShape(ForgeMetrics.segmentRadius)) else Modifier)
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (lit) Text(chosen.name, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1)
                     Icon(Icons.Rounded.ExpandMore, StudioText.t("More spans"), Modifier.size(20.dp), tint = ink)
+                }
                 }
             }
             DropdownMenu(open, { open = false }) {
@@ -145,7 +147,7 @@ internal fun MetricTimeBar(window: CoreCharts.Window, back: Int, onBack: (Int) -
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             if (from != null && to != null) {
                 TimeArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, StudioText.t("The time before"), window.hasEarlier) { onBack(back + 1) }
-                Text(metricWindowWords(from, to), style = Forge.type.subhead, color = Forge.colors.textSecondary, maxLines = 1,
+                Text(metricWindowWords(from, to), style = Forge.type.subhead, color = Forge.colors.textSecondary, maxLines = 2,
                      overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 TimeArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, StudioText.t("The time after"), back > 0) { onBack(back - 1) }
             }
