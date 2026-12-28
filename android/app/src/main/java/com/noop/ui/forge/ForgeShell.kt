@@ -326,6 +326,16 @@ private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClic
  */
 @Composable
 private fun TabLabel(label: String, tint: Color) {
+    // A tab bar's labels stop growing early, as iOS's does: at the largest text sizes they read "Ern…" and "Ges…".
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides
+            androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+    ) { TabLabelText(label, tint) }
+}
+
+@Composable
+private fun TabLabelText(label: String, tint: Color) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
         // A theme whose caption role is its own (Lumen's Instrument Sans) sets the label in that face and weight, as
         // iOS's bar labels; every other theme keeps the medium label.

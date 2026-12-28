@@ -1069,6 +1069,27 @@ internal fun activeForgeType(): ForgeType {
     return forgeTypeCache.getOrPut("${theme.id}|${System.identityHashCode(theme)}|$language|$fonts") { forgeTypeFor(theme, language) }
 }
 
+/**
+ * At a large system text size a long word is wider than a tile and Android breaks it between two letters
+ * ("Blutsauersto|ff", Android photos 2026-12-28). There the styles hyphenate, as iOS does; at ordinary sizes nothing
+ * changes.
+ */
+private fun forTextSize(type: ForgeType): ForgeType {
+    val large = runCatching { android.content.res.Resources.getSystem().configuration.fontScale >= 1.2f }.getOrDefault(false)
+    if (!large) return type
+    hyphenatedSlot?.takeIf { it.first === type }?.let { return it.second }
+    fun TextStyle.broken() = copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                                  lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
+    return ForgeType(
+        type.title1.broken(), type.title2.broken(), type.headline.broken(), type.body.broken(), type.bodyNumber,
+        type.subhead.broken(), type.caption.broken(), type.captionNumber, type.footnote.broken(),
+        type.overline.broken(), type.heroNumber,
+    ).also { hyphenatedSlot = type to it }
+}
+
+@Volatile
+private var hyphenatedSlot: Pair<ForgeType, ForgeType>? = null
+
 /** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */
 object ForgeMetrics {
     /**
@@ -1216,7 +1237,7 @@ private val LocalForgeColors = staticCompositionLocalOf { forgeColors(dark = fal
 object Forge {
     val colors: ForgeColors @Composable get() = LocalForgeColors.current
     /** The active theme's type (`forgeTypeFor`); the type before themes for every theme that keeps the defaults. */
-    val type: ForgeType get() = activeForgeType()
+    val type: ForgeType get() = forTextSize(activeForgeType())
     /**
      * Secondary text on a see-through card, iOS's `secondaryOnPicture`: the card's own ink with the contrast the
      * picture behind it takes. Not [sceneInk], which is white over a night scene and all but vanished on the light
