@@ -1208,6 +1208,8 @@ public final class BLEManager: NSObject, ObservableObject {
 
     private var disSerial: String?
     private var disHwRev: String?
+    /// DIS 0x2A24, the strap's own model number: the authoritative MG signal (#520).
+    private var disModelNumber: String?
     /// #1635 follow-up: the DIS identity extras (firmware, manufacturer, model, software revision) as
     /// discovered. Held as a list rather than one property each because nothing branches on them
     /// individually — they are read as a set and reported as a set.
@@ -1544,7 +1546,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// off until the hardware actually attests to itself.
     var whoop5Variant: Whoop5Variant {
         guard selectedModel.deviceFamily == .whoop5 else { return .unknown }
-        return Whoop5Variant.from(serial: disSerial, hardwareRevision: disHwRev)
+        return Whoop5Variant.from(serial: disSerial, hardwareRevision: disHwRev, modelNumber: disModelNumber)
     }
 
     /// True only for a POSITIVELY identified WHOOP MG — the one variant with ECG electrodes. Gates the
@@ -6067,6 +6069,7 @@ public final class BLEManager: NSObject, ObservableObject {
         disRead = false
         disSerial = nil
         disHwRev = nil
+        disModelNumber = nil
         disFirmware = nil
         whoop5NotifyCharacteristics.removeAll()
     }
@@ -6286,14 +6289,14 @@ public final class BLEManager: NSObject, ObservableObject {
         UserDefaults.standard.set(true, forKey: key)
     }
 
-    /// Resolve + log the 5/MG hardware variant once a DIS string lands (#520). Both characteristics
-    /// arrive as SEPARATE async callbacks, so this runs on each and re-resolves — the contradiction rule
-    /// in `Whoop5Variant` needs both before it can disagree. Diagnostic only: nothing gates on it yet.
+    /// Resolve + log the 5/MG hardware variant once a DIS string lands (#520). Serial, hardware
+    /// revision and model number arrive as SEPARATE async callbacks, so this runs on each and re-resolves
+    /// from whatever has landed. The MG-only ECG gates read the result.
     ///
     /// The serial is a device identifier, so ONLY its 3-character prefix is logged (that is the entire
     /// information content here) — never the full string, which would land in a shareable strap log.
     private func noteWhoop5VariantFromDIS() {
-        let variant = Whoop5Variant.from(serial: disSerial, hardwareRevision: disHwRev)
+        let variant = Whoop5Variant.from(serial: disSerial, hardwareRevision: disHwRev, modelNumber: disModelNumber)
         let prefix = (disSerial?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
             .map { String($0.prefix(3)) } ?? "?"
         log("DIS: serialPrefix=\(prefix) hwRev=\(disHwRev ?? "?") -> variant=\(variant.label)")
@@ -8914,7 +8917,15 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 let shown = (disFirmware?.isEmpty ?? true) ? "?" : (disFirmware ?? "?")
                 log("DIS: firmware=\(shown) not published — a decoded value already stands")
             }
-        case BLEManager.disManufacturerChar, BLEManager.disModelNumberChar, BLEManager.disSwRevChar:
+        case BLEManager.disModelNumberChar:
+            // #520: not merely diagnostic. A real MG reported serial prefix "MGB" and hwRev "WS50_r00",
+            // which match no variant heuristic, so its own model number is what identifies it.
+            let model = String(decoding: bytes, as: UTF8.self)
+                .trimmingCharacters(in: CharacterSet(charactersIn: "\0").union(.whitespacesAndNewlines))
+            disModelNumber = model.isEmpty ? nil : model
+            if !model.isEmpty { log("DIS: \(characteristic.uuid.uuidString) = \(model)") }
+            noteWhoop5VariantFromDIS()
+        case BLEManager.disManufacturerChar, BLEManager.disSwRevChar:
             // Diagnostic only: nothing gates on these, but they cost one read each and are exactly what
             // is missing when someone reports an unidentified strap.
             let v = String(decoding: bytes, as: UTF8.self)
