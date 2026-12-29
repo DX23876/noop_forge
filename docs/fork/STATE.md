@@ -7,6 +7,12 @@ Last updated: 2026-12-29 (**13.3.0 is on main (6031c5ce9), build 339, not releas
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**2026-12-29, evening, branch `feature/figure-life` (from e3836b49b, local, not pushed).** When messages speak: the figure sends nobody
+to a hard session after one or in the evening, the bedtime reminder comes although the sleep debt card was read, the sleep debt
+notification comes before an early sleeper's wind-down, and the morning's messages last five hours from getting up. Checked: the touched
+package tests, the Tools tests, the Android Kotlin build and the iPhone simulator build; not `Tools/local-tests.sh`, not looked at on a
+phone. Outfit drafts for Svea, Marv and Grist wait for the owner. No figure has its clips in the app yet, so none walks.
+
 **Newest, 2026-12-29, morning (pushed 10:23 as 6031c5ce9), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
 version and build 339 are in. A night's search for faults: a damaged workbook, a lab scan with a word at no real position and a
 spoken set with twenty digits after a point closed the app; all three repaired, and random damaged input now runs through the
